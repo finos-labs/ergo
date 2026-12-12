@@ -163,6 +163,11 @@ _leaf_op_passed("equals", check, subj) if {
 	_cmp("eq", _field(subj, check.path), _arg(check.value), check, subj)
 }
 
+_leaf_op_passed("equals", check, subj) if {
+	_arg(check.value) == null
+	_read_state(subj, check.path) == "null"
+}
+
 _leaf_op_passed("present", check, subj) if {
 	_value_at(subj, check.path) != null
 }
