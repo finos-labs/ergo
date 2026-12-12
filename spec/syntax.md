@@ -83,39 +83,46 @@ Follows from:
 
 ## The shape of a sentence
 
-**[sentence.check]** A check in a requirement's `checks` can be a sentence, or an object with the sentence under `assert` and optionally `description` and `meta`, which the report copies as it does for any check:
+**[sentence.check]** A check in a requirement's `checks` MAY be a sentence, or an object with a sentence or a list of sentences under `assert` and optionally `for`, `description` and `meta`. Each of these MUST be written wrong, with the problem after it:
 
-```yaml
-checks:
-  approved: approved_by is not empty
-  signed:
-    description: Every commit is signed
-    assert: every commits.signed is true
-```
+- an object with `assert` and any other field: `unknown field <name>`
+- an `assert` that isn't a string or a list of strings: `invalid assert`
+- an empty `assert` list: `empty assert: write at least one sentence`
+- an object with neither `assert` nor `any_of`: `missing assert: write a sentence`
 
-An object with `assert` and any other field is written wrong, with `unknown field <name>`, and an `assert` that isn't a string or a list of strings is written wrong, with `invalid assert`, or with `empty assert: write at least one sentence` for an empty list. A problem with one line of a list of two or more starts with the line's number, like `line 2: unclosed quote at column 6`. An object with neither `assert` nor `any_of` is written wrong with `missing assert: write a sentence`, see [policy.old_fields](#policies). The report's entry for a sentence check has its `description`, its `meta` and its `expression`, and `$refs` for each `$params` or `$input` path it reads after `named by`, after a phrase that takes a list, or after `contains` or `does not contain`. The `$applies` check of a requirement has `$refs` for each `$params` or `$input` path the conditions of its subject's `from` line read.
+A problem with one line of an `assert` list of two or more lines MUST start with the line's number, from 1, like `line 2: unclosed quote at column 6`.
 
-**[sentence.line]** A check, a filter, or one condition of a `whose`, is one line. It holds one assertion: a thing, then a phrase, then the phrase's arguments.
+Follows from:
 
-```
-approved_by is not empty
-environment is "prod"
-every commits.verified is true
-every review.incidents.action_ticket, if any, is not empty
-some approvers whose state is "APPROVED" exists
-count of findings whose source is "claude" is claude_found
-sum of stages.usd equals total_usd within 0.01
-```
+- [sentence.any_of](#the-shape-of-a-sentence): an object with `any_of` in place of `assert`.
+- [sentence.for.line](#the-for-line): the `for` line.
+- [policy.old_fields](#policies): a check written as an object with neither `assert` nor `any_of`, like one with `op`.
+- [written_wrong.row](#written-wrong): how the `$well_formed` row lists a check's problems.
+- [report.requirements](semantics.md#statuses): the report's entry for a check has its `description`, its `meta` and its `expression`.
+- [value.refs](semantics.md#values): which paths of a check, and of the conditions of a `from` line, are in `$refs`.
 
-**[sentence.forms]** The thing is one of:
+**[sentence.line]** A check, a filter and one condition of a `whose` are each one line, and each assertion in it MUST be read as a thing, then a phrase, then the phrase's arguments.
 
-- a path, as in `approved_by is not empty`
-- `every <path>` or `some <path>`, optionally with `whose`, and the assertion is about each item the path ends at
-- `count of <path>` or `sum of <path>`, optionally with `whose`, and the assertion is about the number
-- a path, a `count of` or a `sum of` joined to more terms with `plus`, as in `count of records plus capped is findings_in`
+Follows from:
+
+- [sentence.forms](#the-shape-of-a-sentence): what the thing is.
+- [sentence.assert.and](#the-shape-of-a-sentence): a line with `and` between assertions holds more than one.
+
+**[sentence.forms]** The thing MUST be one of these:
+
+- a path
+- `every <path>` or `some <path>`, optionally with `whose` or `that`, and the assertion is about each item the path ends at
+- `count of <path>` or `sum of <path>`, optionally with `whose` or `that`, and the assertion is about the number
+- one of those two with `distinct` before the path, or with `<field> of <list> whose <conditions>` as its path
+- a path, a `count of` or a `sum of` joined to more terms with `plus`
 - `<unit> elapsed from <path> to <path>`, alone, and the assertion is about the number of units between the two times
 
-A check that walks two lists, or compares an item with its subject, puts the walking on a [`for` line](#the-for-line) and keeps the assertion flat.
+Follows from:
+
+- [sentence.every.walk](#every-some-and-whose), [sentence.whose.item](#every-some-and-whose): what `every`, `some` and `whose` read.
+- [sentence.condition.word](#every-some-and-whose), [sentence.distinct](#every-some-and-whose), [sentence.of.form](#a-field-in-front-of-a-list): what `that`, `distinct` and a field in front of a list read, and where each goes.
+- [sentence.derived.count](#derived-values), [sentence.derived.sum](#derived-values), [sentence.derived.plus](#derived-values), [sentence.derived.elapsed](#derived-values): what each number is.
+- [sentence.flat](#the-shape-of-a-sentence): a second walk goes on a [`for` line](#the-for-line).
 
 **[sentence.flat]** The grammar is flat, because Rego can't recurse:
 
@@ -159,18 +166,34 @@ Follows from:
 
 - [sentence.assert.list](#the-shape-of-a-sentence): an option's assertions are joined with `and`, as the lines of `assert` are.
 
-**[sentence.assert.list]** `assert` can be a list, or one line with `and` between assertions. Both mean the same: each assertion starts from the subject, or from the `for` names, whether it's on its own line or after an `and`, see [sentence.assert.and](#the-shape-of-a-sentence). The report shows the list form whichever was written, and its `expression` joins the lines with `and`, so a failed row can say which line failed. Its row is one row for the check, and says which ones failed in `failed_assertions`, see [all_of.failed_assertions](semantics.md#all_of):
+**[sentence.assert.list]** `assert` MAY be a list of sentences, or one line with `and` between assertions, and both MUST read the same: into one [`all_of`](semantics.md#all_of) check, with one row for each subject, that holds each assertion in the order written. Its `expression` SHOULD join the lines with ` and `, whichever form was written.
 
-```yaml
-peer_approval:
-  description: A peer approved the pull request after its last commit
-  for: some approvers whose state is "APPROVED" as approver, every commits as commit
-  assert:
-    - approver.username does not equal author
-    - approver.timestamp is after commit.timestamp
-```
+Follows from:
 
-**[sentence.assert.and]** An `and` between assertions means exactly what a new line under `assert` means. A one-line `every` or `some` ends at the `and`, and the assertion after it starts from the subject again, or from the `for` names. So in `every items.price is at least 2 and owner is "x"`, `price` is read on each item and `owner` on the subject. Any assertion can start with `every`, `some`, `count of` or `sum of`, so `state is "MERGED" and every commits.verified is true` is two assertions on one line. A list and the joined line never read differently, so the report's `expression`, which joins the list with `and`, is always a sentence the policy could have written. The `and` between assertions can't be confused with the `and` of `whose` or of `between`: the tokenizer reads `every items.price whose kind is "a" and qty is 1 is at least 2 and owner is "x"` one way.
+- [sentence.assert.and](#the-shape-of-a-sentence): where each assertion starts reading.
+- [all_of.pass](semantics.md#all_of), [all_of.cause](semantics.md#all_of), [all_of.inputs](semantics.md#all_of): what the row passes, its cause and its `inputs`.
+- [all_of.failed_assertions](semantics.md#all_of): a failed row lists under `failures` each assertion that failed.
+
+<!-- examples: sentence.assert.list -->
+
+**Examples**
+
+Examples leave out the subject when it is the default one: one subject for each item of a list, identified by `id`. Each example is one check. Only under the rules about a subject, a part, a `for` line, a walk, an `any_of`, list items or messages does it show the subject's `from`, `identified_by` and `has` lines, when the subject isn't the default one, the `has` line of a parent its `from` line names, its `for` line and the names of its `any_of` options.
+
+| Check                                                                                                     | Input                                                     | Result    |
+|-----------------------------------------------------------------------------------------------------------|-----------------------------------------------------------|-----------|
+| `days elapsed from started to ended is at most 2`<br>`hours elapsed from started to ended is at least 24` | `{"vulns": [{"id": "v1", "started": 0, "ended": 86400}]}` | satisfied |
+
+<!-- end examples -->
+
+**[sentence.assert.and]** An `and` between assertions MUST mean what a new line under `assert` means. A one-line `every` or `some` MUST end at the `and`, and the assertion after it MUST read its names from the subject, or from the `for` names, again. Any assertion MAY start with `every`, `some`, `count of` or `sum of`. The `and` of a `whose` and the `and` of `is between` MUST NOT be read as an `and` between assertions.
+
+Follows from:
+
+- [sentence.resolve.root](#where-a-name-resolves): after an `and` that starts a new assertion, a name resolves from its root.
+- [sentence.condition.word](#every-some-and-whose): an `and` followed by `whose` or `that` adds a condition, and one followed by a path starts a new assertion.
+- [sentence.phrase.between](#phrases): the `and` between the two bounds.
+- [sentence.assert.list](#the-shape-of-a-sentence): the `expression` joins the lines with ` and `, whichever form was written.
 
 ## Paths
 
@@ -185,8 +208,6 @@ Follows from:
 <!-- examples: sentence.path.string -->
 
 **Examples**
-
-Examples leave out the subject when it is the default one: one subject for each item of a list, identified by `id`. Each example is one check. Only under the rules about a subject, a part, a `for` line, a walk, an `any_of`, list items or messages does it show the subject's `from`, `identified_by` and `has` lines, when the subject isn't the default one, the `has` line of a parent its `from` line names, its `for` line and the names of its `any_of` options.
 
 | Check                                        | Input                                                           | Result                                               |
 |----------------------------------------------|-----------------------------------------------------------------|------------------------------------------------------|
@@ -622,10 +643,13 @@ Follows from:
 - [sentence.resolve.dot](#where-a-name-resolves): a leading dot escapes the subject's own name.
 - [sentence.subject.chain](#subjects): another subject's name starts a child subject.
 
-**[sentence.id.forms]** An `identified_by` that is `its`, one or more spaces and `location`, `position` or `value` is that form ([ids.forms](semantics.md#ids)). Anything else is read as a path, so `its` and `its.value` are paths, and a form written in double quotes is the field with that name. An `identified_by` that is neither is written wrong with `identified_by is a path, like "id" or "build.number", or "its location", "its position" or "its value"`. `its position` needs a `from` line that can read a list or members as written, with `every` or with at most one name ([subjects.from.names](semantics.md#requirements)). A line with more than one name and no `every` can't ([subjects.from.list](semantics.md#requirements)), so `its position` there is written wrong, with `"its position" needs a from line that reads a list: write "its location"` under `subjects.<name>.identified_by`. A line that can read a list but reaches its subject through none gives the position `[]`. On a subject listed by `named by each of`, or on one that narrows another, a form has only that subject's own problem ([subjects.keyed.id](semantics.md#requirements), [subjects.narrow.id](semantics.md#requirements)).
+**[sentence.id.forms]** An `identified_by` that is `its`, one or more spaces and `location`, `position` or `value` MUST be read as that form. Anything else MUST be read as a path, so `its` and `its.value` are paths, and a form written in double quotes is the field with that name. An `identified_by` that is neither MUST be written wrong, with `identified_by is a path, like "id" or "build.number", or "its location", "its position" or "its value"`. `its position` on a `from` line that can't read a list or members as written, one with more than one name and no `every`, MUST be written wrong, with `"its position" needs a from line that reads a list: write "its location"` under `subjects.<name>.identified_by`. On a subject listed by `named by each of`, or on one that narrows another, a form MUST have only that subject's own problem.
 
 Follows from:
 
+- [ids.forms](semantics.md#ids), [ids.forms.position](semantics.md#ids): what each form gives, and that a line that reaches its subject through no list gives the position `[]`.
+- [subjects.from.names](semantics.md#requirements), [subjects.from.list](semantics.md#requirements): which `from` lines can read a list or members as written.
+- [subjects.keyed.id](semantics.md#requirements), [subjects.narrow.id](semantics.md#requirements): the subject's own problem.
 - [sentence.ends](#the-grammar): the whitespace at either end of an `identified_by` is dropped first.
 - [report.subjects.identified_by](semantics.md#statuses): the report prints a form with one space between its words.
 - [parts.syntax](#parts): a part's `identified_by` is a path, so a form there is written wrong.
@@ -672,7 +696,9 @@ Follows from:
 
 <!-- end examples -->
 
-**[sentence.value.path]** An argument that isn't a value MUST be read as a path, so a quoted string compares with text and a bare name with a field, which is what the model's `equals` and `compare` split is for. `is` before a field MUST be read as `equals`, and the check's `expression` SHOULD print it as `equals`.
+**[sentence.value.path]** An argument that isn't a value MUST be read as a path, so a quoted string compares with text and a bare name with a field, which is what the model's `equals` and `compare` split is for. `is` before a field MUST be read as `equals`, and the check's `expression` SHOULD print it as `equals`. So `environment is prod` compares with a field called `prod`, and the message for such a field when it is missing SHOULD suggest quotes.
+
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 
 <!-- examples: sentence.value.path -->
 
@@ -975,78 +1001,221 @@ Follows from:
 
 ## Derived values
 
-**[sentence.derived.count]** `count of <path>` walks the path as `every` does and counts the values it ends at, so `count of findings` is the number of findings. With `whose`, it counts the items that pass.
+**[sentence.derived.count]** `count of <path>` MUST walk the path as `every` does and count the values it ends at, and with `whose` only the items that pass.
 
-**[sentence.derived.sum]** `sum of <list>.<field>` adds the field up across the items. With `whose` or `that`, only the values that pass. The value in focus is the number it adds, which has no fields, so a `whose` that reads a name against the focus, on either side, is written wrong, naming the first such name: `sum of xs.v whose k is 1 is 3` and `sum of xs whose k is 1 is 3` say `whose k: "sum of" adds up numbers, which have no fields: to keep numbers by their value, write "that" instead of "whose"`. A `whose` that reads only roots, like `$params`, an alias, a part or a parent, is fine. `that` compares the number itself, so a name on its right that would be read against the focus, a `named by` key included, is written wrong in the same way: with subject `pr`, `sum of xs.n that equals k is 1` says `that k: "sum of" adds up numbers, which have no fields, so k can't be read from one: to read the subject's k, write "pr.k"`. When the subject's name would need double quotes, or the requirement has no subject, the message stops before `: to read`. `sum of xs.n that equals $params.m named by k is 1` says the same, naming `k`, and so does a `whose` with such a key, with the message above. A `that` with a written value or a root on its right is fine: `sum of xs.v that is at least 2 is 3`, `sum of xs.v that is at least $params.lo is 3`, and `pr.lo` in place of `lo`. `count of` is left alone, because its focus can be an object. A sum over no items is 0. Numbers are added as decimals, so `0.1 plus 0.2` is `0.3`.
+Follows from:
 
-**[sentence.derived.plus]** `<term> plus <term>` adds numbers. A term is a path, a number, a `count of` or a `sum of`. A `whose` ends the terms, so `count of x whose n is m plus k is t` reads one way: `m plus k` is the condition's right side, and nothing is added to the count. To add to a count that has a `whose`, put the `count of` last: `k plus count of x whose n is m is t`. On the right side of a phrase, a `count of` or `sum of` takes no `whose` at all, because `x is count of y whose a is 1 and b is 2` could be one assertion with two conditions or two assertions. Count on the left and compare on the right.
+- [tally.walk](semantics.md#counts-and-sums-in-sentences), [tally.count](semantics.md#counts-and-sums-in-sentences), [tally.whose](semantics.md#counts-and-sums-in-sentences): how the path is walked, what is counted and which items a `whose` keeps.
 
-**[sentence.derived.elapsed]** `<unit> elapsed from <path> to <path>` is a number: the time from the first path to the second, in `seconds`, `minutes`, `hours`, `days` or `weeks`, which are 1, 60, 3600, 86400 and 604800 seconds. It's rounded down to 6 decimal places, so 36 hours is `1.5` days and one second is `0.000011` days, and every runtime prints the same digits. Each path is read as any other path in the sentence is, and `to` between them is a word of the grammar, so a field called `to` is written `.to`. Both values must be times as [time.format](semantics.md#compare_time) says, both RFC 3339 strings, both dates, which are whole days apart, or both numbers, read as seconds to the nearest microsecond. A number must be from -9000000000 to 9000000000, about the years 1684 to 2255, so a time in milliseconds fails instead of being read as seconds. Anything else, and one string with one number, fails as `unusable`, a missing path as `absent` and a `null` one as `null`, and the worst of the two wins, as for `is before`. If the second time is before the first there is no sensible number, so the check fails as `value`. Two equal times are 0. The phrases that follow are the ones [sentence.derived.compare](#derived-values) lists:
+<!-- examples: sentence.derived.count -->
 
-```yaml
-within_limit: days elapsed from first_seen_ts to now_ts is less than $params.max_days named by severity
-```
+**Examples**
 
-It's a number like a `count of`, so it goes where one does: at the start of an assertion, on its own line of a list under `assert` or after the `for` line, as a term of `plus`, as the right side of a phrase, in the `whose` of a `count of`, a `sum of` or an `every`, and before `is between`. In a `whose`, an item whose end is before its start has no number, so it's left out, as any item whose condition fails with `value` is. After `every` or `some` and in a `from` line, the spec doesn't say yet, see [OPEN.md](OPEN.md#sentences-the-spec-doesnt-say-enough-about-yet). Months and years have no fixed length, so `months elapsed from` and `years elapsed from` don't read as this phrase.
+| Check                                             | Input                                                                                   | Result                                     |
+|---------------------------------------------------|-----------------------------------------------------------------------------------------|--------------------------------------------|
+| `count of findings is 2`                          | `{"releases": [{"findings": [{"id": 1}, {"id": 2}, {"id": 3}], "id": "r1"}]}`           | value, count of findings is 3              |
+| `count of findings whose severity is "high" is 1` | `{"releases": [{"findings": [{"severity": "high"}, {"severity": "low"}], "id": "r1"}]}` | satisfied                                  |
+| `count of pull_requests.commits is 3`             | `{"releases": [{"pull_requests": [], "id": "r1"}]}`                                     | value, count of pull_requests.commits is 0 |
 
-**[sentence.derived.compare]** A derived value only goes with `is`, `equals`, `is not`, `does not equal`, `is ... within`, `equals ... within`, `is not ... within`, `does not equal ... within`, `is at least`, `is at most`, `is more than`, `is less than`, `is between` and `is not between`. `count of approvers is empty` is written wrong, and so is `days elapsed from a to b is empty`.
+<!-- end examples -->
+
+**[sentence.derived.sum]** `sum of <path>` MUST add up the values the path ends at, and with `whose` or `that` only the values that pass. Its focus is the number it adds, which has no fields, so each of these MUST make the line written wrong, with the problem after it, where `<k>` is the first such name:
+
+- a `whose` that reads a name against the focus, on either side, a `named by` key included: `whose <k>: "sum of" adds up numbers, which have no fields: to keep numbers by their value, write "that" instead of "whose"`
+- a `that` with a name on its right read against the focus, a `named by` key included: `that <k>: "sum of" adds up numbers, which have no fields, so <k> can't be read from one: to read the subject's <k>, write "<subject>.<k>"`, where `<subject>` is the subject's name, and the problem stops before `: to read` when that name would need double quotes or the requirement has no subject
+
+A name read from a root, like `$params`, an alias, a part, a parent or the subject's name, and a written value MUST NOT make the line written wrong. A `count of` whose `whose` or `that` reads a name against the focus MUST NOT be written wrong this way, because its focus can be an object.
+
+Follows from:
+
+- [tally.walk](semantics.md#counts-and-sums-in-sentences), [tally.sum](semantics.md#counts-and-sums-in-sentences), [tally.whose](semantics.md#counts-and-sums-in-sentences): how the path is walked, what is added, that a sum over no items is 0 and that numbers are added as decimals.
+- [sentence.resolve.clause](#where-a-name-resolves): which names a `whose` or a `that` reads against the focus.
+
+<!-- examples: sentence.derived.sum -->
+
+**Examples**
+
+| Check                                                         | Input                                                                                     | Result                        |
+|---------------------------------------------------------------|-------------------------------------------------------------------------------------------|-------------------------------|
+| `sum of items.usd is 30`                                      | `{"releases": [{"items": [{"usd": 10}, {"usd": 25}], "id": "r1"}]}`                       | value, sum of items.usd is 35 |
+| `sum of items.usd is 0`                                       | `{"releases": [{"items": [], "id": "r1"}]}`                                               | satisfied                     |
+| `sum of duration of tests whose kind is "unit" is at most 15` | `{"builds": [{"id": "b1", "tests": [{"kind": "e2e"}, {"duration": 4, "kind": "unit"}]}]}` | satisfied                     |
+
+<!-- end examples -->
+
+**[sentence.derived.plus]** `<term> plus <term>` MUST add numbers, and a term MUST be a path, a number, a `count of`, a `sum of` or an elapsed time. A `whose` or a `that` MUST end the terms before it, so `count of x whose n is m plus k is t` MUST read one way: `m plus k` is the condition's right side, and nothing is added to the count. A term added to a `count of` or a `sum of` with a `whose` goes before it, like `k plus count of x whose n is m is t`. On the right side of a phrase, a `count of` or a `sum of` with a `whose` MUST make the line written wrong, with `doesn't parse`.
+
+Follows from:
+
+- [tally.sum](semantics.md#counts-and-sums-in-sentences): the terms are added as decimals.
+- [tally.fail](semantics.md#counts-and-sums-in-sentences): the sum fails as its worst term does.
+- [sentence.derived.elapsed](#derived-values): an elapsed time is a term.
+- [tally.whose](semantics.md#counts-and-sums-in-sentences): a `count of` or a `sum of` in a `whose` that starts at a root is read.
+
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
+
+<!-- examples: sentence.derived.plus -->
+
+**Examples**
+
+| Check                              | Input                                                               | Result                                  |
+|------------------------------------|---------------------------------------------------------------------|-----------------------------------------|
+| `base plus 2 is 5`                 | `{"releases": [{"base": 4, "id": "r1"}]}`                           | value, base plus 2 is 6                 |
+| `fee plus sum of items.usd is 0.3` | `{"releases": [{"fee": 0.2, "items": [{"usd": 0.1}], "id": "r1"}]}` | satisfied                               |
+| `total is base plus 2`             | `{"releases": [{"total": 6, "base": 3, "id": "r1"}]}`               | value, total is 6, and base plus 2 is 5 |
+
+<!-- end examples -->
+
+**[sentence.derived.elapsed]** `<unit> elapsed from <path> to <path>` MUST read into an `elapsed` side, with the unit `seconds`, `minutes`, `hours`, `days` or `weeks`. `months` and `years` have no fixed length, so a line with one of them in the unit's place MUST be written wrong. Each path MUST be read as any other path of the sentence is. The elapsed time MAY go wherever a `count of` can: at the start of an assertion, as a term of `plus`, as the right side of a phrase, in the `whose` of a `count of`, a `sum of` or an `every`, and before `is between`. In a `whose`, an item whose end is before its start MUST be left out, as an item whose condition fails with `value` is. After `every` or `some`, and in a `from` line, the spec doesn't say yet what it does, see [OPEN.md](OPEN.md#sentences-the-spec-doesnt-say-enough-about-yet).
+
+Follows from:
+
+- [tally.elapsed](semantics.md#counts-and-sums-in-sentences): the number in each unit, its rounding, which values are times, and that an end before the start fails as `value`.
+- [tally.fail](semantics.md#counts-and-sums-in-sentences): a path that can't be read fails the side with its cause, and the worst of the two wins.
+- [sentence.words](#words-a-field-cant-be-called): `to` is a word of the grammar, so a field called `to` is written `.to`.
+- [sentence.whose.item](#every-some-and-whose): a `whose` keeps only the items that pass.
+- [sentence.derived.compare](#derived-values): the phrases that can follow.
+
+<!-- examples: sentence.derived.elapsed -->
+
+**Examples**
+
+| Check                                                            | Input                                                                                                | Result                                                                |
+|------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------|
+| `days elapsed from started to ended is 1.5`                      | `{"vulns": [{"id": "v1", "started": 100, "ended": 129700}]}`                                         | satisfied                                                             |
+| `days elapsed from .to to .days is 1`                            | `{"vulns": [{"id": "v1", "to": 0, "days": 86400}]}`                                                  | satisfied                                                             |
+| `count of xs whose days elapsed from started to ended is 1 is 2` | `{"vulns": [{"id": "v1", "xs": [{"started": 0, "ended": 86400}, {"started": 0, "ended": 172800}]}]}` | value, count of xs whose days elapsed from started to ended is 1 is 1 |
+
+<!-- end examples -->
+
+**[sentence.derived.compare]** A `count of`, a `sum of`, a `plus` or an elapsed time MAY be followed by `is`, `equals`, `is not`, `does not equal`, `is ... within`, `equals ... within`, `is not ... within`, `does not equal ... within`, `is at least`, `is at most`, `is more than`, `is less than`, `is between` and `is not between`. Any other phrase after one of them MUST make the line written wrong, with `"<phrase>" can't follow a "count of", a "sum of" or a "plus"`.
+
+Follows from:
+
+- [sentence.phrase.aliases](#phrases): `is equal to` reads as `is` or `equals`.
+
+<!-- examples: sentence.derived.compare -->
+
+**Examples**
+
+| Check                                       | Input                                                                                 | Result                        |
+|---------------------------------------------|---------------------------------------------------------------------------------------|-------------------------------|
+| `sum of items.usd equals total within 0.01` | `{"releases": [{"items": [{"usd": 0.1}, {"usd": 0.2}], "total": 0.305, "id": "r1"}]}` | satisfied                     |
+| `count of findings does not equal limit`    | `{"releases": [{"findings": [{"id": 0}, {"id": 1}], "limit": 3, "id": "r1"}]}`        | satisfied                     |
+| `count of findings is less than 2`          | `{"releases": [{"findings": [{"id": 0}, {"id": 1}], "id": "r1"}]}`                    | value, count of findings is 2 |
+
+<!-- end examples -->
+
+**[sentence.derived.fail]** `count of` and `sum of` MUST fail on a list that's missing, `null` or not a list as `every` and `some` fail on the list they walk, and `sum of` MUST fail on a value to add that isn't a number as [tally.sum](semantics.md#counts-and-sums-in-sentences) says.
+
+Follows from:
+
+- [walk.lists](semantics.md#every-and-some), [tally.walk](semantics.md#counts-and-sums-in-sentences): a list that's missing, `null` or not a list fails as `absent`, `null` or `unusable`.
+- [tally.sum](semantics.md#counts-and-sums-in-sentences): a value to add that's missing fails as `absent`, `null` as `null`, and anything else that isn't a number as `unusable`.
+
+<!-- examples: sentence.derived.fail -->
+
+**Examples**
+
+| Check                    | Input                                                                 | Result                                                       |
+|--------------------------|-----------------------------------------------------------------------|--------------------------------------------------------------|
+| `count of findings is 2` | `{"releases": [{"id": "r1"}]}`                                        | absent, findings is missing                                  |
+| `sum of items.usd is 30` | `{"releases": [{"items": [{"usd": 10}, {"usd": "20"}], "id": "r1"}]}` | unusable, item 2 of items: usd is "20", which isn't a number |
+| `sum of items.usd is 30` | `{"releases": [{"items": null, "id": "r1"}]}`                         | null, items is null                                          |
+
+<!-- end examples -->
 
 ## The `for` line
 
-**[sentence.for.line]** A check can have a `for` line before its `assert`. It holds one or two items separated by `, `, and each item is `every` or `some`, a path, an optional `whose` with `and`, and `as` an alias, or picks one item as [sentence.for.pick](#the-for-line) says:
+**[sentence.for.line]** A check written with `assert` MAY have a `for` line, which holds one or two items separated by `, `. Each item MUST be `every` or `some`, a path, an optional `whose` with its conditions, and `as` and an alias, or pick one item as [sentence.for.pick](#the-for-line) says. The items MUST nest left to right, so a later item MAY read an earlier item's alias. A third item MUST make the check written wrong, with `for: a for line holds two items at most`. A problem with the `for` line, its `whose` included, MUST be listed under the check with `for: ` in front, like `for: doesn't parse` or `for: values of mixed types`, apart from an alias named like a subject or a part, as [sentence.for.alias](#the-for-line) says.
 
-```yaml
-peer_approved:
-  description: Someone other than the author approved every pull request
-  for: every pull_requests as pr, some pr.approvers whose state is "APPROVED" as approver
-  assert: approver.username does not equal pr.author
-```
+Follows from:
 
-Items nest left to right, so a later one can use an earlier alias, as `pr.approvers` does. A third item is written wrong, because two is the one level of nesting Rego gives. A problem with the `for` line, its `whose` included, is listed under the check with `for: ` in front, like `for: doesn't parse` or `for: values of mixed types`.
+- [sentence.check](#the-shape-of-a-sentence): the fields of a check written as an object.
+- [for.walk](semantics.md#for), [for.try](semantics.md#for), [for.pass](semantics.md#for): how each item is walked, how a later item is walked again for each item of the first, and how the check passes.
 
-**[sentence.for.scope]** In `assert` and in a later item, a bare first key is the subject's field and an item is reached by its alias. Inside an item's own `whose`, a bare key is that item's field. So in `for: some approvals whose role is "qa" as approval` with `assert: approval.approved_at is before started_at`, `role` is the approval's and `started_at` the subject's.
+**[sentence.for.scope]** In `assert` and in a later item of a `for` line, a bare first key MUST resolve from its root as [sentence.resolve.root](#where-a-name-resolves) says, so one that isn't an alias, a part, a parent's name or the subject's own name reads the subject's field, and an item MUST be read through its alias. Inside an item's own `whose`, a bare first key MUST read that item's field.
 
-The first name on the left of a `whose` is the item's field even when an alias has the same name ([sentence.resolve.clause](#where-a-name-resolves)), because "deployments whose env is prod" can only mean the deployment's `env`. On the right side of a `whose`, and on the right side after a one-line `every` or `some`, a bare name that's an alias is the alias, and a field with that name is written with a dot: the item's in a `whose`, and the subject's after `every` or `some` ([sentence.resolve.dot](#where-a-name-resolves)). With `for: every environments as env, …`:
+Follows from:
 
-| sentence                                             | reads                                              |
-| ---------------------------------------------------- | -------------------------------------------------- |
-| `some deployments whose env is "prod"`               | the deployment's `env`                             |
-| `some deployments whose environment equals env.name` | the deployment's `environment`, the alias's `name` |
-| `every deployments.region does not equal env`        | each deployment's `region`, the alias `env`        |
-| `every deployments.region does not equal .env`       | each deployment's `region`, the subject's `env`    |
+- [sentence.resolve.root](#where-a-name-resolves): on the lines under a `for` line, a name resolves from its root, so a bare name is the subject's field.
+- [sentence.resolve.clause](#where-a-name-resolves): an item's `whose` is a relative clause about the item, whose left side reads the item's field even when an alias has its name.
+- [sentence.resolve.dot](#where-a-name-resolves): a field named like an alias is written with a dot, the item's in a `whose` and the subject's after a one-line `every` or `some`.
+- [sentence.path.start](#paths): an alias shadows a field with the same name.
 
-**[sentence.for.alias]** An alias is a bare word that isn't `params`, `input` or a word of the grammar, like `every`, `as` or `empty`. For the rest of the check it shadows a field with the same name, the subject's or an item's, everywhere but on the left side of a `whose` ([sentence.for.scope](#the-for-line)). A dot in front, like `.env`, reads the field. The same alias on two items of the line is written wrong with `for: <x> is given twice`. An alias named like a subject, the check's own, a parent or any other in the policy, is written wrong with `<alias> can't be an alias: it's a subject's name`, and one named like a part of the check's own subject, of a parent or grandparent subject, or of a subject they narrow, with `<alias> can't be an alias: it's a part of <subject>`, naming the subject that declares the part. A name always means one thing, so nobody has to wonder whether it reads the subject or the alias, and a bare name never reads the parent when the item lacks the field. A bare word after `named by` that no `for` line gives is also written wrong, with `unknown alias <word>`.
+**[sentence.for.alias]** For the rest of the check, an alias MUST read what it stands for in place of a field with the same name, the subject's or an item's, everywhere but on the left side of a `whose`. `params`, `input` and a word of the grammar MUST NOT be an alias, and MUST make the check written wrong, with `for: <word> can't be an alias`. Each of these MUST make the check written wrong too, with the problem after it:
 
-**[sentence.for.fail]** Each item fails closed as a one-line `every` or `some` does: `some` over an empty list fails, `every` over one fails unless the item says `if any`, a missing or non-list path fails as `absent`, `null` or `unusable`, and an item a `whose` can't decide fails the try with its cause.
+- the same alias on two items of the line: `for: <alias> is given twice`
+- an alias named like a subject of the policy, the check's own, a parent or any other: `<alias> can't be an alias: it's a subject's name`
+- an alias named like a part of the check's own subject, of a parent or grandparent subject, or of a subject they narrow: `<alias> can't be an alias: it's a part of <subject>`, where `<subject>` is the subject that declares the part
+- a bare key after `named by` on the line that is an alias the line gives only at that item or a later one: `for: unknown alias <alias>`
 
-**[sentence.for.pick]** An item can start with a position instead of `every` or `some`, as [sentence.path.index](#paths) writes it, and then its alias stands for one item: `for: last of commits as last_commit`. An index in brackets doesn't pick, so `t[0] as i` is written wrong: write `first of t as i`. After the path and an optional `whose`, `sorted by` and a field counts the position in the order of that field instead of the list's:
+Follows from:
 
-```yaml
-not_last_author:
-  for: last of commits sorted by timestamp as last_commit, some approvers as approver
-  assert: approver.username does not equal last_commit.author_username
-```
+- [sentence.path.start](#paths), [sentence.resolve.clause](#where-a-name-resolves): an alias shadows a field with the same name, apart from the left side of a `whose`.
+- [sentence.resolve.dot](#where-a-name-resolves): a dot in front, like `.env`, reads the field.
+- [sentence.path.dynamic](#paths): any other bare key after `named by` is a field.
+- [for.named_by](semantics.md#for): an alias is given before it's used.
 
-`first of commits sorted by timestamp` is the earliest commit, `last of` the latest, and `item 2 from last of` the second latest. The field can hold numbers, RFC 3339 times or dates. `alphabetically` after the field orders strings instead, code point by code point as [sentence.phrase.alphabetical](#phrases) says, so `first of owners sorted by name alphabetically` is the first name and `last of` the last. There's no word for the reverse order, because `last of` and `item 2 from last of` count from the other end. The field is the item's, even when it's named like the subject, a parent subject or a part, so with a parent `s`, `sorted by s` sorts by each item's `s`. It can't start with `$params`, `$input` or a position, and brackets after it pick a position in the field, as in `sorted by ts[0]`. A field with the same name as a `for` alias is written with a dot, `sorted by .c`, and without one it's written wrong, with `"sorted by" reads a field of the item, not c: write ".c"`, so that it can't be read as the alias. `sorted by` after `every` or `some` is written wrong, since they read every item, and so is `, if any,` with a position, since an empty list has nothing to pick. A field of the picked item is read through its alias, `last_commit.author_username`. SDLC-CTRL-0007 needs it: the approver can't be whoever pushed the last commit, though they may have pushed earlier ones while pairing. When the picked item is the second, its `whose` can read the first item's alias, and the pick is made again for each item of the first list: with `every xs as p, first of ys whose k is p.k as q`, each `p` gets the first `y` whose `k` is its own. `sorted` is the word spreadsheets use, so control owners know it, and no field in the corpus has that name. `latest` and `earliest` could come later as shorter words for times, if control owners ask for them.
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 
-**[sentence.for.comma]** The `, ` between items can't be confused with the `, ` between values, because the next item starts with `every`, `some` or a position and a value can't. The tokenizer reads `for: some approvals whose role is one of "qa", "dev" as approval, every commits as commit` one way.
+**[sentence.for.fail]** Each item of a `for` line MUST fail as a one-line `every` or `some` over its path does: `some` over an empty list fails, and so does `every` unless the item says `if any`, a path that's missing, `null` or not a list fails as `absent`, `null` or `unusable`, and an item a `whose` can't decide fails the try with its cause.
 
-**[sentence.for.assert]** A `for` line can have several assertions under `assert`, as [sentence.assert.list](#the-shape-of-a-sentence) says. sdlc-policies 0007's peer approval needs that: an approver who approved, isn't the author and approved after every commit.
+Follows from:
+
+- [for.walk](semantics.md#for), [for.pass](semantics.md#for): how an item is walked and how its failures fail the check.
+- [walk.lists](semantics.md#every-and-some), [sentence.every.empty](#every-some-and-whose), [sentence.every.if_any](#every-some-and-whose), [sentence.whose.undecided](#every-some-and-whose): how a one-line `every` or `some` fails.
+
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
+
+**[sentence.for.pick]** An item MAY start with a position in place of `every` or `some`, and then its alias MUST stand for one item. After the path and an optional `whose`, `sorted by` and a field of the item, optionally followed by `alphabetically`, MAY order the items before the position counts. That field MUST be the item's, even when it is named like the subject, a parent subject or a part, and brackets after it MUST pick a position in the field. Each of these MUST make the check written wrong, with the problem after it, and the last three SHOULD give that text:
+
+- an index in brackets in place of a position, like `t[0] as i`: `for: an item starts with "every", "some" or a position, like "last of"`
+- `sorted by` after `every` or `some`: `for: "sorted by" goes after a position, like "last of", not after "every" or "some"`
+- a field after `sorted by` that starts with `$params`, `$input` or a position: `for: "sorted by" reads a field of each item`
+- a field after `sorted by` named like a `for` alias, without a dot: `for: "sorted by" reads a field of the item, not <name>: write ".<name>"`
+- `, if any,` with a position: `for: "if any" can't go with a position`
+
+Follows from:
+
+- [sentence.path.index](#paths): how a position is written.
+- [for.pick](semantics.md#for): which item is picked, how `sorted by` and `alphabetically` order the items, and that a second item that reads the first one's alias is picked again for each item of the first list.
+- [sentence.resolve.clause](#where-a-name-resolves): the field after `sorted by` is the item's.
+- [sentence.resolve.root](#where-a-name-resolves): a field of the picked item is read through its alias.
+
+**[sentence.for.comma]** On a `for` line, a `, ` followed by `every`, `some` or a position MUST start the next item, because a value can't start with one of them, so a `, ` between values MUST NOT end an item.
+
+**[sentence.for.assert]** A check with a `for` line MAY have several assertions, in a list under `assert` or joined with `and`, and they MUST be tried together for the items of the line.
+
+Follows from:
+
+- [sentence.assert.list](#the-shape-of-a-sentence): a list under `assert` and a line with `and` read the same.
+- [for.try](semantics.md#for): with each alias standing for its item, an item passes when all the checks pass.
 
 ## The grammar
 
-**[sentence.grammar]** [`sentences.abnf`](sentences.abnf) is the grammar, in ABNF as RFC 5234 writes it. It says which strings are a check (`check`), a `for` line (`for-line`), a `from` line (`from-line`), and an example's `when` line (`when-line`) and `for` line (`example-for-line`, see [when.for](#examples)), and it's what an implementation parses. The phrases below say what each form means. When the two disagree, the grammar is the syntax and the phrase is wrong.
+**[sentence.grammar]** [`sentences.abnf`](sentences.abnf) is the grammar, in ABNF as RFC 5234 writes it, of a check (`check`), a `for` line (`for-line`), a `from` line (`from-line`), and an example's `when` line (`when-line`) and `for` line (`example-for-line`). An implementation MUST parse these strings as it says, and where a phrase rule says otherwise, the grammar wins and the phrase rule is the one to fix. A run of spaces between two words MUST read as one space, and a list of values MAY be written with or without a space after each comma. What ABNF can't say is in the rules under Follows from.
 
-Some rules can't be said in ABNF, so they're here:
+Follows from:
 
-- A bare first key is never a word of the grammar, see [sentence.words](#words-a-field-cant-be-called). A `for` alias isn't one either, nor `params` or `input`. The subject's name is a bare key like any other, so the grammar can't tell it from a field, and [sentence.path.subject](#paths) says what follows it.
-- Which bare first key is a subject's field, an item's field, a `for` alias or a subject's name depends on where the sentence is, see [sentence.path.start](#paths), [sentence.for.scope](#the-for-line) and [sentence.subject.own](#subjects).
-- A `for` line has two items at most, see [sentence.for.line](#the-for-line).
-- `is`, `equals` and `is equal to` read the same, as do `is one of` and `is in`, and the report picks the spelling, see [sentence.print.canonical](#printing-the-sentence).
-- A run of spaces between two words reads as one, and a list of values can be written with or without a space after each comma. The report prints one space and `, `.
-- The bounds of `is between` are in order, a string in `matches` is a valid regular expression, and a `for` alias is given once, or the sentence is written wrong.
+- [when.for](#examples): an example's `for` line.
+- [sentence.words](#words-a-field-cant-be-called), [sentence.for.alias](#the-for-line): a bare first key is never a word of the grammar, an alias is never one, nor `params` or `input`, and an alias is given once.
+- [sentence.path.subject](#paths): what follows the subject's name, which the grammar can't tell from a field.
+- [sentence.path.start](#paths), [sentence.for.scope](#the-for-line), [sentence.subject.own](#subjects): what a bare first key reads, by where the sentence is.
+- [sentence.for.line](#the-for-line): a `for` line has two items at most.
+- [sentence.phrase.aliases](#phrases), [sentence.phrase.one_of](#phrases), [sentence.print.canonical](#printing-the-sentence): `is`, `equals` and `is equal to` read the same, as do `is one of` and `is in`, and the report prints one spelling, with one space and `, `.
+- [sentence.phrase.between](#phrases), [sentence.phrase.matches](#phrases): bounds out of order and an invalid regular expression are written wrong.
 
-A grammar word only needs quoting or a dot when it's the first key, so `a`, `an`, `in`, `on` and `of` cost nothing in ordinary paths.
+<!-- examples: sentence.grammar -->
+
+**Examples**
+
+| Check                 | Input                                  | Result    |
+|-----------------------|----------------------------------------|-----------|
+| `x  is   "a"`         | `{"things": [{"id": "t1", "x": "a"}]}` | satisfied |
+| `x is one of "a","b"` | `{"things": [{"id": "t1", "x": "a"}]}` | satisfied |
+
+<!-- end examples -->
 
 **[sentence.ends]** Whitespace at either end of a sentence, a `for` line, a `from` line, or the path of an `identified_by` or a part, MUST be dropped before it's read, so a YAML block like `assert: |`, which ends in a newline, reads as the sentence it holds. Whitespace is every character Unicode gives the `White_Space` property: tab, line feed, vertical tab, form feed, carriage return and space (U+0009 to U+000D and U+0020), next line (U+0085), no-break space (U+00A0), ogham space mark (U+1680), the spaces from en quad to hair space (U+2000 to U+200A), line separator (U+2028), paragraph separator (U+2029), narrow no-break space (U+202F), medium mathematical space (U+205F) and ideographic space (U+3000). A byte order mark (U+FEFF) and a zero-width space (U+200B) aren't whitespace, so a sentence that starts with one MUST be written wrong. Inside a sentence only spaces separate words, so a sentence with a tab or a no-break space between two words MUST be written wrong too.
 
@@ -1408,43 +1577,33 @@ Follows from:
 
 <!-- end examples -->
 
-**[sentence.derived.fail]** `count of` and `sum of` over a list that's missing, `null` or not a list fail as `absent`, `null` or `unusable`. A number to add that's missing fails as `absent`, `null` as `null`, and anything else that isn't a number as `unusable`. `every` and `some` fail the same way on the list they walk.
-
 ## Written wrong
 
-**[sentence.written_wrong.slot]** A sentence that doesn't parse is written wrong, as any check that can't be read into the model is (see [written_wrong](semantics.md#the-model-of-a-check)). `$well_formed` lists it, and the requirement gets no other row. Because the grammar is flat, the message can name the slot, what it expected and the column:
+**[sentence.written_wrong.slot]** A sentence that doesn't parse MUST be written wrong, as any check that can't be read into the model is. Its problem SHOULD name the slot, what it expected there and the column, counting from 1. These problems MUST be:
 
-| sentence                                                 | `$well_formed` says                                                             |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `environment is "prod`                                   | `unclosed quote at column 16`                                                   |
-| `every commits.signed`                                   | `nothing after the path at column 21: expected a phrase, like "is" or "exists"` |
-| `sum of stages.usd equals total within`                  | `"within" needs a number after it`                                              |
-| `some approvers, if any, is not empty`                   | `"if any" can't go with "some"`                                                 |
-| `every pull_requests some approvers.state is "APPROVED"` | `two quantifiers in one sentence: put them on a for line`                       |
-| `x is at least 1e400`                                    | `number out of range: 1e400`                                                    |
-| `l equals 1234567890.1209567890`                         | `number with more than 15 significant digits: 1234567890.1209567890`            |
-| `items[9007199254740992] does not exist`                 | `9007199254740992 can't be a list position`                                     |
+- a quote that isn't closed: `unclosed quote at column <n>`, the column of the quote
+- a path with nothing after it: `nothing after the path at column <n>: expected a phrase, like "is" or "exists"`, the column after the path
+- `within` with no number after it: `"within" needs a number after it`
+- a second `every` or `some` in one sentence: `two quantifiers in one sentence: put them on a for line`
 
-**[sentence.written_wrong.self]** A sentence that compares a path with itself is written wrong, because it could only pass or only fail. That's `is`, `equals`, `is not` or `does not equal` a field, with or without `within`, the order and time phrases, `starts with`, `ends with`, `does not start with`, `does not end with` and the alphabetical phrases, when the field on the right is read from the same place as the path:
+Follows from:
 
-- the same path, in an assertion or a `whose`, like `x is at least x` or `whose type equals type`
+- [written_wrong](semantics.md#the-model-of-a-check), [well_formed](semantics.md#requirements): a check that can't be read makes the `$well_formed` row fail, and the requirement gets no other row.
+- [written_wrong.row](#written-wrong): how the `$well_formed` row lists the problem.
+- [sentence.value.scalar](#values): the problems of a number out of range or with too many digits.
+- [sentence.path.brackets](#paths): the problem of a position too large.
+- [sentence.every.if_any](#every-some-and-whose): the problem of `if any` with `some`.
 
-After `every` or `some`, the right side resolves from the subject ([sentence.resolve.root](#where-a-name-resolves)), so `every conditions.type equals type` compares each condition's `type` with the subject's, and isn't written wrong, and neither is `every conditions.type equals .type`.
+**[sentence.written_wrong.self]** A sentence that compares a path with itself MUST be written wrong, because it could only pass or only fail. That's `is`, `equals`, `is not` or `does not equal` a field, with or without `within`, the order and time phrases, `starts with`, `ends with`, `does not start with`, `does not end with` and the alphabetical phrases, when the field on the right is read from the same place as the path, in an assertion or a `whose`. `contains`, `is in` and a right side with `plus` MUST NOT be written wrong this way. A line MUST list this problem only when it has no other, or when its other problems are all `unknown name $<word>`. The problem MUST be:
 
-The sentence lists this problem when it has no other, or when its other problems are all `unknown name $<word>`, like `x is x and y is $foo`. With any other problem, this one is left out.
+- in an assertion: `<path> is compared with itself`
+- in a `whose`: `<path> is compared with itself, because in a "whose" it's read from the item: to read the subject's <path>, write "<subject>.<path>"`, where `<subject>` is the subject's name, and it ends before `: to read` when that name would need double quotes or the requirement has no subject
+- in a `from` line's conditions: `whose: <path> is compared with itself`
 
-Most often the writer meant the subject's field. In a `whose` the message says how to read it, with the subject's name followed by the whole path: `to read the subject's m.b, write "pr.m.b"`. It says the same after `every`, `some`, `count of` and `sum of`, in an `any_of` option and on a `for` item. When the subject's name would need double quotes, like `my pr` or `empty`, or the requirement has no subject, there's no way to write it, so the message ends after `because in a "whose" it's read from the item`. In a `from` line's conditions it says `whose: x is compared with itself` and nothing more:
+Follows from:
 
-| sentence                                                   | `$well_formed` says                                                                                                            |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `x is at least x`                                          | `x is compared with itself`                                                                                                    |
-| `for: some conditions whose type equals type as condition` | `for: type is compared with itself, because in a "whose" it's read from the item: to read the subject's type, write "pr.type"` |
-| `count of xs whose x equals x is 2`                        | `x is compared with itself, because in a "whose" it's read from the item: to read the subject's x, write "pr.x"`               |
-| `count of xs whose x equals x is 2`, subject `my pr`       | `x is compared with itself, because in a "whose" it's read from the item`                                                      |
-
-`contains`, `is in` and a right side with `plus` can go either way, so they're left alone.
-
-`environment is prod` and `approved_by is empy` parse, as comparisons with a field called `prod` or `empy`, unless the subject has no such field. That's the one mistake the grammar can't catch, so the message for a missing field in an `is` argument should suggest quotes.
+- [sentence.resolve.root](#where-a-name-resolves): after `every` or `some`, the right side reads the subject, so the same name there is another place, with or without a dot.
+- [sentence.for.line](#the-for-line), [sentence.check](#the-shape-of-a-sentence), [sentence.any_of.written_wrong](#the-shape-of-a-sentence): what goes in front of a problem on a `for` line, on a line of a list and in an `any_of` option.
 
 **[written_wrong.row]** A check [written wrong](semantics.md#the-model-of-a-check) makes the `$well_formed` row list it in its `inputs`, after `count(checks)` and `require`, in three groups: the requirement's own fields first, then the fields of its subjects, named `subjects.<subject>.<field>` like `subjects.deployment.from`, then its checks, named `checks.<name>`. Each group is sorted by name as the report writes it, quotes and escapes included, by code point, with the list of what's wrong, sorted. An `ergo_spec`, `description` or `meta` of the policy that's written wrong, and each top-level field the policy doesn't take ([policy.unknown_fields](#policies)), come last, named `policy ergo_spec`, `policy description`, `policy meta` or `policy` and the field's name, like `policy test`, and sorted by name, in words and not as a path, because a name that starts with `$` is one a check can read.
 
@@ -1456,23 +1615,50 @@ Most often the writer meant the subject's field. In a `whose` the message says h
 
 ## Printing the sentence
 
-**[sentence.print.canonical]** The report's `expression` is the sentence printed from its parse in one spelling: single spaces, `is` and `is not` before a value and `equals` and `does not equal` before a field, `is one of` before written values and `is in` before a path, no alias, a string in single quotes when it holds a backslash but no single quote, no two backslashes in a row, no backslash at the end and no control character, and in double quotes with JSON escapes otherwise, a dot in front of a field only where [sentence.path.argument](#paths) needs one or where an alias has the same name, and the same where the name of another subject of the policy starts a `from` line written with a dot, like `.artifact.p` (the line without the dot is a child subject of `artifact`), numbers in their plain form ([sentence.print.numbers](#printing-the-sentence)), and values separated by `, `. Parsing the printed sentence reads the same check.
+**[sentence.print.canonical]** The report's `expression` SHOULD be the sentence printed from its parse in one spelling, so that parsing it reads the same check. The spelling has:
 
-**[sentence.print.order]** `whose` conditions and assertions joined with `and` print in the order the author wrote them. The report stays byte for byte the same when the same policy runs again on the same input. That rule is for the same policy, not for two policies that mean the same: `A and B` and `B and A` print differently, because the order changes neither what passes nor the cause, and sorting would have to reach `assert` lists too, and could never reach `for` items, whose order is their nesting. A row's `inputs` stay sorted by name, because they're values that were read, not a sentence.
+- single spaces, and values separated by `, `
+- `is` and `is not` before a value, and `equals` and `does not equal` before a field
+- `is one of` before written values, and `is in` before a path
+- no other spelling of a phrase, like `is equal to`
+- a string in single quotes when it holds a backslash but no single quote, no two backslashes in a row, no backslash at the end and no control character, and in double quotes with JSON escapes otherwise
+- a dot in front of a field only where [sentence.path.argument](#paths) needs one or where an alias has the same name, and where the name of another subject of the policy starts a `from` line written with a dot, like `.artifact.p`, which without the dot would start a child subject of `artifact`
+- numbers in their plain form
 
-**[sentence.print.same]** For a sentence written that way, the printed form is byte for byte what the author wrote. Every line in the corpus prints back unchanged, the regular expression `entry does not match '^[A-Za-z0-9._-]+\s*(>=|<=|~=|!=|<|>)'` included, because its single quotes are the canonical spelling.
+Follows from:
 
-**[sentence.print.numbers]** A number prints as its exact value in decimal, with every digit, no exponent, no zero at the end of a fraction and no `.` when it's whole. A `-` is only printed for a value below zero. So `1e-7` prints `0.0000001`, `0.10e1` and `1.0` print `1`, `-1.2500E+2` prints `-125`, `-0` prints `0`, and `900719925474099` stays as written.
+- [sentence.print.numbers](#printing-the-sentence): the plain form of a number.
+- [sentence.phrase.aliases](#phrases): `is equal to` prints as `is` or `equals`.
 
-**[sentence.print.written_wrong]** A check that isn't a string or an object, or whose `assert`, `any_of`, `for` line or sentences are [written wrong](#written-wrong), still has an `expression`. It's printed from what was written instead of from a parse, so the reader sees the mistake. Each sentence and the `for` line are printed as written, with the whitespace at either end dropped ([sentence.ends](#the-grammar)), in the shape a check written right has: `for <line>: ` in front, lines joined with ` and `, and an `any_of` as [sentence.any_of.expression](#the-shape-of-a-sentence) says. A `description` or `meta` written wrong doesn't change it, so a check that's right apart from those prints from its parse. What can't be printed that way is written in angle brackets:
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
+
+**[sentence.print.order]** The `expression` SHOULD print the conditions of a `whose` and the assertions joined with `and` in the order they were written, never sorted, so the same policy prints the same each time it runs, and two policies that differ only in that order print differently.
+
+Follows from:
+
+- [all_of.inputs](semantics.md#all_of), [any_of.inputs](semantics.md#any_of): a row's `inputs` are sorted by name, because they are values that were read, not a sentence.
+
+**[sentence.print.same]** A sentence written in the spelling [sentence.print.canonical](#printing-the-sentence) gives SHOULD print back byte for byte as written. Every line in the corpus is written in that spelling.
+
+**[sentence.print.numbers]** A number in the `expression` SHOULD print as its exact value in decimal, with every digit, no exponent, no zero at the end of a fraction and no `.` when it's whole, and with a `-` only for a value below zero.
+
+**[sentence.print.written_wrong]** A check that isn't a string or an object, or whose `assert`, `any_of`, `for` line or sentences are written wrong, SHOULD still have an `expression`, printed from what was written. Each sentence and the `for` line SHOULD be printed as written, without the whitespace at either end, in the shape of a check written right: `for <line>: ` in front, lines joined with ` and `, and an `any_of` with its options. A `description` or `meta` written wrong SHOULD NOT change it. What can't be printed that way SHOULD be written in angle brackets:
 
 - a check that's neither a string nor an object: `<invalid check>`
 - an object with neither `assert` nor `any_of`: `<missing assert>`, without its `for` line
 - a line of `assert` that isn't a string: `<invalid assert>`, in the line's place
 - an `any_of` that isn't an object: `<invalid any_of>`, and an empty one: `one of: <empty options>`
-- an option that's an empty list: `<name>(<empty option>)`, and an option that isn't a string or a list of strings: `<name>(<invalid option>)`
+- an option that's an empty list: `<name>(<empty option>)`, and one that isn't a string or a list of strings: `<name>(<invalid option>)`
 
-A `for` that isn't a string, or that sits next to `any_of`, is left out, and an empty `assert` list prints as `""`. So `{"for": " every  xs ", "assert": [" x  is ", 3]}` prints `for every  xs: x  is and <invalid assert>`. One case is [still open](OPEN.md#where-ergorego-and-the-rust-engine-differ): sentences that read next to a field the check doesn't take or a `for` that isn't a string.
+A `for` that isn't a string, or that sits next to `any_of`, SHOULD be left out, and an empty `assert` list SHOULD print as empty text.
+
+Follows from:
+
+- [written_wrong](semantics.md#the-model-of-a-check): what is written wrong.
+- [sentence.ends](#the-grammar): the whitespace at either end of a sentence and a `for` line.
+- [sentence.any_of.expression](#the-shape-of-a-sentence): how an `any_of` prints.
+
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ), how a check prints when its sentences read but it has a field it doesn't take or a `for` that isn't a string
 
 ## Naming a path
 

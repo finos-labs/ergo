@@ -27715,7 +27715,7 @@
           "walk.kept",
           "location.each"
         ],
-        "shown": ["sentence.of.form"]
+        "shown": ["sentence.of.form", "sentence.derived.sum"]
       },
       {
         "description": "nothing kept: a sum over no item is 0",

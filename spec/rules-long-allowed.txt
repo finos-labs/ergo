@@ -11,16 +11,7 @@ policy.no_requirements
 policy.old_fields
 policy.unknown_fields
 policy.version
-sentence.check
-sentence.derived.elapsed
-sentence.derived.sum
-sentence.for.pick
-sentence.for.scope
-sentence.grammar
 sentence.operand.followed_by
 sentence.phrase.ignoring
-sentence.print.written_wrong
-sentence.written_wrong.self
-sentence.written_wrong.slot
 walk.flaws
 walk.inputs
