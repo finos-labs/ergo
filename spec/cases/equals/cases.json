@@ -2108,7 +2108,7 @@
   },
   {
     "description": "is null on a path whose named by key is a field that is null",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}, "picked": {"from": "things whose o named by k is null", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"key": "o named by k is null", "before": "m named by k is null", "count": "count of items whose o named by k is null is 1", "value": "m.n is null"}}, "p": {"subject": "picked", "min_subjects": 0, "checks": {"c": "id is present"}}}},
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}, "picked": {"from": "things whose o named by k is null", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"key": "o named by k is null", "before": "m named by k is null", "count": "count of items whose o named by k is null is 1", "value": "m.n is null"}}, "p": {"subject": "picked", "min_subjects": 0, "checks": {"c": "id exists"}}}},
     "cases": [
       {
         "description": "fails as null, because a field that can't be read never lets a check pass, while a null value on the path passes",
