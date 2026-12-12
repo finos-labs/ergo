@@ -149,6 +149,27 @@ _leaf_op_passed("lacks_type", check, subj) if {
 
 _json_types := {"list": "array", "string": "string", "number": "number", "boolean": "boolean", "object": "object"}
 
+_leaf_op_passed("has_date_time", check, subj) if {
+	v := _value_at(subj, check.path)
+	v != null
+	_date_time_of(check.kind, v)
+}
+
+_leaf_op_passed("lacks_date_time", check, subj) if {
+	v := _value_at(subj, check.path)
+	v != null
+	kind := check.kind
+	not _date_time_of(kind, v)
+}
+
+_date_time_of("date", v) if _date_shaped(v)
+
+_date_time_of("time", v) if _rfc3339_shaped(v)
+
+_date_time_of("date_time", v) if _date_shaped(v)
+
+_date_time_of("date_time", v) if _rfc3339_shaped(v)
+
 _leaf_op_passed("not_in", check, subj) if {
 	not check.ignoring
 	v := _value_at(subj, check.path)
