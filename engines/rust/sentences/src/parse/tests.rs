@@ -187,6 +187,19 @@ fn the_stop_after_a_chain_of_whose_conditions_is_the_same_when_the_memo_answers(
     );
 }
 
+#[test]
+fn a_stop_ends_after_the_word_or_the_string_it_is_at() {
+    let ends = |text: &str| {
+        let stop = check_stop(text);
+        (stop.column, stop.end)
+    };
+    assert_eq!(ends("x isnt 1"), (3, 7));
+    assert_eq!(ends("due is 202612-21"), (8, 17));
+    assert_eq!(ends("x$z"), (2, 4));
+    assert_eq!(ends("x is at least"), (14, 14));
+    assert_eq!(ends(r#"x is "a b" "c d""#), (12, 17));
+}
+
 fn read(text: &str) -> Vec<Assertion> {
     let parser = Parser::new(text, false);
     let (check, _) = parser

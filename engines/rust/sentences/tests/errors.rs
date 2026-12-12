@@ -28,6 +28,38 @@ fn expected(words: &[&str]) -> Vec<String> {
 }
 
 #[test]
+fn a_line_that_does_not_parse_gives_the_place_of_the_word_its_reading_stopped_at() {
+    let place = |errors: Vec<SyntaxError>| {
+        let error = errors
+            .into_iter()
+            .find(|error| error.message == "doesn't parse")
+            .expect("no doesn't parse");
+        (error.column, error.place.range())
+    };
+    assert_eq!(place(parse_check("x isnt 1").unwrap_err()), (Some(3), Some(2..6)));
+    assert_eq!(
+        place(parse_check("  it.age is at least  ").unwrap_err()),
+        (Some(17), Some(16..16))
+    );
+    assert_eq!(
+        place(parse_when("loans[0].due becomes 202612-21").unwrap_err()),
+        (Some(22), Some(21..30))
+    );
+    assert_eq!(
+        place(parse_example_for("every xs y as d").unwrap_err()),
+        (Some(10), Some(9..10))
+    );
+}
+
+#[test]
+fn a_message_that_names_a_column_keeps_it_and_has_no_place() {
+    let errors = parse_check("x is \"a").unwrap_err();
+    assert_eq!(errors[0].message, "unclosed quote at column 6");
+    assert_eq!(errors[0].column, Some(6));
+    assert_eq!(errors[0].place.range(), None);
+}
+
+#[test]
 fn every_kind_of_line_that_does_not_parse_says_where_its_reading_stopped() {
     assert_eq!(
         stop(parse_for("every items whose k is 1 j as i").unwrap_err()),
