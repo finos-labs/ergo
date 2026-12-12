@@ -1434,7 +1434,7 @@ _said_outcomes(row) := row if row.passed == true
 else := _said_outcomes_of(_unled_dropped(row))
 
 _said_outcomes_of(row) := object.union(row, {
-	"inputs": [_unfit_on_entry(i, unfit) | some i in _said_unusable(row.inputs, row.message)],
+	"inputs": [_unfit_on_entry(i, unfit) | some i in _said_unusable(row.inputs, row.message, row.cause)],
 	"failures": fs,
 }) if {
 	fs := [_said_entry(e) | some e in row.failures]
@@ -1483,13 +1483,17 @@ _said_entry(e) := object.union(e, {"failures": [_said_assertion(f) | some f in e
 
 else := _said_assertion(e)
 
-_said_assertion(e) := object.union(e, {"inputs": _said_unusable(e.inputs, e.message)}) if e.kind == "assertion"
+_said_assertion(e) := object.union(e, {"inputs": _said_unusable(e.inputs, e.message, e.cause)}) if e.kind == "assertion"
 
 else := e
 
-_said_unusable(ins, message) := ins if not contains(message, ", which isn't ")
+_said_unusable(ins, _, "value") := ins
 
-else := [_said_input(i, names) | some i in ins] if {
+_said_unusable(ins, message, cause) := ins if {
+	cause != "value"
+	not contains(message, ", which isn't ")
+} else := [_said_input(i, names) | some i in ins] if {
+	cause != "value"
 	names := {_m_clause_name(c) | some p in _m_top_split(message, "; "); some c in _m_top_split(p, ", and "); _m_isnt_clause(c)}
 }
 
