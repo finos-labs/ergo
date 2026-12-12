@@ -10,6 +10,9 @@ pub enum Kind {
     Number,
     Boolean,
     Object,
+    Date,
+    Time,
+    DateOrTime,
 }
 
 #[derive(Debug, Clone, PartialEq)]
