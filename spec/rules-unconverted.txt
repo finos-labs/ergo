@@ -46,12 +46,6 @@ patterns.fail
 patterns.list
 patterns.pass
 patterns.syntax
-policy.no_requirements
-policy.old_fields
-policy.requirement_shape
-policy.shape
-policy.unknown_fields
-policy.version
 present.filter
 present.missing
 present.no_params
@@ -86,7 +80,6 @@ violations
 well_formed
 when.change
 when.limit
-when.line
 when.outcome
 when.variations.order
 written_wrong

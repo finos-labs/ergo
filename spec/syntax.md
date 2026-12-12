@@ -6,17 +6,72 @@ Draft 0.3. This file says how a policy is written: its sections and fields, its 
 
 ## Policies
 
-**[policy.shape]** A policy is an object with two sections. `subjects` maps each subject's name to its definition, with `from`, a `from` line, `identified_by`, a path in a string or `its location`, `its position` or `its value`, `has` and `description`. A subject that reads its own items needs `identified_by` ([ids.source](semantics.md#ids)), so a definition that is `null` is written wrong (see [subjects.no_from](semantics.md#requirements)). `requirements` maps each requirement's name to its definition, with `subject`, `checks`, `require`, `min_subjects`, `description` and `meta`. `subject` is the name of an entry in `subjects`, and each check in `checks` is a sentence, a list of them under `assert`, or an `any_of` of them (see [The shape of a sentence](#the-shape-of-a-sentence)). The policy also has `ergo_spec`, the version of the spec it's written for (see [policy.version](#policies)), and can have a `description`, a `meta` and `tests` ([examples.shape](#examples)) of its own, next to its sections, and no other field ([policy.unknown_fields](#policies)).
+**[policy.shape]** A policy MUST be read as an object with these fields, and each subject definition and each requirement with these:
 
-**[policy.version]** A policy says which version of the spec it's written for in `ergo_spec`, at its top, like `ergo_spec: v0.10-dev`. YAML reads `v0.10-dev` as text, so it needs no quotes, but `ergo_spec: 0.1` is a number. It isn't called `ergo`, because OPA loads a policy written in YAML as data next to `ergo.rego`, and `data.ergo` is where `package ergo` lives, so `ergo: v0.10-dev` would stop `ergo.rego` from compiling. A policy without `ergo_spec`, or with `null`, is written wrong, and so is one whose `ergo_spec` isn't a string or isn't the version the implementation follows. An implementation follows one version. That makes the `$well_formed` row of every requirement fail, with an input named `policy ergo_spec` holding `missing: write the spec version, like "v0.10-dev"` when it's missing or `null`, `["not a string"]`, `["not a version V0.1"]` for a string that isn't a version (a `v`, a number, a dot and a number, and optionally `-dev`, like `v0.5` or `v0.10-dev`), or `["unsupported version v0.1, expected v0.10-dev"]` for a version the implementation doesn't follow. The spec has one version for the policy, the report and what one means for the other, see [Versions](README.md#versions).
+| Where         | Fields                                                                  |
+| ------------- | ----------------------------------------------------------------------- |
+| the policy    | `ergo_spec`, `subjects`, `requirements`, `description`, `meta`, `tests` |
+| a subject     | `from`, `identified_by`, `has`, `description`                           |
+| a requirement | `subject`, `checks`, `require`, `min_subjects`, `description`, `meta`   |
 
-**[policy.no_requirements]** A policy with no requirement to hold the `$well_formed` row, because `requirements` is missing, `null`, not an object or empty, gets a requirement of Ergo's own, `$policy`, so the report says what is wrong. The requirement has no `description` or `meta` of its own (`""` and `{}`), `require` `every`, `subject` `"$policy"`, `status` `not_met`, `subjects` with `total` and `matching` 0, `causes` of `[{"cause": "value", "rows": 1}]`, and one check, `$well_formed`, with the description `The policy is written correctly` and the expression `count(problems) == 0`. Its one row has the subject `{"type": "$policy", "id": "$policy"}`, fails with `value`, and its `inputs` hold `requirements`, with `missing: write at least one requirement, with its subject and its checks` when it's missing or `null`, `not an object: write each requirement's name, with its subject and checks under it`, or `empty: write at least one requirement, with its subject and its checks`, and the policy's own problems, like `policy ergo_spec` ([policy.version](#policy-version)), all sorted by name. A policy that isn't an object has `policy` with `not an object: write "ergo_spec", "subjects" and "requirements" in it` in place of `requirements`. A `requirements` that isn't an object has no requirement, a list with items included. The report's `subjects` stays empty, and its `compliant` is `false`. A policy with a requirement is reported as before, and its policy problems stay on each requirement's `$well_formed` row. The violations list the row, as they list any row that failed.
+`subjects` maps each subject's name to its definition, and `requirements` maps each requirement's name to its definition. A requirement's `subject` is the name of an entry in `subjects`, and each check in its `checks` is a sentence, a list of them under `assert`, or an `any_of` of them.
 
-**[policy.old_fields]** A requirement that has `from`, `identified_by`, `applies_to` or `subject_type`, or any other field it doesn't take, is written wrong, and the `$well_formed` row lists the field with `["unknown field"]`. A subject definition with a field it doesn't take is written wrong the same way, `applies_to` and `of` included, and so is one with `id`, the old name for `identified_by`. A `from` or an `identified_by` that isn't a string, like a list of steps, is written wrong with `["not a string"]`. A check written as an object with `op`, the syntax before 0.1, is written wrong too: an object with neither `assert` nor `any_of` is `missing assert: write a sentence`, and each field it doesn't take is an `unknown field`, like `unknown field op`. Its `expression` in the report is `<missing assert>`.
+Follows from:
 
-**[policy.requirement_shape]** A requirement with nothing at all, `null` in YAML, is read as one with no fields, and any other requirement that isn't an object is listed as `requirement` with `not an object: write "subject" and "checks" under it`. So `approved:` alone is written wrong with `subject` and `checks` missing, and `approved: deployments` with `requirement: not an object`. A `checks` or a `has` that is `null` isn't read this way.
+- [policy.version](#policies): `ergo_spec`, the version of the spec the policy is written for.
+- [policy.unknown_fields](#policies), [policy.old_fields](#policies): a field a level doesn't take is written wrong.
+- [subjects.sentence](semantics.md#requirements): `from` is a `from` line, and `identified_by` a path or one of the forms.
+- [ids.source](semantics.md#ids), [subjects.no_from](semantics.md#requirements): a subject that reads its own items needs `identified_by`, so a definition that is `null` is written wrong.
+- [sentence.check](#the-shape-of-a-sentence), [sentence.any_of](#the-shape-of-a-sentence): how a check is written.
+- [examples.shape](#examples): what `tests` holds.
+- [written_wrong.subject](#written-wrong): a `subject` that isn't in `subjects`.
 
-**[policy.unknown_fields]** Every level of a policy refuses a field it doesn't take. The top level takes `ergo_spec`, `subjects`, `requirements`, `description`, `meta` and `tests`, and a policy with any other field, like `test` in place of `tests` or `Requirements` in place of `requirements`, is written wrong. The `$well_formed` row of every requirement lists each such field as its own input, named `policy` and the field's name, with `["unknown field"]`, like `{"name": "policy test", "value": ["unknown field"], "locations": []}`, the way [policy.old_fields](#policies) lists a requirement's field. The field's name is written as [written_wrong.row](#written-wrong) writes a requirement's unknown field, so a name that isn't a plain key is quoted, like `policy "a; b"` or `policy ""`, and one with a `$` in it, like `$schema`, is not, so it reads `policy $schema`. These inputs come after the requirement's own problems, sorted by name with the policy's other problems, like `policy ergo_spec`. A policy with no requirement lists them on the row of `$policy` ([policy.no_requirements](#policies)). So a typo is never skipped without a word, and anything extra an author wants to keep goes under `meta`. `examples` and `example_params`, what `tests.examples` and `tests.params` were called before, are unknown fields like any other.
+**[policy.version]** A policy names the version of the spec it's written for in `ergo_spec`, at its top, like `ergo_spec: v0.10-dev`, and an engine follows one version. A version is a `v`, a number, a dot and a number, and optionally `-dev`, like `v0.5`. A policy whose `ergo_spec` is missing, `null`, not a string, not a version, or not the version the engine follows MUST be written wrong, so the `$well_formed` row of every requirement fails, with an input named `policy ergo_spec`. In YAML, `ergo_spec: 0.1` is a number, so it is not a string. The problem MUST be, where `<version>` is the version the engine follows:
+
+- missing or `null`: `missing: write the spec version, like "<version>"`
+- not a string: `not a string`
+- a string that isn't a version: `not a version <ergo_spec>`, like `not a version V0.1`
+- another version: `unsupported version <ergo_spec>, expected <version>`
+
+Follows from:
+
+- [written_wrong.row](#written-wrong): where `policy ergo_spec` sits among the inputs of the row.
+- [Versions](README.md#versions): the spec has one version, for the policy, the report and what one means for the other.
+
+**[policy.no_requirements]** A policy with no requirement, because `requirements` is missing, `null`, not an object, a list included, or empty, MUST get a requirement of Ergo's own, `$policy`. Its entry MUST have `subject` `$policy`, and `total` and `matching` 0, and is otherwise that of a requirement with no `description`, `meta` or `require`. Its one check is `$well_formed`, whose description SHOULD be `The policy is written correctly` and its expression `count(problems) == 0`. Its one row MUST have `$policy` as the `type` and the `id` of its subject, fail with `value`, and list `requirements` and the policy's other problems, like `policy ergo_spec`, sorted by name. The problem of `requirements` MUST be:
+
+- missing or `null`: `missing: write at least one requirement, with its subject and its checks`
+- not an object: `not an object: write each requirement's name, with its subject and checks under it`
+- empty: `empty: write at least one requirement, with its subject and its checks`
+
+A policy that isn't an object MUST list `policy` with `not an object: write "ergo_spec", "subjects" and "requirements" in it` in place of `requirements`. The report's `subjects` MUST stay empty.
+
+Follows from:
+
+- [report.requirements](semantics.md#statuses): a requirement that writes no `description`, `meta` or `require` has empty text, an empty object and `every`.
+- [status](semantics.md#statuses), [report.causes](semantics.md#statuses): a requirement whose `$well_formed` row fails is `not_met`, and its `causes` count that row as `value`.
+- [written_wrong.row](#written-wrong): a policy with a requirement lists its own problems on the `$well_formed` row of every requirement.
+- [compliant](semantics.md#statuses), [violations](semantics.md#statuses): a policy with no requirement is never compliant, and the row is a violation like any row that failed.
+
+**[policy.old_fields]** A requirement with a field it doesn't take, like `from`, `identified_by`, `applies_to` or `subject_type`, MUST be written wrong, and the `$well_formed` row MUST list the field with `unknown field`. So MUST a subject definition with a field it doesn't take, like `applies_to`, `of`, or `id`, the old name for `identified_by`. A check written as an object with `op`, the syntax before 0.1, MUST be written wrong as an object with neither `assert` nor `any_of`, with `missing assert: write a sentence` and `unknown field <name>` for each field it doesn't take, like `unknown field op`.
+
+Follows from:
+
+- [policy.shape](#policies): the fields a requirement and a subject definition take.
+- [written_wrong.row](#written-wrong): the names the row gives a requirement's field and a subject's field.
+- [subjects.sentence](semantics.md#requirements): a `from` or an `identified_by` that isn't a string, like a list of steps, is `not a string`.
+- [sentence.check](#the-shape-of-a-sentence): the problems of a check written as an object.
+- [sentence.print.written_wrong](#printing-the-sentence): the `expression` of such a check is `<missing assert>`.
+
+**[policy.requirement_shape]** A requirement that is `null`, like `approved:` alone in YAML, MUST be read as one with no fields, so it is written wrong with `subject` and `checks` missing. Any other requirement that isn't an object, like `approved: deployments`, MUST be written wrong with `requirement` and `not an object: write "subject" and "checks" under it`. A `checks` or a `has` that is `null` MUST NOT be read as one with no fields.
+
+**[policy.unknown_fields]** Every level of a policy MUST refuse a field it doesn't take, so a typo is never skipped without a word, and anything extra an author wants to keep goes under `meta`. A policy with a top-level field it doesn't take, like `test` in place of `tests`, `Requirements` in place of `requirements`, or `examples` and `example_params`, what `tests.examples` and `tests.params` were called before, MUST be written wrong. The `$well_formed` row of every requirement MUST list each such field as its own input, named `policy`, a space and the field's name, with `unknown field`, like `policy test`. A name that [sentence.path.string](#paths) wouldn't write bare MUST be in double quotes, like `policy "a; b"` or `policy ""`, but a `$` in it doesn't count, so `$schema` gives `policy $schema`. A policy with no requirement MUST list them on the row of `$policy`.
+
+Follows from:
+
+- [policy.shape](#policies): the fields the top level takes.
+- [written_wrong.row](#written-wrong): these inputs come last, sorted by name with the policy's other problems, like `policy ergo_spec`.
+- [policy.no_requirements](#policies): the row of `$policy`.
 
 ## Parts
 
@@ -1812,17 +1867,14 @@ Follows from:
 
 **[examples.ignored]** A report MUST ignore `tests`, whether it is written correctly or not: `tests` gives no `$well_formed` problem and changes no verdict, so a mistake in an example never fails a policy, and nothing else in the report SHOULD change either. Only a runner of the examples reads it.
 
-**[when.line]** An example's `when` is a line, as text, or a non-empty list of lines, that says how the example's input changes. It changes the input: it isn't a condition on running the example. A line holds one change, in one of these forms, each with a path first, as [sentence.path.argument](#paths) asks of a sentence:
+**[when.line]** An example's `when` MUST be a line, as text, or a non-empty list of lines, and each line MUST hold one change to the example's input, in one of the forms `<path> becomes <value>`, `<path> goes missing`, `<path> gets <value>`, `<path> goes in reverse order` and `<path> appears as <value>`. A line changes the input, and isn't a condition on running the example. `goes in reverse order` puts the items of a list in another order, and `appears as` adds a field that isn't there, so it is the opposite of `goes missing`, and `becomes` stays for a field that is there. An example with several changes lists one line for each.
 
-| Form                           | Can start with `every` or `one of` |
-| ------------------------------ | ---------------------------------- |
-| `<path> becomes <value>`       | yes                                |
-| `<path> goes missing`          | yes                                |
-| `<path> gets <value>`          | no                                 |
-| `<path> goes in reverse order` | no                                 |
-| `<path> appears as <value>`    | no                                 |
+Follows from:
 
-`goes in reverse order` puts the items of a list in another order, and `appears as` adds a field that isn't there, so it is the opposite of `goes missing`, and `becomes` stays for a field that is there. An example with several changes lists one line for each, and its lines change the input together ([when.variations](semantics.md#examples)).
+- [sentence.path.argument](#paths): each form starts with a path, as a sentence does.
+- [when.line.path](#examples): the forms that can start with `every` or `one of`.
+- [when.variations](semantics.md#examples): the lines of an example change its input together.
+- [when.reading.refused](#examples): a runner refuses a `when` that isn't text or a non-empty list of text.
 
 **[when.line.path]** `member of` can follow `every` and `one of`, as it follows `every` in a check. `gets`, `goes in reverse order` and `appears as` take neither, because [walk.lists](semantics.md#every-and-some) would walk into the list they change, and each makes one change. So a line with them MUST be written wrong ([when.refused_words](#examples)), and lists inside lists go on the `for` line.
 
