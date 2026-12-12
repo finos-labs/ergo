@@ -21,6 +21,22 @@ test_is_null_fails_when_a_named_by_key_read_from_a_field_is_null_because_the_fie
 	ergo._leaf_op_passed("equals", {"op": "equals", "path": ["m", "n", {"named_by_field": "k"}], "value": null}, {"m": null, "k": "a"})
 }
 
+test_is_null_fails_when_a_named_by_key_read_from_a_ref_is_null_because_the_key_cant_be_read if {
+	subj := {"o": {"a": 1}, "m": null}
+	every path in [["o", {"ref": ["$$params", "i"]}], ["m", {"ref": ["$$params", "i"]}], ["m", "n", {"ref": ["$$params", "i"]}]] {
+		not ergo._leaf_op_passed("equals", {"op": "equals", "path": path, "value": null}, subj) with data.ergo_params as {"i": null}
+	}
+	ergo._leaf_op_passed("equals", {"op": "equals", "path": ["m", "n", {"ref": ["$$params", "i"]}], "value": null}, subj) with data.ergo_params as {"i": "a"}
+}
+
+test_is_null_fails_when_a_named_by_key_read_from_an_alias_is_null_because_the_key_cant_be_read if {
+	subj := {"o": {"a": 1}, "m": null}
+	every path in [["o", {"named_by": "x"}], ["m", {"named_by": "x"}], ["m", "n", {"named_by": "x"}]] {
+		not ergo._leaf_op_passed("equals", {"op": "equals", "path": path, "value": null}, subj) with input as {"ergo/names": {"x": null}}
+	}
+	ergo._leaf_op_passed("equals", {"op": "equals", "path": ["m", "n", {"named_by": "x"}], "value": null}, subj) with input as {"ergo/names": {"x": "a"}}
+}
+
 test_rfc3339_gate_accepts_valid_timestamps if {
 	every ts in [
 		"2024-01-01T00:00:00Z",
