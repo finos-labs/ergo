@@ -642,9 +642,24 @@ _s_plain_model(a) := object.union({"op": "in", "path": _s_model_path(a.path), "v
 	not _s_field_arg(a.phrase)
 }
 
-_s_plain_model(a) := {"op": "has_type", "path": _s_model_path(a.path), "type": a.phrase.type} if a.phrase.op == "is a"
+_s_plain_model(a) := {"op": "has_type", "path": _s_model_path(a.path), "type": a.phrase.type} if {
+	a.phrase.op == "is a"
+	not a.phrase.type in object.keys(_s_date_time_kinds)
+}
 
-_s_plain_model(a) := {"op": "lacks_type", "path": _s_model_path(a.path), "type": a.phrase.type} if a.phrase.op == "is not a"
+_s_plain_model(a) := {"op": "lacks_type", "path": _s_model_path(a.path), "type": a.phrase.type} if {
+	a.phrase.op == "is not a"
+	not a.phrase.type in object.keys(_s_date_time_kinds)
+}
+
+_s_plain_model(a) := {"op": _s_date_time_ops[a.phrase.op], "path": _s_model_path(a.path), "kind": _s_date_time_kinds[a.phrase.type]} if {
+	a.phrase.op in object.keys(_s_date_time_ops)
+	a.phrase.type in object.keys(_s_date_time_kinds)
+}
+
+_s_date_time_ops := {"is a": "has_date_time", "is not a": "lacks_date_time"}
+
+_s_date_time_kinds := {"date": "date", "time": "time", "date or time": "date_time"}
 
 _s_plain_model(a) := {"op": "not_non_empty_string", "path": _s_model_path(a.path)} if a.phrase.op == "is not a non-empty string"
 
