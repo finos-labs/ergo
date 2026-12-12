@@ -55,7 +55,7 @@ impl Parser {
         let mut out: Reads<WhenValue> = self
             .value(i)
             .into_iter()
-            .map(|(value, j)| (WhenValue::Value(value), j))
+            .map(|(value, j)| (WhenValue::Value(value, Place::default()), j))
             .collect();
         out.extend(
             self.path(i, Side::Right)
@@ -64,7 +64,7 @@ impl Parser {
         );
         if let Some(j) = self.lead(i, "the value") {
             match self.bare_key(j) {
-                Some((name, end)) => out.push((WhenValue::Named(name), end)),
+                Some((name, end)) => out.push((WhenValue::Named(name, Place::default()), end)),
                 None => self.expect(j, "a name"),
             }
         }
@@ -210,6 +210,7 @@ impl Parser {
                             member,
                             path,
                             alias,
+                            alias_place: Place::default(),
                         };
                         out.push(((item, Vec::new()), end));
                     }
@@ -223,6 +224,7 @@ impl Parser {
                         position: position.clone(),
                         path,
                         alias,
+                        alias_place: Place::default(),
                     };
                     out.push(((item, Vec::new()), end));
                 }
@@ -266,6 +268,7 @@ impl Parser {
                                     member,
                                     path: path.clone(),
                                     alias,
+                                    alias_place: Place::default(),
                                 },
                                 None => {
                                     let mut bare = path.clone();
@@ -277,6 +280,7 @@ impl Parser {
                                         position,
                                         path: bare,
                                         alias,
+                                        alias_place: Place::default(),
                                     }
                                 }
                             };

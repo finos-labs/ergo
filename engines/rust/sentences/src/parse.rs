@@ -462,7 +462,7 @@ impl Parser {
         let mut out: Reads<List> = self
             .values(i)
             .into_iter()
-            .map(|(v, j)| (List::Values(v), j))
+            .map(|(v, j)| (List::Values(v, Places::default()), j))
             .collect();
         out.extend(
             self.path(i, Side::Right)
@@ -610,6 +610,7 @@ impl Parser {
                         position: None,
                         start: start.clone(),
                         steps,
+                        places: PathPlaces::default(),
                     },
                     end,
                 )
@@ -639,6 +640,7 @@ impl Parser {
                     Position::Item {
                         number: number.clone(),
                         from_last: true,
+                        place: Place::default(),
                     },
                     end,
                 ));
@@ -647,6 +649,7 @@ impl Parser {
                 Position::Item {
                     number,
                     from_last: false,
+                    place: Place::default(),
                 },
                 k,
             ));
@@ -751,7 +754,10 @@ impl Parser {
                 .into_iter()
                 .map(|(p, j)| (Term::Path(p), j)),
         );
-        out.extend(self.number(i).map(|(n, j)| (Term::Number(n), j)));
+        out.extend(
+            self.number(i)
+                .map(|(n, j)| (Term::Number(n, Place::default()), j)),
+        );
         out
     }
 
@@ -790,7 +796,7 @@ impl Parser {
         if let Some((number, j)) = self.number(i) {
             for (rest, end) in self.plus_tail(j) {
                 if !rest.is_empty() {
-                    let mut all = vec![Term::Number(number.clone())];
+                    let mut all = vec![Term::Number(number.clone(), Place::default())];
                     all.extend(rest);
                     out.push((Operand::Field(all), end));
                 }
@@ -799,7 +805,7 @@ impl Parser {
         out.extend(
             self.value(i)
                 .into_iter()
-                .map(|(v, j)| (Operand::Value(v), j)),
+                .map(|(v, j)| (Operand::Value(v, Place::default()), j)),
         );
         let mut heads: Reads<Term> = self
             .derived(i)
@@ -843,7 +849,7 @@ impl Parser {
                 next.extend(
                     self.value(k)
                         .into_iter()
-                        .map(|(v, j)| (Operand::Value(v), j)),
+                        .map(|(v, j)| (Operand::Value(v, Place::default()), j)),
                 );
                 let value_ends: Vec<usize> = next.iter().map(|(_, j)| *j).collect();
                 next.extend(
@@ -975,7 +981,16 @@ impl Parser {
                 continue;
             };
             if let Some((max, end)) = self.number(m) {
-                out.push((Phrase::Between { not, min, max }, end));
+                out.push((
+                    Phrase::Between {
+                        not,
+                        min,
+                        max,
+                        min_place: Place::default(),
+                        max_place: Place::default(),
+                    },
+                    end,
+                ));
             }
         }
     }
@@ -997,6 +1012,7 @@ impl Parser {
                                 not,
                                 operand: operand.clone(),
                                 within: Some(within),
+                                within_place: Place::default(),
                             },
                             stop,
                         ));
@@ -1006,6 +1022,7 @@ impl Parser {
                             not,
                             operand,
                             within: None,
+                            within_place: Place::default(),
                         },
                         end,
                     ));
@@ -1185,6 +1202,7 @@ impl Parser {
                         position: None,
                         start: Start::That,
                         steps: Vec::new(),
+                        places: PathPlaces::default(),
                     }),
                     phrase,
                     that: true,
@@ -1337,6 +1355,7 @@ impl Parser {
                         FieldOf {
                             path: path.clone(),
                             that,
+                            place: Place::default(),
                         },
                         end,
                     ));

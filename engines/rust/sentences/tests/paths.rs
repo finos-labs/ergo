@@ -23,7 +23,8 @@ fn params_and_input_start_their_own_paths() {
         Path {
             position: None,
             start: Start::Params,
-            steps: vec![dot("x"), dot("y")]
+            steps: vec![dot("x"), dot("y")],
+            places: Default::default()
         }
     );
     assert_eq!(
@@ -31,7 +32,8 @@ fn params_and_input_start_their_own_paths() {
         Path {
             position: None,
             start: Start::Input,
-            steps: vec![]
+            steps: vec![],
+            places: Default::default()
         }
     );
 }
@@ -69,7 +71,8 @@ fn a_quoted_first_key_on_the_right_needs_a_dot() {
         Phrase::Is {
             not: false,
             operand: Operand::Field(vec![Term::Path(dotted("a b"))]),
-            within: None
+            within: None,
+            within_place: Default::default()
         }
     );
     assert_eq!(
@@ -77,7 +80,8 @@ fn a_quoted_first_key_on_the_right_needs_a_dot() {
         Phrase::Is {
             not: false,
             operand: value(text("a b")),
-            within: None
+            within: None,
+            within_place: Default::default()
         }
     );
 }
@@ -131,7 +135,8 @@ fn a_double_quoted_value_is_decoded_like_json() {
         Phrase::Is {
             not: false,
             operand: value(text("a\tb\\cA")),
-            within: None
+            within: None,
+            within_place: Default::default()
         }
     );
 }
@@ -151,7 +156,8 @@ fn a_single_quoted_value_keeps_its_backslashes_except_before_a_quote_or_a_backsl
             Phrase::Is {
                 not: false,
                 operand: value(text(want)),
-                within: None
+                within: None,
+                within_place: Default::default()
             },
             "{written}"
         );
@@ -233,6 +239,7 @@ fn positions_are_read_in_words() {
             dot: false,
         },
         steps: vec![],
+        places: Default::default(),
     };
     assert_eq!(path("first of xs"), at(Position::First));
     assert_eq!(path("last of xs"), at(Position::Last));
@@ -240,14 +247,16 @@ fn positions_are_read_in_words() {
         path("item 3 of xs"),
         at(Position::Item {
             number: "3".into(),
-            from_last: false
+            from_last: false,
+            place: Default::default()
         })
     );
     assert_eq!(
         path("item 2 from last of xs"),
         at(Position::Item {
             number: "2".into(),
-            from_last: true
+            from_last: true,
+            place: Default::default()
         })
     );
 }
@@ -259,13 +268,15 @@ fn a_position_keeps_its_digits_and_takes_the_rest_of_the_path() {
         Path {
             position: Some(Position::Item {
                 number: "9007199254740993".into(),
-                from_last: false
+                from_last: false,
+                place: Default::default()
             }),
             start: Start::Field {
                 key: "ab".into(),
                 dot: false
             },
-            steps: vec![dot("b"), Step::Index("1".into())]
+            steps: vec![dot("b"), Step::Index("1".into())],
+            places: Default::default()
         }
     );
 }
@@ -383,13 +394,15 @@ fn it_in_a_condition_is_a_field_of_the_item() {
         Left::Path(Path {
             position: Some(Position::Item {
                 number: "2".into(),
-                from_last: false
+                from_last: false,
+                place: Default::default()
             }),
             start: Start::Field {
                 key: "it".into(),
                 dot: false
             },
-            steps: vec![]
+            steps: vec![],
+            places: Default::default()
         })
     );
 }
@@ -474,6 +487,7 @@ fn a_dollar_name_other_than_params_and_input_starts_a_path_of_a_line() {
                 position: None,
                 start: Start::Unknown("$foo".into()),
                 steps: Vec::new(),
+                places: Default::default()
             },
             vec![dot("x"), Step::Index("1".into())]
         )
@@ -529,7 +543,8 @@ fn a_from_line_is_a_path_with_every_named_by_each_of_and_whose() {
         Some(Path {
             position: None,
             start: Start::Params,
-            steps: vec![dot("names")]
+            steps: vec![dot("names")],
+            places: Default::default()
         })
     );
     assert_eq!(line.whose.len(), 1);

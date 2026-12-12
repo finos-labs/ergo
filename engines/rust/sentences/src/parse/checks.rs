@@ -101,7 +101,7 @@ impl Parser {
                 let allowed = chain.len() > 1
                     || match chain[0] {
                         Term::Derived(_) | Term::Elapsed(_) => true,
-                        Term::Number(_) => self.lenient,
+                        Term::Number(..) => self.lenient,
                         Term::Path(_) => false,
                     };
                 if !allowed {
@@ -345,6 +345,7 @@ impl Parser {
                                 whose: chain_items(&whose),
                                 if_any,
                                 alias,
+                                alias_place: Place::default(),
                             };
                             out.push(((item, Vec::new()), end));
                         }
@@ -363,6 +364,7 @@ impl Parser {
                                 whose: chain_items(&whose),
                                 sorted_by,
                                 alias,
+                                alias_place: Place::default(),
                             };
                             out.push(((item, Vec::new()), end));
                         }
@@ -400,6 +402,7 @@ impl Parser {
                                     whose: chain_items(&whose),
                                     if_any,
                                     alias,
+                                    alias_place: Place::default(),
                                 },
                                 (q, sorted_by) => {
                                     if q.is_none() && distinct {
@@ -421,6 +424,7 @@ impl Parser {
                                         whose: chain_items(&whose),
                                         sorted_by,
                                         alias,
+                                        alias_place: Place::default(),
                                     }
                                 }
                             };

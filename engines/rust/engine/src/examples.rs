@@ -220,11 +220,11 @@ fn nameable(name: &str) -> bool {
 fn named(line: &WhenLine) -> Option<&str> {
     match line {
         WhenLine::Becomes {
-            value: WhenValue::Named(name),
+            value: WhenValue::Named(name, _),
             ..
         }
         | WhenLine::Gets {
-            value: WhenValue::Named(name),
+            value: WhenValue::Named(name, _),
             ..
         } => Some(name),
         _ => None,

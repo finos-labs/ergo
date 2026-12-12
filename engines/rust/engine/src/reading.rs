@@ -352,6 +352,7 @@ fn synthesized(name: &str) -> s::FromLine {
                 dot: name::is_word(name),
             },
             steps: Vec::new(),
+            places: s::PathPlaces::default(),
         },
         named_by_each_of: None,
         whose: Vec::new(),
@@ -595,6 +596,7 @@ impl Raws<'_, '_> {
                         position: None,
                         start: line.path.start.clone(),
                         steps: Vec::new(),
+                        places: s::PathPlaces::default(),
                     },
                     s::Side::Left,
                     &[],
@@ -838,6 +840,7 @@ fn source_of(
                     dot: false,
                 },
                 steps: line.path.steps.clone(),
+                places: s::PathPlaces::default(),
             };
             let path = scope.path(&sentence_path)?;
             let each_of = match &line.named_by_each_of {
@@ -1154,6 +1157,7 @@ impl Reading {
                                                 dot: false,
                                             },
                                             steps: Vec::new(),
+                                            places: s::PathPlaces::default(),
                                         }),
                                         ..condition.clone()
                                     };

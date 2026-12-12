@@ -42,6 +42,7 @@ fn an_item_walks_a_path_with_every_or_one_of_and_gives_an_alias() {
             member: false,
             path: key("deployments"),
             alias: "d".into(),
+            alias_place: Default::default()
         }]
     );
     assert_eq!(
@@ -51,6 +52,7 @@ fn an_item_walks_a_path_with_every_or_one_of_and_gives_an_alias() {
             member: true,
             path: with_steps(key("deployments"), vec![dot("labels")]),
             alias: "l".into(),
+            alias_place: Default::default()
         }]
     );
 }
@@ -63,9 +65,11 @@ fn an_item_picks_one_item_by_its_position() {
             position: Position::Item {
                 number: "2".into(),
                 from_last: true,
+                place: Default::default()
             },
             path: key("deployments"),
             alias: "d".into(),
+            alias_place: Default::default()
         }]
     );
     assert_eq!(
@@ -74,6 +78,7 @@ fn an_item_picks_one_item_by_its_position() {
             position: Position::First,
             path: key("deployments"),
             alias: "d".into(),
+            alias_place: Default::default()
         }]
     );
 }
@@ -88,12 +93,14 @@ fn a_second_item_can_start_at_the_first_alias() {
                 member: false,
                 path: key("deployments"),
                 alias: "d".into(),
+                alias_place: Default::default()
             },
             ExampleForItem::Walk {
                 choices: Choices::OneOf,
                 member: false,
                 path: with_steps(key("d"), vec![dot("reviews")]),
                 alias: "r".into(),
+                alias_place: Default::default()
             },
         ]
     );

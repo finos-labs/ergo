@@ -421,8 +421,8 @@ impl<'a> Env<'a> {
 
     fn found(&self, value: &WhenValue) -> Result<Option<&'a Value>, String> {
         match value {
-            WhenValue::Value(_) => Ok(None),
-            WhenValue::Named(name) => self
+            WhenValue::Value(..) => Ok(None),
+            WhenValue::Named(name, _) => self
                 .values
                 .get(name)
                 .map(Some)
@@ -437,10 +437,10 @@ impl<'a> Env<'a> {
     fn value(&self, value: &WhenValue) -> Result<Value, String> {
         Ok(match (self.found(value)?, value) {
             (Some(found), _) => found.clone(),
-            (None, WhenValue::Value(Written::String(text))) => Value::String(text.clone()),
-            (None, WhenValue::Value(Written::Number(text))) => crate::number::number(text),
-            (None, WhenValue::Value(Written::True)) => Value::Bool(true),
-            (None, WhenValue::Value(Written::False)) => Value::Bool(false),
+            (None, WhenValue::Value(Written::String(text), _)) => Value::String(text.clone()),
+            (None, WhenValue::Value(Written::Number(text), _)) => crate::number::number(text),
+            (None, WhenValue::Value(Written::True, _)) => Value::Bool(true),
+            (None, WhenValue::Value(Written::False, _)) => Value::Bool(false),
             (None, _) => Value::Null,
         })
     }
@@ -487,7 +487,9 @@ fn picked(position: &Position, list: &str, count: usize) -> Result<usize, String
     let (index, words) = match position {
         Position::First => ((count > 0).then_some(0), "first".to_string()),
         Position::Last => (count.checked_sub(1), "last".to_string()),
-        Position::Item { number, from_last } => {
+        Position::Item {
+            number, from_last, ..
+        } => {
             let n = number.parse::<usize>().ok().filter(|n| *n > 0);
             if *from_last {
                 (
@@ -854,6 +856,7 @@ fn node<'a>(
             member,
             path,
             alias,
+            ..
         }) => {
             let spots = env.walk(path, *member, false)?;
             let once = matches!(choices, Choices::OneOf) || spots.len() == 1;
@@ -875,6 +878,7 @@ fn node<'a>(
             position,
             path,
             alias,
+            ..
         }) => {
             let spot = picked_spot(position, path, env)?;
             node(items, at + 1, &here, lines, &env.bound(alias, spot))
@@ -1105,6 +1109,7 @@ fn walked_size<'a>(
             member,
             path,
             alias,
+            ..
         } => {
             let spots = env.walk(path, *member, false)?;
             let inside: Vec<&WhenLine> = lines
@@ -1145,6 +1150,7 @@ fn walked_size<'a>(
             position,
             path,
             alias,
+            ..
         } => {
             let spot = picked_spot(position, path, env)?;
             size(items, at + 1, lines, &env.bound(alias, spot))

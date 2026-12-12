@@ -830,7 +830,7 @@ fn path_right(path: &tree::Path, scope: &Scope) -> Result<Right, Vec<String>> {
 
 fn list_right(list: &tree::List, scope: &Scope) -> Result<Right, Vec<String>> {
     match list {
-        tree::List::Values(values) => {
+        tree::List::Values(values, _) => {
             let mut read = Vec::new();
             let mut problems = Vec::new();
             for v in values {
@@ -860,7 +860,7 @@ fn one_typed(right: Result<Right, Vec<String>>) -> Result<Right, Vec<String>> {
 
 fn operand_right(operand: &tree::Operand, scope: &Scope) -> Option<Result<Right, Vec<String>>> {
     match operand {
-        tree::Operand::Value(v) => Some(scope.value(v).map(Right::Written)),
+        tree::Operand::Value(v, _) => Some(scope.value(v).map(Right::Written)),
         tree::Operand::Field(terms) => match terms.as_slice() {
             [tree::Term::Path(p)] => Some(path_right(p, scope)),
             _ => None,

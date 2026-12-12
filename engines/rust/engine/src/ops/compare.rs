@@ -406,7 +406,7 @@ fn number(text: &str, scope: &Scope) -> Result<Number, Vec<String>> {
 
 fn operand_side(operand: &tree::Operand, scope: &Scope) -> Option<Result<Side, Vec<String>>> {
     match operand {
-        tree::Operand::Value(v) => Some(scope.value(v).map(Side::Value)),
+        tree::Operand::Value(v, _) => Some(scope.value(v).map(Side::Value)),
         tree::Operand::Field(terms) => match terms.as_slice() {
             [tree::Term::Path(p)] => Some(scope.path(p).map(Side::Path)),
             _ => None,
@@ -463,6 +463,7 @@ pub fn lower_phrase(
                 not,
                 operand,
                 within: None,
+                ..
             } => compare(
                 operand,
                 if *not { Cmp::Ne } else { Cmp::Eq },
@@ -475,6 +476,7 @@ pub fn lower_phrase(
             not,
             operand,
             within,
+            ..
         } => compare(
             operand,
             if *not { Cmp::Ne } else { Cmp::Eq },
@@ -511,7 +513,7 @@ pub fn lower_phrase(
             None,
             None,
         ),
-        tree::Phrase::Between { not, min, max } => Some(
+        tree::Phrase::Between { not, min, max, .. } => Some(
             joined(
                 scope.left_path(path),
                 joined(number(min, scope), number(max, scope)),

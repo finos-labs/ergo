@@ -6,8 +6,9 @@ use support::*;
 fn is(value: Value) -> Phrase {
     Phrase::Is {
         not: false,
-        operand: Operand::Value(value),
+        operand: Operand::Value(value, Default::default()),
         within: None,
+        within_place: Default::default(),
     }
 }
 
@@ -175,7 +176,7 @@ fn only_the_last_term_can_carry_a_whose() {
         panic!()
     };
     assert_eq!(terms.len(), 2);
-    assert_eq!(terms[0], Term::Number("1".into()));
+    assert_eq!(terms[0], Term::Number("1".into(), Default::default()));
     assert!(matches!(&terms[1], Term::Derived(d) if d.whose.len() == 1));
     assert!(parse_check("1 plus y whose k is 1 is 3").is_err());
     assert!(parse_check("y plus 1 whose k is 1 is 3").is_err());

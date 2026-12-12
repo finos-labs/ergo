@@ -14,6 +14,7 @@ fn it(position: Option<s::Position>) -> s::Path {
         position,
         start: s::Start::That,
         steps: Vec::new(),
+        places: s::PathPlaces::default(),
     }
 }
 
@@ -257,6 +258,7 @@ fn a_position_past_the_largest_a_float_holds_is_written_wrong() {
     let picked = s::Position::Item {
         number: "9007199254740992".to_string(),
         from_last: false,
+        place: s::Place::default(),
     };
     assert_eq!(
         Scope::new().path(&it(Some(picked))).unwrap_err(),
@@ -269,6 +271,7 @@ fn a_position_past_the_largest_a_float_holds_is_written_wrong() {
     let zero = s::Position::Item {
         number: "0".to_string(),
         from_last: false,
+        place: s::Place::default(),
     };
     assert!(Scope::new().path(&it(Some(zero))).is_err());
 }

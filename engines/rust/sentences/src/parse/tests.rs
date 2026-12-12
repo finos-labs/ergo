@@ -209,6 +209,7 @@ fn field(key: &str) -> Path {
             dot: false,
         },
         steps: Vec::new(),
+        places: PathPlaces::default(),
     }
 }
 

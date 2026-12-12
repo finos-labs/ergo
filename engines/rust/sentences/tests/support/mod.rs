@@ -10,6 +10,7 @@ pub fn key(name: &str) -> Path {
             dot: false,
         },
         steps: Vec::new(),
+        places: PathPlaces::default(),
     }
 }
 
@@ -21,6 +22,7 @@ pub fn dotted(name: &str) -> Path {
             dot: true,
         },
         steps: Vec::new(),
+        places: PathPlaces::default(),
     }
 }
 
@@ -38,6 +40,7 @@ pub fn it() -> Path {
         position: None,
         start: Start::That,
         steps: Vec::new(),
+        places: PathPlaces::default(),
     }
 }
 
@@ -50,7 +53,7 @@ pub fn number(value: &str) -> Value {
 }
 
 pub fn value(value: Value) -> Operand {
-    Operand::Value(value)
+    Operand::Value(value, Place::default())
 }
 
 pub fn field(name: &str) -> Operand {
