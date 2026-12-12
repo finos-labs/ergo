@@ -13,6 +13,5 @@ policy.unknown_fields
 policy.version
 sentence.operand.followed_by
 sentence.phrase.ignoring
-sentence.print.written_wrong
 walk.flaws
 walk.inputs

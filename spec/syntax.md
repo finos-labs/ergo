@@ -111,14 +111,16 @@ Follows from:
 **[sentence.forms]** The thing MUST be one of these:
 
 - a path
-- `every <path>` or `some <path>`, optionally with `whose`, and the assertion is about each item the path ends at
-- `count of <path>` or `sum of <path>`, optionally with `whose`, and the assertion is about the number
+- `every <path>` or `some <path>`, optionally with `whose` or `that`, and the assertion is about each item the path ends at
+- `count of <path>` or `sum of <path>`, optionally with `whose` or `that`, and the assertion is about the number
+- one of those two with `distinct` before the path, or with `<field> of <list> whose <conditions>` as its path
 - a path, a `count of` or a `sum of` joined to more terms with `plus`
 - `<unit> elapsed from <path> to <path>`, alone, and the assertion is about the number of units between the two times
 
 Follows from:
 
 - [sentence.every.walk](#every-some-and-whose), [sentence.whose.item](#every-some-and-whose): what `every`, `some` and `whose` read.
+- [sentence.condition.word](#every-some-and-whose), [sentence.distinct](#every-some-and-whose), [sentence.of.form](#a-field-in-front-of-a-list): what `that`, `distinct` and a field in front of a list read, and where each goes.
 - [sentence.derived.count](#derived-values), [sentence.derived.sum](#derived-values), [sentence.derived.plus](#derived-values), [sentence.derived.elapsed](#derived-values): what each number is.
 - [sentence.flat](#the-shape-of-a-sentence): a second walk goes on a [`for` line](#the-for-line).
 
@@ -191,7 +193,7 @@ Follows from:
 - [sentence.resolve.root](#where-a-name-resolves): after an `and` that starts a new assertion, a name resolves from its root.
 - [sentence.condition.word](#every-some-and-whose): an `and` followed by `whose` or `that` adds a condition, and one followed by a path starts a new assertion.
 - [sentence.phrase.between](#phrases): the `and` between the two bounds.
-- [sentence.assert.list](#the-shape-of-a-sentence): the `expression` joins the lines with ` and `, so it is a sentence the policy could have written.
+- [sentence.assert.list](#the-shape-of-a-sentence): the `expression` joins the lines with ` and `, whichever form was written.
 
 ## Paths
 
@@ -694,7 +696,9 @@ Follows from:
 
 <!-- end examples -->
 
-**[sentence.value.path]** An argument that isn't a value MUST be read as a path, so a quoted string compares with text and a bare name with a field, which is what the model's `equals` and `compare` split is for. `is` before a field MUST be read as `equals`, and the check's `expression` SHOULD print it as `equals`.
+**[sentence.value.path]** An argument that isn't a value MUST be read as a path, so a quoted string compares with text and a bare name with a field, which is what the model's `equals` and `compare` split is for. `is` before a field MUST be read as `equals`, and the check's `expression` SHOULD print it as `equals`. So `environment is prod` compares with a field called `prod`, and the message for such a field when it is missing SHOULD suggest quotes.
+
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 
 <!-- examples: sentence.value.path -->
 
@@ -1018,9 +1022,9 @@ Follows from:
 **[sentence.derived.sum]** `sum of <path>` MUST add up the values the path ends at, and with `whose` or `that` only the values that pass. Its focus is the number it adds, which has no fields, so each of these MUST make the line written wrong, with the problem after it, where `<k>` is the first such name:
 
 - a `whose` that reads a name against the focus, on either side, a `named by` key included: `whose <k>: "sum of" adds up numbers, which have no fields: to keep numbers by their value, write "that" instead of "whose"`
-- a `that` with a name on its right that would be read against the focus, a `named by` key included: `that <k>: "sum of" adds up numbers, which have no fields, so <k> can't be read from one: to read the subject's <k>, write "<subject>.<k>"`, where `<subject>` is the subject's name, and the problem stops before `: to read` when that name would need double quotes or the requirement has no subject
+- a `that` with a name on its right read against the focus, a `named by` key included: `that <k>: "sum of" adds up numbers, which have no fields, so <k> can't be read from one: to read the subject's <k>, write "<subject>.<k>"`, where `<subject>` is the subject's name, and the problem stops before `: to read` when that name would need double quotes or the requirement has no subject
 
-A name read from a root, like `$params`, an alias, a part, a parent or the subject's name, and a written value MUST NOT make the line written wrong. Nor is a `count of` written wrong for such a name, because its focus can be an object.
+A name read from a root, like `$params`, an alias, a part, a parent or the subject's name, and a written value MUST NOT make the line written wrong. A `count of` whose `whose` or `that` reads a name against the focus MUST NOT be written wrong this way, because its focus can be an object.
 
 Follows from:
 
@@ -1039,13 +1043,16 @@ Follows from:
 
 <!-- end examples -->
 
-**[sentence.derived.plus]** `<term> plus <term>` MUST add numbers, and a term MUST be a path, a number, a `count of`, a `sum of` or an elapsed time. A `whose` MUST end the terms before it, so a `plus` after the phrase of a `whose` belongs to the condition's right side, and a term added to a `count of` or a `sum of` with a `whose` goes before it. In the `whose` of a `count of` or a `sum of`, such a `plus` MUST make the line written wrong, and its problem SHOULD be `a "sum of" or a "plus" in the "whose" of a "count of" or a "sum of" isn't supported yet`. On the right side of a phrase, a `count of` or a `sum of` with a `whose` MUST make the line written wrong, with `doesn't parse`.
+**[sentence.derived.plus]** `<term> plus <term>` MUST add numbers, and a term MUST be a path, a number, a `count of`, a `sum of` or an elapsed time. A `whose` MUST end the terms before it, so `count of x whose n is m plus k is t` MUST read one way: `m plus k` is the condition's right side, and nothing is added to the count. A term added to a `count of` or a `sum of` with a `whose` goes before it, like `k plus count of x whose n is m is t`. On the right side of a phrase, a `count of` or a `sum of` with a `whose` MUST make the line written wrong, with `doesn't parse`.
 
 Follows from:
 
 - [tally.sum](semantics.md#counts-and-sums-in-sentences): the terms are added as decimals.
 - [tally.fail](semantics.md#counts-and-sums-in-sentences): the sum fails as its worst term does.
 - [sentence.derived.elapsed](#derived-values): an elapsed time is a term.
+- [tally.whose](semantics.md#counts-and-sums-in-sentences): a `count of` or a `sum of` in a `whose` that starts at a root is read.
+
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 
 <!-- examples: sentence.derived.plus -->
 
@@ -1127,7 +1134,7 @@ Follows from:
 - [sentence.check](#the-shape-of-a-sentence): the fields of a check written as an object.
 - [for.walk](semantics.md#for), [for.try](semantics.md#for), [for.pass](semantics.md#for): how each item is walked, how a later item is walked again for each item of the first, and how the check passes.
 
-**[sentence.for.scope]** In `assert` and in a later item of a `for` line, a bare first key MUST read the subject's field, and an item MUST be read through its alias. Inside an item's own `whose`, a bare first key MUST read that item's field.
+**[sentence.for.scope]** In `assert` and in a later item of a `for` line, a bare first key MUST resolve from its root as [sentence.resolve.root](#where-a-name-resolves) says, so one that isn't an alias, a part, a parent's name or the subject's own name reads the subject's field, and an item MUST be read through its alias. Inside an item's own `whose`, a bare first key MUST read that item's field.
 
 Follows from:
 
@@ -1635,7 +1642,7 @@ Follows from:
 
 **[sentence.print.numbers]** A number in the `expression` SHOULD print as its exact value in decimal, with every digit, no exponent, no zero at the end of a fraction and no `.` when it's whole, and with a `-` only for a value below zero.
 
-**[sentence.print.written_wrong]** A check that isn't a string or an object, or whose `assert`, `any_of`, `for` line or sentences are written wrong, SHOULD still have an `expression`, printed from what was written, not from a parse, so that it shows the mistake. Each sentence and the `for` line SHOULD be printed as written, without the whitespace at either end, in the shape of a check written right: `for <line>: ` in front, lines joined with ` and `, and an `any_of` with its options. A `description` or `meta` written wrong SHOULD NOT change it. What can't be printed that way SHOULD be written in angle brackets:
+**[sentence.print.written_wrong]** A check that isn't a string or an object, or whose `assert`, `any_of`, `for` line or sentences are written wrong, SHOULD still have an `expression`, printed from what was written. Each sentence and the `for` line SHOULD be printed as written, without the whitespace at either end, in the shape of a check written right: `for <line>: ` in front, lines joined with ` and `, and an `any_of` with its options. A `description` or `meta` written wrong SHOULD NOT change it. What can't be printed that way SHOULD be written in angle brackets:
 
 - a check that's neither a string nor an object: `<invalid check>`
 - an object with neither `assert` nor `any_of`: `<missing assert>`, without its `for` line

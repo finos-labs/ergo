@@ -2781,6 +2781,24 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of xs whose n is m plus k is 1",
+        "count of xs whose n equals m plus k is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose n is sum of $params.l is 1",
+        "count of xs whose n equals sum of $params.l is 1",
+        &[],
+        &[],
+    ),
+    (
+        "sum of xs.n that is $params.m plus $params.k is 2",
+        "sum of xs.n that equals $params.m plus $params.k is 2",
+        &[],
+        &[],
+    ),
+    (
         "count of pull_requests.commits is 3",
         "count of pull_requests.commits is 3",
         &[],
