@@ -3,6 +3,58 @@ package spec_test
 import data.ergo
 
 known_differences := {
+	"date_time / is a date, is a time, is a date or time and their is not forms, on every kind of value / a date, is a date: is a date and is a date or time pass, is a time fails as value, and the is not forms say the opposite",
+	"date_time / is a date, is a time, is a date or time and their is not forms, on every kind of value / a time with Z, is a time: is a time and is a date or time pass, is a date fails as value, and the is not forms say the opposite",
+	"date_time / is a date, is a time, is a date or time and their is not forms, on every kind of value / a time with a fraction and an offset, is a time: is a time and is a date or time pass, is a date fails as value, and the is not forms say the opposite",
+	"date_time / is a date, is a time, is a date or time and their is not forms, on every kind of value / a date that doesn't exist, 30 February, is neither: the three positive forms fail as value with the word of their own check, and the three is not forms pass",
+	"date_time / is a date, is a time, is a date or time and their is not forms, on every kind of value / a date that only has the shape, 9999-99-99, is neither: the three positive forms fail as value with the word of their own check, and the three is not forms pass",
+	"date_time / is a date, is a time, is a date or time and their is not forms, on every kind of value / a time with hour 25, is neither: the three positive forms fail as value with the word of their own check, and the three is not forms pass",
+	"date_time / is a date, is a time, is a date or time and their is not forms, on every kind of value / the text next week, is neither: the three positive forms fail as value with the word of their own check, and the three is not forms pass",
+	"date_time / is a date, is a time, is a date or time and their is not forms, on every kind of value / an empty string, is neither: the three positive forms fail as value with the word of their own check, and the three is not forms pass",
+	"date_time / is a date, is a time, is a date or time and their is not forms, on every kind of value / a number, is neither: the three positive forms fail as value with the word of their own check, and the three is not forms pass",
+	"date_time / is a date, is a time, is a date or time and their is not forms, on every kind of value / a number that a time comparison would read as seconds, is neither: the three positive forms fail as value with the word of their own check, and the three is not forms pass",
+	"date_time / is a date, is a time, is a date or time and their is not forms, on every kind of value / a boolean, is neither: the three positive forms fail as value with the word of their own check, and the three is not forms pass",
+	"date_time / is a date, is a time, is a date or time and their is not forms, on every kind of value / a list, is neither: the three positive forms fail as value with the word of their own check, and the three is not forms pass",
+	"date_time / is a date, is a time, is a date or time and their is not forms, on every kind of value / an object, is neither: the three positive forms fail as value with the word of their own check, and the three is not forms pass",
+	"date_time / is a date, is a time, is a date or time and their is not forms, on every kind of value / null, every form fails as null, the is not forms too, because a null field isn't a value to check",
+	"date_time / is a date, is a time, is a date or time and their is not forms, on every kind of value / a missing field, every form fails as absent, the is not forms too, because the field isn't there",
+	"date_time / is a date, is a time, is a date or time and their is not forms, on every kind of value / a leap day that exists, is a date: is a date and is a date or time pass, is a time fails as value, and the is not forms say the opposite",
+	"date_time / is a date, is a time, is a date or time and their is not forms, on every kind of value / a leap day that doesn't exist, 29 February 1900, is neither: the three positive forms fail as value with the word of their own check, and the three is not forms pass",
+	"date_time / is a date, is a time, is a date or time and their is not forms, on every kind of value / a date past the last year, 9999-12-31, is neither: the three positive forms fail as value with the word of their own check, and the three is not forms pass",
+	"date_time / is a date, is a time, is a date or time and their is not forms, on every kind of value / a date before the first year, 1677-12-31, is neither: the three positive forms fail as value with the word of their own check, and the three is not forms pass",
+	"date_time / is a date, is a time, is a date or time and their is not forms, on every kind of value / a time with no zone, is neither: the three positive forms fail as value with the word of their own check, and the three is not forms pass",
+	"date_time / is a date, is a time, is a date or time and their is not forms, on every kind of value / a time with a lowercase t and z, is neither: the three positive forms fail as value with the word of their own check, and the three is not forms pass",
+	"date_time / is a date, is a time, is a date or time and their is not forms, on every kind of value / a time with a negative offset, is a time: is a time and is a date or time pass, is a date fails as value, and the is not forms say the opposite",
+	"date_time / is a date, is a time, is a date or time and their is not forms, on every kind of value / a time with an offset of 24 hours, is neither: the three positive forms fail as value with the word of their own check, and the three is not forms pass",
+	"date_time / is a date, is a time, is a date or time and their is not forms, on every kind of value / a date with spaces around it, is neither: the three positive forms fail as value with the word of their own check, and the three is not forms pass",
+	"date_time / is a date, is a time, is a date or time and their is not forms, on every kind of value / a date written with slashes, is neither: the three positive forms fail as value with the word of their own check, and the three is not forms pass",
+	"date_time / x is a date, shown as examples / a string written YYYY-MM-DD that is a real day passes",
+	"date_time / x is a date, shown as examples / a day that doesn't exist fails as value and the message says it isn't a date",
+	"date_time / x is a date, shown as examples / a null field fails as null",
+	"date_time / x is an date, shown as examples / an is accepted for a, and the report prints a",
+	"date_time / x is a time, shown as examples / an RFC 3339 string with a fraction and an offset passes",
+	"date_time / x is a time, shown as examples / a plain date isn't a time, and the message says so",
+	"date_time / x is a date or time, shown as examples / a number is neither",
+	"date_time / x is not a date, shown as examples / any present value that isn't a date passes",
+	"date_time / x is not a date, shown as examples / a date fails as value, and the message just says the value",
+	"date_time / x is not a time, shown as examples / a missing field fails as absent",
+	"date_time / every ds is a date / passes when every item is a date",
+	"date_time / every ds is a date / fails as value when one item isn't, and names the item",
+	"date_time / every ds is a date / names every item that isn't a date",
+	"date_time / some ds is a date / passes when one item is a date",
+	"date_time / some ds is a date / fails as value when no item is a date, and names each",
+	"date_time / every ds, if any, is a date / passes on an empty list",
+	"date_time / every ds, if any, is a date / passes when every item is a date",
+	"date_time / every ds, if any, is a date / fails as value on an item that isn't a date",
+	"date_time / count of xs whose due is a date is 2 / keeps the items whose field is a date and leaves out the others without failing",
+	"date_time / count of xs whose due is a date is 2 / counts only the dates, so a count of one fails as value",
+	"date_time / any_of with is a date in one option / passes through the option with the date",
+	"date_time / any_of with is a date in one option / passes through the other option when the date option fails",
+	"date_time / any_of with is a date in one option / fails as value when no option passes, and says the failing word",
+	"date_time / a for line with is a date in its sentence / passes when the field of every item is a date",
+	"date_time / a for line with is a date in its sentence / fails as value on the item whose field isn't a date",
+	"date_time / every ds is not a date / passes when no item is a date",
+	"date_time / every ds is not a date / fails as value on an item that is a date, and says only its value",
 	"derived / a count over a list reached through a list, whose whose compares the item's value with a root read through a key the item holds, puts in each item entry the field the whose read inside the item / the root is missing and the items have the key but their own value is missing or null",
 	"derived / a count over a list reached through a list, whose whose compares the item's value with a root read through a key the item holds, puts in each item entry the field the whose read inside the item / the root is null and the items have the key but their own value is missing or null",
 	"derived / a count over a list reached through a list, whose whose compares the item's value with a root read through a key the item holds, puts in each item entry the field the whose read inside the item / the root isn't an object and the items have the key but their own value is missing or null",
@@ -221,7 +273,7 @@ _case_names(topic) := {concat(" / ", [topic, group.description, c.description]) 
 
 test_every_known_difference_names_a_case if known_differences - union({_case_names(topic) | some topic, _ in data.spec.cases}) == set()
 
-_tested_topics := {"any_of", "compare", "compare_time", "contains", "deep_walks", "derived", "distinct", "equals", "field_of", "for", "ids", "ignoring", "in", "list_items", "list_starts", "members", "messages", "missing", "non_empty_string", "parts", "patterns", "present", "range", "requirements", "row_parts", "sentences", "subject_name", "subjects", "that", "walks"}
+_tested_topics := {"any_of", "compare", "compare_time", "contains", "date_time", "deep_walks", "derived", "distinct", "equals", "field_of", "for", "ids", "ignoring", "in", "list_items", "list_starts", "members", "messages", "missing", "non_empty_string", "parts", "patterns", "present", "range", "requirements", "row_parts", "sentences", "subject_name", "subjects", "that", "walks"}
 
 test_every_folder_of_cases_has_a_test_of_its_own if {t | some t, _ in data.spec.cases} == _tested_topics
 
@@ -255,6 +307,11 @@ test_the_ignoring_cases_pass_compiled_part_3_of_3 if _differences_compiled("igno
 test_the_contains_cases_pass if {
 	_topic_failures("contains") == _known_in("contains")
 	_compiled_differences("contains") == set()
+}
+
+test_the_date_time_cases_pass if {
+	_topic_failures("date_time") == _known_in("date_time")
+	_compiled_differences("date_time") == set()
 }
 
 test_the_deep_walks_cases_pass if {

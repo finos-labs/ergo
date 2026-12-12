@@ -748,6 +748,23 @@ These are [`present`](semantics.md#present) and [`missing`](semantics.md#missing
 
 The field has that JSON type, or, after `is not`, has another one. Either article is accepted, and the report prints `an` before `object` and `a` before the rest. `is a non-empty string` reads into [`non_empty_string`](semantics.md#non_empty_string): a string with at least one character. `is not a <type>` reads into [`lacks_type`](semantics.md#lacks_type) and `is not a non-empty string` into [`not_non_empty_string`](semantics.md#not_non_empty_string), which passes on `""` and on any other value that isn't a string with a character in it. Missing: `absent`. `null`: `null`, for both forms, so `x is not a string` doesn't pass on a field that isn't there or is `null`. Wrong type: `value`, because checking the type is the phrase's job.
 
+**[sentence.phrase.date_time]** A sentence that is a path, `is` or `is not`, `a` or `an`, and then `date`, `time` or `date or time`, like `due is a date` or `due is not a date or time`, MUST be read into [`has_date_time`](semantics.md#has_date_time-and-lacks_date_time) and, after `is not`, into `lacks_date_time`, with the kind `date`, `time` or `date_time`. Either article MUST be accepted, as in [sentence.phrase.type](#phrases), and the report MUST print `a`. `date` and `time` aren't JSON types, so they come after `is a` only as these words and never as a `<type>`. Any other word or order after `is a`, like a plural, a missing word after `or`, a third word or `datetime`, MUST be written wrong, with `doesn't parse`, as an unknown word after `is a` is.
+
+Follows from:
+
+- [sentence.phrase.type](#phrases): the articles, and the way `is not` is read.
+- [sentence.written_wrong.slot](#written-wrong): a sentence that doesn't parse.
+
+<!-- examples: sentence.phrase.date_time -->
+
+**Examples**
+
+| Check          | Input                                           | Result    |
+|----------------|-------------------------------------------------|-----------|
+| `x is an date` | `{"things": [{"id": "t1", "x": "2026-12-21"}]}` | satisfied |
+
+<!-- end examples -->
+
 **[sentence.phrase.contains]**
 ```
 <path> contains <value or field>

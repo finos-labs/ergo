@@ -13510,6 +13510,12 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "note is a non-empty string",
+        "note is a non-empty string",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -14674,6 +14680,28 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
         "first of tests whose kind is \"unit\" exists",
         &["a \"whose\" goes after \"every\", \"some\", \"count of\" or \"sum of\""],
     ),
+    ("count of xs whose due is a date is 2", &["doesn't parse"]),
+    ("due is a date", &["doesn't parse"]),
+    ("every ds is a date", &["doesn't parse"]),
+    ("every ds is not a date", &["doesn't parse"]),
+    ("every ds, if any, is a date", &["doesn't parse"]),
+    ("some ds is a date", &["doesn't parse"]),
+    ("x is a date", &["doesn't parse"]),
+    ("x is a date or", &["doesn't parse"]),
+    ("x is a date or time", &["doesn't parse"]),
+    ("x is a date or time or date", &["doesn't parse"]),
+    ("x is a date or times", &["doesn't parse"]),
+    ("x is a date today", &["doesn't parse"]),
+    ("x is a dates", &["doesn't parse"]),
+    ("x is a datetime", &["doesn't parse"]),
+    ("x is a time", &["doesn't parse"]),
+    ("x is an date", &["doesn't parse"]),
+    ("x is not a date", &["doesn't parse"]),
+    ("x is not a date or", &["doesn't parse"]),
+    ("x is not a date or time", &["doesn't parse"]),
+    ("x is not a dates", &["doesn't parse"]),
+    ("x is not a time", &["doesn't parse"]),
+    ("x.due is a date", &["doesn't parse"]),
 ];
 
 pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
