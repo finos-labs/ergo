@@ -5517,6 +5517,14 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("x.y exists", "x.y exists", &[], &[]),
     ("x.y is 1", "x.y is 1", &[], &[]),
+    ("m.n is null", "m.n is null", &[], &[]),
+    ("every items.m.n is null", "every items.m.n is null", &[], &[]),
+    (
+        "count of items whose m.n is null is 1",
+        "count of items whose m.n is null is 1",
+        &[],
+        &[],
+    ),
     ("x.z is 7", "x.z is 7", &[], &[]),
     (
         "x[$params.i] does not exist",
