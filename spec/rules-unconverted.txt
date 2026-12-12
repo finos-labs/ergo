@@ -78,15 +78,6 @@ scope.failures
 scope.filters
 scope.out
 scope.unreadable
-sentence.grammar
-sentence.id.forms
-sentence.print.canonical
-sentence.print.numbers
-sentence.print.order
-sentence.print.same
-sentence.print.written_wrong
-sentence.written_wrong.self
-sentence.written_wrong.slot
 status
 time.fail
 time.format

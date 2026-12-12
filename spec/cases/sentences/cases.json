@@ -15699,6 +15699,7 @@
       {
         "description": "prints as x is \"a\"",
         "rules": ["sentence.grammar", "sentence.phrase.is", "sentence.print.canonical"],
+        "shown": ["sentence.grammar"],
         "input": {"things": [{"id": "t1", "x": "a"}]},
         "results": [
           {
@@ -15832,6 +15833,7 @@
       {
         "description": "prints as x is one of \"a\", \"b\"",
         "rules": ["sentence.phrase.one_of", "sentence.value.list", "sentence.grammar", "sentence.print.canonical"],
+        "shown": ["sentence.grammar"],
         "input": {"things": [{"id": "t1", "x": "a"}]},
         "results": [
           {
