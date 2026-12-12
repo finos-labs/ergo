@@ -93,7 +93,7 @@ joined            = (value / field) 1*(WS "followed" WS "by" WS (value / right-p
 ; wrong after a phrase other than is, is not, is one of, is not one of, is in
 ; and is not in, and after a list read from a path of more than one step,
 ; for now.
-phrase            = (one-of-phrase / exists-phrase / empty-phrase / type-phrase
+phrase            = (one-of-phrase / exists-phrase / empty-phrase / type-phrase / date-time-phrase
                   / matches-phrase / time-phrase) [WS ignoring]
                   / contains-phrase / contains-all-phrase
                   / starts-phrase / alphabetical-phrase / compare-phrase
@@ -112,6 +112,7 @@ exists-phrase     = "exists" / "does" WS "not" WS "exist"
 empty-phrase      = "is" WS "empty" / "is" WS "not" WS "empty"
 type-phrase       = "is" WS ["not" WS] "a" WS "non-empty" WS "string" / "is" WS ["not" WS] ("a" / "an") WS type
 type              = "list" / "string" / "number" / "boolean" / "object"
+date-time-phrase  = "is" WS ["not" WS] ("a" / "an") WS ("date" WS "or" WS "time" / "date" / "time")
 contains-phrase   = ("contains" / "does" WS "not" WS "contain") WS operand
 contains-all-phrase = ("contains" WS "all" WS "of" / "contains" WS "none" WS "of" / "contains" WS "some" WS "of" / "does" WS "not" WS "contain" WS "all" WS "of") WS list
 matches-phrase    = ("matches" / "does" WS "not" WS "match") WS list

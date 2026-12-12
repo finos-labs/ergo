@@ -103,7 +103,10 @@ fn is_a_date_a_time_or_a_date_or_time_reads_either_article_and_is_not() {
     );
     assert_eq!(phrase("is an date"), Phrase::DateTime(DateTime::Date));
     assert_eq!(phrase("is not a date"), Phrase::NotDateTime(DateTime::Date));
-    assert_eq!(phrase("is not an time"), Phrase::NotDateTime(DateTime::Time));
+    assert_eq!(
+        phrase("is not an time"),
+        Phrase::NotDateTime(DateTime::Time)
+    );
     assert_eq!(
         phrase("is not a date or time"),
         Phrase::NotDateTime(DateTime::DateOrTime)
@@ -129,10 +132,10 @@ fn a_date_or_time_phrase_takes_no_other_word_or_order() {
 
 #[test]
 fn a_date_or_time_phrase_prints_a() {
-    assert_eq!(printed_phrase("is an date"), "x whose y is a date");
+    assert_eq!(printed_phrase("is an date"), "is a date");
     assert_eq!(
         printed_phrase("is not an date or time"),
-        "x whose y is not a date or time"
+        "is not a date or time"
     );
 }
 

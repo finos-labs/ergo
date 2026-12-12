@@ -46,7 +46,7 @@ fn a_line_that_does_not_parse_gives_where_it_stopped_and_the_words_it_expected()
         answer["errors"],
         serde_json::json!([{
             "column": 18,
-            "expected": ["boolean", "list", "non-empty", "number", "object", "string"],
+            "expected": ["boolean", "date", "list", "non-empty", "number", "object", "string", "time"],
             "message": "doesn't parse"
         }])
     );

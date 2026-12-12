@@ -12,7 +12,7 @@ fn the_sentences_that_do_not_read_come_back_as_json_text_with_their_place() {
             "place": "/requirements/r/checks/c",
             "message": "doesn't parse",
             "column": 18,
-            "expected": ["boolean", "list", "non-empty", "number", "object", "string"]
+            "expected": ["boolean", "date", "list", "non-empty", "number", "object", "string", "time"]
         }])
     );
 }

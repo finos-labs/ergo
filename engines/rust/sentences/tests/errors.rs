@@ -63,9 +63,18 @@ fn a_check_that_does_not_parse_says_where_its_reading_stopped_and_what_it_expect
         parse_check("approved_by is a non empty string").unwrap_err(),
         vec![SyntaxError {
             column: Some(18),
-            expected: ["boolean", "list", "non-empty", "number", "object", "string"]
-                .map(String::from)
-                .to_vec(),
+            expected: [
+                "boolean",
+                "date",
+                "list",
+                "non-empty",
+                "number",
+                "object",
+                "string",
+                "time"
+            ]
+            .map(String::from)
+            .to_vec(),
             message: "doesn't parse".to_string(),
         }]
     );
