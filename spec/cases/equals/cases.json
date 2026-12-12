@@ -2020,5 +2020,90 @@
         ]
       }
     ]
+  },
+  {
+    "description": "is null on a path that meets null before its end",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"plain": "m.n is null", "walk": "every items.m.n is null", "count": "count of items whose m.n is null is 1"}}}},
+    "cases": [
+      {
+        "description": "passes, because the path ends null, in a plain check, in a walk and in the whose of a count of",
+        "rules": ["equals.pass", "path.null", "walk.items"],
+        "input": {"things": [{"id": "t1", "m": null, "items": [{"m": null}]}]},
+        "compliant": true,
+        "status": {"r": "met"},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "count",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/items/0"
+                ],
+                "name": "count of items whose m.n is null",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/items/0"
+                ],
+                "name": "items[]",
+                "value": [
+                  {
+                    "m": null
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "plain",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/m"
+                ],
+                "name": "m.n",
+                "value": null
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "walk",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/items/0/m"
+                ],
+                "name": "items[].m.n",
+                "value": [
+                  null
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
