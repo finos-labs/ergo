@@ -306,7 +306,8 @@ fn the_check_errors_have_the_same_order_as_a_from_line() {
             expected: Vec::new(),
             message:
                 "nothing after the path at column 9: expected a phrase, like \"is\" or \"exists\""
-                    .into()
+                    .into(),
+            place: Default::default()
         }]
     );
     assert_eq!(check_failure("x is"), vec!["doesn't parse"]);

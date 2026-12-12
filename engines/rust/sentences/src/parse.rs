@@ -131,6 +131,7 @@ impl FromRead {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Stop {
     pub(crate) column: usize,
+    pub(crate) end: usize,
     pub(crate) expected: Vec<String>,
 }
 
@@ -182,7 +183,22 @@ impl Parser {
             .unwrap_or_default();
         Stop {
             column: at + 1,
+            end: self.word_end(at) + 1,
             expected: expected.into_iter().collect(),
+        }
+    }
+
+    fn word_end(&self, at: usize) -> usize {
+        let string = match self.at(at) {
+            Some('"') => self.dq(at),
+            Some('\'') => self.sq(at),
+            _ => None,
+        };
+        match string {
+            Some((_, end)) => end,
+            None => (at..self.len())
+                .find(|&i| self.at(i) == Some(' '))
+                .unwrap_or(self.len()),
         }
     }
 

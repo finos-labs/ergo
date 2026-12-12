@@ -26,6 +26,7 @@ fn a_check_stops_at_the_word_no_reading_takes_and_lists_the_words_it_could_take(
                 "string",
                 "time"
             ]),
+            end: 21,
         }
     );
 }
@@ -37,6 +38,7 @@ fn a_check_that_stops_after_a_value_lists_what_can_follow_the_value() {
         Stop {
             column: 26,
             expected: words(&["and", "followed", "ignoring", "plus"]),
+            end: 30,
         }
     );
 }
@@ -51,6 +53,7 @@ fn a_check_that_stops_after_every_and_a_path_lists_the_phrases_and_whose() {
                 "contains", "does", "ends", "equals", "exists", "is", "matches", "named", "of",
                 "starts", "that", "whose",
             ]),
+            end: 24,
         }
     );
 }
@@ -65,6 +68,7 @@ fn a_check_that_stops_after_a_whose_lists_what_ends_the_condition_and_the_phrase
                 "and", "contains", "does", "ends", "equals", "exists", "followed", "ignoring",
                 "is", "matches", "starts", "within",
             ]),
+            end: 37,
         }
     );
 }
@@ -79,6 +83,7 @@ fn a_check_that_ends_too_early_stops_after_its_last_word_and_names_what_reads_th
                 "a number", "a path", "a string", "count", "days", "false", "first", "hours",
                 "item", "last", "minutes", "null", "seconds", "sum", "true", "weeks",
             ]),
+            end: 14,
         }
     );
 }
@@ -122,6 +127,7 @@ fn a_check_that_stops_at_a_number_it_cannot_take_lists_every_kind_of_value() {
                 "true",
                 "weeks",
             ]),
+            end: 17,
         }
     );
 }
@@ -138,6 +144,7 @@ fn a_when_line_that_stops_at_a_number_it_cannot_take_lists_every_kind_of_value()
                 "a number", "a path", "a string", "false", "first", "item", "last", "null", "the",
                 "true",
             ]),
+            end: 31,
         }
     );
 }
@@ -152,6 +159,7 @@ fn a_word_glued_to_more_letters_is_not_taken_so_the_reading_stops_before_it() {
                 "contains", "does", "ends", "equals", "exists", "is", "matches", "named", "plus",
                 "starts",
             ]),
+            end: 7,
         }
     );
 }
@@ -163,6 +171,7 @@ fn a_reading_that_ends_before_a_sign_stops_at_the_sign() {
         Stop {
             column: 2,
             expected: Vec::new(),
+            end: 4,
         }
     );
 }
@@ -183,6 +192,7 @@ fn the_stop_after_a_chain_of_whose_conditions_is_the_same_when_the_memo_answers(
                 "and", "contains", "does", "ends", "equals", "exists", "followed", "ignoring",
                 "is", "matches", "plus", "starts", "within",
             ]),
+            end: 43,
         }
     );
 }

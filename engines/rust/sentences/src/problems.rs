@@ -46,6 +46,7 @@ pub(crate) fn with_stop(
         && let Some(stop) = stop()
     {
         error.column = Some(stop.column);
+        error.place = Place::new(stop.column - 1, stop.end - 1);
         error.expected = stop.expected;
     }
     errors

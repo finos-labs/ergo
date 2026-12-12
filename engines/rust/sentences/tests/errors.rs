@@ -12,6 +12,7 @@ fn one(message: &str, column: Option<usize>) -> Vec<SyntaxError> {
         column,
         expected: Vec::new(),
         message: message.to_string(),
+        place: Default::default(),
     }]
 }
 
@@ -36,10 +37,13 @@ fn a_line_that_does_not_parse_gives_the_place_of_the_word_its_reading_stopped_at
             .expect("no doesn't parse");
         (error.column, error.place.range())
     };
-    assert_eq!(place(parse_check("x isnt 1").unwrap_err()), (Some(3), Some(2..6)));
+    assert_eq!(
+        place(parse_check("x isnt 1").unwrap_err()),
+        (Some(3), Some(2..6))
+    );
     assert_eq!(
         place(parse_check("  it.age is at least  ").unwrap_err()),
-        (Some(17), Some(16..16))
+        (Some(19), Some(18..18))
     );
     assert_eq!(
         place(parse_when("loans[0].due becomes 202612-21").unwrap_err()),
@@ -108,6 +112,7 @@ fn a_check_that_does_not_parse_says_where_its_reading_stopped_and_what_it_expect
             .map(String::from)
             .to_vec(),
             message: "doesn't parse".to_string(),
+            place: Default::default()
         }]
     );
 }

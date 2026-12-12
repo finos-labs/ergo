@@ -1,3 +1,5 @@
+use crate::tree::Place;
+
 /// Why a line did not read, in the words `ergo.rego` uses.
 ///
 /// ```text
@@ -16,6 +18,9 @@ pub struct SyntaxError {
     pub expected: Vec<String>,
     /// What is wrong.
     pub message: String,
+    /// On `doesn't parse`, where the word the reading stopped at is written: from `column - 1` to the end of the word, which runs to the next space, or to the end of a string that starts there. It is empty when the reading stopped at the end of the line. Every other message has no place. Like every [`Place`], it is never compared or serialized.
+    #[cfg_attr(feature = "serde", serde(skip))]
+    pub place: Place,
 }
 
 impl SyntaxError {
@@ -25,6 +30,7 @@ impl SyntaxError {
             column,
             expected: Vec::new(),
             message,
+            place: Place::default(),
         }
     }
 }

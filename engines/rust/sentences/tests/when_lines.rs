@@ -463,6 +463,7 @@ fn an_unclosed_quote_names_its_column_as_in_a_check() {
             column: Some(11),
             expected: Vec::new(),
             message: "unclosed quote at column 11".into(),
+            place: Default::default()
         }]
     );
 }
