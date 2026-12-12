@@ -220,6 +220,7 @@ struct Broken {
     location: Option<String>,
     clause: Option<String>,
     clauses: Vec<String>,
+    key: bool,
 }
 
 impl Broken {
@@ -235,6 +236,7 @@ impl Broken {
             location,
             clause: None,
             clauses: Vec::new(),
+            key: false,
         }
     }
 

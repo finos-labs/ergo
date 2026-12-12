@@ -3038,6 +3038,58 @@ fn keys_named_by_each_of_whose_values_mix_types_name_the_first_value_of_each_typ
             ("scans.sca is text", &json!("done"), Some("/scans/sca")),
         ]
     );
+    assert!(broken.iter().filter(|b| b.listed).all(|b| b.key));
+}
+
+#[test]
+fn a_key_named_by_each_of_that_one_type_names_is_an_item_entry_and_not_a_list_read_on_the_row() {
+    let read = json!({"name": "scans.sast", "value": {"x": 1}, "locations": ["/scans/sast"], "outcome": "usable"});
+    let count = json!({"name": "in-scope scan count", "value": 2, "locations": ["/scans/sast", "/scans/sca"]});
+    let mut row = crate::report::Row {
+        requirement: "s".to_string(),
+        subject_type: json!("scan"),
+        subject_id: Value::Null,
+        subject_in: None,
+        check: "$min_subjects".to_string(),
+        cause: crate::cause::Cause::Unusable,
+        inputs: vec![count.clone()],
+        message: Some("scans.sast is an object, scans.sca is text".to_string()),
+        failed_items: Some(json!([
+            super::Broken {
+                path: "scans.sast".to_string(),
+                order: vec![
+                    crate::ops::walk::Seg::Key("scans".to_string()),
+                    crate::ops::walk::Seg::Key("sast".to_string())
+                ],
+                clause: Some("scans.sast is an object".to_string()),
+                key: true,
+                ..super::Broken::listed(
+                    String::new(),
+                    crate::cause::Cause::Unusable,
+                    json!({"x": 1}),
+                    Some("/scans/sast".to_string())
+                )
+            }
+            .to_json()
+        ])),
+        failed_assertions: None,
+        failures: None,
+    };
+    super::min_failures(&mut row, &json!({"scans": {"sast": {"x": 1}, "sca": "done"}}));
+    assert_eq!(row.inputs, [count]);
+    assert_eq!(
+        row.failures,
+        Some(json!([{
+            "cause": "unusable",
+            "failures": [],
+            "inputs": [read],
+            "kind": "item",
+            "locations": ["/scans/sast"],
+            "message": "scans.sast is an object",
+            "name": "scans.sast",
+            "value": {"x": 1}
+        }]))
+    );
 }
 
 #[test]
