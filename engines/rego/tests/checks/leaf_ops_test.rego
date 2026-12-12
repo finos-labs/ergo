@@ -111,3 +111,41 @@ test_ignoring_case_fails_as_absent_and_null_on_a_field_that_is_missing_or_null_o
 		ergo._leaf_cause(field, {"x": "a", "y": null}) == "null"
 	}
 }
+
+test_has_date_time_passes_on_a_real_day_written_yyyy_mm_dd_or_an_rfc_3339_string_as_its_kind_says if {
+	every row in [
+		["date", "2026-12-21"],
+		["date", "2024-02-29"],
+		["time", "2026-12-21T10:00:00Z"],
+		["time", "2026-12-21T10:00:00.123456+01:00"],
+		["date_time", "2026-12-21"],
+		["date_time", "2026-12-21T10:00:00-05:30"],
+	] {
+		ergo._leaf_cause({"op": "has_date_time", "path": ["x"], "kind": row[0]}, {"x": row[1]}) == "satisfied"
+		ergo._leaf_cause({"op": "lacks_date_time", "path": ["x"], "kind": row[0]}, {"x": row[1]}) == "value"
+	}
+	ergo._leaf_cause({"op": "has_date_time", "path": ["x"], "kind": "date"}, {"x": "2026-12-21T10:00:00Z"}) == "value"
+	ergo._leaf_cause({"op": "has_date_time", "path": ["x"], "kind": "time"}, {"x": "2026-12-21"}) == "value"
+}
+
+test_a_number_or_a_string_that_only_looks_like_a_date_is_neither_a_date_nor_a_time if {
+	every v in [
+		"2026-02-30", "1900-02-29", "9999-12-31", "1677-12-31", "2026-12-21T25:00:00Z", "2026-12-21T10:00:00",
+		"2026-12-21t10:00:00z", "2026-12-21T10:00:00+24:00", " 2026-12-21 ", "2026/12/21", "",
+		1700000000, true, ["2026-12-21"], {"a": "2026-12-21"},
+	] {
+		every kind in ["date", "time", "date_time"] {
+			ergo._leaf_cause({"op": "has_date_time", "path": ["x"], "kind": kind}, {"x": v}) == "value"
+			ergo._leaf_cause({"op": "lacks_date_time", "path": ["x"], "kind": kind}, {"x": v}) == "satisfied"
+		}
+	}
+}
+
+test_a_date_or_time_check_fails_with_the_path_outcome_when_nothing_was_read_even_after_is_not if {
+	every op in ["has_date_time", "lacks_date_time"] {
+		every kind in ["date", "time", "date_time"] {
+			ergo._leaf_cause({"op": op, "path": ["x"], "kind": kind}, {}) == "absent"
+			ergo._leaf_cause({"op": op, "path": ["x"], "kind": kind}, {"x": null}) == "null"
+		}
+	}
+}
