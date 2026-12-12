@@ -76,7 +76,7 @@ fn the_tokens_of_a_check_say_what_each_word_is() {
 
 #[test]
 fn the_tokens_of_a_path_name_each_of_its_parts() {
-    let line = "item 2 from last of .p[\"a b\"][3][k] named by $input.\"c\" named by $foo.d named by $bar";
+    let line = "item 2 from last of .p[\"a b\"][3][k] named by $input.\"c\"";
     assert_eq!(
         read(line, path_tokens(line)),
         shown(&[
@@ -93,13 +93,26 @@ fn the_tokens_of_a_path_name_each_of_its_parts() {
             ("by", Word),
             ("$input", Dollar),
             ("\"c\"", Key),
-            ("named", Word),
-            ("by", Word),
+        ])
+    );
+}
+
+#[test]
+fn an_unknown_dollar_name_is_a_token_of_its_own() {
+    let line = "$foo named by $bar.d named by $baz is 1";
+    assert_eq!(
+        read(line, check_tokens(line)),
+        shown(&[
             ("$foo", Dollar),
-            ("d", Key),
             ("named", Word),
             ("by", Word),
             ("$bar", Dollar),
+            ("d", Key),
+            ("named", Word),
+            ("by", Word),
+            ("$baz", Dollar),
+            ("is", Word),
+            ("1", Number),
         ])
     );
 }
@@ -164,7 +177,7 @@ fn a_field_written_in_front_of_its_list_is_named_where_it_is_written() {
 
 #[test]
 fn the_tokens_of_a_for_line_name_its_aliases() {
-    let line = "every deployments as d, last of d.reviews whose ok is true sorted by at alphabetically as r";
+    let line = "every deployments as d, last of d.reviews whose ok is true sorted by created alphabetically as r";
     assert_eq!(
         read(line, for_tokens(line)),
         shown(&[
@@ -182,7 +195,7 @@ fn the_tokens_of_a_for_line_name_its_aliases() {
             ("true", Boolean),
             ("sorted", Word),
             ("by", Word),
-            ("at", Start),
+            ("created", Start),
             ("alphabetically", Word),
             ("as", Word),
             ("r", Alias),
