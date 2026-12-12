@@ -530,7 +530,7 @@ fn each_of_entries<'a>(
     let Some(location) = object.location else {
         return Read::Failed(unread.unwrap_or(Cause::Unusable));
     };
-    let entries = names
+    let entries: Vec<Entry> = names
         .into_iter()
         .map(|key| {
             let found = match target {
@@ -574,7 +574,17 @@ fn each_of_entries<'a>(
             Broken::listed(msg, cause, Value::Null, Some(location.render()))
         })
         .into_iter()
-        .collect();
+        .collect::<Vec<Broken>>();
+    let broken = if broken.is_empty() {
+        let path = &flat_path(path);
+        let child = matches!(path.start, Start::Alias(_));
+        let root = root_name(child, anc);
+        resolved_segs(&path.steps, &ctx)
+            .map(|segs| keyed_types(&entries, empty, &segs, &root, child))
+            .unwrap_or_default()
+    } else {
+        broken
+    };
     Read::Entries { entries, broken }
 }
 
@@ -853,13 +863,28 @@ fn keyed_met(env: &Env, path: &Path, source: &Source, anc: &[Anc]) -> Option<Str
 }
 
 fn keyed_types(
-    _entries: &[Entry],
-    _empty: &Value,
-    _segs: &[walk::Seg],
-    _root: &str,
-    _child: bool,
+    entries: &[Entry],
+    empty: &Value,
+    segs: &[walk::Seg],
+    root: &str,
+    child: bool,
 ) -> Vec<Broken> {
-    Vec::new()
+    types_note(
+        entries.iter().filter_map(|entry| {
+            let key = entry.key.as_ref()?;
+            if std::ptr::eq(entry.at.value, empty) {
+                return None;
+            }
+            let mut here = segs.to_vec();
+            here.push(walk::Seg::Key(key.clone()));
+            Some((here, entry.at.value, entry.at.location.clone()))
+        }),
+        root,
+        child,
+        true,
+    )
+    .map(|note| note.brokens(root, child))
+    .unwrap_or_default()
 }
 
 fn plain_types(read: &path::Read, path: &Path, ctx: &Ctx, anc: &[Anc]) -> Vec<Broken> {
