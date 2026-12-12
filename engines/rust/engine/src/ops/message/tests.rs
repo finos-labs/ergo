@@ -922,14 +922,14 @@ fn null_key_parts_of(sentence: &str, subject: &Value) -> Vec<String> {
 
 #[test]
 fn null_key_parts_say_the_null_value_and_the_key_after_it_worst_first_then_by_name() {
-    let subject = json!({"m": null, "k": null, "a": null});
+    let subject = json!({"m": null, "k": null, "b": null});
     assert_eq!(
         null_key_parts_of("m named by k is 1", &subject),
         vec!["k is null", "m is null"]
     );
     assert_eq!(
-        null_key_parts_of("a named by k is 1", &subject),
-        vec!["a is null", "k is null"]
+        null_key_parts_of("b named by k is 1", &subject),
+        vec!["b is null", "k is null"]
     );
     assert_eq!(
         null_key_parts_of("m named by z is 1", &subject),
