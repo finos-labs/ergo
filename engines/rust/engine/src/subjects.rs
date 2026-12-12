@@ -253,6 +253,9 @@ impl Broken {
         if self.clause.is_some() {
             out["ergo/outcome"] = json!("usable");
         }
+        if self.key {
+            out["ergo/key"] = json!({"value": self.value, "locations": locations});
+        }
         out
     }
 
@@ -384,7 +387,12 @@ pub fn min_failures(row: &mut Row, input: &Value) {
         })
         .collect();
     let walked = parts::walk_entries(&records, &parts::record_clauses(&records));
-    let failures = parts::nest(walked.entries, input);
+    let entries = walked
+        .entries
+        .into_iter()
+        .map(|entry| key_item(entry, &records))
+        .collect();
+    let failures = parts::nest(entries, input);
     for entry in &failures {
         if let Failure::List(part) = entry {
             for read in &part.inputs {
@@ -396,6 +404,28 @@ pub fn min_failures(row: &mut Row, input: &Value) {
         }
     }
     row.failures = Some(parts::to_json(&failures));
+}
+
+fn key_item(entry: Failure, records: &[Value]) -> Failure {
+    let Failure::List(part) = entry else {
+        return entry;
+    };
+    let seen = records
+        .iter()
+        .find(|record| record.get("item").and_then(Value::as_str) == Some(part.name.as_str()))
+        .and_then(|record| record.get("ergo/key"));
+    match seen {
+        Some(seen) => Failure::Item {
+            value: seen.get("value").cloned().unwrap_or(Value::Null),
+            locations: seen
+                .get("locations")
+                .and_then(Value::as_array)
+                .map(|l| l.iter().filter_map(|x| x.as_str().map(str::to_string)).collect())
+                .unwrap_or_default(),
+            part,
+        },
+        None => Failure::List(part),
+    }
 }
 
 fn clauses_once<'b>(broken: impl Iterator<Item = &'b Broken>) -> Vec<String> {
@@ -885,7 +915,15 @@ fn keyed_types(
         child,
         true,
     )
-    .map(|note| note.brokens(root, child))
+    .map(|note| {
+        note.brokens(root, child)
+            .into_iter()
+            .map(|broken| Broken {
+                key: broken.listed,
+                ..broken
+            })
+            .collect()
+    })
     .unwrap_or_default()
 }
 
