@@ -297,3 +297,21 @@ test_distinct_with_member_of_is_written_wrong_everywhere if {
 	ergo._sentence(`count of distinct member of xs is 1`).problems == said
 	ergo._for_line(`every distinct member of xs as m`).problems == said
 }
+
+test_is_a_date_a_time_and_a_date_or_time_read_as_a_type_phrase_with_either_article if {
+	_read(`x is a date`).assertions[0].phrase == {"op": "is a", "type": "date"}
+	_read(`x is an time`).assertions[0].phrase == {"op": "is a", "type": "time"}
+	_read(`x is a date  or   time`).assertions[0].phrase == {"op": "is a", "type": "date or time"}
+	_read(`x is not an date`).assertions[0].phrase == {"op": "is not a", "type": "date"}
+	_read(`x is not a date or time`).assertions[0].phrase == {"op": "is not a", "type": "date or time"}
+	ergo._s_check_text(_read(`x is an date  or time`)) == "x is a date or time"
+}
+
+test_another_word_or_order_after_is_a_date_does_not_parse if {
+	every line in [
+		`x is a dates`, `x is a date or`, `x is a date or time or date`, `x is a datetime`,
+		`x is not a dates`, `x is a date today`, `x is a date or times`, `x is not a date or`, `x is a time or date`,
+	] {
+		_read(line) == {"problems": ["doesn't parse"]}
+	}
+}

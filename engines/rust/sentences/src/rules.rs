@@ -361,6 +361,8 @@ fn op_name(phrase: &Phrase) -> &'static str {
         Phrase::NotNonEmptyString => "is not a non-empty string",
         Phrase::Type(_) => "is a",
         Phrase::NotType(_) => "is not a",
+        Phrase::DateTime(_) => "is a",
+        Phrase::NotDateTime(_) => "is not a",
         Phrase::Empty { not: true } => "is not empty",
         Phrase::Empty { not: false } => "is empty",
         Phrase::Exists { not: true } => "does not exist",
@@ -700,7 +702,9 @@ impl Walk {
             | Phrase::NonEmptyString
             | Phrase::NotNonEmptyString
             | Phrase::Type(_)
-            | Phrase::NotType(_) => {}
+            | Phrase::NotType(_)
+            | Phrase::DateTime(_)
+            | Phrase::NotDateTime(_) => {}
             Phrase::Ignoring { phrase, ignoring } => {
                 let counted = std::mem::take(&mut self.counted);
                 self.phrase(phrase, quantified);

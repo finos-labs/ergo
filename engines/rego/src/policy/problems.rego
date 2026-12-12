@@ -367,6 +367,8 @@ _required_fields := {
 	"empty_string_or_list": {"path"},
 	"not_in": {"path", "values"},
 	"has_type": {"path", "type"},
+	"has_date_time": {"path", "kind"},
+	"lacks_date_time": {"path", "kind"},
 	"all_of": {"checks", "assertions"},
 	"sentence_any_of": {"checks", "assertions", "option_of"},
 	"every": {"path", "check", "whose", "if_any"},

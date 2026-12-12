@@ -933,8 +933,34 @@ impl Parser {
                         ));
                     }
                 }
+                for (end, kind) in self.date_time(j) {
+                    out.push((
+                        if not {
+                            Phrase::NotDateTime(kind)
+                        } else {
+                            Phrase::DateTime(kind)
+                        },
+                        end,
+                    ));
+                }
             }
         }
+    }
+
+    fn date_time(&self, j: usize) -> Vec<(usize, DateTime)> {
+        let mut out = Vec::new();
+        if let Some(end) = self.lit(j, "time") {
+            out.push((end, DateTime::Time));
+        }
+        if let Some(end) = self.lit(j, "date") {
+            out.push((end, DateTime::Date));
+            if let Some(k) = self.ws(end).and_then(|m| self.lead(m, "or"))
+                && let Some(stop) = self.lit(k, "time")
+            {
+                out.push((stop, DateTime::DateOrTime));
+            }
+        }
+        out
     }
 
     fn between_phrases(&self, out: &mut Reads<Phrase>, i: usize) {

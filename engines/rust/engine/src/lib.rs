@@ -140,7 +140,7 @@ pub fn report(input: &Value, policy: &Value, params: &Value) -> Value {
 ///         "place": "/requirements/r/checks/c/assert",
 ///         "message": "doesn't parse",
 ///         "column": 18,
-///         "expected": ["boolean", "list", "non-empty", "number", "object", "string"]
+///         "expected": ["boolean", "date", "list", "non-empty", "number", "object", "string", "time"]
 ///     }])
 /// );
 /// ```

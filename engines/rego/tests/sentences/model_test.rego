@@ -71,3 +71,16 @@ test_a_name_as_the_named_by_key_of_a_count_on_the_left_of_a_count_whose_reads_th
 	named.left.count_of == ["u", {"named_by": "artifact"}]
 	named.right == {"literal": 1}
 }
+
+test_the_date_and_time_phrases_read_into_has_date_time_and_lacks_date_time_with_their_kind if {
+	every pair in [
+		[{"op": "is a", "type": "date"}, {"op": "has_date_time", "path": ["x"], "kind": "date"}],
+		[{"op": "is a", "type": "time"}, {"op": "has_date_time", "path": ["x"], "kind": "time"}],
+		[{"op": "is a", "type": "date or time"}, {"op": "has_date_time", "path": ["x"], "kind": "date_time"}],
+		[{"op": "is not a", "type": "date"}, {"op": "lacks_date_time", "path": ["x"], "kind": "date"}],
+		[{"op": "is not a", "type": "date or time"}, {"op": "lacks_date_time", "path": ["x"], "kind": "date_time"}],
+		[{"op": "is a", "type": "list"}, {"op": "has_type", "path": ["x"], "type": "list"}],
+	] {
+		ergo._s_plain_model({"path": {"steps": ["x"]}, "phrase": pair[0]}) == pair[1]
+	}
+}

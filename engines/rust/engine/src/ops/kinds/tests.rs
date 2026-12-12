@@ -165,3 +165,63 @@ fn empty_fails_anything_else_as_unusable_and_nothing_read_with_the_outcome() {
     assert_eq!(empty(false, json!({})), Cause::Absent);
     assert_eq!(empty(true, json!({"x": null})), Cause::Null);
 }
+
+#[test]
+fn a_date_is_a_real_day_written_yyyy_mm_dd_and_a_time_is_an_rfc_3339_string() {
+    for (kind, good) in [
+        (Kind::Date, json!("2026-12-21")),
+        (Kind::Date, json!("2024-02-29")),
+        (Kind::Time, json!("2026-12-21T10:00:00Z")),
+        (Kind::Time, json!("2026-12-21T10:00:00.123456+01:00")),
+        (Kind::DateOrTime, json!("2026-12-21")),
+        (Kind::DateOrTime, json!("2026-12-21T10:00:00-05:30")),
+    ] {
+        assert_eq!(has(kind, json!({"x": good})), Cause::Satisfied, "{good}");
+        assert_eq!(lacks(kind, json!({"x": good})), Cause::Value, "{good}");
+    }
+    assert_eq!(
+        has(Kind::Date, json!({"x": "2026-12-21T10:00:00Z"})),
+        Cause::Value
+    );
+    assert_eq!(has(Kind::Time, json!({"x": "2026-12-21"})), Cause::Value);
+}
+
+#[test]
+fn a_number_or_a_string_that_only_looks_like_a_date_is_neither_a_date_nor_a_time() {
+    for bad in [
+        json!("2026-02-30"),
+        json!("1900-02-29"),
+        json!("9999-12-31"),
+        json!("1677-12-31"),
+        json!("2026-12-21T25:00:00Z"),
+        json!("2026-12-21T10:00:00"),
+        json!("2026-12-21t10:00:00z"),
+        json!("2026-12-21T10:00:00+24:00"),
+        json!(" 2026-12-21 "),
+        json!("2026/12/21"),
+        json!(""),
+        json!(1700000000),
+        json!(true),
+        json!(["2026-12-21"]),
+        json!({"a": "2026-12-21"}),
+    ] {
+        for kind in [Kind::Date, Kind::Time, Kind::DateOrTime] {
+            assert_eq!(has(kind, json!({"x": bad.clone()})), Cause::Value, "{bad}");
+            assert_eq!(
+                lacks(kind, json!({"x": bad.clone()})),
+                Cause::Satisfied,
+                "{bad}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_date_or_time_check_fails_with_the_path_outcome_when_nothing_was_read_even_after_is_not() {
+    for kind in [Kind::Date, Kind::Time, Kind::DateOrTime] {
+        assert_eq!(has(kind, json!({})), Cause::Absent);
+        assert_eq!(has(kind, json!({"x": null})), Cause::Null);
+        assert_eq!(lacks(kind, json!({})), Cause::Absent);
+        assert_eq!(lacks(kind, json!({"x": null})), Cause::Null);
+    }
+}

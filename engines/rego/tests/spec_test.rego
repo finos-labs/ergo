@@ -220,7 +220,7 @@ _case_names(topic) := {concat(" / ", [topic, group.description, c.description]) 
 
 test_every_known_difference_names_a_case if known_differences - union({_case_names(topic) | some topic, _ in data.spec.cases}) == set()
 
-_tested_topics := {"any_of", "compare", "compare_time", "contains", "deep_walks", "derived", "distinct", "equals", "field_of", "for", "ids", "ignoring", "in", "list_items", "list_starts", "members", "messages", "missing", "non_empty_string", "parts", "patterns", "present", "range", "requirements", "row_parts", "sentences", "subject_name", "subjects", "that", "walks"}
+_tested_topics := {"any_of", "compare", "compare_time", "contains", "date_time", "deep_walks", "derived", "distinct", "equals", "field_of", "for", "ids", "ignoring", "in", "list_items", "list_starts", "members", "messages", "missing", "non_empty_string", "parts", "patterns", "present", "range", "requirements", "row_parts", "sentences", "subject_name", "subjects", "that", "walks"}
 
 test_every_folder_of_cases_has_a_test_of_its_own if {t | some t, _ in data.spec.cases} == _tested_topics
 
@@ -254,6 +254,11 @@ test_the_ignoring_cases_pass_compiled_part_3_of_3 if _differences_compiled("igno
 test_the_contains_cases_pass if {
 	_topic_failures("contains") == _known_in("contains")
 	_compiled_differences("contains") == set()
+}
+
+test_the_date_time_cases_pass if {
+	_topic_failures("date_time") == _known_in("date_time")
+	_compiled_differences("date_time") == set()
 }
 
 test_the_deep_walks_cases_pass if {

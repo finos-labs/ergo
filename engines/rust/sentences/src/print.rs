@@ -523,6 +523,14 @@ fn with_word(condition: &Condition, body: String) -> String {
     }
 }
 
+fn date_time_words(kind: DateTime) -> &'static str {
+    match kind {
+        DateTime::Date => "date",
+        DateTime::Time => "time",
+        DateTime::DateOrTime => "date or time",
+    }
+}
+
 fn phrase_text(phrase: &Phrase, aliases: &[&str]) -> String {
     let operand =
         |words: &str, operand: &Operand| format!("{words} {}", operand_text(operand, aliases));
@@ -594,6 +602,8 @@ fn phrase_text(phrase: &Phrase, aliases: &[&str]) -> String {
             Type::Object => "is an object",
         }
         .to_string(),
+        Phrase::DateTime(kind) => format!("is a {}", date_time_words(*kind)),
+        Phrase::NotDateTime(kind) => format!("is not a {}", date_time_words(*kind)),
         Phrase::Contains { not, operand: o } => {
             operand(if *not { "does not contain" } else { "contains" }, o)
         }

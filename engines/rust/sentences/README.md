@@ -55,7 +55,7 @@ assert_eq!(errors[0].column, Some(6));
 let stopped = parse_check("approved_by is a non empty string").unwrap_err();
 assert_eq!(stopped[0].message, "doesn't parse");
 assert_eq!(stopped[0].column, Some(18));
-assert_eq!(stopped[0].expected, ["boolean", "list", "non-empty", "number", "object", "string"]);
+assert_eq!(stopped[0].expected, ["boolean", "date", "list", "non-empty", "number", "object", "string", "time"]);
 ```
 
 An editor reads each line with the `parse_` function for its kind, shows the `SyntaxError`s of a line that doesn't read, and the `_problems` of one that does.

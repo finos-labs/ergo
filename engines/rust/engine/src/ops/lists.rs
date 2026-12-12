@@ -956,6 +956,17 @@ pub fn lower_phrase(
                 not: matches!(phrase, tree::Phrase::NotType(_)),
             })
         }),
+        tree::Phrase::DateTime(kind) | tree::Phrase::NotDateTime(kind) => left().map(|path| {
+            Check::HasType(HasType {
+                path,
+                kind: match kind {
+                    tree::DateTime::Date => Kind::Date,
+                    tree::DateTime::Time => Kind::Time,
+                    tree::DateTime::DateOrTime => Kind::DateOrTime,
+                },
+                not: matches!(phrase, tree::Phrase::NotDateTime(_)),
+            })
+        }),
         tree::Phrase::NonEmptyString | tree::Phrase::NotNonEmptyString => left().map(|path| {
             Check::NonEmptyString(NonEmptyString {
                 path,

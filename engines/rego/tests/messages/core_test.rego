@@ -230,3 +230,11 @@ test_a_key_piece_is_a_root_clause_named_by_the_key_and_its_state if {
 	ergo._m_key_pieces({}, check, "absent") == [ergo._m_clause("root", "$params.k", "absent", "$params.k is missing")] with data.ergo_params as {}
 	ergo._m_key_states({}, check, "absent") == ["$params.k is missing"] with data.ergo_params as {}
 }
+
+test_a_failed_date_or_time_check_says_the_value_and_the_word_of_its_own_check if {
+	_message_of("x is a date", {"x": "2026-02-30"}, "value", {}) == `x is "2026-02-30", which isn't a date`
+	_message_of("x is a time", {"x": "2026-12-21"}, "value", {}) == `x is "2026-12-21", which isn't a time`
+	_message_of("x is a date or time", {"x": 5}, "value", {}) == "x is 5, which isn't a date or time"
+	_message_of("x is not a date", {"x": "2026-12-21"}, "value", {}) == `x is "2026-12-21"`
+	_message_of("x is a number", {"x": "a"}, "value", {}) == `x is "a"`
+}

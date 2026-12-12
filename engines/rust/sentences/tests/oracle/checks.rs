@@ -13549,6 +13549,64 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "note is a non-empty string",
+        "note is a non-empty string",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose due is a date is 2",
+        "count of xs whose due is a date is 2",
+        &[],
+        &[],
+    ),
+    ("due is a date", "due is a date", &[], &[]),
+    ("every ds is a date", "every ds is a date", &[], &[]),
+    ("every ds is not a date", "every ds is not a date", &[], &[]),
+    (
+        "every ds, if any, is a date",
+        "every ds, if any, is a date",
+        &[],
+        &[],
+    ),
+    ("some ds is a date", "some ds is a date", &[], &[]),
+    ("x is a date", "x is a date", &[], &[]),
+    ("x is a date or time", "x is a date or time", &[], &[]),
+    ("x is a time", "x is a time", &[], &[]),
+    ("x is an date", "x is a date", &[], &[]),
+    ("x is not a date", "x is not a date", &[], &[]),
+    (
+        "x is not a date or time",
+        "x is not a date or time",
+        &[],
+        &[],
+    ),
+    ("x is not a time", "x is not a time", &[], &[]),
+    ("x.due is a date", "x.due is a date", &[], &[]),
+    ("$input.d is a time", "$input.d is a time", &[], &[]),
+    ("$params.d is a date", "$params.d is a date", &[], &[]),
+    (
+        "$params.m named by k is a date or time",
+        "$params.m named by k is a date or time",
+        &[],
+        &[],
+    ),
+    ("date is a date", "date is a date", &[], &[]),
+    ("date is a time", "date is a time", &[], &[]),
+    ("first of ds is a time", "first of ds is a time", &[], &[]),
+    (
+        "item 1 of ds is a date or time",
+        "item 1 of ds is a date or time",
+        &[],
+        &[],
+    ),
+    ("item 2 of ds is a date", "item 2 of ds is a date", &[], &[]),
+    ("item 3 of ds is a time", "item 3 of ds is a time", &[], &[]),
+    ("n is at least 1", "n is at least 1", &[], &[]),
+    ("some ds is not a time", "some ds is not a time", &[], &[]),
+    ("time is a time", "time is a time", &[], &[]),
+    ("time is not a date", "time is not a date", &[], &[]),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -14726,6 +14784,22 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (
         "first of tests whose kind is \"unit\" exists",
         &["a \"whose\" goes after \"every\", \"some\", \"count of\" or \"sum of\""],
+    ),
+    ("x is a date or", &["doesn't parse"]),
+    ("x is a date or time or date", &["doesn't parse"]),
+    ("x is a date or times", &["doesn't parse"]),
+    ("x is a date today", &["doesn't parse"]),
+    ("x is a dates", &["doesn't parse"]),
+    ("x is a datetime", &["doesn't parse"]),
+    ("x is not a date or", &["doesn't parse"]),
+    ("x is not a dates", &["doesn't parse"]),
+    (
+        "count of xs is a date",
+        &["\"is a\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
+    ),
+    (
+        "sum of xs is a time",
+        &["\"is a\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
 ];
 
@@ -15983,6 +16057,14 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "x is at least 1 ignoring case",
         &["\"is at least\" can't take \"ignoring case\""],
+    ),
+    (
+        "x is a date ignoring case",
+        &["\"is a\" can't take \"ignoring case\""],
+    ),
+    (
+        "x is a time ignoring case",
+        &["\"is a\" can't take \"ignoring case\""],
     ),
     (
         "x is 1 within 2 ignoring case",

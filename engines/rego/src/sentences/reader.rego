@@ -83,7 +83,7 @@ _s_pattern_set(tail) := {
 	operand := single
 	joined := concat("", [single, `(?:`, later, `)*`])
 	list := concat("", [`(?:`, values, `|`, rpath, `)`])
-	type := `(?:list|string|number|boolean|object)`
+	type := `(?:list|string|number|boolean|object|date +or +time|date|time)`
 	phrases := [
 		["is not one of", `is +not +(?:one +of|in) +`, list, "list"],
 		["is one of", `is +(?:one +of|in) +`, list, "list"],
@@ -640,7 +640,7 @@ _s_op_of(phrase, text, rest) := choice[1] if {
 
 _s_args_of("none", _, _) := {}
 
-_s_args_of("type", text, _) := {"type": text}
+_s_args_of("type", text, _) := {"type": concat(" ", [w | some w in split(text, " "); w != ""])}
 
 _s_args_of("list", text, pat) := {"values": _s_values_of(text, pat)} if {
 	regex.match(pat.values, text)

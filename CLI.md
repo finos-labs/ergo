@@ -265,7 +265,7 @@ A sentence that doesn't parse gives only `doesn't parse` in the report, from bot
 ✗ prod_deploy is not met
     ✗ deployment fails $well_formed
       because checks.approved: doesn't parse; checks.fresh: doesn't parse
-      hint: /requirements/prod_deploy/checks/approved stops reading at column 18 ("non"), where it expected boolean, list, non-empty, number, object or string
+      hint: /requirements/prod_deploy/checks/approved stops reading at column 18 ("non"), where it expected boolean, date, list, non-empty, number, object, string or time
       hint: /requirements/prod_deploy/checks/fresh/assert stops reading at column 26 ("days"), where it expected and, followed, ignoring or plus
 
   1 row: 0 passed, 1 failed, 0 out of scope
@@ -697,7 +697,7 @@ A policy with a sentence that doesn't parse is written wrong, and `ergo test` sh
 
 ```
 the policy is written wrong: approved: checks.approver_set: doesn't parse
-  hint: /requirements/approved/checks/approver_set stops reading at column 15 ("non"), where it expected boolean, list, non-empty, number, object or string
+  hint: /requirements/approved/checks/approver_set stops reading at column 15 ("non"), where it expected boolean, date, list, non-empty, number, object, string or time
 1 example: not run
 ```
 

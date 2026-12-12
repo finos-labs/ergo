@@ -1141,6 +1141,86 @@ Against a `null` value, a field that was read and isn't `null` MUST fail with `v
 
 **[lacks_type.fail]** It fails with the path's outcome as its cause when the path ends anything but `found`, so a missing or `null` field fails it, as it fails `has_type`. A value of the type fails with `value`.
 
+## `has_date_time` and `lacks_date_time`
+
+`has_date_time` takes a path and a `kind`, one of `date`, `time` and `date_time`, and asks whether the field holds a date, a time or either. `lacks_date_time` takes the same and asks whether it holds neither. They are what the sentences `is a date`, `is a time` and `is a date or time` and their `is not` forms read into, see [sentence.phrase.date_time](syntax.md#phrases).
+
+**[date_time.kind]** A string MUST count as a date when it is a date as [time.format](#compare_time) says, and as a time when it is an RFC 3339 string as it says, and `date_time` MUST accept either. Any other value, a number included, MUST count as neither, because these checks are about the value itself and a time comparison reads a number as seconds only to compare it.
+
+Follows from:
+
+- [time.format](#compare_time): which strings are dates and times.
+
+<!-- examples: date_time.kind -->
+
+**Examples**
+
+| Check         | Input                                           | Result                                       |
+|---------------|-------------------------------------------------|----------------------------------------------|
+| `x is a date` | `{"things": [{"id": "t1", "x": "2026-12-21"}]}` | satisfied                                    |
+| `x is a date` | `{"things": [{"id": "t1", "x": "2026-02-30"}]}` | value, x is "2026-02-30", which isn't a date |
+
+<!-- end examples -->
+
+**[date_time.pass]** `has_date_time` MUST pass when its path ends `found` and the value is of its kind.
+
+<!-- examples: date_time.pass -->
+
+**Examples**
+
+| Check         | Input                                                            | Result    |
+|---------------|------------------------------------------------------------------|-----------|
+| `x is a time` | `{"things": [{"id": "t1", "x": "2026-12-21T10:00:00.5+01:00"}]}` | satisfied |
+
+<!-- end examples -->
+
+**[date_time.fail]** `has_date_time` MUST fail with the path's outcome as its cause when the path ends anything but `found`, so a missing field fails as `absent` and a `null` one as `null`. Any other value that isn't of its kind, a string that isn't a date or time, a number, a boolean, a list or an object, MUST fail with `value`, because checking the kind is the phrase's job.
+
+Follows from:
+
+- [has_type.fail](#has_type): the causes of a type check.
+
+<!-- examples: date_time.fail -->
+
+**Examples**
+
+| Check         | Input                                           | Result                                       |
+|---------------|-------------------------------------------------|----------------------------------------------|
+| `x is a date` | `{"things": [{"id": "t1", "x": "2026-02-30"}]}` | value, x is "2026-02-30", which isn't a date |
+| `x is a date` | `{"things": [{"id": "t1", "x": null}]}`         | null, x is null                              |
+
+<!-- end examples -->
+
+**[date_time.not]** `lacks_date_time` MUST pass when its path ends `found` and the value isn't of its kind, and so a date passes `is not a time` and a time passes `is not a date`. It MUST fail with the path's outcome as its cause when the path ends anything but `found`, and with `value` when the value is of its kind.
+
+Follows from:
+
+- [lacks_type.fail](#lacks_type): `is not` fails on a missing or `null` field.
+
+<!-- examples: date_time.not -->
+
+**Examples**
+
+| Check             | Input                                           | Result                   |
+|-------------------|-------------------------------------------------|--------------------------|
+| `x is not a date` | `{"things": [{"id": "t1", "x": "next week"}]}`  | satisfied                |
+| `x is not a date` | `{"things": [{"id": "t1", "x": "2026-12-21"}]}` | value, x is "2026-12-21" |
+
+<!-- end examples -->
+
+**[date_time.message]** The message of a failed `has_date_time` SHOULD be the value read, as JSON, then `, which isn't a date`, `, which isn't a time` or `, which isn't a date or time`, whichever word the sentence has. A path that wasn't found SHOULD be said as [message.row](#messages) says, and a failed `lacks_date_time` SHOULD say the value as the other type checks do.
+
+<!-- examples: date_time.message -->
+
+**Examples**
+
+| Check         | Input                                           | Result                                       |
+|---------------|-------------------------------------------------|----------------------------------------------|
+| `x is a date` | `{"things": [{"id": "t1", "x": "2026-02-30"}]}` | value, x is "2026-02-30", which isn't a date |
+| `x is a time` | `{"things": [{"id": "t1", "x": "2026-12-21"}]}` | value, x is "2026-12-21", which isn't a time |
+
+<!-- end examples -->
+
 ## `not_in`
 
 `not_in` takes a path and a list of values, written like the values of [`in`](#in), and asks whether the field is none of them. It's what the sentences `is not one of` and `is not in` read into, see [sentence.phrase.one_of](syntax.md#phrases).

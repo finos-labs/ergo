@@ -1434,7 +1434,7 @@ _said_outcomes(row) := row if row.passed == true
 else := _said_outcomes_of(_unled_dropped(row))
 
 _said_outcomes_of(row) := object.union(row, {
-	"inputs": [_unfit_on_entry(i, unfit) | some i in _said_unusable(row.inputs, row.message)],
+	"inputs": [_unfit_on_entry(i, unfit) | some i in _said_unusable(row.inputs, row.message, row.cause, row.failures)],
 	"failures": fs,
 }) if {
 	fs := [_said_entry(e) | some e in row.failures]
@@ -1483,15 +1483,22 @@ _said_entry(e) := object.union(e, {"failures": [_said_assertion(f) | some f in e
 
 else := _said_assertion(e)
 
-_said_assertion(e) := object.union(e, {"inputs": _said_unusable(e.inputs, e.message)}) if e.kind == "assertion"
+_said_assertion(e) := object.union(e, {"inputs": _said_unusable(e.inputs, e.message, e.cause, [])}) if e.kind == "assertion"
 
 else := e
 
-_said_unusable(ins, message) := ins if not contains(message, ", which isn't ")
+_said_unusable(ins, _, "value", _) := ins
 
-else := [_said_input(i, names) | some i in ins] if {
-	names := {_m_clause_name(c) | some p in _m_top_split(message, "; "); some c in _m_top_split(p, ", and "); _m_isnt_clause(c)}
+_said_unusable(ins, message, cause, entries) := ins if {
+	cause != "value"
+	not contains(message, ", which isn't ")
+} else := [_said_input(i, names) | some i in ins] if {
+	cause != "value"
+	kept := {n | some e in entries; some a in _entry_assertions(e); a.cause == "value"; some n in _isnt_names(a.message)}
+	names := _isnt_names(message) - kept
 }
+
+_isnt_names(message) := {_m_clause_name(c) | some p in _m_top_split(message, "; "); some c in _m_top_split(p, ", and "); _m_isnt_clause(c)}
 
 _m_isnt_clause(c) if {
 	ps := split(c, ", which isn't ")

@@ -1114,6 +1114,23 @@ Follows from:
 
 <!-- end examples -->
 
+**[sentence.phrase.date_time]** A sentence that is a path, `is` or `is not`, `a` or `an`, and then `date`, `time` or `date or time`, like `due is a date` or `due is not a date or time`, MUST be read into [`has_date_time`](semantics.md#has_date_time-and-lacks_date_time) and, after `is not`, into `lacks_date_time`, with the kind `date`, `time` or `date_time`. Either article MUST be accepted, as in [sentence.phrase.type](#phrases), and the report prints `a`. `date` and `time` aren't JSON types, so they come after `is a` only as these words and never as a `<type>`. Any other word or order after `is a`, like a plural, a missing word after `or`, a third word or `datetime`, MUST be written wrong, with `doesn't parse`, as an unknown word after `is a` is.
+
+Follows from:
+
+- [sentence.phrase.type](#phrases): the articles, and the way `is not` is read.
+- [sentence.written_wrong.slot](#written-wrong): a sentence that doesn't parse.
+
+<!-- examples: sentence.phrase.date_time -->
+
+**Examples**
+
+| Check          | Input                                           | Result    |
+|----------------|-------------------------------------------------|-----------|
+| `x is an date` | `{"things": [{"id": "t1", "x": "2026-12-21"}]}` | satisfied |
+
+<!-- end examples -->
+
 **[sentence.phrase.ignoring]** The phrases [text.ignoring](semantics.md#text-ignoring-case-and-surrounding-spaces) lists MAY end with the words `ignoring case`, `ignoring surrounding spaces` or `ignoring case and surrounding spaces`, in that order only. With the words, a list read from a path MUST have one step at most, where each name, key, position and `named by` step counts, `it` and a part's name included, and `$input` and `$params` don't. This depends only on what is written, never on the input. Each of these MUST be written wrong, with the problem after it, where `ignoring case` stands for the words written:
 
 - a list read from a path of more than one step: `"is in" can't take "ignoring case" yet`, or `"is not in" can't take "ignoring case" yet` for the `not` forms;

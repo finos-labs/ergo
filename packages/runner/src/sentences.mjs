@@ -351,6 +351,7 @@ const leftText = (left) => {
 const ORDER = { AtLeast: "at least", AtMost: "at most", MoreThan: "more than", LessThan: "less than" };
 const TIME = { Before: "before", After: "after", OnOrAfter: "on or after", OnOrBefore: "on or before" };
 const TYPE = { List: "a list", String: "a string", Number: "a number", Boolean: "a boolean", Object: "an object" };
+const DATE_TIME = { Date: "a date", Time: "a time", DateOrTime: "a date or time" };
 const not = (flag, yes, no) => (flag ? no : yes);
 
 const IGNORING = { Case: "ignoring case", SurroundingSpaces: "ignoring surrounding spaces", CaseAndSurroundingSpaces: "ignoring case and surrounding spaces", SurroundingSpacesAndCase: "ignoring surrounding spaces and case" };
@@ -368,6 +369,8 @@ const phraseText = (phrase) => {
   if (type === "NotNonEmptyString") return "is not a string with at least one character";
   if (type === "Type") return `is ${TYPE[b]}`;
   if (type === "NotType") return `is not ${TYPE[b]}`;
+  if (type === "DateTime") return `is ${DATE_TIME[b]}`;
+  if (type === "NotDateTime") return `is not ${DATE_TIME[b]}`;
   if (type === "Contains") return `${b.not ? "does not contain" : "contains"} ${operandText(b.operand)}`;
   if (type === "ContainsAll") return `contains all of ${listText(b)}`;
   if (type === "ContainsNone") return `contains none of ${listText(b)}`;
@@ -425,6 +428,8 @@ const failText = (subject, phrase, nested) => {
   if (type === "NotNonEmptyString") return missingOr(subject, "a string with at least one character");
   if (type === "Type") return missingOr(subject, `not ${TYPE[b]}`);
   if (type === "NotType") return missingOr(subject, TYPE[b]);
+  if (type === "DateTime") return missingOr(subject, `not ${DATE_TIME[b]}`);
+  if (type === "NotDateTime") return missingOr(subject, DATE_TIME[b]);
   if (type === "Contains") {
     return isValue(b.operand)
       ? missingOr(subject, "not a list, or its items are of another type than the value")

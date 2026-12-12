@@ -502,3 +502,29 @@ test_an_item_of_a_for_line_that_isnt_an_object_is_not_bound_when_the_sentence_wa
 	}
 	ergo._for_bindable({"n": "e2e"}, c, "suite")
 }
+
+test_a_value_a_failed_assertion_says_isnt_a_date_stays_usable_because_the_check_read_it if {
+	date := {"kind": "assertion", "cause": "value", "message": `x is "a", which isn't a date`, "inputs": [{"name": "x", "outcome": "usable", "value": "a"}], "failures": []}
+	ergo._said_assertion(date).inputs[0].outcome == "usable"
+	number := object.union(date, {"cause": "unusable", "message": `x is "a", which isn't a number`})
+	ergo._said_assertion(number).inputs[0].outcome == "unusable"
+	row := {"passed": false, "cause": "value", "message": date.message, "inputs": date.inputs, "failures": [date]}
+	ergo._said_outcomes(row).inputs[0].outcome == "usable"
+	ergo._said_outcomes(object.union(row, {"cause": "unusable", "message": number.message, "failures": [number]})).inputs[0].outcome == "unusable"
+}
+
+test_a_value_a_failed_assertion_says_isnt_a_date_stays_usable_when_another_line_makes_the_row_worse if {
+	date := {"kind": "assertion", "cause": "value", "message": `due is "nope", which isn't a date`, "inputs": [{"name": "due", "outcome": "usable", "value": "nope"}], "failures": []}
+	number := {"kind": "assertion", "cause": "unusable", "message": `n is "a", which isn't a number`, "inputs": [{"name": "n", "outcome": "usable", "value": "a"}], "failures": []}
+	row := {"passed": false, "cause": "unusable", "message": concat("; ", [date.message, number.message]), "inputs": array.concat(date.inputs, number.inputs), "failures": [date, number]}
+	[[i.name, i.outcome] | some i in ergo._said_outcomes(row).inputs] == [["due", "usable"], ["n", "unusable"]]
+	missing := object.union(row, {"cause": "absent", "message": concat("; ", [date.message, "n is missing"]), "inputs": array.concat(date.inputs, [{"name": "n", "outcome": "absent", "value": null}])})
+	[[i.name, i.outcome] | some i in ergo._said_outcomes(missing).inputs] == [["due", "usable"], ["n", "absent"]]
+}
+
+test_a_value_that_a_time_comparison_cant_use_is_unusable_though_a_time_check_says_the_same_clause if {
+	kind := {"kind": "assertion", "cause": "value", "message": `due is "soon", which isn't a time`, "inputs": [{"name": "due", "outcome": "usable", "value": "soon", "locations": ["/things/0/due"]}], "failures": []}
+	compare := object.union(kind, {"cause": "unusable"})
+	row := {"passed": false, "cause": "unusable", "message": kind.message, "inputs": kind.inputs, "failures": [kind, compare]}
+	[[i.name, i.outcome] | some i in ergo._said_outcomes(row).inputs] == [["due", "unusable"]]
+}
