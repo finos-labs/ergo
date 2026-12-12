@@ -1,4 +1,18 @@
 use ergo_policy_sentences::*;
+use std::collections::HashSet;
+
+#[test]
+fn two_parts_that_read_the_same_are_equal_and_hash_the_same_wherever_they_are_written() {
+    let check = parse_check("x.y is 1 and x.y is 1 and  x.y  is  1").unwrap();
+    let Assertion::Plain { path, .. } = &check.assertions[1] else {
+        panic!("{check:?}");
+    };
+    assert_eq!(path.places.whole.range(), Some(13..16));
+    assert_eq!(check.assertions[0], check.assertions[1]);
+    assert_eq!(check.assertions[1], check.assertions[2]);
+    let distinct: HashSet<&Assertion> = check.assertions.iter().collect();
+    assert_eq!(distinct.len(), 1);
+}
 
 fn written(line: &str, place: &Place) -> String {
     let range = place
