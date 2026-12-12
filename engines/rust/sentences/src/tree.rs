@@ -285,6 +285,10 @@ pub enum Phrase {
     Type(Type),
     /// `is not a` followed by a type, like `is not a list`.
     NotType(Type),
+    /// `is a date`, `is a time` or `is a date or time`.
+    DateTime(DateTime),
+    /// `is not a date`, `is not a time` or `is not a date or time`.
+    NotDateTime(DateTime),
     /// `contains` or `does not contain` a value.
     Contains {
         /// True for `does not contain`.
@@ -464,6 +468,24 @@ pub enum Type {
     Boolean,
     /// `object`.
     Object,
+}
+
+/// The words after `is a` in a date or time phrase.
+///
+/// ```text
+/// date
+/// time
+/// date or time
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub enum DateTime {
+    /// `date`.
+    Date,
+    /// `time`.
+    Time,
+    /// `date or time`.
+    DateOrTime,
 }
 
 /// The `operand` rule: what a phrase compares with.

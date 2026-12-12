@@ -94,6 +94,49 @@ fn a_and_an_are_both_read_before_a_type() {
 }
 
 #[test]
+fn is_a_date_a_time_or_a_date_or_time_reads_either_article_and_is_not() {
+    assert_eq!(phrase("is a date"), Phrase::DateTime(DateTime::Date));
+    assert_eq!(phrase("is a time"), Phrase::DateTime(DateTime::Time));
+    assert_eq!(
+        phrase("is a date or time"),
+        Phrase::DateTime(DateTime::DateOrTime)
+    );
+    assert_eq!(phrase("is an date"), Phrase::DateTime(DateTime::Date));
+    assert_eq!(phrase("is not a date"), Phrase::NotDateTime(DateTime::Date));
+    assert_eq!(phrase("is not an time"), Phrase::NotDateTime(DateTime::Time));
+    assert_eq!(
+        phrase("is not a date or time"),
+        Phrase::NotDateTime(DateTime::DateOrTime)
+    );
+}
+
+#[test]
+fn a_date_or_time_phrase_takes_no_other_word_or_order() {
+    for line in [
+        "x whose y is a dates",
+        "x whose y is a date or",
+        "x whose y is a date or time or date",
+        "x whose y is a datetime",
+        "x whose y is not a dates",
+        "x whose y is a date today",
+        "x whose y is a date or times",
+        "x whose y is not a date or",
+        "x whose y is a time or date",
+    ] {
+        assert!(parse_from(line).is_err(), "{line}");
+    }
+}
+
+#[test]
+fn a_date_or_time_phrase_prints_a() {
+    assert_eq!(printed_phrase("is an date"), "x whose y is a date");
+    assert_eq!(
+        printed_phrase("is not an date or time"),
+        "x whose y is not a date or time"
+    );
+}
+
+#[test]
 fn a_phrase_that_takes_nothing_rejects_more_text() {
     assert!(parse_from("x whose y exists z").is_err());
     assert!(parse_from("x whose y is empty z").is_err());
