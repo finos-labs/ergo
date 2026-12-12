@@ -462,7 +462,14 @@ _m_side_sources(_, side) := [] if _m_tally_side(side)
 
 _m_tally_side(side) if _basic_form(side) in _tally_forms
 
-_m_message_pieces(check, subj, "value") := clauses if {
+_m_date_time_words := {"date": "a date", "time": "a time", "date_time": "a date or time"}
+
+_m_message_pieces(check, subj, "value") := _m_pieces_once(array.concat([_m_isnt_piece(s.name, s.value, _m_date_time_words[check.kind], "value")], [c | some side in array.slice(sides, 1, count(sides)); some c in _m_value_clauses(subj, side)])) if {
+	check.op == "has_date_time"
+	sides := _m_sides(check)
+	s := _m_shown(subj, sides[0])
+	s.state == "value"
+} else := clauses if {
 	clauses := _m_pieces_once([c | some side in _m_sides(check); some c in _m_value_clauses(subj, side)])
 	count(clauses) > 0
 } else := tallies if {
