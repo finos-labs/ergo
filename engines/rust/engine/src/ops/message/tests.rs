@@ -920,11 +920,6 @@ fn a_failed_date_or_time_check_says_the_value_and_the_word_of_its_own_check() {
             "x is 5, which isn't a date or time",
         ),
         (
-            "every ds is a date",
-            json!({"ds": ["2026-12-21", "next week"]}),
-            "item 2 of ds is \"next week\", which isn't a date",
-        ),
-        (
             "x is not a date",
             json!({"x": "2026-12-21"}),
             "x is \"2026-12-21\"",

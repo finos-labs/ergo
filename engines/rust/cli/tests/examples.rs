@@ -1311,7 +1311,7 @@ fn a_sentence_that_does_not_parse_gives_a_hint_under_the_policy_written_wrong() 
         checked.problems,
         vec![
             "the policy is written wrong: approved: checks.approver_set: doesn't parse",
-            "  hint: /requirements/approved/checks/approver_set stops reading at column 15 (\"non\"), where it expected boolean, list, non-empty, number, object or string"
+            "  hint: /requirements/approved/checks/approver_set stops reading at column 15 (\"non\"), where it expected boolean, date, list, non-empty, number, object, string or time"
         ]
     );
 }

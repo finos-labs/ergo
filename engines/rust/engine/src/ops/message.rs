@@ -145,6 +145,20 @@ fn state_clause(input: &Input) -> Option<String> {
     }
 }
 
+fn wanted_kind(check: &Check) -> Option<&'static str> {
+    match check {
+        Check::HasType(super::kinds::HasType {
+            kind, not: false, ..
+        }) => match kind {
+            super::kinds::Kind::Date => Some("a date"),
+            super::kinds::Kind::Time => Some("a time"),
+            super::kinds::Kind::DateOrTime => Some("a date or time"),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
 fn state_of(cause: Cause) -> Option<Outcome> {
     match cause {
         Cause::Absent => Some(Outcome::Absent),
@@ -926,7 +940,13 @@ pub fn pieces(check: &Check, ctx: &Ctx, verdict: &Verdict) -> Vec<Piece> {
         Cause::Value => {
             let mut said: Vec<String> = sources(check, ctx, verdict)
                 .iter()
-                .filter_map(state_clause)
+                .enumerate()
+                .filter_map(|(at, input)| match (at, wanted_kind(check)) {
+                    (0, Some(want)) if input.state == Outcome::Found => {
+                        Some(isnt(&input.name, &input.value, want))
+                    }
+                    _ => state_clause(input),
+                })
                 .collect();
             said.extend(
                 lists::walk_fault(check, ctx)

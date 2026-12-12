@@ -523,7 +523,7 @@ fn each_sentence_of_a_requirement_that_does_not_parse_gives_a_hint_with_where_it
             )
         ),
         [
-            "hint: /requirements/prod_deploy/checks/approved stops reading at column 18 (\"non\"), where it expected boolean, list, non-empty, number, object or string",
+            "hint: /requirements/prod_deploy/checks/approved stops reading at column 18 (\"non\"), where it expected boolean, date, list, non-empty, number, object, string or time",
             "hint: /requirements/prod_deploy/checks/early stops reading at its end, where it expected a number, a path, a string, count, days, false, first, hours, item, last, minutes, null, seconds, sum, true or weeks",
             "hint: /requirements/prod_deploy/checks/fresh/assert stops reading at column 26 (\"days\"), where it expected and, followed, ignoring or plus",
             "hint: /requirements/prod_deploy/checks/glued stops reading at column 5 (\"\"a\"\")",
