@@ -1,3 +1,4 @@
+use super::time::{date_days, instant_nanos};
 use super::{Verdict, read_path, verdict};
 use crate::cause::Cause;
 use crate::path::{Ctx, Path, step_refs};
@@ -65,17 +66,27 @@ fn judged(path: &Path, ctx: &Ctx, decide: impl FnOnce(&Value) -> Cause) -> Verdi
     }
 }
 
-pub fn run_has_type(check: &HasType, ctx: &Ctx) -> Verdict {
-    judged(&check.path, ctx, |found| {
-        let has = matches!(
-            (check.kind, found),
+fn is_of(kind: Kind, found: &Value) -> bool {
+    match (kind, found) {
+        (Kind::Date, Value::String(text)) => date_days(text).is_some(),
+        (Kind::Time, Value::String(text)) => instant_nanos(text).is_some(),
+        (Kind::DateOrTime, Value::String(text)) => {
+            date_days(text).is_some() || instant_nanos(text).is_some()
+        }
+        _ => matches!(
+            (kind, found),
             (Kind::List, Value::Array(_))
                 | (Kind::String, Value::String(_))
                 | (Kind::Number, Value::Number(_))
                 | (Kind::Boolean, Value::Bool(_))
                 | (Kind::Object, Value::Object(_))
-        );
-        verdict(has != check.not)
+        ),
+    }
+}
+
+pub fn run_has_type(check: &HasType, ctx: &Ctx) -> Verdict {
+    judged(&check.path, ctx, |found| {
+        verdict(is_of(check.kind, found) != check.not)
     })
 }
 
