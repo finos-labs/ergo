@@ -395,7 +395,10 @@ pub fn min_failures(row: &mut Row, input: &Value) {
         .into_iter()
         .map(|entry| key_item(entry, &records))
         .collect();
-    let failures = if records.iter().any(|record| record.get("ergo/key").is_some()) {
+    let failures = if records
+        .iter()
+        .any(|record| record.get("ergo/key").is_some())
+    {
         entries
     } else {
         parts::nest(entries, input)

@@ -3113,25 +3113,23 @@ fn a_key_named_by_each_of_after_a_position_is_an_item_entry_named_by_its_path_an
         cause: crate::cause::Cause::Unusable,
         inputs: vec![count.clone()],
         message: Some("scans[0].sast is an object, scans[0].sca is text".to_string()),
-        failed_items: Some(json!([
-            super::Broken {
-                path: "scans[0].sast".to_string(),
-                order: vec![
-                    crate::ops::walk::Seg::Key("scans".to_string()),
-                    crate::ops::walk::Seg::Index(0),
-                    crate::ops::walk::Seg::Key("sast".to_string())
-                ],
-                clause: Some("scans[0].sast is an object".to_string()),
-                key: true,
-                ..super::Broken::listed(
-                    String::new(),
-                    crate::cause::Cause::Unusable,
-                    json!({"x": 1}),
-                    Some("/scans/0/sast".to_string())
-                )
-            }
-            .to_json()
-        ])),
+        failed_items: Some(json!([super::Broken {
+            path: "scans[0].sast".to_string(),
+            order: vec![
+                crate::ops::walk::Seg::Key("scans".to_string()),
+                crate::ops::walk::Seg::Index(0),
+                crate::ops::walk::Seg::Key("sast".to_string())
+            ],
+            clause: Some("scans[0].sast is an object".to_string()),
+            key: true,
+            ..super::Broken::listed(
+                String::new(),
+                crate::cause::Cause::Unusable,
+                json!({"x": 1}),
+                Some("/scans/0/sast".to_string())
+            )
+        }
+        .to_json()])),
         failed_assertions: None,
         failures: None,
     };
