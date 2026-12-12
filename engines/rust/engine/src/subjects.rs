@@ -852,6 +852,16 @@ fn keyed_met(env: &Env, path: &Path, source: &Source, anc: &[Anc]) -> Option<Str
     ))
 }
 
+fn keyed_types(
+    _entries: &[Entry],
+    _empty: &Value,
+    _segs: &[walk::Seg],
+    _root: &str,
+    _child: bool,
+) -> Vec<Broken> {
+    Vec::new()
+}
+
 fn plain_types(read: &path::Read, path: &Path, ctx: &Ctx, anc: &[Anc]) -> Vec<Broken> {
     let (Some(Value::Array(items)), Some(location)) = (read.value, read.location.as_ref()) else {
         return Vec::new();

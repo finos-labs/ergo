@@ -2979,3 +2979,72 @@ fn placed_lists_every_item_a_subject_is_read_from_with_its_id_and_in_out_of_scop
         ]
     );
 }
+
+fn keyed_entries<'a>(
+    scans: &'a Value,
+    empty: &'a Value,
+    keys: &[&str],
+) -> Vec<super::Entry<'a>> {
+    let base = crate::path::Location::input_root().key("scans");
+    keys.iter()
+        .map(|key| {
+            let at = match scans.get(*key) {
+                Some(value) => crate::path::Located {
+                    value,
+                    location: base.key(key),
+                },
+                None => crate::path::Located {
+                    value: empty,
+                    location: base.clone(),
+                },
+            };
+            super::Entry {
+                at,
+                key: Some(key.to_string()),
+                copies: Vec::new(),
+            }
+        })
+        .collect()
+}
+
+#[test]
+fn keys_named_by_each_of_whose_values_mix_types_name_the_first_value_of_each_type() {
+    let scans = json!({"dast": null, "sast": {"x": 1}, "sbom": {"y": 2}, "sca": "done"});
+    let empty = Value::Null;
+    let entries = keyed_entries(&scans, &empty, &["dast", "iac", "sast", "sbom", "sca"]);
+    let segs = [crate::ops::walk::Seg::Key("scans".to_string())];
+    let broken = super::keyed_types(&entries, &empty, &segs, "$input", false);
+    let notes: Vec<(&str, crate::cause::Cause)> = broken
+        .iter()
+        .filter(|b| !b.listed)
+        .map(|b| (b.msg.as_str(), b.cause))
+        .collect();
+    assert_eq!(
+        notes,
+        [(
+            "scans.sast is an object, scans.sca is text",
+            crate::cause::Cause::Unusable
+        )]
+    );
+    let items: Vec<(&str, &Value, Option<&str>)> = broken
+        .iter()
+        .filter(|b| b.listed)
+        .map(|b| (b.clause.as_deref().unwrap(), &b.value, b.location.as_deref()))
+        .collect();
+    assert_eq!(
+        items,
+        [
+            ("scans.sast is an object", &json!({"x": 1}), Some("/scans/sast")),
+            ("scans.sca is text", &json!("done"), Some("/scans/sca")),
+        ]
+    );
+}
+
+#[test]
+fn keys_named_by_each_of_of_one_type_beside_missing_keys_give_no_note() {
+    let scans = json!({"sast": "a", "sca": "b"});
+    let empty = Value::Null;
+    let entries = keyed_entries(&scans, &empty, &["iac", "sast", "sca"]);
+    let segs = [crate::ops::walk::Seg::Key("scans".to_string())];
+    assert!(super::keyed_types(&entries, &empty, &segs, "$input", false).is_empty());
+}
