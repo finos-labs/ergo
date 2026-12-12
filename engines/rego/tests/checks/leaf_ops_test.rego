@@ -3,6 +3,16 @@ package ergo_test
 import data.ergo
 import rego.v1
 
+test_is_null_passes_on_a_path_that_meets_null_before_its_end_because_the_path_ends_null if {
+	check := {"op": "equals", "path": ["m", "n"], "value": null}
+	ergo._leaf_op_passed("equals", check, {"m": null})
+	ergo._leaf_op_passed("equals", {"op": "equals", "path": ["a", "m", "n"], "value": null}, {"a": {"m": null}})
+	not ergo._leaf_op_passed("equals", check, {"m": {}})
+	not ergo._leaf_op_passed("equals", check, {})
+	not ergo._leaf_op_passed("equals", check, {"m": 3})
+	not ergo._leaf_op_passed("equals", object.union(check, {"value": 1}), {"m": null})
+}
+
 test_rfc3339_gate_accepts_valid_timestamps if {
 	every ts in [
 		"2024-01-01T00:00:00Z",
