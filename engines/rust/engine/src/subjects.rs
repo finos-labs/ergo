@@ -420,7 +420,11 @@ fn key_item(entry: Failure, records: &[Value]) -> Failure {
             locations: seen
                 .get("locations")
                 .and_then(Value::as_array)
-                .map(|l| l.iter().filter_map(|x| x.as_str().map(str::to_string)).collect())
+                .map(|l| {
+                    l.iter()
+                        .filter_map(|x| x.as_str().map(str::to_string))
+                        .collect()
+                })
                 .unwrap_or_default(),
             part,
         },
