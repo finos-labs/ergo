@@ -659,6 +659,26 @@ fn is_not_a_type_and_is_not_a_non_empty_string_read_into_their_checks() {
 }
 
 #[test]
+fn is_a_date_is_a_time_and_is_a_date_or_time_read_into_a_type_check_of_their_kind() {
+    for (sentence, want, not) in [
+        ("x is a date", Kind::Date, false),
+        ("x is a time", Kind::Time, false),
+        ("x is a date or time", Kind::DateOrTime, false),
+        ("x is not a date", Kind::Date, true),
+        ("x is not a time", Kind::Time, true),
+        ("x is not a date or time", Kind::DateOrTime, true),
+    ] {
+        match lowered_check(sentence) {
+            Check::HasType(c) => {
+                assert_eq!(c.kind, want, "{sentence}");
+                assert_eq!(c.not, not, "{sentence}");
+            }
+            other => panic!("{sentence}: {other:?}"),
+        }
+    }
+}
+
+#[test]
 fn matches_type_non_empty_string_and_empty_read_into_their_checks() {
     assert!(matches!(
         lowered_check("x does not match \"^a\""),
