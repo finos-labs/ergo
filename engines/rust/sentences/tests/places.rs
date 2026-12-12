@@ -97,3 +97,169 @@ fn the_names_of_named_by_each_of_know_where_they_are_written() {
     let each = from.named_by_each_of.unwrap();
     assert_eq!(written(line, &each.places.whole), "$params.k");
 }
+
+fn phrase(check: &Check, n: usize) -> &Phrase {
+    match &check.assertions[n] {
+        Assertion::Plain { phrase, .. }
+        | Assertion::Quantified { phrase, .. }
+        | Assertion::Derived { phrase, .. } => phrase,
+    }
+}
+
+#[test]
+fn a_written_value_or_number_knows_where_it_is_written() {
+    let line = "x is 1 within 3 and y is between 1 and 2.5 and z is one of 1, 'c', true and w is 2 plus v and u is v followed by null and count of xs plus 4 is 2";
+    let check = parse_check(line).unwrap();
+    let Phrase::Is {
+        operand: Operand::Value(_, one),
+        within_place,
+        ..
+    } = phrase(&check, 0)
+    else {
+        panic!("{check:?}");
+    };
+    assert_eq!(written(line, one), "1");
+    assert_eq!(written(line, within_place), "3");
+    let Phrase::Between {
+        min_place,
+        max_place,
+        ..
+    } = phrase(&check, 1)
+    else {
+        panic!("{check:?}");
+    };
+    assert_eq!(written(line, min_place), "1");
+    assert_eq!(written(line, max_place), "2.5");
+    let Phrase::OneOf {
+        list: List::Values(_, places),
+        ..
+    } = phrase(&check, 2)
+    else {
+        panic!("{check:?}");
+    };
+    let values: Vec<String> = places.0.iter().map(|p| written(line, p)).collect();
+    assert_eq!(values, ["1", "'c'", "true"]);
+    let Phrase::Is {
+        operand: Operand::Field(terms),
+        ..
+    } = phrase(&check, 3)
+    else {
+        panic!("{check:?}");
+    };
+    let Term::Number(_, two) = &terms[0] else {
+        panic!("{terms:?}");
+    };
+    assert_eq!(written(line, two), "2");
+    let Phrase::Is {
+        operand: Operand::Joined(pieces),
+        ..
+    } = phrase(&check, 4)
+    else {
+        panic!("{check:?}");
+    };
+    let Operand::Value(_, null) = &pieces[1] else {
+        panic!("{pieces:?}");
+    };
+    assert_eq!(written(line, null), "null");
+    let Assertion::Derived { terms, .. } = &check.assertions[5] else {
+        panic!("{check:?}");
+    };
+    let Term::Number(_, four) = &terms[1] else {
+        panic!("{terms:?}");
+    };
+    assert_eq!(written(line, four), "4");
+}
+
+#[test]
+fn an_alias_knows_where_it_is_written() {
+    let line = "every xs as x, item 2 of ys sorted by z as y";
+    let read = parse_for(line).unwrap();
+    let ForItem::Walk { alias_place, .. } = &read.items[0] else {
+        panic!("{read:?}");
+    };
+    assert_eq!(written(line, alias_place), "x");
+    let ForItem::Pick {
+        alias_place,
+        position: Position::Item { place, .. },
+        ..
+    } = &read.items[1]
+    else {
+        panic!("{read:?}");
+    };
+    assert_eq!(written(line, alias_place), "y");
+    assert_eq!(written(line, place), "2");
+    let line = "one of xs as x, last of ys as y";
+    let read = parse_example_for(line).unwrap();
+    let places: Vec<String> = read
+        .items
+        .iter()
+        .map(|item| match item {
+            ExampleForItem::Walk { alias_place, .. } | ExampleForItem::Pick { alias_place, .. } => {
+                written(line, alias_place)
+            }
+        })
+        .collect();
+    assert_eq!(places, ["x", "y"]);
+}
+
+#[test]
+fn the_value_of_a_when_line_knows_where_it_is_written() {
+    let line = "d.x becomes the value v";
+    let WhenLine::Becomes {
+        value: WhenValue::Named(_, place),
+        ..
+    } = parse_when(line).unwrap()
+    else {
+        panic!("{line}");
+    };
+    assert_eq!(written(line, &place), "v");
+    let line = "d.x gets 'a'";
+    let WhenLine::Gets {
+        value: WhenValue::Value(_, place),
+        ..
+    } = parse_when(line).unwrap()
+    else {
+        panic!("{line}");
+    };
+    assert_eq!(written(line, &place), "'a'");
+}
+
+#[test]
+fn a_field_written_in_front_of_its_list_knows_where_it_is_written() {
+    let line = "every status that is not \"skipped\" of tests whose kind is \"unit\" is \"ok\"";
+    let check = parse_check(line).unwrap();
+    let Assertion::Quantified {
+        field: Some(field), ..
+    } = &check.assertions[0]
+    else {
+        panic!("{check:?}");
+    };
+    assert_eq!(written(line, &field.place), "status that is not \"skipped\" of");
+    assert_eq!(written(line, &field.path.places.whole), "status");
+    let line = "last of status of tests whose kind is \"unit\" is \"ok\"";
+    let check = parse_check(line).unwrap();
+    let Assertion::Quantified {
+        field: Some(field), ..
+    } = &check.assertions[0]
+    else {
+        panic!("{check:?}");
+    };
+    assert_eq!(written(line, &field.place), "last of status of");
+    assert_eq!(written(line, &field.path.places.whole), "last of status");
+}
+
+#[test]
+fn a_field_read_into_its_list_keeps_where_each_part_is_written() {
+    let line = "count of commits.sha of prs is 2";
+    let check = parse_check(line).unwrap();
+    let Assertion::Derived { terms, .. } = &check.assertions[0] else {
+        panic!("{check:?}");
+    };
+    let [Term::Derived(derived)] = terms.as_slice() else {
+        panic!("{terms:?}");
+    };
+    assert_eq!(print_path(&derived.path, Side::Left, &[]), "prs.commits.sha");
+    assert_eq!(written(line, &derived.path.places.whole), "commits.sha of prs");
+    assert_eq!(written(line, &derived.path.places.start), "prs");
+    assert_eq!(steps(line, &derived.path), ["commits", "sha"]);
+}
