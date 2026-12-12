@@ -128,7 +128,7 @@ pub struct Reading {
 }
 
 enum FromState {
-    Parsed(s::FromLine),
+    Parsed(Box<s::FromLine>),
     Errors(Vec<String>),
     NotText,
 }
@@ -978,12 +978,12 @@ impl Reading {
             let Some(def) = def else { continue };
             let from = match &def.from {
                 Text::Written(text) => match s::parse_from(text) {
-                    Ok(line) => FromState::Parsed(line),
+                    Ok(line) => FromState::Parsed(Box::new(line)),
                     Err(errors) => {
                         FromState::Errors(errors.into_iter().map(|e| e.message).collect())
                     }
                 },
-                Text::Missing => FromState::Parsed(synthesized(name)),
+                Text::Missing => FromState::Parsed(Box::new(synthesized(name))),
                 Text::Invalid => FromState::NotText,
             };
             let relation = match &from {

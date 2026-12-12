@@ -219,8 +219,14 @@ fn with_words(line: &str, mut named: Vec<Token>) -> Vec<Token> {
 
 fn words_between(chars: &[char], from: usize, to: usize, out: &mut Vec<Token>) {
     let mut start = None;
-    for i in from..=to {
-        let in_word = i < to && (chars[i].is_alphanumeric() || chars[i] == '-' || chars[i] == '_');
+    let ends = chars[from..to]
+        .iter()
+        .map(|&ch| Some(ch))
+        .chain([None])
+        .enumerate();
+    for (n, ch) in ends {
+        let i = from + n;
+        let in_word = ch.is_some_and(|ch| ch.is_alphanumeric() || ch == '-' || ch == '_');
         match (start, in_word) {
             (None, true) => start = Some(i),
             (Some(first), false) => {

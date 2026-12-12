@@ -881,29 +881,30 @@ fn with_no_place<'de, T: serde::Deserialize<'de>, P: Default, D: serde::Deserial
 /// assert_eq!(check, again);
 /// ```
 #[derive(Debug, Clone, Copy, Default)]
-pub struct Place(Option<(usize, usize)>);
+pub struct Place(Option<(u32, u32)>);
 
 impl Place {
     pub(crate) fn new(start: usize, end: usize) -> Place {
-        Place(Some((start, end)))
+        Place(u32::try_from(start).ok().zip(u32::try_from(end).ok()))
     }
 
     pub(crate) fn starting_at(self, start: usize) -> Place {
-        Place(self.0.map(|(_, end)| (start, end)))
+        self.range()
+            .map_or(self, |range| Place::new(start, range.end))
     }
 
     pub(crate) fn joined(self, other: Place) -> Place {
-        match (self.0, other.0) {
-            (Some((a, b)), Some((c, d))) => Place::new(a.min(c), b.max(d)),
+        match (self.range(), other.range()) {
+            (Some(a), Some(b)) => Place::new(a.start.min(b.start), a.end.max(b.end)),
             (Some(_), None) => self,
             (None, _) => other,
         }
     }
 
-    /// The characters the part is written in, or `None` when it wasn't read from a line.
+    /// The characters the part is written in, or `None` when it wasn't read from a line or ends past the 4,294,967,295th character.
     #[must_use]
     pub fn range(&self) -> Option<std::ops::Range<usize>> {
-        self.0.map(|(start, end)| start..end)
+        self.0.map(|(start, end)| start as usize..end as usize)
     }
 }
 
