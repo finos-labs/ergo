@@ -11,8 +11,6 @@ policy.no_requirements
 policy.old_fields
 policy.unknown_fields
 policy.version
-sentence.for.pick
-sentence.for.scope
 sentence.grammar
 sentence.operand.followed_by
 sentence.phrase.ignoring

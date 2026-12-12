@@ -1117,45 +1117,70 @@ Follows from:
 
 ## The `for` line
 
-**[sentence.for.line]** A check can have a `for` line before its `assert`. It holds one or two items separated by `, `, and each item is `every` or `some`, a path, an optional `whose` with `and`, and `as` an alias, or picks one item as [sentence.for.pick](#the-for-line) says:
+**[sentence.for.line]** A check written with `assert` MAY have a `for` line, which holds one or two items separated by `, `. Each item MUST be `every` or `some`, a path, an optional `whose` with its conditions, and `as` and an alias, or pick one item as [sentence.for.pick](#the-for-line) says. The items MUST nest left to right, so a later item MAY read an earlier item's alias. A third item MUST make the check written wrong, with `for: a for line holds two items at most`. A problem with the `for` line, its `whose` included, MUST be listed under the check with `for: ` in front, like `for: doesn't parse` or `for: values of mixed types`, apart from an alias named like a subject or a part, as [sentence.for.alias](#the-for-line) says.
 
-```yaml
-peer_approved:
-  description: Someone other than the author approved every pull request
-  for: every pull_requests as pr, some pr.approvers whose state is "APPROVED" as approver
-  assert: approver.username does not equal pr.author
-```
+Follows from:
 
-Items nest left to right, so a later one can use an earlier alias, as `pr.approvers` does. A third item is written wrong, because two is the one level of nesting Rego gives. A problem with the `for` line, its `whose` included, is listed under the check with `for: ` in front, like `for: doesn't parse` or `for: values of mixed types`.
+- [sentence.check](#the-shape-of-a-sentence): the fields of a check written as an object.
+- [for.walk](semantics.md#for), [for.try](semantics.md#for), [for.pass](semantics.md#for): how each item is walked, how a later item is walked again for each item of the first, and how the check passes.
 
-**[sentence.for.scope]** In `assert` and in a later item, a bare first key is the subject's field and an item is reached by its alias. Inside an item's own `whose`, a bare key is that item's field. So in `for: some approvals whose role is "qa" as approval` with `assert: approval.approved_at is before started_at`, `role` is the approval's and `started_at` the subject's.
+**[sentence.for.scope]** In `assert` and in a later item of a `for` line, a bare first key MUST read the subject's field, and an item MUST be read through its alias. Inside an item's own `whose`, a bare first key MUST read that item's field.
 
-The first name on the left of a `whose` is the item's field even when an alias has the same name ([sentence.resolve.clause](#where-a-name-resolves)), because "deployments whose env is prod" can only mean the deployment's `env`. On the right side of a `whose`, and on the right side after a one-line `every` or `some`, a bare name that's an alias is the alias, and a field with that name is written with a dot: the item's in a `whose`, and the subject's after `every` or `some` ([sentence.resolve.dot](#where-a-name-resolves)). With `for: every environments as env, …`:
+Follows from:
 
-| sentence                                             | reads                                              |
-| ---------------------------------------------------- | -------------------------------------------------- |
-| `some deployments whose env is "prod"`               | the deployment's `env`                             |
-| `some deployments whose environment equals env.name` | the deployment's `environment`, the alias's `name` |
-| `every deployments.region does not equal env`        | each deployment's `region`, the alias `env`        |
-| `every deployments.region does not equal .env`       | each deployment's `region`, the subject's `env`    |
+- [sentence.resolve.root](#where-a-name-resolves): on the lines under a `for` line, a name resolves from its root, so a bare name is the subject's field.
+- [sentence.resolve.clause](#where-a-name-resolves): an item's `whose` is a relative clause about the item, whose left side reads the item's field even when an alias has its name.
+- [sentence.resolve.dot](#where-a-name-resolves): a field named like an alias is written with a dot, the item's in a `whose` and the subject's after a one-line `every` or `some`.
+- [sentence.path.start](#paths): an alias shadows a field with the same name.
 
-**[sentence.for.alias]** An alias is a bare word that isn't `params`, `input` or a word of the grammar, like `every`, `as` or `empty`. For the rest of the check it shadows a field with the same name, the subject's or an item's, everywhere but on the left side of a `whose` ([sentence.for.scope](#the-for-line)). A dot in front, like `.env`, reads the field. The same alias on two items of the line is written wrong with `for: <x> is given twice`. An alias named like a subject, the check's own, a parent or any other in the policy, is written wrong with `<alias> can't be an alias: it's a subject's name`, and one named like a part of the check's own subject, of a parent or grandparent subject, or of a subject they narrow, with `<alias> can't be an alias: it's a part of <subject>`, naming the subject that declares the part. A name always means one thing, so nobody has to wonder whether it reads the subject or the alias, and a bare name never reads the parent when the item lacks the field. A bare word after `named by` that no `for` line gives is also written wrong, with `unknown alias <word>`.
+**[sentence.for.alias]** For the rest of the check, an alias MUST read what it stands for in place of a field with the same name, the subject's or an item's, everywhere but on the left side of a `whose`. `params`, `input` and a word of the grammar MUST NOT be an alias, and MUST make the check written wrong, with `for: <word> can't be an alias`. Each of these MUST make the check written wrong too, with the problem after it:
 
-**[sentence.for.fail]** Each item fails closed as a one-line `every` or `some` does: `some` over an empty list fails, `every` over one fails unless the item says `if any`, a missing or non-list path fails as `absent`, `null` or `unusable`, and an item a `whose` can't decide fails the try with its cause.
+- the same alias on two items of the line: `for: <alias> is given twice`
+- an alias named like a subject of the policy, the check's own, a parent or any other: `<alias> can't be an alias: it's a subject's name`
+- an alias named like a part of the check's own subject, of a parent or grandparent subject, or of a subject they narrow: `<alias> can't be an alias: it's a part of <subject>`, where `<subject>` is the subject that declares the part
+- a bare key after `named by` on the line that is an alias the line gives only at that item or a later one: `for: unknown alias <alias>`
 
-**[sentence.for.pick]** An item can start with a position instead of `every` or `some`, as [sentence.path.index](#paths) writes it, and then its alias stands for one item: `for: last of commits as last_commit`. An index in brackets doesn't pick, so `t[0] as i` is written wrong: write `first of t as i`. After the path and an optional `whose`, `sorted by` and a field counts the position in the order of that field instead of the list's:
+Follows from:
 
-```yaml
-not_last_author:
-  for: last of commits sorted by timestamp as last_commit, some approvers as approver
-  assert: approver.username does not equal last_commit.author_username
-```
+- [sentence.path.start](#paths), [sentence.resolve.clause](#where-a-name-resolves): an alias shadows a field with the same name, apart from the left side of a `whose`.
+- [sentence.resolve.dot](#where-a-name-resolves): a dot in front, like `.env`, reads the field.
+- [sentence.path.dynamic](#paths): any other bare key after `named by` is a field.
+- [for.named_by](semantics.md#for): an alias is given before it's used.
 
-`first of commits sorted by timestamp` is the earliest commit, `last of` the latest, and `item 2 from last of` the second latest. The field can hold numbers, RFC 3339 times or dates. `alphabetically` after the field orders strings instead, code point by code point as [sentence.phrase.alphabetical](#phrases) says, so `first of owners sorted by name alphabetically` is the first name and `last of` the last. There's no word for the reverse order, because `last of` and `item 2 from last of` count from the other end. The field is the item's, even when it's named like the subject, a parent subject or a part, so with a parent `s`, `sorted by s` sorts by each item's `s`. It can't start with `$params`, `$input` or a position, and brackets after it pick a position in the field, as in `sorted by ts[0]`. A field with the same name as a `for` alias is written with a dot, `sorted by .c`, and without one it's written wrong, with `"sorted by" reads a field of the item, not c: write ".c"`, so that it can't be read as the alias. `sorted by` after `every` or `some` is written wrong, since they read every item, and so is `, if any,` with a position, since an empty list has nothing to pick. A field of the picked item is read through its alias, `last_commit.author_username`. SDLC-CTRL-0007 needs it: the approver can't be whoever pushed the last commit, though they may have pushed earlier ones while pairing. When the picked item is the second, its `whose` can read the first item's alias, and the pick is made again for each item of the first list: with `every xs as p, first of ys whose k is p.k as q`, each `p` gets the first `y` whose `k` is its own. `sorted` is the word spreadsheets use, so control owners know it, and no field in the corpus has that name. `latest` and `earliest` could come later as shorter words for times, if control owners ask for them.
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 
-**[sentence.for.comma]** The `, ` between items can't be confused with the `, ` between values, because the next item starts with `every`, `some` or a position and a value can't. The tokenizer reads `for: some approvals whose role is one of "qa", "dev" as approval, every commits as commit` one way.
+**[sentence.for.fail]** Each item of a `for` line MUST fail as a one-line `every` or `some` over its path does: `some` over an empty list fails, and so does `every` unless the item says `if any`, a path that's missing, `null` or not a list fails as `absent`, `null` or `unusable`, and an item a `whose` can't decide fails the try with its cause.
 
-**[sentence.for.assert]** A `for` line can have several assertions under `assert`, as [sentence.assert.list](#the-shape-of-a-sentence) says. sdlc-policies 0007's peer approval needs that: an approver who approved, isn't the author and approved after every commit.
+Follows from:
+
+- [for.walk](semantics.md#for), [for.pass](semantics.md#for): how an item is walked and how its failures fail the check.
+- [walk.lists](semantics.md#every-and-some), [sentence.every.empty](#every-some-and-whose), [sentence.every.if_any](#every-some-and-whose), [sentence.whose.undecided](#every-some-and-whose): how a one-line `every` or `some` fails.
+
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
+
+**[sentence.for.pick]** An item MAY start with a position in place of `every` or `some`, and then its alias MUST stand for one item. After the path and an optional `whose`, `sorted by` and a field of the item, optionally followed by `alphabetically`, MAY order the items before the position counts. That field MUST be the item's, even when it is named like the subject, a parent subject or a part, and brackets after it MUST pick a position in the field. Each of these MUST make the check written wrong, with the problem after it, and the last three SHOULD give that text:
+
+- an index in brackets in place of a position, like `t[0] as i`: `for: an item starts with "every", "some" or a position, like "last of"`
+- `sorted by` after `every` or `some`: `for: "sorted by" goes after a position, like "last of", not after "every" or "some"`
+- a field after `sorted by` that starts with `$params`, `$input` or a position: `for: "sorted by" reads a field of each item`
+- a field after `sorted by` named like a `for` alias, without a dot: `for: "sorted by" reads a field of the item, not <name>: write ".<name>"`
+- `, if any,` with a position: `for: "if any" can't go with a position`
+
+Follows from:
+
+- [sentence.path.index](#paths): how a position is written.
+- [for.pick](semantics.md#for): which item is picked, how `sorted by` and `alphabetically` order the items, and that a second item that reads the first one's alias is picked again for each item of the first list.
+- [sentence.resolve.clause](#where-a-name-resolves): the field after `sorted by` is the item's.
+- [sentence.resolve.root](#where-a-name-resolves): a field of the picked item is read through its alias.
+
+**[sentence.for.comma]** On a `for` line, a `, ` followed by `every`, `some` or a position MUST start the next item, because a value can't start with one of them, so a `, ` between values MUST NOT end an item.
+
+**[sentence.for.assert]** A check with a `for` line MAY have several assertions, in a list under `assert` or joined with `and`, and they MUST be tried together for the items of the line.
+
+Follows from:
+
+- [sentence.assert.list](#the-shape-of-a-sentence): a list under `assert` and a line with `and` read the same.
+- [for.try](semantics.md#for): with each alias standing for its item, an item passes when all the checks pass.
 
 ## The grammar
 
