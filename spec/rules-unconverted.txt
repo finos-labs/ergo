@@ -22,7 +22,6 @@ contains_some.pass
 contains_some.values
 empty_string_or_list.fail
 equals.pass
-examples.ignored
 has_type.fail
 has_type.pass
 ids.filters
@@ -35,11 +34,6 @@ lacks_type.pass
 min_subjects
 missing.filter
 missing.pass
-name.dot
-name.index
-name.keys
-name.part
-name.ref_step
 non_empty_string.fail
 not_in.fail
 not_in.pass
@@ -48,7 +42,6 @@ outside_range.fail
 outside_range.pass
 path.inputs
 path.right_inputs
-path.steps
 patterns.fail
 patterns.list
 patterns.pass

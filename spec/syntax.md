@@ -197,7 +197,24 @@ Follows from:
 
 ## Paths
 
-**[path.steps]** A path is written as a sentence writes it (see [sentence.path.string](#paths)). A bare first key starts at the subject, `$input` starts the path at the input and `$params` at the params.
+**[path.steps]** A path MUST be read as a sentence writes it: `$input` starts it at the input, `$params` at the params, and a bare first key at the subject, unless [sentence.path.start](#paths) reads that key as another name first.
+
+Follows from:
+
+- [sentence.path.string](#paths): how the keys of a path are written.
+- [sentence.path.start](#paths): which name the first key reads.
+
+<!-- examples: path.steps -->
+
+**Examples**
+
+| Check                          | Input                                            | Result                          |
+|--------------------------------|--------------------------------------------------|---------------------------------|
+| `.a is less than $input.limit` | `{"limit": 5, "things": [{"a": 1, "id": "t1"}]}` | satisfied                       |
+| `$params.flag exists`          | `{"things": [{"id": "t1"}]}`<br>params: `null`   | absent, $params.flag is missing |
+| `$params.flag exists`          | `{"things": [{"id": "t1"}]}`<br>params: `{}`     | value, $params.flag is missing  |
+
+<!-- end examples -->
 
 **[sentence.path.string]** A path is keys joined by `.`, and an engine MUST read it so. A key is written bare when it starts with an ASCII letter or `_` and the rest is ASCII letters, digits, `_` and `-`. Any other key, and any key with a `$` in it, is written as a JSON string in double quotes, which MUST be read as one key, dots included. A row's `inputs` MUST print each key by the same rule, and a message SHOULD, so `$` only ever starts `$params` or `$input`, and a path from a row can be pasted into a policy.
 
@@ -1664,15 +1681,76 @@ Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ), how a 
 
 A row's `inputs`, a ref's entry in `$refs`, an input of an entry in `failures` and a path in an `expression` name the paths they read the way a sentence writes them (see [Paths](#paths)). A name made of keys, positions and `named by` one key, starting at the subject, `$params` or `$input`, can be pasted into a sentence. The `[]` of a list's items has no sentence spelling yet, so a name with it can't. The names `$well_formed` gives the policy's own fields, like `checks.c` or `subjects.deployment.from`, follow [written_wrong.row](#written-wrong) instead.
 
-**[name.keys]** Keys are joined with `.`. A key is written as it is when it starts with an ASCII letter or `_` and the rest is ASCII letters, digits, `_` or `-`, and in double quotes otherwise, so a key with a `$` in it is quoted, like `"$schema".x` or `x."$b"`. A first key that's a word of the sentence grammar (see [sentence.words](#words-a-field-cant-be-called)) has a `.` in front, like `.empty` or `.a`, and so does a field called like the subject, like `.region` (see [sentence.path.subject](#paths)). The subject itself is named by its name, and a name that starts at it follows the rules below as a field's does, so with subject `region`, `first of region` is `item 1 of region`, as `first of xs` is `item 1 of xs`. A path that starts at the input or the params starts with `$input` or `$params`, and one that starts at an alias keeps it, like `pr.author`.
+**[name.keys]** A name MUST write its keys as [sentence.path.string](#paths) writes a path's keys, joined with `.`, so a key with a `$` in it is in double quotes, like `"$schema".x` or `x."$b"`. A first key that is a word of the grammar, or a field named like the subject, MUST have a `.` in front, like `.empty` or `.region`. The subject itself MUST be named by its name, and a name that starts at it follows the rules of this section as a field's name does, so with subject `region`, `first of region` is `item 1 of region`. A name that starts at the input or the params MUST start with `$input` or `$params`, and one that starts at an alias MUST keep the alias, like `pr.author`. The rules of this section MUST hold in a row's `inputs` and in `$refs`, and SHOULD in an input of an entry under `failures` and in an `expression`.
 
-**[name.dot]** Where a check, a `for` line or the `whose` of a `from` line reads the item's own field and the field is named like the subject, a parent subject, a part of the subject or an alias of a `for` line, the name has a `.` in front of the path, like `.s`, `.art.k`, `.cov.pct`, or `."$x".k` for a parent called `$x`, so it isn't taken for the subject, the parent, the part or the alias that `s`, `art.k` or `cov.pct` would read. That holds in a row's `inputs`, in its message, in the `item` and `path` of its `failed_items`, and in the `from` the report gives for the subject. It holds whether the line wrote the `.` or, on the left of a `whose`, left it out, because that side reads the item's own field anyway, but a `from` the report gives is written as it was, so there only a `.` that was written stays. A position goes after the dot: `item 1 of .art.xs`, for `.art.xs[0]`, `item 1 of .art.xs` or `first of .art.xs`. The name of the list a `count of` or `sum of` reads, and of a list a walk names with `[]`, keeps the dot too, like `.art.xs[]`. A path to a field that no subject, parent, part or alias is called has none, and neither has the read of the subject, the parent, the part or the alias itself. A name that a subject declares as a part but that is refused, like `cov` in a child subject when its parent has a part `cov`, or a part whose value isn't a path, still counts as one, so a `.cov` written in that subject's `whose` or checks is printed with its dot. A part of the parent alone doesn't: in a child with no part of its own, `.cov` is printed `cov`. The failed items nested in the failed assertions of a `for` line keep the dot as well. A check whose `for` isn't a string is printed as it was written, with the dots it had.
+Follows from:
 
-**[name.index]** An index at the end of a path is written `item <n> of <path>`, counting from 1, so `["xs", 1]` is `item 2 of xs`, and so is a position in a list check's `failures` whose path is empty: `item 2 of xss[]`. An index with more steps after it, or with nothing before it, is written in brackets, counting from 0: `xs[1].k`, `[0]`. For a subject that is a list, `it` is the thing before, so an item of it is `item 1 of it`.
+- [sentence.path.string](#paths): which keys are written bare and which in double quotes.
+- [sentence.words](#words-a-field-cant-be-called), [sentence.path.subject](#paths): the words of the grammar, the subject's name, and the dot in front of a field named like either.
+- [value.refs](semantics.md#values): an entry of `$refs` names its ref as this section names a path.
 
-**[name.ref_step]** A ref step whose ref reads one string key of the input or the params is written ` named by $params.key`, like `obj named by $params.k.v`. Any other ref step, and one that starts the path, is written in brackets, like `k[$params.a.b]` or `[$params.key]`.
+<!-- examples: name.keys -->
 
-**[name.part]** A path that starts with a part's alias is named with the alias, and the steps the alias stands for aren't named, so the full path `compliance_status.attestations_statuses.coverage-verification.attestation_data.hunks_total` is `coverage.attestation_data.hunks_total` when it was written with the alias. A path read through a child subject's parent, like `artifact.pr_attestation.approvers`, is named the same way, and a list the alias stands for is `coverage[]` when it's walked. A path written in full is named in full, whether or not a part stands for it. A position is never hidden: when a walk (`every`, `some`, `count of`, `sum of`, a `for` line) goes through a list inside a part's path, not at its end, every name from that walk uses the full path, like `pull_requests[2].reviews[0].state` for a part `reviews` that stands for `pull_requests.reviews`. Only the names differ: a row's `expression`, `inputs` and the paths of its `failed_items` use the alias, and the values in them are the same.
+**Examples**
+
+| Check                                                     | Input                                                                                          | Result                                                 |
+|-----------------------------------------------------------|------------------------------------------------------------------------------------------------|--------------------------------------------------------|
+| `sum of "$c" of tests whose kind is "unit" is at most 15` | `{"builds": [{"id": "b1", "tests": [{"$c": 14, "kind": "unit"}, {"$c": 6, "kind": "unit"}]}]}` | value, sum of "$c" of tests whose kind is "unit" is 20 |
+| `metadata."app.kubernetes.io/name" is "web"`              | `{"things": [{"id": "t1", "metadata": {"app": "web"}}]}`                                       | absent, metadata."app.kubernetes.io/name" is missing   |
+| `"$schema" is "v1"`                                       | `{"things": [{"id": "t1"}]}`                                                                   | absent, "$schema" is missing                           |
+
+<!-- end examples -->
+
+**[name.dot]** Where a check, a `for` line or the `whose` of a `from` line reads the item's own field, and the field is named like the subject, a parent subject, a part of the subject or an alias of a `for` line, the name MUST have a `.` in front, like `.s`, `.art.k` or `.cov.pct`, so it isn't taken for what `s`, `art.k` or `cov.pct` read. That holds whether the line wrote the `.` or, on the left of a `whose`, left it out. A position goes after the dot, like `item 1 of .art.xs` for `.art.xs[0]`, and the list that a `count of` or a `sum of` reads, or that a walk names with `[]`, keeps the dot, like `.art.xs[]`. The read of the subject, the parent, the part or the alias itself, and a field none of them is named like, MUST have no dot. A name that the subject declares as a part counts even when the part is refused, like `cov` in a child subject whose parent has a part `cov`, or a part whose value isn't a path, but a part of the parent alone doesn't, so in a child with no part of its own `.cov` is named `cov`. This MUST hold in a row's `inputs`, and SHOULD in its message and everywhere under its `failures`. The `from` the report gives for the subject SHOULD keep only a written `.`.
+
+Follows from:
+
+- [sentence.path.start](#paths), [sentence.resolve.clause](#where-a-name-resolves): a key written with a dot reads a field, and the left of a `whose` reads the item's field anyway.
+- [report.subjects.from](semantics.md#statuses): the `from` the report gives for a subject.
+- [sentence.print.written_wrong](#printing-the-sentence): a check whose `for` isn't a string prints its sentences as written, with their dots.
+
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
+
+**[name.index]** A position at the end of a name MUST be written `item <n> of <path>`, counting from 1, so the second item of `xs` is `item 2 of xs`, and so is a position in a list check's `failures` whose path is empty, like `item 2 of xss[]`. A position with more steps after it, or with nothing before it, MUST be written in brackets, counting from 0, like `xs[1].k`. For a subject that is a list, the path before the position is `it`, so an item of it is `item 1 of it`. This MUST hold in a row's `inputs` and in `$refs`, and SHOULD in an input of an entry under `failures` and in an `expression`.
+
+Follows from:
+
+- [sentence.path.index](#paths), [sentence.path.brackets](#paths): the word form of a position counts from 1, and brackets count from 0.
+
+<!-- examples: name.index -->
+
+**Examples**
+
+| Check                | Input                                     | Result                          |
+|----------------------|-------------------------------------------|---------------------------------|
+| `item 2 of x exists` | `{"things": [{"id": "t1", "x": ["a"]}]}`  | value, item 2 of x is missing   |
+| `first of xs is "a"` | `{"things": [{"id": "t1", "xs": []}]}`    | absent, item 1 of xs is missing |
+| `xs[1] is "b"`       | `{"things": [{"id": "t1", "xs": ["a"]}]}` | absent, item 2 of xs is missing |
+
+<!-- end examples -->
+
+**[name.ref_step]** A ref step whose ref reads one string key of the input or the params MUST be written ` named by ` and the ref, like `obj named by $params.k.v`, where `.v` is the next step. Any other ref step, and one that starts the name, MUST be written in brackets, like `k[$params.a.b]`. This MUST hold in a row's `inputs` and in `$refs`, and SHOULD in an input of an entry under `failures` and in an `expression`.
+
+Follows from:
+
+- [sentence.path.dynamic](#paths), [sentence.path.brackets](#paths): `named by` and brackets read the key a ref holds.
+
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
+
+<!-- examples: name.ref_step -->
+
+**Examples**
+
+| Check                         | Input                                                                 | Result                                                   |
+|-------------------------------|-----------------------------------------------------------------------|----------------------------------------------------------|
+| `obj named by $params.k is 1` | `{"things": [{"id": "t1", "obj": {"b": 2}}]}`<br>params: `{"k": "b"}` | value, obj named by $params.k is 2, and $params.k is "b" |
+| `obj named by $params.k is 1` | `{"things": [{"id": "t1", "obj": {"c": 1}}]}`<br>params: `{"k": "b"}` | absent, obj named by $params.k is missing                |
+
+<!-- end examples -->
+
+**[name.part]** A name that starts with a part's alias MUST start with the alias, and MUST NOT name the steps the alias stands for, so the path `compliance_status.attestations_statuses.coverage-verification.attestation_data.hunks_total` written with the alias is named `coverage.attestation_data.hunks_total`. So MUST a name read through a child subject's parent, like `artifact.pr_attestation.approvers`, and a list the alias stands for is `coverage[]` when it's walked. A path written in full MUST be named in full, whether or not a part stands for it. A position is never hidden: when a walk (`every`, `some`, `count of`, `sum of` or a `for` line) goes through a list inside a part's path, not at its end, every name from that walk MUST use the full path, like `pull_requests[2].reviews[0].state` for a part `reviews` that stands for `pull_requests.reviews`. Only the names differ, and the values read are the same. This MUST hold in a row's `inputs`, and SHOULD in the `expression` of its check and in the names under its `failures`.
+
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
 ## Expressions
 
@@ -1732,7 +1810,7 @@ Follows from:
 
 - [policy.unknown_fields](#policies): the report lists a top-level `examples` or `example_params` as unknown fields.
 
-**[examples.ignored]** A report ignores `tests`, whether it is written correctly or not. It gives no `$well_formed` problem and changes nothing in the report, so a mistake in an example never fails a policy. Only a runner of the examples reads it.
+**[examples.ignored]** A report MUST ignore `tests`, whether it is written correctly or not: `tests` gives no `$well_formed` problem and changes no verdict, so a mistake in an example never fails a policy, and nothing else in the report SHOULD change either. Only a runner of the examples reads it.
 
 **[when.line]** An example's `when` is a line, as text, or a non-empty list of lines, that says how the example's input changes. It changes the input: it isn't a condition on running the example. A line holds one change, in one of these forms, each with a path first, as [sentence.path.argument](#paths) asks of a sentence:
 

@@ -872,6 +872,7 @@
       {
         "description": "names the path into the input",
         "rules": ["compare.inputs", "sentence.print.canonical", "path.start", "path.steps"],
+        "shown": ["path.steps"],
         "input": {"limit": 5, "things": [{"a": 1, "id": "t1"}]},
         "results": [
           {
