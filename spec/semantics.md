@@ -1147,6 +1147,10 @@ Against a `null` value, a field that was read and isn't `null` MUST fail with `v
 
 **[date_time.kind]** A string MUST count as a date when it is a date as [time.format](#compare_time) says, and as a time when it is an RFC 3339 string as it says, and `date_time` MUST accept either. Any other value, a number included, MUST count as neither, because these checks are about the value itself and a time comparison reads a number as seconds only to compare it.
 
+Follows from:
+
+- [time.format](#compare_time): which strings are dates and times.
+
 <!-- examples: date_time.kind -->
 
 **Examples**
@@ -1172,6 +1176,10 @@ Against a `null` value, a field that was read and isn't `null` MUST fail with `v
 
 **[date_time.fail]** `has_date_time` MUST fail with the path's outcome as its cause when the path ends anything but `found`, so a missing field fails as `absent` and a `null` one as `null`. Any other value that isn't of its kind, a string that isn't a date or time, a number, a boolean, a list or an object, MUST fail with `value`, because checking the kind is the phrase's job.
 
+Follows from:
+
+- [has_type.fail](#has_type): the causes of a type check.
+
 <!-- examples: date_time.fail -->
 
 **Examples**
@@ -1185,6 +1193,10 @@ Against a `null` value, a field that was read and isn't `null` MUST fail with `v
 
 **[date_time.not]** `lacks_date_time` MUST pass when its path ends `found` and the value isn't of its kind, and so a date passes `is not a time` and a time passes `is not a date`. It MUST fail with the path's outcome as its cause when the path ends anything but `found`, and with `value` when the value is of its kind.
 
+Follows from:
+
+- [lacks_type.fail](#lacks_type): `is not` fails on a missing or `null` field.
+
 <!-- examples: date_time.not -->
 
 **Examples**
@@ -1196,13 +1208,7 @@ Against a `null` value, a field that was read and isn't `null` MUST fail with `v
 
 <!-- end examples -->
 
-**[date_time.message]** The message of a failed `has_date_time` SHOULD be the value read, as JSON, then `, which isn't a date`, `, which isn't a time` or `, which isn't a date or time`, whichever word the sentence has. A path that wasn't found SHOULD be said as [message.row](#messages) says, and a failed `lacks_date_time` SHOULD say the value as the other type checks do. The words of a time comparison, `which isn't a time written like`, MUST NOT change.
-
-Follows from:
-
-- [time.format](#compare_time): which strings are dates and times.
-- [lacks_type.fail](#lacks_type): `is not` fails on a missing or `null` field.
-- [has_type.fail](#has_type): the causes of a type check.
+**[date_time.message]** The message of a failed `has_date_time` SHOULD be the value read, as JSON, then `, which isn't a date`, `, which isn't a time` or `, which isn't a date or time`, whichever word the sentence has. A path that wasn't found SHOULD be said as [message.row](#messages) says, and a failed `lacks_date_time` SHOULD say the value as the other type checks do.
 
 <!-- examples: date_time.message -->
 
