@@ -1043,7 +1043,7 @@ Follows from:
 
 <!-- end examples -->
 
-**[sentence.derived.plus]** `<term> plus <term>` MUST add numbers, and a term MUST be a path, a number, a `count of`, a `sum of` or an elapsed time. A `whose` MUST end the terms before it, so `count of x whose n is m plus k is t` MUST read one way: `m plus k` is the condition's right side, and nothing is added to the count. A term added to a `count of` or a `sum of` with a `whose` goes before it, like `k plus count of x whose n is m is t`. On the right side of a phrase, a `count of` or a `sum of` with a `whose` MUST make the line written wrong, with `doesn't parse`.
+**[sentence.derived.plus]** `<term> plus <term>` MUST add numbers, and a term MUST be a path, a number, a `count of`, a `sum of` or an elapsed time. A `whose` or a `that` MUST end the terms before it, so `count of x whose n is m plus k is t` MUST read one way: `m plus k` is the condition's right side, and nothing is added to the count. A term added to a `count of` or a `sum of` with a `whose` goes before it, like `k plus count of x whose n is m is t`. On the right side of a phrase, a `count of` or a `sum of` with a `whose` MUST make the line written wrong, with `doesn't parse`.
 
 Follows from:
 
