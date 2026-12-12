@@ -899,3 +899,42 @@ fn root_clauses_read_a_count_or_a_sum_in_a_whose_as_it_reads_on_its_own() {
         assert_eq!(text, said, "{sentence} {ms}");
     }
 }
+
+#[test]
+fn a_failed_date_or_time_check_says_the_value_and_the_word_of_its_own_check() {
+    use crate::ops::Cause;
+    for (sentence, subject, said) in [
+        (
+            "x is a date",
+            json!({"x": "2026-02-30"}),
+            "x is \"2026-02-30\", which isn't a date",
+        ),
+        (
+            "x is a time",
+            json!({"x": "2026-12-21"}),
+            "x is \"2026-12-21\", which isn't a time",
+        ),
+        (
+            "x is a date or time",
+            json!({"x": 5}),
+            "x is 5, which isn't a date or time",
+        ),
+        (
+            "every ds is a date",
+            json!({"ds": ["2026-12-21", "next week"]}),
+            "item 2 of ds is \"next week\", which isn't a date",
+        ),
+        (
+            "x is not a date",
+            json!({"x": "2026-12-21"}),
+            "x is \"2026-12-21\"",
+        ),
+        ("x is a number", json!({"x": "a"}), "x is \"a\""),
+    ] {
+        assert_eq!(
+            sentence_said(sentence, subject, json!({})),
+            (Cause::Value, said.to_string()),
+            "{sentence}"
+        );
+    }
+}
