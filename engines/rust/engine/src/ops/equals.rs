@@ -20,7 +20,7 @@ pub fn run(check: &Equals, ctx: &Ctx) -> Verdict {
     let read = read_path(&check.path, ctx);
     let cause = match (read.outcome, &read.value) {
         (Outcome::Null, _) => {
-            if check.value.is_null() {
+            if check.value.is_null() && path::keys_readable(&check.path, ctx) {
                 Cause::Satisfied
             } else {
                 Cause::Null

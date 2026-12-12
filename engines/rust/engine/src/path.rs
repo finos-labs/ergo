@@ -273,6 +273,14 @@ pub fn resolve(step: &Step, ctx: &Ctx) -> Result<Resolved, Outcome> {
     }
 }
 
+pub fn keys_readable(path: &Path, ctx: &Ctx) -> bool {
+    leading_steps(&path.start)
+        .iter()
+        .chain(path.steps.iter())
+        .filter(|step| matches!(step, Step::Field(_) | Step::Ref(_)))
+        .all(|step| resolve(step, ctx).is_ok())
+}
+
 pub static ABSENT: Value = Value::Null;
 
 fn found_or_absent<'a>(at: &Located<'a>) -> Result<(&'a Value, Location, bool), Read<'a>> {

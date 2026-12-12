@@ -360,6 +360,18 @@ _fl_plain_types(doc, req) := [{"types": types, "plain": true, "items": [_fl_at(d
 	types := [typed[k] | some k in ks]
 }
 
+_fl_plain_types(doc, req) := [{"types": types, "plain": true, "items": [_fl_at(doc, _fl_note_item(t[1], t[2])) | some t in types]}] if {
+	_keys_step(req)
+	coll := _target(doc, req)
+	is_object(coll)
+	keys := _from_keys(req)
+	names := sort({k | some k in _listed_keys(_each_step(req)); is_string(k)})
+	typed := [[_fl_type(coll[k]), array.concat(keys, [k]), coll[k]] | some k in names; coll[k] != null]
+	ks := sort({min({i | some i, x in typed; x[0] == t}) | some t in {x[0] | some x in typed}})
+	count(ks) > 1
+	types := [typed[k] | some k in ks]
+}
+
 _fl_note_text(req, n) := concat(", ", [concat("", [_fl_type_name(req, n, t[1]), " is ", t[0]]) | some t in n.types]) if "types" in object.keys(n)
 
 _fl_type_name(req, n, path) := _visible_path_name(_visible(path), _m_from_root(req)) if object.get(n, "plain", false) == true

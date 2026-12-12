@@ -198,7 +198,7 @@ Follows from:
 2. Read the value before the step, whatever the ref ended. A value that is missing, `null` or not an object can't take the key (not a list or an object where the path is walked), and that is a problem too.
 3. The path MUST end with the worse of the two outcomes ([Causes](#causes)), and each keeps its own input and outcome.
 
-A key read from a field follows [path.field_step](#reading-a-path) instead.
+A key that can't be read MUST NOT let a check pass, `is null` included, whatever the value before it holds. A key read from a field follows [path.field_step](#reading-a-path) instead.
 
 Follows from:
 
@@ -2491,7 +2491,7 @@ Follows from:
 
 - [subjects.failed_items](#requirements): the entries of the values the message names.
 
-Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ) and [where both engines differ from a rule](OPEN.md#where-both-engines-differ-from-a-rule)
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
 **[subjects.one_type.children]** A line whose subjects mix types MUST still have its child subjects read one parent at a time, and the mix MUST fail only the `$min_subjects` row of the line that mixes them.
 

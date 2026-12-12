@@ -189,6 +189,14 @@ _walk_read_state(subj, path) := _worst_of(flaws) if {
 	_null_before_field(subj, array.slice(path, 0, i))
 } else := _read_state(subj, path)
 
+_key_unreadable(_, path) if _name_step_state(path)
+
+_key_unreadable(subj, path) if {
+	some seg in path
+	_field_step(seg)
+	not _field_step_key(subj, seg)
+}
+
 _ref_step_flaw(seg) := "unusable" if {
 	_is_ref(seg)
 	_ref_state(seg.ref) == "value"

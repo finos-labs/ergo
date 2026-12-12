@@ -852,7 +852,19 @@ pub fn null_key_parts(path: &Path, ctx: &Ctx) -> Vec<String> {
         start: path.start.clone(),
         steps: path.steps[..end].to_vec(),
     };
-    vec![format!("{} is null", name::name(&prefix)), key]
+    let before = name::name(&prefix);
+    let key_null = matches!(&path.steps[at], Step::Field(read) | Step::Ref(read)
+        if path::read(read, ctx).outcome == Outcome::Null);
+    let key_name = match &path.steps[at] {
+        Step::Field(read) | Step::Ref(read) => name::name(read),
+        _ => String::new(),
+    };
+    let null = format!("{before} is null");
+    if key_null && before < key_name {
+        vec![null, key]
+    } else {
+        vec![key, null]
+    }
 }
 
 fn text_side_unread(check: &Check, ctx: &Ctx, verdict: &Verdict) -> Vec<String> {
