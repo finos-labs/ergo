@@ -78,9 +78,6 @@ scope.failures
 scope.filters
 scope.out
 scope.unreadable
-sentence.assert.and
-sentence.assert.list
-sentence.check
 sentence.derived.compare
 sentence.derived.count
 sentence.derived.elapsed
@@ -94,10 +91,8 @@ sentence.for.fail
 sentence.for.line
 sentence.for.pick
 sentence.for.scope
-sentence.forms
 sentence.grammar
 sentence.id.forms
-sentence.line
 sentence.print.canonical
 sentence.print.numbers
 sentence.print.order

@@ -18181,6 +18181,7 @@
           "sentence.assert.list",
           "sentence.phrase.order"
         ],
+        "shown": ["sentence.assert.list"],
         "input": {
           "vulns": [
             {

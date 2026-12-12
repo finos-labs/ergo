@@ -83,39 +83,44 @@ Follows from:
 
 ## The shape of a sentence
 
-**[sentence.check]** A check in a requirement's `checks` can be a sentence, or an object with the sentence under `assert` and optionally `description` and `meta`, which the report copies as it does for any check:
+**[sentence.check]** A check in a requirement's `checks` MAY be a sentence, or an object with a sentence or a list of sentences under `assert` and optionally `for`, `description` and `meta`. Each of these MUST be written wrong, with the problem after it:
 
-```yaml
-checks:
-  approved: approved_by is not empty
-  signed:
-    description: Every commit is signed
-    assert: every commits.signed is true
-```
+- an object with `assert` and any other field: `unknown field <name>`
+- an `assert` that isn't a string or a list of strings: `invalid assert`
+- an empty `assert` list: `empty assert: write at least one sentence`
+- an object with neither `assert` nor `any_of`: `missing assert: write a sentence`
 
-An object with `assert` and any other field is written wrong, with `unknown field <name>`, and an `assert` that isn't a string or a list of strings is written wrong, with `invalid assert`, or with `empty assert: write at least one sentence` for an empty list. A problem with one line of a list of two or more starts with the line's number, like `line 2: unclosed quote at column 6`. An object with neither `assert` nor `any_of` is written wrong with `missing assert: write a sentence`, see [policy.old_fields](#policies). The report's entry for a sentence check has its `description`, its `meta` and its `expression`, and `$refs` for each `$params` or `$input` path it reads after `named by`, after a phrase that takes a list, or after `contains` or `does not contain`. The `$applies` check of a requirement has `$refs` for each `$params` or `$input` path the conditions of its subject's `from` line read.
+A problem with one line of an `assert` list of two or more lines MUST start with the line's number, from 1, like `line 2: unclosed quote at column 6`.
 
-**[sentence.line]** A check, a filter, or one condition of a `whose`, is one line. It holds one assertion: a thing, then a phrase, then the phrase's arguments.
+Follows from:
 
-```
-approved_by is not empty
-environment is "prod"
-every commits.verified is true
-every review.incidents.action_ticket, if any, is not empty
-some approvers whose state is "APPROVED" exists
-count of findings whose source is "claude" is claude_found
-sum of stages.usd equals total_usd within 0.01
-```
+- [sentence.any_of](#the-shape-of-a-sentence): an object with `any_of` in place of `assert`.
+- [sentence.for.line](#the-for-line): the `for` line.
+- [policy.old_fields](#policies): a check written as an object with neither `assert` nor `any_of`, like one with `op`.
+- [written_wrong.row](#written-wrong): how the `$well_formed` row lists a check's problems.
+- [report.requirements](semantics.md#statuses): the report's entry for a check has its `description`, its `meta` and its `expression`.
+- [value.refs](semantics.md#values): which paths of a check, and of the conditions of a `from` line, are in `$refs`.
 
-**[sentence.forms]** The thing is one of:
+**[sentence.line]** A check, a filter and one condition of a `whose` are each one line, and each assertion in it MUST be read as a thing, then a phrase, then the phrase's arguments.
 
-- a path, as in `approved_by is not empty`
+Follows from:
+
+- [sentence.forms](#the-shape-of-a-sentence): what the thing is.
+- [sentence.assert.and](#the-shape-of-a-sentence): a line with `and` between assertions holds more than one.
+
+**[sentence.forms]** The thing MUST be one of these:
+
+- a path
 - `every <path>` or `some <path>`, optionally with `whose`, and the assertion is about each item the path ends at
 - `count of <path>` or `sum of <path>`, optionally with `whose`, and the assertion is about the number
-- a path, a `count of` or a `sum of` joined to more terms with `plus`, as in `count of records plus capped is findings_in`
+- a path, a `count of` or a `sum of` joined to more terms with `plus`
 - `<unit> elapsed from <path> to <path>`, alone, and the assertion is about the number of units between the two times
 
-A check that walks two lists, or compares an item with its subject, puts the walking on a [`for` line](#the-for-line) and keeps the assertion flat.
+Follows from:
+
+- [sentence.every.walk](#every-some-and-whose), [sentence.whose.item](#every-some-and-whose): what `every`, `some` and `whose` read.
+- [sentence.derived.count](#derived-values), [sentence.derived.sum](#derived-values), [sentence.derived.plus](#derived-values), [sentence.derived.elapsed](#derived-values): what each number is.
+- [sentence.flat](#the-shape-of-a-sentence): a second walk goes on a [`for` line](#the-for-line).
 
 **[sentence.flat]** The grammar is flat, because Rego can't recurse:
 
@@ -159,18 +164,34 @@ Follows from:
 
 - [sentence.assert.list](#the-shape-of-a-sentence): an option's assertions are joined with `and`, as the lines of `assert` are.
 
-**[sentence.assert.list]** `assert` can be a list, or one line with `and` between assertions. Both mean the same: each assertion starts from the subject, or from the `for` names, whether it's on its own line or after an `and`, see [sentence.assert.and](#the-shape-of-a-sentence). The report shows the list form whichever was written, and its `expression` joins the lines with `and`, so a failed row can say which line failed. Its row is one row for the check, and says which ones failed in `failed_assertions`, see [all_of.failed_assertions](semantics.md#all_of):
+**[sentence.assert.list]** `assert` MAY be a list of sentences, or one line with `and` between assertions, and both MUST read the same: into one [`all_of`](semantics.md#all_of) check, with one row for each subject, that holds each assertion in the order written. Its `expression` SHOULD join the lines with ` and `, whichever form was written.
 
-```yaml
-peer_approval:
-  description: A peer approved the pull request after its last commit
-  for: some approvers whose state is "APPROVED" as approver, every commits as commit
-  assert:
-    - approver.username does not equal author
-    - approver.timestamp is after commit.timestamp
-```
+Follows from:
 
-**[sentence.assert.and]** An `and` between assertions means exactly what a new line under `assert` means. A one-line `every` or `some` ends at the `and`, and the assertion after it starts from the subject again, or from the `for` names. So in `every items.price is at least 2 and owner is "x"`, `price` is read on each item and `owner` on the subject. Any assertion can start with `every`, `some`, `count of` or `sum of`, so `state is "MERGED" and every commits.verified is true` is two assertions on one line. A list and the joined line never read differently, so the report's `expression`, which joins the list with `and`, is always a sentence the policy could have written. The `and` between assertions can't be confused with the `and` of `whose` or of `between`: the tokenizer reads `every items.price whose kind is "a" and qty is 1 is at least 2 and owner is "x"` one way.
+- [sentence.assert.and](#the-shape-of-a-sentence): where each assertion starts reading.
+- [all_of.pass](semantics.md#all_of), [all_of.cause](semantics.md#all_of), [all_of.inputs](semantics.md#all_of): what the row passes, its cause and its `inputs`.
+- [all_of.failed_assertions](semantics.md#all_of): a failed row lists under `failures` each assertion that failed.
+
+<!-- examples: sentence.assert.list -->
+
+**Examples**
+
+Examples leave out the subject when it is the default one: one subject for each item of a list, identified by `id`. Each example is one check. Only under the rules about a subject, a part, a `for` line, a walk, an `any_of`, list items or messages does it show the subject's `from`, `identified_by` and `has` lines, when the subject isn't the default one, the `has` line of a parent its `from` line names, its `for` line and the names of its `any_of` options.
+
+| Check                                                                                                     | Input                                                     | Result    |
+|-----------------------------------------------------------------------------------------------------------|-----------------------------------------------------------|-----------|
+| `days elapsed from started to ended is at most 2`<br>`hours elapsed from started to ended is at least 24` | `{"vulns": [{"id": "v1", "started": 0, "ended": 86400}]}` | satisfied |
+
+<!-- end examples -->
+
+**[sentence.assert.and]** An `and` between assertions MUST mean what a new line under `assert` means. A one-line `every` or `some` MUST end at the `and`, and the assertion after it MUST read its names from the subject, or from the `for` names, again. Any assertion MAY start with `every`, `some`, `count of` or `sum of`. The `and` of a `whose` and the `and` of `is between` MUST NOT be read as an `and` between assertions.
+
+Follows from:
+
+- [sentence.resolve.root](#where-a-name-resolves): after an `and` that starts a new assertion, a name resolves from its root.
+- [sentence.condition.word](#every-some-and-whose): an `and` followed by `whose` or `that` adds a condition, and one followed by a path starts a new assertion.
+- [sentence.phrase.between](#phrases): the `and` between the two bounds.
+- [sentence.assert.list](#the-shape-of-a-sentence): the `expression` joins the lines with ` and `, so it is a sentence the policy could have written.
 
 ## Paths
 
@@ -185,8 +206,6 @@ Follows from:
 <!-- examples: sentence.path.string -->
 
 **Examples**
-
-Examples leave out the subject when it is the default one: one subject for each item of a list, identified by `id`. Each example is one check. Only under the rules about a subject, a part, a `for` line, a walk, an `any_of`, list items or messages does it show the subject's `from`, `identified_by` and `has` lines, when the subject isn't the default one, the `has` line of a parent its `from` line names, its `for` line and the names of its `any_of` options.
 
 | Check                                        | Input                                                           | Result                                               |
 |----------------------------------------------|-----------------------------------------------------------------|------------------------------------------------------|
