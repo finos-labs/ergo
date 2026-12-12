@@ -3100,6 +3100,62 @@ fn a_key_named_by_each_of_that_one_type_names_is_an_item_entry_and_not_a_list_re
 }
 
 #[test]
+fn a_key_named_by_each_of_after_a_position_is_an_item_entry_named_by_its_path_and_not_an_item_of_the_list()
+ {
+    let read = json!({"name": "scans[0].sast", "value": {"x": 1}, "locations": ["/scans/0/sast"], "outcome": "usable"});
+    let count = json!({"name": "in-scope scan count", "value": 2, "locations": ["/scans/0/sast", "/scans/0/sca"]});
+    let mut row = crate::report::Row {
+        requirement: "s".to_string(),
+        subject_type: json!("scan"),
+        subject_id: Value::Null,
+        subject_in: None,
+        check: "$min_subjects".to_string(),
+        cause: crate::cause::Cause::Unusable,
+        inputs: vec![count.clone()],
+        message: Some("scans[0].sast is an object, scans[0].sca is text".to_string()),
+        failed_items: Some(json!([
+            super::Broken {
+                path: "scans[0].sast".to_string(),
+                order: vec![
+                    crate::ops::walk::Seg::Key("scans".to_string()),
+                    crate::ops::walk::Seg::Index(0),
+                    crate::ops::walk::Seg::Key("sast".to_string())
+                ],
+                clause: Some("scans[0].sast is an object".to_string()),
+                key: true,
+                ..super::Broken::listed(
+                    String::new(),
+                    crate::cause::Cause::Unusable,
+                    json!({"x": 1}),
+                    Some("/scans/0/sast".to_string())
+                )
+            }
+            .to_json()
+        ])),
+        failed_assertions: None,
+        failures: None,
+    };
+    super::min_failures(
+        &mut row,
+        &json!({"scans": [{"sast": {"x": 1}, "sca": "done"}]}),
+    );
+    assert_eq!(row.inputs, [count]);
+    assert_eq!(
+        row.failures,
+        Some(json!([{
+            "cause": "unusable",
+            "failures": [],
+            "inputs": [read],
+            "kind": "item",
+            "locations": ["/scans/0/sast"],
+            "message": "scans[0].sast is an object",
+            "name": "scans[0].sast",
+            "value": {"x": 1}
+        }]))
+    );
+}
+
+#[test]
 fn keys_named_by_each_of_of_one_type_beside_missing_keys_give_no_note() {
     let scans = json!({"sast": "a", "sca": "b"});
     let empty = Value::Null;
