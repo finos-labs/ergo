@@ -510,55 +510,62 @@ impl Parser {
         Some((Reference::Name(name), end))
     }
 
-    fn step(&self, i: usize) -> Option<(Step, usize)> {
+    fn step(&self, i: usize) -> Option<(Step, Place, usize)> {
         match self.at(i)? {
             '.' => {
                 let (key, end) = self.key(i + 1)?;
-                Some((Step::Key(key), end))
+                Some((Step::Key(key), Place::new(i + 1, end), end))
             }
             ' ' => {
                 let j = self.ws(i)?;
                 let j = self.lead(j, "named by")?;
                 let (reference, end) = self.reference(j)?;
-                Some((Step::NamedBy(reference), end))
+                Some((Step::NamedBy(reference), Place::new(j, end), end))
             }
             '[' => {
                 let j = i + 1;
                 if let Some((reference, k)) = self.reference(j) {
-                    return self.lit(k, "]").map(|end| (Step::Brackets(reference), end));
+                    return self
+                        .lit(k, "]")
+                        .map(|end| (Step::Brackets(reference), Place::new(j, k), end));
                 }
                 if let Some((key, k)) = self.dq(j) {
-                    return self.lit(k, "]").map(|end| (Step::BracketKey(key), end));
+                    return self
+                        .lit(k, "]")
+                        .map(|end| (Step::BracketKey(key), Place::new(j, k), end));
                 }
                 let k = self.int(j)?;
                 let digits: String = self.c[j..k].iter().collect();
-                self.lit(k, "]").map(|end| (Step::Index(digits), end))
+                self.lit(k, "]")
+                    .map(|end| (Step::Index(digits), Place::new(j, k), end))
             }
             _ => None,
         }
     }
 
-    fn steps(&self, i: usize) -> Reads<Vec<Step>> {
+    fn steps(&self, i: usize) -> Reads<(Vec<Step>, Vec<Place>)> {
         let mut all = Vec::new();
+        let mut places = Vec::new();
         let mut ends = vec![i];
         let mut at = i;
-        while let Some((step, j)) = self.step(at) {
+        while let Some((step, place, j)) = self.step(at) {
             all.push(step);
+            places.push(place);
             ends.push(j);
             at = j;
         }
         let whole = all.len();
-        let mut out: Reads<Vec<Step>> = Vec::new();
+        let mut out: Reads<(Vec<Step>, Vec<Place>)> = Vec::new();
         for n in (0..whole).rev() {
             if self
                 .ws(ends[n])
                 .and_then(|m| self.lead(m, "named by each of"))
                 .is_some()
             {
-                out.push((all[..n].to_vec(), ends[n]));
+                out.push(((all[..n].to_vec(), places[..n].to_vec()), ends[n]));
             }
         }
-        out.insert(0, (all, ends[whole]));
+        out.insert(0, ((all, places), ends[whole]));
         out
     }
 
@@ -602,15 +609,20 @@ impl Parser {
             self.expect(i, "a path");
             return Vec::new();
         };
+        let named = if self.at(i) == Some('.') { i + 1 } else { i };
         self.steps(j)
             .into_iter()
-            .map(|(steps, end)| {
+            .map(|((steps, places), end)| {
                 (
                     Path {
                         position: None,
                         start: start.clone(),
                         steps,
-                        places: PathPlaces::default(),
+                        places: PathPlaces {
+                            whole: Place::new(i, end),
+                            start: Place::new(named, j),
+                            steps: Places(places),
+                        },
                     },
                     end,
                 )
@@ -640,7 +652,7 @@ impl Parser {
                     Position::Item {
                         number: number.clone(),
                         from_last: true,
-                        place: Place::default(),
+                        place: Place::new(j, k),
                     },
                     end,
                 ));
@@ -649,7 +661,7 @@ impl Parser {
                 Position::Item {
                     number,
                     from_last: false,
-                    place: Place::default(),
+                    place: Place::new(j, k),
                 },
                 k,
             ));
@@ -672,6 +684,7 @@ impl Parser {
         for (position, k) in self.after_position(i) {
             for (mut path, end) in self.plain_path(k, side) {
                 path.position = Some(position.clone());
+                path.places.whole = Place::new(i, end);
                 out.push((path, end));
             }
         }

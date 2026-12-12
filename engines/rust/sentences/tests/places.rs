@@ -4,7 +4,11 @@ fn written(line: &str, place: &Place) -> String {
     let range = place
         .range()
         .unwrap_or_else(|| panic!("no place in {line:?}"));
-    line.trim().chars().skip(range.start).take(range.len()).collect()
+    line.trim()
+        .chars()
+        .skip(range.start)
+        .take(range.len())
+        .collect()
 }
 
 fn steps(line: &str, path: &Path) -> Vec<String> {
