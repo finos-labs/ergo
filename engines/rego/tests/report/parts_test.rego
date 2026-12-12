@@ -502,3 +502,13 @@ test_an_item_of_a_for_line_that_isnt_an_object_is_not_bound_when_the_sentence_wa
 	}
 	ergo._for_bindable({"n": "e2e"}, c, "suite")
 }
+
+test_a_value_a_failed_assertion_says_isnt_a_date_stays_usable_because_the_check_read_it if {
+	date := {"kind": "assertion", "cause": "value", "message": `x is "a", which isn't a date`, "inputs": [{"name": "x", "outcome": "usable", "value": "a"}], "failures": []}
+	ergo._said_assertion(date).inputs[0].outcome == "usable"
+	number := object.union(date, {"cause": "unusable", "message": `x is "a", which isn't a number`})
+	ergo._said_assertion(number).inputs[0].outcome == "unusable"
+	row := {"passed": false, "cause": "value", "message": date.message, "inputs": date.inputs, "failures": [date]}
+	ergo._said_outcomes(row).inputs[0].outcome == "usable"
+	ergo._said_outcomes(object.union(row, {"cause": "unusable", "message": number.message, "failures": [number]})).inputs[0].outcome == "unusable"
+}
