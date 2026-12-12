@@ -28,6 +28,20 @@ test_a_from_line_note_about_mixed_types_says_one_clause_per_item_so_each_item_en
 	ergo._fl_note_clauses(req, beside) == ["item 1 of things: xs is a list", "item 2 of things: xs is a number"]
 }
 
+_keyed_scans := {"s": {"from": ["scans", {"each_as": "subject", "keys": {"ref": ["$$params", "required"]}}]}}
+
+test_keys_named_by_each_of_whose_values_mix_types_name_the_first_value_of_each_type if {
+	resolved := ergo._resolved_subjects with data.ergo_subjects as _keyed_scans
+	doc := {"scans": {"dast": null, "sast": {"x": 1}, "sbom": {"y": 2}, "sca": "done"}}
+	[n] := ergo._fl_plain_types(doc, {"subject": "s"}) with data.ergo_params as {"required": ["sca", "sast", "iac", "dast", "sbom"]} with data.ergo_subjects as _keyed_scans with data.ergo_resolved as resolved
+	ergo._fl_note_text({"subject": "s"}, n) == "scans.sast is an object, scans.sca is text" with data.ergo_subjects as _keyed_scans with data.ergo_resolved as resolved
+}
+
+test_keys_named_by_each_of_of_one_type_beside_missing_keys_give_no_note if {
+	resolved := ergo._resolved_subjects with data.ergo_subjects as _keyed_scans
+	not ergo._fl_plain_types({"scans": {"sast": "a", "sca": "b"}}, {"subject": "s"}) with data.ergo_params as {"required": ["sast", "sca", "iac"]} with data.ergo_subjects as _keyed_scans with data.ergo_resolved as resolved
+}
+
 test_a_failing_row_over_an_empty_list_is_read_again_with_a_list_after_is_in_ignoring_case_that_walks_a_subject_or_input_that_is_a_list if {
 	field := {"op": "compare", "cmp": "in", "left": ["x"], "right": [`${"alias":"thing","n":0,"of":null,"old":true}`, "states"], "ignoring": "case"}
 	every_field := {"op": "every", "path": [`${"alias":"thing","n":0,"of":null,"old":false}`, "xs", "v"], "check": field, "whose": [], "if_any": false, "label": "thing"}

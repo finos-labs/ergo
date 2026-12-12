@@ -384,7 +384,6 @@ messages / both sides of a comparison that can't be read / names the missing sid
 messages / contains with text on the left and a key of a number in the input on the right / fails as unusable and names the left side first, then the input
 messages / does not exist on a for alias read by a position and a key from a field fails when the key can't be read / the field is a number and the alias is an empty list
 messages / does not exist on a path whose key from a field can't be read fails, whether or not the path before it is there / the field is a list and x is null
-messages / does not exist on a path whose key from a field can't be read fails, whether or not the path before it is there / the field is missing and x is null
 messages / nothing hides a problem / the roots come first and then the list's own problem
 messages / the order of the roots a count of names / puts a root of the wrong type first, then the missing or null $params and $input roots sorted by name
 messages / the order of the roots a count of names when $params holds null / names a root of the wrong type first, then each null $params root sorted by name
@@ -524,7 +523,6 @@ subjects / a subject that narrows a parent read with every, over a list that can
 subjects / a subject that narrows a parent read with every, over a list that can't be walked, with min_subjects 0 / fails min_subjects as unusable when a name read as a list isn't one in every item, and still checks the value
 subjects / an item that a walk breaks in and that every.same names too / has one entry, whose message joins its two clauses with ; in the order the row says them
 subjects / every in a from line that meets text where it needs an object / fails min_subjects as unusable, names the value where the read stopped as a check does, and lists each place
-subjects / subjects listed by named by each of whose values are of more than one type / fail min_subjects as unusable even with min_subjects 0, as the items of a list do, and are still listed and checked
 that / a for line with that and whose gives the same cause in either order / an item that isn't an object is not_an_object, with that first
 that / a for line with that and whose gives the same cause in either order, with whose first / an item that isn't an object is not_an_object, with whose first
 that / a name after that on a for line, read on each item / names a name of each item of the wrong type after a colon

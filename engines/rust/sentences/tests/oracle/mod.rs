@@ -1194,6 +1194,10 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ),
     ("things whose x exists", "things whose x exists"),
     (
+        "things whose o named by k is null",
+        "things whose o named by k is null",
+    ),
+    (
         "things whose x is one of 1, \"a\" and whose y exists",
         "things whose x is one of 1, \"a\" and whose y exists",
     ),

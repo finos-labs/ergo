@@ -220,6 +220,7 @@ struct Broken {
     location: Option<String>,
     clause: Option<String>,
     clauses: Vec<String>,
+    key: bool,
 }
 
 impl Broken {
@@ -235,6 +236,7 @@ impl Broken {
             location,
             clause: None,
             clauses: Vec::new(),
+            key: false,
         }
     }
 
@@ -250,6 +252,9 @@ impl Broken {
         });
         if self.clause.is_some() {
             out["ergo/outcome"] = json!("usable");
+        }
+        if self.key {
+            out["ergo/key"] = json!({"value": self.value, "locations": locations});
         }
         out
     }
@@ -354,6 +359,9 @@ pub fn min_failures(row: &mut Row, input: &Value) {
                 .and_then(Value::as_str)
                 .unwrap_or_default()
                 .to_string();
+            if record.get("ergo/key").is_some() {
+                return record;
+            }
             if path.starts_with("item ") {
                 if record.get("ergo/item").is_none() {
                     record["ergo/item"] = json!({
@@ -382,7 +390,19 @@ pub fn min_failures(row: &mut Row, input: &Value) {
         })
         .collect();
     let walked = parts::walk_entries(&records, &parts::record_clauses(&records));
-    let failures = parts::nest(walked.entries, input);
+    let entries = walked
+        .entries
+        .into_iter()
+        .map(|entry| key_item(entry, &records))
+        .collect();
+    let failures = if records
+        .iter()
+        .any(|record| record.get("ergo/key").is_some())
+    {
+        entries
+    } else {
+        parts::nest(entries, input)
+    };
     for entry in &failures {
         if let Failure::List(part) = entry {
             for read in &part.inputs {
@@ -394,6 +414,32 @@ pub fn min_failures(row: &mut Row, input: &Value) {
         }
     }
     row.failures = Some(parts::to_json(&failures));
+}
+
+fn key_item(entry: Failure, records: &[Value]) -> Failure {
+    let Failure::List(part) = entry else {
+        return entry;
+    };
+    let seen = records
+        .iter()
+        .find(|record| record.get("item").and_then(Value::as_str) == Some(part.name.as_str()))
+        .and_then(|record| record.get("ergo/key"));
+    match seen {
+        Some(seen) => Failure::Item {
+            value: seen.get("value").cloned().unwrap_or(Value::Null),
+            locations: seen
+                .get("locations")
+                .and_then(Value::as_array)
+                .map(|l| {
+                    l.iter()
+                        .filter_map(|x| x.as_str().map(str::to_string))
+                        .collect()
+                })
+                .unwrap_or_default(),
+            part,
+        },
+        None => Failure::List(part),
+    }
 }
 
 fn clauses_once<'b>(broken: impl Iterator<Item = &'b Broken>) -> Vec<String> {
@@ -530,7 +576,7 @@ fn each_of_entries<'a>(
     let Some(location) = object.location else {
         return Read::Failed(unread.unwrap_or(Cause::Unusable));
     };
-    let entries = names
+    let entries: Vec<Entry> = names
         .into_iter()
         .map(|key| {
             let found = match target {
@@ -574,7 +620,17 @@ fn each_of_entries<'a>(
             Broken::listed(msg, cause, Value::Null, Some(location.render()))
         })
         .into_iter()
-        .collect();
+        .collect::<Vec<Broken>>();
+    let broken = if broken.is_empty() {
+        let path = &flat_path(path);
+        let child = matches!(path.start, Start::Alias(_));
+        let root = root_name(child, anc);
+        resolved_segs(&path.steps, &ctx)
+            .map(|segs| keyed_types(&entries, empty, &segs, &root, child))
+            .unwrap_or_default()
+    } else {
+        broken
+    };
     Read::Entries { entries, broken }
 }
 
@@ -850,6 +906,39 @@ fn keyed_met(env: &Env, path: &Path, source: &Source, anc: &[Anc]) -> Option<Str
     Some(format!(
         "{name} is a list, but named by each of reads the keys of one object: make each item a subject and read the keys in it"
     ))
+}
+
+fn keyed_types(
+    entries: &[Entry],
+    empty: &Value,
+    segs: &[walk::Seg],
+    root: &str,
+    child: bool,
+) -> Vec<Broken> {
+    types_note(
+        entries.iter().filter_map(|entry| {
+            let key = entry.key.as_ref()?;
+            if std::ptr::eq(entry.at.value, empty) {
+                return None;
+            }
+            let mut here = segs.to_vec();
+            here.push(walk::Seg::Key(key.clone()));
+            Some((here, entry.at.value, entry.at.location.clone()))
+        }),
+        root,
+        child,
+        true,
+    )
+    .map(|note| {
+        note.brokens(root, child)
+            .into_iter()
+            .map(|broken| Broken {
+                key: broken.listed,
+                ..broken
+            })
+            .collect()
+    })
+    .unwrap_or_default()
 }
 
 fn plain_types(read: &path::Read, path: &Path, ctx: &Ctx, anc: &[Anc]) -> Vec<Broken> {
