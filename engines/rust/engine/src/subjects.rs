@@ -359,6 +359,9 @@ pub fn min_failures(row: &mut Row, input: &Value) {
                 .and_then(Value::as_str)
                 .unwrap_or_default()
                 .to_string();
+            if record.get("ergo/key").is_some() {
+                return record;
+            }
             if path.starts_with("item ") {
                 if record.get("ergo/item").is_none() {
                     record["ergo/item"] = json!({
@@ -392,7 +395,11 @@ pub fn min_failures(row: &mut Row, input: &Value) {
         .into_iter()
         .map(|entry| key_item(entry, &records))
         .collect();
-    let failures = parts::nest(entries, input);
+    let failures = if records.iter().any(|record| record.get("ergo/key").is_some()) {
+        entries
+    } else {
+        parts::nest(entries, input)
+    };
     for entry in &failures {
         if let Failure::List(part) = entry {
             for read in &part.inputs {
