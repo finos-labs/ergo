@@ -7512,5 +7512,211 @@
         ]
       }
     ]
+  },
+  {
+    "description": "an assert with a date line and a line that fails worse",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "assert": [
+                "due is a date",
+                "n is at least 1"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the value the date line read stays usable when the other line raises the row's cause to unusable",
+        "rules": [
+          "date_time.fail",
+          "row.parts.outcome",
+          "row.parts"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "due": "nope",
+              "n": "a"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/due"
+                    ],
+                    "name": "due",
+                    "outcome": "usable",
+                    "value": "nope"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert/0"
+                ],
+                "message": "due is \"nope\", which isn't a date",
+                "name": "due is a date"
+              },
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/n"
+                    ],
+                    "name": "n",
+                    "outcome": "unusable",
+                    "value": "a"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert/1"
+                ],
+                "message": "n is \"a\", which isn't a number",
+                "name": "n is at least 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/due"
+                ],
+                "name": "due",
+                "outcome": "usable",
+                "value": "nope"
+              },
+              {
+                "locations": [
+                  "/things/0/n"
+                ],
+                "name": "n",
+                "outcome": "unusable",
+                "value": "a"
+              }
+            ],
+            "message": "due is \"nope\", which isn't a date; n is \"a\", which isn't a number",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the value the date line read stays usable when the other line is missing",
+        "rules": [
+          "date_time.fail",
+          "row.parts.outcome",
+          "row.parts"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "due": "nope"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/due"
+                    ],
+                    "name": "due",
+                    "outcome": "usable",
+                    "value": "nope"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert/0"
+                ],
+                "message": "due is \"nope\", which isn't a date",
+                "name": "due is a date"
+              },
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "n",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert/1"
+                ],
+                "message": "n is missing",
+                "name": "n is at least 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/due"
+                ],
+                "name": "due",
+                "outcome": "usable",
+                "value": "nope"
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "n",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "due is \"nope\", which isn't a date; n is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
