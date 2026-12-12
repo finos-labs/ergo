@@ -2461,22 +2461,6 @@
                 "name": "m named by $params.i",
                 "outcome": "null",
                 "value": null
-              },
-              {
-                "locations": [
-                  "$params:/i"
-                ],
-                "name": "$params.i",
-                "outcome": "null",
-                "value": null
-              },
-              {
-                "locations": [
-                  "/things/0/m"
-                ],
-                "name": "m",
-                "outcome": "null",
-                "value": null
               }
             ],
             "message": "$params.i is null; m is null",
@@ -2510,16 +2494,6 @@
                     "name": "$params.i",
                     "outcome": "null",
                     "value": null
-                  },
-                  {
-                    "locations": [
-                      "/things/0/o"
-                    ],
-                    "name": "o",
-                    "outcome": "usable",
-                    "value": {
-                      "a": 1
-                    }
                   }
                 ],
                 "kind": "assertion",
@@ -2538,24 +2512,6 @@
                 "name": "o named by $params.i",
                 "outcome": "null",
                 "value": null
-              },
-              {
-                "locations": [
-                  "$params:/i"
-                ],
-                "name": "$params.i",
-                "outcome": "null",
-                "value": null
-              },
-              {
-                "locations": [
-                  "/things/0/o"
-                ],
-                "name": "o",
-                "outcome": "usable",
-                "value": {
-                  "a": 1
-                }
               }
             ],
             "message": "$params.i is null",
@@ -2575,20 +2531,6 @@
                   "/things/0/m"
                 ],
                 "name": "m.n named by $params.k",
-                "value": null
-              },
-              {
-                "locations": [
-                  "$params:/k"
-                ],
-                "name": "$params.k",
-                "value": "a"
-              },
-              {
-                "locations": [
-                  "/things/0/m"
-                ],
-                "name": "m.n",
                 "value": null
               }
             ],
