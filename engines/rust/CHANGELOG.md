@@ -6,6 +6,7 @@ Each release names the version of the spec it follows. The spec's own changes ar
 
 ### New
 
+- `is a date`, `is a time` and `is a date or time`, and their `is not` forms, check that a field holds a date like `2026-12-21`, an RFC 3339 time or either, as [sentence.phrase.date_time](../../spec/syntax.md#phrases) and [date_time.kind](../../spec/semantics.md#has_date_time-and-lacks_date_time) say. A failure says the word of its check, like `x is "next week", which isn't a date`. `ergo-policy-sentences` reads them into `Phrase::DateTime` and `Phrase::NotDateTime`, and a sentence that stops after `is a` now lists `date` and `time` among the words it expected.
 - On a terminal, `ergo --version` and `ergo --help` start with the Ergo mark `[∴]`, in 24-bit colour when `COLORTERM` is `truecolor` or `24bit` and in 256 colours otherwise. Colour rules are those of `--color` and `NO_COLOR`, and in a locale without UTF-8, or piped, the two outputs are as they were. The mark is in no other output.
 - `ergo test --show all` lists the variations of an example with a `when` line when piped too, under a passed example as well as a failed one, in the order they are made and in the words of the terminal output, like `  deployments[0].approvers is now ["ann", "bob", "cat"]`, on the Rust engine and with `--engine rego`. `--max-count` caps them. Without `--show all` the output doesn't change. `results_text_shown` in `ergo-policy-engine` takes the `show` of plain output, and the data of `exampleResults` and `packages/runner` is as it was.
 

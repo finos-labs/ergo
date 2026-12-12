@@ -1330,6 +1330,8 @@ A sentence is a path, then a phrase, then what the phrase takes:
 | `approved_by is not a non-empty string`                                              | `not_non_empty_string`                                                   |
 | `tags is a list`, `config is an object`                                              | `has_type`: `list`, `string`, `number`, `boolean` or `object`            |
 | `tags is not a list`, `config is not an object`                                      | `lacks_type`                                                             |
+| `due is a date`, `is a time`, `is a date or time`                                    | `has_date_time` with `kind`: `date`, `time` or `date_time`               |
+| `due is not a date`, `is not a time`, `is not a date or time`                        | `lacks_date_time`                                                        |
 | `findings is empty`, `tickets is not empty`                                          | `empty_string_or_list`, `not_empty_string_or_list`                       |
 | `labels contains "bug"`, `labels does not contain "wip"`                             | `includes`, `excludes` with `value`                                      |
 | `labels contains all of "a", "b"`, `labels contains none of ...`                     | `includes`, `excludes` with `values`                                     |
@@ -1346,6 +1348,8 @@ A sentence is a path, then a phrase, then what the phrase takes:
 | `reviewed_at is before deployed_at`, `is after`, `is on or after`, `is on or before` | `compare_time` with `lt`, `gt`, `gte`, `lte`                             |
 
 The time phrases can take a written time or number too, like `opened is before "2024-01-01T00:00:00Z"` or `opened is after 100`. The field and the written value must both be RFC 3339 times, both be dates like `"2026-10-01"`, or both be numbers, or the check fails as `unusable`. A date and an RFC 3339 time fail too, even one at midnight, because a date doesn't say in which time zone it starts. A written value that isn't a time, a date or a number, like `opened is before "yesterday"`, is written wrong, with `"is before" takes a time or a number`.
+
+`is a date` passes on a string that is a real day written like `"2026-12-21"`, `is a time` on an RFC 3339 string like `"2026-12-21T10:00:00Z"`, both read as the time phrases read them, and `is a date or time` on either. A number is neither, though the time phrases read numbers as seconds. Any other value fails as `value`, and the message names the word of the check, like `x is "next week", which isn't a date`. Their `is not` forms pass on any value that isn't one, and say only the value when they fail, like `x is "2026-12-21"`. A missing field fails all six as `absent` and a `null` one as `null`.
 
 `is not ... within` and `does not equal ... within` pass when the two numbers are further apart than the number after `within`, so `x is not 0.1 within 0.19` passes on `0.3` and fails on `0.29`. They fail like the positive forms when a side is missing, `null` or not a number, so the opposite of a check never passes by reading nothing. The same goes for `does not start with` and `does not end with`, for `is not a <type>` and `is not a non-empty string`, which pass on `""` and on any value that isn't a string, for `is not between`, and for `contains some of` and `does not contain all of`, which need a list like `contains all of`.
 

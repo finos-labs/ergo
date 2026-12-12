@@ -4,6 +4,10 @@ This file is about `ergo.rego` only. The Rust engine's changes are in [engines/r
 
 ## 0.10.0
 
+### New
+
+- `is a date`, `is a time` and `is a date or time`, and their `is not` forms, check that a field holds a date like `2026-12-21`, an RFC 3339 time or either, as [sentence.phrase.date_time](spec/syntax.md#phrases) and [date_time.kind](spec/semantics.md#has_date_time-and-lacks_date_time) say. They read into the new `has_date_time` and `lacks_date_time`. A failure says the word of its check, like `x is "next week", which isn't a date`.
+
 ### Changed
 
 - The compiled module needs about 330 KB of memory before it starts, more than the 5 pages (320 KB) that `@open-policy-agent/opa-wasm` gives when `loadPolicy` gets no memory argument. Give it more, like `{ initial: 16 }`, as [OPA.md](OPA.md) shows. Without it, loading fails with `data segment 4 is out of bounds`.
