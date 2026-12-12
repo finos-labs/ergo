@@ -5530,6 +5530,32 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    ("o named by k is null", "o named by k is null", &[], &[]),
+    ("m named by k is null", "m named by k is null", &[], &[]),
+    (
+        "count of items whose o named by k is null is 1",
+        "count of items whose o named by k is null is 1",
+        &[],
+        &[],
+    ),
+    (
+        "o named by $params.i is null",
+        "o named by $params.i is null",
+        &[],
+        &[],
+    ),
+    (
+        "m named by $params.i is null",
+        "m named by $params.i is null",
+        &[],
+        &[],
+    ),
+    (
+        "m.n named by $params.k is null",
+        "m.n named by $params.k is null",
+        &[],
+        &[],
+    ),
     ("x.z is 7", "x.z is 7", &[], &[]),
     (
         "x[$params.i] does not exist",
