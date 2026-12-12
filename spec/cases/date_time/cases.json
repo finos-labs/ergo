@@ -7718,5 +7718,1596 @@
         ]
       }
     ]
+  },
+  {
+    "description": "x is a date, on the first and last years a date can have",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": "x is a date"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the first day of 1678 passes",
+        "rules": [
+          "date_time.kind",
+          "time.format",
+          "date_time.pass"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "x": "1678-01-01"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/x"
+                ],
+                "name": "x",
+                "value": "1678-01-01"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the last day of 2261 passes",
+        "rules": [
+          "date_time.kind",
+          "time.format",
+          "date_time.pass"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "x": "2261-12-31"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/x"
+                ],
+                "name": "x",
+                "value": "2261-12-31"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the first day of 2262 fails as value",
+        "rules": [
+          "date_time.kind",
+          "time.format",
+          "date_time.fail",
+          "date_time.message"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "x": "2262-01-01"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/x"
+                    ],
+                    "name": "x",
+                    "outcome": "usable",
+                    "value": "2262-01-01"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "x is \"2262-01-01\", which isn't a date",
+                "name": "x is a date"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/x"
+                ],
+                "name": "x",
+                "outcome": "usable",
+                "value": "2262-01-01"
+              }
+            ],
+            "message": "x is \"2262-01-01\", which isn't a date",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the last day of 1677 fails as value",
+        "rules": [
+          "date_time.kind",
+          "time.format",
+          "date_time.fail",
+          "date_time.message"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "x": "1677-12-31"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/x"
+                    ],
+                    "name": "x",
+                    "outcome": "usable",
+                    "value": "1677-12-31"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "x is \"1677-12-31\", which isn't a date",
+                "name": "x is a date"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/x"
+                ],
+                "name": "x",
+                "outcome": "usable",
+                "value": "1677-12-31"
+              }
+            ],
+            "message": "x is \"1677-12-31\", which isn't a date",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "x is a time, on the first and last years a time can have",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": "x is a time"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the first second of 1678 passes",
+        "rules": [
+          "date_time.kind",
+          "time.format",
+          "date_time.pass"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "x": "1678-01-01T00:00:00Z"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/x"
+                ],
+                "name": "x",
+                "value": "1678-01-01T00:00:00Z"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the last second of 2261 passes",
+        "rules": [
+          "date_time.kind",
+          "time.format",
+          "date_time.pass"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "x": "2261-12-31T23:59:59Z"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/x"
+                ],
+                "name": "x",
+                "value": "2261-12-31T23:59:59Z"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the last second of 2261 with an offset that makes it 2262 passes, because the year counts as written",
+        "rules": [
+          "date_time.kind",
+          "time.format",
+          "date_time.pass"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "x": "2261-12-31T23:59:59-01:00"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/x"
+                ],
+                "name": "x",
+                "value": "2261-12-31T23:59:59-01:00"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "a time in 2262 fails as value",
+        "rules": [
+          "date_time.kind",
+          "time.format",
+          "date_time.fail",
+          "date_time.message"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "x": "2262-01-01T00:00:00Z"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/x"
+                    ],
+                    "name": "x",
+                    "outcome": "usable",
+                    "value": "2262-01-01T00:00:00Z"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "x is \"2262-01-01T00:00:00Z\", which isn't a time",
+                "name": "x is a time"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/x"
+                ],
+                "name": "x",
+                "outcome": "usable",
+                "value": "2262-01-01T00:00:00Z"
+              }
+            ],
+            "message": "x is \"2262-01-01T00:00:00Z\", which isn't a time",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "a time in 1677 fails as value",
+        "rules": [
+          "date_time.kind",
+          "time.format",
+          "date_time.fail",
+          "date_time.message"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "x": "1677-12-31T23:59:59Z"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/x"
+                    ],
+                    "name": "x",
+                    "outcome": "usable",
+                    "value": "1677-12-31T23:59:59Z"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "x is \"1677-12-31T23:59:59Z\", which isn't a time",
+                "name": "x is a time"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/x"
+                ],
+                "name": "x",
+                "outcome": "usable",
+                "value": "1677-12-31T23:59:59Z"
+              }
+            ],
+            "message": "x is \"1677-12-31T23:59:59Z\", which isn't a time",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a from line whose condition is is a date",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things whose due is a date",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "min_subjects": 0,
+          "checks": {
+            "c": "x exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "keeps a subject whose field is a date in scope",
+        "rules": [
+          "sentence.subject.condition",
+          "scope.filters",
+          "date_time.pass"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "due": "2026-12-21",
+              "x": 1
+            }
+          ]
+        },
+        "status": {
+          "s": "met"
+        },
+        "compliant": true,
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$applies",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/due"
+                ],
+                "name": "due",
+                "value": "2026-12-21"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/x"
+                ],
+                "name": "x",
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "takes a subject whose field isn't a date out of scope, because that fails as value",
+        "rules": [
+          "sentence.subject.condition",
+          "scope.out",
+          "scope.failures",
+          "date_time.fail"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "due": "nope",
+              "x": 1
+            }
+          ]
+        },
+        "status": {
+          "s": "not_applicable"
+        },
+        "compliant": true,
+        "results": [
+          {
+            "cause": "value",
+            "check": "$applies",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/due"
+                    ],
+                    "name": "due",
+                    "outcome": "usable",
+                    "value": "nope"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/thing/from"
+                ],
+                "message": "due is \"nope\", which isn't a date",
+                "name": "due is a date"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/due"
+                ],
+                "name": "due",
+                "outcome": "usable",
+                "value": "nope"
+              }
+            ],
+            "message": "due is \"nope\", which isn't a date",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "can't tell the scope of a subject whose field is missing, which fails as absent",
+        "rules": [
+          "sentence.subject.condition",
+          "scope.unreadable",
+          "scope.failures",
+          "date_time.fail"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "x": 1
+            }
+          ]
+        },
+        "compliant": false,
+        "results": [
+          {
+            "cause": "absent",
+            "check": "$applies",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "due",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/thing/from"
+                ],
+                "message": "due is missing",
+                "name": "due is a date"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "due",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "due is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "is a date, is a time and is a date or time on $params, $input and a named by key",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "a": "$params.d is a date",
+            "b": "$input.d is a time",
+            "c": "$params.m named by k is a date or time"
+          }
+        }
+      }
+    },
+    "params": {
+      "d": "2026-12-21",
+      "m": {
+        "a": "soon",
+        "b": "2026-12-21T10:00:00Z"
+      }
+    },
+    "cases": [
+      {
+        "description": "a value read from $params, from $input or through a key is checked as any other",
+        "rules": [
+          "date_time.pass",
+          "date_time.fail",
+          "date_time.message",
+          "sentence.path.start"
+        ],
+        "input": {
+          "d": 5,
+          "things": [
+            {
+              "id": "t1",
+              "k": "a"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "a",
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/d"
+                ],
+                "name": "$params.d",
+                "value": "2026-12-21"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "b",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/d"
+                    ],
+                    "name": "$input.d",
+                    "outcome": "usable",
+                    "value": 5
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/b"
+                ],
+                "message": "$input.d is 5, which isn't a time",
+                "name": "$input.d is a time"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/d"
+                ],
+                "name": "$input.d",
+                "outcome": "usable",
+                "value": 5
+              }
+            ],
+            "message": "$input.d is 5, which isn't a time",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/m/a"
+                    ],
+                    "name": "$params.m named by k",
+                    "outcome": "usable",
+                    "value": "soon"
+                  },
+                  {
+                    "locations": [
+                      "/things/0/k"
+                    ],
+                    "name": "k",
+                    "outcome": "usable",
+                    "value": "a"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "$params.m named by k is \"soon\", which isn't a date or time",
+                "name": "$params.m named by k is a date or time"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/m/a"
+                ],
+                "name": "$params.m named by k",
+                "outcome": "usable",
+                "value": "soon"
+              },
+              {
+                "locations": [
+                  "/things/0/k"
+                ],
+                "name": "k",
+                "outcome": "usable",
+                "value": "a"
+              }
+            ],
+            "message": "$params.m named by k is \"soon\", which isn't a date or time",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "a key that finds a time passes",
+        "rules": [
+          "date_time.pass",
+          "sentence.path.start"
+        ],
+        "input": {
+          "d": "2026-12-21T10:00:00Z",
+          "things": [
+            {
+              "id": "t1",
+              "k": "b"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "a",
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/d"
+                ],
+                "name": "$params.d",
+                "value": "2026-12-21"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "b",
+            "inputs": [
+              {
+                "locations": [
+                  "/d"
+                ],
+                "name": "$input.d",
+                "value": "2026-12-21T10:00:00Z"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/m/b"
+                ],
+                "name": "$params.m named by k",
+                "value": "2026-12-21T10:00:00Z"
+              },
+              {
+                "locations": [
+                  "/things/0/k"
+                ],
+                "name": "k",
+                "value": "b"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "is a date and is a time on an item picked by its position",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "a": "item 2 of ds is a date",
+            "b": "first of ds is a time",
+            "c": "item 3 of ds is a time",
+            "d": "item 1 of ds is a date or time"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the picked item is checked as a field would be, and first of is named item 1 of",
+        "rules": [
+          "sentence.path.index",
+          "name.index",
+          "date_time.pass",
+          "date_time.fail",
+          "date_time.message"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "ds": [
+                "nope",
+                "2026-12-21",
+                "2026-12-21T10:00:00Z"
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "a",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ds/1"
+                ],
+                "name": "item 2 of ds",
+                "value": "2026-12-21"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "b",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/ds/0"
+                    ],
+                    "name": "item 1 of ds",
+                    "outcome": "usable",
+                    "value": "nope"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/b"
+                ],
+                "message": "item 1 of ds is \"nope\", which isn't a time",
+                "name": "first of ds is a time"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ds/0"
+                ],
+                "name": "item 1 of ds",
+                "outcome": "usable",
+                "value": "nope"
+              }
+            ],
+            "message": "item 1 of ds is \"nope\", which isn't a time",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ds/2"
+                ],
+                "name": "item 3 of ds",
+                "value": "2026-12-21T10:00:00Z"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "d",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/ds/0"
+                    ],
+                    "name": "item 1 of ds",
+                    "outcome": "usable",
+                    "value": "nope"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/d"
+                ],
+                "message": "item 1 of ds is \"nope\", which isn't a date or time",
+                "name": "item 1 of ds is a date or time"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ds/0"
+                ],
+                "name": "item 1 of ds",
+                "outcome": "usable",
+                "value": "nope"
+              }
+            ],
+            "message": "item 1 of ds is \"nope\", which isn't a date or time",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "fields named date and time",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "a": "date is a date",
+            "b": "time is a time",
+            "c": "date is a time",
+            "d": "time is not a date"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "date and time are field names before is, and kinds only after is a",
+        "rules": [
+          "sentence.phrase.date_time",
+          "date_time.pass",
+          "date_time.fail",
+          "date_time.not"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "date": "2026-12-21",
+              "time": "2026-12-21T10:00:00Z"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "a",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/date"
+                ],
+                "name": "date",
+                "value": "2026-12-21"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "b",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/time"
+                ],
+                "name": "time",
+                "value": "2026-12-21T10:00:00Z"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/date"
+                    ],
+                    "name": "date",
+                    "outcome": "usable",
+                    "value": "2026-12-21"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "date is \"2026-12-21\", which isn't a time",
+                "name": "date is a time"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/date"
+                ],
+                "name": "date",
+                "outcome": "usable",
+                "value": "2026-12-21"
+              }
+            ],
+            "message": "date is \"2026-12-21\", which isn't a time",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "d",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/time"
+                ],
+                "name": "time",
+                "value": "2026-12-21T10:00:00Z"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "is a date and is a time with ignoring case",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": "x is a date ignoring case",
+            "d": "x is a time ignoring case"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is written wrong, as any type check with the words is, and the requirement gets no other row",
+        "rules": [
+          "sentence.phrase.ignoring",
+          "written_wrong",
+          "written_wrong.row"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "x": "2026-12-21"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 2
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "\"is a\" can't take \"ignoring case\""
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.d",
+                "value": [
+                  "\"is a\" can't take \"ignoring case\""
+                ]
+              }
+            ],
+            "message": "checks.c: \"is a\" can't take \"ignoring case\"; checks.d: \"is a\" can't take \"ignoring case\"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "is a date and is a time after a count of or a sum of",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": "count of xs is a date",
+            "d": "sum of xs is a time"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is written wrong, because a derived value only goes with a comparison, and the requirement gets no other row",
+        "rules": [
+          "sentence.derived.compare",
+          "sentence.written_wrong.slot",
+          "written_wrong",
+          "written_wrong.row"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "xs": [
+                1
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 2
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "\"is a\" can't follow a \"count of\", a \"sum of\" or a \"plus\""
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.d",
+                "value": [
+                  "\"is a\" can't follow a \"count of\", a \"sum of\" or a \"plus\""
+                ]
+              }
+            ],
+            "message": "checks.c: \"is a\" can't follow a \"count of\", a \"sum of\" or a \"plus\"; checks.d: \"is a\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "some ds is not a time",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": "some ds is not a time"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "passes when one item is a date, which isn't a time",
+        "rules": [
+          "walk.some",
+          "date_time.not",
+          "walk.lists"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "ds": [
+                "2026-12-21T10:00:00Z",
+                "2026-12-21"
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ds/0",
+                  "/things/0/ds/1"
+                ],
+                "name": "ds[]",
+                "value": [
+                  "2026-12-21T10:00:00Z",
+                  "2026-12-21"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value when every item is a time, and names each",
+        "rules": [
+          "walk.some",
+          "date_time.not",
+          "date_time.message",
+          "message.items"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "ds": [
+                "2026-12-21T10:00:00Z",
+                "2026-12-22T00:00:00Z"
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/ds/0"
+                        ],
+                        "name": "ds[0]",
+                        "outcome": "usable",
+                        "value": "2026-12-21T10:00:00Z"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/ds/0"
+                    ],
+                    "message": "item 1 of ds is \"2026-12-21T10:00:00Z\"",
+                    "name": "item 1 of ds",
+                    "value": "2026-12-21T10:00:00Z"
+                  },
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/ds/1"
+                        ],
+                        "name": "ds[1]",
+                        "outcome": "usable",
+                        "value": "2026-12-22T00:00:00Z"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/ds/1"
+                    ],
+                    "message": "item 2 of ds is \"2026-12-22T00:00:00Z\"",
+                    "name": "item 2 of ds",
+                    "value": "2026-12-22T00:00:00Z"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "",
+                "name": "some ds is not a time"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ds/0",
+                  "/things/0/ds/1"
+                ],
+                "name": "ds[]",
+                "outcome": "usable",
+                "value": [
+                  "2026-12-21T10:00:00Z",
+                  "2026-12-22T00:00:00Z"
+                ]
+              }
+            ],
+            "message": "item 1 of ds is \"2026-12-21T10:00:00Z\"; item 2 of ds is \"2026-12-22T00:00:00Z\"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

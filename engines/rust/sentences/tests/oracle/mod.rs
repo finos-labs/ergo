@@ -2387,6 +2387,7 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "every artifact.releases whose t named by artifact is 1",
     ),
     ("meta.cov", "meta.cov"),
+    ("things whose due is a date", "things whose due is a date"),
 ];
 
 pub const FROM_ERRORS: &[(&str, &[&str])] = &[
