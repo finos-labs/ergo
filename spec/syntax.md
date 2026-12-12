@@ -1572,7 +1572,7 @@ Follows from:
 
 ## Written wrong
 
-**[sentence.written_wrong.slot]** A sentence that doesn't parse MUST be written wrong, as any check that can't be read into the model is, and the requirement gets no other row. Its problem SHOULD name the slot, what it expected there and the column, counting from 1. These problems MUST be:
+**[sentence.written_wrong.slot]** A sentence that doesn't parse MUST be written wrong, as any check that can't be read into the model is. Its problem SHOULD name the slot, what it expected there and the column, counting from 1. These problems MUST be:
 
 - a quote that isn't closed: `unclosed quote at column <n>`, the column of the quote
 - a path with nothing after it: `nothing after the path at column <n>: expected a phrase, like "is" or "exists"`, the column after the path
