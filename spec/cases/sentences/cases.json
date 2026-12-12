@@ -37809,6 +37809,168 @@
     ]
   },
   {
+    "description": "a tab or a no-break space between two words, and a zero-width space at the start of a check",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "tab": "x\tis 1",
+            "nbsp": "x\u00a0is 1",
+            "zwsp": "\u200bx is 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "aren't spaces between words or whitespace at an end, so the checks don't read",
+        "rules": [
+          "sentence.ends",
+          "sentence.written_wrong.slot"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "x": 1
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 3
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.nbsp",
+                "value": [
+                  "doesn't parse"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.tab",
+                "value": [
+                  "doesn't parse"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.zwsp",
+                "value": [
+                  "doesn't parse"
+                ]
+              }
+            ],
+            "message": "checks.nbsp: doesn't parse; checks.tab: doesn't parse; checks.zwsp: doesn't parse",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "brackets outside a quoted string",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "round": "x is (1)",
+            "curly": "x is {}"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "are written wrong, because a sentence has no brackets but the lookups of a path",
+        "rules": [
+          "sentence.flat",
+          "sentence.written_wrong.slot"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "x": 1
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 2
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.curly",
+                "value": [
+                  "doesn't parse"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.round",
+                "value": [
+                  "doesn't parse"
+                ]
+              }
+            ],
+            "message": "checks.curly: doesn't parse; checks.round: doesn't parse",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "whitespace at either end of an identified_by and of a part's path",
     "policy": {
       "ergo_spec": "{{spec}}",

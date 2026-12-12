@@ -117,22 +117,22 @@ sum of stages.usd equals total_usd within 0.01
 
 A check that walks two lists, or compares an item with its subject, puts the walking on a [`for` line](#the-for-line) and keeps the assertion flat.
 
-**[sentence.flat]** The grammar is flat, because Rego can't recurse. So:
+**[sentence.flat]** The grammar is flat, because Rego can't recurse:
 
 - one assertion per sentence
-- one `every`, `some`, `count of` or `sum of` per assertion, and only at its start. A second one in the same assertion goes on a `for` line
+- one `every`, `some`, `count of` or `sum of` per assertion, and only at its start. A second one goes on a `for` line
 - `whose` holds one or more conditions joined by `and`, each with its own `whose` or `that`, and never another `every` or `whose`. The `whose` of a subject's `from` line is the one exception: its conditions can also be a one-line `every` or `some`, see [sentence.subject.condition](#subjects). A condition can start with `count of` or `sum of`, like `whose count of findings is at least 1`, but its path has no `whose` of its own
-- `and` joins conditions and whole assertions ([sentence.assert.list](#the-shape-of-a-sentence)) and nothing else, so the result is a flat list, not a tree. An `and` never joins a `whose` to its assertion
-- no `or`, and no brackets except the lookups in [sentence.path.brackets](#paths)
+- `and` joins conditions and whole assertions ([sentence.assert.list](#the-shape-of-a-sentence)) and nothing else. An `and` never joins a `whose` to its assertion
+- no `or` between assertions or conditions, and no brackets outside a quoted string except the lookups in [sentence.path.brackets](#paths)
 
-A sentence with `or`, or with brackets other than those lookups, MUST be written wrong. "Or" is an `any_of` around the sentences, see [sentence.any_of](#the-shape-of-a-sentence), because each option has a name the report can show.
+A sentence with such an `or`, unlike the one in `is on or after`, or such brackets MUST be written wrong. "Or" is an `any_of` around the sentences, see [sentence.any_of](#the-shape-of-a-sentence), because each option has a name the report can show.
 
 Follows from:
 
 - [sentence.condition.word](#every-some-and-whose): what follows `whose` and `that`, and what an `and` followed by each word, or by a path, does.
 - [sentence.written_wrong.slot](#written-wrong): a sentence that doesn't parse is written wrong.
 
-**[sentence.any_of]** A check MAY be an object with `any_of` and optionally `description` and `meta`. `any_of` holds named options, and each option is a sentence or a list of sentences. It MUST read into an [`any_of`](semantics.md#any_of) whose options hold what their sentences read into, one check for each assertion, so an option written `x is 1 and y is 2` holds two. It MUST pass as [any_of.pass](semantics.md#any_of) says, and its cause, as [any_of.cause](semantics.md#any_of) says, MUST take each assertion's own cause, whether it walks a list with `every` or `some` or works out a `count of`. Its row MUST show every path its assertions read, once each, sorted by name. A ref MUST work as [any_of.refs](semantics.md#any_of) says: one of the wrong type fails the row as `unusable`, even when another option passes, while a missing one only fails the options that read it.
+**[sentence.any_of]** A check MAY be an object with `any_of` and optionally `description` and `meta`. `any_of` holds named options, and each option is a sentence or a list of sentences. It MUST read into an [`any_of`](semantics.md#any_of) whose options hold what their sentences read into, one check for each assertion, so an option written `x is 1 and y is 2` holds two. It MUST pass as [any_of.pass](semantics.md#any_of) says, and its cause, as [any_of.cause](semantics.md#any_of) says, MUST take each assertion's own cause, whether it walks a list with `every` or `some` or works out a `count of`. Its row MUST show the paths its assertions read as [any_of.inputs](semantics.md#any_of) says, and a ref MUST work as [any_of.refs](semantics.md#any_of) says.
 
 Follows from:
 
@@ -441,7 +441,7 @@ Examples leave out the subject when it is the default one: one subject for each 
 
 **[sentence.some.walk]** `some <path>` walks the same way, and passes when at least one value passes. An empty list fails with `value`.
 
-**[sentence.distinct]** `distinct` MAY go right after `every`, `some`, `count of` or `sum of`, before the path, wherever they stand: in a check, in a `whose`, on the right side, after `plus`, on a `for` line and on a `from` line, like `count of distinct commits.author is at least 2`, `for: every distinct deployments as d` or `from: every distinct sbom.components`. Each MUST drop the items that are exactly the same as an earlier one. A row names the check by its text, as for any walk, so `count of distinct commits.author` MUST list `count of distinct commits.author` and `commits[].author` in its `inputs`. There is no `distinct by` a field: items that share an id but differ in anything else are evidence that disagrees, and Ergo keeps them all.
+**[sentence.distinct]** `distinct` MAY go right after `every`, `some`, `count of` or `sum of`, before the path, wherever they stand: in a check, in a `whose`, on the right side, after `plus`, on a `for` line and on a `from` line, like `count of distinct commits.author is at least 2`, `for: every distinct deployments as d` or `from: every distinct sbom.components`. `distinct` MUST drop the items that are exactly the same as an earlier one. A row names the check by its text, as for any walk, so `count of distinct commits.author` MUST list `count of distinct commits.author` and `commits[].author` in its `inputs`. There is no `distinct by` a field: items that share an id but differ in anything else are evidence that disagrees, and Ergo keeps them all.
 
 Follows from:
 
@@ -478,10 +478,9 @@ Follows from:
 
 **Examples**
 
-| Check                                    | Input                                                           | Result                                                                                 |
-|------------------------------------------|-----------------------------------------------------------------|----------------------------------------------------------------------------------------|
-| `every distinct t.fs.k is at least t.lo` | `{"s": {"ts": [{"fs": [{"k": 5}, {"k": 5}], "lo": 1}]}}`        | satisfied                                                                              |
-| `some distinct xs.k is in lo`            | `{"los": [{"xs": [{"k": 5, "lo": [1]}, {"k": 5, "lo": [5]}]}]}` | unusable, lo is {"xs": [{"k": 5, "lo": [1]}, {"k": 5, "lo": [5]}]}, which isn't a list |
+| Check                                    | Input                                                    | Result    |
+|------------------------------------------|----------------------------------------------------------|-----------|
+| `every distinct t.fs.k is at least t.lo` | `{"s": {"ts": [{"fs": [{"k": 5}, {"k": 5}], "lo": 1}]}}` | satisfied |
 
 <!-- end examples -->
 
@@ -493,16 +492,6 @@ Follows from:
 
 - [sentence.flat](#the-shape-of-a-sentence): `and` joins conditions and whole assertions, and nothing else.
 - [sentence.resolve.clause](#where-a-name-resolves): a condition is a relative clause, and `that` is the focus itself.
-
-<!-- examples: sentence.condition.word -->
-
-**Examples**
-
-| Check                                         | Input                             | Result                |
-|-----------------------------------------------|-----------------------------------|-----------------------|
-| `every ws that starts with "b" ends with "y"` | `{"deployments": [{"id": "d1"}]}` | absent, ws is missing |
-
-<!-- end examples -->
 
 **[sentence.that.name]** In a check, a `that` names a list it walks as a `whose` does: `count of ws that starts with "b" is 2` lists `count of ws that starts with "b"` and `ws[]` in its `inputs`.
 
@@ -605,7 +594,7 @@ Some rules can't be said in ABNF, so they're here:
 
 A grammar word only needs quoting or a dot when it's the first key, so `a`, `an`, `in`, `on` and `of` cost nothing in ordinary paths.
 
-**[sentence.ends]** Whitespace at either end of a sentence, a `for` line, a `from` line, or the path of an `identified_by` or a part, MUST be dropped before it's read, so a YAML block like `assert: |`, which ends in a newline, reads as the sentence it holds. Whitespace is every character Unicode gives the `White_Space` property: tab, line feed, vertical tab, form feed, carriage return and space (U+0009 to U+000D and U+0020), next line (U+0085), no-break space (U+00A0), ogham space mark (U+1680), the spaces from en quad to hair space (U+2000 to U+200A), line separator (U+2028), paragraph separator (U+2029), narrow no-break space (U+202F), medium mathematical space (U+205F) and ideographic space (U+3000). A byte order mark (U+FEFF) and a zero-width space (U+200B) aren't whitespace, so a sentence that starts with one MUST be written wrong. Inside a sentence only spaces separate words, so a sentence with a tab between two words MUST be written wrong too.
+**[sentence.ends]** Whitespace at either end of a sentence, a `for` line, a `from` line, or the path of an `identified_by` or a part, MUST be dropped before it's read, so a YAML block like `assert: |`, which ends in a newline, reads as the sentence it holds. Whitespace is every character Unicode gives the `White_Space` property: tab, line feed, vertical tab, form feed, carriage return and space (U+0009 to U+000D and U+0020), next line (U+0085), no-break space (U+00A0), ogham space mark (U+1680), the spaces from en quad to hair space (U+2000 to U+200A), line separator (U+2028), paragraph separator (U+2029), narrow no-break space (U+202F), medium mathematical space (U+205F) and ideographic space (U+3000). A byte order mark (U+FEFF) and a zero-width space (U+200B) aren't whitespace, so a sentence that starts with one MUST be written wrong. Inside a sentence only spaces separate words, so a sentence with a tab or a no-break space between two words MUST be written wrong too.
 
 Follows from:
 
@@ -638,6 +627,8 @@ Follows from:
 - [sentence.value.path](#values): what is a value and what is a field on the right.
 - [sentence.print.canonical](#printing-the-sentence): the report prints one spelling of each phrase.
 
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
+
 <!-- examples: sentence.phrase.is -->
 
 **Examples**
@@ -650,7 +641,7 @@ Follows from:
 
 <!-- end examples -->
 
-**[sentence.phrase.within]** The forms are `<path> is <value> within <number>`, `<path> equals <field> within <number>`, `<path> is not <value> within <number>` and `<path> does not equal <field> within <number>`, and the number is 0 or more. The check MUST pass when the two numbers are at most that far apart, or, with `is not` and `does not equal`, more than that far apart. The gap MUST be worked out exactly on the decimals, so `0.3` and `0.1` are within `0.2`, and `1234567890.1209567990` and `1234567889.1209567890` aren't within `1`. An implementation that can't compare the numbers exactly MUST fail the check as `unusable`. `ergo.rego` and the Rust engine can't when the exponents of the two sides and the number after `within` are more than 4096 apart, counted on the value, so `1e5000` and `1` within `1` fails as `unusable`. A written value before `within` that isn't a number MUST be written wrong, with `"within" only compares numbers`, because the check could only fail. Every form MUST fail as `absent` on a missing field, as `null` on a `null` one and as `unusable` on one of the wrong type, so `is not 3 within 1` never passes on a string or on a field that isn't there.
+**[sentence.phrase.within]** The forms are `<path> is <value> within <number>`, `<path> equals <field> within <number>`, `<path> is not <value> within <number>` and `<path> does not equal <field> within <number>`, and the number is 0 or more. The check MUST pass when the two numbers are at most that far apart, or, with `is not` and `does not equal`, more than that far apart. The gap MUST be worked out exactly on the decimals, as [value.number](semantics.md#values) says of every comparison. For numbers outside the range value.number covers, an implementation that can't work out the gap exactly SHOULD fail the check as `unusable`. A written value before `within` that isn't a number MUST be written wrong, with `"within" only compares numbers`, because the check could only fail. Every form MUST fail as `absent` on a missing field, as `null` on a `null` one and as `unusable` on one of the wrong type, so `is not 3 within 1` never passes on a string or on a field that isn't there.
 
 Follows from:
 
@@ -669,13 +660,13 @@ Follows from:
 
 <!-- end examples -->
 
-**[sentence.phrase.ignoring]** The phrases [text.ignoring](semantics.md#text-ignoring-case-and-surrounding-spaces) lists MAY end with `<words>`: `ignoring case`, `ignoring surrounding spaces` or `ignoring case and surrounding spaces`, in that order only. A list read from a path MUST have one step at most, where each name, key, position and `named by` step counts, `it` and a part's name included, and `$input` and `$params` don't. Each of these MUST be written wrong, with the problem after it:
+**[sentence.phrase.ignoring]** The phrases [text.ignoring](semantics.md#text-ignoring-case-and-surrounding-spaces) lists MAY end with the words `ignoring case`, `ignoring surrounding spaces` or `ignoring case and surrounding spaces`, in that order only. With the words, a list read from a path MUST have one step at most, where each name, key, position and `named by` step counts, `it` and a part's name included, and `$input` and `$params` don't. This depends only on what is written, never on the input. Each of these MUST be written wrong, with the problem after it, where `ignoring case` stands for the words written:
 
-- a list read from a path of more than one step: `"is in" can't take "<words>" yet`, or `"is not in" can't take "<words>" yet` for the `not` forms;
+- a list read from a path of more than one step: `"is in" can't take "ignoring case" yet`, or `"is not in" can't take "ignoring case" yet` for the `not` forms;
 - `ignoring surrounding spaces and case`: `"ignoring surrounding spaces and case" is written "ignoring case and surrounding spaces"`;
-- the words after any other phrase, `within` included: `"<phrase>" can't take "<words>"`.
+- the words after any other phrase, apart from `within` and the phrases named below, like `is at least` or `matches`: `"is at least" can't take "ignoring case"`.
 
-A written value that isn't text, and a `plus`, `count of` or `sum of` on either side, MUST be written wrong too, and their problems SHOULD be `"<words>" takes text`, and `"<words>" can't take a "count of", a "sum of" or a "plus"` on the right or `"<words>" can't follow a "count of", a "sum of" or a "plus"` on the left. `contains`, `starts with`, `ends with` and `is alphabetically ...` don't take the words yet, so a sentence that ends with them after one of those MUST NOT read. The report SHOULD print the words after the phrase.
+The words after `within` MUST be written wrong too, and the problem SHOULD be `"within" can't take "ignoring case"`. A written value that isn't text, and a `plus`, `count of` or `sum of` on either side, MUST be written wrong, and their problems SHOULD be `"ignoring case" takes text`, and `"ignoring case" can't take a "count of", a "sum of" or a "plus"` on the right or `"ignoring case" can't follow a "count of", a "sum of" or a "plus"` on the left. `contains`, `starts with`, `ends with`, their negated forms and `is alphabetically ...` don't take the words yet, so a sentence that ends with them after one of those MUST be written wrong. The report SHOULD print the words after the phrase.
 
 Follows from:
 
@@ -820,7 +811,7 @@ Follows from:
 - [compare.list](semantics.md#compare): what the sentences read into when what follows is a field.
 - [compare.inputs](semantics.md#compare): a comparison's row lists the left side, then the right side.
 
-**[sentence.operand.followed_by]** The right side of `is`, `equals`, `is not`, `does not equal`, `starts with`, `ends with`, `does not start with`, `does not end with`, `contains`, `does not contain`, `is alphabetically before`, `is alphabetically after`, `is alphabetically on or before` and `is alphabetically on or after` MAY be text joined from pieces, like `<path> is <piece> followed by <piece>`. A piece is a written string or a field, and `followed by` goes between two of them, as many times as needed. The pieces MUST be joined in the order written, with nothing between them, and the sentence MUST ask what the phrase asks of the joined text. A right side of one piece is what it was, and there is no `preceded by`. Text that spells the words is one string. It runs in an assertion, and in one under a `for` line, where a piece can be the alias. Each of these MUST be written wrong, with its problem:
+**[sentence.operand.followed_by]** The right side of `is`, `equals`, `is not`, `does not equal`, `starts with`, `ends with`, `does not start with`, `does not end with`, `contains`, `does not contain`, `is alphabetically before`, `is alphabetically after`, `is alphabetically on or before` and `is alphabetically on or after` MAY be text joined from pieces, like `<path> is <piece> followed by <piece>`. A piece is a written string or a field, and `followed by` goes between two of them, as many times as needed. The pieces MUST be joined in the order written, with nothing between them, and the sentence MUST ask what the phrase asks of the joined text. A right side of one piece is what it was, and there is no `preceded by`. A quoted string that holds the words `followed by`, like `"a followed by b"`, is one piece. Text joined from pieces MAY stand in an assertion, and in one under a `for` line, where a piece can be the alias. Each of these MUST be written wrong, with its problem:
 
 - a written piece that isn't a string: `"followed by" takes text`;
 - `followed by` after `within`, an order phrase or a time phrase: `"within" can't take "followed by"` or `"<phrase>" can't take "followed by"`;
@@ -835,6 +826,8 @@ Follows from:
 - [compare.join](semantics.md#compare): what each piece reads and how the text is joined.
 - [compare.join.inputs](semantics.md#compare): the row's `inputs` list the left side, then each piece that is a path, in order.
 - [compare.join.message](semantics.md#compare): what the message names when a piece can't be used.
+
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
 **[sentence.phrase.starts]** The forms are `<path> starts with <value or field>`, `<path> ends with <value or field>`, `<path> does not start with <value or field>` and `<path> does not end with <value or field>`. Both sides are strings, and a written value that isn't one MUST be written wrong, with `"<phrase>" takes text`, because the check could only fail. Every form MUST fail as `absent` on a missing field, as `null` on a `null` one and as `unusable` on one that isn't a string. So `x does not start with "a"` doesn't pass on a number or on a field that isn't there, and fails with `value` only when `x` is a string that starts with it.
 
@@ -909,7 +902,7 @@ Follows from:
 
 <!-- end examples -->
 
-**[sentence.phrase.time]** The forms are `<path> is before <value or field>`, `<path> is after <value or field>`, `<path> is on or after <value or field>` and `<path> is on or before <value or field>`. Both sides are times in the same format, both RFC 3339 strings, both dates or both numbers, as [`compare_time`](semantics.md#compare_time) does. A date and an RFC 3339 string MUST fail as `unusable`, because a date doesn't say in which time zone it starts, and a string that isn't RFC 3339 MUST fail the check rather than be compared as text. Every form MUST fail as `absent` on a missing field, as `null` on a `null` one and as `unusable` on one of the wrong type or format. A written value that isn't a time as [time.format](semantics.md#compare_time) says, `null` included, MUST be written wrong, with `"<phrase>" takes a time or a number`, because the check could only fail. `is on or after` replaces `is not before`, a double negative.
+**[sentence.phrase.time]** The forms are `<path> is before <value or field>`, `<path> is after <value or field>`, `<path> is on or after <value or field>` and `<path> is on or before <value or field>`. Both sides are times in the same format, both RFC 3339 strings, both dates or both numbers, as [`compare_time`](semantics.md#compare_time) does. A date and an RFC 3339 string MUST fail as `unusable`, because a date doesn't say in which time zone it starts, and a string that isn't a time as [time.format](semantics.md#compare_time) says MUST fail the check rather than be compared as text. Every form MUST fail as `absent` on a missing field, as `null` on a `null` one and as `unusable` on one of the wrong type or format. A written value that isn't a time as [time.format](semantics.md#compare_time) says, `null` included, MUST be written wrong, with `"<phrase>" takes a time or a number`, because the check could only fail. `is on or after` replaces `is not before`, a double negative.
 
 Follows from:
 

@@ -13575,6 +13575,20 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (" x   is  ", &["doesn't parse"]),
     (" x  is ", &["doesn't parse"]),
     ("\u{feff}x is 1", &["doesn't parse"]),
+    ("\u{200b}x is 1", &["doesn't parse"]),
+    ("x\tis 1", &["doesn't parse"]),
+    ("x\u{a0}is 1", &["doesn't parse"]),
+    ("x is (1)", &["doesn't parse"]),
+    ("x is {}", &["doesn't parse"]),
+    ("ys contains \"a\" ignoring case", &["doesn't parse"]),
+    (
+        "x does not start with \"a\" ignoring case",
+        &["doesn't parse"],
+    ),
+    (
+        "x is alphabetically before \"b\" ignoring case",
+        &["doesn't parse"],
+    ),
     (
         "\"$s\" equals \"s\" and .true is equals \"s\"",
         &["doesn't parse"],
@@ -15944,6 +15958,18 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "count of xs is \"a\" ignoring case",
+        &["\"ignoring case\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
+    ),
+    (
+        "x is not one of 1, 2 ignoring case",
+        &["\"ignoring case\" takes text"],
+    ),
+    (
+        "x is count of ys ignoring case",
+        &["\"ignoring case\" can't take a \"count of\", a \"sum of\" or a \"plus\""],
+    ),
+    (
+        "count of ys equals x ignoring case",
         &["\"ignoring case\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (

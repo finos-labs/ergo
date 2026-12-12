@@ -2187,7 +2187,6 @@
       {
         "description": "a missing list is absent",
         "rules": ["sentence.condition.word", "sentence.check"],
-        "shown": ["sentence.condition.word"],
         "input": {"deployments": [{"id": "d1"}]},
         "results": [
           {

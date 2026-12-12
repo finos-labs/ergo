@@ -9231,7 +9231,6 @@
       {
         "description": "the subject's name reads the subject, outside the item, so it reads",
         "rules": ["sentence.distinct.place", "walk.distinct"],
-        "shown": ["sentence.distinct.place"],
         "input": {"los": [{"xs": [{"k": 5, "lo": [1]}, {"k": 5, "lo": [5]}]}]},
         "results": [
           {
