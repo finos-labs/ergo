@@ -13,6 +13,14 @@ test_is_null_passes_on_a_path_that_meets_null_before_its_end_because_the_path_en
 	not ergo._leaf_op_passed("equals", object.union(check, {"value": 1}), {"m": null})
 }
 
+test_is_null_fails_when_a_named_by_key_read_from_a_field_is_null_because_the_field_cant_be_read if {
+	subj := {"o": {"a": 1}, "m": null, "k": null}
+	every path in [["o", {"named_by_field": "k"}], ["m", {"named_by_field": "k"}], ["m", "n", {"named_by_field": "k"}]] {
+		not ergo._leaf_op_passed("equals", {"op": "equals", "path": path, "value": null}, subj)
+	}
+	ergo._leaf_op_passed("equals", {"op": "equals", "path": ["m", "n", {"named_by_field": "k"}], "value": null}, {"m": null, "k": "a"})
+}
+
 test_rfc3339_gate_accepts_valid_timestamps if {
 	every ts in [
 		"2024-01-01T00:00:00Z",
