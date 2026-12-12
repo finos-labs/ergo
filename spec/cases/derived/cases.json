@@ -96,6 +96,7 @@
           "tally.inputs",
           "sentence.phrase.is"
         ],
+        "shown": ["sentence.derived.count"],
         "input": {
           "releases": [
             {
@@ -257,6 +258,7 @@
           "sentence.phrase.is",
           "path.absent"
         ],
+        "shown": ["sentence.derived.fail"],
         "input": {
           "releases": [
             {
@@ -763,6 +765,7 @@
           "tally.whose",
           "sentence.phrase.is"
         ],
+        "shown": ["sentence.derived.count"],
         "input": {
           "releases": [
             {
@@ -2472,6 +2475,7 @@
           "tally.inputs",
           "sentence.phrase.is"
         ],
+        "shown": ["sentence.derived.count"],
         "input": {
           "releases": [
             {
@@ -3059,6 +3063,7 @@
           "tally.inputs",
           "sentence.phrase.is"
         ],
+        "shown": ["sentence.derived.sum"],
         "input": {
           "releases": [
             {
@@ -3421,6 +3426,7 @@
           "sentence.phrase.is",
           "path.unusable"
         ],
+        "shown": ["sentence.derived.fail"],
         "input": {
           "releases": [
             {
@@ -3722,6 +3728,7 @@
           "sentence.phrase.is",
           "path.null"
         ],
+        "shown": ["sentence.derived.fail"],
         "input": {
           "releases": [
             {
@@ -4416,6 +4423,7 @@
           "tally.inputs",
           "sentence.phrase.is"
         ],
+        "shown": ["sentence.derived.sum"],
         "input": {
           "releases": [
             {
@@ -6276,6 +6284,7 @@
           "sentence.phrase.within",
           "sentence.derived.compare"
         ],
+        "shown": ["sentence.derived.compare"],
         "input": {
           "releases": [
             {
@@ -6726,6 +6735,7 @@
           "tally.walk",
           "sentence.phrase.is"
         ],
+        "shown": ["sentence.derived.plus"],
         "input": {
           "releases": [
             {
@@ -7999,6 +8009,7 @@
           "tally.sum",
           "sentence.phrase.is"
         ],
+        "shown": ["sentence.derived.plus"],
         "input": {
           "releases": [
             {
@@ -8248,6 +8259,7 @@
           "tally.walk",
           "sentence.phrase.is"
         ],
+        "shown": ["sentence.derived.plus"],
         "input": {
           "releases": [
             {
@@ -9110,6 +9122,7 @@
           "tally.count",
           "tally.inputs"
         ],
+        "shown": ["sentence.derived.compare"],
         "input": {
           "releases": [
             {
@@ -10047,6 +10060,7 @@
           "tally.inputs",
           "sentence.phrase.order"
         ],
+        "shown": ["sentence.derived.compare"],
         "input": {
           "releases": [
             {
@@ -15645,6 +15659,7 @@
           "time.pass",
           "sentence.phrase.is"
         ],
+        "shown": ["sentence.derived.elapsed"],
         "input": {
           "vulns": [
             {
@@ -18410,6 +18425,7 @@
           "tally.elapsed",
           "sentence.phrase.is"
         ],
+        "shown": ["sentence.derived.elapsed"],
         "input": {
           "vulns": [
             {
@@ -20004,6 +20020,7 @@
           "tally.elapsed",
           "sentence.phrase.is"
         ],
+        "shown": ["sentence.derived.elapsed"],
         "input": {
           "vulns": [
             {

@@ -994,21 +994,126 @@ Follows from:
 
 ## Derived values
 
-**[sentence.derived.count]** `count of <path>` walks the path as `every` does and counts the values it ends at, so `count of findings` is the number of findings. With `whose`, it counts the items that pass.
+**[sentence.derived.count]** `count of <path>` MUST walk the path as `every` does and count the values it ends at, and with `whose` only the items that pass.
 
-**[sentence.derived.sum]** `sum of <list>.<field>` adds the field up across the items. With `whose` or `that`, only the values that pass. The value in focus is the number it adds, which has no fields, so a `whose` that reads a name against the focus, on either side, is written wrong, naming the first such name: `sum of xs.v whose k is 1 is 3` and `sum of xs whose k is 1 is 3` say `whose k: "sum of" adds up numbers, which have no fields: to keep numbers by their value, write "that" instead of "whose"`. A `whose` that reads only roots, like `$params`, an alias, a part or a parent, is fine. `that` compares the number itself, so a name on its right that would be read against the focus, a `named by` key included, is written wrong in the same way: with subject `pr`, `sum of xs.n that equals k is 1` says `that k: "sum of" adds up numbers, which have no fields, so k can't be read from one: to read the subject's k, write "pr.k"`. When the subject's name would need double quotes, or the requirement has no subject, the message stops before `: to read`. `sum of xs.n that equals $params.m named by k is 1` says the same, naming `k`, and so does a `whose` with such a key, with the message above. A `that` with a written value or a root on its right is fine: `sum of xs.v that is at least 2 is 3`, `sum of xs.v that is at least $params.lo is 3`, and `pr.lo` in place of `lo`. `count of` is left alone, because its focus can be an object. A sum over no items is 0. Numbers are added as decimals, so `0.1 plus 0.2` is `0.3`.
+Follows from:
 
-**[sentence.derived.plus]** `<term> plus <term>` adds numbers. A term is a path, a number, a `count of` or a `sum of`. A `whose` ends the terms, so `count of x whose n is m plus k is t` reads one way: `m plus k` is the condition's right side, and nothing is added to the count. To add to a count that has a `whose`, put the `count of` last: `k plus count of x whose n is m is t`. On the right side of a phrase, a `count of` or `sum of` takes no `whose` at all, because `x is count of y whose a is 1 and b is 2` could be one assertion with two conditions or two assertions. Count on the left and compare on the right.
+- [tally.walk](semantics.md#counts-and-sums-in-sentences), [tally.count](semantics.md#counts-and-sums-in-sentences), [tally.whose](semantics.md#counts-and-sums-in-sentences): how the path is walked, what is counted and which items a `whose` keeps.
 
-**[sentence.derived.elapsed]** `<unit> elapsed from <path> to <path>` is a number: the time from the first path to the second, in `seconds`, `minutes`, `hours`, `days` or `weeks`, which are 1, 60, 3600, 86400 and 604800 seconds. It's rounded down to 6 decimal places, so 36 hours is `1.5` days and one second is `0.000011` days, and every runtime prints the same digits. Each path is read as any other path in the sentence is, and `to` between them is a word of the grammar, so a field called `to` is written `.to`. Both values must be times as [time.format](semantics.md#compare_time) says, both RFC 3339 strings, both dates, which are whole days apart, or both numbers, read as seconds to the nearest microsecond. A number must be from -9000000000 to 9000000000, about the years 1684 to 2255, so a time in milliseconds fails instead of being read as seconds. Anything else, and one string with one number, fails as `unusable`, a missing path as `absent` and a `null` one as `null`, and the worst of the two wins, as for `is before`. If the second time is before the first there is no sensible number, so the check fails as `value`. Two equal times are 0. The phrases that follow are the ones [sentence.derived.compare](#derived-values) lists:
+<!-- examples: sentence.derived.count -->
 
-```yaml
-within_limit: days elapsed from first_seen_ts to now_ts is less than $params.max_days named by severity
-```
+**Examples**
 
-It's a number like a `count of`, so it goes where one does: at the start of an assertion, on its own line of a list under `assert` or after the `for` line, as a term of `plus`, as the right side of a phrase, in the `whose` of a `count of`, a `sum of` or an `every`, and before `is between`. In a `whose`, an item whose end is before its start has no number, so it's left out, as any item whose condition fails with `value` is. After `every` or `some` and in a `from` line, the spec doesn't say yet, see [OPEN.md](OPEN.md#sentences-the-spec-doesnt-say-enough-about-yet). Months and years have no fixed length, so `months elapsed from` and `years elapsed from` don't read as this phrase.
+| Check                                             | Input                                                                                   | Result                                     |
+|---------------------------------------------------|-----------------------------------------------------------------------------------------|--------------------------------------------|
+| `count of findings is 2`                          | `{"releases": [{"findings": [{"id": 1}, {"id": 2}, {"id": 3}], "id": "r1"}]}`           | value, count of findings is 3              |
+| `count of findings whose severity is "high" is 1` | `{"releases": [{"findings": [{"severity": "high"}, {"severity": "low"}], "id": "r1"}]}` | satisfied                                  |
+| `count of pull_requests.commits is 3`             | `{"releases": [{"pull_requests": [], "id": "r1"}]}`                                     | value, count of pull_requests.commits is 0 |
 
-**[sentence.derived.compare]** A derived value only goes with `is`, `equals`, `is not`, `does not equal`, `is ... within`, `equals ... within`, `is not ... within`, `does not equal ... within`, `is at least`, `is at most`, `is more than`, `is less than`, `is between` and `is not between`. `count of approvers is empty` is written wrong, and so is `days elapsed from a to b is empty`.
+<!-- end examples -->
+
+**[sentence.derived.sum]** `sum of <path>` MUST add up the values the path ends at, and with `whose` or `that` only the values that pass. Its focus is the number it adds, which has no fields, so each of these MUST make the line written wrong, with the problem after it, where `<k>` is the first such name:
+
+- a `whose` that reads a name against the focus, on either side, a `named by` key included: `whose <k>: "sum of" adds up numbers, which have no fields: to keep numbers by their value, write "that" instead of "whose"`
+- a `that` with a name on its right that would be read against the focus, a `named by` key included: `that <k>: "sum of" adds up numbers, which have no fields, so <k> can't be read from one: to read the subject's <k>, write "<subject>.<k>"`, where `<subject>` is the subject's name, and the problem stops before `: to read` when that name would need double quotes or the requirement has no subject
+
+A name read from a root, like `$params`, an alias, a part, a parent or the subject's name, and a written value MUST NOT make the line written wrong. Nor is a `count of` written wrong for such a name, because its focus can be an object.
+
+Follows from:
+
+- [tally.walk](semantics.md#counts-and-sums-in-sentences), [tally.sum](semantics.md#counts-and-sums-in-sentences), [tally.whose](semantics.md#counts-and-sums-in-sentences): how the path is walked, what is added, that a sum over no items is 0 and that numbers are added as decimals.
+- [sentence.resolve.clause](#where-a-name-resolves): which names a `whose` or a `that` reads against the focus.
+
+<!-- examples: sentence.derived.sum -->
+
+**Examples**
+
+| Check                                                         | Input                                                                                     | Result                        |
+|---------------------------------------------------------------|-------------------------------------------------------------------------------------------|-------------------------------|
+| `sum of items.usd is 30`                                      | `{"releases": [{"items": [{"usd": 10}, {"usd": 25}], "id": "r1"}]}`                       | value, sum of items.usd is 35 |
+| `sum of items.usd is 0`                                       | `{"releases": [{"items": [], "id": "r1"}]}`                                               | satisfied                     |
+| `sum of duration of tests whose kind is "unit" is at most 15` | `{"builds": [{"id": "b1", "tests": [{"kind": "e2e"}, {"duration": 4, "kind": "unit"}]}]}` | satisfied                     |
+
+<!-- end examples -->
+
+**[sentence.derived.plus]** `<term> plus <term>` MUST add numbers, and a term MUST be a path, a number, a `count of`, a `sum of` or an elapsed time. A `whose` MUST end the terms before it, so a `plus` after the phrase of a `whose` belongs to the condition's right side, and a term added to a `count of` or a `sum of` with a `whose` goes before it. In the `whose` of a `count of` or a `sum of`, such a `plus` MUST make the line written wrong, and its problem SHOULD be `a "sum of" or a "plus" in the "whose" of a "count of" or a "sum of" isn't supported yet`. On the right side of a phrase, a `count of` or a `sum of` with a `whose` MUST make the line written wrong, with `doesn't parse`.
+
+Follows from:
+
+- [tally.sum](semantics.md#counts-and-sums-in-sentences): the terms are added as decimals.
+- [tally.fail](semantics.md#counts-and-sums-in-sentences): the sum fails as its worst term does.
+- [sentence.derived.elapsed](#derived-values): an elapsed time is a term.
+
+<!-- examples: sentence.derived.plus -->
+
+**Examples**
+
+| Check                              | Input                                                               | Result                                  |
+|------------------------------------|---------------------------------------------------------------------|-----------------------------------------|
+| `base plus 2 is 5`                 | `{"releases": [{"base": 4, "id": "r1"}]}`                           | value, base plus 2 is 6                 |
+| `fee plus sum of items.usd is 0.3` | `{"releases": [{"fee": 0.2, "items": [{"usd": 0.1}], "id": "r1"}]}` | satisfied                               |
+| `total is base plus 2`             | `{"releases": [{"total": 6, "base": 3, "id": "r1"}]}`               | value, total is 6, and base plus 2 is 5 |
+
+<!-- end examples -->
+
+**[sentence.derived.elapsed]** `<unit> elapsed from <path> to <path>` MUST read into an `elapsed` side, with the unit `seconds`, `minutes`, `hours`, `days` or `weeks`. `months` and `years` have no fixed length, so a line with one of them in the unit's place MUST be written wrong. Each path MUST be read as any other path of the sentence is. The elapsed time MAY go wherever a `count of` can: at the start of an assertion, as a term of `plus`, as the right side of a phrase, in the `whose` of a `count of`, a `sum of` or an `every`, and before `is between`. In a `whose`, an item whose end is before its start MUST be left out, as an item whose condition fails with `value` is. After `every` or `some`, and in a `from` line, the spec doesn't say yet what it does, see [OPEN.md](OPEN.md#sentences-the-spec-doesnt-say-enough-about-yet).
+
+Follows from:
+
+- [tally.elapsed](semantics.md#counts-and-sums-in-sentences): the number in each unit, its rounding, which values are times, and that an end before the start fails as `value`.
+- [tally.fail](semantics.md#counts-and-sums-in-sentences): a path that can't be read fails the side with its cause, and the worst of the two wins.
+- [sentence.words](#words-a-field-cant-be-called): `to` is a word of the grammar, so a field called `to` is written `.to`.
+- [sentence.whose.item](#every-some-and-whose): a `whose` keeps only the items that pass.
+- [sentence.derived.compare](#derived-values): the phrases that can follow.
+
+<!-- examples: sentence.derived.elapsed -->
+
+**Examples**
+
+| Check                                                            | Input                                                                                                | Result                                                                |
+|------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------|
+| `days elapsed from started to ended is 1.5`                      | `{"vulns": [{"id": "v1", "started": 100, "ended": 129700}]}`                                         | satisfied                                                             |
+| `days elapsed from .to to .days is 1`                            | `{"vulns": [{"id": "v1", "to": 0, "days": 86400}]}`                                                  | satisfied                                                             |
+| `count of xs whose days elapsed from started to ended is 1 is 2` | `{"vulns": [{"id": "v1", "xs": [{"started": 0, "ended": 86400}, {"started": 0, "ended": 172800}]}]}` | value, count of xs whose days elapsed from started to ended is 1 is 1 |
+
+<!-- end examples -->
+
+**[sentence.derived.compare]** A `count of`, a `sum of`, a `plus` or an elapsed time MAY be followed by `is`, `equals`, `is not`, `does not equal`, `is ... within`, `equals ... within`, `is not ... within`, `does not equal ... within`, `is at least`, `is at most`, `is more than`, `is less than`, `is between` and `is not between`. Any other phrase after one of them MUST make the line written wrong, with `"<phrase>" can't follow a "count of", a "sum of" or a "plus"`.
+
+Follows from:
+
+- [sentence.phrase.aliases](#phrases): `is equal to` reads as `is` or `equals`.
+
+<!-- examples: sentence.derived.compare -->
+
+**Examples**
+
+| Check                                       | Input                                                                                 | Result                        |
+|---------------------------------------------|---------------------------------------------------------------------------------------|-------------------------------|
+| `sum of items.usd equals total within 0.01` | `{"releases": [{"items": [{"usd": 0.1}, {"usd": 0.2}], "total": 0.305, "id": "r1"}]}` | satisfied                     |
+| `count of findings does not equal limit`    | `{"releases": [{"findings": [{"id": 0}, {"id": 1}], "limit": 3, "id": "r1"}]}`        | satisfied                     |
+| `count of findings is less than 2`          | `{"releases": [{"findings": [{"id": 0}, {"id": 1}], "id": "r1"}]}`                    | value, count of findings is 2 |
+
+<!-- end examples -->
+
+**[sentence.derived.fail]** `count of` and `sum of` MUST fail on a list that's missing, `null` or not a list as `every` and `some` fail on the list they walk, and `sum of` MUST fail on a value to add that isn't a number as [tally.sum](semantics.md#counts-and-sums-in-sentences) says.
+
+Follows from:
+
+- [walk.lists](semantics.md#every-and-some), [tally.walk](semantics.md#counts-and-sums-in-sentences): a list that's missing, `null` or not a list fails as `absent`, `null` or `unusable`.
+- [tally.sum](semantics.md#counts-and-sums-in-sentences): a value to add that's missing fails as `absent`, `null` as `null`, and anything else that isn't a number as `unusable`.
+
+<!-- examples: sentence.derived.fail -->
+
+**Examples**
+
+| Check                    | Input                                                                 | Result                                                       |
+|--------------------------|-----------------------------------------------------------------------|--------------------------------------------------------------|
+| `count of findings is 2` | `{"releases": [{"id": "r1"}]}`                                        | absent, findings is missing                                  |
+| `sum of items.usd is 30` | `{"releases": [{"items": [{"usd": 10}, {"usd": "20"}], "id": "r1"}]}` | unusable, item 2 of items: usd is "20", which isn't a number |
+| `sum of items.usd is 30` | `{"releases": [{"items": null, "id": "r1"}]}`                         | null, items is null                                          |
+
+<!-- end examples -->
 
 ## The `for` line
 
@@ -1426,8 +1531,6 @@ Follows from:
 | `x is equal to y`   | `{"things": [{"id": "t1", "x": 1, "y": 1}]}` | satisfied |
 
 <!-- end examples -->
-
-**[sentence.derived.fail]** `count of` and `sum of` over a list that's missing, `null` or not a list fail as `absent`, `null` or `unusable`. A number to add that's missing fails as `absent`, `null` as `null`, and anything else that isn't a number as `unusable`. `every` and `some` fail the same way on the list they walk.
 
 ## Written wrong
 

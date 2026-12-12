@@ -11,8 +11,6 @@ policy.no_requirements
 policy.old_fields
 policy.unknown_fields
 policy.version
-sentence.derived.elapsed
-sentence.derived.sum
 sentence.for.pick
 sentence.for.scope
 sentence.grammar

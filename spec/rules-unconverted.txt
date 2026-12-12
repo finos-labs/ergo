@@ -78,12 +78,6 @@ scope.failures
 scope.filters
 scope.out
 scope.unreadable
-sentence.derived.compare
-sentence.derived.count
-sentence.derived.elapsed
-sentence.derived.fail
-sentence.derived.plus
-sentence.derived.sum
 sentence.for.alias
 sentence.for.assert
 sentence.for.comma
