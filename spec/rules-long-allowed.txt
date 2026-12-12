@@ -14,7 +14,6 @@ policy.version
 sentence.check
 sentence.derived.elapsed
 sentence.derived.sum
-sentence.every.walk
 sentence.for.pick
 sentence.for.scope
 sentence.grammar
@@ -30,7 +29,6 @@ sentence.resolve.dot
 sentence.resolve.focus
 sentence.resolve.root
 sentence.value.scalar
-sentence.walk.steps
 sentence.written_wrong.self
 sentence.written_wrong.slot
 walk.flaws
