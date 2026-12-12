@@ -2105,5 +2105,502 @@
         ]
       }
     ]
+  },
+  {
+    "description": "is null on a path whose named by key is a field that is null",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}, "picked": {"from": "things whose o named by k is null", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"key": "o named by k is null", "before": "m named by k is null", "count": "count of items whose o named by k is null is 1", "value": "m.n is null"}}, "p": {"subject": "picked", "min_subjects": 0, "checks": {"c": "id is present"}}}},
+    "cases": [
+      {
+        "description": "fails as null, because a field that can't be read never lets a check pass, while a null value on the path passes",
+        "rules": ["path.field_step", "path.null", "equals.pass"],
+        "input": {"things": [{"id": "t1", "o": {"a": 1}, "m": null, "k": null, "items": [{"o": {"a": 1}, "k": null}]}]},
+        "compliant": false,
+        "status": {"p": "not_met", "r": "not_met"},
+        "results": [
+          {
+            "cause": "null",
+            "check": "$applies",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/k"
+                    ],
+                    "name": "k",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/o"
+                    ],
+                    "name": "o named by k",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/picked/from"
+                ],
+                "message": "k is null",
+                "name": "o named by k is null"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/k"
+                ],
+                "name": "k",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/o"
+                ],
+                "name": "o named by k",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "k is null",
+            "passed": false,
+            "requirement": "p",
+            "subject": {
+              "id": "t1",
+              "type": "picked"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "before",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/m"
+                    ],
+                    "name": "m named by k",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/k"
+                    ],
+                    "name": "k",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/before"
+                ],
+                "message": "k is null; m is null",
+                "name": "m named by k is null"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/m"
+                ],
+                "name": "m named by k",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/k"
+                ],
+                "name": "k",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "k is null; m is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/items/0/o"
+                        ],
+                        "name": "items[0].o named by k",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/items/0"
+                    ],
+                    "message": "k is null",
+                    "name": "item 1 of items",
+                    "value": {
+                      "k": null,
+                      "o": {
+                        "a": 1
+                      }
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/items/0"
+                    ],
+                    "name": "count of items whose o named by k is null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count"
+                ],
+                "message": "",
+                "name": "count of items whose o named by k is null is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/items/0"
+                ],
+                "name": "count of items whose o named by k is null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/items/0"
+                ],
+                "name": "items[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": null,
+                    "o": {
+                      "a": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of items: k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "key",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/o"
+                    ],
+                    "name": "o named by k",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/k"
+                    ],
+                    "name": "k",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/key"
+                ],
+                "message": "k is null",
+                "name": "o named by k is null"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/o"
+                ],
+                "name": "o named by k",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/k"
+                ],
+                "name": "k",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "value",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/m"
+                ],
+                "name": "m.n",
+                "value": null
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "is null on a path whose named by key is a param that is null",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"key": "o named by $params.i is null", "before": "m named by $params.i is null", "value": "m.n named by $params.k is null"}}}},
+    "params": {"i": null, "k": "a"},
+    "cases": [
+      {
+        "description": "fails as null, because a key that can't be read never lets a check pass, while a null value on the path passes",
+        "rules": ["path.ref_step", "path.null", "equals.pass"],
+        "input": {"things": [{"id": "t1", "o": {"a": 1}, "m": null}]},
+        "compliant": false,
+        "status": {"r": "not_met"},
+        "results": [
+          {
+            "cause": "null",
+            "check": "before",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/m"
+                    ],
+                    "name": "m named by $params.i",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/i"
+                    ],
+                    "name": "$params.i",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/m"
+                    ],
+                    "name": "m",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/before"
+                ],
+                "message": "$params.i is null; m is null",
+                "name": "m named by $params.i is null"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/m"
+                ],
+                "name": "m named by $params.i",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "$params:/i"
+                ],
+                "name": "$params.i",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/m"
+                ],
+                "name": "m",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "$params.i is null; m is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "key",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/o"
+                    ],
+                    "name": "o named by $params.i",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/i"
+                    ],
+                    "name": "$params.i",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/o"
+                    ],
+                    "name": "o",
+                    "outcome": "usable",
+                    "value": {
+                      "a": 1
+                    }
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/key"
+                ],
+                "message": "$params.i is null",
+                "name": "o named by $params.i is null"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/o"
+                ],
+                "name": "o named by $params.i",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "$params:/i"
+                ],
+                "name": "$params.i",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/o"
+                ],
+                "name": "o",
+                "outcome": "usable",
+                "value": {
+                  "a": 1
+                }
+              }
+            ],
+            "message": "$params.i is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "value",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/m"
+                ],
+                "name": "m.n named by $params.k",
+                "value": null
+              },
+              {
+                "locations": [
+                  "$params:/k"
+                ],
+                "name": "$params.k",
+                "value": "a"
+              },
+              {
+                "locations": [
+                  "/things/0/m"
+                ],
+                "name": "m.n",
+                "value": null
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

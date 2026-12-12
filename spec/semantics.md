@@ -198,7 +198,7 @@ Follows from:
 2. Read the value before the step, whatever the ref ended. A value that is missing, `null` or not an object can't take the key (not a list or an object where the path is walked), and that is a problem too.
 3. The path MUST end with the worse of the two outcomes ([Causes](#causes)), and each keeps its own input and outcome.
 
-A key read from a field follows [path.field_step](#reading-a-path) instead.
+A key that can't be read MUST NOT let a check pass, `is null` included, whatever the value before it holds. A key read from a field follows [path.field_step](#reading-a-path) instead.
 
 Follows from:
 
