@@ -1677,13 +1677,33 @@ Follows from:
 - [sentence.resolve.root](#where-a-name-resolves): after `every` or `some`, the right side reads the subject, so the same name there is another place, with or without a dot.
 - [sentence.for.line](#the-for-line), [sentence.check](#the-shape-of-a-sentence), [sentence.any_of.written_wrong](#the-shape-of-a-sentence): what goes in front of a problem on a `for` line, on a line of a list and in an `any_of` option.
 
-**[written_wrong.row]** A check [written wrong](semantics.md#the-model-of-a-check) makes the `$well_formed` row list it in its `inputs`, after `count(checks)` and `require`, in three groups: the requirement's own fields first, then the fields of its subjects, named `subjects.<subject>.<field>` like `subjects.deployment.from`, then its checks, named `checks.<name>`. Each group is sorted by name as the report writes it, quotes and escapes included, by code point, with the list of what's wrong, sorted. An `ergo_spec`, `description` or `meta` of the policy that's written wrong, and each top-level field the policy doesn't take ([policy.unknown_fields](#policies)), come last, named `policy ergo_spec`, `policy description`, `policy meta` or `policy` and the field's name, like `policy test`, and sorted by name, in words and not as a path, because a name that starts with `$` is one a check can read.
+**[written_wrong.row]** Everything written wrong in a requirement, its subjects, its checks or the policy MUST be listed in the `inputs` of the requirement's `$well_formed` row, after `count(checks)` and `require`, in this order:
+
+1. the requirement's own fields
+2. the fields of its subjects, named `subjects.<subject>.<field>`, like `subjects.deployment.from`
+3. its checks, named `checks.<name>`
+4. an `ergo_spec`, `description` or `meta` of the policy written wrong, named `policy ergo_spec`, `policy description` or `policy meta`, and each top-level field the policy doesn't take, named `policy` and the field's name, like `policy test`
+
+Each group MUST be sorted by name as the report writes it, quotes and escapes included, by code point, and each input MUST hold the list of what's wrong, sorted.
+
+Follows from:
+
+- [written_wrong](semantics.md#the-model-of-a-check), [well_formed](semantics.md#requirements): what is written wrong makes the `$well_formed` row fail, and its first two inputs.
+- [policy.unknown_fields](#policies): how the name of a top-level field the policy doesn't take is written.
+
+Known gaps: [OPEN.md](OPEN.md#differs-from-the-general-rules)
 
 **[written_wrong.quotes]** A problem SHOULD put in double quotes each word of the grammar it names and each example of what to write, like `expected a phrase, like "is" or "exists"`. So an `identified_by` written wrong says `identified_by is a path, like "id" or "build.number", or "its location", "its position" or "its value"`, and `some approvers, if any, is not empty` says `"if any" can't go with "some"`.
 
 **[written_wrong.what_to_write]** A problem that says a field is missing, empty or not an object SHOULD go on to say what to write there. An example, in quotes, comes only from the policy or the engine, like a subject's name or the spec version, or shows only the shape of what to write, like "build.number" for a path. So a requirement with no `checks` says `checks: missing: write at least one check, a name and then a sentence`, and a subject written `loan: loans` says `subjects.loan: not an object: write "from" and "identified_by" under it, like "from: loans"`, with the text written put back as a `from` line, in double quotes and escaped as [message.print](semantics.md#messages) escapes text, never cut. When the subject is a number, a boolean or a list, the problem ends before `, like`.
 
-**[written_wrong.subject]** A requirement whose `subject` isn't in `subjects` lists `subject` with `not in subjects`, then what to write: `write "loan", or define "load" under subjects` for `subject: load` when the policy defines `loan` alone, `write one of "borrower" or "loan", or define "load" under subjects` when it defines two, with `, ` between all but the last two names, and `define "load" under subjects` when it defines none. It names every subject the policy defines, sorted by name by code point as [written_wrong.row](#written-wrong) sorts, and puts each name in double quotes, escaped as [message.print](semantics.md#messages) escapes text and never cut, so the right one is there however far it is from what was written.
+**[written_wrong.subject]** A requirement whose `subject` isn't in `subjects` MUST list `subject` with one of these problems, where `<subject>` is the name it wrote:
+
+- when the policy defines no subject: `not in subjects: define "<subject>" under subjects`
+- when it defines one: `not in subjects: write "<name>", or define "<subject>" under subjects`
+- when it defines more: `not in subjects: write one of <names>, or define "<subject>" under subjects`, with `, ` between all but the last two names and ` or ` between those
+
+The problem MUST name every subject the policy defines, sorted by code point as [written_wrong.row](#written-wrong) sorts, each in double quotes, escaped as [message.print](semantics.md#messages) escapes text and never cut, so the right one is there however far it is from what was written.
 
 ## Printing the sentence
 
@@ -1813,19 +1833,35 @@ Each check's definition in the report has an `expression` that says what it chec
 
 ## Checks Ergo adds
 
-**[added.text]** The checks Ergo adds have these descriptions and expressions, where `<type>` is the name of the requirement's subject, and `<from>` is the name of the subject's `from`, or `$input` when it has no steps. When `from` starts with a position on the input, `<from>` starts at `$input`, like `item 1 of $input` for `$input[0]` or `every $input[1].commits`. A `from` that starts at the input with a `named by` step, like `every $input named by $params.k`, is `<from>` as written, whatever steps follow: `count(matching(every $input named by $params.k)) >= 1`, `every $input named by $params.k named by $params.j`, `every $input named by $params.k.x` and `item 1 of $input named by $params.k` for `$input named by $params.k[0]`. For a subject that goes on into another subject, `<from>` is its `from` as written, starting with that subject's name: `artifact.pull_requests`, or, read from a part of it, `artifact.pr_attestation.pull_requests`.
+**[added.text]** The checks Ergo adds SHOULD have these descriptions and expressions, where `<type>` is the name of the requirement's subject, `<n>` its `min_subjects`, and `<from>` the name of the subject's `from`, or `$input` when it has no steps:
 
-| Check                  | Description                                                                                                             | Expression                                                                                                                                      |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `$well_formed`         | `The requirement is written correctly`                                                                                  | `count(problems) == 0`                                                                                                                          |
-| `$min_subjects`        | `The in-scope <type> count is at least <n>`, or with `min_subjects: 0`, `The <type> list can be read`                   | `count(matching(<from>)) >= <n>`, or `<from> can be read`                                                                                       |
-| `$unique_ids`          | `Every <type> has a unique id`                                                                                          | `count(missing(ids(<from>))) + count(repeated(ids(<from>))) == 0`                                                                               |
-| `$unique_ancestor_ids` | `Every <ancestor> has a unique id` for each ancestor, outermost first, joined with ` and `, and `every` after the first | `count(missing(ids(<ancestor's from>))) + count(repeated(ids(<ancestor's from>))) == 0` for each ancestor, outermost first, joined with ` and ` |
-| `$applies`             | `The <type> is in scope`                                                                                                | the `from` line's filters in the order written, joined with ` and `                                                                             |
+- `$well_formed`: `The requirement is written correctly` and `count(problems) == 0`.
+- `$min_subjects`: `The in-scope <type> count is at least <n>` and `count(matching(<from>)) >= <n>`, or with `min_subjects: 0`, `The <type> list can be read` and `<from> can be read`.
+- `$unique_ids`: `Every <type> has a unique id` and `count(missing(ids(<from>))) + count(repeated(ids(<from>))) == 0`.
+- `$applies`: `The <type> is in scope`, and the `from` line's filters in the order written, joined with ` and `.
 
-**[added.inputs]** `$min_subjects` names its input `in-scope <type> count`, `$unique_ids` names its input `repeated <type> ids`, and `$unique_ancestor_ids` names its input `repeated <ancestor> ids`, where `<ancestor>` is the subject's parent or grandparent, outermost first ([unique_ids.ancestors](semantics.md#requirements)). `$well_formed` names its first two `count(checks)` and `require`, and when `require` is written wrong, its value is `["neither every nor some"]`. A field Ergo doesn't know is listed with `["unknown field"]`, and `checks: {}` with `empty: write at least one check, a name and then a sentence`. A requirement without a `subject` has `subject` with `missing: write the name of a subject`, followed by `, like` and the policy's first subject by name, in quotes, when it defines one, and one whose `subject` isn't in `subjects` has the problem [written_wrong.subject](#written-wrong) gives.
+When `from` starts at the input with a `named by` step, `<from>` is as written, whatever steps follow, like `every $input named by $params.k.x`, and `item 1 of $input named by $params.k` for `$input named by $params.k[0]`. For a subject that goes on into another subject, `<from>` is its `from` as written, starting with that subject's name, like `artifact.pull_requests`, or `artifact.pr_attestation.pull_requests` from a part of it.
 
-**[added.causes]** The `causes` of a requirement entry is a list of `{"cause": <cause>, "rows": <number>}`, as in `[{"cause": "value", "rows": 2}]`.
+Follows from:
+
+- [unique_ids.ancestors.entry](semantics.md#requirements): the description and the expression of `$unique_ancestor_ids`.
+- [name.keys](#naming-a-path), [name.index](#naming-a-path): how `<from>` names a path, so one that starts with a position on the input starts at `$input`, like `item 1 of $input` for `$input[0]` or `every $input[1].commits`.
+- [report.requirements](semantics.md#statuses): each check Ergo adds has an entry in its requirement's `checks`.
+
+**[added.inputs]** The input of `$min_subjects` MUST be named `in-scope <type> count`, the input of `$unique_ids` `repeated <type> ids`, and the input of each `$unique_ancestor_ids` row `repeated <ancestor> ids`, where `<ancestor>` is the subject's parent or grandparent that the row is about, outermost first. In the `$well_formed` row, a `require` written wrong MUST have `neither every nor some`, a `checks` that is empty `empty: write at least one check, a name and then a sentence`, and a requirement without a `subject` `missing: write the name of a subject`, followed by `, like` and the policy's first subject by name, in double quotes, when the policy defines one.
+
+Follows from:
+
+- [well_formed](semantics.md#requirements): the first two inputs of `$well_formed` are `count(checks)` and `require`.
+- [unique_ids.ancestors](semantics.md#requirements): which ancestors a requirement checks.
+- [policy.old_fields](#policies): a field Ergo doesn't know has `unknown field`.
+- [written_wrong.subject](#written-wrong): the problem of a `subject` that isn't in `subjects`.
+
+**[added.causes]** Each entry of a requirement's `causes` MUST be an object with two fields: `cause`, the cause, and `rows`, the number of rows that have it.
+
+Follows from:
+
+- [report.causes](semantics.md#statuses): which causes are listed, in which order, and which rows count.
 
 ## Examples
 

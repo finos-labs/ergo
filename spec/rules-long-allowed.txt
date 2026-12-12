@@ -1,6 +1,3 @@
-added.causes
-added.inputs
-added.text
 for.inputs
 for.pick
 for.roots
