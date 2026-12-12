@@ -2491,7 +2491,7 @@ Follows from:
 
 - [subjects.failed_items](#requirements): the entries of the values the message names.
 
-Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ) and [where both engines differ from a rule](OPEN.md#where-both-engines-differ-from-a-rule)
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
 **[subjects.one_type.children]** A line whose subjects mix types MUST still have its child subjects read one parent at a time, and the mix MUST fail only the `$min_subjects` row of the line that mixes them.
 
