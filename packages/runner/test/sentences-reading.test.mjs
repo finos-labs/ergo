@@ -328,6 +328,11 @@ const failsClosed = [
   ["x is a list", "x is missing, null or not a list"],
   ["x is an object", "x is missing, null or not an object"],
   ["x is a non-empty string", "x is missing, null or not a string"],
+  ["x is a date", "x is missing, null or not a date"],
+  ["x is a time", "x is missing, null or not a time"],
+  ["x is a date or time", "x is missing, null or not a date or time"],
+  ["x is not a date", "x is missing, null or a date"],
+  ["x is not a date or time", "x is missing, null or a date or time"],
   ['x contains "a"', "x is missing, null or not a list, or its items are of another type than the value"],
   ['labels does not contain "a"', "labels is missing, null or not a list, or its items are of another type than the value"],
   ["x contains y", "x is missing, null or not a list, or what it is compared with is missing or null or of another type than the items"],
@@ -632,4 +637,10 @@ requirements:
 `;
   const check = makeAnalyser(parser)(yamlSentences(source)).find((e) => e.kind === "check");
   assert.deepEqual(check.aliasKeys, { x: "a b", y: "c" });
+});
+
+test("hover says a date or time check passes on a date, a time or either, and its is not form on anything else that is there", () => {
+  assert.equal(reading("x is a date"), "Passes when x is a date. Fails when x is missing, null or not a date.");
+  assert.equal(reading("x is a time"), "Passes when x is a time. Fails when x is missing, null or not a time.");
+  assert.equal(reading("x is not a date or time"), "Passes when x is not a date or time. Fails when x is missing, null or a date or time.");
 });
