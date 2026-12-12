@@ -190,15 +190,14 @@ fn an_alias_knows_where_it_is_written() {
     assert_eq!(written(line, place), "2");
     let line = "one of xs as x, last of ys as y";
     let read = parse_example_for(line).unwrap();
-    let places: Vec<String> = read
-        .items
-        .iter()
-        .map(|item| match item {
-            ExampleForItem::Walk { alias_place, .. } | ExampleForItem::Pick { alias_place, .. } => {
-                written(line, alias_place)
-            }
-        })
-        .collect();
+    let places: Vec<String> =
+        read.items
+            .iter()
+            .map(|item| match item {
+                ExampleForItem::Walk { alias_place, .. }
+                | ExampleForItem::Pick { alias_place, .. } => written(line, alias_place),
+            })
+            .collect();
     assert_eq!(places, ["x", "y"]);
 }
 
@@ -234,7 +233,10 @@ fn a_field_written_in_front_of_its_list_knows_where_it_is_written() {
     else {
         panic!("{check:?}");
     };
-    assert_eq!(written(line, &field.place), "status that is not \"skipped\" of");
+    assert_eq!(
+        written(line, &field.place),
+        "status that is not \"skipped\" of"
+    );
     assert_eq!(written(line, &field.path.places.whole), "status");
     let line = "last of status of tests whose kind is \"unit\" is \"ok\"";
     let check = parse_check(line).unwrap();
@@ -258,8 +260,14 @@ fn a_field_read_into_its_list_keeps_where_each_part_is_written() {
     let [Term::Derived(derived)] = terms.as_slice() else {
         panic!("{terms:?}");
     };
-    assert_eq!(print_path(&derived.path, Side::Left, &[]), "prs.commits.sha");
-    assert_eq!(written(line, &derived.path.places.whole), "commits.sha of prs");
+    assert_eq!(
+        print_path(&derived.path, Side::Left, &[]),
+        "prs.commits.sha"
+    );
+    assert_eq!(
+        written(line, &derived.path.places.whole),
+        "commits.sha of prs"
+    );
     assert_eq!(written(line, &derived.path.places.start), "prs");
     assert_eq!(steps(line, &derived.path), ["commits", "sha"]);
 }

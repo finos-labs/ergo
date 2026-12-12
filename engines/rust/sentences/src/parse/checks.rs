@@ -58,6 +58,9 @@ fn kept(
             let mut path = list.clone();
             path.steps.push(Step::Key(key));
             path.steps.extend(field.path.steps);
+            path.places.steps.0.push(field.path.places.start);
+            path.places.steps.0.extend(field.path.places.steps.0);
+            path.places.whole = field.path.places.whole.joined(list.places.whole);
             (None, path, field.that)
         }
         field => (field, list.clone(), whose),
@@ -163,6 +166,8 @@ impl Parser {
         for (position, j) in self.after_position(i) {
             for (mut field, k) in self.field_of(j) {
                 field.path.position = Some(position.clone());
+                field.path.places.whole = field.path.places.whole.starting_at(i);
+                field.place = field.place.starting_at(i);
                 for (path, m) in self.plain_path(k, Side::Left) {
                     for (whose, w) in self.whose_opt(m) {
                         if whose.is_none() {
@@ -319,13 +324,13 @@ impl Parser {
         out
     }
 
-    pub(super) fn alias_after(&self, i: usize) -> Option<(String, usize)> {
+    pub(super) fn alias_after(&self, i: usize) -> Option<(String, Place, usize)> {
         let j = self.ws(i).and_then(|m| self.lead(m, "as"))?;
         let name = self.bare_key(j);
         if name.is_none() {
             self.expect(j, "a name");
         }
-        name
+        name.map(|(name, end)| (name, Place::new(j, end), end))
     }
 
     fn strict_item(&self, i: usize) -> Reads<(ForItem, Notes)> {
@@ -336,7 +341,7 @@ impl Parser {
             for (((distinct, member), path), m) in self.member_path(k) {
                 for (whose, w) in self.whose_opt(m) {
                     for (if_any, n) in self.if_any_opt(w) {
-                        if let Some((alias, end)) = self.alias_after(n) {
+                        if let Some((alias, alias_place, end)) = self.alias_after(n) {
                             let item = ForItem::Walk {
                                 quantifier,
                                 path: path.clone(),
@@ -345,7 +350,7 @@ impl Parser {
                                 whose: chain_items(&whose),
                                 if_any,
                                 alias,
-                                alias_place: Place::default(),
+                                alias_place,
                             };
                             out.push(((item, Vec::new()), end));
                         }
@@ -357,14 +362,14 @@ impl Parser {
             for (path, m) in self.plain_path(k, Side::Left) {
                 for (whose, w) in self.whose_opt(m) {
                     for (sorted_by, s) in self.sorted_opt(w) {
-                        if let Some((alias, end)) = self.alias_after(s) {
+                        if let Some((alias, alias_place, end)) = self.alias_after(s) {
                             let item = ForItem::Pick {
                                 position: position.clone(),
                                 path: path.clone(),
                                 whose: chain_items(&whose),
                                 sorted_by,
                                 alias,
-                                alias_place: Place::default(),
+                                alias_place,
                             };
                             out.push(((item, Vec::new()), end));
                         }
@@ -389,7 +394,7 @@ impl Parser {
                 for (whose, w) in self.whose_opt(m) {
                     for (sorted_by, s) in self.sorted_opt(w) {
                         for (if_any, n) in self.if_any_opt(s) {
-                            let Some((alias, end)) = self.alias_after(n) else {
+                            let Some((alias, alias_place, end)) = self.alias_after(n) else {
                                 continue;
                             };
                             let mut notes = Vec::new();
@@ -402,7 +407,7 @@ impl Parser {
                                     whose: chain_items(&whose),
                                     if_any,
                                     alias,
-                                    alias_place: Place::default(),
+                                    alias_place,
                                 },
                                 (q, sorted_by) => {
                                     if q.is_none() && distinct {
@@ -424,7 +429,7 @@ impl Parser {
                                         whose: chain_items(&whose),
                                         sorted_by,
                                         alias,
-                                        alias_place: Place::default(),
+                                        alias_place,
                                     }
                                 }
                             };

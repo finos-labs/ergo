@@ -888,6 +888,18 @@ impl Place {
         Place(Some((start, end)))
     }
 
+    pub(crate) fn starting_at(self, start: usize) -> Place {
+        Place(self.0.map(|(_, end)| (start, end)))
+    }
+
+    pub(crate) fn joined(self, other: Place) -> Place {
+        match (self.0, other.0) {
+            (Some((a, b)), Some((c, d))) => Place::new(a.min(c), b.max(d)),
+            (Some(_), None) => self,
+            (None, _) => other,
+        }
+    }
+
     /// The characters the part is written in, or `None` when it wasn't read from a line.
     #[must_use]
     pub fn range(&self) -> Option<std::ops::Range<usize>> {

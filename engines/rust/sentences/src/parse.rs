@@ -439,12 +439,14 @@ impl Parser {
         out
     }
 
-    fn values(&self, i: usize) -> Reads<Vec<Value>> {
+    fn values(&self, i: usize) -> Reads<(Vec<Value>, Vec<Place>)> {
         let mut all = Vec::new();
+        let mut places = Vec::new();
         let mut at = i;
         let mut end = i;
         while let Some((value, j)) = self.value(at).into_iter().next() {
             all.push(value);
+            places.push(Place::new(at, j));
             end = j;
             if self.at(j) != Some(',') {
                 break;
@@ -454,7 +456,7 @@ impl Parser {
         if all.is_empty() {
             Vec::new()
         } else {
-            vec![(all, end)]
+            vec![((all, places), end)]
         }
     }
 
@@ -462,7 +464,7 @@ impl Parser {
         let mut out: Reads<List> = self
             .values(i)
             .into_iter()
-            .map(|(v, j)| (List::Values(v, Places::default()), j))
+            .map(|((v, places), j)| (List::Values(v, Places(places)), j))
             .collect();
         out.extend(
             self.path(i, Side::Right)
@@ -769,7 +771,7 @@ impl Parser {
         );
         out.extend(
             self.number(i)
-                .map(|(n, j)| (Term::Number(n, Place::default()), j)),
+                .map(|(n, j)| (Term::Number(n, Place::new(i, j)), j)),
         );
         out
     }
@@ -809,7 +811,7 @@ impl Parser {
         if let Some((number, j)) = self.number(i) {
             for (rest, end) in self.plus_tail(j) {
                 if !rest.is_empty() {
-                    let mut all = vec![Term::Number(number.clone(), Place::default())];
+                    let mut all = vec![Term::Number(number.clone(), Place::new(i, j))];
                     all.extend(rest);
                     out.push((Operand::Field(all), end));
                 }
@@ -818,7 +820,7 @@ impl Parser {
         out.extend(
             self.value(i)
                 .into_iter()
-                .map(|(v, j)| (Operand::Value(v, Place::default()), j)),
+                .map(|(v, j)| (Operand::Value(v, Place::new(i, j)), j)),
         );
         let mut heads: Reads<Term> = self
             .derived(i)
@@ -862,7 +864,7 @@ impl Parser {
                 next.extend(
                     self.value(k)
                         .into_iter()
-                        .map(|(v, j)| (Operand::Value(v, Place::default()), j)),
+                        .map(|(v, j)| (Operand::Value(v, Place::new(k, j)), j)),
                 );
                 let value_ends: Vec<usize> = next.iter().map(|(_, j)| *j).collect();
                 next.extend(
@@ -999,8 +1001,8 @@ impl Parser {
                         not,
                         min,
                         max,
-                        min_place: Place::default(),
-                        max_place: Place::default(),
+                        min_place: Place::new(j, k),
+                        max_place: Place::new(m, end),
                     },
                     end,
                 ));
@@ -1025,7 +1027,7 @@ impl Parser {
                                 not,
                                 operand: operand.clone(),
                                 within: Some(within),
-                                within_place: Place::default(),
+                                within_place: Place::new(k, stop),
                             },
                             stop,
                         ));
@@ -1363,12 +1365,14 @@ impl Parser {
                 continue;
             }
             for (that, k) in self.front_thats(j) {
-                if let Some(end) = self.ws(k).and_then(|m| self.lead(m, "of")) {
+                if let Some(of) = self.ws(k).and_then(|m| self.words(m, "of"))
+                    && let Some(end) = self.ws(of)
+                {
                     out.push((
                         FieldOf {
                             path: path.clone(),
                             that,
-                            place: Place::default(),
+                            place: Place::new(i, of),
                         },
                         end,
                     ));

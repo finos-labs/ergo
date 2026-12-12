@@ -55,7 +55,7 @@ impl Parser {
         let mut out: Reads<WhenValue> = self
             .value(i)
             .into_iter()
-            .map(|(value, j)| (WhenValue::Value(value, Place::default()), j))
+            .map(|(value, j)| (WhenValue::Value(value, Place::new(i, j)), j))
             .collect();
         out.extend(
             self.path(i, Side::Right)
@@ -64,7 +64,7 @@ impl Parser {
         );
         if let Some(j) = self.lead(i, "the value") {
             match self.bare_key(j) {
-                Some((name, end)) => out.push((WhenValue::Named(name, Place::default()), end)),
+                Some((name, end)) => out.push((WhenValue::Named(name, Place::new(j, end)), end)),
                 None => self.expect(j, "a name"),
             }
         }
@@ -204,13 +204,13 @@ impl Parser {
             starts.push((false, k));
             for (member, at) in starts {
                 for (path, m) in self.path(at, Side::Left) {
-                    if let Some((alias, end)) = self.alias_after(m) {
+                    if let Some((alias, alias_place, end)) = self.alias_after(m) {
                         let item = ExampleForItem::Walk {
                             choices,
                             member,
                             path,
                             alias,
-                            alias_place: Place::default(),
+                            alias_place,
                         };
                         out.push(((item, Vec::new()), end));
                     }
@@ -219,12 +219,12 @@ impl Parser {
         }
         for (position, k) in self.after_position(i) {
             for (path, m) in self.plain_path(k, Side::Left) {
-                if let Some((alias, end)) = self.alias_after(m) {
+                if let Some((alias, alias_place, end)) = self.alias_after(m) {
                     let item = ExampleForItem::Pick {
                         position: position.clone(),
                         path,
                         alias,
-                        alias_place: Place::default(),
+                        alias_place,
                     };
                     out.push(((item, Vec::new()), end));
                 }
@@ -248,7 +248,7 @@ impl Parser {
                 for (whose, w) in self.whose_opt(m) {
                     for (sorted_by, s) in self.sorted_opt(w) {
                         for (if_any, n) in self.if_any_opt(s) {
-                            let Some((alias, end)) = self.alias_after(n) else {
+                            let Some((alias, alias_place, end)) = self.alias_after(n) else {
                                 continue;
                             };
                             let mut refused = words.clone();
@@ -268,7 +268,7 @@ impl Parser {
                                     member,
                                     path: path.clone(),
                                     alias,
-                                    alias_place: Place::default(),
+                                    alias_place,
                                 },
                                 None => {
                                     let mut bare = path.clone();
@@ -280,7 +280,7 @@ impl Parser {
                                         position,
                                         path: bare,
                                         alias,
-                                        alias_place: Place::default(),
+                                        alias_place,
                                     }
                                 }
                             };
