@@ -5,6 +5,23 @@ use crate::tree::*;
 mod tests;
 
 /// What a word of a sentence is, for an editor that colours it.
+///
+/// New kinds may appear in a later version, so a `match` on a kind needs a `_` arm:
+///
+/// ```compile_fail
+/// use ergo_policy_sentences::TokenKind;
+///
+/// fn colour(kind: TokenKind) -> &'static str {
+///     match kind {
+///         TokenKind::Word => "keyword",
+///         TokenKind::Start | TokenKind::Key | TokenKind::Alias | TokenKind::ValueName => "variable",
+///         TokenKind::Dollar => "parameter",
+///         TokenKind::Number => "number",
+///         TokenKind::Text => "string",
+///         TokenKind::Boolean | TokenKind::Null => "constant",
+///     }
+/// }
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum TokenKind {
     /// A word of the grammar, like `every`, `is` or `named`.
