@@ -5,10 +5,6 @@ missing.pass
 order
 path.inputs
 path.right_inputs
-patterns.fail
-patterns.list
-patterns.pass
-patterns.syntax
 present.filter
 present.missing
 present.no_params
@@ -27,9 +23,6 @@ scope.filters
 scope.out
 scope.unreadable
 status
-time.fail
-time.format
-time.pass
 value.ref
 vary.acknowledged
 vary.changes

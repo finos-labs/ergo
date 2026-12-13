@@ -7769,7 +7769,7 @@
       {
         "description": "passes when the second matches",
         "rules": ["sentence.phrase.matches", "sentence.value.list", "patterns.pass"],
-        "shown": ["sentence.value.list"],
+        "shown": ["sentence.value.list", "patterns.pass"],
         "input": {"things": [{"id": "t1", "x": "bcd"}]},
         "results": [
           {
@@ -7854,7 +7854,7 @@
       {
         "description": "passes in the middle of a string",
         "rules": ["sentence.phrase.matches", "patterns.syntax"],
-        "shown": ["sentence.phrase.matches"],
+        "shown": ["sentence.phrase.matches", "patterns.syntax"],
         "input": {"things": [{"id": "t1", "x": "my_svc_account"}]},
         "results": [
           {
@@ -8453,6 +8453,7 @@
       {
         "description": "fails as value when none does",
         "rules": ["sentence.phrase.matches", "value.ref", "value.refs", "patterns.list"],
+        "shown": ["patterns.list"],
         "input": {"things": [{"id": "t1", "x": "zzz"}]},
         "results": [
           {
@@ -8549,6 +8550,7 @@
       {
         "description": "fails as unusable",
         "rules": ["sentence.phrase.matches", "patterns.list", "value.refs"],
+        "shown": ["patterns.list"],
         "input": {"things": [{"id": "t1", "x": "abc"}]},
         "results": [
           {
@@ -12188,6 +12190,7 @@
       {
         "description": "fails as value on the same instant written in another offset",
         "rules": ["sentence.phrase.time", "sentence.value.path", "time.pass"],
+        "shown": ["time.pass"],
         "input": {"things": [{"id": "t1", "opened": "2024-01-01T01:00:00+01:00", "closed": "2024-01-01T00:00:00Z"}]},
         "results": [
           {
@@ -33306,6 +33309,7 @@
       {
         "description": "fails as unusable when the field is a number, because the written time is a string",
         "rules": ["sentence.phrase.time", "sentence.value.scalar", "time.fail"],
+        "shown": ["time.fail"],
         "input": {
           "things": [
             {

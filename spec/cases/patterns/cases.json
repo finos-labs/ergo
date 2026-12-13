@@ -6,6 +6,7 @@
       {
         "description": "passes when one pattern matches anywhere in the string",
         "rules": ["patterns.pass", "patterns.syntax", "sentence.print.canonical"],
+        "shown": ["patterns.pass"],
         "input": {"things": [{"id": "t1", "x": "my_svc_x"}]},
         "results": [
           {
@@ -33,6 +34,7 @@
       {
         "description": "fails as value when none matches",
         "rules": ["patterns.fail"],
+        "shown": ["patterns.fail"],
         "input": {"things": [{"id": "t1", "x": "a"}]},
         "results": [
           {
@@ -133,6 +135,7 @@
       {
         "description": "fails as absent when the field is missing",
         "rules": ["patterns.fail", "path.absent"],
+        "shown": ["patterns.fail"],
         "input": {"things": [{"id": "t1"}]},
         "results": [
           {
@@ -189,6 +192,7 @@
       {
         "description": "passes when no pattern matches",
         "rules": ["patterns.pass", "sentence.print.canonical"],
+        "shown": ["patterns.pass"],
         "input": {"things": [{"id": "t1", "x": "a"}]},
         "results": [
           {
@@ -266,6 +270,7 @@
       {
         "description": "fails as unusable on a number",
         "rules": ["patterns.fail"],
+        "shown": ["patterns.fail"],
         "input": {"things": [{"id": "t1", "x": 1}]},
         "results": [
           {
@@ -372,6 +377,7 @@
       {
         "description": "doesn't match a newline",
         "rules": ["patterns.syntax"],
+        "shown": ["patterns.syntax"],
         "input": {"things": [{"id": "t1", "x": "a\nb"}]},
         "results": [
           {
@@ -428,6 +434,7 @@
       {
         "description": "doesn't match before a final newline",
         "rules": ["patterns.syntax"],
+        "shown": ["patterns.syntax"],
         "input": {"things": [{"id": "t1", "x": "a\n"}]},
         "results": [
           {
@@ -592,6 +599,7 @@
       {
         "description": "fails as unusable",
         "rules": ["patterns.list"],
+        "shown": ["patterns.list"],
         "input": {"things": [{"id": "t1", "x": "abc"}]},
         "results": [
           {

@@ -1482,13 +1482,86 @@ Follows from:
 
 `matches_any` takes a path and a list of patterns, and asks whether the field is a string that at least one of them matches. `not_matches_any` asks whether it's a string that none of them match.
 
-**[patterns.syntax]** A pattern is a regular expression in [RE2 syntax](https://github.com/google/re2/wiki/Syntax), run on code points. So there's no lookahead and no backreference. `.` doesn't match a newline, `$` only matches at the very end of the string, and `(?i)` turns on case-insensitive matching. `\d`, `\w`, `\s` and `\b` only know ASCII, as in RE2: `\d` is `0` to `9`, `\w` is those, `A` to `Z`, `a` to `z` and `_`, `\s` is tab, line feed, form feed, carriage return and space, and `\b` is where a `\w` character meets a character that isn't one, or the start or end of the string. `\D`, `\W`, `\S` and `\B` are the opposites. So `^\d$` doesn't match `٣`, and `^a\b` matches `aé`. `(?i)` still folds case, so `(?i)^\w$` matches `ſ`, a long s. A pattern isn't anchored: `svc_` matches `my_svc_account`.
+**[patterns.syntax]** A pattern MUST be read as a regular expression in [RE2 syntax](https://github.com/google/re2/wiki/Syntax), run on code points, so there's no lookahead and no backreference. A pattern isn't anchored. `.` doesn't match a newline, `$` only matches at the very end of the string, and `(?i)` turns on case-insensitive matching. `\d`, `\w`, `\s` and `\b` only know ASCII, as in RE2:
 
-**[patterns.list]** The patterns are a list whose items are strings or refs, or a ref to a list. When a ref reads something other than a list, or a pattern that isn't a string or isn't valid, the check fails with `unusable`.
+- `\d` is `0` to `9`;
+- `\w` is those, `A` to `Z`, `a` to `z` and `_`;
+- `\s` is tab, line feed, form feed, carriage return and space;
+- `\b` is where a `\w` character meets a character that isn't one, or the start or end of the string.
 
-**[patterns.pass]** `matches_any` passes when its path ends `found`, the value is a string, and at least one pattern matches it. `not_matches_any` passes when its path ends `found`, the value is a string, and no pattern matches it. So with no patterns, `matches_any` always fails and `not_matches_any` passes on any string.
+`\D`, `\W`, `\S` and `\B` are the opposites. `(?i)` still folds case as RE2 does, so with it `\w` also matches a character outside ASCII whose case folds to one it holds, like the long s.
 
-**[patterns.fail]** Both fail with the path's outcome as their cause when the path ends anything but `found`, and with `unusable` when the value isn't a string. Otherwise they fail with `value`.
+Follows from:
+
+- [sentence.phrase.matches](syntax.md#phrases): a pattern written in the sentence that isn't valid is written wrong.
+
+<!-- examples: patterns.syntax -->
+
+**Examples**
+
+| Check               | Input                                               | Result             |
+|---------------------|-----------------------------------------------------|--------------------|
+| `x matches "^a.b$"` | `{"things": [{"id": "t1", "x": "a\nb"}]}`           | value, x is "a\nb" |
+| `x matches "a$"`    | `{"things": [{"id": "t1", "x": "a\n"}]}`            | value, x is "a\n"  |
+| `x matches "svc_"`  | `{"things": [{"id": "t1", "x": "my_svc_account"}]}` | satisfied          |
+
+<!-- end examples -->
+
+**[patterns.list]** The patterns are a list whose items are strings or refs, or a ref to a list. When a ref ends `found` on something other than a list, or a pattern isn't a string or isn't valid, the check MUST fail with `unusable`, whatever the field holds.
+
+Follows from:
+
+- [value.ref](#values): a ref that ends anything but `found` fails the check with its outcome, whatever the field holds.
+- [patterns.syntax](#matches_any-and-not_matches_any): what a valid pattern is.
+
+<!-- examples: patterns.list -->
+
+**Examples**
+
+| Check                  | Input                                                                     | Result                                                       |
+|------------------------|---------------------------------------------------------------------------|--------------------------------------------------------------|
+| `x matches $params.ps` | `{"things": [{"id": "t1", "x": "abc"}]}`<br>params: `{"ps": "c"}`         | unusable, $params.ps is "c", which isn't a list              |
+| `x matches $params.p`  | `{"things": [{"id": "t1", "x": "zzz"}]}`<br>params: `{"p": ["^a", "^b"]}` | value, x is "zzz", and $params.p is ["^a", "^b"]             |
+| `x matches $params.p`  | `{"things": [{"id": "t1", "x": "abc"}]}`<br>params: `{"p": ["("]}`        | unusable, $params.p is ["("], which isn't a list of patterns |
+
+<!-- end examples -->
+
+**[patterns.pass]** `matches_any` MUST pass when its path ends `found`, the patterns can be read and used, the value is a string, and at least one pattern matches it. `not_matches_any` MUST pass when its path ends `found`, the patterns can be read and used, the value is a string, and no pattern matches it. So with no patterns, `matches_any` always fails and `not_matches_any` passes on any string.
+
+Follows from:
+
+- [patterns.list](#matches_any-and-not_matches_any): patterns that can't be used fail the check as `unusable`, even when one of them would match.
+
+<!-- examples: patterns.pass -->
+
+**Examples**
+
+| Check                         | Input                                         | Result    |
+|-------------------------------|-----------------------------------------------|-----------|
+| `x matches "z", "^b", "svc_"` | `{"things": [{"id": "t1", "x": "my_svc_x"}]}` | satisfied |
+| `x does not match "^b"`       | `{"things": [{"id": "t1", "x": "a"}]}`        | satisfied |
+| `x matches "^a", "^b"`        | `{"things": [{"id": "t1", "x": "bcd"}]}`      | satisfied |
+
+<!-- end examples -->
+
+**[patterns.fail]** When the patterns can be read and used, both MUST fail with the path's outcome as their cause when the path ends anything but `found`, with `unusable` when the value isn't a string, and with `value` otherwise.
+
+Follows from:
+
+- [value.ref](#values), [patterns.list](#matches_any-and-not_matches_any): patterns that can't be read or used decide the cause, whatever the field holds.
+- [sentence.phrase.field](syntax.md#phrases): a list read from a field gives the cause that the same list read from `$params` gives.
+
+<!-- examples: patterns.fail -->
+
+**Examples**
+
+| Check                         | Input                                  | Result                             |
+|-------------------------------|----------------------------------------|------------------------------------|
+| `x matches "z", "^b", "svc_"` | `{"things": [{"id": "t1", "x": "a"}]}` | value, x is "a"                    |
+| `x matches "z", "^b", "svc_"` | `{"things": [{"id": "t1"}]}`           | absent, x is missing               |
+| `x does not match "^b"`       | `{"things": [{"id": "t1", "x": 1}]}`   | unusable, x is 1, which isn't text |
+
+<!-- end examples -->
 
 ## `includes` and `excludes`
 
@@ -2091,11 +2164,61 @@ Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#whe
 
 `compare_time` takes the same parameters as `compare`, and compares two times.
 
-**[time.format]** A time is a number, an RFC 3339 string or a date. A date is a string `YYYY-MM-DD` with nothing after it, and the date and year follow the same rules as in an RFC 3339 string. An RFC 3339 string has the form `YYYY-MM-DDTHH:MM:SS`, then optionally `.` and one or more digits, then `Z` or an offset `+HH:MM` or `-HH:MM`. The `T` and `Z` are uppercase. The date must exist, so `2024-02-30` and `1900-02-29` don't. The hour is 00 to 23, minutes and seconds 00 to 59, and the offset 00:00 to 23:59. The year, as written, is 1678 to 2261. Only the first nine digits of the fraction count. Any other string isn't a time.
+**[time.format]** A time MUST be read as a number, an RFC 3339 string or a date, and any other string isn't a time:
 
-**[time.pass]** It passes when both paths end `found`, both values are RFC 3339 strings, both are dates or both are numbers, and `left cmp right` holds. RFC 3339 strings are compared as the instants they name, so `2024-01-01T01:00:00+01:00` equals `2024-01-01T00:00:00Z`. Dates are compared as days, so `2024-01-31` is before `2024-02-01`. Numbers are compared by value, with no unit attached.
+- A date is a string `YYYY-MM-DD` with nothing after it.
+- An RFC 3339 string is `YYYY-MM-DDTHH:MM:SS`, then optionally `.` and one or more digits, then `Z` or an offset `+HH:MM` or `-HH:MM`, with `T` and `Z` in capitals. Only the first nine digits of the fraction count.
+- In both, the date exists, and the year, as written, is 1678 to 2261.
+- The hour is 00 to 23, minutes and seconds 00 to 59, and the offset 00:00 to 23:59.
 
-**[time.fail]** It fails with the worse of the two paths' outcomes when either ends anything but `found`, and with `unusable` when the values aren't two times in the same format, a number and a string included, and a date and an RFC 3339 string too, even one at midnight, because a date doesn't say in which time zone it starts. Otherwise it fails with `value`.
+<!-- examples: time.format -->
+
+**Examples**
+
+| Check            | Input                                                                                  | Result                                                     |
+|------------------|----------------------------------------------------------------------------------------|------------------------------------------------------------|
+| `.a is before b` | `{"things": [{"a": "2024-02-30T00:00:00Z", "b": "2024-03-02T00:00:01Z", "id": "t1"}]}` | unusable, .a is "2024-02-30T00:00:00Z", which isn't a time |
+| `.a is before b` | `{"things": [{"a": "1900-02-29T00:00:00Z", "b": "2024-03-02T00:00:01Z", "id": "t1"}]}` | unusable, .a is "1900-02-29T00:00:00Z", which isn't a time |
+| `x is a time`    | `{"things": [{"id": "t1", "x": "2261-12-31T23:59:59-01:00"}]}`                         | satisfied                                                  |
+
+<!-- end examples -->
+
+**[time.pass]** It MUST pass when both paths end `found`, both values are RFC 3339 strings, both are dates or both are numbers, and `left cmp right` holds. RFC 3339 strings MUST be compared as the instants they name, dates as days, and numbers by value, with no unit attached.
+
+Follows from:
+
+- [time.format](#compare_time): what a number, an RFC 3339 string and a date are.
+- [value.number](#values): numbers are compared on every digit.
+
+<!-- examples: time.pass -->
+
+**Examples**
+
+| Check                     | Input                                                                                                 | Result                                                                             |
+|---------------------------|-------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------|
+| `.a is before b`          | `{"things": [{"a": 1.5, "b": 2, "id": "t1"}]}`                                                        | satisfied                                                                          |
+| `.a is before b`          | `{"things": [{"a": "2024-01-01", "b": "2024-01-02", "id": "t1"}]}`                                    | satisfied                                                                          |
+| `opened is before closed` | `{"things": [{"id": "t1", "opened": "2024-01-01T01:00:00+01:00", "closed": "2024-01-01T00:00:00Z"}]}` | value, opened is "2024-01-01T01:00:00+01:00", and closed is "2024-01-01T00:00:00Z" |
+
+<!-- end examples -->
+
+**[time.fail]** When either path ends anything but `found`, it MUST fail with the first of the two outcomes in the order of [Causes](#causes). When both were read, it MUST fail with `unusable` when the values aren't two times in the same format, a number and a string included, and a date and an RFC 3339 string too, even one at midnight, because a date doesn't say in which time zone it starts. Otherwise it MUST fail with `value`.
+
+Follows from:
+
+- [time.format](#compare_time): a string that isn't a time is in no format.
+
+<!-- examples: time.fail -->
+
+**Examples**
+
+| Check                                     | Input                                                                        | Result                                                                               |
+|-------------------------------------------|------------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
+| `.a is before b`                          | `{"things": [{"a": "2024-01-01", "b": "2024-01-02T00:00:00Z", "id": "t1"}]}` | unusable, .a is "2024-01-01", which isn't a time written like "2024-01-02T00:00:00Z" |
+| `.a is before b`                          | `{"things": [{"b": "2017-01-02T00:00:00Z", "id": "t1"}]}`                    | absent, .a is missing                                                                |
+| `opened is before "2024-01-01T00:00:01Z"` | `{"things": [{"id": "t1", "opened": 5}]}`                                    | unusable, opened is 5, which isn't a time written like "2024-01-01T00:00:01Z"        |
+
+<!-- end examples -->
 
 ## `any_of`
 
