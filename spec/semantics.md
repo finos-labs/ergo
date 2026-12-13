@@ -321,6 +321,8 @@ Follows from:
 - [compare.fail](#compare), [time.fail](#compare_time): a `compare` and a comparison of times take the first of their two outcomes in the order of Causes.
 - [tally.fail](#counts-and-sums-in-sentences): a `count of` or a `sum of` that fails gives the cause as a path does in a `compare`.
 
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
+
 <!-- examples: value.ref -->
 
 **Examples**
