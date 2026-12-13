@@ -23,6 +23,7 @@ mod tests;
 /// }
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum TokenKind {
     /// A word of the grammar, like `every`, `is` or `named`.
     Word,

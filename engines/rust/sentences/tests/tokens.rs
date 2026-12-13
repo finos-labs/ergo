@@ -365,6 +365,7 @@ fn covers_its_kind(text: &str, kind: TokenKind) -> bool {
         Boolean => text == "true" || text == "false",
         Null => text == "null",
         Start | Key | Alias | ValueName => a_name(text),
+        _ => false,
     }
 }
 
