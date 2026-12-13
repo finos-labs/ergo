@@ -1143,11 +1143,61 @@ Against a `null` value, a field that was read and isn't `null` MUST fail with `v
 
 `in` takes a path and a list of values, and asks whether the field is one of them.
 
-**[in.values]** The values are a list whose items are values, or a ref to a list. The values all have one type, leaving `null` aside. When the ref reads something other than a list, or the values read through refs have more than one type, the check fails as `unusable`. A list read through a ref is data, so an object in it that looks like a ref is compared as an object.
+**[in.values]** The values are a list whose items are values, or a ref to a list. They have one type, leaving `null` aside, and values with no item but `null`, like an empty list, have the type of any field. When the ref ends `found` on something other than a list, or the values read through refs have more than one type, the check MUST fail as `unusable`, whatever the field holds. An object in a list read through a ref MUST be compared as an object, even when it looks like a ref.
 
-**[in.pass]** It passes when its path ends `found` and the value read [equals](#values) one of the values.
+Follows from:
 
-**[in.fail]** It fails with the path's outcome as its cause when the path ends anything but `found`, so a missing or `null` field fails even when the values hold `null`. When the field was read, it fails with `unusable` when its type isn't the type of the values, and with `value` otherwise, an empty list of values included.
+- [value.ref](#values): a ref that ends anything but `found` fails the check with its outcome, whatever the field holds, and a value read through a ref is data.
+- [sentence.phrase.one_of](syntax.md#phrases): written values of more than one type are written wrong.
+
+<!-- examples: in.values -->
+
+**Examples**
+
+| Check                         | Input                                                                                        | Result                                               |
+|-------------------------------|----------------------------------------------------------------------------------------------|------------------------------------------------------|
+| `x is one of "a", null`       | `{"things": [{"id": "t1", "x": "a"}]}`                                                       | satisfied                                            |
+| `x is one of $params.allowed` | `{"things": [{"id": "t1", "x": "a"}]}`<br>params: `{"allowed": "a"}`                         | unusable, $params.allowed is "a", which isn't a list |
+| `x is one of $params.allowed` | `{"things": [{"id": "t1", "x": {"ref": ["q"]}}]}`<br>params: `{"allowed": [{"ref": ["q"]}]}` | satisfied                                            |
+
+<!-- end examples -->
+
+**[in.pass]** It MUST pass when its path ends `found`, the values can be read and used, and the value read [equals](#values) one of them.
+
+Follows from:
+
+- [in.values](#in): values that can't be used fail the check as `unusable`, even when the field equals one of them.
+
+<!-- examples: in.pass -->
+
+**Examples**
+
+| Check                         | Input                                                                       | Result    |
+|-------------------------------|-----------------------------------------------------------------------------|-----------|
+| `x is one of "b", "a"`        | `{"things": [{"id": "t1", "x": "b"}]}`                                      | satisfied |
+| `x is one of 1, 2`            | `{"things": [{"id": "t1", "x": 1.0}]}`                                      | satisfied |
+| `x is one of $params.allowed` | `{"things": [{"id": "t1", "x": "a"}]}`<br>params: `{"allowed": ["a", "b"]}` | satisfied |
+
+<!-- end examples -->
+
+**[in.fail]** When the values can be read and used, it MUST fail with the path's outcome as its cause when the path ends anything but `found`, so a missing or `null` field fails even when the values hold `null`. When the field was read, it MUST fail with `unusable` when its type isn't the type of the values, and with `value` otherwise, an empty list of values included.
+
+Follows from:
+
+- [value.ref](#values), [in.values](#in): values that can't be read or used decide the cause, whatever the field holds.
+- [sentence.phrase.field](syntax.md#phrases): a list read from a field gives the cause that the same list read from `$params` gives.
+
+<!-- examples: in.fail -->
+
+**Examples**
+
+| Check                   | Input                                                         | Result                                   |
+|-------------------------|---------------------------------------------------------------|------------------------------------------|
+| `x is one of 1, 2`      | `{"things": [{"id": "t1", "x": "1"}]}`                        | unusable, x is "1", which isn't a number |
+| `x is one of "a", null` | `{"things": [{"id": "t1", "x": null}]}`                       | null, x is null                          |
+| `x is in $params.k`     | `{"things": [{"id": "t1", "x": "a"}]}`<br>params: `{"k": []}` | value, x is "a", and $params.k is []     |
+
+<!-- end examples -->
 
 ## `has_type`
 
@@ -1249,9 +1299,42 @@ Follows from:
 
 `not_in` takes a path and a list of values, written like the values of [`in`](#in), and asks whether the field is none of them. It's what the sentences `is not one of` and `is not in` read into, see [sentence.phrase.one_of](syntax.md#phrases).
 
-**[not_in.pass]** It passes when its path ends `found`, the value read has the type of the values, and it [equals](#values) none of them. Any value passes when the list is empty.
+**[not_in.pass]** It MUST pass when its path ends `found`, the values can be read and used, the value read has the type of the values, and it [equals](#values) none of them. So any value that was read passes when the list is empty.
 
-**[not_in.fail]** It fails with the path's outcome as its cause when the path ends anything but `found`, so a missing or `null` field fails even when the values hold `null`. When the values can't be used, as [in.values](#in) says, or the field has another type than the values, it fails as `unusable`, as `in` does. When the field equals one of the values, it fails with `value`.
+Follows from:
+
+- [in.values](#in): values that can't be used fail the check as `unusable`, and values with no item but `null` have the type of any field.
+
+<!-- examples: not_in.pass -->
+
+**Examples**
+
+| Check                               | Input                                                                 | Result                             |
+|-------------------------------------|-----------------------------------------------------------------------|------------------------------------|
+| `x is not one of "prod", "staging"` | `{"things": [{"id": "t1", "x": "dev"}]}`                              | satisfied                          |
+| `x is not one of "prod", "staging"` | `{"things": [{"id": "t1", "x": 5}]}`                                  | unusable, x is 5, which isn't text |
+| `x is not in $params.blocked`       | `{"things": [{"id": "t1", "x": "dev"}]}`<br>params: `{"blocked": []}` | satisfied                          |
+
+<!-- end examples -->
+
+**[not_in.fail]** When the values can be read and used, it MUST fail with the path's outcome as its cause when the path ends anything but `found`, so a missing or `null` field fails even when the values hold `null`. When the field was read, it MUST fail with `unusable` when it has another type than the values, and with `value` when it equals one of them.
+
+Follows from:
+
+- [value.ref](#values), [in.values](#in): values that can't be read or used decide the cause, whatever the field holds.
+- [sentence.phrase.field](syntax.md#phrases): a list read from a field gives the cause that the same list read from `$params` gives.
+
+<!-- examples: not_in.fail -->
+
+**Examples**
+
+| Check                               | Input                                                              | Result                             |
+|-------------------------------------|--------------------------------------------------------------------|------------------------------------|
+| `x is not one of "prod", "staging"` | `{"things": [{"id": "t1", "x": "prod"}]}`                          | value, x is "prod"                 |
+| `x is not one of "prod", "staging"` | `{"things": [{"id": "t1", "x": null}]}`                            | null, x is null                    |
+| `x is not in $params.blocked`       | `{"things": [{"id": "t1", "x": "dev"}]}`<br>params: `{"other": 1}` | absent, $params.blocked is missing |
+
+<!-- end examples -->
 
 ## `non_empty_string`
 
@@ -1328,17 +1411,72 @@ Follows from:
 
 `range` takes a path, a `min` and a `max`, and asks whether the field is a number between them, both included.
 
-**[range.pass]** It passes when its path ends `found`, the value is a number, and `min <= value <= max`, compared by value.
+**[range.pass]** It MUST pass when its path ends `found`, the value is a number, and `min <= value <= max`, compared by value.
 
-**[range.fail]** It fails with the path's outcome as its cause when the path ends anything but `found`, and with `unusable` when the value isn't a number. A number outside the range fails with `value`.
+Follows from:
+
+- [value.number](#values): numbers are compared on every digit.
+
+<!-- examples: range.pass -->
+
+**Examples**
+
+| Check                  | Input                                  | Result    |
+|------------------------|----------------------------------------|-----------|
+| `x is between 1 and 3` | `{"things": [{"id": "t1", "x": 2}]}`   | satisfied |
+| `x is between 1 and 3` | `{"things": [{"id": "t1", "x": 3.0}]}` | satisfied |
+| `x is between 1 and 5` | `{"things": [{"id": "t1", "x": 1}]}`   | satisfied |
+
+<!-- end examples -->
+
+**[range.fail]** It MUST fail with the path's outcome as its cause when the path ends anything but `found`, with `unusable` when the value isn't a number, and with `value` when it is a number outside the range.
+
+<!-- examples: range.fail -->
+
+**Examples**
+
+| Check                  | Input                                  | Result                                   |
+|------------------------|----------------------------------------|------------------------------------------|
+| `x is between 1 and 3` | `{"things": [{"id": "t1", "x": 0.5}]}` | value, x is 0.5                          |
+| `x is between 1 and 3` | `{"things": [{"id": "t1", "x": "2"}]}` | unusable, x is "2", which isn't a number |
+| `x is between 1 and 3` | `{"things": [{"id": "t1"}]}`           | absent, x is missing                     |
+
+<!-- end examples -->
 
 ## `outside_range`
 
 `outside_range` takes a path, a `min` and a `max`, like `range`, and asks whether the field is a number below `min` or above `max`. It's what the sentence `is not between` reads into.
 
-**[outside_range.pass]** It passes when its path ends `found`, the value is a number, and `value < min` or `value > max`, compared by value.
+**[outside_range.pass]** It MUST pass when its path ends `found`, the value is a number, and `value < min` or `value > max`, compared by value.
 
-**[outside_range.fail]** It fails with the path's outcome as its cause when the path ends anything but `found`, and with `unusable` when the value isn't a number, as `range` does. A number from `min` to `max` fails with `value`.
+Follows from:
+
+- [value.number](#values): numbers are compared on every digit.
+
+<!-- examples: outside_range.pass -->
+
+**Examples**
+
+| Check                      | Input                                  | Result    |
+|----------------------------|----------------------------------------|-----------|
+| `x is not between 1 and 5` | `{"things": [{"id": "t1", "x": 0}]}`   | satisfied |
+| `x is not between 1 and 5` | `{"things": [{"id": "t1", "x": 5.5}]}` | satisfied |
+
+<!-- end examples -->
+
+**[outside_range.fail]** It MUST fail with the path's outcome as its cause when the path ends anything but `found`, with `unusable` when the value isn't a number, and with `value` when it is a number from `min` to `max`.
+
+<!-- examples: outside_range.fail -->
+
+**Examples**
+
+| Check                      | Input                                   | Result                                   |
+|----------------------------|-----------------------------------------|------------------------------------------|
+| `x is not between 1 and 5` | `{"things": [{"id": "t1", "x": 1}]}`    | value, x is 1                            |
+| `x is not between 1 and 5` | `{"things": [{"id": "t1", "x": "9"}]}`  | unusable, x is "9", which isn't a number |
+| `x is not between 1 and 5` | `{"things": [{"id": "t1", "x": null}]}` | null, x is null                          |
+
+<!-- end examples -->
 
 ## `matches_any` and `not_matches_any`
 

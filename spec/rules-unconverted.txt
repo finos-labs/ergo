@@ -1,15 +1,8 @@
 ids.filters
 ids.forms
-in.fail
-in.pass
-in.values
 missing.filter
 missing.pass
-not_in.fail
-not_in.pass
 order
-outside_range.fail
-outside_range.pass
 path.inputs
 path.right_inputs
 patterns.fail
@@ -20,8 +13,6 @@ present.filter
 present.missing
 present.no_params
 present.other
-range.fail
-range.pass
 report.causes
 report.hash
 report.keys
