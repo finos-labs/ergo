@@ -176,6 +176,43 @@ fn a_field_written_in_front_of_its_list_is_named_where_it_is_written() {
 }
 
 #[test]
+fn the_first_name_of_a_field_written_in_front_of_its_list_is_a_key_with_or_without_whose() {
+    let lines = [
+        ("count of status of tests is 3", "status"),
+        ("every status of tests is \"ok\"", "status"),
+        ("count of distinct status of tests is 3", "status"),
+        ("sum of commits.sha of prs is 2", "commits"),
+        ("every x[0] of y is 1", "x"),
+        (
+            "last of status of tests whose kind is \"unit\" is \"ok\"",
+            "status",
+        ),
+        (
+            "item 2 of status of tests whose kind is \"unit\" is \"ok\"",
+            "status",
+        ),
+        (
+            "count of distinct status of tests whose kind is \"unit\" is 2",
+            "status",
+        ),
+        (
+            "every commits.sha that is \"abc\" of prs whose merged is true is \"abc\"",
+            "commits",
+        ),
+        (
+            "every \"a b\" of tests whose kind is \"unit\" is \"ok\"",
+            "\"a b\"",
+        ),
+    ];
+    for (line, field) in lines {
+        let first = read(line, check_tokens(line))
+            .into_iter()
+            .find(|(text, _)| text == field);
+        assert_eq!(first, Some((field.to_string(), Key)), "{line:?}");
+    }
+}
+
+#[test]
 fn the_tokens_of_a_for_line_name_its_aliases() {
     let line = "every deployments as d, last of d.reviews whose ok is true sorted by created alphabetically as r";
     assert_eq!(
