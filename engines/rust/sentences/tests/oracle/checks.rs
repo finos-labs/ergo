@@ -13632,14 +13632,24 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     ("approved is true", "approved is true", &[], &[]),
-    ("count of stages is at least min_stages", "count of stages is at least min_stages", &[], &[]),
+    (
+        "count of stages is at least min_stages",
+        "count of stages is at least min_stages",
+        &[],
+        &[],
+    ),
     (
         "days elapsed from started to ended plus count of stages is 3",
         "days elapsed from started to ended plus count of stages is 3",
         &[],
         &[],
     ),
-    ("sum of stages.usd equals total_usd", "sum of stages.usd equals total_usd", &[], &[]),
+    (
+        "sum of stages.usd equals total_usd",
+        "sum of stages.usd equals total_usd",
+        &[],
+        &[],
+    ),
     ("verified is true", "verified is true", &[], &[]),
 ];
 
