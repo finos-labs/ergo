@@ -3399,7 +3399,7 @@ Follows from:
 - `not_applicable` when it would otherwise be met but no subject is in scope, which only happens with `min_subjects: 0`
 - `met` otherwise
 
-**[compliant]** The report is `compliant` when it has at least one requirement and none is `not_met`. A policy with no requirements is never compliant, because it doesn't check anything, and its report has Ergo's own requirement `$policy`, which is never met ([policy.no_requirements](syntax.md#policy)).
+**[compliant]** The report is `compliant` when it has at least one requirement and none is `not_met`. A policy with no requirements is never compliant, because it doesn't check anything, and its report has Ergo's own requirement `$policy`, which is never met ([policy.no_requirements](syntax.md#policies)).
 
 **[report.requirements]** The report MUST have an entry for each requirement, by name. An entry has:
 
