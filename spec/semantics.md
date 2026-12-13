@@ -337,19 +337,46 @@ Known gaps: [OPEN.md](OPEN.md#numbers-with-huge-exponents)
 
 ## What a row shows
 
-**[path.inputs]** A check that reads one path, like `present`, `missing`, `equals` or `in`, has one entry in its row's `inputs`: the path's name and the value read, or `null` when nothing was.
+**[path.inputs]** A check that reads one path, like `present`, `missing`, `equals` or `in`, MUST have one entry for it in its row's `inputs`: the path's name, and the value read or `null` when nothing was.
+
+Follows from:
+
+- [path.right_inputs](#what-a-row-shows): a list or patterns read from a path add an entry after it.
+- [path.field_step.inputs](#reading-a-path): a field step adds the field after it.
+- [location.one](#where-a-value-was-read): the entry has one location.
 
 <!-- examples: path.inputs -->
 
 **Examples**
 
-| Check        | Input                        | Result                                 |
-|--------------|------------------------------|----------------------------------------|
-| `x.y exists` | `{"things": [{"id": "t1"}]}` | value, x.y is missing<br>inputs: `x.y` |
+| Check                           | Input                                                       | Result                                                             |
+|---------------------------------|-------------------------------------------------------------|--------------------------------------------------------------------|
+| `x.y exists`                    | `{"things": [{"id": "t1"}]}`                                | value, x.y is missing<br>inputs: `x.y`                             |
+| `x named by $params.key exists` | `{"things": [{"id": "t1", "x": {"a": 1}}]}`<br>params: `{}` | absent, $params.key is missing<br>inputs: `x named by $params.key` |
+| `first of xs is "a"`            | `{"things": [{"id": "t1", "xs": ["a", "b"]}]}`              | satisfied<br>inputs: `item 1 of xs`                                |
 
 <!-- end examples -->
 
-**[path.right_inputs]** A check that also reads a list of values or patterns from a path, like `x is in $params.l`, `x contains all of $input.required` or `x matches $params.patterns`, lists that path in its row's `inputs` right after the entry of the path it checks, as [compare.inputs](#compare) lists the right side of a comparison: the path's name, the value it read or `null` when nothing was, and where. It does so whatever the cause, so a list that is missing, `null` or isn't a list is listed too, and the entry is the one the same path has after `is at least`. A path that walks lists is named and holds what [walk.right.inputs](#compare) says. A list written in the sentence, like `x is one of "a", "b"`, isn't read, so it has no entry. The path stays in the check's `$refs` ([value.refs](#values)). The rows of `every`, `some` and `count of` list such a path where they list the right side of `is at least`: one from `$input` is listed, like `$input.l` in `every xs.n is in $input.l`, and one from `$params` isn't, as [walk.inputs](#every-and-some) says. A `for` line's own row lists one from either, like `$params.l` for `x.n is in $params.l`, as [for.inputs](#for) says.
+**[path.right_inputs]** A check that also reads a list of values or patterns from a path, after `is in`, `contains all of`, `matches` or another phrase that takes a list, MUST list that path in its row's `inputs` right after the entry of the path it checks, with the entry the same path has after `is at least`. It MUST do so whatever the cause, so a list that is missing, `null` or isn't a list is listed too. A list written in the sentence isn't read, so it MUST have no entry. The rows of `every`, `some` and `count of`, and a `for` line's own row, MUST list such a path where they list the right side of `is at least`.
+
+Follows from:
+
+- [compare.inputs](#compare), [path.inputs](#what-a-row-shows): the entry of a path on the right of `is at least`, with its name and the value read or `null`.
+- [walk.right.inputs](#compare): the name and value of a path that walks lists.
+- [value.refs](#values): a path from `$input` or `$params` stays in the check's `$refs`.
+- [walk.inputs](#every-and-some): an `every`, a `some` or a `count of` lists such a path from `$input` and not one from `$params`.
+- [for.inputs](#for): a `for` line's own row lists one from either.
+
+<!-- examples: path.right_inputs -->
+
+**Examples**
+
+| Check               | Input                                                           | Result                                 |
+|---------------------|-----------------------------------------------------------------|----------------------------------------|
+| `x is in $params.l` | `{"things": [{"id": "t1", "x": 3}]}`<br>params: `{"l": [1, 2]}` | value, x is 3, and $params.l is [1, 2] |
+| `x is in $input.l`  | `{"things": [{"id": "t1", "x": 1}]}`<br>params: `{}`            | absent, $input.l is missing            |
+
+<!-- end examples -->
 
 **[row.parts]** A failed row SHOULD list in its `failures` every part that failed, at every level, in the same way wherever the part sits. A part is an option, an assertion, an item of a list that a sentence, a `for` line or a `from` line walks, or that list when it fails while walking. A row that passed MUST have no `failures`, `message` or `outcome`.
 
@@ -1054,13 +1081,64 @@ Follows from:
 
 <!-- end examples -->
 
-**[present.missing]** It fails with cause `value` when its path ends `absent` or `null`. Whether the field is there is the question it asks, so "it isn't" is a sound answer, and the cause says so.
+**[present.missing]** It MUST fail with cause `value` when its path ends `absent` or `null`, apart from what [present.no_params](#present) and [present.other](#present) say. Whether the field is there is the question it asks, so "it isn't" is a sound answer, and the cause says so.
 
-**[present.no_params]** On a path into the params, it fails with cause `absent` instead when there are no params. Then the params weren't given at all, so Ergo can't tell whether the field would be there, and a policy run without its params fails instead of ruling every subject out. When the params are an object without the field, it fails with `value` as usual.
+<!-- examples: present.missing -->
 
-**[present.other]** It fails with the outcome as its cause when its path ends any other way: `not_an_object` or `unusable`. A ref step whose ref can't be read keeps the ref's cause too, even `absent` or `null`, because then the field it looks for is unknown, not missing.
+**Examples**
 
-**[present.filter]** A `present` filter that fails with cause `value` rules the subject out, whatever the other filters give. Its `$applies` row fails with cause `value`, and the subject gets no other rows. Any other cause fails the requirement, as it does for every filter.
+| Check                 | Input                                        | Result                         |
+|-----------------------|----------------------------------------------|--------------------------------|
+| `x exists`            | `{"things": [{"id": "t1"}]}`                 | value, x is missing            |
+| `x.y exists`          | `{"things": [{"id": "t1", "x": null}]}`      | value, x is null               |
+| `$params.flag exists` | `{"things": [{"id": "t1"}]}`<br>params: `{}` | value, $params.flag is missing |
+
+<!-- end examples -->
+
+**[present.no_params]** On a path into the params, it MUST fail with cause `absent` instead when there are no params, or they are `null`. Then the params weren't given at all, so Ergo can't tell whether the field would be there, and a policy run without its params fails instead of ruling every subject out. Params that are an object without the field fail as [present.missing](#present) says.
+
+Follows from:
+
+- [path.start](#reading-a-path): with no params, or with `null`, a path into the params ends `absent`.
+
+<!-- examples: present.no_params -->
+
+**Examples**
+
+| Check                 | Input                                          | Result                          |
+|-----------------------|------------------------------------------------|---------------------------------|
+| `$params.flag exists` | `{"things": [{"id": "t1"}]}`<br>params: `null` | absent, $params.flag is missing |
+| `$params.flag exists` | `{"things": [{"id": "t1"}]}`<br>params: `{}`   | value, $params.flag is missing  |
+
+<!-- end examples -->
+
+**[present.other]** It MUST fail with the path's outcome as its cause when the path ends `not_an_object` or `unusable`, and also when a key on the path can't be read, even when the path ends `absent` or `null`, because then the field it looks for is unknown, not missing.
+
+Follows from:
+
+- [path.ref_step](#reading-a-path), [path.field_step](#reading-a-path): how a path with a key that can't be read ends.
+
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
+
+<!-- examples: present.other -->
+
+**Examples**
+
+| Check                           | Input                                                       | Result                                              |
+|---------------------------------|-------------------------------------------------------------|-----------------------------------------------------|
+| `x exists`                      | `{"things": ["t1"]}`                                        | not_an_object, thing is "t1", which isn't an object |
+| `x.y exists`                    | `{"things": [{"id": "t1", "x": [{"y": 1}]}]}`               | unusable, x is [{"y": 1}], which isn't an object    |
+| `x named by $params.key exists` | `{"things": [{"id": "t1", "x": {"a": 1}}]}`<br>params: `{}` | absent, $params.key is missing                      |
+
+<!-- end examples -->
+
+**[present.filter]** A `present` filter that fails with cause `value` MUST rule the subject out, whatever the other filters give, even one that can't be read.
+
+Follows from:
+
+- [scope.out](#scope): the `$applies` row of a subject out of scope fails with cause `value`.
+- [scope.filters](#scope): a subject out of scope gets no other rows.
+- [scope.unreadable](#scope): a filter that fails with any other cause fails the requirement.
 
 **[applies.inputs]** The `$applies` row's `inputs` MUST hold each path its filters read, once, sorted by name.
 
@@ -1073,7 +1151,23 @@ Follows from:
 
 `missing` takes a path and asks whether the field is missing. It's the opposite of `present`.
 
-**[missing.pass]** It passes where `present` would fail with cause `value`: when its path ends `absent` or `null`.
+**[missing.pass]** It MUST pass where `present` would fail with cause `value`.
+
+Follows from:
+
+- [present.missing](#present), [present.no_params](#present), [present.other](#present): where `present` fails with cause `value`, which is when its path ends `absent` or `null`, the params were given and every key on the path can be read.
+
+<!-- examples: missing.pass -->
+
+**Examples**
+
+| Check                          | Input                                   | Result                |
+|--------------------------------|-----------------------------------------|-----------------------|
+| `x named by zz does not exist` | `{"things": [{"id": "t"}]}`             | absent, zz is missing |
+| `x does not exist`             | `{"things": [{"id": "t1", "x": null}]}` | satisfied             |
+| `x.y does not exist`           | `{"things": [{"id": "t1"}]}`            | satisfied             |
+
+<!-- end examples -->
 
 **[missing.fail]** It MUST fail with cause `value` where `present` would pass, so a field that is there fails it whatever it holds, `false` and the empty string included. Everywhere else it MUST fail with the cause `present` would give.
 
@@ -1093,7 +1187,13 @@ Follows from:
 
 <!-- end examples -->
 
-**[missing.filter]** As a filter, it rules out a subject whose field is there, with cause `value`, as any filter does.
+**[missing.filter]** As a filter, it MUST rule out a subject whose field is there, with cause `value`, as any filter does, and not whatever the other filters give, as a `present` filter does.
+
+Follows from:
+
+- [missing.fail](#missing): a field that is there fails it with cause `value`.
+- [scope.out](#scope): a subject is out of scope when every filter it fails fails with `value`.
+- [present.filter](#present): a `present` filter rules the subject out whatever the other filters give.
 
 ## `equals`
 

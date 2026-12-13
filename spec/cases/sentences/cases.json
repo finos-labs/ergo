@@ -14894,6 +14894,7 @@
       {
         "description": "reads the item at position 0",
         "rules": ["sentence.path.index", "sentence.phrase.is", "path.inputs", "sentence.print.same", "name.index"],
+        "shown": ["path.inputs"],
         "input": {"things": [{"id": "t1", "xs": ["a", "b"]}]},
         "results": [
           {

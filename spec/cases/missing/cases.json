@@ -33,6 +33,7 @@
       {
         "description": "passes when the field is null",
         "rules": ["missing.pass"],
+        "shown": ["missing.pass"],
         "input": {"things": [{"id": "t1", "x": null}]},
         "results": [
           {
@@ -218,6 +219,7 @@
       {
         "description": "passes when the parent is missing",
         "rules": ["missing.pass", "path.absent", "path.inputs"],
+        "shown": ["missing.pass"],
         "input": {"things": [{"id": "t1"}]},
         "results": [
           {

@@ -14314,6 +14314,7 @@
       {
         "description": "lists it when the field is none of the values",
         "rules": ["path.right_inputs", "in.fail"],
+        "shown": ["path.right_inputs"],
         "input": {"things": [{"id": "t1", "x": 3}]},
         "results": [
           {
@@ -15232,6 +15233,7 @@
       {
         "description": "lists it as null when it is missing",
         "rules": ["path.right_inputs", "value.ref"],
+        "shown": ["path.right_inputs"],
         "input": {"things": [{"id": "t1", "x": 1}]},
         "results": [
           {

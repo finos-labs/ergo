@@ -1,14 +1,6 @@
 ids.filters
 ids.forms
-missing.filter
-missing.pass
 order
-path.inputs
-path.right_inputs
-present.filter
-present.missing
-present.no_params
-present.other
 report.causes
 report.hash
 report.keys
