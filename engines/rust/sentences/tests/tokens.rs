@@ -165,7 +165,7 @@ fn a_field_written_in_front_of_its_list_is_named_where_it_is_written() {
         read(line, check_tokens(line))[..7],
         shown(&[
             ("every", Word),
-            ("status", Start),
+            ("status", Key),
             ("that", Word),
             ("is", Word),
             ("not", Word),

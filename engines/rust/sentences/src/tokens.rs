@@ -6,9 +6,9 @@ use crate::tree::*;
 pub enum TokenKind {
     /// A word of the grammar, like `every`, `is` or `named`.
     Word,
-    /// The first name of a path, like `pr` in `pr.approvals`: a field, or a subject or an alias the path starts from, which only the policy tells apart.
+    /// The first name of a path, like `pr` in `pr.approvals` or `status` in `whose status is "ok"`: a field, or a subject or an alias the path starts from, which only the policy tells apart.
     Start,
-    /// A key after the start of a path, like `approvals` in `pr.approvals`, `"a b"` in `x["a b"]` or `k` in `$params.k`.
+    /// A key after the start of a path, like `approvals` in `pr.approvals`, `"a b"` in `x["a b"]` or `k` in `$params.k`, and every name of a field written in front of its list with `of`, like `commits` and `sha` in `count of commits.sha of prs`, whatever follows the list.
     Key,
     /// A name that starts with `$`, like `$params`, `$input` or the unknown `$foo`.
     Dollar,
@@ -288,7 +288,7 @@ fn assertion_tokens(assertion: &Assertion, out: &mut Vec<Token>) {
 }
 
 fn field_tokens(field: &FieldOf, out: &mut Vec<Token>) {
-    path_tokens_of(&field.path, out);
+    path_tokens_from(&field.path, TokenKind::Key, out);
     for condition in &field.that {
         condition_tokens(condition, out);
     }
@@ -447,13 +447,17 @@ fn position_tokens(position: &Position, out: &mut Vec<Token>) {
 }
 
 fn path_tokens_of(path: &Path, out: &mut Vec<Token>) {
+    path_tokens_from(path, TokenKind::Start, out);
+}
+
+fn path_tokens_from(path: &Path, first: TokenKind, out: &mut Vec<Token>) {
     if let Some(position) = &path.position {
         position_tokens(position, out);
     }
     let start = match path.start {
         Start::That => None,
         Start::Params | Start::Input | Start::Unknown(_) => Some(TokenKind::Dollar),
-        Start::Quoted(_) | Start::Field { .. } => Some(TokenKind::Start),
+        Start::Quoted(_) | Start::Field { .. } => Some(first),
     };
     if let Some(kind) = start {
         push(out, &path.places.start, kind);
