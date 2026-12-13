@@ -103,7 +103,7 @@ def outcome(case, rule):
     if row.get("message"):
         text += ", " + row["message"]
     text = text.replace("|", "\\|")
-    if rule.split(".")[-1] == "inputs":
+    if rule.endswith("inputs"):
         text += "<br>inputs: " + ", ".join(code(entry["name"]) for entry in row.get("inputs", []))
     return text
 
