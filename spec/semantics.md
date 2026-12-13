@@ -1157,6 +1157,8 @@ Follows from:
 
 - [present.missing](#present), [present.no_params](#present), [present.other](#present): where `present` fails with cause `value`, which is when its path ends `absent` or `null`, the params were given and every key on the path can be read.
 
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
+
 <!-- examples: missing.pass -->
 
 **Examples**
