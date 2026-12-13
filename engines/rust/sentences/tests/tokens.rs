@@ -330,7 +330,8 @@ fn assert_covers(line: &str, tokens: Option<Vec<Token>>, grammar: &BTreeSet<Stri
 }
 
 #[test]
-fn the_tokens_of_every_line_of_the_oracle_that_reads_cover_each_of_its_words_in_order() {
+fn every_line_of_the_oracle_that_reads_has_a_token_for_each_word_in_order_and_no_other_line_has_tokens()
+ {
     let grammar = grammar_words();
     let mut checks: Vec<&str> = oracle::checks::CHECK_OK.iter().map(|row| row.0).collect();
     checks.extend(oracle::checks::CHECK_ERRORS.iter().map(|row| row.0));
@@ -349,24 +350,32 @@ fn the_tokens_of_every_line_of_the_oracle_that_reads_cover_each_of_its_words_in_
         if parse_check(line).is_ok() {
             assert_covers(line, check_tokens(line), &grammar);
             read += 1;
+        } else {
+            assert_eq!(check_tokens(line), None, "{line:?}");
         }
     }
     for line in fors {
         if parse_for(line).is_ok() {
             assert_covers(line, for_tokens(line), &grammar);
             read += 1;
+        } else {
+            assert_eq!(for_tokens(line), None, "{line:?}");
         }
     }
     for line in froms {
         if parse_from(line).is_ok() {
             assert_covers(line, from_tokens(line), &grammar);
             read += 1;
+        } else {
+            assert_eq!(from_tokens(line), None, "{line:?}");
         }
     }
     for line in paths {
         if parse_path(line).is_ok() {
             assert_covers(line, path_tokens(line), &grammar);
             read += 1;
+        } else {
+            assert_eq!(path_tokens(line), None, "{line:?}");
         }
     }
     assert!(read > 3000, "only {read} lines read");

@@ -1,3 +1,4 @@
+use crate::parse::trim;
 use crate::tree::*;
 
 /// What a word of a sentence is, for an editor that colours it.
@@ -58,12 +59,13 @@ pub struct Token {
 /// ```
 #[must_use]
 pub fn check_tokens(line: &str) -> Option<Vec<Token>> {
-    let check = crate::parse_check(line).ok()?;
+    let text = trim(line);
+    let check = crate::read_check(text)?;
     let mut named = Vec::new();
     for assertion in &check.assertions {
         assertion_tokens(assertion, &mut named);
     }
-    Some(with_words(line, named))
+    Some(with_words(text, named))
 }
 
 /// The words of a `for` line, in order, or `None` when the line doesn't read, as [`parse_for`](crate::parse_for) says. They are found as [`check_tokens`] finds them.
@@ -76,12 +78,13 @@ pub fn check_tokens(line: &str) -> Option<Vec<Token>> {
 /// ```
 #[must_use]
 pub fn for_tokens(line: &str) -> Option<Vec<Token>> {
-    let read = crate::parse_for(line).ok()?;
+    let text = trim(line);
+    let read = crate::read_for(text)?;
     let mut named = Vec::new();
     for item in &read.items {
         for_item_tokens(item, &mut named);
     }
-    Some(with_words(line, named))
+    Some(with_words(text, named))
 }
 
 /// The words of a `from` line, in order, or `None` when the line doesn't read, as [`parse_from`](crate::parse_from) says. They are found as [`check_tokens`] finds them.
@@ -94,7 +97,8 @@ pub fn for_tokens(line: &str) -> Option<Vec<Token>> {
 /// ```
 #[must_use]
 pub fn from_tokens(line: &str) -> Option<Vec<Token>> {
-    let read = crate::parse_from(line).ok()?;
+    let text = trim(line);
+    let read = crate::read_from(text)?;
     let mut named = Vec::new();
     path_tokens_of(&read.path, &mut named);
     if let Some(each) = &read.named_by_each_of {
@@ -109,7 +113,7 @@ pub fn from_tokens(line: &str) -> Option<Vec<Token>> {
             }
         }
     }
-    Some(with_words(line, named))
+    Some(with_words(text, named))
 }
 
 /// The words of a path, in order, or `None` when the path doesn't read, as [`parse_path`](crate::parse_path) says. They are found as [`check_tokens`] finds them.
@@ -122,10 +126,11 @@ pub fn from_tokens(line: &str) -> Option<Vec<Token>> {
 /// ```
 #[must_use]
 pub fn path_tokens(line: &str) -> Option<Vec<Token>> {
-    let path = crate::parse_path(line).ok()?;
+    let text = trim(line);
+    let path = crate::read_known_path(text)?;
     let mut named = Vec::new();
     path_tokens_of(&path, &mut named);
-    Some(with_words(line, named))
+    Some(with_words(text, named))
 }
 
 /// The words of an example's `when` line, in order, or `None` when the line doesn't read, as [`parse_when`](crate::parse_when) says. They are found as [`check_tokens`] finds them.
@@ -138,7 +143,8 @@ pub fn path_tokens(line: &str) -> Option<Vec<Token>> {
 /// ```
 #[must_use]
 pub fn when_tokens(line: &str) -> Option<Vec<Token>> {
-    let read = crate::parse_when(line).ok()?;
+    let text = trim(line);
+    let read = crate::read_when(text)?;
     let mut named = Vec::new();
     match &read {
         WhenLine::Becomes { path, value, .. }
@@ -155,7 +161,7 @@ pub fn when_tokens(line: &str) -> Option<Vec<Token>> {
             path_tokens_of(path, &mut named);
         }
     }
-    Some(with_words(line, named))
+    Some(with_words(text, named))
 }
 
 /// The words of an example's `for` line, in order, or `None` when the line doesn't read, as [`parse_example_for`](crate::parse_example_for) says. They are found as [`check_tokens`] finds them.
@@ -168,7 +174,8 @@ pub fn when_tokens(line: &str) -> Option<Vec<Token>> {
 /// ```
 #[must_use]
 pub fn example_for_tokens(line: &str) -> Option<Vec<Token>> {
-    let read = crate::parse_example_for(line).ok()?;
+    let text = trim(line);
+    let read = crate::read_example_for(text)?;
     let mut named = Vec::new();
     for item in &read.items {
         match item {
@@ -190,7 +197,7 @@ pub fn example_for_tokens(line: &str) -> Option<Vec<Token>> {
             }
         }
     }
-    Some(with_words(line, named))
+    Some(with_words(text, named))
 }
 
 fn push(out: &mut Vec<Token>, place: &Place, kind: TokenKind) {
@@ -203,9 +210,9 @@ fn push(out: &mut Vec<Token>, place: &Place, kind: TokenKind) {
     }
 }
 
-fn with_words(line: &str, mut named: Vec<Token>) -> Vec<Token> {
+fn with_words(text: &str, mut named: Vec<Token>) -> Vec<Token> {
     named.sort_by_key(|token| token.start);
-    let chars: Vec<char> = crate::parse::trim(line).chars().collect();
+    let chars: Vec<char> = text.chars().collect();
     let mut out = Vec::new();
     let mut at = 0;
     for token in named {

@@ -44,20 +44,30 @@ use problems::{Kind, errors};
 /// ```
 pub fn parse_path(line: &str) -> Result<Path, Vec<SyntaxError>> {
     let text = trim(line);
-    let parser = Parser::new(text, false);
-    let path = parser
-        .whole(parser.path(0, Side::Left))
-        .ok_or_else(|| errors(text, Kind::Path))?;
-    let names: Vec<SyntaxError> = rules::path_base(&path)
-        .into_iter()
-        .filter(|problem| problem.starts_with("unknown name "))
-        .map(SyntaxError::new)
-        .collect();
+    let path = read_path(text).ok_or_else(|| errors(text, Kind::Path))?;
+    let names = unknown_names(&path);
     if names.is_empty() {
         Ok(path)
     } else {
         Err(names)
     }
+}
+
+fn read_path(text: &str) -> Option<Path> {
+    let parser = Parser::new(text, false);
+    parser.whole(parser.path(0, Side::Left))
+}
+
+fn unknown_names(path: &Path) -> Vec<SyntaxError> {
+    rules::path_base(path)
+        .into_iter()
+        .filter(|problem| problem.starts_with("unknown name "))
+        .map(SyntaxError::new)
+        .collect()
+}
+
+pub(crate) fn read_known_path(text: &str) -> Option<Path> {
+    read_path(text).filter(|path| unknown_names(path).is_empty())
 }
 
 /// Reads a `from` line, like `every items whose x is 1`.
@@ -72,11 +82,12 @@ pub fn parse_path(line: &str) -> Result<Path, Vec<SyntaxError>> {
 /// ```
 pub fn parse_from(line: &str) -> Result<FromLine, Vec<SyntaxError>> {
     let text = trim(line);
+    read_from(text).ok_or_else(|| errors(text, Kind::From))
+}
+
+pub(crate) fn read_from(text: &str) -> Option<FromLine> {
     let parser = Parser::new(text, false);
-    parser
-        .whole(parser.read_from_line(0))
-        .map(FromRead::build)
-        .ok_or_else(|| errors(text, Kind::From))
+    parser.whole(parser.read_from_line(0)).map(FromRead::build)
 }
 
 /// Reads a check sentence, like `approvals is at least 2`.
@@ -92,11 +103,13 @@ pub fn parse_from(line: &str) -> Result<FromLine, Vec<SyntaxError>> {
 /// ```
 pub fn parse_check(line: &str) -> Result<Check, Vec<SyntaxError>> {
     let text = trim(line);
-    let parser = Parser::new(text, false);
-    parser
+    read_check(text).ok_or_else(|| errors(text, Kind::Check))
+}
+
+pub(crate) fn read_check(text: &str) -> Option<Check> {
+    Parser::new(text, false)
         .read_check()
         .map(|(check, _)| check)
-        .ok_or_else(|| errors(text, Kind::Check))
 }
 
 /// Reads an example's `when` line, like `every d.approvers becomes d.author`.
@@ -112,9 +125,11 @@ pub fn parse_check(line: &str) -> Result<Check, Vec<SyntaxError>> {
 /// ```
 pub fn parse_when(line: &str) -> Result<WhenLine, Vec<SyntaxError>> {
     let text = trim(line);
-    Parser::new(text, false)
-        .read_when()
-        .ok_or_else(|| problems::when_errors(text))
+    read_when(text).ok_or_else(|| problems::when_errors(text))
+}
+
+pub(crate) fn read_when(text: &str) -> Option<WhenLine> {
+    Parser::new(text, false).read_when()
 }
 
 /// Reads an example's `for` line, like `every deployments as d`.
@@ -129,10 +144,13 @@ pub fn parse_when(line: &str) -> Result<WhenLine, Vec<SyntaxError>> {
 /// ```
 pub fn parse_example_for(line: &str) -> Result<ExampleForLine, Vec<SyntaxError>> {
     let text = trim(line);
+    read_example_for(text).ok_or_else(|| problems::example_for_errors(text))
+}
+
+pub(crate) fn read_example_for(text: &str) -> Option<ExampleForLine> {
     Parser::new(text, false)
         .read_example_for(2)
         .map(|(line, _)| line)
-        .ok_or_else(|| problems::example_for_errors(text))
 }
 
 /// Reads a `for` line, like `every xs as x, last of ys as y`.
@@ -147,9 +165,9 @@ pub fn parse_example_for(line: &str) -> Result<ExampleForLine, Vec<SyntaxError>>
 /// ```
 pub fn parse_for(line: &str) -> Result<ForLine, Vec<SyntaxError>> {
     let text = trim(line);
-    let parser = Parser::new(text, false);
-    parser
-        .read_for(2)
-        .map(|(line, _)| line)
-        .ok_or_else(|| errors(text, Kind::For))
+    read_for(text).ok_or_else(|| errors(text, Kind::For))
+}
+
+pub(crate) fn read_for(text: &str) -> Option<ForLine> {
+    Parser::new(text, false).read_for(2).map(|(line, _)| line)
 }
