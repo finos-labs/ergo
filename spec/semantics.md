@@ -1371,9 +1371,43 @@ Follows from:
 
 <!-- end examples -->
 
-**[compare.fail]** It fails with the worse of the two paths' outcomes when either ends anything but `found`, so two `null` fields fail as `null`, even with `eq`. When both were read, it fails with `unusable` when their types differ, even with `ne`, and when `gt`, `gte`, `lt` or `lte` is used on anything but two numbers, two strings included. Otherwise it fails with `value`.
+**[compare.fail]** When either path ends anything but `found`, it MUST fail with the first of the two outcomes in the order of [Causes](#causes), so two `null` fields fail as `null`, even with `eq`. When both were read, it MUST fail with `unusable` when their types differ, even with `ne`, and when `gt`, `gte`, `lt` or `lte` is used on anything but two numbers, two strings included. Otherwise it MUST fail with `value`.
 
-**[compare.within]** A `compare` with `ne` can have a `within`, a number of 0 or more. `eq` passes when the two values are numbers and no further apart than `within`, and `ne` when they are numbers and further apart than that, with the gap worked out exactly, as [sentence.phrase.within](syntax.md#phrases) says. `ne` with `within` fails as `eq` with `within` does when a side is missing, `null` or not a number, and as `unusable` when the gap can't be worked out exactly. Otherwise it fails with `value`.
+Follows from:
+
+- [compare.join](#compare): a side written with `followed by` that can't be read decides the cause, whatever the left side is.
+- [compare.within](#compare): with `within`, two values that aren't numbers fail as `unusable`.
+
+<!-- examples: compare.fail -->
+
+**Examples**
+
+| Check                 | Input                                              | Result                                    |
+|-----------------------|----------------------------------------------------|-------------------------------------------|
+| `.a equals b`         | `{"things": [{"a": null, "b": null, "id": "t1"}]}` | null, .a is null, and b is null           |
+| `.a equals b`         | `{"things": [{"b": null, "id": "t1"}]}`            | absent, .a is missing, and b is null      |
+| `.a does not equal b` | `{"things": [{"a": "1", "b": 1, "id": "t1"}]}`     | unusable, .a is "1", which isn't a number |
+
+<!-- end examples -->
+
+**[compare.within]** A `compare` with `eq` or `ne` MAY have a `within`, a number of 0 or more. Then `eq` MUST pass when the two values are numbers no further apart than `within`, and `ne` when they are numbers further apart than that, with the gap worked out exactly. Both MUST fail with the first of the two paths' outcomes in the order of [Causes](#causes) when a side is missing or `null`, as `unusable` when a side isn't a number or the gap can't be worked out exactly, and with `value` otherwise.
+
+Follows from:
+
+- [sentence.phrase.within](syntax.md#phrases): the sentences that read into it.
+- [value.number](#values): the gap is worked out on every digit, and a number out of the range it covers may be compared as the runtime does.
+
+<!-- examples: compare.within -->
+
+**Examples**
+
+| Check                         | Input                                          | Result                                   |
+|-------------------------------|------------------------------------------------|------------------------------------------|
+| `x does not equal y within 1` | `{"things": [{"id": "t1", "x": 1, "y": 5}]}`   | satisfied                                |
+| `x does not equal y within 1` | `{"things": [{"id": "t1", "x": 1, "y": 1.5}]}` | value, x is 1, and y is 1.5              |
+| `x does not equal y within 1` | `{"things": [{"id": "t1", "x": 1, "y": "1"}]}` | unusable, y is "1", which isn't a number |
+
+<!-- end examples -->
 
 **[compare.join]** A side of `compare` can also be `join`, a list of pieces, each a path or a written value, with `text`, the words that wrote it. It is what `followed by` reads into ([sentence.operand.followed_by](syntax.md#phrases)). The side is the text made by putting the pieces next to each other in the order of the list, and every piece must be text. To work it out:
 
@@ -1399,9 +1433,43 @@ Follows from:
 
 - [path.unusable](#reading-a-path), [message.cause](#messages): how a piece that stopped the read is named.
 
-**[compare.inputs]** Its row has two entries in `inputs`, `left` then `right`.
+**[compare.inputs]** Its row's `inputs` MUST have the entries of `left` and then those of `right`. A side that is a path has an entry of its own, and a side written as a value has none.
 
-**[compare.text]** Four more comparisons, `starts_with`, `ends_with`, `not_starts_with` and `not_ends_with`, are what the sentences `starts with`, `ends with`, `does not start with` and `does not end with` read into, see [sentence.phrase.starts](syntax.md#phrases). They pass when both values are strings and the left one starts, or ends, with the right one, code point by code point, and for the last two when it doesn't. Anything but two strings, two numbers included, fails with `unusable`, and the rest is as [compare.fail](#compare) says.
+Follows from:
+
+- [path.field_step.inputs](#reading-a-path): a field step adds the field right after the path that reads it.
+- [tally.inputs](#counts-and-sums-in-sentences): the entries of a side that is worked out.
+- [compare.join.inputs](#compare): the entries of a side written with `followed by`.
+- [row.inputs_once](#what-a-row-shows): a value read twice gives one entry.
+
+<!-- examples: compare.inputs -->
+
+**Examples**
+
+| Check                          | Input                                            | Result                                    |
+|--------------------------------|--------------------------------------------------|-------------------------------------------|
+| `.a is less than $input.limit` | `{"limit": 5, "things": [{"a": 1, "id": "t1"}]}` | satisfied<br>inputs: `.a`, `$input.limit` |
+| `x equals y`                   | `{"things": [{"id": "t1", "x": 1, "y": 1.0}]}`   | satisfied<br>inputs: `x`, `y`             |
+
+<!-- end examples -->
+
+**[compare.text]** Four more comparisons, `starts_with`, `ends_with`, `not_starts_with` and `not_ends_with`, are what the sentences `starts with`, `ends with`, `does not start with` and `does not end with` read into. They MUST pass when both values are strings and the left one starts, or ends, with the right one, code point by code point, and for the last two when it doesn't. Anything but two strings, two numbers included, MUST fail with `unusable`, and the rest MUST be as [compare.fail](#compare) says.
+
+Follows from:
+
+- [sentence.phrase.starts](syntax.md#phrases): the sentences that read into them.
+
+<!-- examples: compare.text -->
+
+**Examples**
+
+| Check             | Input                                               | Result                           |
+|-------------------|-----------------------------------------------------|----------------------------------|
+| `x starts with p` | `{"things": [{"id": "t1", "x": "ab"}]}`             | absent, p is missing             |
+| `x starts with p` | `{"things": [{"id": "t1", "x": "ab", "p": ""}]}`    | satisfied                        |
+| `x starts with p` | `{"things": [{"id": "t1", "x": "ab", "p": "abc"}]}` | value, x is "ab", and p is "abc" |
+
+<!-- end examples -->
 
 **[compare.alphabetical]** Four more comparisons, `alphabetically_before`, `alphabetically_after`, `alphabetically_lte` and `alphabetically_gte`, are what the sentences `is alphabetically before`, `is alphabetically after`, `is alphabetically on or before` and `is alphabetically on or after` read into ([sentence.phrase.alphabetical](syntax.md#phrases)). They MUST pass when both values are strings and the left one comes before, or after, the right one, or for the last two is the same or comes before, or after. Strings are compared code point by code point, so an uppercase ASCII letter comes before a lowercase one, and a character above U+FFFF after any character below it. Equal strings fail the first two and pass the last two. Anything but two strings, two numbers included, MUST fail with `unusable`, and the rest is as [compare.fail](#compare) says.
 

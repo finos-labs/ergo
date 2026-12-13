@@ -1,7 +1,3 @@
-compare.fail
-compare.inputs
-compare.text
-compare.within
 contains.fail
 contains.pass
 contains_some.fail

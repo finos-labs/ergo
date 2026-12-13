@@ -145,6 +145,7 @@
       {
         "description": "fails as null when both are null",
         "rules": ["compare.fail"],
+        "shown": ["compare.fail"],
         "input": {"things": [{"a": null, "b": null, "id": "t1"}]},
         "results": [
           {
@@ -211,6 +212,7 @@
       {
         "description": "fails as absent when one is missing and the other null",
         "rules": ["compare.fail"],
+        "shown": ["compare.fail"],
         "input": {"things": [{"b": null, "id": "t1"}]},
         "results": [
           {
@@ -316,6 +318,7 @@
       {
         "description": "fails as unusable when the types differ, though they aren't equal",
         "rules": ["compare.fail"],
+        "shown": ["compare.fail"],
         "input": {"things": [{"a": "1", "b": 1, "id": "t1"}]},
         "results": [
           {
@@ -872,7 +875,7 @@
       {
         "description": "names the path into the input",
         "rules": ["compare.inputs", "sentence.print.canonical", "path.start", "path.steps"],
-        "shown": ["path.steps"],
+        "shown": ["path.steps", "compare.inputs"],
         "input": {"limit": 5, "things": [{"a": 1, "id": "t1"}]},
         "results": [
           {
