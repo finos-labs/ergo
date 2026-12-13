@@ -658,7 +658,7 @@
     "cases": [
       {
         "description": "fails the row as unusable even when another option passes",
-        "rules": ["any_of.refs", "in.values"],
+        "rules": ["any_of.refs", "in.values", "row.parts"],
         "input": {
           "things": [
             {
@@ -711,17 +711,6 @@
                 ],
                 "message": "",
                 "name": "listed"
-              },
-              {
-                "cause": "value",
-                "failures": [],
-                "inputs": [],
-                "kind": "option",
-                "locations": [
-                  "$policy:/requirements/s/checks/c/any_of/one"
-                ],
-                "message": "",
-                "name": "one"
               }
             ],
             "inputs": [
