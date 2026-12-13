@@ -110,6 +110,7 @@
       {
         "description": "fails as value on a number, because checking the type is its job",
         "rules": ["non_empty_string.fail"],
+        "shown": ["non_empty_string.fail"],
         "input": {"things": [{"id": "t1", "x": 1}]},
         "results": [
           {
@@ -160,6 +161,7 @@
       {
         "description": "fails as absent when the field is missing",
         "rules": ["non_empty_string.fail", "path.absent"],
+        "shown": ["non_empty_string.fail"],
         "input": {"things": [{"id": "t1"}]},
         "results": [
           {
@@ -210,6 +212,7 @@
       {
         "description": "fails as null when the field is null",
         "rules": ["non_empty_string.fail", "path.null"],
+        "shown": ["non_empty_string.fail"],
         "input": {"things": [{"id": "t1", "x": null}]},
         "results": [
           {

@@ -1060,7 +1060,14 @@ Follows from:
 
 **[present.other]** It fails with the outcome as its cause when its path ends any other way: `not_an_object` or `unusable`. A ref step whose ref can't be read keeps the ref's cause too, even `absent` or `null`, because then the field it looks for is unknown, not missing.
 
-**[present.filter]** A `present` filter that fails with cause `value` rules the subject out, whatever the other filters give. Its `$applies` row fails with cause `value`, and the subject gets no other rows. Any other cause fails the requirement, as it does for every filter. **[applies.inputs]** The `$applies` row lists each path its filters read once, sorted by name.
+**[present.filter]** A `present` filter that fails with cause `value` rules the subject out, whatever the other filters give. Its `$applies` row fails with cause `value`, and the subject gets no other rows. Any other cause fails the requirement, as it does for every filter.
+
+**[applies.inputs]** The `$applies` row's `inputs` MUST hold each path its filters read, once, sorted by name.
+
+Follows from:
+
+- [location.merged](#where-a-value-was-read): when two reads give one entry, and the order after the name.
+- [sentence.subject.applies.walk](syntax.md#subjects): a `some`, `every`, `count of` or `sum of` filter lists what the same sentence lists as a check.
 
 ## `missing`
 
@@ -1092,7 +1099,24 @@ Follows from:
 
 `equals` takes a path and a value, and asks whether the field equals the value.
 
-**[equals.pass]** It passes when its path ends `found` or `null` and the value read [equals](#values) the value. So a `null` value passes on a field that's there and `null`.
+**[equals.pass]** It MUST pass when its path ends `found` or `null` and the value read [equals](#values) the value, unless the path reads a `named by` key that can't be read. So a `null` value passes on a field that's there and `null`.
+
+Follows from:
+
+- [path.null](#reading-a-path): a path that meets `null` partway along ends `null`.
+- [path.ref_step](#reading-a-path), [path.field_step](#reading-a-path): a key that can't be read never lets a check pass, `is null` included.
+
+<!-- examples: equals.pass -->
+
+**Examples**
+
+| Check       | Input                                   | Result    |
+|-------------|-----------------------------------------|-----------|
+| `x is "a"`  | `{"things": [{"id": "t1", "x": "a"}]}`  | satisfied |
+| `x is 1`    | `{"things": [{"id": "t1", "x": 1.0}]}`  | satisfied |
+| `x is null` | `{"things": [{"id": "t1", "x": null}]}` | satisfied |
+
+<!-- end examples -->
 
 **[equals.fail]** It MUST fail with:
 
@@ -1129,17 +1153,17 @@ Against a `null` value, a field that was read and isn't `null` MUST fail with `v
 
 `has_type` takes a path and a `type`, one of `list`, `string`, `number`, `boolean` and `object`, and asks whether the field has that JSON type. It's what the sentence `is a <type>` reads into, see [sentence.phrase.type](syntax.md#phrases).
 
-**[has_type.pass]** It passes when its path ends `found` and the value has the type.
+**[has_type.pass]** It MUST pass when its path ends `found` and the value has the type.
 
-**[has_type.fail]** It fails with the path's outcome as its cause when the path ends anything but `found`. A value of any other type fails with `value`, because checking the type is what it's for.
+**[has_type.fail]** It MUST fail with the path's outcome as its cause when the path ends anything but `found`. A value of any other type MUST fail with `value`, because checking the type is what it's for.
 
 ## `lacks_type`
 
 `lacks_type` takes a path and a `type`, like `has_type`, and asks whether the field has another JSON type. It's what the sentence `is not a <type>` reads into, see [sentence.phrase.type](syntax.md#phrases).
 
-**[lacks_type.pass]** It passes when its path ends `found` and the value doesn't have the type.
+**[lacks_type.pass]** It MUST pass when its path ends `found` and the value doesn't have the type.
 
-**[lacks_type.fail]** It fails with the path's outcome as its cause when the path ends anything but `found`, so a missing or `null` field fails it, as it fails `has_type`. A value of the type fails with `value`.
+**[lacks_type.fail]** It MUST fail with the path's outcome as its cause when the path ends anything but `found`, so a missing or `null` field fails it, as it fails `has_type`. A value of the type MUST fail with `value`.
 
 ## `has_date_time` and `lacks_date_time`
 
@@ -1246,7 +1270,19 @@ Follows from:
 
 <!-- end examples -->
 
-**[non_empty_string.fail]** It fails with the path's outcome as its cause when the path ends anything but `found`. When the field was read, it fails with `value`, whatever its type, because checking the type is what it's for.
+**[non_empty_string.fail]** It MUST fail with the path's outcome as its cause when the path ends anything but `found`. When the field was read, it MUST fail with `value`, whatever its type, because checking the type is what it's for.
+
+<!-- examples: non_empty_string.fail -->
+
+**Examples**
+
+| Check                     | Input                                   | Result               |
+|---------------------------|-----------------------------------------|----------------------|
+| `x is a non-empty string` | `{"things": [{"id": "t1", "x": 1}]}`    | value, x is 1        |
+| `x is a non-empty string` | `{"things": [{"id": "t1"}]}`            | absent, x is missing |
+| `x is a non-empty string` | `{"things": [{"id": "t1", "x": null}]}` | null, x is null      |
+
+<!-- end examples -->
 
 ## `not_non_empty_string`
 
@@ -1274,7 +1310,19 @@ Follows from:
 
 <!-- end examples -->
 
-**[empty_string_or_list.fail]** Both fail with the path's outcome as their cause when the path ends anything but `found`. A value that's neither a string nor a list, like a number, a boolean or an object, fails with `unusable`. Otherwise they fail with `value`.
+**[empty_string_or_list.fail]** Both MUST fail with the path's outcome as their cause when the path ends anything but `found`. A value that's neither a string nor a list, like a number, a boolean or an object, MUST fail with `unusable`. Otherwise they MUST fail with `value`.
+
+<!-- examples: empty_string_or_list.fail -->
+
+**Examples**
+
+| Check            | Input                                       | Result                                              |
+|------------------|---------------------------------------------|-----------------------------------------------------|
+| `x is empty`     | `{"things": [{"id": "t1", "x": [1]}]}`      | value, x is [1]                                     |
+| `x is empty`     | `{"things": [{"id": "t1", "x": false}]}`    | unusable, x is false, which isn't text or a list    |
+| `x is not empty` | `{"things": [{"id": "t1", "x": {"a": 1}}]}` | unusable, x is {"a": 1}, which isn't text or a list |
+
+<!-- end examples -->
 
 ## `range`
 
@@ -1332,19 +1380,64 @@ Follows from:
 
 <!-- end examples -->
 
-**[contains.pass]** `includes` passes when its path ends `found`, the value is a list, and an item [equals](#values) the value, or with a list of values, when each of them equals an item. `excludes` passes when its path ends `found`, the value is a list, and no item equals the value, or any of the values. So an empty list fails `includes` and passes `excludes`.
+**[contains.pass]** `includes` MUST pass when its path ends `found`, the value is a list whose items are of the type of the values, leaving `null` aside, and an item [equals](#values) the value, or with a list of values, when each of them equals an item. `excludes` MUST pass when its path ends `found`, the value is such a list, and no item equals the value, or any of the values. So an empty list fails `includes` and passes `excludes`.
 
-**[contains.fail]** Both fail with the path's outcome as their cause when the path ends anything but `found`, and with `unusable` when the value isn't a list, a string or an object included, or when its items and the values have more than one type, leaving `null` aside. Otherwise they fail with `value`. An empty list holds no type, so it fails `includes` with `value`.
+Follows from:
+
+- [contains.value](#includes-and-excludes): the field's items and the values have one type, leaving `null` aside.
+
+<!-- examples: contains.pass -->
+
+**Examples**
+
+| Check                    | Input                                         | Result    |
+|--------------------------|-----------------------------------------------|-----------|
+| `x contains "a"`         | `{"things": [{"id": "t1", "x": ["b", "a"]}]}` | satisfied |
+| `x contains 1`           | `{"things": [{"id": "t1", "x": [2, 1.0]}]}`   | satisfied |
+| `x does not contain "a"` | `{"things": [{"id": "t1", "x": []}]}`         | satisfied |
+
+<!-- end examples -->
+
+**[contains.fail]** When the values can be read and used, both MUST fail with the path's outcome as their cause when the path ends anything but `found`, and with `unusable` when the value isn't a list, a string or an object included, or when its items and the values have more than one type, leaving `null` aside. Otherwise they MUST fail with `value`. An empty list holds no type, so it MUST fail `includes` with `value`.
+
+Follows from:
+
+- [value.ref](#values): a ref to the values that ends anything but `found` fails the check with its outcome, whatever the field holds.
+- [contains.value](#includes-and-excludes): values that can't be used fail the check as `unusable`, whatever the field holds.
+
+<!-- examples: contains.fail -->
+
+**Examples**
+
+| Check                    | Input                                     | Result                                            |
+|--------------------------|-------------------------------------------|---------------------------------------------------|
+| `x contains "a"`         | `{"things": [{"id": "t1", "x": []}]}`     | value, x is []                                    |
+| `x does not contain "a"` | `{"things": [{"id": "t1", "x": [1, 2]}]}` | unusable, x is [1, 2], which isn't a list of text |
+| `x does not contain "a"` | `{"things": [{"id": "t1"}]}`              | absent, x is missing                              |
+
+<!-- end examples -->
 
 ## `includes_some` and `not_includes_all`
 
 `includes_some` takes a path and a list of values, and asks whether the field is a list that contains at least one of them. `not_includes_all` asks whether it's a list that lacks at least one of them. They're what the sentences `contains some of` and `does not contain all of` read into.
 
-**[contains_some.values]** The values are as [contains.value](#includes-and-excludes) says for a list of values: at least one item, all of one type, and read through a ref when it's a ref.
+**[contains_some.values]** Their values MUST be read and used as [contains.value](#includes-and-excludes) says for a list of values.
 
-**[contains_some.pass]** `includes_some` passes when its path ends `found`, the value is a list, and some item [equals](#values) one of the values. `not_includes_all` passes when its path ends `found`, the value is a list, and one of the values equals no item. So an empty list fails `includes_some` and passes `not_includes_all`.
+Follows from:
 
-**[contains_some.fail]** Both fail as [contains.fail](#includes-and-excludes) says for `includes` and `excludes`: with the path's outcome as their cause when the path ends anything but `found`, with `unusable` when the value isn't a list or its items and the values have more than one type, leaving `null` aside, and with `value` otherwise.
+- [contains.value](#includes-and-excludes): the list has at least one item, all of one type, and is read through a ref when it's a ref.
+
+**[contains_some.pass]** `includes_some` MUST pass when its path ends `found`, the value is a list whose items are of the type of the values, leaving `null` aside, and some item [equals](#values) one of the values. `not_includes_all` MUST pass when its path ends `found`, the value is such a list, and one of the values equals no item. So an empty list fails `includes_some` and passes `not_includes_all`.
+
+Follows from:
+
+- [contains.value](#includes-and-excludes): the field's items and the values have one type, leaving `null` aside.
+
+**[contains_some.fail]** Both MUST fail as [contains.fail](#includes-and-excludes) says for `includes` and `excludes`.
+
+Follows from:
+
+- [contains.fail](#includes-and-excludes): the path's outcome when the path ends anything but `found`, `unusable` when the value isn't a list or its items and the values have more than one type, leaving `null` aside, and `value` otherwise.
 
 ## `compare`
 
@@ -1364,9 +1457,43 @@ Follows from:
 
 <!-- end examples -->
 
-**[compare.fail]** It fails with the worse of the two paths' outcomes when either ends anything but `found`, so two `null` fields fail as `null`, even with `eq`. When both were read, it fails with `unusable` when their types differ, even with `ne`, and when `gt`, `gte`, `lt` or `lte` is used on anything but two numbers, two strings included. Otherwise it fails with `value`.
+**[compare.fail]** When either path ends anything but `found`, it MUST fail with the first of the two outcomes in the order of [Causes](#causes), so two `null` fields fail as `null`, even with `eq`. When both were read, it MUST fail with `unusable` when their types differ, even with `ne`, and when `gt`, `gte`, `lt` or `lte` is used on anything but two numbers, two strings included. Otherwise it MUST fail with `value`.
 
-**[compare.within]** A `compare` with `ne` can have a `within`, a number of 0 or more. `eq` passes when the two values are numbers and no further apart than `within`, and `ne` when they are numbers and further apart than that, with the gap worked out exactly, as [sentence.phrase.within](syntax.md#phrases) says. `ne` with `within` fails as `eq` with `within` does when a side is missing, `null` or not a number, and as `unusable` when the gap can't be worked out exactly. Otherwise it fails with `value`.
+Follows from:
+
+- [compare.join](#compare): a side written with `followed by` that can't be read decides the cause, whatever the left side is.
+- [compare.within](#compare): with `within`, two values that aren't numbers fail as `unusable`.
+
+<!-- examples: compare.fail -->
+
+**Examples**
+
+| Check                 | Input                                              | Result                                    |
+|-----------------------|----------------------------------------------------|-------------------------------------------|
+| `.a equals b`         | `{"things": [{"a": null, "b": null, "id": "t1"}]}` | null, .a is null, and b is null           |
+| `.a equals b`         | `{"things": [{"b": null, "id": "t1"}]}`            | absent, .a is missing, and b is null      |
+| `.a does not equal b` | `{"things": [{"a": "1", "b": 1, "id": "t1"}]}`     | unusable, .a is "1", which isn't a number |
+
+<!-- end examples -->
+
+**[compare.within]** A `compare` with `eq` or `ne` MAY have a `within`, a number of 0 or more. Then `eq` MUST pass when the two values are numbers no further apart than `within`, and `ne` when they are numbers further apart than that, with the gap worked out exactly. When either path ends anything but `found`, both MUST fail as [compare.fail](#compare) says, with the first of the two outcomes in the order of [Causes](#causes). When both end `found`, both MUST fail as `unusable` when a side isn't a number or the gap can't be worked out exactly, and with `value` otherwise.
+
+Follows from:
+
+- [sentence.phrase.within](syntax.md#phrases): the sentences that read into it.
+- [value.number](#values): the gap is worked out on every digit, and a number out of the range it covers may be compared as the runtime does.
+
+<!-- examples: compare.within -->
+
+**Examples**
+
+| Check                         | Input                                          | Result                                   |
+|-------------------------------|------------------------------------------------|------------------------------------------|
+| `x does not equal y within 1` | `{"things": [{"id": "t1", "x": 1, "y": 5}]}`   | satisfied                                |
+| `x does not equal y within 1` | `{"things": [{"id": "t1", "x": 1, "y": 1.5}]}` | value, x is 1, and y is 1.5              |
+| `x does not equal y within 1` | `{"things": [{"id": "t1", "x": 1, "y": "1"}]}` | unusable, y is "1", which isn't a number |
+
+<!-- end examples -->
 
 **[compare.join]** A side of `compare` can also be `join`, a list of pieces, each a path or a written value, with `text`, the words that wrote it. It is what `followed by` reads into ([sentence.operand.followed_by](syntax.md#phrases)). The side is the text made by putting the pieces next to each other in the order of the list, and every piece must be text. To work it out:
 
@@ -1392,9 +1519,44 @@ Follows from:
 
 - [path.unusable](#reading-a-path), [message.cause](#messages): how a piece that stopped the read is named.
 
-**[compare.inputs]** Its row has two entries in `inputs`, `left` then `right`.
+**[compare.inputs]** Its row's `inputs` MUST have the entries of `left` and then those of `right`. A side that is a path has an entry of its own, and a side written as a value has none.
 
-**[compare.text]** Four more comparisons, `starts_with`, `ends_with`, `not_starts_with` and `not_ends_with`, are what the sentences `starts with`, `ends with`, `does not start with` and `does not end with` read into, see [sentence.phrase.starts](syntax.md#phrases). They pass when both values are strings and the left one starts, or ends, with the right one, code point by code point, and for the last two when it doesn't. Anything but two strings, two numbers included, fails with `unusable`, and the rest is as [compare.fail](#compare) says.
+Follows from:
+
+- [path.field_step.inputs](#reading-a-path): a field step adds the field right after the path that reads it.
+- [tally.inputs](#counts-and-sums-in-sentences): the entries of a side that is worked out.
+- [compare.join.inputs](#compare): the entries of a side written with `followed by`.
+- [row.inputs_once](#what-a-row-shows): a value read twice gives one entry.
+
+<!-- examples: compare.inputs -->
+
+**Examples**
+
+| Check                          | Input                                            | Result                                    |
+|--------------------------------|--------------------------------------------------|-------------------------------------------|
+| `.a is less than $input.limit` | `{"limit": 5, "things": [{"a": 1, "id": "t1"}]}` | satisfied<br>inputs: `.a`, `$input.limit` |
+| `x equals y`                   | `{"things": [{"id": "t1", "x": 1, "y": 1.0}]}`   | satisfied<br>inputs: `x`, `y`             |
+| `x is at least 5`              | `{"things": [{"id": "t1", "x": 6}]}`             | satisfied<br>inputs: `x`                  |
+
+<!-- end examples -->
+
+**[compare.text]** Four more comparisons, `starts_with`, `ends_with`, `not_starts_with` and `not_ends_with`, are what the sentences `starts with`, `ends with`, `does not start with` and `does not end with` read into. They MUST pass when both values are strings and the left one starts, or ends, with the right one, code point by code point, and for the last two when it doesn't. When either path ends anything but `found`, they MUST fail as [compare.fail](#compare) says, with the first of the two outcomes in the order of [Causes](#causes). When both end `found`, anything but two strings, two numbers included, MUST fail with `unusable`, and two strings with `value`.
+
+Follows from:
+
+- [sentence.phrase.starts](syntax.md#phrases): the sentences that read into them.
+
+<!-- examples: compare.text -->
+
+**Examples**
+
+| Check             | Input                                               | Result                           |
+|-------------------|-----------------------------------------------------|----------------------------------|
+| `x starts with p` | `{"things": [{"id": "t1", "x": "ab"}]}`             | absent, p is missing             |
+| `x starts with p` | `{"things": [{"id": "t1", "x": "ab", "p": ""}]}`    | satisfied                        |
+| `x starts with p` | `{"things": [{"id": "t1", "x": "ab", "p": "abc"}]}` | value, x is "ab", and p is "abc" |
+
+<!-- end examples -->
 
 **[compare.alphabetical]** Four more comparisons, `alphabetically_before`, `alphabetically_after`, `alphabetically_lte` and `alphabetically_gte`, are what the sentences `is alphabetically before`, `is alphabetically after`, `is alphabetically on or before` and `is alphabetically on or after` read into ([sentence.phrase.alphabetical](syntax.md#phrases)). They MUST pass when both values are strings and the left one comes before, or after, the right one, or for the last two is the same or comes before, or after. Strings are compared code point by code point, so an uppercase ASCII letter comes before a lowercase one, and a character above U+FFFF after any character below it. Equal strings fail the first two and pass the last two. Anything but two strings, two numbers included, MUST fail with `unusable`, and the rest is as [compare.fail](#compare) says.
 
@@ -1801,25 +1963,81 @@ Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#whe
 
 `any_of` takes named options, each a list of checks that must all pass, and passes when one of its options does.
 
-**[any_of.pass]** It passes when every check of at least one option passes.
+**[any_of.pass]** It MUST pass when every check of at least one option passes, unless a ref fails the whole row as [any_of.refs](#any_of) says, and fail otherwise.
 
-**[any_of.cause]** Each option that fails has a cause: `value` when one of its `present` checks found its field missing, and otherwise the first, in the order of [causes](#causes), among its checks, or `value`. The row takes the first among its options.
+<!-- examples: any_of.pass -->
 
-**[any_of.refs]** A ref that ends anything but `found`, as [value.ref](#values) says, fails the checks that read it, and so their option, but not the others: when another option passes, so does the row. A ref that reads the wrong kind of value for its check, like a `values` ref that isn't a list, fails the row as `unusable`, even when another option passes.
+**Examples**
 
-**[any_of.inputs]** The row shows every path any option reads, once each, sorted by name. For an `every` or `some` in an option, that's its list, with the whole items, and the names it reads.
+| Check                                                                         | Input                                                         | Result    |
+|-------------------------------------------------------------------------------|---------------------------------------------------------------|-----------|
+| `safe: type is "Chore"`<br>`standard: ['type is "Story"', 'state is "Done"']` | `{"things": [{"id": "t1", "type": "Chore"}]}`                 | satisfied |
+| `dated: due is a date`<br>`text: note is a non-empty string`                  | `{"things": [{"id": "t1", "due": "next week", "note": "n"}]}` | satisfied |
+
+<!-- end examples -->
+
+**[any_of.cause]** A failed row MUST take the first, in the order of [Causes](#causes), among the causes of its options. An option's cause is `value` when one of its `present` checks fails with `value`, and otherwise the first among the causes of its checks that failed. The option's entry under `failures` SHOULD have that cause.
+
+Follows from:
+
+- [present.missing](#present): a `present` check fails with `value` when its field is missing or `null`.
+
+<!-- examples: any_of.cause -->
+
+**Examples**
+
+| Check                                                                         | Input                                         | Result                                                   |
+|-------------------------------------------------------------------------------|-----------------------------------------------|----------------------------------------------------------|
+| `safe: type is "Chore"`<br>`standard: ['type is "Story"', 'state is "Done"']` | `{"things": [{"id": "t1", "state": "Done"}]}` | absent, safe: type is missing; standard: type is missing |
+| `a: ['x exists', 'x is 1']`<br>`b: y is 1`                                    | `{"things": [{"id": "t1", "y": 2}]}`          | value, a: x is missing; b: y is 2                        |
+
+<!-- end examples -->
+
+**[any_of.refs]** A ref that ends anything but `found` MUST fail the checks that read it, and so their option, but not the other options, so the row MUST pass when another option passes. A ref that reads the wrong kind of value for its check, like a `values` ref that isn't a list, MUST fail the row as `unusable`, even when another option passes.
+
+Follows from:
+
+- [value.ref](#values): a check that reads a ref that ends anything but `found` fails with the ref's outcome.
+
+**[any_of.inputs]** The row's `inputs` MUST hold the paths each check of each option reads, named and filled as the row of that check alone would list them, once each, sorted by name.
+
+Follows from:
+
+- [walk.inputs](#every-and-some): what an `every` or a `some` in an option lists.
+- [location.merged](#where-a-value-was-read): when two reads give one entry, and the order after the name.
+
+<!-- examples: any_of.inputs -->
+
+**Examples**
+
+| Check                                                                         | Input                                         | Result                               |
+|-------------------------------------------------------------------------------|-----------------------------------------------|--------------------------------------|
+| `safe: type is "Chore"`<br>`standard: ['type is "Story"', 'state is "Done"']` | `{"things": [{"id": "t1", "type": "Chore"}]}` | satisfied<br>inputs: `state`, `type` |
+
+<!-- end examples -->
 
 ## `all_of`
 
 `all_of` takes `checks`, a list of basic checks, and `assertions`, the text of each one. It's what a check written as several sentences reads into, joined with `and` or listed under `assert`, see [sentence.assert.list](syntax.md#the-shape-of-a-sentence). It's one check, with one row per subject, because its sentences say one thing together, and a policy that wants a row for each writes them as separate checks.
 
-**[all_of.pass]** It passes when every one of its checks passes.
+**[all_of.pass]** It MUST pass when every one of its checks passes, and fail otherwise.
 
-**[all_of.cause]** When it fails, its cause is the first, in the order of [causes](#causes), among the checks that failed.
+**[all_of.cause]** When it fails, its cause MUST be the first, in the order of [Causes](#causes), among the causes of the checks that failed.
 
-**[all_of.inputs]** The row shows every path any of its checks reads, once each, sorted by name.
+**[all_of.inputs]** The row's `inputs` MUST hold the paths each of its checks reads, named and filled as the row of that check alone would list them, once each, sorted by name.
 
-**[all_of.failed_assertions]** The row's `failures` has an `assertion` entry for each sentence that failed, in the order they were written, with its own `cause`, `inputs`, `message` and `locations` in the policy, and has none when the check passes. A sentence that walks a list has its items under it. When a ref one of them reads can't be used, that one is listed with cause `unusable` and the others with their own causes.
+Follows from:
+
+- [walk.inputs](#every-and-some): what a sentence with `every` or `some` lists.
+- [location.merged](#where-a-value-was-read): when two reads give one entry, and the order after the name.
+
+**[all_of.failed_assertions]** A failed row's `failures` SHOULD have an `assertion` entry for each sentence that failed, with its own `cause`, `inputs`, `message` and `locations` in the policy, so a sentence that reads a ref that can't be used has the cause `unusable` while the others keep their own.
+
+Follows from:
+
+- [row.parts](#what-a-row-shows): a row that passed has no `failures`, and each entry has its own cause.
+- [row.parts.order](#what-a-row-shows): the sentences come in the order written, and a sentence that walks a list has its items under it.
+- [row.parts.locations](#what-a-row-shows): where each sentence sits in the policy.
 
 ## `every` and `some`
 
@@ -3070,7 +3288,13 @@ Follows from:
 
 **[require.some.parent]** Under `some`, a child subject ([subjects.chain](#requirements)) needs a passing subject under each parent: every parent that has a subject in scope must have at least one that passes every check by itself, and the requirement isn't met when one has none. The parent is the direct parent, the one whose id is the last in `in` ([subjects.chain.levels](#requirements)), so with release, artifact and signature, each artifact needs a passing signature. A parent with no subject in scope isn't decided here: it fails its own `$min_subjects` row, or passes it with `min_subjects: 0`, and then it is skipped. The rows under a parent that has a passing subject aren't violations and aren't counted in `causes`, and every failing row under a parent that has none is, with the parent under `in`. Ergo adds no row of its own for a parent. Subjects that have no `in`, the ones of a subject that isn't a child subject, a subject that narrows one of those, and a `from` line with `every` that reads from the input like `every commits.pull_requests`, are one group, as [require] says.
 
-**[min_subjects]** `min_subjects` is a whole number from 0 to 1,000,000, and 1 by default. The `$min_subjects` row passes when `from` could be read and at least that many subjects are left after the subject's filters. Its input is the number left. Otherwise it fails with `value`, or with the cause in [subjects.from.unreadable].
+**[min_subjects]** `min_subjects` MUST be a whole number from 0 to 1,000,000, and MUST be read as 1 when it isn't written. Anything else written there MUST make the requirement written wrong, with one problem under `min_subjects`: `number with more than 15 significant digits` or `number out of range` for a number that [sentence.value.scalar](syntax.md#values) refuses for that reason, and otherwise `not a whole number from 0 to 1000000`, whatever its type, `null`, text, `true` and an object included. The `$min_subjects` row MUST pass when `from` could be read and at least that many subjects are left after the subject's filters, and its input MUST be the number left. Otherwise it MUST fail with `value`, or with the cause [subjects.from.unreadable](#requirements) gives.
+
+Follows from:
+
+- [value.number](#values): a number in the policy with more than 15 significant digits is written wrong.
+- [well_formed](#requirements): a requirement written wrong gets only its `$well_formed` row.
+- [added.inputs](syntax.md#checks-ergo-adds): the name of the row's input.
 
 **[unique_ids]** A subject whose id is missing or `null` MUST count as a subject without an id, so the `$unique_ids` row fails for it, because the report would write its id as `null` and its rows couldn't say which subject they are about. Any other value that an `identified_by` path reads MUST count as an id, an empty string, `0`, `false`, `[]` and `{}` included.
 
@@ -3399,7 +3623,11 @@ Follows from:
 - `not_applicable` when it would otherwise be met but no subject is in scope, which only happens with `min_subjects: 0`
 - `met` otherwise
 
-**[compliant]** The report is `compliant` when it has at least one requirement and none is `not_met`. A policy with no requirements is never compliant, because it doesn't check anything, and its report has Ergo's own requirement `$policy`, which is never met ([policy.no_requirements](syntax.md#policies)).
+**[compliant]** The report MUST be `compliant` when it has at least one requirement and none is `not_met`, and MUST NOT be otherwise.
+
+Follows from:
+
+- [policy.no_requirements](syntax.md#policies), [status](#statuses): a policy with no requirements gets Ergo's own requirement `$policy`, whose `$well_formed` row fails, so it is `not_met` and the report is never compliant.
 
 **[report.requirements]** The report MUST have an entry for each requirement, by name. An entry has:
 

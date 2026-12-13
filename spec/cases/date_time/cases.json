@@ -7046,6 +7046,9 @@
           "any_of.pass",
           "date_time.fail"
         ],
+        "shown": [
+          "any_of.pass"
+        ],
         "input": {
           "things": [
             {

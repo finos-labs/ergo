@@ -1405,6 +1405,7 @@
       {
         "description": "passes on 1 and 1.0",
         "rules": ["sentence.phrase.is", "sentence.value.path", "value.equal", "compare.inputs"],
+        "shown": ["compare.inputs"],
         "input": {"things": [{"id": "t1", "x": 1, "y": 1.0}]},
         "results": [
           {
@@ -8784,7 +8785,8 @@
     "cases": [
       {
         "description": "passes on 6",
-        "rules": ["sentence.phrase.order", "sentence.value.scalar", "path.inputs"],
+        "rules": ["sentence.phrase.order", "sentence.value.scalar", "path.inputs", "compare.inputs"],
+        "shown": ["compare.inputs"],
         "input": {"things": [{"id": "t1", "x": 6}]},
         "results": [
           {
@@ -19553,6 +19555,7 @@
       {
         "description": "fails as value on a list with an item",
         "rules": ["sentence.phrase.empty", "empty_string_or_list.fail"],
+        "shown": ["empty_string_or_list.fail"],
         "input": {"things": [{"id": "t1", "x": [1]}]},
         "results": [
           {
@@ -19859,6 +19862,7 @@
       {
         "description": "fails as unusable on false",
         "rules": ["sentence.phrase.empty", "empty_string_or_list.fail"],
+        "shown": ["empty_string_or_list.fail"],
         "input": {"things": [{"id": "t1", "x": false}]},
         "results": [
           {
@@ -20222,6 +20226,7 @@
       {
         "description": "fails as unusable on an object with keys",
         "rules": ["sentence.phrase.empty", "empty_string_or_list.fail"],
+        "shown": ["empty_string_or_list.fail"],
         "input": {"things": [{"id": "t1", "x": {"a": 1}}]},
         "results": [
           {
@@ -23494,6 +23499,7 @@
       {
         "description": "fails as absent when the field on the right is missing",
         "rules": ["sentence.phrase.starts", "compare.text", "compare.fail"],
+        "shown": ["compare.text"],
         "input": {"things": [{"id": "t1", "x": "ab"}]},
         "results": [
           {
@@ -23560,7 +23566,7 @@
       {
         "description": "passes on an empty string on the right",
         "rules": ["sentence.phrase.starts", "compare.text"],
-        "shown": ["sentence.phrase.starts"],
+        "shown": ["sentence.phrase.starts", "compare.text"],
         "input": {"things": [{"id": "t1", "x": "ab", "p": ""}]},
         "results": [
           {
@@ -23594,7 +23600,7 @@
       {
         "description": "fails as value when the right side is longer",
         "rules": ["sentence.phrase.starts", "compare.text"],
-        "shown": ["sentence.phrase.starts"],
+        "shown": ["sentence.phrase.starts", "compare.text"],
         "input": {"things": [{"id": "t1", "x": "ab", "p": "abc"}]},
         "results": [
           {
@@ -44383,6 +44389,7 @@
       {
         "description": "passes when the numbers are far apart",
         "rules": ["sentence.phrase.within", "compare.within", "sentence.value.path"],
+        "shown": ["compare.within"],
         "input": {"things": [{"id": "t1", "x": 1, "y": 5}]},
         "results": [
           {
@@ -44417,6 +44424,7 @@
       {
         "description": "fails as value when they are close",
         "rules": ["sentence.phrase.within", "compare.within", "sentence.value.path"],
+        "shown": ["compare.within"],
         "input": {"things": [{"id": "t1", "x": 1, "y": 1.5}]},
         "results": [
           {
@@ -44484,6 +44492,7 @@
       {
         "description": "fails as unusable when the right is a string",
         "rules": ["sentence.phrase.within", "compare.within", "sentence.value.path"],
+        "shown": ["compare.within"],
         "input": {"things": [{"id": "t1", "x": 1, "y": "1"}]},
         "results": [
           {
