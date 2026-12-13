@@ -3608,6 +3608,7 @@
           "for.try",
           "for.pass",
           "for.inputs",
+          "for.inputs.lists",
           "for.failed_items",
           "sentence.for.alias",
           "sentence.for.scope",
@@ -7658,6 +7659,7 @@
           "sentence.for.pick",
           "for.pick",
           "for.inputs",
+          "for.inputs.lists",
           "for.failed_items",
           "sentence.for.line",
           "for.try",
@@ -7730,6 +7732,7 @@
           "sentence.for.pick",
           "for.pick",
           "for.inputs",
+          "for.inputs.lists",
           "for.failed_items",
           "for.second_items",
           "for.try",
@@ -7866,6 +7869,7 @@
         "rules": [
           "sentence.for.pick",
           "for.pick",
+          "for.pick.failures",
           "for.inputs",
           "for.failed_items"
         ],
@@ -8429,6 +8433,7 @@
         "rules": [
           "sentence.for.pick",
           "for.pick",
+          "for.pick.failures",
           "for.inputs",
           "for.failed_items"
         ],
@@ -8527,6 +8532,7 @@
           "sentence.for.pick",
           "for.pick",
           "for.inputs",
+          "for.inputs.lists",
           "for.failed_items",
           "sentence.path.index"
         ],
@@ -8683,6 +8689,7 @@
         "rules": [
           "sentence.for.pick",
           "for.pick",
+          "for.pick.failures",
           "for.inputs",
           "for.failed_items",
           "sentence.path.index"
@@ -9079,6 +9086,7 @@
         "rules": [
           "sentence.for.pick",
           "for.pick",
+          "for.pick.failures",
           "for.inputs",
           "for.failed_items"
         ],
@@ -9216,6 +9224,7 @@
           "sentence.for.pick",
           "for.pick",
           "for.inputs",
+          "for.inputs.lists",
           "for.failed_items",
           "compare.alphabetical",
           "sentence.path.index"
@@ -11074,6 +11083,7 @@
         "rules": [
           "for.shared_failures",
           "for.pick",
+          "for.pick.second_item",
           "for.walk"
         ],
         "shown": ["for.shared_failures"]
@@ -11154,6 +11164,7 @@
         "rules": [
           "for.shared_failures",
           "for.pick",
+          "for.pick.second_item",
           "for.walk"
         ]
       },
@@ -11234,6 +11245,7 @@
         "rules": [
           "for.shared_failures",
           "for.pick",
+          "for.pick.second_item",
           "for.walk"
         ]
       },
@@ -11312,6 +11324,7 @@
         "rules": [
           "for.shared_failures",
           "for.pick",
+          "for.pick.second_item",
           "for.walk"
         ]
       }
@@ -11417,6 +11430,7 @@
         "rules": [
           "for.shared_failures",
           "for.pick",
+          "for.pick.second_item",
           "for.walk"
         ]
       }
@@ -11522,6 +11536,7 @@
         "rules": [
           "for.shared_failures",
           "for.pick",
+          "for.pick.second_item",
           "for.walk"
         ]
       }
@@ -17749,6 +17764,7 @@
         "description": "passes, and the subs under the item whose left out aren't shown",
         "rules": [
           "for.inputs",
+          "for.inputs.lists",
           "for.walk",
           "sentence.for.line"
         ],
@@ -18589,6 +18605,7 @@
         "description": "shows nothing of the second item under the value that's missing, and fails as absent",
         "rules": [
           "for.inputs",
+          "for.inputs.lists",
           "for.walk",
           "sentence.for.line"
         ],
@@ -20552,6 +20569,7 @@
         "description": "is listed under the parent's whole name",
         "rules": [
           "for.inputs",
+          "for.inputs.lists",
           "for.pass"
         ],
         "input": {
@@ -20670,6 +20688,7 @@
         "description": "keeps the dollar in the name of its list and of its failed items",
         "rules": [
           "for.inputs",
+          "for.inputs.lists",
           "for.failed_items"
         ],
         "input": {
@@ -29512,7 +29531,7 @@
     "cases": [
       {
         "description": "an empty second list fails as absent and lists no failed item",
-        "rules": ["sentence.for.pick", "for.pick", "for.inputs", "for.failed_items"],
+        "rules": ["sentence.for.pick", "for.pick", "for.pick.second_item", "for.inputs", "for.inputs.lists", "for.failed_items"],
         "input": {
           "things": [
             {
@@ -29586,7 +29605,7 @@
       },
       {
         "description": "a first item that matches nothing fails as absent and lists no failed item",
-        "rules": ["sentence.for.pick", "for.pick", "for.inputs", "for.failed_items"],
+        "rules": ["sentence.for.pick", "for.pick", "for.pick.second_item", "for.inputs", "for.inputs.lists", "for.failed_items"],
         "input": {
           "things": [
             {
@@ -29672,7 +29691,7 @@
       },
       {
         "description": "a first item that fails its check is listed and one that matches nothing is not",
-        "rules": ["sentence.for.pick", "for.pick", "for.inputs", "for.failed_items"],
+        "rules": ["sentence.for.pick", "for.pick", "for.pick.second_item", "for.inputs", "for.failed_items"],
         "input": {
           "things": [
             {
@@ -29805,7 +29824,7 @@
       },
       {
         "description": "an empty first list still shows the second list in inputs",
-        "rules": ["sentence.for.pick", "for.pick", "for.inputs", "for.failed_items"],
+        "rules": ["sentence.for.pick", "for.pick", "for.pick.second_item", "for.inputs", "for.inputs.lists", "for.failed_items"],
         "input": {
           "things": [
             {
@@ -30377,7 +30396,7 @@
     "cases": [
       {
         "description": "one first item fails as ambiguous and the other as absent, each with its own second list failure",
-        "rules": ["for.pick", "for.failed_items", "sentence.for.pick"],
+        "rules": ["for.pick", "for.pick.second_item", "for.failed_items", "sentence.for.pick"],
         "input": {
           "things": [
             {
@@ -42476,7 +42495,7 @@
     "cases": [
       {
         "description": "reads the root once, before any item, names it once with no item in front, and lists every item that failed",
-        "rules": ["for.flaws", "walk.flaws"],
+        "rules": ["for.flaws", "walk.flaws", "walk.flaws.message", "walk.flaws.root"],
         "input": {"prs": [{"id": "p0", "z": "s", "xs": [{"v": 1}, {"v": 2}]}]},
         "results": [
           {
@@ -42660,7 +42679,7 @@
       },
       {
         "description": "names the root first, then the empty list, and fails with the worse cause",
-        "rules": ["for.flaws", "walk.flaws"],
+        "rules": ["for.flaws", "walk.flaws", "walk.flaws.message", "walk.flaws.root"],
         "input": {"prs": [{"id": "p0", "z": "s", "xs": []}]},
         "results": [
           {
@@ -42872,7 +42891,7 @@
     "cases": [
       {
         "description": "fails on an empty list too",
-        "rules": ["for.flaws", "walk.flaws"],
+        "rules": ["for.flaws", "walk.flaws", "walk.flaws.root"],
         "input": {"prs": [{"id": "p0", "z": "s", "xs": []}]},
         "results": [
           {
@@ -43032,7 +43051,7 @@
     "cases": [
       {
         "description": "fails on an empty list when the field is missing, and names it once",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.phrases", "for.flaws"],
         "input": {"prs": [{"id": "p0", "xs": []}]},
         "results": [
           {
@@ -43262,7 +43281,7 @@
       },
       {
         "description": "fails on an empty list when the field is null, and names it once",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.phrases", "for.flaws"],
         "input": {"prs": [{"id": "p0", "z": null, "xs": []}]},
         "results": [
           {
@@ -43492,7 +43511,7 @@
       },
       {
         "description": "fails on an empty list when the field is text where a number or a list is read, and passes where the field is a key",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.phrases", "for.flaws"],
         "input": {"prs": [{"id": "p0", "z": "s", "xs": []}]},
         "results": [
           {
@@ -43706,7 +43725,7 @@
       },
       {
         "description": "fails on an empty list when the field is a number where a list or a key is read, and where it is compared with 1, because a sentence that doesn't read the alias still runs",
-        "rules": ["for.flaws", "for.if_any", "for.roots"],
+        "rules": ["for.flaws", "for.if_any", "for.roots", "for.roots.phrases"],
         "input": {"prs": [{"id": "p0", "z": 3, "xs": []}]},
         "results": [
           {
@@ -43936,7 +43955,7 @@
       },
       {
         "description": "fails on an empty list when the field is an object, and says what it says with items",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.phrases", "for.flaws"],
         "input": {"prs": [{"id": "p0", "z": {"a": 1}, "xs": []}]},
         "results": [
           {
@@ -44182,7 +44201,7 @@
     "cases": [
       {
         "description": "names a missing field once, with no item in front",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.item_names", "for.flaws"],
         "input": {"prs": [{"id": "p0", "xs": [{"v": 1, "t": {"a": 1}}, {"v": 2, "t": {"a": 2}}]}]},
         "results": [
           {
@@ -44485,7 +44504,7 @@
       },
       {
         "description": "names a field of the wrong type once, with no item in front, and lists every item that failed",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.failures", "for.roots.item_names", "for.flaws"],
         "input": {"prs": [{"id": "p0", "z": 3, "xs": [{"v": 1, "t": {"a": 1}}, {"v": 2, "t": {"a": 2}}]}]},
         "results": [
           {
@@ -44788,7 +44807,7 @@
       },
       {
         "description": "names a field that is an object once, with no item in front",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.item_names", "for.flaws"],
         "input": {"prs": [{"id": "p0", "z": {"a": 1}, "xs": [{"v": 1, "t": {"a": 1}}, {"v": 2, "t": {"a": 2}}]}]},
         "results": [
           {
@@ -45103,7 +45122,7 @@
       },
       {
         "description": "names the field first and then the empty list, with the worse cause",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.cause", "for.roots.phrases", "for.flaws"],
         "input": {"prs": [{"id": "p0", "z": 3, "xs": []}]},
         "results": [
           {
@@ -45401,7 +45420,7 @@
       },
       {
         "description": "names a field that is an object first and then the empty list",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.phrases", "for.flaws"],
         "input": {"prs": [{"id": "p0", "z": {"a": 1}, "xs": []}]},
         "results": [
           {
@@ -45716,7 +45735,7 @@
     "cases": [
       {
         "description": "fails on an empty list, and names each root once",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.phrases", "for.flaws"],
         "input": {"prs": [{"id": "p0", "c": {"z": "s"}, "xs": []}], "top": {"q": "s"}},
         "results": [
           {
@@ -46091,7 +46110,7 @@
       },
       {
         "description": "fails on an empty list when the part's field is null or $input's is missing, and names each once",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.phrases", "for.flaws"],
         "input": {"prs": [{"id": "p0", "c": {"z": null}, "xs": []}], "top": {}},
         "results": [
           {
@@ -46466,7 +46485,7 @@
       },
       {
         "description": "fails on an empty list when the part's field or $input's is an object",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.phrases", "for.flaws"],
         "input": {"prs": [{"id": "p0", "c": {"z": {"a": 1}}, "xs": []}], "top": {"q": {"a": 1}}},
         "results": [
           {
@@ -46859,7 +46878,7 @@
     "cases": [
       {
         "description": "fails on an empty list when the field is missing, and names it once",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.phrases", "for.flaws"],
         "input": {"prs": [{"id": "p0", "xs": []}]},
         "results": [
           {
@@ -47540,7 +47559,7 @@
       },
       {
         "description": "fails on an empty list when the field is null, and names it once",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.phrases", "for.flaws"],
         "input": {"prs": [{"id": "p0", "z": null, "xs": []}]},
         "results": [
           {
@@ -48221,7 +48240,7 @@
       },
       {
         "description": "fails on an empty list when the field is text, and names it once",
-        "rules": ["for.flaws", "for.if_any", "for.roots"],
+        "rules": ["for.flaws", "for.if_any", "for.roots", "for.roots.message", "for.roots.phrases"],
         "input": {"prs": [{"id": "p0", "z": "s", "xs": []}]},
         "results": [
           {
@@ -48902,7 +48921,7 @@
       },
       {
         "description": "fails on an empty list when the field is an object, and names it once",
-        "rules": ["for.flaws", "for.if_any", "for.roots"],
+        "rules": ["for.flaws", "for.if_any", "for.roots", "for.roots.message", "for.roots.phrases"],
         "input": {"prs": [{"id": "p0", "z": {"a": 1}, "xs": []}]},
         "results": [
           {
@@ -49639,7 +49658,7 @@
       },
       {
         "description": "fails on an empty list when the field is a number that doesn't match, because a sentence that doesn't read the alias still runs",
-        "rules": ["for.flaws", "for.if_any", "for.roots"],
+        "rules": ["for.flaws", "for.if_any", "for.roots", "for.roots.phrases"],
         "input": {"prs": [{"id": "p0", "z": 3, "xs": []}]},
         "results": [
           {
@@ -50097,7 +50116,7 @@
       },
       {
         "description": "names a field that is text once, with one item",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.phrases", "for.flaws"],
         "input": {"prs": [{"id": "p0", "z": "s", "xs": [{"v": 1}]}]},
         "results": [
           {
@@ -50856,7 +50875,7 @@
     "cases": [
       {
         "description": "fails on an empty list when the field is text, and names it before the list",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.phrases", "for.flaws"],
         "input": {"prs": [{"id": "p0", "z": "s", "xs": []}]},
         "results": [
           {
@@ -51500,7 +51519,7 @@
       },
       {
         "description": "names a field that is text once, with no item in front, with two items",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.item_names", "for.flaws"],
         "input": {"prs": [{"id": "p0", "z": "s", "xs": [{"v": 1}, {"v": 2}]}]},
         "results": [
           {
@@ -52088,7 +52107,7 @@
     "cases": [
       {
         "description": "fails on an empty list when each root is text, and names it once",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.earlier_alias", "for.roots.phrases", "for.flaws"],
         "input": {"prs": [{"id": "p0", "c": {"z": "s"}, "ys": [{"z": "s"}], "xs": []}], "top": {"q": "s"}},
         "results": [
           {
@@ -52541,7 +52560,7 @@
       },
       {
         "description": "names each root that is text once, with one item",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.earlier_alias", "for.roots.phrases", "for.flaws"],
         "input": {"prs": [{"id": "p0", "c": {"z": "s"}, "ys": [{"z": "s"}], "xs": [{"v": 1}]}], "top": {"q": "s"}},
         "results": [
           {
@@ -53042,7 +53061,7 @@
       },
       {
         "description": "fails on an empty list when the part, $input and the alias are null",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.earlier_alias", "for.roots.phrases", "for.flaws"],
         "input": {"prs": [{"id": "p0", "c": {"z": null}, "ys": [{"z": null}], "xs": []}], "top": {"q": null}},
         "results": [
           {
@@ -53501,7 +53520,7 @@
     "cases": [
       {
         "description": "fails on an empty list and names both roots, the worse cause first",
-        "rules": ["for.flaws", "for.if_any", "for.roots"],
+        "rules": ["for.flaws", "for.if_any", "for.roots", "for.roots.message", "for.roots.cause", "for.roots.phrases"],
         "input": {"prs": [{"id": "p0", "z": "s", "xs": []}]},
         "results": [
           {
@@ -53736,7 +53755,7 @@
       },
       {
         "description": "names both roots once, with one item",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.phrases", "for.flaws"],
         "input": {"prs": [{"id": "p0", "z": "s", "xs": [{"v": 1}]}]},
         "results": [
           {
@@ -53995,7 +54014,7 @@
       },
       {
         "description": "fails on an empty list when the field is true where a number, text or a time is read",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.phrases", "for.flaws"],
         "input": {"prs": [{"id": "p0", "z": true, "zb": 1, "xs": []}]},
         "results": [
           {
@@ -54236,8 +54255,8 @@
     "cases": [
       {
         "description": "names a key of the wrong type once under its first item, on an empty list too",
-        "rules": ["for.roots", "for.flaws"],
-        "shown": ["for.roots"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.earlier_alias", "for.roots.phrases", "for.flaws"],
+        "shown": ["for.roots.earlier_alias"],
         "input": {"prs": [{"id": "p0", "ks": [3], "xs": []}]},
         "results": [
           {
@@ -54286,7 +54305,7 @@
       },
       {
         "description": "names a null key once under its first item, with items",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.earlier_alias", "for.flaws"],
         "input": {"prs": [{"id": "p0", "ks": [null], "xs": [{"v": 1, "t": {"a": 1}}, {"v": 2, "t": {"a": 2}}]}]},
         "results": [
           {
@@ -54423,7 +54442,7 @@
     "cases": [
       {
         "description": "names the first step that can't be read",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.phrases", "for.flaws"],
         "input": {"prs": [{"id": "p0", "w": "s", "xs": []}]},
         "results": [
           {
@@ -54631,7 +54650,7 @@
       },
       {
         "description": "names a missing step",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.phrases", "for.flaws"],
         "input": {"prs": [{"id": "p0", "w": {}, "xs": []}]},
         "results": [
           {
@@ -54839,7 +54858,7 @@
       },
       {
         "description": "passes when a step is a list that the count walks",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.phrases", "for.flaws"],
         "input": {"prs": [{"id": "p0", "w": [{"z": 1}], "xs": []}]},
         "results": [
           {
@@ -54947,7 +54966,7 @@
       },
       {
         "description": "names an object at the end of the path, with or without a whose",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.phrases", "for.flaws"],
         "input": {"prs": [{"id": "p0", "w": {"z": {"a": 1}}, "xs": []}]},
         "results": [
           {
@@ -55170,7 +55189,7 @@
     "cases": [
       {
         "description": "fails on an empty list, as it does with items",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.earlier_alias", "for.roots.phrases", "for.flaws"],
         "input": {"prs": [{"id": "p0", "ks": [{"a": 1}], "xs": []}]},
         "results": [
           {
@@ -55386,7 +55405,7 @@
       },
       {
         "description": "with items",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.earlier_alias", "for.flaws"],
         "input": {"prs": [{"id": "p0", "ks": [{"a": 1}], "xs": [{"v": 1}, {"v": 2}]}]},
         "results": [
           {
@@ -55638,7 +55657,7 @@
     "cases": [
       {
         "description": "names each field once, and not again after them, with items",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.message", "for.flaws"],
         "input": {"prs": [{"id": "p0", "zb": "s", "za": 3, "ys": [{"v": 1}, {"v": 2}]}]},
         "results": [
           {
@@ -55865,7 +55884,7 @@
       },
       {
         "description": "names each field once on an empty list",
-        "rules": ["for.roots", "for.flaws"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.phrases", "for.flaws"],
         "input": {"prs": [{"id": "p0", "zb": "s", "za": 3, "ys": []}]},
         "results": [
           {
@@ -58867,7 +58886,8 @@
           }
         ],
         "rules": [
-          "for.roots"
+          "for.roots",
+          "for.roots.message"
         ]
       }
     ],
@@ -59274,7 +59294,8 @@
           }
         ],
         "rules": [
-          "for.roots"
+          "for.roots",
+          "for.roots.message"
         ]
       }
     ],
@@ -59405,9 +59426,10 @@
           }
         ],
         "rules": [
-          "for.roots"
+          "for.roots",
+          "for.roots.message"
         ],
-        "shown": ["for.roots"]
+        "shown": ["for.roots.message"]
       }
     ],
     "description": "a second for line over a root list that can't be read",
@@ -59652,7 +59674,8 @@
         ],
         "rules": [
           "path.start",
-          "for.roots"
+          "for.roots",
+          "for.roots.item_names"
         ]
       }
     ],
@@ -60063,6 +60086,7 @@
         "description": "an empty list fails as value",
         "rules": [
           "for.roots",
+          "for.roots.phrases",
           "for.flaws",
           "walk.right",
           "walk.right.fail"
@@ -61112,7 +61136,8 @@
         "description": "the tied items are named and the cause is ambiguous",
         "rules": [
           "for.roots",
-          "for.pick"
+          "for.pick",
+          "for.pick.failures"
         ],
         "input": {
           "prs": [
@@ -61325,7 +61350,8 @@
         "description": "the tied items are named and the cause is ambiguous",
         "rules": [
           "for.roots",
-          "for.pick"
+          "for.pick",
+          "for.pick.failures"
         ],
         "input": {
           "prs": [
@@ -61538,7 +61564,8 @@
         "description": "the tied items are named and the cause is ambiguous",
         "rules": [
           "for.roots",
-          "for.pick"
+          "for.pick",
+          "for.pick.failures"
         ],
         "input": {
           "prs": [
@@ -61751,7 +61778,8 @@
         "description": "the tied items are named and the cause is ambiguous",
         "rules": [
           "for.roots",
-          "for.pick"
+          "for.pick",
+          "for.pick.failures"
         ],
         "input": {
           "prs": [
@@ -61964,7 +61992,8 @@
         "description": "the params are named first and the cause is ambiguous",
         "rules": [
           "for.roots",
-          "for.pick"
+          "for.pick",
+          "for.pick.failures"
         ],
         "input": {
           "prs": [
@@ -62205,7 +62234,8 @@
         "description": "the params are named first and the cause is ambiguous",
         "rules": [
           "for.roots",
-          "for.pick"
+          "for.pick",
+          "for.pick.failures"
         ],
         "input": {
           "prs": [
@@ -63482,10 +63512,11 @@
         "description": "the part is missing",
         "rules": [
           "for.roots",
+          "for.roots.phrases",
           "walk.right",
           "tally.whose"
         ],
-        "shown": ["for.roots"],
+        "shown": ["for.roots.phrases"],
         "input": {
           "prs": [
             {
@@ -64912,7 +64943,7 @@
       },
       {
         "description": "an item without the name fails as absent",
-        "rules": ["for.roots", "tally.walk", "walk.lists"],
+        "rules": ["for.roots", "for.roots.message", "tally.walk", "walk.lists"],
         "input": {"prs": [{"id": "p0", "xs": [{"v": 1}], "c": [{"z": 1}, {}]}], "lst": [{"z": 1}, {}]},
         "results": [
           {
@@ -65432,7 +65463,7 @@
       },
       {
         "description": "an item without the name fails as absent and names the item",
-        "rules": ["walk.right", "walk.right.fail", "walk.right.inputs", "for.roots", "for.inputs"],
+        "rules": ["walk.right", "walk.right.fail", "walk.right.inputs", "for.roots", "for.roots.message", "for.inputs"],
         "input": {"cs": [{"id": "c1", "rows": [{"v": "bob", "ws": [{"x": "bob"}]}], "ms": [{"ys": [{"v": "bob"}]}], "os": [{"name": "ann"}, {}]}]},
         "results": [
           {
@@ -66270,7 +66301,7 @@
     "cases": [
       {
         "description": "a list of names of more than one kind fails as unusable and is said once",
-        "rules": ["message.items", "walk.right.fail", "for.roots"],
+        "rules": ["message.items", "walk.right.fail", "for.roots", "for.roots.message"],
         "input": {"cs": [{"id": "c1", "rows": [{"v": "bob", "n": 2}, {"v": "ann", "n": 2}], "ms": [{"ws": [{"v": "bob", "n": 2}, {"v": "ann", "n": 2}]}], "os": [{"name": "bob", "k": 1}, {"name": 3, "k": "a"}]}], "os": [{"name": "bob", "k": 1}, {"name": 3, "k": "a"}]},
         "results": [
           {
@@ -66664,7 +66695,7 @@
       },
       {
         "description": "an item without the name fails as absent and is said once",
-        "rules": ["message.items", "walk.right.fail", "for.roots"],
+        "rules": ["message.items", "walk.right.fail", "for.roots", "for.roots.message"],
         "input": {"cs": [{"id": "c1", "rows": [{"v": "bob", "n": 2}, {"v": "ann", "n": 2}], "ms": [{"ws": [{"v": "bob", "n": 2}, {"v": "ann", "n": 2}]}], "os": [{"name": "bob", "k": 1}, {"k": 1}]}], "os": [{"name": "bob", "k": 1}, {"k": 1}]},
         "results": [
           {
@@ -67058,7 +67089,7 @@
       },
       {
         "description": "an item whose name is null fails as null and is said once",
-        "rules": ["message.items", "walk.right.fail", "for.roots"],
+        "rules": ["message.items", "walk.right.fail", "for.roots", "for.roots.message"],
         "input": {"cs": [{"id": "c1", "rows": [{"v": "bob", "n": 2}, {"v": "ann", "n": 2}], "ms": [{"ws": [{"v": "bob", "n": 2}, {"v": "ann", "n": 2}]}], "os": [{"name": "bob", "k": 1}, {"name": null, "k": null}]}], "os": [{"name": "bob", "k": 1}, {"name": null, "k": null}]},
         "results": [
           {
@@ -67452,7 +67483,7 @@
       },
       {
         "description": "items that aren't objects fail as unusable and are said once",
-        "rules": ["message.items", "walk.right.fail", "for.roots"],
+        "rules": ["message.items", "walk.right.fail", "for.roots", "for.roots.message"],
         "input": {"cs": [{"id": "c1", "rows": [{"v": "bob", "n": 2}, {"v": "ann", "n": 2}], "ms": [{"ws": [{"v": "bob", "n": 2}, {"v": "ann", "n": 2}]}], "os": [1, 2]}], "os": [1, 2]},
         "results": [
           {
@@ -67846,7 +67877,7 @@
       },
       {
         "description": "a part that is text fails as unusable and is said once",
-        "rules": ["message.items", "walk.right.fail", "for.roots"],
+        "rules": ["message.items", "walk.right.fail", "for.roots", "for.roots.message"],
         "input": {"cs": [{"id": "c1", "rows": [{"v": "bob", "n": 2}, {"v": "ann", "n": 2}], "ms": [{"ws": [{"v": "bob", "n": 2}, {"v": "ann", "n": 2}]}], "os": "s"}], "os": "s"},
         "results": [
           {
@@ -68234,6 +68265,7 @@
         "description": "an item without the name it reads is named after the root, without the root",
         "rules": [
           "for.roots",
+          "for.roots.message",
           "message.items"
         ],
         "input": {"cs": [{"id": "c1", "os": [{"name": "bob"}, {}], "rows": [{"v": "bob"}, {}]}]},
@@ -68618,6 +68650,7 @@
         "description": "with more than three items without the name, the name's own list says how many more once",
         "rules": [
           "for.roots",
+          "for.roots.message",
           "message.items"
         ],
         "input": {"cs": [{"id": "c1", "os": [{"name": "bob", "k": 1}, {"v": 0}, {"v": 1}, {"v": 2}, {"v": 3}, {"v": 4}], "rows": [{"v": "bob"}, {}, {}]}]},
@@ -69183,6 +69216,7 @@
         "description": "the name is said before the item's problems in both sentences",
         "rules": [
           "for.roots",
+          "for.roots.message",
           "message.items"
         ],
         "input": {"cs": [{"id": "c1", "os": [{"name": "bob"}, {}], "rows": [{"v": "bob", "w": 1}, {}]}]},
@@ -69322,6 +69356,7 @@
         "description": "the name is said before the item's problem in the other sentence",
         "rules": [
           "for.roots",
+          "for.roots.message",
           "message.items"
         ],
         "input": {"cs": [{"id": "c1", "os": [{"name": "bob"}, {"name": 3}], "rows": [{"v": "bob"}]}]},
@@ -69478,6 +69513,7 @@
         "description": "5 items without the name",
         "rules": [
           "for.roots",
+          "for.roots.message",
           "message.items",
           "tally.walk"
         ],
@@ -69853,6 +69889,7 @@
         "description": "7 items without the name",
         "rules": [
           "for.roots",
+          "for.roots.message",
           "message.items",
           "tally.walk"
         ],
@@ -70248,6 +70285,7 @@
         "description": "5 items without the name, and items of the line without their own",
         "rules": [
           "for.roots",
+          "for.roots.message",
           "message.items",
           "tally.walk"
         ],
@@ -70756,6 +70794,7 @@
         "description": "an item without v, with an item of the part without the name",
         "rules": [
           "for.roots",
+          "for.roots.message",
           "message.items"
         ],
         "input": {
@@ -71174,6 +71213,7 @@
         "description": "an item without v, with names of more than one kind",
         "rules": [
           "for.roots",
+          "for.roots.message",
           "message.items"
         ],
         "input": {
@@ -71546,6 +71586,7 @@
         "description": "an item without v, with a null part",
         "rules": [
           "for.roots",
+          "for.roots.message",
           "message.items",
           "problems.all_said"
         ],
@@ -71920,6 +71961,7 @@
         "description": "an item that is null, with an item of the part without the name",
         "rules": [
           "for.roots",
+          "for.roots.message",
           "message.items"
         ],
         "input": {
@@ -72346,6 +72388,7 @@
         "description": "an item without v, with an item of the list without the name",
         "rules": [
           "for.roots",
+          "for.roots.message",
           "message.items"
         ],
         "input": {
@@ -72860,6 +72903,7 @@
         "description": "an item without v, with $input.os that is text",
         "rules": [
           "for.roots",
+          "for.roots.message",
           "message.items"
         ],
         "input": {
@@ -73414,6 +73458,7 @@
         "description": "an item without v, with an item of the parent list without the name",
         "rules": [
           "for.roots",
+          "for.roots.message",
           "message.items"
         ],
         "input": {
@@ -73977,6 +74022,7 @@
         "description": "an item without v, with a parent list that is text",
         "rules": [
           "for.roots",
+          "for.roots.message",
           "message.items"
         ],
         "input": {
@@ -74634,7 +74680,7 @@
       },
       {
         "description": "an empty part fails as value",
-        "rules": ["walk.right", "walk.right.fail", "walk.right.inputs", "for.roots", "for.inputs", "for.walk"],
+        "rules": ["walk.right", "walk.right.fail", "walk.right.inputs", "for.roots", "for.roots.phrases", "for.inputs", "for.walk"],
         "input": {"prs": [{"id": "p0", "xs": [{"v": 1}], "c": []}]},
         "results": [
           {
@@ -75793,7 +75839,7 @@
     "cases": [
       {
         "description": "an item without the part fails as absent and is said once",
-        "rules": ["message.items", "tally.whose", "for.roots", "walk.start"],
+        "rules": ["message.items", "tally.whose", "for.roots", "for.roots.message", "walk.start"],
         "input": {"teams": [[{"c": {"z": ["a"]}, "rows": [{"n": 2}], "ms": [{"ws": [{"n": 2}]}]}, {"rows": [{"n": 1}], "ms": [{"ws": [{"n": 1}]}]}]]},
         "results": [
           {
@@ -76098,7 +76144,7 @@
       },
       {
         "description": "an item whose part holds null fails as null and is said once",
-        "rules": ["message.items", "tally.whose", "for.roots", "walk.start"],
+        "rules": ["message.items", "tally.whose", "for.roots", "for.roots.message", "walk.start"],
         "input": {"teams": [[{"c": {"z": ["a"]}, "rows": [{"n": 2}], "ms": [{"ws": [{"n": 2}]}]}, {"rows": [{"n": 1}], "ms": [{"ws": [{"n": 1}]}], "c": {"z": null}}]]},
         "results": [
           {
@@ -76406,7 +76452,7 @@
       },
       {
         "description": "an item whose part holds text fails as unusable and is said once",
-        "rules": ["message.items", "tally.whose", "for.roots", "walk.start"],
+        "rules": ["message.items", "tally.whose", "for.roots", "for.roots.message", "walk.start"],
         "input": {"teams": [[{"c": {"z": ["a"]}, "rows": [{"n": 2}], "ms": [{"ws": [{"n": 2}]}]}, {"rows": [{"n": 1}], "ms": [{"ws": [{"n": 1}]}], "c": {"z": "s"}}]]},
         "results": [
           {
@@ -77154,7 +77200,7 @@
     "cases": [
       {
         "description": "each item of the parent's list is read, and the entry is rel.os[].name",
-        "rules": ["walk.right", "walk.right.fail", "walk.right.inputs", "for.roots", "for.inputs", "tally.whose"],
+        "rules": ["walk.right", "walk.right.fail", "walk.right.inputs", "for.roots", "for.roots.message", "for.inputs", "tally.whose"],
         "input": {"rels": [{"kids": [{"rows": [{"v": "bob", "ws": [{"x": "bob"}]}]}], "os": [{"name": "ann"}, {"name": "bob"}]}]},
         "results": [
           {
@@ -77673,7 +77719,7 @@
     "cases": [
       {
         "description": "an item without the name fails as absent, said once",
-        "rules": ["for.roots", "tally.whose", "tally.walk"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.phrases", "tally.whose", "tally.walk"],
         "input": {"objs": [{"id": "o1", "rows": [], "ms": [{"x": 1}], "os": [{"k": 1}, {}]}], "lst": [{"k": 1}, {}]},
         "results": [
           {
@@ -77950,7 +77996,7 @@
       },
       {
         "description": "a null name is counted but not added up, so only the sum fails, as null",
-        "rules": ["for.roots", "tally.whose", "tally.walk"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.phrases", "tally.whose", "tally.walk"],
         "input": {"objs": [{"id": "o1", "rows": [], "ms": [{"x": 1}], "os": [{"k": 1}, {"k": null}]}], "lst": [{"k": 1}, {"k": null}]},
         "results": [
           {
@@ -78133,7 +78179,7 @@
       },
       {
         "description": "a null item fails as not_an_object",
-        "rules": ["for.roots", "tally.whose", "tally.walk"],
+        "rules": ["for.roots", "for.roots.phrases", "tally.whose", "tally.walk"],
         "input": {"objs": [{"id": "o1", "rows": [], "ms": [{"x": 1}], "os": [{"k": 1}, null]}], "lst": [{"k": 1}, null]},
         "results": [
           {
@@ -78410,7 +78456,7 @@
       },
       {
         "description": "a name that is text is counted but not added up, so only the sum fails, as unusable",
-        "rules": ["for.roots", "tally.whose", "tally.walk"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.phrases", "tally.whose", "tally.walk"],
         "input": {"objs": [{"id": "o1", "rows": [], "ms": [{"x": 1}], "os": [{"k": 1}, {"k": "s"}]}], "lst": [{"k": 1}, {"k": "s"}]},
         "results": [
           {
@@ -78593,7 +78639,7 @@
       },
       {
         "description": "items that aren't objects fail as not_an_object",
-        "rules": ["for.roots", "tally.whose", "tally.walk"],
+        "rules": ["for.roots", "for.roots.phrases", "tally.whose", "tally.walk"],
         "input": {"objs": [{"id": "o1", "rows": [], "ms": [{"x": 1}], "os": [1, 2]}], "lst": [1, 2]},
         "results": [
           {
@@ -78870,7 +78916,7 @@
       },
       {
         "description": "with items, an item without the name is said once, with no item in front",
-        "rules": ["for.roots", "tally.whose", "tally.walk"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.item_names", "for.roots.phrases", "tally.whose", "tally.walk"],
         "input": {"objs": [{"id": "o1", "rows": [{"n": 2}], "ms": [{"x": 1}], "os": [{"k": 1}, {}]}], "lst": [{"k": 1}, {}]},
         "results": [
           {
@@ -79610,6 +79656,7 @@
         "description": "a value that isn't an object fails member of as unusable on an empty list, with if any too",
         "rules": [
           "for.roots",
+          "for.roots.phrases",
           "tally.whose",
           "walk.member.not_an_object",
           "tally.walk",
@@ -79796,6 +79843,8 @@
         "description": "a list fails member of as unusable, said once with no item named",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "tally.whose",
           "walk.member.not_an_object",
           "tally.walk",
@@ -80060,6 +80109,7 @@
         "description": "an object is counted or added up, so an empty list passes with if any",
         "rules": [
           "for.roots",
+          "for.roots.phrases",
           "tally.whose",
           "tally.member",
           "for.if_any"
@@ -80591,6 +80641,7 @@
         "description": "counts the members of the object the alias holds",
         "rules": [
           "for.roots",
+          "for.roots.earlier_alias",
           "tally.whose",
           "tally.member"
         ],
@@ -80673,6 +80724,8 @@
         "description": "a value that isn't an object fails the item of the first list as unusable, on an empty second list too",
         "rules": [
           "for.roots",
+          "for.roots.earlier_alias",
+          "for.roots.phrases",
           "tally.whose",
           "walk.member.not_an_object"
         ],
@@ -80779,6 +80832,7 @@
         "description": "a sum of a list with an item that isn't a number, or a sum of member of an object with a member that isn't a number, in a for line's own whose fails as unusable on an empty list with if any",
         "rules": [
           "for.roots",
+          "for.roots.phrases",
           "tally.whose",
           "tally.sum"
         ],
@@ -80976,6 +81030,8 @@
         "description": "a count of an earlier line's alias that holds an object, in the whose of a second for line, fails the item of the first list as unusable on an empty second list with if any",
         "rules": [
           "for.roots",
+          "for.roots.earlier_alias",
+          "for.roots.phrases",
           "tally.whose"
         ],
         "input": {
@@ -81149,6 +81205,7 @@
         "rules": [
           "tally.whose",
           "for.roots",
+          "for.roots.phrases",
           "walk.member.not_an_object"
         ],
         "input": {
@@ -81528,7 +81585,7 @@
     "cases": [
       {
         "description": "each lists the names it looks in, with the part tag for a part",
-        "rules": ["for.inputs", "walk.inputs", "walk.right"],
+        "rules": ["for.inputs", "walk.inputs", "walk.inputs.outside", "walk.right"],
         "input": {"cs": [{"id": "c1", "os": [{"name": "ann"}, {"name": "bob"}], "rows": [{"v": "bob", "ws": [{"x": "bob"}]}], "kids": [{"id": "k1", "rows": [{"v": "bob"}]}]}], "lst": [{"name": "ann"}, {"name": "bob"}]},
         "results": [
           {
@@ -81695,7 +81752,7 @@
       },
       {
         "description": "an item without the name is listed as null",
-        "rules": ["for.inputs", "walk.inputs", "walk.right"],
+        "rules": ["for.inputs", "walk.inputs", "walk.inputs.outside", "walk.right"],
         "input": {"cs": [{"id": "c1", "os": [{"name": "ann"}, {}], "rows": [{"v": "bob", "ws": [{"x": "bob"}]}], "kids": [{"id": "k1", "rows": [{"v": "bob"}]}]}], "lst": [{"name": "ann"}, {}]},
         "results": [
           {
@@ -81982,7 +82039,7 @@
     "cases": [
       {
         "description": "an item that is text fails as unusable and is said once",
-        "rules": ["message.items", "tally.whose", "for.roots"],
+        "rules": ["message.items", "tally.whose", "for.roots", "for.roots.message"],
         "input": {"cs": [{"id": "c1", "rows": [{"v": "bob", "n": 2}, {"v": "ann", "n": 2}], "ms": [{"ws": [{"v": "bob", "n": 2}, {"v": "ann", "n": 2}]}], "os": [{"k": 1}, {"k": "a"}]}], "os": [{"k": 1}, {"k": "a"}]},
         "results": [
           {
@@ -82137,7 +82194,7 @@
       },
       {
         "description": "an item without the field fails as absent and is said once",
-        "rules": ["message.items", "tally.whose", "for.roots"],
+        "rules": ["message.items", "tally.whose", "for.roots", "for.roots.message"],
         "input": {"cs": [{"id": "c1", "rows": [{"v": "bob", "n": 2}, {"v": "ann", "n": 2}], "ms": [{"ws": [{"v": "bob", "n": 2}, {"v": "ann", "n": 2}]}], "os": [{"k": 1}, {}]}], "os": [{"k": 1}, {}]},
         "results": [
           {
@@ -82292,7 +82349,7 @@
       },
       {
         "description": "an item whose field is null fails as null and is said once",
-        "rules": ["message.items", "tally.whose", "for.roots"],
+        "rules": ["message.items", "tally.whose", "for.roots", "for.roots.message"],
         "input": {"cs": [{"id": "c1", "rows": [{"v": "bob", "n": 2}, {"v": "ann", "n": 2}], "ms": [{"ws": [{"v": "bob", "n": 2}, {"v": "ann", "n": 2}]}], "os": [{"k": 1}, {"k": null}]}], "os": [{"k": 1}, {"k": null}]},
         "results": [
           {
@@ -82447,7 +82504,7 @@
       },
       {
         "description": "items that aren't objects fail and are said once",
-        "rules": ["message.items", "tally.whose", "for.roots"],
+        "rules": ["message.items", "tally.whose", "for.roots", "for.roots.message"],
         "input": {"cs": [{"id": "c1", "rows": [{"v": "bob", "n": 2}, {"v": "ann", "n": 2}], "ms": [{"ws": [{"v": "bob", "n": 2}, {"v": "ann", "n": 2}]}], "os": [1, 2]}], "os": [1, 2]},
         "results": [
           {
@@ -82602,7 +82659,7 @@
       },
       {
         "description": "a missing list fails as absent and is said once",
-        "rules": ["message.items", "tally.whose", "for.roots"],
+        "rules": ["message.items", "tally.whose", "for.roots", "for.roots.message"],
         "input": {"cs": [{"id": "c1", "rows": [{"v": "bob", "n": 2}, {"v": "ann", "n": 2}], "ms": [{"ws": [{"v": "bob", "n": 2}, {"v": "ann", "n": 2}]}]}]},
         "results": [
           {
@@ -82735,7 +82792,7 @@
     "cases": [
       {
         "description": "lists pos[].name with the part tag",
-        "rules": ["for.inputs", "walk.inputs", "walk.right"],
+        "rules": ["for.inputs", "walk.inputs", "walk.inputs.outside", "walk.right"],
         "input": {"cs": [{"id": "c1", "os": [{"name": "ann"}, {"name": "bob"}], "rows": [{"v": "bob", "ws": [{"x": "bob"}]}]}]},
         "results": [
           {
@@ -94017,6 +94074,8 @@
           "for.if_any",
           "for.pass",
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.try",
           "sentence.every.if_any"
         ],
@@ -94831,6 +94890,7 @@
           "for.if_any",
           "for.pass",
           "for.roots",
+          "for.roots.phrases",
           "for.try",
           "sentence.every.if_any"
         ],
@@ -96539,6 +96599,8 @@
         "rules": [
           "tally.walk",
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -96666,6 +96728,7 @@
         "rules": [
           "tally.walk",
           "for.roots",
+          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -96793,6 +96856,8 @@
         "rules": [
           "tally.walk",
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -96922,6 +96987,7 @@
         "rules": [
           "tally.walk",
           "for.roots",
+          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -97051,6 +97117,8 @@
         "rules": [
           "tally.walk",
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -97218,6 +97286,7 @@
         "rules": [
           "tally.walk",
           "for.roots",
+          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -97385,6 +97454,8 @@
         "rules": [
           "tally.walk",
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -97554,6 +97625,7 @@
         "rules": [
           "tally.walk",
           "for.roots",
+          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -97708,6 +97780,9 @@
         "rules": [
           "tally.walk",
           "for.roots",
+          "for.roots.message",
+          "for.roots.earlier_alias",
+          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -97831,6 +97906,8 @@
         "rules": [
           "tally.walk",
           "for.roots",
+          "for.roots.earlier_alias",
+          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -97954,6 +98031,9 @@
         "rules": [
           "tally.walk",
           "for.roots",
+          "for.roots.message",
+          "for.roots.earlier_alias",
+          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -98083,6 +98163,8 @@
         "rules": [
           "tally.walk",
           "for.roots",
+          "for.roots.earlier_alias",
+          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -98180,6 +98262,8 @@
         "rules": [
           "tally.walk",
           "for.roots",
+          "for.roots.earlier_alias",
+          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -98292,6 +98376,8 @@
         "rules": [
           "tally.walk",
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -98407,6 +98493,7 @@
         "rules": [
           "tally.walk",
           "for.roots",
+          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -98522,6 +98609,8 @@
         "rules": [
           "tally.walk",
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -98639,6 +98728,7 @@
         "rules": [
           "tally.walk",
           "for.roots",
+          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -98760,6 +98850,8 @@
         "rules": [
           "tally.walk",
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -98924,6 +99016,7 @@
         "rules": [
           "tally.walk",
           "for.roots",
+          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -99084,6 +99177,8 @@
         "rules": [
           "tally.walk",
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -99208,6 +99303,7 @@
         "rules": [
           "tally.walk",
           "for.roots",
+          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -99329,6 +99425,7 @@
         "rules": [
           "tally.walk",
           "for.roots",
+          "for.roots.message",
           "for.if_any",
           "walk.right.fail"
         ],
@@ -99891,6 +99988,7 @@
         "rules": [
           "walk.right.fail",
           "for.roots",
+          "for.roots.phrases",
           "for.if_any"
         ],
         "input": {
@@ -100218,6 +100316,7 @@
         "rules": [
           "walk.right.fail",
           "for.roots",
+          "for.roots.phrases",
           "for.if_any"
         ],
         "input": {
@@ -100553,6 +100652,8 @@
         "rules": [
           "walk.right.fail",
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any"
         ],
         "input": {
@@ -100855,6 +100956,8 @@
         "rules": [
           "walk.right.fail",
           "for.roots",
+          "for.roots.earlier_alias",
+          "for.roots.phrases",
           "for.if_any"
         ],
         "input": {
@@ -101225,6 +101328,8 @@
         "rules": [
           "walk.right.fail",
           "for.roots",
+          "for.roots.earlier_alias",
+          "for.roots.phrases",
           "for.if_any"
         ],
         "input": {
@@ -101631,6 +101736,8 @@
         "rules": [
           "walk.right.fail",
           "for.roots",
+          "for.roots.earlier_alias",
+          "for.roots.phrases",
           "for.if_any"
         ],
         "input": {
@@ -102074,6 +102181,9 @@
         "rules": [
           "walk.right.fail",
           "for.roots",
+          "for.roots.message",
+          "for.roots.earlier_alias",
+          "for.roots.phrases",
           "for.if_any"
         ],
         "input": {
@@ -103568,6 +103678,7 @@
         "rules": [
           "message.items",
           "for.roots",
+          "for.roots.message",
           "for.shared_failures",
           "sentence.for.line",
           "sentence.for.comma"
@@ -103709,6 +103820,7 @@
         "rules": [
           "message.items",
           "for.roots",
+          "for.roots.message",
           "for.shared_failures",
           "sentence.for.line",
           "sentence.for.comma"
@@ -103851,6 +103963,7 @@
         "rules": [
           "message.items",
           "for.roots",
+          "for.roots.message",
           "for.shared_failures",
           "sentence.for.line",
           "sentence.for.comma"
@@ -103993,6 +104106,7 @@
         "rules": [
           "message.items",
           "for.roots",
+          "for.roots.message",
           "for.shared_failures",
           "sentence.for.line",
           "sentence.for.comma"
@@ -104166,6 +104280,7 @@
         "rules": [
           "message.items",
           "for.roots",
+          "for.roots.message",
           "for.shared_failures",
           "sentence.for.line",
           "sentence.for.comma"
@@ -104333,6 +104448,7 @@
         "rules": [
           "message.items",
           "for.roots",
+          "for.roots.message",
           "for.shared_failures",
           "sentence.for.line",
           "sentence.for.comma",
@@ -104471,10 +104587,13 @@
         "rules": [
           "message.items",
           "for.roots",
+          "for.roots.message",
+          "for.roots.earlier_alias",
           "for.shared_failures",
           "sentence.for.line",
           "sentence.for.comma",
           "for.pick",
+          "for.pick.second_item",
           "sentence.for.pick"
         ],
         "input": {
@@ -104660,10 +104779,13 @@
         "rules": [
           "message.items",
           "for.roots",
+          "for.roots.message",
+          "for.roots.earlier_alias",
           "for.shared_failures",
           "sentence.for.line",
           "sentence.for.comma",
           "for.pick",
+          "for.pick.second_item",
           "sentence.for.pick"
         ],
         "input": {
@@ -104881,6 +105003,7 @@
         "rules": [
           "message.items",
           "for.roots",
+          "for.roots.message",
           "for.walk",
           "sentence.for.line",
           "sentence.for.comma"
@@ -105010,6 +105133,7 @@
         "rules": [
           "message.items",
           "for.roots",
+          "for.roots.message",
           "for.pick",
           "sentence.for.pick"
         ],
@@ -105257,6 +105381,8 @@
         "rules": [
           "message.items",
           "for.roots",
+          "for.roots.message",
+          "for.roots.earlier_alias",
           "for.shared_failures",
           "sentence.for.line",
           "sentence.for.comma"
@@ -105461,6 +105587,8 @@
         "rules": [
           "message.items",
           "for.roots",
+          "for.roots.message",
+          "for.roots.earlier_alias",
           "for.shared_failures",
           "sentence.for.line",
           "sentence.for.comma"
@@ -105694,6 +105822,7 @@
         "rules": [
           "message.items",
           "for.roots",
+          "for.roots.message",
           "for.shared_failures",
           "sentence.for.line",
           "sentence.for.comma"
@@ -105829,6 +105958,7 @@
         "rules": [
           "message.items",
           "for.roots",
+          "for.roots.message",
           "for.shared_failures",
           "sentence.for.line",
           "sentence.for.comma"
@@ -106000,6 +106130,7 @@
         "rules": [
           "message.items",
           "for.roots",
+          "for.roots.message",
           "for.shared_failures",
           "sentence.for.line",
           "sentence.for.comma"
@@ -106135,6 +106266,7 @@
         "rules": [
           "message.items",
           "for.roots",
+          "for.roots.message",
           "for.shared_failures",
           "sentence.for.line",
           "sentence.for.comma"
@@ -106301,6 +106433,7 @@
         "rules": [
           "message.items",
           "for.roots",
+          "for.roots.message",
           "for.shared_failures",
           "sentence.for.line",
           "sentence.for.comma"
@@ -106445,6 +106578,7 @@
         "rules": [
           "message.items",
           "for.roots",
+          "for.roots.message",
           "for.shared_failures",
           "sentence.for.line",
           "sentence.for.comma"
@@ -106624,6 +106758,7 @@
         "rules": [
           "message.items",
           "for.roots",
+          "for.roots.message",
           "for.shared_failures",
           "sentence.for.line",
           "sentence.for.comma"
@@ -106768,6 +106903,7 @@
         "rules": [
           "message.items",
           "for.roots",
+          "for.roots.message",
           "for.shared_failures",
           "sentence.for.line",
           "sentence.for.comma"
@@ -106947,6 +107083,7 @@
         "rules": [
           "message.items",
           "for.roots",
+          "for.roots.message",
           "for.shared_failures",
           "sentence.for.line",
           "sentence.for.comma",
@@ -107063,6 +107200,7 @@
         "rules": [
           "message.items",
           "for.roots",
+          "for.roots.message",
           "for.shared_failures",
           "sentence.for.line",
           "sentence.for.comma",
@@ -107229,6 +107367,7 @@
         "rules": [
           "message.items",
           "for.roots",
+          "for.roots.message",
           "for.shared_failures",
           "sentence.for.line",
           "sentence.for.comma",
@@ -107345,6 +107484,7 @@
         "rules": [
           "message.items",
           "for.roots",
+          "for.roots.message",
           "for.shared_failures",
           "sentence.for.line",
           "sentence.for.comma",
@@ -107517,6 +107657,7 @@
           "problems.all_said",
           "problems.item_order",
           "for.roots",
+          "for.roots.message",
           "for.second_items",
           "for.failed_items",
           "sentence.for.comma"
@@ -107781,6 +107922,7 @@
           "problems.all_said",
           "problems.item_order",
           "for.roots",
+          "for.roots.message",
           "for.second_items",
           "for.failed_items",
           "sentence.for.comma"
@@ -108074,6 +108216,7 @@
           "problems.all_said",
           "problems.item_order",
           "for.roots",
+          "for.roots.message",
           "for.second_items",
           "for.failed_items",
           "sentence.for.comma"
@@ -108365,6 +108508,7 @@
           "problems.all_said",
           "problems.item_order",
           "for.roots",
+          "for.roots.message",
           "for.second_items",
           "for.failed_items",
           "sentence.for.comma"
@@ -108797,6 +108941,8 @@
         "rules": [
           "problems.all_said",
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.pick",
           "sentence.for.pick"
         ],
@@ -109038,6 +109184,8 @@
         "rules": [
           "problems.all_said",
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.pick",
           "sentence.for.pick"
         ],
@@ -112249,6 +112397,7 @@
           "rules": [
             "row.parts",
             "for.roots",
+            "for.roots.message",
             "problems.where_said",
             "row.parts.inputs"
           ],
@@ -112327,6 +112476,7 @@
           "rules": [
             "row.parts",
             "for.roots",
+            "for.roots.message",
             "problems.where_said",
             "row.parts.inputs"
           ],
@@ -112883,6 +113033,8 @@
         "description": "$params.min is missing and says first, though $params.a has the worse cause",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.cause",
           "problems.item_order"
         ],
         "input": {
@@ -113224,7 +113376,8 @@
         "description": "picks the item that field puts last, and passes",
         "rules": [
           "sentence.for.pick",
-          "for.pick"
+          "for.pick",
+          "for.pick.second_item"
         ],
         "input": {
           "things": [
@@ -113342,6 +113495,7 @@
         "rules": [
           "sentence.for.pick",
           "for.pick",
+          "for.pick.second_item",
           "for.failed_items"
         ],
         "input": {
@@ -113851,6 +114005,8 @@
         "rules": [
           "for.named_by",
           "for.roots",
+          "for.roots.earlier_alias",
+          "for.roots.phrases",
           "for.try",
           "for.pass",
           "tally.whose",
@@ -114057,6 +114213,8 @@
         "rules": [
           "for.named_by",
           "for.roots",
+          "for.roots.earlier_alias",
+          "for.roots.phrases",
           "for.if_any",
           "for.failed_items",
           "for.failure_inputs",
@@ -114250,6 +114408,9 @@
         "rules": [
           "tally.whose",
           "for.roots",
+          "for.roots.message",
+          "for.roots.earlier_alias",
+          "for.roots.phrases",
           "problems.where_said",
           "for.failed_items",
           "for.failure_inputs",
@@ -114451,6 +114612,8 @@
         "rules": [
           "for.named_by",
           "for.roots",
+          "for.roots.earlier_alias",
+          "for.roots.phrases",
           "for.if_any",
           "for.failed_items",
           "for.failure_inputs",
@@ -114514,6 +114677,8 @@
         "rules": [
           "for.named_by",
           "for.roots",
+          "for.roots.message",
+          "for.roots.earlier_alias",
           "for.shared_failures",
           "for.failed_items",
           "for.failure_inputs",
@@ -114690,6 +114855,8 @@
         "rules": [
           "for.named_by",
           "for.roots",
+          "for.roots.message",
+          "for.roots.earlier_alias",
           "for.shared_failures",
           "for.failed_items",
           "for.failure_inputs",
@@ -114867,6 +115034,9 @@
         "rules": [
           "for.named_by",
           "for.roots",
+          "for.roots.message",
+          "for.roots.earlier_alias",
+          "for.roots.phrases",
           "for.shared_failures",
           "for.failed_items",
           "for.failure_inputs",
@@ -115072,8 +115242,11 @@
         "description": "passes with every and with some when x holds q, so m.q orders es and the item it picks has v 1",
         "rules": [
           "for.pick",
+          "for.pick.second_item",
           "for.named_by",
           "for.roots",
+          "for.roots.message",
+          "for.roots.earlier_alias",
           "for.try",
           "for.pass",
           "for.inputs"
@@ -115203,10 +115376,12 @@
         "description": "an empty xs fails every and some as value with xs is [], and passes with if any, since no item of xs picks from es",
         "rules": [
           "for.pick",
+          "for.pick.second_item",
           "for.named_by",
           "for.walk",
           "for.if_any",
           "for.inputs",
+          "for.inputs.lists",
           "row.parts"
         ],
         "input": {
@@ -115646,6 +115821,8 @@
         "description": "fails on an empty list with if any as unusable when the counted root is text or a summed root holds text, and says the root once, before xs is [] without if any",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "tally.fail",
           "tally.sum",
           "tally.member",
@@ -116099,6 +116276,9 @@
         "description": "says the root once with no item in front, with an item",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.item_names",
+          "for.roots.phrases",
           "tally.fail",
           "tally.sum",
           "tally.member",
@@ -116568,6 +116748,7 @@
         "description": "fails on an empty list with if any as null when the counted root is null or a summed subject field holds null",
         "rules": [
           "for.roots",
+          "for.roots.phrases",
           "tally.fail",
           "tally.sum",
           "problems.where_said",
@@ -117058,6 +117239,8 @@
         "description": "fails on an empty list with if any as unusable, says the root once and names a root read through a key as written",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "tally.fail",
           "problems.where_said",
           "row.parts",
@@ -117280,6 +117463,8 @@
         "description": "fails on an empty list with if any as unusable and says the item the whose can't decide once, as the count says it alone",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "tally.whose",
           "problems.same_path",
           "problems.where_said",
@@ -117523,6 +117708,8 @@
         "description": "fails on an empty list with if any and says the items the count can't decide once, as it says them alone",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "tally.whose",
           "problems.same_path",
           "problems.where_said",
@@ -117734,6 +117921,8 @@
         "description": "says the items the count can't decide once with two items, with no item of xs in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "tally.whose",
           "problems.same_path",
           "problems.where_said",
@@ -118041,6 +118230,8 @@
         "description": "fails on an empty list with if any and says the items each count can't decide once, as it says them alone",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "tally.whose",
           "problems.same_path",
           "problems.where_said"
@@ -118664,6 +118855,8 @@
         "description": "with two items, says the items each count can't decide once, with no item of the line in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "tally.whose",
           "problems.same_path",
           "problems.where_said"
@@ -119428,6 +119621,9 @@
         "description": "fails on an empty list with if any and says the items each count can't decide once, as it says them alone",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.earlier_alias",
+          "for.roots.phrases",
           "tally.whose",
           "problems.same_path",
           "problems.where_said"
@@ -119841,6 +120037,9 @@
         "description": "with two items, says the items each count can't decide once, with no item of the line in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.earlier_alias",
+          "for.roots.phrases",
           "tally.whose",
           "problems.same_path",
           "problems.where_said"
@@ -120466,6 +120665,7 @@
         "description": "passes on an empty list with if any, because the whose reads the line's alias and no item of the line runs it",
         "rules": [
           "for.roots",
+          "for.roots.phrases",
           "for.if_any"
         ],
         "input": {
@@ -120624,6 +120824,8 @@
         "description": "fails as unusable with the item of ys in front when y.rv is an object, though xs is empty",
         "rules": [
           "for.roots",
+          "for.roots.earlier_alias",
+          "for.roots.phrases",
           "tally.walk"
         ],
         "input": {
@@ -120747,6 +120949,8 @@
         "description": "fails as unusable with the item of ys in front when y.rv is text, though xs is empty",
         "rules": [
           "for.roots",
+          "for.roots.earlier_alias",
+          "for.roots.phrases",
           "tally.walk"
         ],
         "input": {
@@ -120930,6 +121134,7 @@
         "description": "passes when an item has no k, which exists leaves out, and when the that reads the line's alias, since no item of the line runs it",
         "rules": [
           "for.roots",
+          "for.roots.phrases",
           "for.if_any",
           "message.items"
         ],
@@ -121194,6 +121399,7 @@
         "description": "passes on an empty list with if any, because the sentence reads the line's alias and no item runs it",
         "rules": [
           "for.roots",
+          "for.roots.phrases",
           "for.if_any"
         ],
         "input": {
@@ -121288,6 +121494,7 @@
         "description": "passes on an empty list with if any though an item has no k, because the whose reads the line's alias",
         "rules": [
           "for.roots",
+          "for.roots.phrases",
           "for.if_any"
         ],
         "input": {
@@ -121427,6 +121634,9 @@
         "description": "fails on an empty list as unusable and says the root once, as the count says it alone",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.item_names",
+          "for.roots.phrases",
           "tally.whose"
         ],
         "input": {
@@ -121587,6 +121797,8 @@
         "description": "fails on an empty list as unusable when the counted list is empty too",
         "rules": [
           "for.roots",
+          "for.roots.item_names",
+          "for.roots.phrases",
           "tally.whose"
         ],
         "input": {
@@ -121754,6 +121966,7 @@
         "description": "passes on an empty list with if any though $params.m is missing, $input.m is null and an item has no k, because each sentence reads the line's alias",
         "rules": [
           "for.roots",
+          "for.roots.phrases",
           "for.if_any"
         ],
         "input": {
@@ -121924,6 +122137,7 @@
         "description": "passes on an empty list with if any though an item has no k, because each sentence reads the line's alias",
         "rules": [
           "for.roots",
+          "for.roots.phrases",
           "for.if_any"
         ],
         "input": {
@@ -122074,6 +122288,8 @@
         "description": "passes when each item's sum or count passes, and on an empty second list with if any",
         "rules": [
           "for.roots",
+          "for.roots.earlier_alias",
+          "for.roots.phrases",
           "for.if_any"
         ],
         "input": {
@@ -122280,7 +122496,9 @@
         "rules": [
           "for.pass",
           "for.if_any",
-          "for.roots"
+          "for.roots",
+          "for.roots.earlier_alias",
+          "for.roots.phrases"
         ]
       },
       {
@@ -122368,7 +122586,9 @@
         "rules": [
           "for.pass",
           "for.if_any",
-          "for.roots"
+          "for.roots",
+          "for.roots.earlier_alias",
+          "for.roots.phrases"
         ]
       },
       {
@@ -122460,7 +122680,9 @@
         "rules": [
           "for.pass",
           "for.if_any",
-          "for.roots"
+          "for.roots",
+          "for.roots.earlier_alias",
+          "for.roots.phrases"
         ]
       }
     ],

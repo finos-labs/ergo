@@ -2011,7 +2011,7 @@ Follows from:
 - each piece of a `followed by` on the right;
 - each item of a list read from a path of one step, a field of the subject, `$params` or `$input`, which walks the subject or `$input` when it is a list.
 
-A list read from a path of more than one step is written wrong for now ([sentence.phrase.ignoring](syntax.md#phrases)). A piece of a `followed by` that isn't text MUST fail as `unusable`, and one that is `null` as `null`, like any other side. The row's `inputs` MUST show each value as it is in the input, never prepared, and so SHOULD its message.
+A list read from a path of more than one step is written wrong for now ([sentence.phrase.ignoring.steps](syntax.md#phrases)). A piece of a `followed by` that isn't text MUST fail as `unusable`, and one that is `null` as `null`, like any other side. The row's `inputs` MUST show each value as it is in the input, never prepared, and so SHOULD its message.
 
 Follows from:
 
@@ -2041,7 +2041,7 @@ Each item of a list read from a path is a value on the right, and isn't left asi
 
 Follows from:
 
-- [sentence.phrase.ignoring](syntax.md#phrases): a written value that isn't text, `null` included, is written wrong, so every written value the check compares is text.
+- [sentence.phrase.ignoring.sides](syntax.md#phrases): a written value that isn't text, `null` included, is written wrong, so every written value the check compares is text.
 - [message.items](#messages): three items at most, and then `and N more`.
 - [problems.all_said](#which-problems-a-message-says), [problems.item_order](#which-problems-a-message-says): the worst cause wins, and the order.
 
@@ -2474,7 +2474,7 @@ Follows from:
 - [walk.lists](#every-and-some), [tally.walk](#counts-and-sums-in-sentences): an empty list walked fails unless `if_any` is true, and adds nothing to a `count of` or a `sum of`.
 - [path.not_an_object](#reading-a-path): a path anywhere else that starts at a list ends `not_an_object`, and a position read from it reads the list.
 - [subjects.chain.not_an_object](#requirements): a parent that is a list is one value, which gives its child no subjects.
-- [walk.flaws](#every-and-some): a `null` subject fails as `not_an_object`.
+- [walk.flaws.subject](#every-and-some): a `null` subject fails as `not_an_object`.
 
 Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ), and an `any_of` option that reads a field of a subject that is a list, under [left for a later PR](OPEN.md#left-for-a-later-pr)
 
@@ -2568,54 +2568,73 @@ Follows from:
 
 <!-- end examples -->
 
-**[walk.flaws]** What a walk reads outside its items and can't use MUST fail the check, whatever the list holds: missing, `null`, not a list or empty:
+**[walk.flaws]** What a walk reads outside its items and can't use MUST fail the check, whatever the list holds: missing, `null`, not a list or empty.
 
-1. A ref the check reads, in its path, its `whose` checks or its phrase, that can't be used, or a value of the input or the params that JSON can't hold, fails it as `unusable`, and its assertion SHOULD have no `item` entries, as a plain check's has none.
-2. A `named by` key read from `$params` or `$input`, in the path, a `whose` or the phrase, is read once, before any item. It fails the check as `absent` when it is missing, `null` when it is `null`, and `unusable` when it isn't text. A `from` line's condition reads it the same way.
-3. A root that is missing or `null` fails it as `absent` or `null`. One that the phrase, a `whose` or a `that` reads as a list and that isn't one, or one of the wrong type for any other phrase, fails it as `unusable`. A root is a `$params` or `$input` path, a field of the subject, a part, a parent's or a grandparent's part, or an alias, in an option of an `any_of` too.
-4. A path that starts at a subject that isn't an object or a list, `null` included, fails it as `not_an_object`.
+Follows from:
 
-The message SHOULD name what can't be used, and never a list along the path, which the walk reads as a list. When a ref step in the path can't be read, the walk's entry in the row's `inputs` MUST hold `[]`, and the message SHOULD name the ref, then each root the phrase can't read, whatever its cause. After a `named by` key from outside the items that a `whose` reads, each item whose value before the key can't take a key SHOULD say so, with an `item` entry whose input is that value. When the list itself fails, the `item` entries SHOULD stay what they would be without the list's problem.
+- [walk.flaws.unusable](#every-and-some), [walk.flaws.key](#every-and-some), [walk.flaws.root](#every-and-some), [walk.flaws.subject](#every-and-some): what fails the check, and with which cause.
+- [walk.flaws.ref_step](#every-and-some), [walk.flaws.message](#every-and-some): the row's `inputs` and its message.
+
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
+
+**[walk.flaws.unusable]** A ref the check reads, in its path, its `whose` checks or its phrase, that can't be used, or a value of the input or the params that JSON can't hold, MUST fail the check as `unusable`, whatever the list holds, and the check's assertion SHOULD have no `item` entries, as a plain check's has none.
+
+<!-- examples: walk.flaws.unusable -->
+
+**Examples**
+
+| Check                                     | Input                                                      | Result                                         |
+|-------------------------------------------|------------------------------------------------------------|------------------------------------------------|
+| `every xs.v, if any, is not in $params.q` | `{"prs": [{"id": "p", "xs": []}]}`<br>params: `{"q": "s"}` | unusable, $params.q is "s", which isn't a list |
+
+<!-- end examples -->
+
+**[walk.flaws.key]** A `named by` key read from `$params` or `$input`, in the path, a `whose` or the phrase, is read once, before any item. The key MUST fail the check, whatever the list holds, as `absent` when it is missing, `null` when it is `null`, and `unusable` when it isn't text. A `from` line's condition reads such a key the same way.
+
+Known gaps: [OPEN.md](OPEN.md#sentences-the-spec-doesnt-say-enough-about-yet)
+
+<!-- examples: walk.flaws.key -->
+
+**Examples**
+
+| Check                                      | Input                                                 | Result                                                                    |
+|--------------------------------------------|-------------------------------------------------------|---------------------------------------------------------------------------|
+| `every o named by $params.k is 1`          | `{"things": [{"id": "t", "o": "s"}]}`<br>params: `{}` | unusable, $params.k is missing; o is "s", which isn't a list or an object |
+| `every o named by $params.k, if any, is 1` | `{"things": [{"id": "t", "o": []}]}`<br>params: `{}`  | absent, $params.k is missing                                              |
+
+<!-- end examples -->
+
+**[walk.flaws.root]** A root that is missing or `null` MUST fail the check as `absent` or `null`, whatever the list holds. A root that the phrase, a `whose` or a `that` reads as a list and that isn't one, or one of the wrong type for any other phrase, fails the check as `unusable`. A root is a `$params` or `$input` path, a field of the subject, a part, a parent's or a grandparent's part, or an alias, in an option of an `any_of` too.
+
+**[walk.flaws.subject]** A path that starts at a subject that isn't an object or a list, `null` included, MUST fail the check as `not_an_object`, whatever the list holds.
+
+Follows from:
+
+- [walk.start](#every-and-some): a subject that is a list is walked.
+
+**[walk.flaws.ref_step]** When a ref step in the path can't be read, the walk's entry in the row's `inputs` MUST hold `[]`, and the message SHOULD name the ref, then each root the phrase can't read, whatever the root's cause.
+
+Follows from:
+
+- [walk.flaws.unusable](#every-and-some): a ref that can't be used fails the check.
+
+**[walk.flaws.message]** The message SHOULD name what can't be used, and never a list along the path, which the walk reads as a list. After a `named by` key from outside the items that a `whose` reads, each item whose value before the key can't take a key SHOULD say so, with an `item` entry whose input is that value. When the list itself fails, the `item` entries SHOULD stay what they would be without the list's problem.
 
 Follows from:
 
 - [problems.where_said](#which-problems-a-message-says): what is read outside the item is said once, before any item, with no item in front, and a root read through an earlier `for` line's alias goes with its item.
 - [problems.all_said](#which-problems-a-message-says), [problems.item_order](#which-problems-a-message-says): every key and root that can't be read or used is said, worst cause first and then by name, before the list, then what each item says on its own, and the row takes the worst cause.
-- [walk.start](#every-and-some): a subject that is a list is walked.
 
-Known gaps: in OPEN.md, [sentences the spec doesn't say enough about yet](OPEN.md#sentences-the-spec-doesnt-say-enough-about-yet), [where both engines differ from a rule](OPEN.md#where-both-engines-differ-from-a-rule), [differs from the general rules](OPEN.md#differs-from-the-general-rules), and, under [left for a later PR](OPEN.md#left-for-a-later-pr), a root on the right of the phrase beside a list that can't be read, a `named by` key or a root read outside the items beside items that fail on their own, params that aren't an object, a root on the right of the phrase after `every` or `some` beside items or a list that fail on their own, and a `named by` key that isn't text said once before any item
+Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ), [differs from the general rules](OPEN.md#differs-from-the-general-rules), and, under [left for a later PR](OPEN.md#left-for-a-later-pr), a root on the right of the phrase beside a list that can't be read, a `named by` key or a root read outside the items beside items that fail on their own, params that aren't an object, a root on the right of the phrase after `every` or `some` beside items or a list that fail on their own, and a `named by` key that isn't text said once before any item
 
-<!-- examples: walk.flaws -->
-
-**Examples**
-
-| Check                                      | Input                                                      | Result                                                                    |
-|--------------------------------------------|------------------------------------------------------------|---------------------------------------------------------------------------|
-| `every xs.v, if any, is not in $params.q`  | `{"prs": [{"id": "p", "xs": []}]}`<br>params: `{"q": "s"}` | unusable, $params.q is "s", which isn't a list                            |
-| `every o named by $params.k is 1`          | `{"things": [{"id": "t", "o": "s"}]}`<br>params: `{}`      | unusable, $params.k is missing; o is "s", which isn't a list or an object |
-| `every o named by $params.k, if any, is 1` | `{"things": [{"id": "t", "o": []}]}`<br>params: `{}`       | absent, $params.k is missing                                              |
-
-<!-- end examples -->
-
-**[walk.inputs]** The row's `inputs` MUST have one entry for the walk, named after the path with `[]` after each list walked, holding the value each item's path ended at, in order, `null` where it ended missing, the items `whose` leaves out included. Where the walk stopped early, `[]` follows only the lists it walked. The row MUST also list each path its check or its `whose` reads from outside the item, once each, as a plain check lists it, and sort the walk's own entry with them by name. Those paths are:
-
-- a parent's path, an `$input` path read as a value and not as a `named by` key, after a phrase like `is in`, `contains all of` or `matches` too, and the subject's own part, named as the plain form names it, with its `part` tag;
-- a bare name on the right that isn't a part's alias, and a name written with a dot, which are the subject's fields, a field such a name is `named by` included;
-- a path of the two kinds above that walks a list, at its start or in the middle, on the right of a phrase [walk.right](#compare) names or after a `count of` or `sum of`, with `[]` after each list walked, the value of each item, `null` where an item stopped, one location for each, and the same `part` tag;
-- a path with a `named by`. A bare `named by` key reads the subject's field. On the right of the phrase after `every` or `some`, a path with a bare key is listed with that field, and a path whose key starts at `$input`, `$params` or a part is listed as one entry with its key, like `$input.m named by $input.k`, except a `$params` path with a `$params` key, which isn't listed. In a `whose`, a path whose key is the subject's field is listed with the key, or only the key is when the path starts at the item or an alias.
-
-A `for` alias's value MUST NOT be listed. A path whose `named by` reads a field of the item, in a `whose`, or an alias MUST NOT be listed as a whole, but the part before the name MUST be, once, on a `for` line and in a `from` line's conditions too, unless that part walks a list or starts at `$params`. A `$params` path read from outside the item MUST NOT be listed unless its `named by` key is the subject's field, and stays in the check's `$refs`.
+**[walk.inputs]** The row's `inputs` MUST have one entry for the walk, named after the path with `[]` after each list walked, holding the value each item's path ended at, in order, `null` where it ended missing, the items `whose` leaves out included. Where the walk stopped early, `[]` follows only the lists it walked. The row MUST also list each path its check or its `whose` reads from outside the item, once each, as a plain check lists it, and sort the walk's own entry with them by name.
 
 Follows from:
 
-- [path.right_inputs](#what-a-row-shows): the list or patterns after a phrase.
-- [parts.tag](#parts): the `part` tag.
-- [path.field_step](#reading-a-path): a `named by` on the right of the phrase after `every` or `some` reads the subject's field.
-- [for.inputs](#for): nothing is listed of a part before the name that walks a list.
-- [value.refs](#values): a `$params` path stays in `$refs`.
-- [location.each](#where-a-value-was-read): one location for each value.
+- [walk.inputs.outside](#every-and-some), [walk.inputs.named_by](#every-and-some): the paths read from outside the item that the row lists.
+- [walk.inputs.not_listed](#every-and-some): the paths the row doesn't list.
 
-Known gaps: in OPEN.md, [sentences the spec doesn't say enough about yet](OPEN.md#sentences-the-spec-doesnt-say-enough-about-yet), [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ), [where both engines differ from a rule](OPEN.md#where-both-engines-differ-from-a-rule), and a list in the middle of a name, or a subject that is a list, read on the right of a phrase, under [left for a later PR](OPEN.md#left-for-a-later-pr)
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
 <!-- examples: walk.inputs -->
 
@@ -2628,6 +2647,36 @@ Known gaps: in OPEN.md, [sentences the spec doesn't say enough about yet](OPEN.m
 | `from: every artifact.releases`<br>`identified_by: id`<br>`some files.owner is artifact.owner` | `{"trail": {"artifacts": [{"id": "a1", "releases": [{"id": "r1", "files": [{"owner": "bob"}]}]}]}}` | absent, artifact.owner is missing<br>inputs: `artifact.owner`, `files[].owner`           |
 
 <!-- end examples -->
+
+**[walk.inputs.outside]** The paths read from outside the item that [walk.inputs](#every-and-some) lists MUST be these:
+
+- a parent's path, an `$input` path read as a value and not as a `named by` key, after a phrase like `is in`, `contains all of` or `matches` too, and the subject's own part, named as the plain form names it, with its `part` tag;
+- a bare name on the right that isn't a part's alias, and a name written with a dot, which are the subject's fields, a field such a name is `named by` included;
+- a path of the two kinds above that walks a list, at its start or in the middle, on the right of a phrase [walk.right](#compare) names or after a `count of` or `sum of`, with `[]` after each list walked, the value of each item, `null` where an item stopped, one location for each, and the same `part` tag;
+- a path with a `named by`, as [walk.inputs.named_by](#every-and-some) says.
+
+Follows from:
+
+- [path.right_inputs](#what-a-row-shows): the list or patterns after a phrase.
+- [parts.tag](#parts): the `part` tag.
+- [location.each](#where-a-value-was-read): one location for each value.
+
+Known gaps: in OPEN.md, [sentences the spec doesn't say enough about yet](OPEN.md#sentences-the-spec-doesnt-say-enough-about-yet), [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ), [where both engines differ from a rule](OPEN.md#where-both-engines-differ-from-a-rule), and a list in the middle of a name, or a subject that is a list, read on the right of a phrase, under [left for a later PR](OPEN.md#left-for-a-later-pr)
+
+**[walk.inputs.named_by]** A bare `named by` key reads the subject's field. On the right of the phrase after `every` or `some`, a path with a bare key MUST be listed with that field, and a path whose key starts at `$input`, `$params` or a part is listed as one entry with its key, like `$input.m named by $input.k`, except a `$params` path with a `$params` key, which isn't listed. In a `whose`, a path whose key is the subject's field is listed with the key, or only the key is when the path starts at the item or an alias.
+
+Follows from:
+
+- [path.field_step](#reading-a-path): a `named by` on the right of the phrase after `every` or `some` reads the subject's field.
+
+**[walk.inputs.not_listed]** A `for` alias's value MUST NOT be listed. A path whose `named by` reads a field of the item, in a `whose`, or an alias MUST NOT be listed as a whole, but the part before the name MUST be, once, on a `for` line and in a `from` line's conditions too, unless that part walks a list or starts at `$params`. A `$params` path read from outside the item MUST NOT be listed unless its `named by` key is the subject's field, and stays in the check's `$refs`.
+
+Follows from:
+
+- [for.inputs](#for): nothing is listed of a part before the name that walks a list.
+- [value.refs](#values): a `$params` path stays in `$refs`.
+
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
 **[walk.failed_items]** When the check fails, the row's `failures` SHOULD have one `assertion` entry, named by the sentence as written, with under it, in path order:
 
@@ -2771,15 +2820,13 @@ Follows from:
 4. When another item's field equals the picked item's, the check fails as `ambiguous`.
 5. Otherwise the alias stands for the picked item, tried as an `every` over that one item.
 
-A position past the end SHOULD give no item in `failures`. On a tie, each item with that value SHOULD be in `failures` as `ambiguous`, with the value as its `value`.
-
-A pick fails the same way written first or second, unless it reads the first item's alias in its path, `whose` or `sorted by`: then it is picked again for each item of the first list. An item of the first list that picks nothing fails as `absent` and SHOULD NOT be listed in `failures`, and one whose pick fails another way SHOULD be, with that failure under it.
-
 Follows from:
 
 - [time.pass](#compare_time): how times and dates are ordered.
 - [compare.alphabetical](#compare): how strings are ordered with `alphabetically`.
 - [for.try](#for): how the picked item is tried.
+- [for.pick.failures](#for): what `failures` holds for a position past the end and for a tie.
+- [for.pick.second_item](#for): a pick that reads the first item's alias.
 
 Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
@@ -2794,6 +2841,20 @@ Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 | `for: first of owners sorted by name alphabetically as owner`<br>`owner.name is "Zoe"` | `{"teams": [{"id": "t1", "owners": [{"name": "Zoe"}, {"name": "Zoe"}, {"name": "adam"}]}]}` | ambiguous, item 1 and item 2 of owners tie on name |
 
 <!-- end examples -->
+
+**[for.pick.failures]** A position past the end SHOULD give no item in `failures`. On a tie, each item with that value SHOULD be in `failures` as `ambiguous`, with the value as its `value`.
+
+Follows from:
+
+- [for.pick](#for): when a position is past the end, and when items tie.
+
+**[for.pick.second_item]** A pick MUST fail the same way written first or second, unless it reads the first item's alias in its path, `whose` or `sorted by`: then it is picked again for each item of the first list. An item of the first list that picks nothing fails as `absent` and SHOULD NOT be listed in `failures`, and one whose pick fails another way SHOULD be, with that failure under it.
+
+Follows from:
+
+- [for.pick](#for): how an item is picked.
+
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
 **[for.try]** The checks MUST read the subject, with each alias standing for its item. A check reads an alias when a path in it starts at the alias, a `whose` included, or has a step `named by` it, and not when a quoted string holds the alias's name. With one item, an item passes when all the checks pass. With two, an item of the first list passes when the second item passes for it, by its `every` or `some`, where an item of the second list passes when all the checks pass. A failed item's cause MUST be the first, in the order of causes, among the checks that failed, or what failed in the second item's walk.
 
@@ -2860,7 +2921,7 @@ Follows from:
 - A sentence that reads no alias MUST be run and judged on its own whatever the walk does, and fail the check when it fails: when the list fails while walking or a `named by` key on the line can't be read, as for fine items. So MUST one that reads the first alias but not the second, for an item of the first list whose second list fails.
 - A sentence that reads an alias isn't run when the walk breaks.
 - An object item of the first list fails when what a later line or a sentence reads through its alias is missing, `null` or of the wrong type, even when nothing is checked for it.
-- That doesn't hold for an item that isn't an object, apart from an alias read whole and [for.roots](#for) item 4, so it passes when nothing is checked.
+- That doesn't hold for an item that isn't an object, apart from what [for.roots.earlier_alias](#for) says, so it passes when nothing is checked.
 
 The message SHOULD say the sentences that read no alias first, as written, and then what the walk broke, and each SHOULD have its own `assertion` entry, beside the walk's `list` entry or the key in the row's `inputs`. When no item passes, each problem read through an alias SHOULD be said with its item in front.
 
@@ -2887,7 +2948,7 @@ Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#whe
 
 **[for.inputs]** The row's `inputs` MUST hold these, once each and sorted by name, even when no check was run:
 
-- Each item's list, named after its path with `[]` after each list walked, holding the values its alias stands for. A second item that starts at the first item's alias, or at a parent's name, is named with it, like `pr.approvers[]`, and holds, in order, the items of every list it walked under the items the first item kept. A picked item is named where it is, like `item 1 of commits`, and holds the item. When nothing is picked, the list is shown as for any item, and so is the second item's list when the first list is empty, even when its `whose` or `sorted by` reads the first item's alias.
+- Each item's list, as [for.inputs.lists](#for) says.
 - What the checks and the line's own `whose` would show on their own, apart from paths that start at an alias: a list or patterns read from `$params` or `$input`, a list an `every` or `some` walks from `$params` and a field a `named by` reads from the subject included.
 - For a path, an `every`, a `some`, a `count of` or a `sum of` that reads through an alias, what [walk.inputs](#every-and-some) lists for it, but never what it reads through the alias or the number a count or a sum works out.
 
@@ -2895,6 +2956,7 @@ What lies under an item the first item's `whose` leaves out, or can't decide, wa
 
 Follows from:
 
+- [for.inputs.lists](#for): the entry of each item's list.
 - [walk.inputs](#every-and-some): the inputs of a walk, the items a `whose` leaves out, and a list a phrase walks.
 - [path.right_inputs](#what-a-row-shows): a list or patterns read from `$params` or `$input`.
 - [compare.join](#compare): the pieces of a `followed by`.
@@ -2912,6 +2974,13 @@ Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#whe
 | `for: every items whose k is 1 as z, every z.subs as y`<br>`y is 1`                                | `{"things": [{"id": "a", "items": [{"k": 1, "subs": [1]}, {"k": 2, "subs": [5, 6]}]}]}`           | satisfied<br>inputs: `items[]`, `z.subs[]` |
 
 <!-- end examples -->
+
+**[for.inputs.lists]** The entry of each item's list in the row's `inputs` MUST be named after its path with `[]` after each list walked, holding the values its alias stands for. A second item that starts at the first item's alias, or at a parent's name, is named with it, like `pr.approvers[]`, and holds, in order, the items of every list it walked under the items the first item kept. A picked item is named where it is, like `item 1 of commits`, and holds the item. When nothing is picked, the list is shown as for any item, and so is the second item's list when the first list is empty, even when its `whose` or `sorted by` reads the first item's alias.
+
+Follows from:
+
+- [for.inputs](#for): the row holds an entry for each item's list.
+- [for.pick](#for): when an item is picked.
 
 **[for.failed_items]** When the check fails, `failures` SHOULD have an `assertion` entry for each sentence that failed, named by the sentence as written, with the items of the first list it failed for under it, in list order. Each is an `item` entry named like `item 2 of pull_requests`, with `value` what its alias stands for, or `null` when that's missing or can't be read, and `locations` where it sits. With two items, an item's cause is the first, in the order of causes, among the causes it failed with for the second list's items, and the items of the second list that the sentence failed for sit under it. A sentence that doesn't read the alias is an entry of its own, with no item of the `for` line in front: its `failures` hold its own items, as they would as a check of its own, and are `[]` when it walks none, and its `message` is the one it would give as a check of its own. What the `for` line's own walk breaks, before any sentence is checked, sits on the row. An item of the first list isn't listed when the second item's position picks nothing for it.
 
@@ -3042,7 +3111,7 @@ A root of a second item's `whose` that reads the first item's alias MUST be read
 
 Follows from:
 
-- [walk.flaws](#every-and-some): a ref that can't be used, and what JSON can't hold.
+- [walk.flaws.unusable](#every-and-some): a ref that can't be used, and what JSON can't hold.
 - [for.roots](#for): a root a sentence reads is named once, with no item in front.
 - [walk.start](#every-and-some): a list subject is walked.
 - [for.second_failures](#for), [for.shared_failures](#for): where a second item's path whose ref step can't be read is listed.
@@ -3061,23 +3130,80 @@ Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
 <!-- end examples -->
 
-**[for.roots]** A root is a name under a `for` line whose value doesn't depend on the item: a field of the subject or of a part, `$params` or `$input` alone or with a path, an alias of an earlier line, and a list on a later line that doesn't depend on the item, in the line's own `whose` as much as in its sentences. Each root MUST be read once, before any item.
+**[for.roots]** A root is a name under a `for` line whose value doesn't depend on the item: a field of the subject or of a part, `$params` or `$input` alone or with a path, an alias of an earlier line, and a list on a later line that doesn't depend on the item, in the line's own `whose` as much as in its sentences. Each root MUST be read once, before any item. A root read any other way than [for.roots.phrases](#for) says, like after `every` or before `exists`, is read for each item, and once when there's no item.
 
-1. A root that a compare or `is in` phrase reads as a value, one that a `count of` or `sum of` reads, and a `named by` key MUST fail the check when it is missing, `null` or of a type the phrase can't read, even when the list is empty, with or without `, if any,`. So MUST an item that the `whose` or `that` of such a `count of` or `sum of` can't decide, whatever its phrase, when that `whose` reads no alias of the line. On the left, the phrases are:
-   - `is`, `equals`, `is not` and `does not equal`;
-   - `is at least`, `is at most`, `is more than` and `is less than`;
-   - `starts with`, `ends with`, `does not start with`, `does not end with` and `is alphabetically …`;
-   - `is before`, `is after`, `is on or before` and `is on or after`, when the value isn't a time at all;
-   - `is … within`, `is not … within`, `equals … within` and `does not equal … within`.
+Follows from:
 
-   On the right, they are the compares and `is in`. In `count of w.z`, the first step that can't be read is the one named, an object at the end is named as not a list, and a list along the path is walked as usual.
-2. A root read any other way, like after `every` or before `exists`, is read for each item, and once when there's no item.
-3. A name that depends on the item keeps the item in front: the line's own alias, a `named by` key read from the item, and a path read through such a key, the part before the key included. Such a path is read with each item, and not at all when there is none.
-4. An alias of an earlier line read through a field that can't be read fails only its item, so with `some` first the check still passes when another item passes. That holds for an item that is an object, and an item that isn't is judged only as [for.try](#for) says and isn't named here. An alias read whole doesn't need its item to be an object, and fails like any other root when its value can't be read. An item that is a list fails when a field read through its alias, on the right of a phrase [walk.right](#compare) names, can't be read on one of its members, even when nothing is checked for it. A field read anywhere else through the alias of such an item is judged as [for.pass](#for) says.
+- [for.roots.phrases](#for): the roots that fail the check even when the list is empty.
+- [for.roots.item_names](#for): the names that depend on the item.
+- [for.roots.earlier_alias](#for): an alias of an earlier line read through a field, or read whole.
+- [for.roots.cause](#for), [for.roots.failures](#for), [for.roots.message](#for): the row's cause, its `failures` and its message.
 
-The row's cause MUST be the worst of everything it says, the roots' included, and `failures` SHOULD list every item that failed under its sentence, also when the message names a root once.
+Known gaps: [OPEN.md](OPEN.md#differs-from-the-general-rules)
 
-The message SHOULD say what [problems.all_said](#which-problems-a-message-says) gives, in this order:
+**[for.roots.phrases]** A root that a compare or `is in` phrase reads as a value, one that a `count of` or `sum of` reads, and a `named by` key MUST fail the check when it is missing, `null` or of a type the phrase can't read, even when the list is empty, with or without `, if any,`. So MUST an item that the `whose` or `that` of such a `count of` or `sum of` can't decide, whatever its phrase, when that `whose` reads no alias of the line. On the left, the phrases are:
+
+- `is`, `equals`, `is not` and `does not equal`;
+- `is at least`, `is at most`, `is more than` and `is less than`;
+- `starts with`, `ends with`, `does not start with`, `does not end with` and `is alphabetically …`;
+- `is before`, `is after`, `is on or before` and `is on or after`, when the value isn't a time at all;
+- `is … within`, `is not … within`, `equals … within` and `does not equal … within`.
+
+On the right, they are the compares and `is in`. In `count of w.z`, the first step that can't be read is the one named, an object at the end is named as not a list, and a list along the path is walked as usual.
+
+Follows from:
+
+- [for.pass](#for), [for.if_any](#for): the sentences that read no alias run whatever the walk does, and on an empty list, where a root of the right type that doesn't match fails the check.
+
+Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ), [where both engines differ from a rule](OPEN.md#where-both-engines-differ-from-a-rule) and [differs from the general rules](OPEN.md#differs-from-the-general-rules)
+
+<!-- examples: for.roots.phrases -->
+
+**Examples**
+
+| Check                                                                                                                 | Input                                                                         | Result                  |
+|-----------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------|-------------------------|
+| `from: prs`<br>`identified_by: id`<br>`has: {pl: c}`<br>`for: every xs as m`<br>`count of xs whose v is in pl.z is 0` | `{"prs": [{"id": "p0", "xs": [{"v": 1, "ys": [{"v": 1}]}]}]}`<br>params: `{}` | absent, pl.z is missing |
+
+<!-- end examples -->
+
+**[for.roots.item_names]** A name that depends on the item keeps the item in front: the line's own alias, a `named by` key read from the item, and a path read through such a key, the part before the key included. Such a path MUST be read with each item, and not at all when there is none.
+
+Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ) and [where both engines differ from a rule](OPEN.md#where-both-engines-differ-from-a-rule)
+
+**[for.roots.earlier_alias]** An alias of an earlier line read through a field that can't be read MUST fail only its item, so with `some` first the check still passes when another item passes. That holds for an item that is an object, and an item that isn't is judged only as [for.try](#for) says and isn't named here. An alias read whole doesn't need its item to be an object, and fails like any other root when its value can't be read. An item that is a list fails when a field read through its alias, on the right of a phrase [walk.right](#compare) names, can't be read on one of its members, even when nothing is checked for it. A field read anywhere else through the alias of such an item is judged as [for.pass](#for) says.
+
+Follows from:
+
+- [walk.right](#compare), [walk.right.fail](#compare): a part, a parent's name or an item that holds a list is walked on the right of a phrase, and how a member that can't be read fails.
+
+Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ) and [differs from the general rules](OPEN.md#differs-from-the-general-rules)
+
+<!-- examples: for.roots.earlier_alias -->
+
+**Examples**
+
+| Check                                                                 | Input                                          | Result                                           |
+|-----------------------------------------------------------------------|------------------------------------------------|--------------------------------------------------|
+| `for: every ks as k, every xs, if any, as m`<br>`m.t named by k is 1` | `{"prs": [{"id": "p0", "ks": [3], "xs": []}]}` | unusable, item 1 of ks: k is 3, which isn't text |
+
+<!-- end examples -->
+
+**[for.roots.cause]** The row's cause MUST be the worst of everything the row says, the roots' included.
+
+Follows from:
+
+- [problems.all_said](#which-problems-a-message-says): every problem is said, and the cause is the worst of them.
+
+Known gaps: [OPEN.md](OPEN.md#differs-from-the-general-rules)
+
+**[for.roots.failures]** The row's `failures` SHOULD list every item that failed under its sentence, also when the message names a root once.
+
+Follows from:
+
+- [for.roots.message](#for): a root is said once.
+
+**[for.roots.message]** The message SHOULD say what [problems.all_said](#which-problems-a-message-says) gives, in this order:
 
 1. the sentences that read no alias, each with its own roots;
 2. the roots of the line's own `whose`, then those of each other sentence in the order written, each group worst cause first and then by name, each root once, as its phrase says it elsewhere, with no item in front, and with the sentence not said again after them. A count's item that its `whose` can't decide is said there once, as the count says it alone;
@@ -3086,23 +3212,18 @@ The message SHOULD say what [problems.all_said](#which-problems-a-message-says) 
 Follows from:
 
 - [problems.where_said](#which-problems-a-message-says): a root read outside the item is said once, with no item in front, a root of a later line's `whose` included.
-- [problems.all_said](#which-problems-a-message-says): every problem is said, and the cause is the worst of them.
 - [problems.all_said](#which-problems-a-message-says), [path.start](#reading-a-path): params that aren't an object, and the cause and the message of a check that doesn't read them.
-- [for.pass](#for), [for.if_any](#for): the sentences that read no alias run whatever the walk does, and on an empty list, where a root of the right type that doesn't match fails the check.
 - [for.flaws](#for): a root of a later line's `whose` that reads the first item's alias, said under each item of the first list.
-- [walk.right](#compare), [walk.right.fail](#compare): a part, a parent's name or an item that holds a list is walked on the right of a phrase, and how a member that can't be read fails.
 
-Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ), [where both engines differ from a rule](OPEN.md#where-both-engines-differ-from-a-rule), [differs from the general rules](OPEN.md#differs-from-the-general-rules), and params that aren't an object under [left for a later PR](OPEN.md#left-for-a-later-pr)
+Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ), [where both engines differ from a rule](OPEN.md#where-both-engines-differ-from-a-rule), [differs from the general rules](OPEN.md#differs-from-the-general-rules), [differs from the decisions](OPEN.md#differs-from-the-decisions), and params that aren't an object under [left for a later PR](OPEN.md#left-for-a-later-pr)
 
-<!-- examples: for.roots -->
+<!-- examples: for.roots.message -->
 
 **Examples**
 
-| Check                                                                                                                 | Input                                                                         | Result                                                                         |
-|-----------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------|--------------------------------------------------------------------------------|
-| `for: every ks as k, every xs, if any, as m`<br>`m.t named by k is 1`                                                 | `{"prs": [{"id": "p0", "ks": [3], "xs": []}]}`                                | unusable, item 1 of ks: k is 3, which isn't text                               |
-| `for: every xs as m, every $params.q as x`<br>`x is at least m.v`                                                     | `{"prs": [{"id": "p0", "xs": [{"v": 1}, {"v": "x"}]}]}`<br>params: `{}`       | unusable, $params.q is missing; item 2 of xs: m.v is "x", which isn't a number |
-| `from: prs`<br>`identified_by: id`<br>`has: {pl: c}`<br>`for: every xs as m`<br>`count of xs whose v is in pl.z is 0` | `{"prs": [{"id": "p0", "xs": [{"v": 1, "ys": [{"v": 1}]}]}]}`<br>params: `{}` | absent, pl.z is missing                                                        |
+| Check                                                             | Input                                                                   | Result                                                                         |
+|-------------------------------------------------------------------|-------------------------------------------------------------------------|--------------------------------------------------------------------------------|
+| `for: every xs as m, every $params.q as x`<br>`x is at least m.v` | `{"prs": [{"id": "p0", "xs": [{"v": 1}, {"v": "x"}]}]}`<br>params: `{}` | unusable, $params.q is missing; item 2 of xs: m.v is "x", which isn't a number |
 
 <!-- end examples -->
 

@@ -1947,7 +1947,7 @@
     "cases": [
       {
         "description": "each item's value is listed with its location, and a part keeps its tag",
-        "rules": ["walk.inputs", "walk.right", "walk.right.inputs", "for.inputs", "tally.inputs", "parts.tag", "parts.tag.walk"],
+        "rules": ["walk.inputs", "walk.inputs.outside", "walk.right", "walk.right.inputs", "for.inputs", "tally.inputs", "parts.tag", "parts.tag.walk"],
         "input": {"objs": [{"os": [{"name": "ann"}, {"name": "bob"}], "c": {"os": [{"name": "ann"}, {"name": "bob"}]}, "rows": [{"v": "bob", "n": 2}]}]},
         "results": [
           {
@@ -2342,7 +2342,7 @@
       },
       {
         "description": "an item with no name is listed as null, at the item",
-        "rules": ["walk.inputs", "walk.right.inputs", "for.inputs", "location.each"],
+        "rules": ["walk.inputs", "walk.inputs.outside", "walk.right.inputs", "for.inputs", "location.each"],
         "input": {"objs": [{"os": [{"name": "ann"}, {"x": 1}], "c": {"os": [{"name": "ann"}, {"x": 1}]}, "rows": [{"v": "ann", "n": 2}]}]},
         "results": [
           {
@@ -3075,7 +3075,7 @@
       },
       {
         "description": "an item whose name is null is listed as null, at the name",
-        "rules": ["walk.inputs", "walk.right.inputs", "for.inputs", "location.each"],
+        "rules": ["walk.inputs", "walk.inputs.outside", "walk.right.inputs", "for.inputs", "location.each"],
         "input": {"objs": [{"os": [{"name": "ann"}, {"name": null}], "c": {"os": [{"name": "ann"}, {"name": null}]}, "rows": [{"v": "ann", "n": 2}]}]},
         "results": [
           {
@@ -3815,7 +3815,7 @@
     "cases": [
       {
         "description": "each item's value is listed, and null at an item with no name",
-        "rules": ["walk.inputs", "walk.right.inputs", "for.inputs", "location.each"],
+        "rules": ["walk.inputs", "walk.inputs.outside", "walk.right.inputs", "for.inputs", "location.each"],
         "input": {"rels": [{"os": [{"name": "ann"}, {}], "kids": [{"rows": [{"v": "ann"}]}]}]},
         "results": [
           {
@@ -4046,7 +4046,7 @@
       },
       {
         "description": "an item whose name is null is listed as null, at the name",
-        "rules": ["walk.inputs", "walk.right.inputs", "for.inputs", "location.each"],
+        "rules": ["walk.inputs", "walk.inputs.outside", "walk.right.inputs", "for.inputs", "location.each"],
         "input": {"rels": [{"os": [{"name": "ann"}, {"name": null}], "kids": [{"rows": [{"v": "ann"}]}]}]},
         "results": [
           {
@@ -4277,7 +4277,7 @@
       },
       {
         "description": "an item that is null is listed as null, at the item, and fails as unusable",
-        "rules": ["walk.inputs", "walk.right.inputs", "for.inputs", "location.each"],
+        "rules": ["walk.inputs", "walk.inputs.outside", "walk.right.inputs", "for.inputs", "location.each"],
         "input": {"rels": [{"os": [{"name": "ann"}, null], "kids": [{"rows": [{"v": "ann"}]}]}]},
         "results": [
           {
@@ -4508,7 +4508,7 @@
       },
       {
         "description": "an item that is a number is listed as null, at the item, and fails as unusable",
-        "rules": ["walk.inputs", "walk.right.inputs", "for.inputs", "location.each"],
+        "rules": ["walk.inputs", "walk.inputs.outside", "walk.right.inputs", "for.inputs", "location.each"],
         "input": {"rels": [{"os": [{"name": "ann"}, 3], "kids": [{"rows": [{"v": "ann"}]}]}]},
         "results": [
           {
@@ -4739,7 +4739,7 @@
       },
       {
         "description": "an item that is a list isn't read into, is listed as null, at the item, and fails as unusable",
-        "rules": ["walk.inputs", "walk.right.inputs", "for.inputs", "location.each"],
+        "rules": ["walk.inputs", "walk.inputs.outside", "walk.right.inputs", "for.inputs", "location.each"],
         "input": {"rels": [{"os": [{"name": "ann"}, [{"name": "bob"}]], "kids": [{"rows": [{"v": "ann"}]}]}]},
         "results": [
           {
@@ -9298,6 +9298,7 @@
         "rules": [
           "message.items",
           "walk.flaws",
+          "walk.flaws.message",
           "tally.walk"
         ],
         "input": {"cs": [{"id": "c1", "os": [{"name": "bob"}, {"name": 3}], "rows": [{"v": "bob"}], "ms": [{"ws": [{"v": "bob"}]}]}]},
@@ -9543,6 +9544,7 @@
         "rules": [
           "message.items",
           "walk.flaws",
+          "walk.flaws.message",
           "tally.walk"
         ],
         "input": {"cs": [{"id": "c1", "os": [{"name": "bob"}, {}], "rows": [{"v": "bob"}], "ms": [{"ws": [{"v": "bob"}]}]}]},
@@ -9826,6 +9828,7 @@
         "rules": [
           "message.items",
           "walk.flaws",
+          "walk.flaws.message",
           "tally.walk"
         ],
         "input": {"cs": [{"id": "c1", "os": [{"name": "bob"}, {"name": 3}], "rows": [{"v": "bob"}], "ms": [{"ws": [{"v": "bob"}]}]}]},
@@ -10071,6 +10074,7 @@
         "rules": [
           "message.items",
           "walk.flaws",
+          "walk.flaws.message",
           "tally.walk"
         ],
         "input": {"cs": [{"id": "c1", "os": [{"name": "bob"}, {}], "rows": [{"v": "bob"}], "ms": [{"ws": [{"v": "bob"}]}]}]},
@@ -10347,6 +10351,7 @@
         "rules": [
           "message.items",
           "walk.flaws",
+          "walk.flaws.message",
           "tally.walk"
         ],
         "input": {"cs": [{"id": "c1", "os": [{"name": "bob"}, {"name": 3}], "rows": [{"v": "bob"}], "ms": [{"ws": [{"v": "bob"}]}]}]},
@@ -10592,6 +10597,7 @@
         "rules": [
           "message.items",
           "walk.flaws",
+          "walk.flaws.message",
           "tally.walk"
         ],
         "input": {"cs": [{"id": "c1", "os": [{"name": "bob"}, {}], "rows": [{"v": "bob"}], "ms": [{"ws": [{"v": "bob"}]}]}]},
@@ -10841,7 +10847,7 @@
     "cases": [
       {
         "description": "each item's value is listed under the name a plain check gives it, with the part's tag",
-        "rules": ["walk.inputs", "walk.right.inputs", "tally.inputs", "parts.tag", "parts.tag.walk"],
+        "rules": ["walk.inputs", "walk.inputs.outside", "walk.right.inputs", "tally.inputs", "parts.tag", "parts.tag.walk"],
         "input": {"objs": [{"c": [{"names": ["bob"]}, {"names": ["ann"]}], "rows": [{"v": "bob"}]}]},
         "results": [
           {
@@ -10963,7 +10969,7 @@
       },
       {
         "description": "an item with no names fails as absent, and the message names the list as a plain check does",
-        "rules": ["walk.inputs", "walk.right.inputs", "location.each"],
+        "rules": ["walk.inputs", "walk.inputs.outside", "walk.right.inputs", "location.each"],
         "input": {"objs": [{"c": [{"x": 1}, {"names": ["bob"]}], "rows": [{"v": "bob"}]}]},
         "results": [
           {
@@ -11217,7 +11223,7 @@
     "cases": [
       {
         "description": "the whose lists $input.lst[].name with the value of each item",
-        "rules": ["tally.inputs", "walk.inputs", "tally.walk", "tally.whose"],
+        "rules": ["tally.inputs", "walk.inputs", "walk.inputs.outside", "tally.walk", "tally.whose"],
         "input": {"objs": [{"rows": [{"v": "bob", "n": 2}]}], "lst": [{"name": "bob"}, {"name": "x"}]},
         "results": [
           {
@@ -11304,7 +11310,7 @@
     "cases": [
       {
         "description": "each item of the list is read, and the entry lists each value",
-        "rules": ["tally.walk", "tally.whose", "walk.lists", "walk.inputs"],
+        "rules": ["tally.walk", "tally.whose", "walk.lists", "walk.inputs", "walk.inputs.outside"],
         "input": {"objs": [{"rows": [{"v": "bob", "n": 2}], "os": [{"name": "bob", "k": 1}, {"name": "x", "k": 1}]}], "lst": [{"name": "bob", "k": 1}, {"name": "x", "k": 1}]},
         "results": [
           {
@@ -11465,7 +11471,7 @@
       },
       {
         "description": "an empty list adds nothing",
-        "rules": ["tally.walk", "tally.whose", "walk.lists", "walk.inputs"],
+        "rules": ["tally.walk", "tally.whose", "walk.lists", "walk.inputs", "walk.inputs.outside"],
         "input": {"objs": [{"rows": [{"v": "bob", "n": 2}], "os": []}], "lst": []},
         "results": [
           {
@@ -11718,7 +11724,7 @@
       },
       {
         "description": "a missing list fails as absent",
-        "rules": ["tally.walk", "tally.whose", "walk.lists", "walk.inputs"],
+        "rules": ["tally.walk", "tally.whose", "walk.lists", "walk.inputs", "walk.inputs.outside"],
         "input": {"objs": [{"rows": [{"v": "bob", "n": 2}]}]},
         "results": [
           {
@@ -11960,7 +11966,7 @@
       },
       {
         "description": "a null list fails as null",
-        "rules": ["tally.walk", "tally.whose", "walk.lists", "walk.inputs"],
+        "rules": ["tally.walk", "tally.whose", "walk.lists", "walk.inputs", "walk.inputs.outside"],
         "input": {"objs": [{"rows": [{"v": "bob", "n": 2}], "os": null}], "lst": null},
         "results": [
           {
@@ -12202,7 +12208,7 @@
       },
       {
         "description": "a list that is text fails as unusable",
-        "rules": ["tally.walk", "tally.whose", "walk.lists", "walk.inputs"],
+        "rules": ["tally.walk", "tally.whose", "walk.lists", "walk.inputs", "walk.inputs.outside"],
         "input": {"objs": [{"rows": [{"v": "bob", "n": 2}], "os": "s"}], "lst": "s"},
         "results": [
           {
@@ -12450,7 +12456,7 @@
     "cases": [
       {
         "description": "the walked read holds each name, and the plain read null where it stopped",
-        "rules": ["walk.right.inputs", "walk.inputs", "tally.inputs", "for.inputs"],
+        "rules": ["walk.right.inputs", "walk.inputs", "walk.inputs.outside", "tally.inputs", "for.inputs"],
         "input": {"cs": [{"id": "c1", "os": [{"name": "a"}], "rows": [{"v": "a", "w": "a"}]}]},
         "results": [
           {
@@ -34654,7 +34660,7 @@
     "cases": [
       {
         "description": "only the key is named",
-        "rules": ["walk.flaws", "tally.walk"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.key", "tally.walk"],
         "input": {"things": [{"id": "a", "p": 3, "rows": [{"w": {"k": 1}}]}]},
         "results": [
           {

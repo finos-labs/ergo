@@ -1370,18 +1370,20 @@ Follows from:
 
 <!-- end examples -->
 
-**[sentence.phrase.ignoring]** The phrases [text.ignoring](semantics.md#text-ignoring-case-and-surrounding-spaces) lists MAY end with the words `ignoring case`, `ignoring surrounding spaces` or `ignoring case and surrounding spaces`, in that order only. With the words, a list read from a path MUST have one step at most, where each name, key, position and `named by` step counts, `it` and a part's name included, and `$input` and `$params` don't. This depends only on what is written, never on the input. Each of these MUST be written wrong, with the problem after it, where `ignoring case` stands for the words written:
-
-- a list read from a path of more than one step: `"is in" can't take "ignoring case" yet`, or `"is not in" can't take "ignoring case" yet` for the `not` forms;
-- `ignoring surrounding spaces and case`: `"ignoring surrounding spaces and case" is written "ignoring case and surrounding spaces"`;
-- the words after any other phrase, apart from `within` and the phrases named below, like `is at least` or `matches`: `"is at least" can't take "ignoring case"`.
-
-The words after `within` MUST be written wrong too, and the problem SHOULD be `"within" can't take "ignoring case"`. A written value that isn't text, and a `plus`, `count of` or `sum of` on either side, MUST be written wrong, and their problems SHOULD be `"ignoring case" takes text`, and `"ignoring case" can't take a "count of", a "sum of" or a "plus"` on the right or `"ignoring case" can't follow a "count of", a "sum of" or a "plus"` on the left. `contains`, `starts with`, `ends with`, their negated forms and `is alphabetically ...` don't take the words yet, so a sentence that ends with them after one of those MUST be written wrong. The report SHOULD print the words after the phrase.
+**[sentence.phrase.ignoring]** The phrases [text.ignoring](semantics.md#text-ignoring-case-and-surrounding-spaces) lists MAY end with the words `ignoring case`, `ignoring surrounding spaces` or `ignoring case and surrounding spaces`, in that order only. `ignoring surrounding spaces and case` MUST be written wrong, with the problem `"ignoring surrounding spaces and case" is written "ignoring case and surrounding spaces"`. The report SHOULD print the words after the phrase.
 
 Follows from:
 
 - [text.ignoring](semantics.md#text-ignoring-case-and-surrounding-spaces): how both sides are prepared, with the values written out or read from a path.
 - [text.not_text](semantics.md#text-ignoring-case-and-surrounding-spaces): a value that is missing, `null` or not text fails the check, on either side.
+- [sentence.phrase.ignoring.steps](#phrases): a list read from a path after the words.
+- [sentence.phrase.ignoring.phrases](#phrases), [sentence.phrase.ignoring.sides](#phrases): the phrases and the sides that can't take the words.
+
+**[sentence.phrase.ignoring.steps]** With the words, a list read from a path MUST have one step at most, where each name, key, position and `named by` step counts, `it` and a part's name included, and `$input` and `$params` don't. This depends only on what is written, never on the input. A list read from a path of more than one step MUST be written wrong, with the problem `"is in" can't take "ignoring case" yet`, or `"is not in" can't take "ignoring case" yet` for the `not` forms, where `ignoring case` stands for the words written.
+
+**[sentence.phrase.ignoring.phrases]** The words after any other phrase than those [text.ignoring](semantics.md#text-ignoring-case-and-surrounding-spaces) lists, apart from `within` and the phrases named below, like `is at least` or `matches`, MUST be written wrong, with the problem `"is at least" can't take "ignoring case"`, where `ignoring case` stands for the words written. The words after `within` MUST be written wrong too, and the problem SHOULD be `"within" can't take "ignoring case"`. `contains`, `starts with`, `ends with`, their negated forms and `is alphabetically ...` don't take the words yet, so a sentence that ends with them after one of those MUST be written wrong.
+
+**[sentence.phrase.ignoring.sides]** A written value that isn't text, and a `plus`, `count of` or `sum of` on either side, MUST be written wrong, and their problems SHOULD be `"ignoring case" takes text`, and `"ignoring case" can't take a "count of", a "sum of" or a "plus"` on the right or `"ignoring case" can't follow a "count of", a "sum of" or a "plus"` on the left.
 
 **[sentence.phrase.one_of]** The forms are `<path> is one of <values>`, `<path> is not one of <values>`, `<path> is in <path>` and `<path> is not in <path>`. `is one of` and `is in` MUST read the same, and so MUST their negated forms, so either can take written values or a path. The check MUST pass when the field equals one of the values, or none of them. Both forms MUST fail as `absent` on a missing field, as `null` on a `null` one, even when the values include `null`, and as `unusable` on one of the wrong type. The values have one type, leaving `null` aside, so written values of more than one type MUST be written wrong, with `values of mixed types`, and a list read from a path whose values have more than one type MUST fail the check as `unusable`. An empty list can't be written. A list read from a path that isn't a list MUST fail the check as `unusable`, and an empty one MUST fail `is in` as `value` and pass `is not in`. The report SHOULD print `is one of` before written values and `is in` before a path, usually `$params`: `type is one of "development", "test"`, `author is in $params.external_contributors`.
 
@@ -1521,23 +1523,30 @@ Follows from:
 - [compare.list](semantics.md#compare): what the sentences read into when what follows is a field.
 - [compare.inputs](semantics.md#compare): a comparison's row lists the left side, then the right side.
 
-**[sentence.operand.followed_by]** The right side of `is`, `equals`, `is not`, `does not equal`, `starts with`, `ends with`, `does not start with`, `does not end with`, `contains`, `does not contain`, `is alphabetically before`, `is alphabetically after`, `is alphabetically on or before` and `is alphabetically on or after` MAY be text joined from pieces, like `<path> is <piece> followed by <piece>`. A piece is a written string or a field, and `followed by` goes between two of them, as many times as needed. The pieces MUST be joined in the order written, with nothing between them, and the sentence MUST ask what the phrase asks of the joined text. A right side of one piece is what it was, and there is no `preceded by`. A quoted string that holds the words `followed by`, like `"a followed by b"`, is one piece. Text joined from pieces MAY stand in an assertion, and in one under a `for` line, where a piece can be the alias. Each of these MUST be written wrong, with its problem:
+**[sentence.operand.followed_by]** The right side of `is`, `equals`, `is not`, `does not equal`, `starts with`, `ends with`, `does not start with`, `does not end with`, `contains`, `does not contain`, `is alphabetically before`, `is alphabetically after`, `is alphabetically on or before` and `is alphabetically on or after` MAY be text joined from pieces, like `<path> is <piece> followed by <piece>`. A piece is a written string or a field, and `followed by` goes between two of them, as many times as needed. Text joined from pieces MAY stand in an assertion, and in one under a `for` line, where a piece can be the alias. The report SHOULD print text joined from pieces as written: `rego.spec is "v" followed by tag.version`.
+
+Follows from:
+
+- [sentence.operand.followed_by.join](#phrases): how the pieces are joined.
+- [sentence.operand.followed_by.written_wrong](#phrases): where `followed by` is written wrong.
+- [compare.join.inputs](semantics.md#compare): the row's `inputs` list the left side, then each piece that is a path, in order.
+- [compare.join.message](semantics.md#compare): what the message names when a piece can't be used.
+
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
+
+**[sentence.operand.followed_by.join]** The pieces MUST be joined in the order written, with nothing between them, and the sentence MUST ask what the phrase asks of the joined text. A right side of one piece is what it was, and there is no `preceded by`. A quoted string that holds the words `followed by` is one piece.
+
+Follows from:
+
+- [compare.join](semantics.md#compare): what each piece reads and how the text is joined.
+
+**[sentence.operand.followed_by.written_wrong]** Each of these uses of `followed by` MUST be written wrong, with its problem:
 
 - a written piece that isn't a string: `"followed by" takes text`;
 - `followed by` after `within`, an order phrase or a time phrase: `"within" can't take "followed by"` or `"<phrase>" can't take "followed by"`;
 - after a `count of`, a `sum of`, a `plus` or an elapsed time: `"followed by" can't follow a "count of", a "sum of" or a "plus"`;
 - a piece that holds a `plus` or a `count of`: `"followed by" can't take a "count of", a "sum of" or a "plus"`;
 - after `every` or `some`, in a `whose` and in a `from` line: `"followed by" isn't supported yet after "every" or "some", or in a "whose"`.
-
-The report SHOULD print it as written: `rego.spec is "v" followed by tag.version`.
-
-Follows from:
-
-- [compare.join](semantics.md#compare): what each piece reads and how the text is joined.
-- [compare.join.inputs](semantics.md#compare): the row's `inputs` list the left side, then each piece that is a path, in order.
-- [compare.join.message](semantics.md#compare): what the message names when a piece can't be used.
-
-Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
 **[sentence.phrase.starts]** The forms are `<path> starts with <value or field>`, `<path> ends with <value or field>`, `<path> does not start with <value or field>` and `<path> does not end with <value or field>`. Both sides are strings, and a written value that isn't one MUST be written wrong, with `"<phrase>" takes text`, because the check could only fail. Every form MUST fail as `absent` on a missing field, as `null` on a `null` one and as `unusable` on one that isn't a string. So `x does not start with "a"` doesn't pass on a number or on a field that isn't there, and fails with `value` only when `x` is a string that starts with it.
 

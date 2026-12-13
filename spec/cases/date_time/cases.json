@@ -9010,7 +9010,7 @@
       {
         "description": "is written wrong, as any type check with the words is, and the requirement gets no other row",
         "rules": [
-          "sentence.phrase.ignoring",
+          "sentence.phrase.ignoring.phrases",
           "written_wrong",
           "written_wrong.row"
         ],

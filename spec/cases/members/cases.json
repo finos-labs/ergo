@@ -4025,6 +4025,8 @@
         "rules": [
           "walk.member",
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.items",
           "row.parts",
           "problems.all_said",
@@ -5371,7 +5373,7 @@
     "cases": [
       {
         "description": "says once, before any item, that the root isn't an object",
-        "rules": ["walk.member.not_an_object", "problems.where_said", "problems.all_said", "for.roots"],
+        "rules": ["walk.member.not_an_object", "problems.where_said", "problems.all_said", "for.roots", "for.roots.message", "for.roots.phrases"],
         "input": {"things": [{"id": "t1", "xs": [{"n": 1}, {"n": 2}], "o": {"ms": "s"}}]},
         "results": [
           {"requirement": "r", "subject": {"type": "thing", "id": "t1"}, "check": "params", "passed": false, "cause": "unusable",
@@ -5425,7 +5427,7 @@
     "cases": [
       {
         "description": "fails on the root before any item, with or without if any, and says the empty list after it only without if any",
-        "rules": ["for.roots", "walk.member.not_an_object", "problems.all_said"],
+        "rules": ["for.roots", "for.roots.message", "for.roots.phrases", "walk.member.not_an_object", "problems.all_said"],
         "input": {"things": [{"id": "t1", "es": [], "ms": [{"v": 1}, {"v": 5}], "mm": {"a": {"v": 1}, "zz": "s"}}]},
         "results": [
           {"requirement": "r", "subject": {"type": "thing", "id": "t1"}, "check": "key", "passed": false, "cause": "unusable",

@@ -451,7 +451,7 @@
       },
       {
         "description": "a null subject is not walked and fails as not_an_object",
-        "rules": ["walk.start", "walk.flaws", "tally.walk"],
+        "rules": ["walk.start", "walk.flaws", "walk.flaws.subject", "tally.walk"],
         "input": {"xs": [null]},
         "results": [
           {
@@ -5406,7 +5406,7 @@
     "cases": [
       {
         "description": "each item's value is listed with its location, and a for line's sentence walks the subject too",
-        "rules": ["walk.inputs", "walk.start", "walk.right", "walk.right.inputs", "for.inputs", "tally.inputs"],
+        "rules": ["walk.inputs", "walk.inputs.outside", "walk.start", "walk.right", "walk.right.inputs", "for.inputs", "tally.inputs"],
         "input": {"teams": [[{"name": "ann", "c": {"z": "ann"}, "rows": [{"v": "ann", "n": 2}]}, {"name": "bob", "c": {"z": "bob"}, "rows": [{"v": "bob", "n": 2}]}]]},
         "results": [
           {
@@ -5661,7 +5661,7 @@
       },
       {
         "description": "an item with no name is listed as null, at the item",
-        "rules": ["walk.inputs", "walk.right.inputs", "for.inputs", "location.each"],
+        "rules": ["walk.inputs", "walk.inputs.outside", "walk.right.inputs", "for.inputs", "location.each"],
         "input": {"teams": [[{"name": "ann", "c": {"z": "ann"}, "rows": [{"v": "ann", "n": 2}]}, {"c": {}, "rows": [{"v": "bob", "n": 2}]}]]},
         "results": [
           {
@@ -6286,7 +6286,7 @@
       },
       {
         "description": "an item whose name is null is listed as null, at the name",
-        "rules": ["walk.inputs", "walk.right.inputs", "for.inputs", "location.each"],
+        "rules": ["walk.inputs", "walk.inputs.outside", "walk.right.inputs", "for.inputs", "location.each"],
         "input": {"teams": [[{"name": "ann", "c": {"z": "ann"}, "rows": [{"v": "ann", "n": 2}]}, {"name": null, "c": {"z": null}, "rows": [{"v": "bob", "n": 2}]}]]},
         "results": [
           {
@@ -6917,7 +6917,7 @@
       },
       {
         "description": "an item that is null is listed as null, at the item, and fails as unusable",
-        "rules": ["walk.inputs", "walk.right.inputs", "for.inputs", "location.each"],
+        "rules": ["walk.inputs", "walk.inputs.outside", "walk.right.inputs", "for.inputs", "location.each"],
         "input": {"teams": [[{"name": "ann", "c": {"z": "ann"}, "rows": [{"v": "ann", "n": 2}]}, null]]},
         "results": [
           {
@@ -7577,7 +7577,7 @@
       },
       {
         "description": "an item that is a number is listed as null, at the item, and fails as unusable",
-        "rules": ["walk.inputs", "walk.right.inputs", "for.inputs", "location.each"],
+        "rules": ["walk.inputs", "walk.inputs.outside", "walk.right.inputs", "for.inputs", "location.each"],
         "input": {"teams": [[{"name": "ann", "c": {"z": "ann"}, "rows": [{"v": "ann", "n": 2}]}, 3]]},
         "results": [
           {
@@ -8237,7 +8237,7 @@
       },
       {
         "description": "an item that is a list isn't read into, is listed as null, at the item, and fails as unusable",
-        "rules": ["walk.inputs", "walk.right.inputs", "for.inputs", "location.each"],
+        "rules": ["walk.inputs", "walk.inputs.outside", "walk.right.inputs", "for.inputs", "location.each"],
         "input": {"teams": [[{"name": "ann", "c": {"z": "ann"}, "rows": [{"v": "ann", "n": 2}]}, [{"name": "bob"}]]]},
         "results": [
           {
