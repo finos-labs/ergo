@@ -3830,14 +3830,21 @@ Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 
 **[ids.input]** An id never depends on evaluation: it comes from the input and the path of the `from` line only. A `whose`, a sort, a pick and merged copies never change it. An implementation MUST work out the id before it reads the conditions, and MUST give the same id whatever a `whose`, `sorted by`, a position or `distinct` keeps. So with `every distinct` the id is the first copy's ([subjects.distinct](#requirements)).
 
-**[ids.filters]** A filter never hides a doubt about identity: the subjects a `whose` leaves out still count ([unique_ids](#requirements)). A parent its own conditions leave out hides none, because the ids of its child subjects are only compared inside it ([subjects.chain.scope](#requirements)).
-
-**[ids.forms]** `its position` and `its location` give an id to every subject, `null` and items that aren't objects included. An id from a form was read where its subject is, and with `every distinct` where the first copy is ([subjects.distinct](#requirements)). A position or a location tells subjects apart inside one report, and a field is the way to follow a subject from one report to the next.
+**[ids.filters]** A filter MUST NOT hide a doubt about identity.
 
 Follows from:
 
-- [ids.source](#requirements): where the policy says the id comes from.
+- [unique_ids.filters](#requirements): the `$unique_ids` row counts the subjects that the filters leave out, as it counts those in scope.
+- [subjects.chain.scope](#requirements): a parent its own conditions leave out hides no doubt about identity, because the ids of the subjects it holds are only compared within one parent.
+
+**[ids.forms]** `its position` and `its location` MUST give an id to every subject, `null` and items that aren't objects included. An id from a form is read where its subject is, and with `every distinct` where the first copy is, so in a row's `inputs` the location of that read MUST be that place, and everywhere else it SHOULD. A position or a location tells subjects apart inside one report, and a field is the way to follow a subject from one report to the next.
+
+Follows from:
+
+- [ids.source](#ids): where the policy says the id comes from.
 - [location.start](#where-a-value-was-read): where a subject is in the input.
+- [subjects.distinct](#requirements): with `every distinct`, the first copy gives the subject its id.
+- [location.worked_out](#where-a-value-was-read): the `$unique_ids` entry has the location of the id of every subject that shares one.
 
 **[ids.forms.position]** A position has one part for each list, and each object of members, that the `from` line read on the way to the subject, outermost first, counted from the value the line starts at, which is the parent for a child subject. A value that goes on as it is because it isn't a list adds no part, and neither does a position written in the line. One part is the id itself, two or more are a list, and none is an empty list. An implementation MUST count positions from 1. A part is:
 
@@ -4057,7 +4064,7 @@ Follows from:
 
 ## Row order
 
-**[order]** Rows come in this order, whatever order the policy was written in:
+**[order]** Rows SHOULD come in this order, whatever order the policy was written in:
 
 1. all the `$well_formed` rows, then all the `$min_subjects` rows, then all the `$unique_ids` rows, then all the `$unique_ancestor_ids` rows, then all the `$applies` rows, then the requirements' own checks
 2. within each of those, requirements in name order
