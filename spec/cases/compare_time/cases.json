@@ -73,6 +73,7 @@
       {
         "description": "passes on two numbers in order, decimals included",
         "rules": ["time.pass"],
+        "shown": ["time.pass"],
         "input": {"things": [{"a": 1.5, "b": 2, "id": "t1"}]},
         "results": [
           {
@@ -337,6 +338,7 @@
       {
         "description": "fails as unusable on a date that doesn't exist",
         "rules": ["time.format"],
+        "shown": ["time.format"],
         "input": {"things": [{"a": "2024-02-30T00:00:00Z", "b": "2024-03-02T00:00:01Z", "id": "t1"}]},
         "results": [
           {
@@ -403,6 +405,7 @@
       {
         "description": "fails as unusable on 29 February in a century that isn't a leap year",
         "rules": ["time.format"],
+        "shown": ["time.format"],
         "input": {"things": [{"a": "1900-02-29T00:00:00Z", "b": "2024-03-02T00:00:01Z", "id": "t1"}]},
         "results": [
           {
@@ -601,6 +604,7 @@
       {
         "description": "passes on two dates with no time, in order",
         "rules": ["time.format", "time.pass"],
+        "shown": ["time.pass"],
         "input": {"things": [{"a": "2024-01-01", "b": "2024-01-02", "id": "t1"}]},
         "results": [
           {
@@ -700,6 +704,7 @@
       {
         "description": "fails as unusable on a date and a time, even at midnight",
         "rules": ["time.format", "time.fail"],
+        "shown": ["time.fail"],
         "input": {"things": [{"a": "2024-01-01", "b": "2024-01-02T00:00:00Z", "id": "t1"}]},
         "results": [
           {
@@ -1228,6 +1233,7 @@
       {
         "description": "fails as absent when one is missing",
         "rules": ["time.fail"],
+        "shown": ["time.fail"],
         "input": {"things": [{"b": "2017-01-02T00:00:00Z", "id": "t1"}]},
         "results": [
           {

@@ -166,6 +166,7 @@
       {
         "description": "fails as value, not absent, when the field is missing",
         "rules": ["present.missing", "path.absent"],
+        "shown": ["present.missing"],
         "input": {"things": [{"id": "t1"}]},
         "results": [
           {
@@ -266,6 +267,7 @@
       {
         "description": "fails as not_an_object when the subject is a string",
         "rules": ["present.other", "path.not_an_object"],
+        "shown": ["present.other"],
         "input": {"things": ["t1"]},
         "results": [
           {
@@ -424,6 +426,7 @@
       {
         "description": "fails as value when the parent is null",
         "rules": ["present.missing", "path.absent"],
+        "shown": ["present.missing"],
         "input": {"things": [{"id": "t1", "x": null}]},
         "results": [
           {
@@ -524,6 +527,7 @@
       {
         "description": "fails as unusable when the parent is a list, because a string key only reads an object",
         "rules": ["present.other", "path.unusable"],
+        "shown": ["present.other"],
         "input": {"things": [{"id": "t1", "x": [{"y": 1}]}]},
         "results": [
           {
@@ -990,6 +994,7 @@
       {
         "description": "fails as absent, not value, because the field it looks for is unknown, not missing",
         "rules": ["present.other", "path.ref_step", "path.inputs", "name.ref_step"],
+        "shown": ["present.other", "path.inputs"],
         "input": {"things": [{"id": "t1", "x": {"a": 1}}]},
         "results": [
           {
@@ -1340,6 +1345,7 @@
       {
         "description": "fails as absent, because null params mean none were given",
         "rules": ["present.no_params", "path.start", "path.inputs", "path.steps"],
+        "shown": ["present.no_params"],
         "input": {"things": [{"id": "t1"}]},
         "results": [
           {
@@ -1397,6 +1403,7 @@
       {
         "description": "fails as value, because the params were given and the field isn't in them",
         "rules": ["present.missing", "present.no_params", "path.inputs", "path.steps"],
+        "shown": ["present.missing", "present.no_params"],
         "input": {"things": [{"id": "t1"}]},
         "results": [
           {

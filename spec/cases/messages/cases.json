@@ -8060,6 +8060,7 @@
       {
         "description": "the field is missing and x is missing",
         "rules": ["path.field_step", "missing.pass"],
+        "shown": ["missing.pass"],
         "input": {"things": [{"id": "t"}]},
         "results": [
           {

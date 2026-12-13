@@ -337,19 +337,46 @@ Known gaps: [OPEN.md](OPEN.md#numbers-with-huge-exponents)
 
 ## What a row shows
 
-**[path.inputs]** A check that reads one path, like `present`, `missing`, `equals` or `in`, has one entry in its row's `inputs`: the path's name and the value read, or `null` when nothing was.
+**[path.inputs]** A check that reads one path, like `present`, `missing`, `equals` or `in`, MUST have one entry for it in its row's `inputs`: the path's name, and the value read or `null` when nothing was.
+
+Follows from:
+
+- [path.right_inputs](#what-a-row-shows): a list or patterns read from a path add an entry after it.
+- [path.field_step.inputs](#reading-a-path): a field step adds the field after it.
+- [location.one](#where-a-value-was-read): the entry has one location.
 
 <!-- examples: path.inputs -->
 
 **Examples**
 
-| Check        | Input                        | Result                                 |
-|--------------|------------------------------|----------------------------------------|
-| `x.y exists` | `{"things": [{"id": "t1"}]}` | value, x.y is missing<br>inputs: `x.y` |
+| Check                           | Input                                                       | Result                                                             |
+|---------------------------------|-------------------------------------------------------------|--------------------------------------------------------------------|
+| `x.y exists`                    | `{"things": [{"id": "t1"}]}`                                | value, x.y is missing<br>inputs: `x.y`                             |
+| `x named by $params.key exists` | `{"things": [{"id": "t1", "x": {"a": 1}}]}`<br>params: `{}` | absent, $params.key is missing<br>inputs: `x named by $params.key` |
+| `first of xs is "a"`            | `{"things": [{"id": "t1", "xs": ["a", "b"]}]}`              | satisfied<br>inputs: `item 1 of xs`                                |
 
 <!-- end examples -->
 
-**[path.right_inputs]** A check that also reads a list of values or patterns from a path, like `x is in $params.l`, `x contains all of $input.required` or `x matches $params.patterns`, lists that path in its row's `inputs` right after the entry of the path it checks, as [compare.inputs](#compare) lists the right side of a comparison: the path's name, the value it read or `null` when nothing was, and where. It does so whatever the cause, so a list that is missing, `null` or isn't a list is listed too, and the entry is the one the same path has after `is at least`. A path that walks lists is named and holds what [walk.right.inputs](#compare) says. A list written in the sentence, like `x is one of "a", "b"`, isn't read, so it has no entry. The path stays in the check's `$refs` ([value.refs](#values)). The rows of `every`, `some` and `count of` list such a path where they list the right side of `is at least`: one from `$input` is listed, like `$input.l` in `every xs.n is in $input.l`, and one from `$params` isn't, as [walk.inputs](#every-and-some) says. A `for` line's own row lists one from either, like `$params.l` for `x.n is in $params.l`, as [for.inputs](#for) says.
+**[path.right_inputs]** A check that also reads a list of values or patterns from a path, after `is in`, `contains all of`, `matches` or another phrase that takes a list, MUST list that path in its row's `inputs` right after the entry of the path it checks, with the entry the same path has after `is at least`. It MUST do so whatever the cause, so a list that is missing, `null` or isn't a list is listed too. A list written in the sentence isn't read, so it MUST have no entry. The rows of `every`, `some` and `count of`, and a `for` line's own row, MUST list such a path where they list the right side of `is at least`.
+
+Follows from:
+
+- [compare.inputs](#compare), [path.inputs](#what-a-row-shows): the entry of a path on the right of `is at least`, with its name and the value read or `null`.
+- [walk.right.inputs](#compare): the name and value of a path that walks lists.
+- [value.refs](#values): a path from `$input` or `$params` stays in the check's `$refs`.
+- [walk.inputs](#every-and-some): an `every`, a `some` or a `count of` lists such a path from `$input` and not one from `$params`.
+- [for.inputs](#for): a `for` line's own row lists one from either.
+
+<!-- examples: path.right_inputs -->
+
+**Examples**
+
+| Check               | Input                                                           | Result                                 |
+|---------------------|-----------------------------------------------------------------|----------------------------------------|
+| `x is in $params.l` | `{"things": [{"id": "t1", "x": 3}]}`<br>params: `{"l": [1, 2]}` | value, x is 3, and $params.l is [1, 2] |
+| `x is in $input.l`  | `{"things": [{"id": "t1", "x": 1}]}`<br>params: `{}`            | absent, $input.l is missing            |
+
+<!-- end examples -->
 
 **[row.parts]** A failed row SHOULD list in its `failures` every part that failed, at every level, in the same way wherever the part sits. A part is an option, an assertion, an item of a list that a sentence, a `for` line or a `from` line walks, or that list when it fails while walking. A row that passed MUST have no `failures`, `message` or `outcome`.
 
@@ -1054,13 +1081,64 @@ Follows from:
 
 <!-- end examples -->
 
-**[present.missing]** It fails with cause `value` when its path ends `absent` or `null`. Whether the field is there is the question it asks, so "it isn't" is a sound answer, and the cause says so.
+**[present.missing]** It MUST fail with cause `value` when its path ends `absent` or `null`, apart from what [present.no_params](#present) and [present.other](#present) say. Whether the field is there is the question it asks, so "it isn't" is a sound answer, and the cause says so.
 
-**[present.no_params]** On a path into the params, it fails with cause `absent` instead when there are no params. Then the params weren't given at all, so Ergo can't tell whether the field would be there, and a policy run without its params fails instead of ruling every subject out. When the params are an object without the field, it fails with `value` as usual.
+<!-- examples: present.missing -->
 
-**[present.other]** It fails with the outcome as its cause when its path ends any other way: `not_an_object` or `unusable`. A ref step whose ref can't be read keeps the ref's cause too, even `absent` or `null`, because then the field it looks for is unknown, not missing.
+**Examples**
 
-**[present.filter]** A `present` filter that fails with cause `value` rules the subject out, whatever the other filters give. Its `$applies` row fails with cause `value`, and the subject gets no other rows. Any other cause fails the requirement, as it does for every filter.
+| Check                 | Input                                        | Result                         |
+|-----------------------|----------------------------------------------|--------------------------------|
+| `x exists`            | `{"things": [{"id": "t1"}]}`                 | value, x is missing            |
+| `x.y exists`          | `{"things": [{"id": "t1", "x": null}]}`      | value, x is null               |
+| `$params.flag exists` | `{"things": [{"id": "t1"}]}`<br>params: `{}` | value, $params.flag is missing |
+
+<!-- end examples -->
+
+**[present.no_params]** On a path into the params, it MUST fail with cause `absent` instead when there are no params, or they are `null`. Then the params weren't given at all, so Ergo can't tell whether the field would be there, and a policy run without its params fails instead of ruling every subject out. Params that are an object without the field fail as [present.missing](#present) says.
+
+Follows from:
+
+- [path.start](#reading-a-path): with no params, or with `null`, a path into the params ends `absent`.
+
+<!-- examples: present.no_params -->
+
+**Examples**
+
+| Check                 | Input                                          | Result                          |
+|-----------------------|------------------------------------------------|---------------------------------|
+| `$params.flag exists` | `{"things": [{"id": "t1"}]}`<br>params: `null` | absent, $params.flag is missing |
+| `$params.flag exists` | `{"things": [{"id": "t1"}]}`<br>params: `{}`   | value, $params.flag is missing  |
+
+<!-- end examples -->
+
+**[present.other]** It MUST fail with the path's outcome as its cause when the path ends `not_an_object` or `unusable`, and also when a key on the path can't be read, even when the path ends `absent` or `null`, because then the field it looks for is unknown, not missing.
+
+Follows from:
+
+- [path.ref_step](#reading-a-path), [path.field_step](#reading-a-path): how a path with a key that can't be read ends.
+
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
+
+<!-- examples: present.other -->
+
+**Examples**
+
+| Check                           | Input                                                       | Result                                              |
+|---------------------------------|-------------------------------------------------------------|-----------------------------------------------------|
+| `x exists`                      | `{"things": ["t1"]}`                                        | not_an_object, thing is "t1", which isn't an object |
+| `x.y exists`                    | `{"things": [{"id": "t1", "x": [{"y": 1}]}]}`               | unusable, x is [{"y": 1}], which isn't an object    |
+| `x named by $params.key exists` | `{"things": [{"id": "t1", "x": {"a": 1}}]}`<br>params: `{}` | absent, $params.key is missing                      |
+
+<!-- end examples -->
+
+**[present.filter]** A `present` filter that fails with cause `value` MUST rule the subject out, whatever the other filters give, even one that can't be read.
+
+Follows from:
+
+- [scope.out](#scope): the `$applies` row of a subject out of scope fails with cause `value`.
+- [scope.filters](#scope): a subject out of scope gets no other rows.
+- [scope.unreadable](#scope): a filter that fails with any other cause fails the requirement.
 
 **[applies.inputs]** The `$applies` row's `inputs` MUST hold each path its filters read, once, sorted by name.
 
@@ -1073,7 +1151,25 @@ Follows from:
 
 `missing` takes a path and asks whether the field is missing. It's the opposite of `present`.
 
-**[missing.pass]** It passes where `present` would fail with cause `value`: when its path ends `absent` or `null`.
+**[missing.pass]** It MUST pass where `present` would fail with cause `value`.
+
+Follows from:
+
+- [present.missing](#present), [present.no_params](#present), [present.other](#present): where `present` fails with cause `value`, which is when its path ends `absent` or `null`, the params were given and every key on the path can be read.
+
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
+
+<!-- examples: missing.pass -->
+
+**Examples**
+
+| Check                          | Input                                   | Result                |
+|--------------------------------|-----------------------------------------|-----------------------|
+| `x named by zz does not exist` | `{"things": [{"id": "t"}]}`             | absent, zz is missing |
+| `x does not exist`             | `{"things": [{"id": "t1", "x": null}]}` | satisfied             |
+| `x.y does not exist`           | `{"things": [{"id": "t1"}]}`            | satisfied             |
+
+<!-- end examples -->
 
 **[missing.fail]** It MUST fail with cause `value` where `present` would pass, so a field that is there fails it whatever it holds, `false` and the empty string included. Everywhere else it MUST fail with the cause `present` would give.
 
@@ -1093,7 +1189,13 @@ Follows from:
 
 <!-- end examples -->
 
-**[missing.filter]** As a filter, it rules out a subject whose field is there, with cause `value`, as any filter does.
+**[missing.filter]** As a filter, it MUST rule out a subject whose field is there, with cause `value`, as any filter does, but unlike a `present` filter, it doesn't rule a subject out when another filter can't be read.
+
+Follows from:
+
+- [missing.fail](#missing): a field that is there fails it with cause `value`.
+- [scope.out](#scope): a subject is out of scope when every filter it fails fails with `value`.
+- [present.filter](#present): a `present` filter rules the subject out whatever the other filters give.
 
 ## `equals`
 
@@ -1143,11 +1245,62 @@ Against a `null` value, a field that was read and isn't `null` MUST fail with `v
 
 `in` takes a path and a list of values, and asks whether the field is one of them.
 
-**[in.values]** The values are a list whose items are values, or a ref to a list. The values all have one type, leaving `null` aside. When the ref reads something other than a list, or the values read through refs have more than one type, the check fails as `unusable`. A list read through a ref is data, so an object in it that looks like a ref is compared as an object.
+**[in.values]** The values are a list whose items are values, or a ref to a list. They have one type, leaving `null` aside, and values with no item but `null`, like an empty list, have the type of any field. When the ref ends `found` on something other than a list, or the values read through refs have more than one type, the check MUST fail as `unusable`, whatever the field holds. An object in a list read through a ref MUST be compared as an object, even when it looks like a ref.
 
-**[in.pass]** It passes when its path ends `found` and the value read [equals](#values) one of the values.
+Follows from:
 
-**[in.fail]** It fails with the path's outcome as its cause when the path ends anything but `found`, so a missing or `null` field fails even when the values hold `null`. When the field was read, it fails with `unusable` when its type isn't the type of the values, and with `value` otherwise, an empty list of values included.
+- [value.ref](#values): a ref that ends anything but `found` fails the check with its outcome, whatever the field holds, and a value read through a ref is data.
+- [sentence.phrase.one_of](syntax.md#phrases): written values of more than one type are written wrong.
+
+<!-- examples: in.values -->
+
+**Examples**
+
+| Check                         | Input                                                                                        | Result                                               |
+|-------------------------------|----------------------------------------------------------------------------------------------|------------------------------------------------------|
+| `x is one of "a", null`       | `{"things": [{"id": "t1", "x": "a"}]}`                                                       | satisfied                                            |
+| `x is one of $params.allowed` | `{"things": [{"id": "t1", "x": "a"}]}`<br>params: `{"allowed": "a"}`                         | unusable, $params.allowed is "a", which isn't a list |
+| `x is one of $params.allowed` | `{"things": [{"id": "t1", "x": {"ref": ["q"]}}]}`<br>params: `{"allowed": [{"ref": ["q"]}]}` | satisfied                                            |
+
+<!-- end examples -->
+
+**[in.pass]** It MUST pass when its path ends `found`, the values can be read and used, and the value read [equals](#values) one of them.
+
+Follows from:
+
+- [in.values](#in): values that can't be used fail the check as `unusable`, even when the field equals one of them.
+
+<!-- examples: in.pass -->
+
+**Examples**
+
+| Check                         | Input                                                                       | Result    |
+|-------------------------------|-----------------------------------------------------------------------------|-----------|
+| `x is one of "b", "a"`        | `{"things": [{"id": "t1", "x": "b"}]}`                                      | satisfied |
+| `x is one of 1, 2`            | `{"things": [{"id": "t1", "x": 1.0}]}`                                      | satisfied |
+| `x is one of $params.allowed` | `{"things": [{"id": "t1", "x": "a"}]}`<br>params: `{"allowed": ["a", "b"]}` | satisfied |
+
+<!-- end examples -->
+
+**[in.fail]** When the values can be read and used, and aren't an empty list walked on the right, it MUST fail with the path's outcome as its cause when the path ends anything but `found`, so a missing or `null` field fails even when the values hold `null`. When the field was read, it MUST fail with `unusable` when its type isn't the type of the values, and with `value` otherwise, an empty list of values included.
+
+Follows from:
+
+- [value.ref](#values), [in.values](#in): values that can't be read or used decide the cause, whatever the field holds.
+- [sentence.phrase.field](syntax.md#phrases): a list read from a field gives the cause that the same list read from `$params` gives.
+- [walk.right.fail](#compare): a list walked on the right that is empty fails the row as `value`, whatever the left side is, even a missing or `null` field or a subject that isn't an object.
+
+<!-- examples: in.fail -->
+
+**Examples**
+
+| Check                   | Input                                                         | Result                                   |
+|-------------------------|---------------------------------------------------------------|------------------------------------------|
+| `x is one of 1, 2`      | `{"things": [{"id": "t1", "x": "1"}]}`                        | unusable, x is "1", which isn't a number |
+| `x is one of "a", null` | `{"things": [{"id": "t1", "x": null}]}`                       | null, x is null                          |
+| `x is in $params.k`     | `{"things": [{"id": "t1", "x": "a"}]}`<br>params: `{"k": []}` | value, x is "a", and $params.k is []     |
+
+<!-- end examples -->
 
 ## `has_type`
 
@@ -1249,9 +1402,44 @@ Follows from:
 
 `not_in` takes a path and a list of values, written like the values of [`in`](#in), and asks whether the field is none of them. It's what the sentences `is not one of` and `is not in` read into, see [sentence.phrase.one_of](syntax.md#phrases).
 
-**[not_in.pass]** It passes when its path ends `found`, the value read has the type of the values, and it [equals](#values) none of them. Any value passes when the list is empty.
+**[not_in.pass]** It MUST pass when its path ends `found`, the values can be read and used, the value read has the type of the values, and it [equals](#values) none of them. So any value that was read passes when the list is empty, unless the list was walked on the right.
 
-**[not_in.fail]** It fails with the path's outcome as its cause when the path ends anything but `found`, so a missing or `null` field fails even when the values hold `null`. When the values can't be used, as [in.values](#in) says, or the field has another type than the values, it fails as `unusable`, as `in` does. When the field equals one of the values, it fails with `value`.
+Follows from:
+
+- [in.values](#in): values that can't be used fail the check as `unusable`, and values with no item but `null` have the type of any field.
+- [walk.right.fail](#compare): a list walked on the right that is empty fails the row as `value`, whatever the left side is, even a missing or `null` field or a subject that isn't an object.
+
+<!-- examples: not_in.pass -->
+
+**Examples**
+
+| Check                               | Input                                                                 | Result                             |
+|-------------------------------------|-----------------------------------------------------------------------|------------------------------------|
+| `x is not one of "prod", "staging"` | `{"things": [{"id": "t1", "x": "dev"}]}`                              | satisfied                          |
+| `x is not one of "prod", "staging"` | `{"things": [{"id": "t1", "x": 5}]}`                                  | unusable, x is 5, which isn't text |
+| `x is not in $params.blocked`       | `{"things": [{"id": "t1", "x": "dev"}]}`<br>params: `{"blocked": []}` | satisfied                          |
+
+<!-- end examples -->
+
+**[not_in.fail]** When the values can be read and used, and aren't an empty list walked on the right, it MUST fail with the path's outcome as its cause when the path ends anything but `found`, so a missing or `null` field fails even when the values hold `null`. When the field was read, it MUST fail with `unusable` when it has another type than the values, and with `value` when it equals one of them.
+
+Follows from:
+
+- [value.ref](#values), [in.values](#in): values that can't be read or used decide the cause, whatever the field holds.
+- [sentence.phrase.field](syntax.md#phrases): a list read from a field gives the cause that the same list read from `$params` gives.
+- [walk.right.fail](#compare): a list walked on the right that is empty fails the row as `value`, whatever the left side is, even a missing or `null` field or a subject that isn't an object.
+
+<!-- examples: not_in.fail -->
+
+**Examples**
+
+| Check                               | Input                                                              | Result                             |
+|-------------------------------------|--------------------------------------------------------------------|------------------------------------|
+| `x is not one of "prod", "staging"` | `{"things": [{"id": "t1", "x": "prod"}]}`                          | value, x is "prod"                 |
+| `x is not one of "prod", "staging"` | `{"things": [{"id": "t1", "x": null}]}`                            | null, x is null                    |
+| `x is not in $params.blocked`       | `{"things": [{"id": "t1", "x": "dev"}]}`<br>params: `{"other": 1}` | absent, $params.blocked is missing |
+
+<!-- end examples -->
 
 ## `non_empty_string`
 
@@ -1328,29 +1516,159 @@ Follows from:
 
 `range` takes a path, a `min` and a `max`, and asks whether the field is a number between them, both included.
 
-**[range.pass]** It passes when its path ends `found`, the value is a number, and `min <= value <= max`, compared by value.
+**[range.pass]** It MUST pass when its path ends `found`, the value is a number, and `min <= value <= max`, compared by value.
 
-**[range.fail]** It fails with the path's outcome as its cause when the path ends anything but `found`, and with `unusable` when the value isn't a number. A number outside the range fails with `value`.
+Follows from:
+
+- [value.number](#values): numbers are compared on every digit.
+
+<!-- examples: range.pass -->
+
+**Examples**
+
+| Check                  | Input                                  | Result    |
+|------------------------|----------------------------------------|-----------|
+| `x is between 1 and 3` | `{"things": [{"id": "t1", "x": 2}]}`   | satisfied |
+| `x is between 1 and 3` | `{"things": [{"id": "t1", "x": 3.0}]}` | satisfied |
+| `x is between 1 and 5` | `{"things": [{"id": "t1", "x": 1}]}`   | satisfied |
+
+<!-- end examples -->
+
+**[range.fail]** It MUST fail with the path's outcome as its cause when the path ends anything but `found`, with `unusable` when the value isn't a number, and with `value` when it is a number outside the range.
+
+<!-- examples: range.fail -->
+
+**Examples**
+
+| Check                  | Input                                  | Result                                   |
+|------------------------|----------------------------------------|------------------------------------------|
+| `x is between 1 and 3` | `{"things": [{"id": "t1", "x": 0.5}]}` | value, x is 0.5                          |
+| `x is between 1 and 3` | `{"things": [{"id": "t1", "x": "2"}]}` | unusable, x is "2", which isn't a number |
+| `x is between 1 and 3` | `{"things": [{"id": "t1"}]}`           | absent, x is missing                     |
+
+<!-- end examples -->
 
 ## `outside_range`
 
 `outside_range` takes a path, a `min` and a `max`, like `range`, and asks whether the field is a number below `min` or above `max`. It's what the sentence `is not between` reads into.
 
-**[outside_range.pass]** It passes when its path ends `found`, the value is a number, and `value < min` or `value > max`, compared by value.
+**[outside_range.pass]** It MUST pass when its path ends `found`, the value is a number, and `value < min` or `value > max`, compared by value.
 
-**[outside_range.fail]** It fails with the path's outcome as its cause when the path ends anything but `found`, and with `unusable` when the value isn't a number, as `range` does. A number from `min` to `max` fails with `value`.
+Follows from:
+
+- [value.number](#values): numbers are compared on every digit.
+
+<!-- examples: outside_range.pass -->
+
+**Examples**
+
+| Check                      | Input                                  | Result    |
+|----------------------------|----------------------------------------|-----------|
+| `x is not between 1 and 5` | `{"things": [{"id": "t1", "x": 0}]}`   | satisfied |
+| `x is not between 1 and 5` | `{"things": [{"id": "t1", "x": 5.5}]}` | satisfied |
+
+<!-- end examples -->
+
+**[outside_range.fail]** It MUST fail with the path's outcome as its cause when the path ends anything but `found`, with `unusable` when the value isn't a number, and with `value` when it is a number from `min` to `max`.
+
+<!-- examples: outside_range.fail -->
+
+**Examples**
+
+| Check                      | Input                                   | Result                                   |
+|----------------------------|-----------------------------------------|------------------------------------------|
+| `x is not between 1 and 5` | `{"things": [{"id": "t1", "x": 1}]}`    | value, x is 1                            |
+| `x is not between 1 and 5` | `{"things": [{"id": "t1", "x": "9"}]}`  | unusable, x is "9", which isn't a number |
+| `x is not between 1 and 5` | `{"things": [{"id": "t1", "x": null}]}` | null, x is null                          |
+
+<!-- end examples -->
 
 ## `matches_any` and `not_matches_any`
 
 `matches_any` takes a path and a list of patterns, and asks whether the field is a string that at least one of them matches. `not_matches_any` asks whether it's a string that none of them match.
 
-**[patterns.syntax]** A pattern is a regular expression in [RE2 syntax](https://github.com/google/re2/wiki/Syntax), run on code points. So there's no lookahead and no backreference. `.` doesn't match a newline, `$` only matches at the very end of the string, and `(?i)` turns on case-insensitive matching. `\d`, `\w`, `\s` and `\b` only know ASCII, as in RE2: `\d` is `0` to `9`, `\w` is those, `A` to `Z`, `a` to `z` and `_`, `\s` is tab, line feed, form feed, carriage return and space, and `\b` is where a `\w` character meets a character that isn't one, or the start or end of the string. `\D`, `\W`, `\S` and `\B` are the opposites. So `^\d$` doesn't match `٣`, and `^a\b` matches `aé`. `(?i)` still folds case, so `(?i)^\w$` matches `ſ`, a long s. A pattern isn't anchored: `svc_` matches `my_svc_account`.
+**[patterns.syntax]** A pattern MUST be read as a regular expression in [RE2 syntax](https://github.com/google/re2/wiki/Syntax), run on code points, so there's no lookahead and no backreference. A pattern isn't anchored. `.` doesn't match a newline, `$` only matches at the very end of the string, and `(?i)` turns on case-insensitive matching. `\d`, `\w`, `\s` and `\b` only know ASCII, as in RE2:
 
-**[patterns.list]** The patterns are a list whose items are strings or refs, or a ref to a list. When a ref reads something other than a list, or a pattern that isn't a string or isn't valid, the check fails with `unusable`.
+- `\d` is `0` to `9`;
+- `\w` is those, `A` to `Z`, `a` to `z` and `_`;
+- `\s` is tab, line feed, form feed, carriage return and space;
+- `\b` is where a `\w` character meets a character that isn't one, or the start or end of the string.
 
-**[patterns.pass]** `matches_any` passes when its path ends `found`, the value is a string, and at least one pattern matches it. `not_matches_any` passes when its path ends `found`, the value is a string, and no pattern matches it. So with no patterns, `matches_any` always fails and `not_matches_any` passes on any string.
+`\D`, `\W`, `\S` and `\B` are the opposites. `(?i)` still folds case as RE2 does, so with it `\w` also matches a character outside ASCII whose case folds to one it holds, like the long s.
 
-**[patterns.fail]** Both fail with the path's outcome as their cause when the path ends anything but `found`, and with `unusable` when the value isn't a string. Otherwise they fail with `value`.
+Follows from:
+
+- [sentence.phrase.matches](syntax.md#phrases): a pattern written in the sentence that isn't valid is written wrong.
+
+<!-- examples: patterns.syntax -->
+
+**Examples**
+
+| Check               | Input                                               | Result             |
+|---------------------|-----------------------------------------------------|--------------------|
+| `x matches "^a.b$"` | `{"things": [{"id": "t1", "x": "a\nb"}]}`           | value, x is "a\nb" |
+| `x matches "a$"`    | `{"things": [{"id": "t1", "x": "a\n"}]}`            | value, x is "a\n"  |
+| `x matches "svc_"`  | `{"things": [{"id": "t1", "x": "my_svc_account"}]}` | satisfied          |
+
+<!-- end examples -->
+
+**[patterns.list]** The patterns are a list whose items are strings or refs, or a ref to a list. When a ref ends `found` on something other than a list, or a pattern isn't a string or isn't valid, the check MUST fail with `unusable`, whatever the field holds.
+
+Follows from:
+
+- [value.ref](#values): a ref that ends anything but `found` fails the check with its outcome, whatever the field holds.
+- [patterns.syntax](#matches_any-and-not_matches_any): what a valid pattern is.
+
+<!-- examples: patterns.list -->
+
+**Examples**
+
+| Check                  | Input                                                                     | Result                                                       |
+|------------------------|---------------------------------------------------------------------------|--------------------------------------------------------------|
+| `x matches $params.ps` | `{"things": [{"id": "t1", "x": "abc"}]}`<br>params: `{"ps": "c"}`         | unusable, $params.ps is "c", which isn't a list              |
+| `x matches $params.p`  | `{"things": [{"id": "t1", "x": "zzz"}]}`<br>params: `{"p": ["^a", "^b"]}` | value, x is "zzz", and $params.p is ["^a", "^b"]             |
+| `x matches $params.p`  | `{"things": [{"id": "t1", "x": "abc"}]}`<br>params: `{"p": ["("]}`        | unusable, $params.p is ["("], which isn't a list of patterns |
+
+<!-- end examples -->
+
+**[patterns.pass]** `matches_any` MUST pass when its path ends `found`, the patterns can be read and used, the value is a string, and at least one pattern matches it. `not_matches_any` MUST pass when its path ends `found`, the patterns can be read and used, the value is a string, and no pattern matches it. So with no patterns, `matches_any` always fails and `not_matches_any` passes on any string, unless the empty list was walked on the right.
+
+Follows from:
+
+- [patterns.list](#matches_any-and-not_matches_any): patterns that can't be used fail the check as `unusable`, even when one of them would match.
+- [walk.right.fail](#compare): a list walked on the right that is empty fails the row as `value`, whatever the left side is, even a missing or `null` field or a subject that isn't an object.
+
+<!-- examples: patterns.pass -->
+
+**Examples**
+
+| Check                         | Input                                         | Result    |
+|-------------------------------|-----------------------------------------------|-----------|
+| `x matches "z", "^b", "svc_"` | `{"things": [{"id": "t1", "x": "my_svc_x"}]}` | satisfied |
+| `x does not match "^b"`       | `{"things": [{"id": "t1", "x": "a"}]}`        | satisfied |
+| `x matches "^a", "^b"`        | `{"things": [{"id": "t1", "x": "bcd"}]}`      | satisfied |
+
+<!-- end examples -->
+
+**[patterns.fail]** When the patterns can be read and used, and aren't an empty list walked on the right, both MUST fail with the path's outcome as their cause when the path ends anything but `found`, with `unusable` when the value isn't a string, and with `value` otherwise.
+
+Follows from:
+
+- [value.ref](#values), [patterns.list](#matches_any-and-not_matches_any): patterns that can't be read or used decide the cause, whatever the field holds.
+- [sentence.phrase.field](syntax.md#phrases): a list read from a field gives the cause that the same list read from `$params` gives.
+- [walk.right.fail](#compare): a list walked on the right that is empty fails the row as `value`, whatever the left side is, even a missing or `null` field or a subject that isn't an object.
+
+<!-- examples: patterns.fail -->
+
+**Examples**
+
+| Check                         | Input                                  | Result                             |
+|-------------------------------|----------------------------------------|------------------------------------|
+| `x matches "z", "^b", "svc_"` | `{"things": [{"id": "t1", "x": "a"}]}` | value, x is "a"                    |
+| `x matches "z", "^b", "svc_"` | `{"things": [{"id": "t1"}]}`           | absent, x is missing               |
+| `x does not match "^b"`       | `{"things": [{"id": "t1", "x": 1}]}`   | unusable, x is 1, which isn't text |
+
+<!-- end examples -->
 
 ## `includes` and `excludes`
 
@@ -1953,11 +2271,61 @@ Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#whe
 
 `compare_time` takes the same parameters as `compare`, and compares two times.
 
-**[time.format]** A time is a number, an RFC 3339 string or a date. A date is a string `YYYY-MM-DD` with nothing after it, and the date and year follow the same rules as in an RFC 3339 string. An RFC 3339 string has the form `YYYY-MM-DDTHH:MM:SS`, then optionally `.` and one or more digits, then `Z` or an offset `+HH:MM` or `-HH:MM`. The `T` and `Z` are uppercase. The date must exist, so `2024-02-30` and `1900-02-29` don't. The hour is 00 to 23, minutes and seconds 00 to 59, and the offset 00:00 to 23:59. The year, as written, is 1678 to 2261. Only the first nine digits of the fraction count. Any other string isn't a time.
+**[time.format]** A time MUST be read as a number, an RFC 3339 string or a date, and any other string isn't a time:
 
-**[time.pass]** It passes when both paths end `found`, both values are RFC 3339 strings, both are dates or both are numbers, and `left cmp right` holds. RFC 3339 strings are compared as the instants they name, so `2024-01-01T01:00:00+01:00` equals `2024-01-01T00:00:00Z`. Dates are compared as days, so `2024-01-31` is before `2024-02-01`. Numbers are compared by value, with no unit attached.
+- A date is a string `YYYY-MM-DD` with nothing after it.
+- An RFC 3339 string is `YYYY-MM-DDTHH:MM:SS`, then optionally `.` and one or more digits, then `Z` or an offset `+HH:MM` or `-HH:MM`, with `T` and `Z` in capitals. Only the first nine digits of the fraction count.
+- In both, the date exists, and the year, as written, is 1678 to 2261.
+- The hour is 00 to 23, minutes and seconds 00 to 59, and the offset 00:00 to 23:59.
 
-**[time.fail]** It fails with the worse of the two paths' outcomes when either ends anything but `found`, and with `unusable` when the values aren't two times in the same format, a number and a string included, and a date and an RFC 3339 string too, even one at midnight, because a date doesn't say in which time zone it starts. Otherwise it fails with `value`.
+<!-- examples: time.format -->
+
+**Examples**
+
+| Check            | Input                                                                                  | Result                                                     |
+|------------------|----------------------------------------------------------------------------------------|------------------------------------------------------------|
+| `.a is before b` | `{"things": [{"a": "2024-02-30T00:00:00Z", "b": "2024-03-02T00:00:01Z", "id": "t1"}]}` | unusable, .a is "2024-02-30T00:00:00Z", which isn't a time |
+| `.a is before b` | `{"things": [{"a": "1900-02-29T00:00:00Z", "b": "2024-03-02T00:00:01Z", "id": "t1"}]}` | unusable, .a is "1900-02-29T00:00:00Z", which isn't a time |
+| `x is a time`    | `{"things": [{"id": "t1", "x": "2261-12-31T23:59:59-01:00"}]}`                         | satisfied                                                  |
+
+<!-- end examples -->
+
+**[time.pass]** It MUST pass when both paths end `found`, both values are RFC 3339 strings, both are dates or both are numbers, and `left cmp right` holds. RFC 3339 strings MUST be compared as the instants they name, dates as days, and numbers by value, with no unit attached.
+
+Follows from:
+
+- [time.format](#compare_time): what a number, an RFC 3339 string and a date are.
+- [value.number](#values): numbers are compared on every digit.
+
+<!-- examples: time.pass -->
+
+**Examples**
+
+| Check                     | Input                                                                                                 | Result                                                                             |
+|---------------------------|-------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------|
+| `.a is before b`          | `{"things": [{"a": 1.5, "b": 2, "id": "t1"}]}`                                                        | satisfied                                                                          |
+| `.a is before b`          | `{"things": [{"a": "2024-01-01", "b": "2024-01-02", "id": "t1"}]}`                                    | satisfied                                                                          |
+| `opened is before closed` | `{"things": [{"id": "t1", "opened": "2024-01-01T01:00:00+01:00", "closed": "2024-01-01T00:00:00Z"}]}` | value, opened is "2024-01-01T01:00:00+01:00", and closed is "2024-01-01T00:00:00Z" |
+
+<!-- end examples -->
+
+**[time.fail]** When either path ends anything but `found`, it MUST fail with the first of the two outcomes in the order of [Causes](#causes). When both were read, it MUST fail with `unusable` when the values aren't two times in the same format, a number and a string included, and a date and an RFC 3339 string too, even one at midnight, because a date doesn't say in which time zone it starts. Otherwise it MUST fail with `value`.
+
+Follows from:
+
+- [time.format](#compare_time): a string that isn't a time is in no format.
+
+<!-- examples: time.fail -->
+
+**Examples**
+
+| Check                                     | Input                                                                        | Result                                                                               |
+|-------------------------------------------|------------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
+| `.a is before b`                          | `{"things": [{"a": "2024-01-01", "b": "2024-01-02T00:00:00Z", "id": "t1"}]}` | unusable, .a is "2024-01-01", which isn't a time written like "2024-01-02T00:00:00Z" |
+| `.a is before b`                          | `{"things": [{"b": "2017-01-02T00:00:00Z", "id": "t1"}]}`                    | absent, .a is missing                                                                |
+| `opened is before "2024-01-01T00:00:01Z"` | `{"things": [{"id": "t1", "opened": 5}]}`                                    | unusable, opened is 5, which isn't a time written like "2024-01-01T00:00:01Z"        |
+
+<!-- end examples -->
 
 ## `any_of`
 
@@ -3469,14 +3837,21 @@ Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 
 **[ids.input]** An id never depends on evaluation: it comes from the input and the path of the `from` line only. A `whose`, a sort, a pick and merged copies never change it. An implementation MUST work out the id before it reads the conditions, and MUST give the same id whatever a `whose`, `sorted by`, a position or `distinct` keeps. So with `every distinct` the id is the first copy's ([subjects.distinct](#requirements)).
 
-**[ids.filters]** A filter never hides a doubt about identity: the subjects a `whose` leaves out still count ([unique_ids](#requirements)). A parent its own conditions leave out hides none, because the ids of its child subjects are only compared inside it ([subjects.chain.scope](#requirements)).
-
-**[ids.forms]** `its position` and `its location` give an id to every subject, `null` and items that aren't objects included. An id from a form was read where its subject is, and with `every distinct` where the first copy is ([subjects.distinct](#requirements)). A position or a location tells subjects apart inside one report, and a field is the way to follow a subject from one report to the next.
+**[ids.filters]** A filter MUST NOT hide a doubt about identity.
 
 Follows from:
 
-- [ids.source](#requirements): where the policy says the id comes from.
+- [unique_ids.filters](#requirements): the `$unique_ids` row counts the subjects that the filters leave out, as it counts those in scope.
+- [subjects.chain.scope](#requirements): a parent its own conditions leave out hides no doubt about identity, because the ids of the subjects it holds are only compared within one parent.
+
+**[ids.forms]** `its position` and `its location` MUST give an id to every subject, `null` and items that aren't objects included. An id from a form is read where its subject is, and with `every distinct` where the first copy is, so in a row's `inputs` the location of that read MUST be that place, and everywhere else it SHOULD. A position or a location tells subjects apart inside one report, and a field is the way to follow a subject from one report to the next.
+
+Follows from:
+
+- [ids.source](#ids): where the policy says the id comes from.
 - [location.start](#where-a-value-was-read): where a subject is in the input.
+- [subjects.distinct](#requirements): with `every distinct`, the first copy gives the subject its id.
+- [location.worked_out](#where-a-value-was-read): the `$unique_ids` entry has the location of the id of every subject that shares one.
 
 **[ids.forms.position]** A position has one part for each list, and each object of members, that the `from` line read on the way to the subject, outermost first, counted from the value the line starts at, which is the parent for a child subject. A value that goes on as it is because it isn't a list adds no part, and neither does a position written in the line. One part is the id itself, two or more are a list, and none is an empty list. An implementation MUST count positions from 1. A part is:
 
@@ -3696,7 +4071,7 @@ Follows from:
 
 ## Row order
 
-**[order]** Rows come in this order, whatever order the policy was written in:
+**[order]** Rows SHOULD come in this order, whatever order the policy was written in:
 
 1. all the `$well_formed` rows, then all the `$min_subjects` rows, then all the `$unique_ids` rows, then all the `$unique_ancestor_ids` rows, then all the `$applies` rows, then the requirements' own checks
 2. within each of those, requirements in name order

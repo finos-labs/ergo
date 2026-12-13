@@ -8043,6 +8043,7 @@
           "time.format",
           "date_time.pass"
         ],
+        "shown": ["time.format"],
         "input": {
           "things": [
             {

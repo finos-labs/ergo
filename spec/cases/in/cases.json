@@ -6,6 +6,7 @@
       {
         "description": "passes when the field is one of the values",
         "rules": ["in.pass", "sentence.print.canonical", "path.inputs"],
+        "shown": ["in.pass"],
         "input": {"things": [{"id": "t1", "x": "b"}]},
         "results": [
           {
@@ -229,6 +230,7 @@
       {
         "description": "passes on 1.0, because numbers compare by value",
         "rules": ["in.pass", "value.equal"],
+        "shown": ["in.pass"],
         "input": {"things": [{"id": "t1", "x": 1.0}]},
         "results": [
           {
@@ -255,6 +257,7 @@
       {
         "description": "fails as unusable on the string \"1\"",
         "rules": ["in.fail"],
+        "shown": ["in.fail"],
         "input": {"things": [{"id": "t1", "x": "1"}]},
         "results": [
           {
@@ -361,6 +364,7 @@
       {
         "description": "fails as null on a null field",
         "rules": ["in.fail"],
+        "shown": ["in.fail"],
         "input": {"things": [{"id": "t1", "x": null}]},
         "results": [
           {
@@ -411,6 +415,7 @@
       {
         "description": "passes on a field that is one of the other values, since null doesn't count as a type",
         "rules": ["in.values", "in.pass"],
+        "shown": ["in.values"],
         "input": {"things": [{"id": "t1", "x": "a"}]},
         "results": [
           {
@@ -444,6 +449,7 @@
       {
         "description": "passes when the field is in the list",
         "rules": ["in.values", "in.pass", "sentence.print.canonical", "path.inputs"],
+        "shown": ["in.pass"],
         "input": {"things": [{"id": "t1", "x": "a"}]},
         "results": [
           {
@@ -488,6 +494,7 @@
       {
         "description": "fails as unusable",
         "rules": ["in.values", "path.inputs"],
+        "shown": ["in.values"],
         "input": {"things": [{"id": "t1", "x": "a"}]},
         "results": [
           {
@@ -823,6 +830,7 @@
       {
         "description": "compares the object as it is",
         "rules": ["in.values", "path.inputs"],
+        "shown": ["in.values"],
         "input": {"things": [{"id": "t1", "x": {"ref": ["q"]}}]},
         "results": [
           {
@@ -14306,6 +14314,7 @@
       {
         "description": "lists it when the field is none of the values",
         "rules": ["path.right_inputs", "in.fail"],
+        "shown": ["path.right_inputs"],
         "input": {"things": [{"id": "t1", "x": 3}]},
         "results": [
           {
@@ -15224,6 +15233,7 @@
       {
         "description": "lists it as null when it is missing",
         "rules": ["path.right_inputs", "value.ref"],
+        "shown": ["path.right_inputs"],
         "input": {"things": [{"id": "t1", "x": 1}]},
         "results": [
           {

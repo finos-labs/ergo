@@ -4026,7 +4026,7 @@
       {
         "description": "fails as value, because nothing is in an empty list",
         "rules": ["sentence.phrase.one_of", "in.fail", "value.refs"],
-        "shown": ["sentence.phrase.one_of"],
+        "shown": ["sentence.phrase.one_of", "in.fail"],
         "input": {"things": [{"id": "t1", "x": "a"}]},
         "results": [
           {
@@ -7769,7 +7769,7 @@
       {
         "description": "passes when the second matches",
         "rules": ["sentence.phrase.matches", "sentence.value.list", "patterns.pass"],
-        "shown": ["sentence.value.list"],
+        "shown": ["sentence.value.list", "patterns.pass"],
         "input": {"things": [{"id": "t1", "x": "bcd"}]},
         "results": [
           {
@@ -7854,7 +7854,7 @@
       {
         "description": "passes in the middle of a string",
         "rules": ["sentence.phrase.matches", "patterns.syntax"],
-        "shown": ["sentence.phrase.matches"],
+        "shown": ["sentence.phrase.matches", "patterns.syntax"],
         "input": {"things": [{"id": "t1", "x": "my_svc_account"}]},
         "results": [
           {
@@ -8453,6 +8453,7 @@
       {
         "description": "fails as value when none does",
         "rules": ["sentence.phrase.matches", "value.ref", "value.refs", "patterns.list"],
+        "shown": ["patterns.list"],
         "input": {"things": [{"id": "t1", "x": "zzz"}]},
         "results": [
           {
@@ -8549,6 +8550,7 @@
       {
         "description": "fails as unusable",
         "rules": ["sentence.phrase.matches", "patterns.list", "value.refs"],
+        "shown": ["patterns.list"],
         "input": {"things": [{"id": "t1", "x": "abc"}]},
         "results": [
           {
@@ -11677,6 +11679,7 @@
       {
         "description": "passes on the lower bound",
         "rules": ["sentence.phrase.between", "sentence.value.scalar", "range.pass"],
+        "shown": ["range.pass"],
         "input": {"things": [{"id": "t1", "x": 1}]},
         "results": [
           {
@@ -12187,6 +12190,7 @@
       {
         "description": "fails as value on the same instant written in another offset",
         "rules": ["sentence.phrase.time", "sentence.value.path", "time.pass"],
+        "shown": ["time.pass"],
         "input": {"things": [{"id": "t1", "opened": "2024-01-01T01:00:00+01:00", "closed": "2024-01-01T00:00:00Z"}]},
         "results": [
           {
@@ -14890,6 +14894,7 @@
       {
         "description": "reads the item at position 0",
         "rules": ["sentence.path.index", "sentence.phrase.is", "path.inputs", "sentence.print.same", "name.index"],
+        "shown": ["path.inputs"],
         "input": {"things": [{"id": "t1", "xs": ["a", "b"]}]},
         "results": [
           {
@@ -20287,6 +20292,7 @@
       {
         "description": "passes on a value that isn't listed",
         "rules": ["sentence.phrase.one_of", "not_in.pass", "path.inputs"],
+        "shown": ["not_in.pass"],
         "input": {"things": [{"id": "t1", "x": "dev"}]},
         "results": [
           {
@@ -20314,6 +20320,7 @@
       {
         "description": "fails as unusable on a value of another type than the strings",
         "rules": ["sentence.phrase.one_of", "not_in.pass"],
+        "shown": ["not_in.pass"],
         "input": {"things": [{"id": "t1", "x": 5}]},
         "results": [
           {
@@ -20364,6 +20371,7 @@
       {
         "description": "fails as value on a listed value",
         "rules": ["sentence.phrase.one_of", "not_in.fail"],
+        "shown": ["not_in.fail"],
         "input": {"things": [{"id": "t1", "x": "prod"}]},
         "results": [
           {
@@ -20464,6 +20472,7 @@
       {
         "description": "fails as null when the field is null",
         "rules": ["sentence.phrase.one_of", "not_in.fail", "path.null"],
+        "shown": ["not_in.fail"],
         "input": {"things": [{"id": "t1", "x": null}]},
         "results": [
           {
@@ -20722,6 +20731,7 @@
       {
         "description": "passes, since the field is none of no values",
         "rules": ["sentence.phrase.one_of", "not_in.pass"],
+        "shown": ["not_in.pass"],
         "input": {"things": [{"id": "t1", "x": "dev"}]},
         "results": [
           {
@@ -20762,6 +20772,7 @@
       {
         "description": "fails as absent, whatever the field holds",
         "rules": ["sentence.phrase.one_of", "not_in.fail", "value.ref"],
+        "shown": ["not_in.fail"],
         "input": {"things": [{"id": "t1", "x": "dev"}]},
         "results": [
           {
@@ -33299,6 +33310,7 @@
       {
         "description": "fails as unusable when the field is a number, because the written time is a string",
         "rules": ["sentence.phrase.time", "sentence.value.scalar", "time.fail"],
+        "shown": ["time.fail"],
         "input": {
           "things": [
             {
@@ -43312,6 +43324,7 @@
       {
         "description": "passes below the range",
         "rules": ["sentence.phrase.between", "sentence.value.scalar", "outside_range.pass", "path.inputs"],
+        "shown": ["outside_range.pass"],
         "input": {"things": [{"id": "t1", "x": 0}]},
         "results": [
           {
@@ -43339,6 +43352,7 @@
       {
         "description": "passes above the range",
         "rules": ["sentence.phrase.between", "sentence.value.scalar", "outside_range.pass"],
+        "shown": ["outside_range.pass"],
         "input": {"things": [{"id": "t1", "x": 5.5}]},
         "results": [
           {
@@ -43417,7 +43431,7 @@
       {
         "description": "fails as value on the lower bound",
         "rules": ["sentence.phrase.between", "sentence.value.scalar", "outside_range.fail"],
-        "shown": ["sentence.phrase.between"],
+        "shown": ["sentence.phrase.between", "outside_range.fail"],
         "input": {"things": [{"id": "t1", "x": 1}]},
         "results": [
           {
@@ -43520,6 +43534,7 @@
       {
         "description": "fails as unusable on a string",
         "rules": ["sentence.phrase.between", "sentence.value.scalar", "outside_range.fail"],
+        "shown": ["outside_range.fail"],
         "input": {"things": [{"id": "t1", "x": "9"}]},
         "results": [
           {
@@ -43622,6 +43637,7 @@
       {
         "description": "fails as null when the field is null",
         "rules": ["sentence.phrase.between", "sentence.value.scalar", "outside_range.fail", "path.null"],
+        "shown": ["outside_range.fail"],
         "input": {"things": [{"id": "t1", "x": null}]},
         "results": [
           {

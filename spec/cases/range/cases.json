@@ -6,6 +6,7 @@
       {
         "description": "passes inside the range",
         "rules": ["range.pass", "sentence.print.canonical"],
+        "shown": ["range.pass"],
         "input": {"things": [{"id": "t1", "x": 2}]},
         "results": [
           {
@@ -59,6 +60,7 @@
       {
         "description": "passes on max written as 3.0",
         "rules": ["range.pass", "value.equal"],
+        "shown": ["range.pass"],
         "input": {"things": [{"id": "t1", "x": 3.0}]},
         "results": [
           {
@@ -85,6 +87,7 @@
       {
         "description": "fails as value below min",
         "rules": ["range.fail"],
+        "shown": ["range.fail"],
         "input": {"things": [{"id": "t1", "x": 0.5}]},
         "results": [
           {
@@ -185,6 +188,7 @@
       {
         "description": "fails as unusable on a string that holds a number",
         "rules": ["range.fail"],
+        "shown": ["range.fail"],
         "input": {"things": [{"id": "t1", "x": "2"}]},
         "results": [
           {
@@ -235,6 +239,7 @@
       {
         "description": "fails as absent when the field is missing",
         "rules": ["range.fail", "path.absent"],
+        "shown": ["range.fail"],
         "input": {"things": [{"id": "t1"}]},
         "results": [
           {
