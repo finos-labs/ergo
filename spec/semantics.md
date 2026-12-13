@@ -8,7 +8,7 @@ Each rule has a name in brackets, like `[present.missing]`. The cases in [`cases
 
 ### Keywords
 
-MUST, MUST NOT, SHOULD, SHOULD NOT and MAY mean what [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) says, and only when they are in capitals. They appear only in the statements of rules and in [Conformance](#conformance). An engine does what a MUST says in every case. It does what a SHOULD says unless it has a reason not to, and each known reason is an entry in [OPEN.md](OPEN.md). Rules not yet written in this style have no keywords, and what they say belongs to the class that [Conformance](#conformance) gives its kind.
+MUST, MUST NOT, SHOULD, SHOULD NOT and MAY mean what [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) says, and only when they are in capitals. They appear only in the statements of rules and in [Conformance](#conformance). An engine does what a MUST says in every case. It does what a SHOULD says unless it has a reason not to, and each known reason is an entry in [OPEN.md](OPEN.md).
 
 ### Rules and examples
 
@@ -313,12 +313,13 @@ Follows from:
 
 <!-- end examples -->
 
-**[value.ref]** A value that's a ref MUST be read from the input or the params, and the check MUST run with the value it reads. When the ref ends anything but `found`, the check MUST fail with the ref's outcome as its cause, whatever the field holds, so a ref that reads `null` fails the check as `null` even when the field is `null` too. The exceptions are the outcomes of the field that [equals.fail](#equals) and [compare.fail](#compare) put first. A value read through a ref is data, so an engine MUST NOT read anything inside it as a ref.
+**[value.ref]** A value that's a ref MUST be read from the input or the params, and the check MUST run with the value it reads. When the ref ends anything but `found`, the check MUST fail with the ref's outcome as its cause, whatever the field holds, so a ref that reads `null` fails the check as `null` even when the field is `null` too. The exceptions are the outcomes of the field that [equals.fail](#equals), [compare.fail](#compare), [time.fail](#compare_time) and [tally.fail](#counts-and-sums-in-sentences) put first. A value read through a ref is data, so an engine MUST NOT read anything inside it as a ref.
 
 Follows from:
 
 - [equals.fail](#equals): a field that ends anything but `found` or `null` gives the cause of an `equals`, even against a ref.
-- [compare.fail](#compare): a `compare` takes the first of its two outcomes in the order of Causes.
+- [compare.fail](#compare), [time.fail](#compare_time): a `compare` and a comparison of times take the first of their two outcomes in the order of Causes.
+- [tally.fail](#counts-and-sums-in-sentences): a `count of` or a `sum of` that fails gives the cause as a path does in a `compare`.
 
 <!-- examples: value.ref -->
 
@@ -560,8 +561,6 @@ Follows from:
 Follows from:
 
 - [location.merged](#where-a-value-was-read): two reads with the same name, value and locations give one entry, and two that differ in any of them each keep one.
-
-Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
 ## Messages
 
@@ -3109,11 +3108,13 @@ Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#whe
 
 A policy has two sections. `subjects` defines each kind of subject once, and `requirements` says what must be true of them. A subject definition has a way to find its subjects (`from`), which can end with filters after `whose`, and a path to each subject's id (`identified_by`). A requirement names one subject definition with `subject`, and has `require`, `min_subjects` and checks. It can also have a `description` and `meta`, which Ergo copies into the report and never reads, and so can the policy.
 
-**[requirement.subject]** A requirement MUST check the subjects of the definition its `subject` names, with its own rows, and several requirements MAY name the same definition. A requirement that names none, or one that isn't in `subjects`, MUST be written wrong. The `type` in each row's `subject` MUST be the name of the definition.
+**[requirement.subject]** A requirement MUST check the subjects of the definition its `subject` names, with its own rows, and several requirements MAY name the same definition. A requirement that names none, or one that isn't in `subjects`, MUST be written wrong. The `type` in each row's `subject` MUST be the name of the definition. When `subject` names no definition, the `type` of the `$well_formed` row MUST be what `subject` holds, whatever its type, or `subject` when the requirement has no `subject`.
 
 Follows from:
 
-- [written_wrong.subject](syntax.md#written-wrong): the problem listed under `subject`.
+- [added.inputs](syntax.md#checks-ergo-adds): the problem listed under `subject` when a requirement has none.
+- [names.empty.subject](#requirements): the problem listed under `subject` when it is empty or only spaces.
+- [written_wrong.subject](syntax.md#written-wrong): the problem listed under `subject` when it isn't in `subjects`.
 - [well_formed](#requirements): a requirement written wrong gets only its `$well_formed` row, which fails.
 
 **[subjects.from]** A subject definition's `from` is a path into the input. For a line without `every` or `named by each of` that doesn't start at another subject's name, when its path has one name and ends `found` on a list, each item MUST be a subject, in list order, and when its path ends `found` on an object, that object MUST be the only subject. The other lines give their subjects as the rules this one follows from say.
@@ -3686,20 +3687,22 @@ Follows from:
 
 - [path.not_an_object](#reading-a-path): a path with steps on a value that isn't an object, and its exceptions.
 
-**[require]** `require` MUST be `every` or `some`, and MUST be read as `every` when the requirement has none. Anything else written there MUST make the requirement written wrong, with `neither every nor some` under `require`. The checks MUST pass under `require` when no subject is in scope. Otherwise they MUST pass when every subject in scope passes every check under `every`, and when at least one subject in scope passes every check by itself under `some`, so two subjects that each pass half the checks don't meet it, and they MUST NOT pass in any other case.
+**[require]** `require` MUST be `every` or `some`, and MUST be read as `every` when the requirement has none. Anything else written there MUST make the requirement written wrong, with `neither every nor some` under `require`. The checks MUST pass under `require` when no subject is in scope. Otherwise they MUST pass under `every` when every subject in scope passes every check, and under `some` when each group of subjects in scope, as [require.some.parent](#requirements) groups them, has at least one subject that passes every check by itself, so two subjects that each pass half the checks don't meet it. They MUST NOT pass in any other case.
 
 Follows from:
 
-- [require.some.parent](#requirements): under `some`, the subjects of a child subject are one group for each parent.
+- [require.some.parent](#requirements): under `some`, the groups of subjects, one for each parent of a child subject.
 - [status](#statuses): checks that don't pass under `require` make the requirement `not_met`.
 
-**[require.some.parent]** Under `some`, the subjects of a child subject ([subjects.chain](#requirements)) MUST be one group for each direct parent, the one whose id is the last in `in`, so with release, artifact and signature, each artifact needs a passing signature. The checks MUST pass under `require` only when each parent that has a subject in scope has at least one that passes every check by itself. A parent with no subject in scope is left out of this, because its own `$min_subjects` row decides it. The rows under a parent that has a passing subject MUST NOT be violations, and every failing row under a parent that has none MUST be one, with the parent under `in`. Ergo MUST NOT add a row that says a parent has no passing subject. The subjects that have no `in` are one group, as [require](#requirements) says: those of a subject that isn't a child subject, of a subject that narrows one of those, and of a `from` line with `every` that reads from the input, like `every commits.pull_requests`.
+**[require.some.parent]** Under `some`, the subjects in scope of a child subject ([subjects.chain](#requirements)) MUST be one group for each direct parent, the one whose id is the last in `in`, so with release, artifact and signature, each artifact needs a passing signature. The subjects that have no `in` MUST be one group: those of a subject that isn't a child subject, of a subject that narrows one of those, and of a `from` line with `every` that reads from the input, like `every commits.pull_requests`. A parent with no subject in scope has no group, because its own `$min_subjects` row decides it. The rows of the requirement's own checks, not those Ergo adds, under a parent that has a passing subject MUST NOT be violations, and every failing row of its own checks under a parent that has none MUST be one, with the parent under `in`. Ergo MUST NOT add a row that says a parent has no passing subject.
 
 Follows from:
 
 - [subjects.chain.levels](#requirements), [subjects.chain.levels.in](#requirements): the direct parent of a subject at the third level of a chain.
 - [subjects.chain.count](#requirements): a parent with fewer subjects than `min_subjects` fails its own `$min_subjects` row, and passes it with `min_subjects: 0`.
 - [report.causes](#statuses): rows that aren't violations aren't counted in `causes`.
+
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 
 **[min_subjects]** `min_subjects` MUST be a whole number from 0 to 1,000,000, and MUST be read as 1 when it isn't written. Anything else written there MUST make the requirement written wrong, with one problem under `min_subjects`: `number with more than 15 significant digits` or `number out of range` for a number that [sentence.value.scalar](syntax.md#values) refuses for that reason, and otherwise `not a whole number from 0 to 1000000`, whatever its type, `null`, text, `true` and an object included. The `$min_subjects` row MUST pass when `from` could be read and at least that many subjects are left after the subject's filters, and its input MUST be the number left. Otherwise it MUST fail with `value`, or with the cause [subjects.from.unreadable](#requirements) gives.
 
@@ -3846,7 +3849,7 @@ Follows from:
 
 - [added.text](syntax.md#checks-ergo-adds): the description and the expression of `$unique_ids`.
 
-**[well_formed]** The `$well_formed` row MUST fail with `value` when the requirement is written wrong, as when it can't be read into the model, doesn't name a subject definition that can be read, or has no check, and MUST pass otherwise. Its `inputs` MUST start with `count(checks)` and `require`, and `require` stays second when it is what's wrong, holding its problem, apart from the row of Ergo's own requirement `$policy`, which [policy.no_requirements](syntax.md#policies) gives. A requirement written wrong MUST get only that row, so it has no `$min_subjects`, `$unique_ids`, `$unique_ancestor_ids`, `$applies` or check rows, and its `subjects` counts MUST be 0. The policy alone decides whether it's written wrong, so the row fails on every input, and any other row would be checked against a policy Ergo couldn't read as written. Its entry in `requirements` MUST still list every check, the ones Ergo adds included, so the report shows what the policy wrote. Other requirements of the policy MUST still get their rows.
+**[well_formed]** The `$well_formed` row MUST fail with `value` when the requirement is written wrong, as when it can't be read into the model, doesn't name a subject definition that can be read, or has no check, and MUST pass otherwise. Its `inputs` MUST start with `count(checks)` and `require`, and `require` stays second when it is what's wrong, holding its problem, apart from the row of Ergo's own requirement `$policy`, which [policy.no_requirements](syntax.md#policies) gives. A requirement written wrong MUST get only that row, because Ergo doesn't read its subjects, so it has no `$min_subjects`, `$unique_ids`, `$unique_ancestor_ids`, `$applies` or check rows, and its `subjects` counts MUST be 0. The policy alone decides whether it's written wrong, so the row fails on every input, and any other row would be checked against a policy Ergo couldn't read as written. Its entry in `requirements` MUST still list every check, the ones Ergo adds included, so the report shows what the policy wrote. Other requirements of the policy MUST still get their rows.
 
 Follows from:
 
@@ -4171,12 +4174,14 @@ Names are sorted by code point.
 - every row of a requirement that's `met` or `not_applicable`, so under `require: some` the subjects that failed aren't violations when another one passed and the requirement is `met`;
 - the rows [require.some.parent](#requirements) leaves out, under a parent that has a passing subject.
 
-Each MUST be its row with its check's `$refs` added at the end of its `inputs`, apart from an entry the row lists already. Each SHOULD have its check's `description` and `expression` added and keep its row's `message` and `failures`, those of a `$min_subjects` row and an `$applies` row included, and the violations SHOULD come in the order of `results`.
+Each MUST keep its row's `requirement`, `check`, `subject`, `cause` and `inputs`, with its check's `$refs` added at the end of its `inputs`, apart from an entry the row lists already. Each SHOULD have its check's `description` and `expression` added and keep its row's `message` and `failures`, those of a `$min_subjects` row and an `$applies` row included, and the violations SHOULD come in the order of `results`.
 
 Follows from:
 
 - [messages](#messages), [scope.failures](#scope): the `message` and the `failures` a row has.
 - [value.refs](#values): the `$refs` of a check.
+
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 
 ## Examples
 
@@ -4246,13 +4251,13 @@ Follows from:
 
 A change whose list equals the list as written, or the list of a change already made, MUST NOT be run. A list that subjects are read from MUST get no copied item unless they are identified by their position or their location, because a copy would repeat an id, and an object whose members are subjects identified by a field or by their value MUST get no copied field. A runner finds those lists and objects by reading the `from` lines over the input, whether or not a report locates them, and with `all` too.
 
-**[vary.where]** Experimental. With `read`, a runner MUST pick the lists and objects to change from the locations of each row of the report of the input, one row at a time. A location points at an item or a field when it points at it or inside it, and:
+**[vary.where]** Experimental. A runner that runs the changes of [vary.changes](#examples) MUST use `read` unless it is told otherwise. With `read`, it MUST pick the lists and objects to change from the locations of each row of the report of the input, one row at a time. A location points at an item or a field when it points at it or inside it, and:
 
 - a list MUST be turned and reversed only when a location points at the list itself, or at some but not all of its items;
 - a list MUST get copied items only when a location points at the list itself or at every one of its items;
 - an object MUST get a copied field only when a location points at it or at every one of its fields.
 
-With `all`, every list and object MUST be changed, and with `none`, nothing. A runner MUST use `read` unless it is told otherwise. On the inputs as written, `read` and `all` find the same, except that `all` also copies an item a `for` line picks, which can tie the sort.
+With `all`, every list and object MUST be changed, and with `none`, nothing. On the inputs as written, `read` and `all` find the same, except that `all` also copies an item a `for` line picks, which can tie the sort.
 
 Follows from:
 
