@@ -871,6 +871,8 @@ fn with_no_place<'de, T: serde::Deserialize<'de>, P: Default, D: serde::Deserial
 
 /// Where a part of a sentence is written: its start and its end, counted in characters of the line without the whitespace at its ends, from 0, with the end left out. A part that starts at `s` is at the column `s + 1` that a `SyntaxError` names.
 ///
+/// A character is a Unicode scalar value, a Rust `char`, and a position in the Language Server Protocol counts UTF-16 code units, so a language server converts between them.
+///
 /// A place isn't part of what a sentence says. Every place equals every other and hashes to nothing, so two parts that read the same are equal wherever they are written, and no place is serialized. A part that wasn't read from a line, like one built by hand or read from JSON, has no place.
 ///
 /// ```
