@@ -1280,12 +1280,13 @@ Follows from:
 
 <!-- end examples -->
 
-**[in.fail]** When the values can be read and used, it MUST fail with the path's outcome as its cause when the path ends anything but `found`, so a missing or `null` field fails even when the values hold `null`. When the field was read, it MUST fail with `unusable` when its type isn't the type of the values, and with `value` otherwise, an empty list of values included.
+**[in.fail]** When the values can be read and used, and aren't an empty list walked on the right, it MUST fail with the path's outcome as its cause when the path ends anything but `found`, so a missing or `null` field fails even when the values hold `null`. When the field was read, it MUST fail with `unusable` when its type isn't the type of the values, and with `value` otherwise, an empty list of values included.
 
 Follows from:
 
 - [value.ref](#values), [in.values](#in): values that can't be read or used decide the cause, whatever the field holds.
 - [sentence.phrase.field](syntax.md#phrases): a list read from a field gives the cause that the same list read from `$params` gives.
+- [walk.right.fail](#compare): a list walked on the right that is empty fails the row as `value`, whatever the left side is, even a missing or `null` field or a subject that isn't an object.
 
 <!-- examples: in.fail -->
 
@@ -1399,11 +1400,12 @@ Follows from:
 
 `not_in` takes a path and a list of values, written like the values of [`in`](#in), and asks whether the field is none of them. It's what the sentences `is not one of` and `is not in` read into, see [sentence.phrase.one_of](syntax.md#phrases).
 
-**[not_in.pass]** It MUST pass when its path ends `found`, the values can be read and used, the value read has the type of the values, and it [equals](#values) none of them. So any value that was read passes when the list is empty.
+**[not_in.pass]** It MUST pass when its path ends `found`, the values can be read and used, the value read has the type of the values, and it [equals](#values) none of them. So any value that was read passes when the list is empty, unless the list was walked on the right.
 
 Follows from:
 
 - [in.values](#in): values that can't be used fail the check as `unusable`, and values with no item but `null` have the type of any field.
+- [walk.right.fail](#compare): a list walked on the right that is empty fails the row as `value`, whatever the left side is, even a missing or `null` field or a subject that isn't an object.
 
 <!-- examples: not_in.pass -->
 
@@ -1417,12 +1419,13 @@ Follows from:
 
 <!-- end examples -->
 
-**[not_in.fail]** When the values can be read and used, it MUST fail with the path's outcome as its cause when the path ends anything but `found`, so a missing or `null` field fails even when the values hold `null`. When the field was read, it MUST fail with `unusable` when it has another type than the values, and with `value` when it equals one of them.
+**[not_in.fail]** When the values can be read and used, and aren't an empty list walked on the right, it MUST fail with the path's outcome as its cause when the path ends anything but `found`, so a missing or `null` field fails even when the values hold `null`. When the field was read, it MUST fail with `unusable` when it has another type than the values, and with `value` when it equals one of them.
 
 Follows from:
 
 - [value.ref](#values), [in.values](#in): values that can't be read or used decide the cause, whatever the field holds.
 - [sentence.phrase.field](syntax.md#phrases): a list read from a field gives the cause that the same list read from `$params` gives.
+- [walk.right.fail](#compare): a list walked on the right that is empty fails the row as `value`, whatever the left side is, even a missing or `null` field or a subject that isn't an object.
 
 <!-- examples: not_in.fail -->
 
@@ -1626,11 +1629,12 @@ Follows from:
 
 <!-- end examples -->
 
-**[patterns.pass]** `matches_any` MUST pass when its path ends `found`, the patterns can be read and used, the value is a string, and at least one pattern matches it. `not_matches_any` MUST pass when its path ends `found`, the patterns can be read and used, the value is a string, and no pattern matches it. So with no patterns, `matches_any` always fails and `not_matches_any` passes on any string.
+**[patterns.pass]** `matches_any` MUST pass when its path ends `found`, the patterns can be read and used, the value is a string, and at least one pattern matches it. `not_matches_any` MUST pass when its path ends `found`, the patterns can be read and used, the value is a string, and no pattern matches it. So with no patterns, `matches_any` always fails and `not_matches_any` passes on any string, unless the empty list was walked on the right.
 
 Follows from:
 
 - [patterns.list](#matches_any-and-not_matches_any): patterns that can't be used fail the check as `unusable`, even when one of them would match.
+- [walk.right.fail](#compare): a list walked on the right that is empty fails the row as `value`, whatever the left side is, even a missing or `null` field or a subject that isn't an object.
 
 <!-- examples: patterns.pass -->
 
@@ -1644,12 +1648,13 @@ Follows from:
 
 <!-- end examples -->
 
-**[patterns.fail]** When the patterns can be read and used, both MUST fail with the path's outcome as their cause when the path ends anything but `found`, with `unusable` when the value isn't a string, and with `value` otherwise.
+**[patterns.fail]** When the patterns can be read and used, and aren't an empty list walked on the right, both MUST fail with the path's outcome as their cause when the path ends anything but `found`, with `unusable` when the value isn't a string, and with `value` otherwise.
 
 Follows from:
 
 - [value.ref](#values), [patterns.list](#matches_any-and-not_matches_any): patterns that can't be read or used decide the cause, whatever the field holds.
 - [sentence.phrase.field](syntax.md#phrases): a list read from a field gives the cause that the same list read from `$params` gives.
+- [walk.right.fail](#compare): a list walked on the right that is empty fails the row as `value`, whatever the left side is, even a missing or `null` field or a subject that isn't an object.
 
 <!-- examples: patterns.fail -->
 
