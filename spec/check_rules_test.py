@@ -198,7 +198,7 @@ class RuleFormatTest(unittest.TestCase):
     def test_a_keyword_outside_a_rule_statement_fails_the_check(self):
         code, out = run(self.GOOD + "\n## Other\n\nAn outro that MAY help.\n", "")
         self.assertEqual(code, 1)
-        self.assertIn("spec/semantics.md:9: MAY is outside a rule's statement", out)
+        self.assertIn("spec/semantics.md:11: MAY is outside a rule's statement", out)
 
     def test_the_check_passes_when_every_rule_is_in_the_format(self):
         code, out = run(self.GOOD, "")
