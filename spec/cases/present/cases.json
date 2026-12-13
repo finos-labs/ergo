@@ -1340,7 +1340,6 @@
       {
         "description": "fails as absent, because null params mean none were given",
         "rules": ["present.no_params", "path.start", "path.inputs", "path.steps"],
-        "shown": ["path.steps"],
         "input": {"things": [{"id": "t1"}]},
         "results": [
           {
@@ -1398,7 +1397,6 @@
       {
         "description": "fails as value, because the params were given and the field isn't in them",
         "rules": ["present.missing", "present.no_params", "path.inputs", "path.steps"],
-        "shown": ["path.steps"],
         "input": {"things": [{"id": "t1"}]},
         "results": [
           {

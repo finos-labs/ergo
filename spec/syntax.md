@@ -51,9 +51,9 @@ Follows from:
 - [report.requirements](semantics.md#statuses): a requirement that writes no `description`, `meta` or `require` has empty text, an empty object and `every`.
 - [status](semantics.md#statuses), [report.causes](semantics.md#statuses): a requirement whose `$well_formed` row fails is `not_met`, and its `causes` count that row as `value`.
 - [written_wrong.row](#written-wrong): a policy with a requirement lists its own problems on the `$well_formed` row of every requirement.
-- [compliant](semantics.md#statuses), [violations](semantics.md#statuses): a policy with no requirement is never compliant, and the row is a violation like any row that failed.
+- [compliant](semantics.md#statuses), [violations](semantics.md#violations): a policy with no requirement is never compliant, and the row is a violation like any row that failed.
 
-**[policy.old_fields]** A requirement with a field it doesn't take, like `from`, `identified_by`, `applies_to` or `subject_type`, MUST be written wrong, and the `$well_formed` row MUST list the field with `unknown field`. So MUST a subject definition with a field it doesn't take, like `applies_to`, `of`, or `id`, the old name for `identified_by`. A check written as an object with `op`, the syntax before 0.1, MUST be written wrong as an object with neither `assert` nor `any_of`, with `missing assert: write a sentence` and `unknown field <name>` for each field it doesn't take, like `unknown field op`.
+**[policy.old_fields]** A requirement with a field it doesn't take, like `from`, `identified_by`, `applies_to` or `subject_type`, MUST be written wrong, and the `$well_formed` row MUST list the field with `unknown field`. So MUST a subject definition with a field it doesn't take, like `applies_to`, `of`, or `id`, the old name for `identified_by`. A check written as an object with `op`, the syntax before 0.1, MUST be written wrong: each field it doesn't take MUST be an `unknown field <name>`, like `unknown field op`, and one with neither `assert` nor `any_of` MUST also be `missing assert: write a sentence`.
 
 Follows from:
 
@@ -65,7 +65,7 @@ Follows from:
 
 **[policy.requirement_shape]** A requirement that is `null`, like `approved:` alone in YAML, MUST be read as one with no fields, so it is written wrong with `subject` and `checks` missing. Any other requirement that isn't an object, like `approved: deployments`, MUST be written wrong with `requirement` and `not an object: write "subject" and "checks" under it`. A `checks` or a `has` that is `null` MUST NOT be read as one with no fields.
 
-**[policy.unknown_fields]** Every level of a policy MUST refuse a field it doesn't take, so a typo is never skipped without a word, and anything extra an author wants to keep goes under `meta`. A policy with a top-level field it doesn't take, like `test` in place of `tests`, `Requirements` in place of `requirements`, or `examples` and `example_params`, what `tests.examples` and `tests.params` were called before, MUST be written wrong. The `$well_formed` row of every requirement MUST list each such field as its own input, named `policy`, a space and the field's name, with `unknown field`, like `policy test`. A name that [sentence.path.string](#paths) wouldn't write bare MUST be in double quotes, like `policy "a; b"` or `policy ""`, but a `$` in it doesn't count, so `$schema` gives `policy $schema`. A policy with no requirement MUST list them on the row of `$policy`.
+**[policy.unknown_fields]** Every level of a policy MUST refuse a field it doesn't take, so a typo is never skipped without a word, and anything extra an author wants to keep goes under `meta`. A policy with a top-level field it doesn't take, like `test` in place of `tests`, `Requirements` in place of `requirements`, or `examples` and `example_params`, what `tests.examples` and `tests.params` were called before, MUST be written wrong. The `$well_formed` row of every requirement MUST list each such field as its own input, named `policy`, a space and the field's name, with `unknown field`, like `policy test`. A name that [sentence.path.string](#paths) wouldn't write bare MUST be in double quotes, like `policy "a; b"` or `policy ""`, where a `$` counts as a letter, so `$schema` gives `policy $schema` and `$1` gives `policy $1`. A policy with no requirement MUST list them on the row of `$policy`.
 
 Follows from:
 
@@ -263,11 +263,9 @@ Follows from:
 
 **Examples**
 
-| Check                          | Input                                            | Result                          |
-|--------------------------------|--------------------------------------------------|---------------------------------|
-| `.a is less than $input.limit` | `{"limit": 5, "things": [{"a": 1, "id": "t1"}]}` | satisfied                       |
-| `$params.flag exists`          | `{"things": [{"id": "t1"}]}`<br>params: `null`   | absent, $params.flag is missing |
-| `$params.flag exists`          | `{"things": [{"id": "t1"}]}`<br>params: `{}`     | value, $params.flag is missing  |
+| Check                          | Input                                            | Result    |
+|--------------------------------|--------------------------------------------------|-----------|
+| `.a is less than $input.limit` | `{"limit": 5, "things": [{"a": 1, "id": "t1"}]}` | satisfied |
 
 <!-- end examples -->
 
@@ -1677,7 +1675,7 @@ Follows from:
 - [sentence.resolve.root](#where-a-name-resolves): after `every` or `some`, the right side reads the subject, so the same name there is another place, with or without a dot.
 - [sentence.for.line](#the-for-line), [sentence.check](#the-shape-of-a-sentence), [sentence.any_of.written_wrong](#the-shape-of-a-sentence): what goes in front of a problem on a `for` line, on a line of a list and in an `any_of` option.
 
-**[written_wrong.row]** Everything written wrong in a requirement, its subjects, its checks or the policy MUST be listed in the `inputs` of the requirement's `$well_formed` row, after `count(checks)` and `require`, in this order:
+**[written_wrong.row]** The fields and checks of these four groups that are written wrong MUST be listed in the `inputs` of the requirement's `$well_formed` row, after `count(checks)` and `require`, in this order:
 
 1. the requirement's own fields
 2. the fields of its subjects, named `subjects.<subject>.<field>`, like `subjects.deployment.from`
@@ -1691,7 +1689,7 @@ Follows from:
 - [written_wrong](semantics.md#the-model-of-a-check), [well_formed](semantics.md#requirements): what is written wrong makes the `$well_formed` row fail, and its first two inputs.
 - [policy.unknown_fields](#policies): how the name of a top-level field the policy doesn't take is written.
 
-Known gaps: [OPEN.md](OPEN.md#differs-from-the-general-rules)
+Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ) and [differs from the general rules](OPEN.md#differs-from-the-general-rules)
 
 **[written_wrong.quotes]** A problem SHOULD put in double quotes each word of the grammar it names and each example of what to write, like `expected a phrase, like "is" or "exists"`. So an `identified_by` written wrong says `identified_by is a path, like "id" or "build.number", or "its location", "its position" or "its value"`, and `some approvers, if any, is not empty` says `"if any" can't go with "some"`.
 
@@ -1901,14 +1899,14 @@ Follows from:
 
 - [policy.unknown_fields](#policies): the report lists a top-level `examples` or `example_params` as unknown fields.
 
-**[examples.ignored]** A report MUST ignore `tests`, whether it is written correctly or not: `tests` gives no `$well_formed` problem and changes no verdict, so a mistake in an example never fails a policy, and nothing else in the report SHOULD change either. Only a runner of the examples reads it.
+**[examples.ignored]** A report MUST ignore `tests`, whether it is written correctly or not, so a mistake in an example never fails a policy. With or without `tests`, everything the verdicts class of [Conformance](semantics.md#conformance) compares MUST be the same, `$well_formed` included, and the rest of the report SHOULD be the same. Only a runner of the examples reads it.
 
-**[when.line]** An example's `when` MUST be a line, as text, or a non-empty list of lines, and each line MUST hold one change to the example's input, in one of the forms `<path> becomes <value>`, `<path> goes missing`, `<path> gets <value>`, `<path> goes in reverse order` and `<path> appears as <value>`. A line changes the input, and isn't a condition on running the example. `goes in reverse order` puts the items of a list in another order, and `appears as` adds a field that isn't there, so it is the opposite of `goes missing`, and `becomes` stays for a field that is there. An example with several changes lists one line for each.
+**[when.line]** An example's `when` MUST be a line, as text, or a non-empty list of lines, and each line MUST hold one change to the example's input, in one of the forms `<path> becomes <value>`, `<path> goes missing`, `<path> gets <value>`, `<path> goes in reverse order` and `<path> appears as <value>`. A line changes the input, and isn't a condition on running the example. `goes in reverse order` puts the items of a list in another order, and `appears as` adds a field that isn't there, so it is the opposite of `goes missing`, and `becomes` stays for a field that is there. Only `becomes` and `goes missing` can start with `every` or `one of`. An example with several changes lists one line for each.
 
 Follows from:
 
 - [sentence.path.argument](#paths): each form starts with a path, as a sentence does.
-- [when.line.path](#examples): the forms that can start with `every` or `one of`.
+- [when.line.path](#examples): `gets`, `goes in reverse order` and `appears as` take neither `every` nor `one of`.
 - [when.variations](semantics.md#examples): the lines of an example change its input together.
 - [when.reading.refused](#examples): a runner refuses a `when` that isn't text or a non-empty list of text.
 
