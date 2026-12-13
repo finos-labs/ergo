@@ -1,6 +1,9 @@
 use crate::parse::trim;
 use crate::tree::*;
 
+#[cfg(test)]
+mod tests;
+
 /// What a word of a sentence is, for an editor that colours it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum TokenKind {
