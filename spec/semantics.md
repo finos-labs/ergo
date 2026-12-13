@@ -1476,7 +1476,7 @@ Follows from:
 
 <!-- end examples -->
 
-**[compare.within]** A `compare` with `eq` or `ne` MAY have a `within`, a number of 0 or more. Then `eq` MUST pass when the two values are numbers no further apart than `within`, and `ne` when they are numbers further apart than that, with the gap worked out exactly. Both MUST fail with the first of the two paths' outcomes in the order of [Causes](#causes) when a side is missing or `null`, as `unusable` when a side isn't a number or the gap can't be worked out exactly, and with `value` otherwise.
+**[compare.within]** A `compare` with `eq` or `ne` MAY have a `within`, a number of 0 or more. Then `eq` MUST pass when the two values are numbers no further apart than `within`, and `ne` when they are numbers further apart than that, with the gap worked out exactly. When either path ends anything but `found`, both MUST fail as [compare.fail](#compare) says, with the first of the two outcomes in the order of [Causes](#causes). When both end `found`, both MUST fail as `unusable` when a side isn't a number or the gap can't be worked out exactly, and with `value` otherwise.
 
 Follows from:
 
@@ -1536,10 +1536,11 @@ Follows from:
 |--------------------------------|--------------------------------------------------|-------------------------------------------|
 | `.a is less than $input.limit` | `{"limit": 5, "things": [{"a": 1, "id": "t1"}]}` | satisfied<br>inputs: `.a`, `$input.limit` |
 | `x equals y`                   | `{"things": [{"id": "t1", "x": 1, "y": 1.0}]}`   | satisfied<br>inputs: `x`, `y`             |
+| `x is at least 5`              | `{"things": [{"id": "t1", "x": 6}]}`             | satisfied<br>inputs: `x`                  |
 
 <!-- end examples -->
 
-**[compare.text]** Four more comparisons, `starts_with`, `ends_with`, `not_starts_with` and `not_ends_with`, are what the sentences `starts with`, `ends with`, `does not start with` and `does not end with` read into. They MUST pass when both values are strings and the left one starts, or ends, with the right one, code point by code point, and for the last two when it doesn't. Anything but two strings, two numbers included, MUST fail with `unusable`, and the rest MUST be as [compare.fail](#compare) says.
+**[compare.text]** Four more comparisons, `starts_with`, `ends_with`, `not_starts_with` and `not_ends_with`, are what the sentences `starts with`, `ends with`, `does not start with` and `does not end with` read into. They MUST pass when both values are strings and the left one starts, or ends, with the right one, code point by code point, and for the last two when it doesn't. When either path ends anything but `found`, they MUST fail as [compare.fail](#compare) says, with the first of the two outcomes in the order of [Causes](#causes). When both end `found`, anything but two strings, two numbers included, MUST fail with `unusable`, and two strings with `value`.
 
 Follows from:
 
@@ -1975,7 +1976,7 @@ Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#whe
 
 <!-- end examples -->
 
-**[any_of.cause]** Each option that fails MUST have a cause: `value` when one of its `present` checks fails with `value`, and otherwise the first, in the order of [Causes](#causes), among the causes of its checks that failed. The row MUST take the first among the causes of its options.
+**[any_of.cause]** A failed row MUST take the first, in the order of [Causes](#causes), among the causes of its options. An option's cause is `value` when one of its `present` checks fails with `value`, and otherwise the first among the causes of its checks that failed. The option's entry under `failures` SHOULD have that cause.
 
 Follows from:
 
@@ -3287,7 +3288,7 @@ Follows from:
 
 **[require.some.parent]** Under `some`, a child subject ([subjects.chain](#requirements)) needs a passing subject under each parent: every parent that has a subject in scope must have at least one that passes every check by itself, and the requirement isn't met when one has none. The parent is the direct parent, the one whose id is the last in `in` ([subjects.chain.levels](#requirements)), so with release, artifact and signature, each artifact needs a passing signature. A parent with no subject in scope isn't decided here: it fails its own `$min_subjects` row, or passes it with `min_subjects: 0`, and then it is skipped. The rows under a parent that has a passing subject aren't violations and aren't counted in `causes`, and every failing row under a parent that has none is, with the parent under `in`. Ergo adds no row of its own for a parent. Subjects that have no `in`, the ones of a subject that isn't a child subject, a subject that narrows one of those, and a `from` line with `every` that reads from the input like `every commits.pull_requests`, are one group, as [require] says.
 
-**[min_subjects]** `min_subjects` MUST be a whole number from 0 to 1,000,000, and MUST be read as 1 when it isn't written. A number that isn't whole or is outside that range MUST make the requirement written wrong, with the problem `not a whole number from 0 to 1000000` under `min_subjects`. The `$min_subjects` row MUST pass when `from` could be read and at least that many subjects are left after the subject's filters, and its input MUST be the number left. Otherwise it MUST fail with `value`, or with the cause [subjects.from.unreadable](#requirements) gives.
+**[min_subjects]** `min_subjects` MUST be a whole number from 0 to 1,000,000, and MUST be read as 1 when it isn't written. Anything else written there MUST make the requirement written wrong, with one problem under `min_subjects`: `number with more than 15 significant digits` or `number out of range` for a number that [sentence.value.scalar](syntax.md#values) refuses for that reason, and otherwise `not a whole number from 0 to 1000000`, whatever its type, `null`, text, `true` and an object included. The `$min_subjects` row MUST pass when `from` could be read and at least that many subjects are left after the subject's filters, and its input MUST be the number left. Otherwise it MUST fail with `value`, or with the cause [subjects.from.unreadable](#requirements) gives.
 
 Follows from:
 

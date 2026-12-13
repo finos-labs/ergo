@@ -8785,7 +8785,8 @@
     "cases": [
       {
         "description": "passes on 6",
-        "rules": ["sentence.phrase.order", "sentence.value.scalar", "path.inputs"],
+        "rules": ["sentence.phrase.order", "sentence.value.scalar", "path.inputs", "compare.inputs"],
+        "shown": ["compare.inputs"],
         "input": {"things": [{"id": "t1", "x": 6}]},
         "results": [
           {
