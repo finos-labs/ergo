@@ -1,17 +1,10 @@
-empty_string_or_list.fail
-equals.pass
-has_type.fail
-has_type.pass
 ids.filters
 ids.forms
 in.fail
 in.pass
 in.values
-lacks_type.fail
-lacks_type.pass
 missing.filter
 missing.pass
-non_empty_string.fail
 not_in.fail
 not_in.pass
 order

@@ -19554,6 +19554,7 @@
       {
         "description": "fails as value on a list with an item",
         "rules": ["sentence.phrase.empty", "empty_string_or_list.fail"],
+        "shown": ["empty_string_or_list.fail"],
         "input": {"things": [{"id": "t1", "x": [1]}]},
         "results": [
           {
@@ -19860,6 +19861,7 @@
       {
         "description": "fails as unusable on false",
         "rules": ["sentence.phrase.empty", "empty_string_or_list.fail"],
+        "shown": ["empty_string_or_list.fail"],
         "input": {"things": [{"id": "t1", "x": false}]},
         "results": [
           {
@@ -20223,6 +20225,7 @@
       {
         "description": "fails as unusable on an object with keys",
         "rules": ["sentence.phrase.empty", "empty_string_or_list.fail"],
+        "shown": ["empty_string_or_list.fail"],
         "input": {"things": [{"id": "t1", "x": {"a": 1}}]},
         "results": [
           {

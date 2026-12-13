@@ -1099,7 +1099,24 @@ Follows from:
 
 `equals` takes a path and a value, and asks whether the field equals the value.
 
-**[equals.pass]** It passes when its path ends `found` or `null` and the value read [equals](#values) the value. So a `null` value passes on a field that's there and `null`.
+**[equals.pass]** It MUST pass when its path ends `found` or `null` and the value read [equals](#values) the value, unless the path reads a `named by` key that can't be read. So a `null` value passes on a field that's there and `null`.
+
+Follows from:
+
+- [path.null](#reading-a-path): a path that meets `null` partway along ends `null`.
+- [path.ref_step](#reading-a-path), [path.field_step](#reading-a-path): a key that can't be read never lets a check pass, `is null` included.
+
+<!-- examples: equals.pass -->
+
+**Examples**
+
+| Check       | Input                                   | Result    |
+|-------------|-----------------------------------------|-----------|
+| `x is "a"`  | `{"things": [{"id": "t1", "x": "a"}]}`  | satisfied |
+| `x is 1`    | `{"things": [{"id": "t1", "x": 1.0}]}`  | satisfied |
+| `x is null` | `{"things": [{"id": "t1", "x": null}]}` | satisfied |
+
+<!-- end examples -->
 
 **[equals.fail]** It MUST fail with:
 
@@ -1136,17 +1153,17 @@ Against a `null` value, a field that was read and isn't `null` MUST fail with `v
 
 `has_type` takes a path and a `type`, one of `list`, `string`, `number`, `boolean` and `object`, and asks whether the field has that JSON type. It's what the sentence `is a <type>` reads into, see [sentence.phrase.type](syntax.md#phrases).
 
-**[has_type.pass]** It passes when its path ends `found` and the value has the type.
+**[has_type.pass]** It MUST pass when its path ends `found` and the value has the type.
 
-**[has_type.fail]** It fails with the path's outcome as its cause when the path ends anything but `found`. A value of any other type fails with `value`, because checking the type is what it's for.
+**[has_type.fail]** It MUST fail with the path's outcome as its cause when the path ends anything but `found`. A value of any other type MUST fail with `value`, because checking the type is what it's for.
 
 ## `lacks_type`
 
 `lacks_type` takes a path and a `type`, like `has_type`, and asks whether the field has another JSON type. It's what the sentence `is not a <type>` reads into, see [sentence.phrase.type](syntax.md#phrases).
 
-**[lacks_type.pass]** It passes when its path ends `found` and the value doesn't have the type.
+**[lacks_type.pass]** It MUST pass when its path ends `found` and the value doesn't have the type.
 
-**[lacks_type.fail]** It fails with the path's outcome as its cause when the path ends anything but `found`, so a missing or `null` field fails it, as it fails `has_type`. A value of the type fails with `value`.
+**[lacks_type.fail]** It MUST fail with the path's outcome as its cause when the path ends anything but `found`, so a missing or `null` field fails it, as it fails `has_type`. A value of the type MUST fail with `value`.
 
 ## `has_date_time` and `lacks_date_time`
 
@@ -1253,7 +1270,19 @@ Follows from:
 
 <!-- end examples -->
 
-**[non_empty_string.fail]** It fails with the path's outcome as its cause when the path ends anything but `found`. When the field was read, it fails with `value`, whatever its type, because checking the type is what it's for.
+**[non_empty_string.fail]** It MUST fail with the path's outcome as its cause when the path ends anything but `found`. When the field was read, it MUST fail with `value`, whatever its type, because checking the type is what it's for.
+
+<!-- examples: non_empty_string.fail -->
+
+**Examples**
+
+| Check                     | Input                                   | Result               |
+|---------------------------|-----------------------------------------|----------------------|
+| `x is a non-empty string` | `{"things": [{"id": "t1", "x": 1}]}`    | value, x is 1        |
+| `x is a non-empty string` | `{"things": [{"id": "t1"}]}`            | absent, x is missing |
+| `x is a non-empty string` | `{"things": [{"id": "t1", "x": null}]}` | null, x is null      |
+
+<!-- end examples -->
 
 ## `not_non_empty_string`
 
@@ -1281,7 +1310,19 @@ Follows from:
 
 <!-- end examples -->
 
-**[empty_string_or_list.fail]** Both fail with the path's outcome as their cause when the path ends anything but `found`. A value that's neither a string nor a list, like a number, a boolean or an object, fails with `unusable`. Otherwise they fail with `value`.
+**[empty_string_or_list.fail]** Both MUST fail with the path's outcome as their cause when the path ends anything but `found`. A value that's neither a string nor a list, like a number, a boolean or an object, MUST fail with `unusable`. Otherwise they MUST fail with `value`.
+
+<!-- examples: empty_string_or_list.fail -->
+
+**Examples**
+
+| Check            | Input                                       | Result                                              |
+|------------------|---------------------------------------------|-----------------------------------------------------|
+| `x is empty`     | `{"things": [{"id": "t1", "x": [1]}]}`      | value, x is [1]                                     |
+| `x is empty`     | `{"things": [{"id": "t1", "x": false}]}`    | unusable, x is false, which isn't text or a list    |
+| `x is not empty` | `{"things": [{"id": "t1", "x": {"a": 1}}]}` | unusable, x is {"a": 1}, which isn't text or a list |
+
+<!-- end examples -->
 
 ## `range`
 

@@ -6,6 +6,7 @@
       {
         "description": "passes on the same string",
         "rules": ["equals.pass", "sentence.print.canonical", "path.inputs"],
+        "shown": ["equals.pass"],
         "input": {"things": [{"id": "t1", "x": "a"}]},
         "results": [
           {
@@ -191,6 +192,7 @@
       {
         "description": "passes on 1.0, because numbers compare by value",
         "rules": ["equals.pass", "value.equal", "sentence.print.canonical", "path.inputs"],
+        "shown": ["equals.pass"],
         "input": {"things": [{"id": "t1", "x": 1.0}]},
         "results": [
           {
@@ -308,6 +310,7 @@
       {
         "description": "passes on a field that is there and null",
         "rules": ["equals.pass", "sentence.print.canonical", "path.inputs"],
+        "shown": ["equals.pass"],
         "input": {"things": [{"id": "t1", "x": null}]},
         "results": [
           {
