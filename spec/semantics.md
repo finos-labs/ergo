@@ -1189,7 +1189,7 @@ Follows from:
 
 <!-- end examples -->
 
-**[missing.filter]** As a filter, it MUST rule out a subject whose field is there, with cause `value`, as any filter does, and not whatever the other filters give, as a `present` filter does.
+**[missing.filter]** As a filter, it MUST rule out a subject whose field is there, with cause `value`, as any filter does, but unlike a `present` filter, it doesn't rule a subject out when another filter can't be read.
 
 Follows from:
 
