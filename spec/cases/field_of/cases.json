@@ -13749,6 +13749,7 @@
         "rules": [
           "for.walk",
           "for.roots",
+          "for.roots.cause",
           "walk.lists",
           "walk.every",
           "message.items",
@@ -13962,6 +13963,7 @@
         "rules": [
           "for.walk",
           "for.roots",
+          "for.roots.failures",
           "walk.lists",
           "walk.every",
           "message.items",
@@ -14103,6 +14105,8 @@
         "rules": [
           "for.walk",
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "walk.lists",
           "walk.every",
           "message.items",
@@ -14170,6 +14174,7 @@
         "rules": [
           "for.walk",
           "for.roots",
+          "for.roots.phrases",
           "walk.lists",
           "walk.every",
           "message.items",
@@ -17929,6 +17934,7 @@
         "rules": [
           "for.walk",
           "for.roots",
+          "for.roots.phrases",
           "walk.lists",
           "walk.every",
           "message.items",
@@ -22072,6 +22078,7 @@
         "rules": [
           "for.walk",
           "for.roots",
+          "for.roots.phrases",
           "walk.every",
           "row.parts"
         ]
@@ -22108,6 +22115,7 @@
         "rules": [
           "for.walk",
           "for.roots",
+          "for.roots.phrases",
           "walk.every",
           "row.parts"
         ]
@@ -35320,6 +35328,7 @@
         "description": "there are no params, so $params.k is missing and the check fails as absent, though no test is kept and the sum would be 0",
         "rules": [
           "for.roots",
+          "for.roots.phrases",
           "path.start",
           "for.failure_inputs",
           "for.inputs"
@@ -45017,6 +45026,7 @@
         "description": "there are no params, so $params.k is missing and the check fails as absent",
         "rules": [
           "for.roots",
+          "for.roots.phrases",
           "walk.kept",
           "path.start"
         ],
@@ -45177,6 +45187,7 @@
         "description": "$params.k is null, so the check fails as null",
         "rules": [
           "for.roots",
+          "for.roots.phrases",
           "walk.kept",
           "path.start"
         ],
@@ -45337,6 +45348,7 @@
         "description": "$params.k is 3, which isn't text, so the check fails as unusable",
         "rules": [
           "for.roots",
+          "for.roots.phrases",
           "walk.kept",
           "path.start"
         ],
@@ -45877,6 +45889,7 @@
         "description": "$params.k is 3, which isn't text, so the check fails as unusable though no test is kept",
         "rules": [
           "for.roots",
+          "for.roots.phrases",
           "walk.kept"
         ],
         "input": {
@@ -46001,6 +46014,7 @@
         "description": "$params.k is null, so the check fails as null though no test is kept",
         "rules": [
           "for.roots",
+          "for.roots.phrases",
           "walk.kept"
         ],
         "input": {
@@ -50830,6 +50844,8 @@
         "description": "envs is empty and the test whose kind is null can't be decided, so the check fails as null",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -50934,6 +50950,8 @@
         "description": "envs is empty and the test with no kind can't be decided, so the check fails as absent",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -51060,6 +51078,8 @@
         "description": "envs is empty and the test whose kind is null can't be decided, so the check fails as null",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -51191,6 +51211,8 @@
         "description": "envs is empty and the test with no kind can't be decided, so the check fails as absent",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -51319,6 +51341,8 @@
         "description": "envs is empty and the test whose kind is null can't be decided, so the check fails as null",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -51423,6 +51447,8 @@
         "description": "envs is empty and the test with no kind can't be decided, so the check fails as absent",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -51549,6 +51575,8 @@
         "description": "envs is empty and the test whose kind is null can't be decided, so the check fails as null",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -51653,6 +51681,8 @@
         "description": "envs is empty and the test with no kind can't be decided, so the check fails as absent",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -51779,6 +51809,8 @@
         "description": "envs is empty and the test whose kind is null can't be decided, so the check fails as null",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -51910,6 +51942,8 @@
         "description": "envs is empty and the test with no kind can't be decided, so the check fails as absent",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -52038,6 +52072,8 @@
         "description": "envs is empty and the test whose kind is null can't be decided, so the check fails as null",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -52142,6 +52178,8 @@
         "description": "envs is empty and the test with no kind can't be decided, so the check fails as absent",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -52268,6 +52306,8 @@
         "description": "envs is empty and the test whose kind is null can't be decided, so the check fails as null",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -52389,6 +52429,8 @@
         "description": "envs is empty and the test with no kind can't be decided, so the check fails as absent",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -52532,6 +52574,8 @@
         "description": "envs is empty and the test whose kind is null can't be decided, so the check fails as null",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -52680,6 +52724,8 @@
         "description": "envs is empty and the test with no kind can't be decided, so the check fails as absent",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -52825,6 +52871,8 @@
         "description": "envs is empty and the test whose kind is null can't be decided, so the check fails as null",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -52946,6 +52994,8 @@
         "description": "envs is empty and the test with no kind can't be decided, so the check fails as absent",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -53400,6 +53450,8 @@
         "description": "envs is empty and the test whose kind is null can't be decided, so the check fails as null",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -53513,6 +53565,8 @@
         "description": "envs is empty and the test with no kind can't be decided, so the check fails as absent",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -56252,6 +56306,8 @@
         "description": "envs is empty and the test whose kind is null can't be decided, so the check fails as null, said once with no item of envs in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -56356,6 +56412,8 @@
         "description": "envs holds 5 and the test whose kind is null can't be decided, so the check fails as null, said once with no item of envs in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -56466,6 +56524,8 @@
         "description": "envs is empty and the test with no kind can't be decided, so the check fails as absent, said once with no item of envs in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -56592,6 +56652,8 @@
         "description": "envs is empty and the test whose kind is null can't be decided, so the check fails as null, said once with no item of envs in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -56696,6 +56758,8 @@
         "description": "envs holds 5 and the test whose kind is null can't be decided, so the check fails as null, said once with no item of envs in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -56806,6 +56870,8 @@
         "description": "envs is empty and the test with no kind can't be decided, so the check fails as absent, said once with no item of envs in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -56932,6 +56998,8 @@
         "description": "envs is empty and the test whose kind is null can't be decided, so the check fails as null, said once with no item of envs in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -57036,6 +57104,8 @@
         "description": "envs is empty and the test with no kind can't be decided, so the check fails as absent, said once with no item of envs in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -57162,6 +57232,8 @@
         "description": "envs is empty and the test whose kind is null can't be decided, so the check fails as null, said once with no item of envs in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -57271,6 +57343,8 @@
         "description": "envs holds 5 and the test whose kind is null can't be decided, so the check fails as null, said once with no item of envs in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -57386,6 +57460,8 @@
         "description": "envs is empty and the test with no kind can't be decided, so the check fails as absent, said once with no item of envs in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -57518,6 +57594,8 @@
         "description": "envs is empty and the test whose kind is null can't be decided, so the check fails as null, said once with no item of envs in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -57622,6 +57700,8 @@
         "description": "envs holds 5 and the test whose kind is null can't be decided, so the check fails as null, said once with no item of envs in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -57732,6 +57812,8 @@
         "description": "envs is empty and the test with no kind can't be decided, so the check fails as absent, said once with no item of envs in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -57858,6 +57940,8 @@
         "description": "envs is empty and the test whose kind is null can't be decided, so the check fails as null, said once with no item of envs in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -57952,6 +58036,8 @@
         "description": "envs holds 5 and the test whose kind is null can't be decided, so the check fails as null, said once with no item of envs in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -58089,6 +58175,8 @@
         "description": "envs is empty and the test with no kind can't be decided, so the check fails as absent, said once with no item of envs in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said"
@@ -58217,6 +58305,8 @@
         "description": "envs is empty and the test in the params is 7, which isn't an object, so the check fails as not_an_object, said once with no item of envs in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said",
@@ -58340,6 +58430,8 @@
         "description": "envs is empty, the first test's e is text and the second test's kind is null, so the check fails as unusable and says both, in list order",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said",
@@ -58499,6 +58591,8 @@
         "description": "envs is empty, the first test's e is text and the second test's kind is null, so the check fails as unusable and says both, in list order",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.whose",
           "problems.where_said",
@@ -60078,6 +60172,7 @@
         "description": "envs is empty and the field is text, which is readable, so no test is undecided and the check passes",
         "rules": [
           "for.roots",
+          "for.roots.phrases",
           "for.if_any",
           "tally.field",
           "tally.whose",
@@ -60126,6 +60221,8 @@
         "description": "envs is empty and the field is missing, so the check fails as absent, said once with no item of envs in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.field",
           "tally.whose",
@@ -60228,6 +60325,7 @@
         "description": "envs holds a text and the field is another text, so no value is kept, the sum is 0 and the check passes",
         "rules": [
           "for.roots",
+          "for.roots.phrases",
           "tally.field",
           "tally.sum",
           "tally.whose",
@@ -60308,6 +60406,7 @@
         "description": "envs is empty and the field is text, which is readable, so no test is undecided and the check passes",
         "rules": [
           "for.roots",
+          "for.roots.phrases",
           "for.if_any",
           "tally.field",
           "tally.whose",
@@ -60368,6 +60467,8 @@
         "description": "envs is empty and the field is missing, so the check fails as absent, said once with no item of the line in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.field",
           "tally.whose",
@@ -60483,6 +60584,7 @@
         "description": "envs holds a text and the field is another text, so no value is kept, the sum is 0 and the check passes",
         "rules": [
           "for.roots",
+          "for.roots.phrases",
           "tally.field",
           "tally.sum",
           "tally.whose",
@@ -60575,6 +60677,8 @@
         "description": "envs is empty and the test has no e, so the check fails as absent, said once with no item of envs in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.field",
           "tally.whose",
@@ -60677,6 +60781,8 @@
         "description": "envs holds 5 and the test has no e, so the check fails as absent, said once with no item of envs in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.field",
           "tally.whose",
@@ -60810,6 +60916,8 @@
         "description": "envs is empty and e is text, which has no n, so the check fails as unusable, said once with no item of envs in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.field",
           "tally.whose",
@@ -60914,6 +61022,8 @@
         "description": "envs is empty and e is an object with no n, so the check fails as absent, said once with no item of envs in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.field",
           "tally.whose",
@@ -61022,6 +61132,8 @@
         "description": "envs holds 5 and e is text, which has no n, so the check fails as unusable, said once with no item of envs in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.field",
           "tally.whose",
@@ -61132,6 +61244,8 @@
         "description": "envs is empty and e is a list whose item isn't an object, so the check fails as unusable, said once with no item of envs in front",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.field",
           "tally.whose",
@@ -62333,6 +62447,8 @@
         "description": "xs is empty, the alias is 5 and e is text, which the that can't compare with a number, so the check fails as unusable",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.field",
           "tally.whose",
@@ -62410,6 +62526,8 @@
         "description": "xs is empty, the alias is 5 and e is null, which the that can't compare with a number, so the check fails as null",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.field",
           "tally.whose",
@@ -62487,6 +62605,7 @@
         "description": "xs is empty, the alias is text and e is another text, so the that keeps nothing and the check passes",
         "rules": [
           "for.roots",
+          "for.roots.phrases",
           "for.if_any",
           "tally.field",
           "tally.whose",
@@ -62572,6 +62691,8 @@
         "description": "xs is empty, the alias is 5 and e is text, which the that can't compare with a number, so the check fails as unusable",
         "rules": [
           "for.roots",
+          "for.roots.message",
+          "for.roots.phrases",
           "for.if_any",
           "tally.field",
           "tally.whose",
@@ -62649,6 +62770,7 @@
         "description": "xs is empty, the alias is 5 and e is 7, which the that keeps, and x isn't read, so the check passes",
         "rules": [
           "for.roots",
+          "for.roots.phrases",
           "for.if_any",
           "tally.field",
           "tally.whose",
@@ -62741,6 +62863,7 @@
           "tally.walk",
           "tally.whose",
           "for.roots",
+          "for.roots.phrases",
           "sentence.for.fail"
         ],
         "input": {
@@ -63495,6 +63618,7 @@
           "sentence.for.alias",
           "for.if_any",
           "for.roots",
+          "for.roots.phrases",
           "for.second_items",
           "tally.whose",
           "tally.field",
@@ -64048,6 +64172,7 @@
           "for.inputs",
           "tally.whose",
           "for.roots",
+          "for.roots.item_names",
           "sentence.for.fail"
         ],
         "input": {

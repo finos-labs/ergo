@@ -1,7 +1,0 @@
-for.inputs
-for.pick
-for.roots
-sentence.operand.followed_by
-sentence.phrase.ignoring
-walk.flaws
-walk.inputs

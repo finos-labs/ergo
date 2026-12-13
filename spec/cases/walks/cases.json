@@ -6687,7 +6687,7 @@
       }
     }
   ]}]},
-  {"description": "whose with a part of the subject on one side names the part when it isn't there", "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id", "has": {"w": "meta.w"}}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "every items whose lo is at least w exists"}}}}, "cases": [{"description": "names w, the part, with the subject's location, when the part isn't there", "shown": ["parts.swap"], "rules": ["sentence.every.walk", "sentence.whose.item", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "walk.failed_items.side", "parts.swap"], "input": {"things": [{"id": "t", "items": [{"lo": 1, "status": "ok"}], "meta": {}}]}, "results": [
+  {"description": "whose with a part of the subject on one side names the part when it isn't there", "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id", "has": {"w": "meta.w"}}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "every items whose lo is at least w exists"}}}}, "cases": [{"description": "names w, the part, with the subject's location, when the part isn't there", "shown": ["parts.swap"], "rules": ["sentence.every.walk", "sentence.whose.item", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.inputs.outside", "walk.failed_items", "walk.failed_items.side", "parts.swap"], "input": {"things": [{"id": "t", "items": [{"lo": 1, "status": "ok"}], "meta": {}}]}, "results": [
     {
       "cause": "absent",
       "check": "c",
@@ -6753,7 +6753,7 @@
       }
     }
   ]}]},
-  {"description": "whose with a parent subject's field on one side names it when it isn't there", "policy": {"ergo_spec": "{{spec}}", "subjects": {"art": {"from": "arts", "identified_by": "id"}, "thing": {"from": "every art.things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "every items whose lo is at least art.q exists"}}}}, "cases": [{"description": "names art.q, with the parent's location, when the parent doesn't have q", "rules": ["sentence.every.walk", "sentence.whose.item", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "walk.failed_items.side", "parts.swap"], "input": {"arts": [{"id": "a", "things": [{"id": "t", "items": [{"lo": 1, "status": "ok"}], "meta": {}}]}]}, "results": [
+  {"description": "whose with a parent subject's field on one side names it when it isn't there", "policy": {"ergo_spec": "{{spec}}", "subjects": {"art": {"from": "arts", "identified_by": "id"}, "thing": {"from": "every art.things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "every items whose lo is at least art.q exists"}}}}, "cases": [{"description": "names art.q, with the parent's location, when the parent doesn't have q", "rules": ["sentence.every.walk", "sentence.whose.item", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.inputs.outside", "walk.failed_items", "walk.failed_items.side", "parts.swap"], "input": {"arts": [{"id": "a", "things": [{"id": "t", "items": [{"lo": 1, "status": "ok"}], "meta": {}}]}]}, "results": [
     {
       "cause": "absent",
       "check": "c",
@@ -6820,7 +6820,7 @@
     "cases": [
       {
         "description": "passes when the item's timestamp is after the subject's last commit, even if the item's own is later",
-        "rules": ["sentence.resolve.root", "sentence.some.walk", "walk.lists", "walk.items", "walk.some", "walk.inputs", "walk.failed_items", "sentence.phrase.time"],
+        "rules": ["sentence.resolve.root", "sentence.some.walk", "walk.lists", "walk.items", "walk.some", "walk.inputs", "walk.inputs.outside", "walk.failed_items", "sentence.phrase.time"],
         "input": {"releases": [{"id": "r1", "last_commit_timestamp": "2026-10-01T00:00:00Z", "approvers": [{"state": "APPROVED", "timestamp": "2026-10-02T00:00:00Z", "last_commit_timestamp": "2026-12-01T00:00:00Z"}]}]},
         "results": [
           {
@@ -6856,7 +6856,7 @@
       },
       {
         "description": "fails as value when the item's timestamp is before the subject's last commit, even if the item's own is earlier",
-        "rules": ["sentence.resolve.root", "sentence.some.walk", "walk.lists", "walk.items", "walk.some", "walk.inputs", "walk.failed_items", "sentence.phrase.time"],
+        "rules": ["sentence.resolve.root", "sentence.some.walk", "walk.lists", "walk.items", "walk.some", "walk.inputs", "walk.inputs.outside", "walk.failed_items", "sentence.phrase.time"],
         "input": {"releases": [{"id": "r1", "last_commit_timestamp": "2026-12-01T00:00:00Z", "approvers": [{"state": "APPROVED", "timestamp": "2026-10-02T00:00:00Z", "last_commit_timestamp": "2026-10-01T00:00:00Z"}]}]},
         "results": [
           {
@@ -6942,7 +6942,7 @@
       },
       {
         "description": "fails as absent when the subject has no last commit, even if the item has one",
-        "rules": ["sentence.resolve.root", "sentence.some.walk", "walk.lists", "walk.items", "walk.some", "walk.inputs", "walk.failed_items", "sentence.phrase.time", "path.absent"],
+        "rules": ["sentence.resolve.root", "sentence.some.walk", "walk.lists", "walk.items", "walk.some", "walk.inputs", "walk.inputs.outside", "walk.failed_items", "sentence.phrase.time", "path.absent"],
         "input": {"releases": [{"id": "r1", "approvers": [{"state": "APPROVED", "timestamp": "2026-10-02T00:00:00Z", "last_commit_timestamp": "2026-10-01T00:00:00Z"}]}]},
         "results": [
           {
@@ -7009,7 +7009,7 @@
     "cases": [
       {
         "description": "read the params and the input even when the item has a field of the same name",
-        "rules": ["sentence.resolve.root", "sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of"],
+        "rules": ["sentence.resolve.root", "sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.inputs.outside", "walk.failed_items", "sentence.phrase.one_of"],
         "input": {"releases": [{"id": "r1", "approvers": [{"username": "ann", "staff": ["zed"]}]}], "staff": ["zed"]},
         "results": [
           {
@@ -7827,7 +7827,7 @@
     "cases": [
       {
         "description": "fails as unusable when a param its whose reads isn't a list, even with if any, and fails with the ref's cause when its named by can't be read",
-        "rules": ["walk.flaws", "sentence.every.if_any"],
+        "rules": ["walk.flaws", "walk.flaws.unusable", "walk.flaws.root", "sentence.every.if_any"],
         "input": {"things": [{"id": "t1", "xs": [{"v": 2, "kind": "a"}]}]},
         "results": [
           {
@@ -7926,7 +7926,7 @@
     "cases": [
       {
         "description": "fails as not_an_object, as any path with steps does",
-        "rules": ["walk.flaws", "path.not_an_object"],
+        "rules": ["walk.flaws", "walk.flaws.subject", "path.not_an_object"],
         "input": {"things": ["text"]},
         "results": [
           {
@@ -8694,6 +8694,7 @@
           "walk.items",
           "walk.some",
           "walk.inputs",
+          "walk.inputs.outside",
           "walk.failed_items",
           "sentence.phrase.is"
         ],
@@ -8770,6 +8771,7 @@
           "walk.items",
           "walk.some",
           "walk.inputs",
+          "walk.inputs.outside",
           "walk.failed_items",
           "sentence.phrase.is"
         ],
@@ -8890,6 +8892,7 @@
           "walk.items",
           "walk.some",
           "walk.inputs",
+          "walk.inputs.outside",
           "walk.failed_items",
           "sentence.phrase.is"
         ],
@@ -8992,6 +8995,7 @@
           "walk.items",
           "walk.every",
           "walk.inputs",
+          "walk.inputs.outside",
           "walk.failed_items",
           "sentence.phrase.is"
         ],
@@ -9068,6 +9072,7 @@
           "walk.items",
           "walk.every",
           "walk.inputs",
+          "walk.inputs.outside",
           "walk.failed_items",
           "sentence.phrase.is"
         ],
@@ -9195,7 +9200,8 @@
         "rules": [
           "tally.whose",
           "tally.inputs",
-          "walk.inputs"
+          "walk.inputs",
+          "walk.inputs.outside"
         ],
         "input": {
           "trail": {
@@ -9284,7 +9290,8 @@
         "rules": [
           "for.walk",
           "for.inputs",
-          "walk.inputs"
+          "walk.inputs",
+          "walk.inputs.not_listed"
         ],
         "input": {
           "trail": {
@@ -9450,6 +9457,7 @@
           "walk.items",
           "walk.some",
           "walk.inputs",
+          "walk.inputs.named_by",
           "walk.failed_items",
           "sentence.phrase.is"
         ],
@@ -9646,6 +9654,7 @@
           "walk.items",
           "walk.some",
           "walk.inputs",
+          "walk.inputs.named_by",
           "walk.failed_items",
           "sentence.phrase.is"
         ]
@@ -9685,6 +9694,7 @@
           "walk.items",
           "walk.some",
           "walk.inputs",
+          "walk.inputs.outside",
           "walk.failed_items",
           "sentence.phrase.is"
         ],
@@ -9794,6 +9804,7 @@
           "walk.items",
           "walk.some",
           "walk.inputs",
+          "walk.inputs.not_listed",
           "walk.failed_items",
           "sentence.phrase.one_of",
           "value.refs"
@@ -9910,6 +9921,7 @@
           "walk.items",
           "walk.some",
           "walk.inputs",
+          "walk.inputs.outside",
           "walk.failed_items",
           "sentence.phrase.is",
           "parts.tag",
@@ -10237,6 +10249,7 @@
           "for.inputs",
           "for.pass",
           "walk.inputs",
+          "walk.inputs.not_listed",
           "tally.inputs",
           "sentence.some.walk"
         ],
@@ -10902,6 +10915,7 @@
         "description": "fails as absent when the subject has no such field, even when each item has one",
         "rules": [
           "walk.inputs",
+          "walk.inputs.named_by",
           "for.inputs",
           "sentence.some.walk",
           "sentence.resolve.root"
@@ -11106,6 +11120,7 @@
         "description": "fails as absent when the subject has no such field, whatever the parent and the items hold",
         "rules": [
           "walk.inputs",
+          "walk.inputs.named_by",
           "for.inputs",
           "sentence.some.walk",
           "sentence.resolve.root"
@@ -11424,6 +11439,7 @@
         ],
         "rules": [
           "walk.inputs",
+          "walk.inputs.named_by",
           "for.inputs",
           "sentence.some.walk",
           "sentence.resolve.root"
@@ -16321,7 +16337,7 @@
     "cases": [
       {
         "description": "the key is missing",
-        "rules": ["walk.flaws", "path.ref_step", "tally.whose", "for.flaws", "message.cause"],
+        "rules": ["walk.flaws", "walk.flaws.key", "path.ref_step", "tally.whose", "for.flaws", "message.cause"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "rs": [{"v": 2}], "es": []}], "m": {"a": 2}},
         "results": [
           {
@@ -16559,7 +16575,7 @@
       },
       {
         "description": "the key is null",
-        "rules": ["walk.flaws", "path.ref_step", "tally.whose", "for.flaws", "message.cause"],
+        "rules": ["walk.flaws", "walk.flaws.key", "path.ref_step", "tally.whose", "for.flaws", "message.cause"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "rs": [{"v": 2}], "es": []}], "m": {"a": 2}, "k": null},
         "results": [
           {
@@ -16797,7 +16813,7 @@
       },
       {
         "description": "the key is a number",
-        "rules": ["walk.flaws", "path.ref_step", "tally.whose", "for.flaws", "message.cause"],
+        "rules": ["walk.flaws", "walk.flaws.key", "path.ref_step", "tally.whose", "for.flaws", "message.cause"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "rs": [{"v": 2}], "es": []}], "m": {"a": 2}, "k": 3},
         "results": [
           {
@@ -17058,7 +17074,7 @@
       },
       {
         "description": "the key is true",
-        "rules": ["walk.flaws", "path.ref_step", "tally.whose", "for.flaws", "message.cause"],
+        "rules": ["walk.flaws", "walk.flaws.key", "path.ref_step", "tally.whose", "for.flaws", "message.cause"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "rs": [{"v": 2}], "es": []}], "m": {"a": 2}, "k": true},
         "results": [
           {
@@ -17319,7 +17335,7 @@
       },
       {
         "description": "the key is a list",
-        "rules": ["walk.flaws", "path.ref_step", "tally.whose", "for.flaws", "message.cause"],
+        "rules": ["walk.flaws", "walk.flaws.key", "path.ref_step", "tally.whose", "for.flaws", "message.cause"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "rs": [{"v": 2}], "es": []}], "m": {"a": 2}, "k": []},
         "results": [
           {
@@ -17580,7 +17596,7 @@
       },
       {
         "description": "the key is an object",
-        "rules": ["walk.flaws", "path.ref_step", "tally.whose", "for.flaws", "message.cause"],
+        "rules": ["walk.flaws", "walk.flaws.key", "path.ref_step", "tally.whose", "for.flaws", "message.cause"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "rs": [{"v": 2}], "es": []}], "m": {"a": 2}, "k": {}},
         "results": [
           {
@@ -17848,7 +17864,7 @@
     "cases": [
       {
         "description": "the list is empty",
-        "rules": ["walk.flaws", "path.ref_step", "tally.whose", "for.flaws", "message.cause"],
+        "rules": ["walk.flaws", "walk.flaws.key", "path.ref_step", "tally.whose", "for.flaws", "message.cause"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "es": []}]},
         "results": [
           {
@@ -18065,7 +18081,7 @@
     "cases": [
       {
         "description": "the list is empty",
-        "rules": ["walk.flaws", "path.ref_step", "tally.whose", "for.flaws", "message.cause"],
+        "rules": ["walk.flaws", "walk.flaws.key", "path.ref_step", "tally.whose", "for.flaws", "message.cause"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "es": []}]},
         "results": [
           {
@@ -18282,7 +18298,7 @@
     "cases": [
       {
         "description": "the key is a number",
-        "rules": ["walk.flaws", "path.start", "tally.whose", "for.flaws", "message.cause"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.key", "path.start", "tally.whose", "for.flaws", "message.cause"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "es": []}], "k": 3},
         "results": [
           {
@@ -18485,7 +18501,7 @@
       },
       {
         "description": "the key is missing",
-        "rules": ["walk.flaws", "path.start", "tally.whose", "for.flaws", "message.cause"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.key", "path.start", "tally.whose", "for.flaws", "message.cause"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "es": []}]},
         "results": [
           {
@@ -18677,7 +18693,7 @@
       },
       {
         "description": "the key is null",
-        "rules": ["walk.flaws", "path.start", "tally.whose", "for.flaws", "message.cause"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.key", "path.start", "tally.whose", "for.flaws", "message.cause"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "es": []}], "k": null},
         "results": [
           {
@@ -18875,7 +18891,7 @@
     "cases": [
       {
         "description": "the key is a number",
-        "rules": ["walk.flaws", "tally.whose", "sentence.subject.applies", "message.cause", "sentence.subject.applies.walk"],
+        "rules": ["walk.flaws", "walk.flaws.key", "tally.whose", "sentence.subject.applies", "message.cause", "sentence.subject.applies.walk"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "es": []}], "k": 3},
         "results": [
           {
@@ -18939,7 +18955,7 @@
       },
       {
         "description": "the key is missing",
-        "rules": ["walk.flaws", "tally.whose", "sentence.subject.applies", "message.cause", "sentence.subject.applies.walk"],
+        "rules": ["walk.flaws", "walk.flaws.key", "tally.whose", "sentence.subject.applies", "message.cause", "sentence.subject.applies.walk"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "es": []}]},
         "results": [
           {
@@ -19003,7 +19019,7 @@
       },
       {
         "description": "the key is text and the list has an item",
-        "rules": ["walk.flaws", "tally.whose", "sentence.subject.applies", "sentence.subject.applies.walk"],
+        "rules": ["walk.flaws", "walk.flaws.key", "tally.whose", "sentence.subject.applies", "sentence.subject.applies.walk"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "es": [{"v": 2}]}], "k": "a"},
         "results": [
           {
@@ -19064,7 +19080,7 @@
     "cases": [
       {
         "description": "the key is a number",
-        "rules": ["walk.flaws", "path.start", "sentence.subject.applies", "message.cause", "sentence.subject.applies.walk"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.key", "path.start", "sentence.subject.applies", "message.cause", "sentence.subject.applies.walk"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "es": []}], "k": 3},
         "results": [
           {
@@ -19128,7 +19144,7 @@
       },
       {
         "description": "the key is missing",
-        "rules": ["walk.flaws", "path.start", "sentence.subject.applies", "message.cause", "sentence.subject.applies.walk"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.key", "path.start", "sentence.subject.applies", "message.cause", "sentence.subject.applies.walk"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "es": []}]},
         "results": [
           {
@@ -19198,7 +19214,7 @@
     "cases": [
       {
         "description": "one key is missing and the other isn't text",
-        "rules": ["walk.flaws", "tally.whose", "for.flaws", "path.ref_step", "message.cause"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.key", "tally.whose", "for.flaws", "path.ref_step", "message.cause"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "es": []}], "j": 3},
         "results": [
           {
@@ -19510,7 +19526,7 @@
       },
       {
         "description": "one key is null and the other isn't text",
-        "rules": ["walk.flaws", "tally.whose", "for.flaws", "path.ref_step", "message.cause"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.key", "tally.whose", "for.flaws", "path.ref_step", "message.cause"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "es": []}], "k": null, "j": 3},
         "results": [
           {
@@ -19822,7 +19838,7 @@
       },
       {
         "description": "neither key is text",
-        "rules": ["walk.flaws", "tally.whose", "tally.walk", "for.flaws", "path.ref_step", "message.cause"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.key", "tally.whose", "tally.walk", "for.flaws", "path.ref_step", "message.cause"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "es": []}], "k": 3, "j": 3},
         "results": [
           {
@@ -20828,6 +20844,8 @@
           "description": "says only the key when the list is fine",
           "rules": [
             "walk.flaws",
+            "walk.flaws.message",
+            "walk.flaws.key",
             "row.parts",
             "path.ref_step",
             "row.parts.keys"
@@ -20893,6 +20911,8 @@
           "description": "says the key and then the missing list",
           "rules": [
             "walk.flaws",
+            "walk.flaws.message",
+            "walk.flaws.key",
             "row.parts",
             "path.ref_step",
             "row.parts.keys"
@@ -20970,6 +20990,8 @@
           "description": "says the key and then the null list",
           "rules": [
             "walk.flaws",
+            "walk.flaws.message",
+            "walk.flaws.key",
             "row.parts",
             "path.ref_step",
             "row.parts.keys"
@@ -21048,11 +21070,14 @@
           "description": "says the key and then the list that isn't a list or an object, as unusable",
           "rules": [
             "walk.flaws",
+            "walk.flaws.message",
+            "walk.flaws.root",
+            "walk.flaws.key",
             "row.parts",
             "path.ref_step",
             "row.parts.keys"
           ],
-          "shown": ["row.parts.keys", "walk.flaws"],
+          "shown": ["row.parts.keys", "walk.flaws.key"],
           "input": {
             "things": [
               {
@@ -21125,7 +21150,7 @@
         },
         {
           "description": "says the key and then the empty list",
-          "rules": ["walk.flaws", "row.parts", "path.ref_step", "row.parts.keys"],
+          "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.key", "row.parts", "path.ref_step", "row.parts.keys"],
           "input": {
             "things": [
               {
@@ -21223,11 +21248,13 @@
           "description": "says only the key on an empty list, which if any lets pass",
           "rules": [
             "walk.flaws",
+            "walk.flaws.message",
+            "walk.flaws.key",
             "row.parts",
             "path.ref_step",
             "row.parts.keys"
           ],
-          "shown": ["row.parts.keys", "walk.flaws"],
+          "shown": ["row.parts.keys", "walk.flaws.key"],
           "input": {
             "things": [
               {
@@ -25695,6 +25722,8 @@
           "description": "an item without m and an item whose m is null",
           "rules": [
             "walk.flaws",
+            "walk.flaws.message",
+            "walk.flaws.key",
             "row.parts",
             "problems.where_said"
           ],
@@ -26154,6 +26183,8 @@
           "description": "two items without m",
           "rules": [
             "walk.flaws",
+            "walk.flaws.message",
+            "walk.flaws.key",
             "row.parts",
             "problems.where_said"
           ],
@@ -26476,6 +26507,8 @@
           "description": "two items whose m is an object get no entry",
           "rules": [
             "walk.flaws",
+            "walk.flaws.message",
+            "walk.flaws.key",
             "row.parts",
             "problems.where_said"
           ],
@@ -27534,6 +27567,7 @@
           "description": "an item without m, beside conditions that read $params and $input fine",
           "rules": [
             "walk.flaws",
+            "walk.flaws.key",
             "row.parts",
             "problems.where_said"
           ],
@@ -27966,6 +28000,7 @@
           "description": "the focus holds m",
           "rules": [
             "walk.flaws",
+            "walk.flaws.key",
             "problems.where_said",
             "row.parts"
           ],
@@ -28104,6 +28139,7 @@
           "description": "the focus has no m, and the item has one",
           "rules": [
             "walk.flaws",
+            "walk.flaws.key",
             "problems.where_said",
             "row.parts"
           ],
@@ -28287,6 +28323,7 @@
           "description": "one focus has no m and another holds null",
           "rules": [
             "walk.flaws",
+            "walk.flaws.key",
             "problems.where_said",
             "row.parts"
           ],
@@ -28549,6 +28586,7 @@
           "description": "the focus holds m",
           "rules": [
             "walk.flaws",
+            "walk.flaws.key",
             "problems.where_said"
           ],
           "input": {
@@ -28686,6 +28724,7 @@
           "description": "the focus has no m",
           "rules": [
             "walk.flaws",
+            "walk.flaws.key",
             "problems.where_said"
           ],
           "input": {
@@ -28882,7 +28921,9 @@
           "description": "an item of $input.os is null and $params.z is missing",
           "rules": [
             "problems.item_order",
-            "walk.flaws"
+            "walk.flaws",
+            "walk.flaws.message",
+            "walk.flaws.root"
           ],
           "input": {
             "things": [
@@ -29103,7 +29144,9 @@
           "description": "an item of $input.os has no name and $params.z is null",
           "rules": [
             "problems.item_order",
-            "walk.flaws"
+            "walk.flaws",
+            "walk.flaws.message",
+            "walk.flaws.root"
           ],
           "input": {
             "things": [
@@ -29326,6 +29369,8 @@
           "description": "an item without m before an item whose m is an object",
           "rules": [
             "walk.flaws",
+            "walk.flaws.message",
+            "walk.flaws.key",
             "problems.where_said",
             "row.parts"
           ],
@@ -30334,6 +30379,8 @@
         "description": "one focus has no m and another holds null",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "problems.where_said",
           "problems.all_said",
           "problems.item_order"
@@ -30558,6 +30605,8 @@
         "description": "four foci have no m",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "problems.where_said",
           "problems.all_said",
           "message.items"
@@ -30904,6 +30953,8 @@
         "description": "one focus has no m and another holds null",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "problems.where_said",
           "problems.all_said",
           "problems.item_order"
@@ -31128,6 +31179,8 @@
         "description": "four foci have no m",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "problems.where_said",
           "problems.all_said",
           "message.items"
@@ -31474,6 +31527,8 @@
         "description": "the focus holds m, and m isn't an object",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "problems.where_said",
           "problems.all_said"
         ],
@@ -31644,6 +31699,8 @@
         "description": "one focus has no m and another holds null",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "problems.where_said",
           "problems.all_said",
           "problems.item_order"
@@ -31868,6 +31925,8 @@
         "description": "four foci have no m",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "problems.where_said",
           "problems.all_said",
           "message.items"
@@ -32214,6 +32273,8 @@
         "description": "the key is null and the item is text",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.items",
           "row.parts"
         ],
@@ -32382,6 +32443,8 @@
         "description": "the key is null and the items are an object whose focus isn't an object and text",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.items",
           "row.parts"
         ],
@@ -32589,6 +32652,8 @@
         "description": "the item is text",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.items",
           "row.parts"
         ],
@@ -32749,6 +32814,8 @@
         "description": "the focus is an object, so only the key is said",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.items",
           "row.parts"
         ],
@@ -32929,6 +32996,8 @@
         "description": "five items without m show three and count two more",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.items",
           "row.parts"
         ],
@@ -34158,6 +34227,8 @@
         "description": "four items without m show three and count one more",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.items",
           "row.parts"
         ],
@@ -35216,6 +35287,8 @@
         "description": "three items without m show all three",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.items",
           "row.parts"
         ],
@@ -36143,6 +36216,8 @@
         "description": "five items without m show three and count two more",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.items",
           "row.parts"
         ],
@@ -37403,6 +37478,8 @@
         "description": "the list is missing",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.items",
           "row.parts"
         ],
@@ -37653,6 +37730,8 @@
         "description": "the list is null",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.items",
           "row.parts"
         ],
@@ -37904,6 +37983,8 @@
         "description": "the list is empty",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.items",
           "row.parts"
         ],
@@ -38177,6 +38258,8 @@
         "description": "the list is missing",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.items",
           "row.parts"
         ],
@@ -38427,6 +38510,8 @@
         "description": "the list is null",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.items",
           "row.parts"
         ],
@@ -38709,6 +38794,8 @@
         "description": "two items without zz or m say the key in each item",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.items",
           "row.parts"
         ],
@@ -39145,6 +39232,8 @@
         "description": "five mixed items say the key in each item and the item that isn't an object",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.items",
           "row.parts"
         ],
@@ -40320,6 +40409,8 @@
         "description": "an item without zz and an item whose m is null",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.items",
           "row.parts"
         ],
@@ -40685,6 +40776,8 @@
         "description": "five mixed items",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.items",
           "row.parts"
         ],
@@ -41382,6 +41475,8 @@
         "description": "the list holds an item the whose leaves out",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.join",
           "message.items",
           "row.parts"
@@ -41839,6 +41934,8 @@
         "description": "the list is missing",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.join",
           "message.items",
           "row.parts"
@@ -42324,6 +42421,8 @@
         "description": "the list is empty",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.join",
           "message.items",
           "row.parts"
@@ -42774,6 +42873,8 @@
         "description": "the list holds text",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.join",
           "message.items",
           "row.parts"
@@ -43360,6 +43461,8 @@
         "description": "the list holds an item the whose leaves out",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.join",
           "message.items",
           "row.parts"
@@ -43817,6 +43920,8 @@
         "description": "the list is missing",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.join",
           "message.items",
           "row.parts"
@@ -44302,6 +44407,8 @@
         "description": "the list is empty",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.join",
           "message.items",
           "row.parts"
@@ -44752,6 +44859,8 @@
         "description": "the list holds text",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.join",
           "message.items",
           "row.parts"
@@ -45338,6 +45447,8 @@
         "description": "the list holds an item the whose leaves out",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.join",
           "message.items",
           "row.parts"
@@ -45823,6 +45934,8 @@
         "description": "the list is missing",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.join",
           "message.items",
           "row.parts"
@@ -46308,6 +46421,8 @@
         "description": "the list is empty",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.join",
           "message.items",
           "row.parts"
@@ -46758,6 +46873,8 @@
         "description": "the list holds text",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.key",
           "message.join",
           "message.items",
           "row.parts"

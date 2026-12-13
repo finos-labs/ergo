@@ -16072,7 +16072,7 @@
     "cases": [
       {
         "description": "each name's problem is said once, whatever item is read",
-        "rules": ["message.items", "walk.flaws"],
+        "rules": ["message.items", "walk.flaws", "walk.flaws.message", "walk.flaws.root"],
         "input": {"prs": [{"id": "p", "c": {"z": "s"}, "z": "s", "xs": [{"v": 1}, {"v": 2}]}]},
         "results": [
           {
@@ -16350,8 +16350,8 @@
     "cases": [
       {
         "description": "an empty list is not said to be anything",
-        "rules": ["message.items", "walk.flaws", "message.items.roots"],
-        "shown": ["message.items.roots", "walk.flaws"],
+        "rules": ["message.items", "walk.flaws", "walk.flaws.unusable", "walk.flaws.message", "message.items.roots"],
+        "shown": ["message.items.roots", "walk.flaws.unusable"],
         "input": {"prs": [{"id": "p", "xs": []}]},
         "results": [
           {
@@ -16406,7 +16406,7 @@
     "cases": [
       {
         "description": "fails as unusable and names the root, because the list it looks in is read before any item, then the empty list",
-        "rules": ["message.items", "tally.walk", "walk.flaws"],
+        "rules": ["message.items", "tally.walk", "walk.flaws", "walk.flaws.message", "walk.flaws.root"],
         "input": {"prs": [{"c": {"z": "s"}, "id": "p", "xs": [], "z": "s"}], "z": 5},
         "results": [
           {
@@ -18921,7 +18921,7 @@
     "cases": [
       {
         "description": "names both, worst cause first and then by name, on a list with items",
-        "rules": ["message.items", "tally.walk", "walk.flaws", "message.items.order"],
+        "rules": ["message.items", "tally.walk", "walk.flaws", "walk.flaws.message", "walk.flaws.root", "message.items.order"],
         "input": {"prs": [{"id": "p0", "l": 3, "xs": [{"v": 1, "w": 1}, {}]}]},
         "results": [
           {
@@ -19291,7 +19291,7 @@
       },
       {
         "description": "names both on an empty list too",
-        "rules": ["message.items", "tally.walk", "walk.flaws"],
+        "rules": ["message.items", "tally.walk", "walk.flaws", "walk.flaws.message", "walk.flaws.root"],
         "input": {"prs": [{"id": "p0", "l": {}, "xs": []}]},
         "results": [
           {
@@ -19549,7 +19549,7 @@
     "cases": [
       {
         "description": "names every root that failed, whatever its cause, worst cause first and then by name",
-        "rules": ["message.items", "tally.walk", "walk.flaws"],
+        "rules": ["message.items", "tally.walk", "walk.flaws", "walk.flaws.message", "walk.flaws.root"],
         "input": {"prs": [{"id": "p0", "l": "s", "xs": []}]},
         "results": [
           {
@@ -20159,7 +20159,7 @@
     "cases": [
       {
         "description": "names the alias's field, with the item of the for line in front",
-        "rules": ["message.items", "walk.flaws"],
+        "rules": ["message.items", "walk.flaws", "walk.flaws.message", "walk.flaws.root"],
         "input": {"prs": [{"id": "p0", "xs": [], "ys": [{"q": "s"}]}]},
         "results": [
           {
@@ -20506,7 +20506,7 @@
       },
       {
         "description": "says the alias's field is missing, then the list, in the item",
-        "rules": ["message.items", "walk.flaws"],
+        "rules": ["message.items", "walk.flaws", "walk.flaws.message", "walk.flaws.root"],
         "input": {"prs": [{"id": "p0", "xs": [], "ys": [{}]}]},
         "results": [
           {
@@ -20833,7 +20833,7 @@
       },
       {
         "description": "says the alias's field is null, then the list, in the item",
-        "rules": ["message.items", "walk.flaws"],
+        "rules": ["message.items", "walk.flaws", "walk.flaws.message", "walk.flaws.root"],
         "input": {"prs": [{"id": "p0", "xs": [], "ys": [{"q": null}]}]},
         "results": [
           {
@@ -21595,7 +21595,7 @@
     "cases": [
       {
         "description": "fails as unusable before any item is read, on an empty list",
-        "rules": ["message.items", "walk.flaws"],
+        "rules": ["message.items", "walk.flaws", "walk.flaws.root"],
         "input": {"prs": [{"c": [], "id": "p0", "xs": []}, {"c": [{"z": 1}], "id": "p1", "xs": []}]},
         "results": [
           {
@@ -21917,7 +21917,7 @@
     "cases": [
       {
         "description": "names the path and then the root, whatever the root's cause",
-        "rules": ["message.items", "walk.flaws", "path.ref_step"],
+        "rules": ["message.items", "walk.flaws", "walk.flaws.ref_step", "walk.flaws.message", "walk.flaws.root", "walk.flaws.key", "path.ref_step"],
         "input": {"prs": [{"id": "p0", "xs": []}, {"id": "p1", "q": null, "xs": []}, {"id": "p2", "q": 1, "xs": []}]},
         "results": [
           {
@@ -22326,7 +22326,7 @@
     "cases": [
       {
         "description": "fails as unusable before any item, with no item in front, on an empty list",
-        "rules": ["walk.flaws", "tally.walk", "message.items"],
+        "rules": ["walk.flaws", "walk.flaws.root", "tally.walk", "message.items"],
         "input": {"prs": [{"id": "p0", "xs": [], "z": [1]}]},
         "results": [
           {
@@ -22618,7 +22618,7 @@
       },
       {
         "description": "names the root once on a list with items",
-        "rules": ["walk.flaws", "tally.walk", "message.items"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.root", "tally.walk", "message.items"],
         "input": {"prs": [{"id": "p0", "xs": [{"s": "a", "t": "2025-01-01T00:00:00Z", "v": 1}, {"s": "b", "t": "2025-01-01T00:00:00Z", "v": 2}], "z": [1]}]},
         "results": [
           {
@@ -22968,7 +22968,7 @@
       },
       {
         "description": "reads a root of the right type, and a missing one, as it did",
-        "rules": ["walk.flaws", "tally.walk"],
+        "rules": ["walk.flaws", "walk.flaws.root", "tally.walk"],
         "input": {"prs": [{"id": "p0", "xs": [], "z": "s"}, {"id": "p1", "xs": []}, {"id": "p2", "xs": [], "z": null}]},
         "results": [
           {
@@ -26610,7 +26610,7 @@
     "cases": [
       {
         "description": "puts a root of the wrong type first, then the missing or null $params and $input roots sorted by name",
-        "rules": ["tally.walk", "walk.flaws", "message.cause"],
+        "rules": ["tally.walk", "walk.flaws", "walk.flaws.message", "walk.flaws.root", "message.cause"],
         "input": {"prs": [{"id": "p0", "xs": []}, {"id": "p1", "l": "s", "m": 3, "xs": []}]},
         "results": [
           {
@@ -27108,7 +27108,7 @@
     "cases": [
       {
         "description": "names a root of the wrong type first, then each null $params root sorted by name",
-        "rules": ["tally.walk", "walk.flaws", "message.cause"],
+        "rules": ["tally.walk", "walk.flaws", "walk.flaws.message", "walk.flaws.root", "message.cause"],
         "input": {"prs": [{"id": "p0", "l": null, "m": null, "xs": []}, {"id": "p1", "l": "s", "m": 3, "xs": []}]},
         "results": [
           {
@@ -27673,7 +27673,7 @@
     "cases": [
       {
         "description": "names the missing part once with no item, as it names a part of the subject",
-        "rules": ["message.items", "for.roots", "sentence.resolve.clause"],
+        "rules": ["message.items", "for.roots", "for.roots.message", "sentence.resolve.clause"],
         "input": {"gs": [{"id": "g1", "c": {}, "arts": [{"id": "a1", "c": {}, "xs": [{"ys": [{"n": 1}, {"n": 2}]}]}]}]},
         "results": [
           {
@@ -27887,7 +27887,7 @@
       },
       {
         "description": "names a null part once with no item",
-        "rules": ["message.items", "for.roots", "path.null"],
+        "rules": ["message.items", "for.roots", "for.roots.message", "path.null"],
         "input": {"gs": [{"id": "g1", "c": {"z": null}, "arts": [{"id": "a1", "c": {"z": null}, "xs": [{"ys": [{"n": 1}, {"n": 2}]}]}]}]},
         "results": [
           {
@@ -28101,7 +28101,7 @@
       },
       {
         "description": "names a part of the wrong type once with no item",
-        "rules": ["message.items", "for.roots", "walk.flaws"],
+        "rules": ["message.items", "for.roots", "for.roots.message", "walk.flaws", "walk.flaws.message", "walk.flaws.root"],
         "input": {"gs": [{"id": "g1", "c": {"z": "s"}, "arts": [{"id": "a1", "c": {"z": "s"}, "xs": [{"ys": [{"n": 1}, {"n": 2}]}]}]}]},
         "results": [
           {
@@ -28315,7 +28315,7 @@
       },
       {
         "description": "reads the part when it is there, and names the item that fails",
-        "rules": ["message.items", "for.roots"],
+        "rules": ["message.items", "for.roots", "for.roots.message"],
         "input": {"gs": [{"id": "g1", "c": {"z": 1}, "arts": [{"id": "a1", "c": {"z": 1}, "xs": [{"ys": [{"n": 1}, {"n": 2}]}]}]}]},
         "results": [
           {
@@ -28479,7 +28479,7 @@
     "cases": [
       {
         "description": "names a part that is null before a list that is missing",
-        "rules": ["walk.flaws", "for.roots", "sentence.resolve.clause"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.root", "for.roots", "sentence.resolve.clause"],
         "input": {"arts": [{"c": null, "id": "a1", "xs": [{}]}]},
         "results": [
           {
@@ -28642,7 +28642,7 @@
       },
       {
         "description": "names a part that is missing before a list that is null",
-        "rules": ["walk.flaws", "for.roots", "sentence.resolve.clause"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.root", "for.roots", "sentence.resolve.clause"],
         "input": {"arts": [{"id": "a1", "xs": [{"ys": null}]}]},
         "results": [
           {
@@ -28805,7 +28805,7 @@
       },
       {
         "description": "names a part of the wrong type before a list that is text",
-        "rules": ["walk.flaws", "for.roots", "sentence.resolve.clause"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.root", "for.roots", "sentence.resolve.clause"],
         "input": {"arts": [{"c": {"z": "s"}, "id": "a1", "xs": [{"ys": "s"}]}]},
         "results": [
           {
@@ -28968,7 +28968,7 @@
       },
       {
         "description": "names a part that is a list before a list that is missing",
-        "rules": ["walk.flaws", "for.roots", "sentence.resolve.clause"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.root", "for.roots", "sentence.resolve.clause"],
         "input": {"arts": [{"c": [{"z": 1}], "id": "a1", "xs": [{}]}]},
         "results": [
           {
@@ -29131,7 +29131,7 @@
       },
       {
         "description": "says only the list when the part reads",
-        "rules": ["walk.flaws", "for.roots", "sentence.resolve.clause"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.root", "for.roots", "sentence.resolve.clause"],
         "input": {"arts": [{"c": {"z": 1}, "id": "a1", "xs": [{}]}]},
         "results": [
           {
@@ -29300,7 +29300,7 @@
     "cases": [
       {
         "description": "names the part that is null, then the list that is missing",
-        "rules": ["walk.flaws", "for.roots", "sentence.resolve.clause", "any_of.cause"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.root", "for.roots", "sentence.resolve.clause", "any_of.cause"],
         "input": {"arts": [{"c": null, "id": "a1", "xs": [{}]}]},
         "results": [
           {
@@ -29567,7 +29567,7 @@
       },
       {
         "description": "names the part that is missing, then the list that is null",
-        "rules": ["walk.flaws", "for.roots", "sentence.resolve.clause", "any_of.cause"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.root", "for.roots", "sentence.resolve.clause", "any_of.cause"],
         "input": {"arts": [{"id": "a1", "xs": [{"ys": null}]}]},
         "results": [
           {
@@ -29834,7 +29834,7 @@
       },
       {
         "description": "names the part that has the wrong type, then the list that is text",
-        "rules": ["walk.flaws", "for.roots", "sentence.resolve.clause", "any_of.cause"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.root", "for.roots", "sentence.resolve.clause", "any_of.cause"],
         "input": {"arts": [{"c": {"z": "s"}, "id": "a1", "xs": [{"ys": "s"}]}]},
         "results": [
           {
@@ -30107,7 +30107,7 @@
     "cases": [
       {
         "description": "names a part that is null before a list that is missing",
-        "rules": ["walk.flaws", "for.roots", "sentence.resolve.clause"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.root", "for.roots", "sentence.resolve.clause"],
         "input": {"arts": [{"c": null, "id": "a1", "xs": [{}]}]},
         "results": [
           {
@@ -30270,7 +30270,7 @@
       },
       {
         "description": "names a part that is missing before a list that is null",
-        "rules": ["walk.flaws", "for.roots", "sentence.resolve.clause"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.root", "for.roots", "sentence.resolve.clause"],
         "input": {"arts": [{"id": "a1", "xs": [{"ys": null}]}]},
         "results": [
           {
@@ -30433,7 +30433,7 @@
       },
       {
         "description": "names a part of the wrong type before a list that is text",
-        "rules": ["walk.flaws", "for.roots", "sentence.resolve.clause"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.root", "for.roots", "sentence.resolve.clause"],
         "input": {"arts": [{"c": {"z": "s"}, "id": "a1", "xs": [{"ys": "s"}]}]},
         "results": [
           {
@@ -30596,7 +30596,7 @@
       },
       {
         "description": "names a part that is null on an empty list",
-        "rules": ["walk.flaws", "for.roots", "sentence.resolve.clause"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.root", "for.roots", "sentence.resolve.clause"],
         "input": {"arts": [{"c": null, "id": "a1", "xs": [{"ys": []}]}]},
         "results": [
           {
@@ -30741,7 +30741,7 @@
       },
       {
         "description": "says only the list when the part reads",
-        "rules": ["walk.flaws", "for.roots", "sentence.resolve.clause"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.root", "for.roots", "sentence.resolve.clause"],
         "input": {"arts": [{"c": {"z": 1}, "id": "a1", "xs": [{}]}]},
         "results": [
           {
@@ -30910,7 +30910,7 @@
     "cases": [
       {
         "description": "names a part that is null before a list that is missing",
-        "rules": ["walk.flaws", "for.roots", "sentence.resolve.clause"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.root", "for.roots", "sentence.resolve.clause"],
         "input": {"arts": [{"c": null, "id": "a1", "ms": [{"mid": "m1", "xs": [{}]}]}]},
         "results": [
           {
@@ -31075,7 +31075,7 @@
       },
       {
         "description": "names a part that is missing before a list that is null",
-        "rules": ["walk.flaws", "for.roots", "sentence.resolve.clause"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.root", "for.roots", "sentence.resolve.clause"],
         "input": {"arts": [{"id": "a1", "ms": [{"mid": "m1", "xs": [{"ys": null}]}]}]},
         "results": [
           {
@@ -31240,7 +31240,7 @@
       },
       {
         "description": "names a part of the wrong type before a list that is text",
-        "rules": ["walk.flaws", "for.roots", "sentence.resolve.clause"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.root", "for.roots", "sentence.resolve.clause"],
         "input": {"arts": [{"c": {"z": "s"}, "id": "a1", "ms": [{"mid": "m1", "xs": [{"ys": "s"}]}]}]},
         "results": [
           {
@@ -31405,7 +31405,7 @@
       },
       {
         "description": "names a part that is null on an empty list",
-        "rules": ["walk.flaws", "for.roots", "sentence.resolve.clause"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.root", "for.roots", "sentence.resolve.clause"],
         "input": {"arts": [{"c": null, "id": "a1", "ms": [{"mid": "m1", "xs": [{"ys": []}]}]}]},
         "results": [
           {
@@ -31552,7 +31552,7 @@
       },
       {
         "description": "says only the list when the part reads",
-        "rules": ["walk.flaws", "for.roots", "sentence.resolve.clause"],
+        "rules": ["walk.flaws", "walk.flaws.message", "walk.flaws.root", "for.roots", "sentence.resolve.clause"],
         "input": {"arts": [{"c": {"z": 1}, "id": "a1", "ms": [{"mid": "m1", "xs": [{}]}]}]},
         "results": [
           {
@@ -31723,7 +31723,7 @@
     "cases": [
       {
         "description": "names the missing part once with no item",
-        "rules": ["message.items", "for.roots", "sentence.resolve.clause"],
+        "rules": ["message.items", "for.roots", "for.roots.message", "sentence.resolve.clause"],
         "input": {"arts": [{"id": "a1", "c": {}, "xs": [{"ys": [1, 2]}]}]},
         "results": [
           {
@@ -31863,7 +31863,7 @@
       },
       {
         "description": "names a null part once with no item",
-        "rules": ["message.items", "for.roots", "path.null"],
+        "rules": ["message.items", "for.roots", "for.roots.message", "path.null"],
         "input": {"arts": [{"id": "a1", "c": {"z": null}, "xs": [{"ys": [1, 2]}]}]},
         "results": [
           {
@@ -32003,7 +32003,7 @@
       },
       {
         "description": "names a part of the wrong type once, before what each item says",
-        "rules": ["message.items", "for.roots", "walk.flaws"],
+        "rules": ["message.items", "for.roots", "for.roots.message", "walk.flaws", "walk.flaws.message", "walk.flaws.root"],
         "input": {"arts": [{"id": "a1", "c": {"z": "s"}, "xs": [{"ys": [1, "b"]}]}]},
         "results": [
           {
@@ -32298,7 +32298,7 @@
     "cases": [
       {
         "description": "fails when the part is missing, because no item could ever pass, and names it once",
-        "rules": ["message.items", "walk.flaws", "for.roots"],
+        "rules": ["message.items", "walk.flaws", "walk.flaws.message", "walk.flaws.root", "for.roots", "for.roots.message", "for.roots.phrases"],
         "input": {"arts": [{"id": "a1", "c": {}, "xs": [{"ys": []}]}]},
         "results": [
           {
@@ -32474,7 +32474,7 @@
       },
       {
         "description": "fails when the part is null",
-        "rules": ["message.items", "walk.flaws", "for.roots", "path.null"],
+        "rules": ["message.items", "walk.flaws", "walk.flaws.root", "for.roots", "for.roots.phrases", "path.null"],
         "input": {"arts": [{"id": "a1", "c": {"z": null}, "xs": [{"ys": []}]}]},
         "results": [
           {
@@ -32650,7 +32650,7 @@
       },
       {
         "description": "fails when the part is of the wrong type",
-        "rules": ["message.items", "walk.flaws", "for.roots"],
+        "rules": ["message.items", "walk.flaws", "walk.flaws.root", "for.roots", "for.roots.phrases"],
         "input": {"arts": [{"id": "a1", "c": {"z": "s"}, "xs": [{"ys": []}]}]},
         "results": [
           {
@@ -32826,7 +32826,7 @@
       },
       {
         "description": "fails when the parent's part is a list, which isn't walked",
-        "rules": ["message.items", "walk.flaws", "for.roots"],
+        "rules": ["message.items", "walk.flaws", "walk.flaws.root", "for.roots", "for.roots.phrases"],
         "input": {"arts": [{"id": "a1", "c": [{"z": 1}], "xs": [{"ys": []}]}]},
         "results": [
           {
@@ -33002,7 +33002,7 @@
       },
       {
         "description": "passes when the part can be read",
-        "rules": ["message.items", "walk.flaws", "for.roots"],
+        "rules": ["message.items", "walk.flaws", "walk.flaws.root", "for.roots", "for.roots.phrases"],
         "input": {"arts": [{"id": "a1", "c": {"z": 1}, "xs": [{"ys": []}]}]},
         "results": [
           {
@@ -33634,7 +33634,7 @@
     "cases": [
       {
         "description": "a param is said once with no item, and a field of an earlier line's alias is said under each item it is about",
-        "rules": ["problems.where_said", "for.roots"],
+        "rules": ["problems.where_said", "for.roots", "for.roots.message", "for.roots.earlier_alias"],
         "input": {"things": [{"id": "a", "xs": [{"v": 1}, {}, {"v": 2}], "ws": [{"min": 1, "ys": [{"n": 2}]}, {"ys": [{"n": 1}]}, {"ys": [{"n": 3}]}]}]},
         "results": [
           {
@@ -33911,7 +33911,7 @@
     "cases": [
       {
         "description": "the roots come first and then each item, and the row takes the worst cause",
-        "rules": ["problems.all_said", "for.roots"],
+        "rules": ["problems.all_said", "for.roots", "for.roots.cause"],
         "input": {"things": [{"id": "a", "xs": [{"v": null, "k": "a"}, {"k": "b"}]}]},
         "results": [
           {
@@ -34754,7 +34754,7 @@
     "cases": [
       {
         "description": "a root that is missing and a list that is null fail as absent",
-        "rules": ["problems.all_said", "walk.flaws", "tally.walk"],
+        "rules": ["problems.all_said", "walk.flaws", "walk.flaws.message", "walk.flaws.root", "tally.walk"],
         "input": {"ts": [{"id": "a", "es": null, "p": {}, "ws": [{}]}]},
         "results": [
           {
@@ -35323,7 +35323,7 @@
       },
       {
         "description": "a root of the wrong type and a list that is missing fail as unusable",
-        "rules": ["problems.all_said", "walk.flaws", "tally.walk"],
+        "rules": ["problems.all_said", "walk.flaws", "walk.flaws.message", "walk.flaws.root", "tally.walk"],
         "input": {"z": "s", "ts": [{"id": "a", "z": "s", "p": {"z": "s"}, "ws": [{"z": "s"}]}]},
         "results": [
           {
@@ -35896,7 +35896,7 @@
       },
       {
         "description": "a root that is null and a list that is text fail as unusable",
-        "rules": ["problems.all_said", "walk.flaws", "tally.walk"],
+        "rules": ["problems.all_said", "walk.flaws", "walk.flaws.message", "walk.flaws.root", "tally.walk"],
         "input": {"z": null, "ts": [{"id": "a", "z": null, "es": "s", "p": {"z": null}, "ws": [{"z": null}]}]},
         "results": [
           {
@@ -36469,7 +36469,7 @@
       },
       {
         "description": "an empty list is said only where it fails on its own",
-        "rules": ["problems.all_said", "walk.flaws", "tally.walk"],
+        "rules": ["problems.all_said", "walk.flaws", "walk.flaws.message", "walk.flaws.root", "tally.walk"],
         "input": {"ts": [{"id": "a", "es": [], "p": {}, "ws": [{}]}]},
         "results": [
           {
@@ -36991,7 +36991,7 @@
     "cases": [
       {
         "description": "with the list missing",
-        "rules": ["problems.all_said", "walk.flaws", "tally.walk"],
+        "rules": ["problems.all_said", "walk.flaws", "walk.flaws.unusable", "walk.flaws.message", "walk.flaws.root", "tally.walk"],
         "input": {"ts": [{"id": "a"}]},
         "results": [
           {
@@ -37238,7 +37238,7 @@
       },
       {
         "description": "with the list null",
-        "rules": ["problems.all_said", "walk.flaws", "tally.walk"],
+        "rules": ["problems.all_said", "walk.flaws", "walk.flaws.unusable", "walk.flaws.message", "walk.flaws.root", "tally.walk"],
         "input": {"ts": [{"id": "a", "es": null}]},
         "results": [
           {
@@ -37492,7 +37492,7 @@
     "cases": [
       {
         "description": "with the list missing",
-        "rules": ["problems.all_said", "walk.flaws"],
+        "rules": ["problems.all_said", "walk.flaws", "walk.flaws.message", "walk.flaws.root"],
         "input": {"ts": [{"id": "a"}]},
         "results": [
           {
@@ -37700,7 +37700,7 @@
       },
       {
         "description": "with the list null",
-        "rules": ["problems.all_said", "walk.flaws"],
+        "rules": ["problems.all_said", "walk.flaws", "walk.flaws.message", "walk.flaws.root"],
         "input": {"ts": [{"id": "a", "es": null}]},
         "results": [
           {
@@ -37908,7 +37908,7 @@
       },
       {
         "description": "with the list empty, said only where it fails on its own",
-        "rules": ["problems.all_said", "walk.flaws"],
+        "rules": ["problems.all_said", "walk.flaws", "walk.flaws.message", "walk.flaws.root"],
         "input": {"ts": [{"id": "a", "es": []}]},
         "results": [
           {
@@ -38105,7 +38105,7 @@
     "cases": [
       {
         "description": "a root that is null and one that is missing fail as absent",
-        "rules": ["problems.all_said", "walk.flaws"],
+        "rules": ["problems.all_said", "walk.flaws", "walk.flaws.message", "walk.flaws.root"],
         "input": {"z": null, "ts": [{"id": "a", "z": null, "p": {"z": null}, "es": [{"v": 1}]}]},
         "results": [
           {
@@ -38311,6 +38311,8 @@
         "description": "says the params, or the root, once, and then the list, and a check that doesn't read the params fails with the worst cause of what it says",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.root",
           "tally.walk",
           "problems.all_said"
         ],
@@ -38497,6 +38499,8 @@
         "description": "says the root, and then the empty list where it fails, and a check that doesn't read the params fails with the worst cause of what it says",
         "rules": [
           "walk.flaws",
+          "walk.flaws.message",
+          "walk.flaws.root",
           "tally.walk",
           "problems.all_said"
         ],
@@ -40602,7 +40606,7 @@
     "cases": [
       {
         "description": "a root of the wrong type beside items that fail as absent is said first and the check fails as unusable",
-        "rules": ["problems.all_said", "walk.flaws"],
+        "rules": ["problems.all_said", "walk.flaws", "walk.flaws.message", "walk.flaws.root"],
         "input": {"z": "s", "ts": [{"id": "a", "es": [{}], "p": {}}]},
         "results": [
           {
@@ -41008,7 +41012,7 @@
       },
       {
         "description": "a root of the wrong type beside items that fail as null is said first and the check fails as unusable",
-        "rules": ["problems.all_said", "walk.flaws"],
+        "rules": ["problems.all_said", "walk.flaws", "walk.flaws.message", "walk.flaws.root"],
         "input": {"z": "s", "ts": [{"id": "a", "es": [{"n": null}], "p": {}}]},
         "results": [
           {

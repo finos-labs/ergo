@@ -1115,7 +1115,7 @@
     "cases": [
       {
         "description": "a phrase that can't take the words is written wrong",
-        "rules": ["sentence.phrase.ignoring"],
+        "rules": ["sentence.phrase.ignoring.phrases"],
         "input": {"things": [{"id": "t1", "x": 1}]},
         "results": [
           {
@@ -2427,7 +2427,7 @@
     "cases": [
       {
         "description": "fails as unusable on an item that isn't text, though no item is checked",
-        "rules": ["text.not_text", "tally.walk", "walk.flaws", "text.not_text.root"],
+        "rules": ["text.not_text", "tally.walk", "walk.flaws", "walk.flaws.root", "text.not_text.root"],
         "shown": ["text.not_text.root"],
         "input": {"things": [{"id": "t1", "xs": [], "ys": [1, "a"]}]},
         "results": [
@@ -2490,7 +2490,7 @@
       },
       {
         "description": "fails as null on a null item, though no item is checked",
-        "rules": ["text.not_text", "tally.walk", "walk.flaws", "text.not_text.root"],
+        "rules": ["text.not_text", "tally.walk", "walk.flaws", "walk.flaws.root", "text.not_text.root"],
         "shown": ["text.not_text.root"],
         "input": {"things": [{"id": "t1", "xs": [], "ys": ["a", null]}]},
         "results": [
@@ -2560,7 +2560,7 @@
     "cases": [
       {
         "description": "fails as null, though no item is checked",
-        "rules": ["text.not_text", "tally.walk", "walk.flaws", "text.not_text.root"],
+        "rules": ["text.not_text", "tally.walk", "walk.flaws", "walk.flaws.root", "text.not_text.root"],
         "input": {"things": [{"id": "t1", "xs": []}]},
         "results": [
           {
@@ -2705,7 +2705,7 @@
     "cases": [
       {
         "description": "fails as null on an empty list, though no item is checked",
-        "rules": ["text.not_text", "tally.walk", "walk.flaws", "text.not_text.root"],
+        "rules": ["text.not_text", "tally.walk", "walk.flaws", "walk.flaws.root", "text.not_text.root"],
         "input": {"things": [{"id": "t1", "xs": []}]},
         "results": [
           {
@@ -3016,7 +3016,7 @@
     "cases": [
       {
         "description": "fails as unusable on an empty list, and some names the empty list after it",
-        "rules": ["text.not_text", "tally.walk", "walk.flaws", "problems.all_said"],
+        "rules": ["text.not_text", "tally.walk", "walk.flaws", "walk.flaws.message", "walk.flaws.root", "problems.all_said"],
         "input": {"things": [{"id": "t1", "xs": []}]},
         "results": [
           {
@@ -4876,7 +4876,7 @@
     "cases": [
       {
         "description": "the words in another order and the words after another phrase that reads a list are written wrong",
-        "rules": ["sentence.phrase.ignoring"],
+        "rules": ["sentence.phrase.ignoring", "sentence.phrase.ignoring.phrases"],
         "input": {"things": [{"id": "t1", "x": "a", "ys": ["a"]}]},
         "results": [
           {
@@ -4920,8 +4920,8 @@
       }
     ]
   },
-  {"description": "ignoring words after a value that isn't text or beside a count of", "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"number": "x is not one of 1, 2 ignoring case", "right": "x is count of ys ignoring case", "left": "count of ys equals x ignoring case"}}}}, "cases": [{"description": "are written wrong, because the check could only fail", "rules": ["sentence.phrase.ignoring"], "input": {"things": [{"id": "t1", "x": "a", "ys": ["a"]}]}, "results": [{"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "count(checks)", "value": 3}, {"locations": [], "name": "require", "value": "every"}, {"locations": [], "name": "checks.left", "value": ["\"ignoring case\" can't follow a \"count of\", a \"sum of\" or a \"plus\""]}, {"locations": [], "name": "checks.number", "value": ["\"ignoring case\" takes text"]}, {"locations": [], "name": "checks.right", "value": ["\"ignoring case\" can't take a \"count of\", a \"sum of\" or a \"plus\""]}], "message": "checks.left: \"ignoring case\" can't follow a \"count of\", a \"sum of\" or a \"plus\"; checks.number: \"ignoring case\" takes text; checks.right: \"ignoring case\" can't take a \"count of\", a \"sum of\" or a \"plus\"", "passed": false, "requirement": "s", "subject": {"id": null, "type": "thing"}}]}]},
-  {"description": "ignoring words after contains, a starts with form and is alphabetically", "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"contains": "ys contains \"a\" ignoring case", "starts": "x does not start with \"a\" ignoring case", "alphabetically": "x is alphabetically before \"b\" ignoring case"}}}}, "cases": [{"description": "are written wrong, because those phrases don't take the words yet", "rules": ["sentence.phrase.ignoring", "sentence.written_wrong.slot"], "input": {"things": [{"id": "t1", "x": "a", "ys": ["a"]}]}, "results": [{"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "count(checks)", "value": 3}, {"locations": [], "name": "require", "value": "every"}, {"locations": [], "name": "checks.alphabetically", "value": ["doesn't parse"]}, {"locations": [], "name": "checks.contains", "value": ["doesn't parse"]}, {"locations": [], "name": "checks.starts", "value": ["doesn't parse"]}], "message": "checks.alphabetically: doesn't parse; checks.contains: doesn't parse; checks.starts: doesn't parse", "passed": false, "requirement": "s", "subject": {"id": null, "type": "thing"}}]}]},
+  {"description": "ignoring words after a value that isn't text or beside a count of", "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"number": "x is not one of 1, 2 ignoring case", "right": "x is count of ys ignoring case", "left": "count of ys equals x ignoring case"}}}}, "cases": [{"description": "are written wrong, because the check could only fail", "rules": ["sentence.phrase.ignoring.sides"], "input": {"things": [{"id": "t1", "x": "a", "ys": ["a"]}]}, "results": [{"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "count(checks)", "value": 3}, {"locations": [], "name": "require", "value": "every"}, {"locations": [], "name": "checks.left", "value": ["\"ignoring case\" can't follow a \"count of\", a \"sum of\" or a \"plus\""]}, {"locations": [], "name": "checks.number", "value": ["\"ignoring case\" takes text"]}, {"locations": [], "name": "checks.right", "value": ["\"ignoring case\" can't take a \"count of\", a \"sum of\" or a \"plus\""]}], "message": "checks.left: \"ignoring case\" can't follow a \"count of\", a \"sum of\" or a \"plus\"; checks.number: \"ignoring case\" takes text; checks.right: \"ignoring case\" can't take a \"count of\", a \"sum of\" or a \"plus\"", "passed": false, "requirement": "s", "subject": {"id": null, "type": "thing"}}]}]},
+  {"description": "ignoring words after contains, a starts with form and is alphabetically", "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"contains": "ys contains \"a\" ignoring case", "starts": "x does not start with \"a\" ignoring case", "alphabetically": "x is alphabetically before \"b\" ignoring case"}}}}, "cases": [{"description": "are written wrong, because those phrases don't take the words yet", "rules": ["sentence.phrase.ignoring.phrases", "sentence.written_wrong.slot"], "input": {"things": [{"id": "t1", "x": "a", "ys": ["a"]}]}, "results": [{"cause": "value", "check": "$well_formed", "inputs": [{"locations": [], "name": "count(checks)", "value": 3}, {"locations": [], "name": "require", "value": "every"}, {"locations": [], "name": "checks.alphabetically", "value": ["doesn't parse"]}, {"locations": [], "name": "checks.contains", "value": ["doesn't parse"]}, {"locations": [], "name": "checks.starts", "value": ["doesn't parse"]}], "message": "checks.alphabetically: doesn't parse; checks.contains: doesn't parse; checks.starts: doesn't parse", "passed": false, "requirement": "s", "subject": {"id": null, "type": "thing"}}]}]},
   {
     "description": "ignoring words in the wrong order",
     "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "x is \"a\" ignoring surrounding spaces and case"}}}},
@@ -8177,7 +8177,7 @@
     "cases": [
       {
         "description": "is written wrong for now when the lists hold the text",
-        "rules": ["sentence.phrase.ignoring"],
+        "rules": ["sentence.phrase.ignoring.steps"],
         "input": {"cs": {"a": ["A"]}, "things": [{"id": "t1", "k": "a", "v": "a", "p": [{"name": "A"}], "xs": [["A"]]}]},
         "results": [
           {
@@ -8249,7 +8249,7 @@
       },
       {
         "description": "is written wrong for now when the input holds text where the lists would be",
-        "rules": ["sentence.phrase.ignoring"],
+        "rules": ["sentence.phrase.ignoring.steps"],
         "input": {"cs": "A", "things": [{"id": "t1", "k": "a", "v": "a", "p": "A", "xs": "A"}]},
         "results": [
           {
@@ -8321,7 +8321,7 @@
       },
       {
         "description": "is written wrong for now when the lists are missing",
-        "rules": ["sentence.phrase.ignoring"],
+        "rules": ["sentence.phrase.ignoring.steps"],
         "input": {"things": [{"id": "t1", "v": "a"}]},
         "results": [
           {
@@ -8400,7 +8400,7 @@
     "cases": [
       {
         "description": "reads, compares the prepared items, and fails a position on an input that isn't a list",
-        "rules": ["text.ignoring", "text.case", "text.surrounding_spaces", "sentence.phrase.ignoring"],
+        "rules": ["text.ignoring", "text.case", "text.surrounding_spaces", "sentence.phrase.ignoring", "sentence.phrase.ignoring.steps"],
         "input": {"allowed": ["IN PROGRESS", " in progress "], "things": [{"id": "t1", "type": "in progress", "states": ["In Progress", " in progress"]}]},
         "results": [
           {
@@ -8977,7 +8977,7 @@
     "cases": [
       {
         "description": "fails as null over an empty list, and says the item before the empty list",
-        "rules": ["text.not_text", "for.roots"],
+        "rules": ["text.not_text", "for.roots", "for.roots.message", "for.roots.phrases"],
         "input": {"things": [{"id": "t1", "allowed": ["a", null], "xs": []}]},
         "results": [
           {
@@ -9550,7 +9550,7 @@
       },
       {
         "description": "fails as absent when the list the line walks is missing, and says the item first",
-        "rules": ["text.not_text", "for.roots", "problems.all_said"],
+        "rules": ["text.not_text", "for.roots", "for.roots.message", "problems.all_said"],
         "input": {"things": [{"id": "t1", "allowed": ["a", null]}]},
         "results": [
           {
@@ -9851,7 +9851,7 @@
     "cases": [
       {
         "description": "fails as unusable and says the item of the part that isn't text",
-        "rules": ["text.not_text", "walk.right.fail", "for.roots"],
+        "rules": ["text.not_text", "walk.right.fail", "for.roots", "for.roots.message", "for.roots.phrases"],
         "input": {"things": [{"id": "t1", "xs": [], "items": [{"allowed": ["a"]}, {"allowed": ["b", 3]}]}]},
         "results": [
           {

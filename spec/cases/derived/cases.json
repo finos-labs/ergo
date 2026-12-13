@@ -25415,7 +25415,7 @@
     "cases": [
       {
         "description": "the key is missing",
-        "rules": ["tally.whose", "path.ref_step", "walk.flaws", "message.cause"],
+        "rules": ["tally.whose", "path.ref_step", "walk.flaws", "walk.flaws.key", "message.cause"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "rs": [{"v": 2}], "es": []}], "m": {"a": 2}},
         "results": [
           {
@@ -25575,7 +25575,7 @@
       },
       {
         "description": "the key is null",
-        "rules": ["tally.whose", "path.ref_step", "walk.flaws", "message.cause"],
+        "rules": ["tally.whose", "path.ref_step", "walk.flaws", "walk.flaws.key", "message.cause"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "rs": [{"v": 2}], "es": []}], "m": {"a": 2}, "k": null},
         "results": [
           {
@@ -25735,7 +25735,7 @@
       },
       {
         "description": "the key is a number",
-        "rules": ["tally.whose", "path.ref_step", "walk.flaws", "message.cause"],
+        "rules": ["tally.whose", "path.ref_step", "walk.flaws", "walk.flaws.key", "message.cause"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "rs": [{"v": 2}], "es": []}], "m": {"a": 2}, "k": 3},
         "results": [
           {
@@ -25895,7 +25895,7 @@
       },
       {
         "description": "the key is true",
-        "rules": ["tally.whose", "path.ref_step", "walk.flaws", "message.cause"],
+        "rules": ["tally.whose", "path.ref_step", "walk.flaws", "walk.flaws.key", "message.cause"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "rs": [{"v": 2}], "es": []}], "m": {"a": 2}, "k": true},
         "results": [
           {
@@ -26055,7 +26055,7 @@
       },
       {
         "description": "the key is a list",
-        "rules": ["tally.whose", "path.ref_step", "walk.flaws", "message.cause"],
+        "rules": ["tally.whose", "path.ref_step", "walk.flaws", "walk.flaws.key", "message.cause"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "rs": [{"v": 2}], "es": []}], "m": {"a": 2}, "k": []},
         "results": [
           {
@@ -26215,7 +26215,7 @@
       },
       {
         "description": "the key is an object",
-        "rules": ["tally.whose", "path.ref_step", "walk.flaws", "message.cause"],
+        "rules": ["tally.whose", "path.ref_step", "walk.flaws", "walk.flaws.key", "message.cause"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "rs": [{"v": 2}], "es": []}], "m": {"a": 2}, "k": {}},
         "results": [
           {
@@ -27024,7 +27024,7 @@
     "cases": [
       {
         "description": "the key is a number",
-        "rules": ["tally.whose", "path.ref_step", "walk.flaws", "message.cause"],
+        "rules": ["tally.whose", "path.ref_step", "walk.flaws", "walk.flaws.key", "message.cause"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "rs": [{"v": 2}], "es": []}], "m": {"a": 2}},
         "results": [
           {
@@ -46858,6 +46858,7 @@
           "tally.walk",
           "tally.whose",
           "for.roots",
+          "for.roots.phrases",
           "path.absent"
         ],
         "input": {
@@ -46974,6 +46975,7 @@
           "tally.walk",
           "tally.whose",
           "for.roots",
+          "for.roots.phrases",
           "path.null"
         ],
         "input": {
@@ -47096,6 +47098,7 @@
           "tally.walk",
           "tally.whose",
           "for.roots",
+          "for.roots.phrases",
           "path.absent"
         ],
         "input": {
@@ -47792,6 +47795,7 @@
           "tally.walk",
           "tally.whose",
           "for.roots",
+          "for.roots.phrases",
           "sentence.for.fail"
         ],
         "input": {
