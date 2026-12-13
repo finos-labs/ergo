@@ -6,17 +6,72 @@ Draft 0.3. This file says how a policy is written: its sections and fields, its 
 
 ## Policies
 
-**[policy.shape]** A policy is an object with two sections. `subjects` maps each subject's name to its definition, with `from`, a `from` line, `identified_by`, a path in a string or `its location`, `its position` or `its value`, `has` and `description`. A subject that reads its own items needs `identified_by` ([ids.source](semantics.md#ids)), so a definition that is `null` is written wrong (see [subjects.no_from](semantics.md#requirements)). `requirements` maps each requirement's name to its definition, with `subject`, `checks`, `require`, `min_subjects`, `description` and `meta`. `subject` is the name of an entry in `subjects`, and each check in `checks` is a sentence, a list of them under `assert`, or an `any_of` of them (see [The shape of a sentence](#the-shape-of-a-sentence)). The policy also has `ergo_spec`, the version of the spec it's written for (see [policy.version](#policies)), and can have a `description`, a `meta` and `tests` ([examples.shape](#examples)) of its own, next to its sections, and no other field ([policy.unknown_fields](#policies)).
+**[policy.shape]** A policy MUST be read as an object with these fields, and each subject definition and each requirement with these:
 
-**[policy.version]** A policy says which version of the spec it's written for in `ergo_spec`, at its top, like `ergo_spec: v0.10-dev`. YAML reads `v0.10-dev` as text, so it needs no quotes, but `ergo_spec: 0.1` is a number. It isn't called `ergo`, because OPA loads a policy written in YAML as data next to `ergo.rego`, and `data.ergo` is where `package ergo` lives, so `ergo: v0.10-dev` would stop `ergo.rego` from compiling. A policy without `ergo_spec`, or with `null`, is written wrong, and so is one whose `ergo_spec` isn't a string or isn't the version the implementation follows. An implementation follows one version. That makes the `$well_formed` row of every requirement fail, with an input named `policy ergo_spec` holding `missing: write the spec version, like "v0.10-dev"` when it's missing or `null`, `["not a string"]`, `["not a version V0.1"]` for a string that isn't a version (a `v`, a number, a dot and a number, and optionally `-dev`, like `v0.5` or `v0.10-dev`), or `["unsupported version v0.1, expected v0.10-dev"]` for a version the implementation doesn't follow. The spec has one version for the policy, the report and what one means for the other, see [Versions](README.md#versions).
+| Where         | Fields                                                                  |
+| ------------- | ----------------------------------------------------------------------- |
+| the policy    | `ergo_spec`, `subjects`, `requirements`, `description`, `meta`, `tests` |
+| a subject     | `from`, `identified_by`, `has`, `description`                           |
+| a requirement | `subject`, `checks`, `require`, `min_subjects`, `description`, `meta`   |
 
-**[policy.no_requirements]** A policy with no requirement to hold the `$well_formed` row, because `requirements` is missing, `null`, not an object or empty, gets a requirement of Ergo's own, `$policy`, so the report says what is wrong. The requirement has no `description` or `meta` of its own (`""` and `{}`), `require` `every`, `subject` `"$policy"`, `status` `not_met`, `subjects` with `total` and `matching` 0, `causes` of `[{"cause": "value", "rows": 1}]`, and one check, `$well_formed`, with the description `The policy is written correctly` and the expression `count(problems) == 0`. Its one row has the subject `{"type": "$policy", "id": "$policy"}`, fails with `value`, and its `inputs` hold `requirements`, with `missing: write at least one requirement, with its subject and its checks` when it's missing or `null`, `not an object: write each requirement's name, with its subject and checks under it`, or `empty: write at least one requirement, with its subject and its checks`, and the policy's own problems, like `policy ergo_spec` ([policy.version](#policy-version)), all sorted by name. A policy that isn't an object has `policy` with `not an object: write "ergo_spec", "subjects" and "requirements" in it` in place of `requirements`. A `requirements` that isn't an object has no requirement, a list with items included. The report's `subjects` stays empty, and its `compliant` is `false`. A policy with a requirement is reported as before, and its policy problems stay on each requirement's `$well_formed` row. The violations list the row, as they list any row that failed.
+`subjects` maps each subject's name to its definition, and `requirements` maps each requirement's name to its definition. A requirement's `subject` is the name of an entry in `subjects`, and each check in its `checks` is a sentence, a list of them under `assert`, or an `any_of` of them.
 
-**[policy.old_fields]** A requirement that has `from`, `identified_by`, `applies_to` or `subject_type`, or any other field it doesn't take, is written wrong, and the `$well_formed` row lists the field with `["unknown field"]`. A subject definition with a field it doesn't take is written wrong the same way, `applies_to` and `of` included, and so is one with `id`, the old name for `identified_by`. A `from` or an `identified_by` that isn't a string, like a list of steps, is written wrong with `["not a string"]`. A check written as an object with `op`, the syntax before 0.1, is written wrong too: an object with neither `assert` nor `any_of` is `missing assert: write a sentence`, and each field it doesn't take is an `unknown field`, like `unknown field op`. Its `expression` in the report is `<missing assert>`.
+Follows from:
 
-**[policy.requirement_shape]** A requirement with nothing at all, `null` in YAML, is read as one with no fields, and any other requirement that isn't an object is listed as `requirement` with `not an object: write "subject" and "checks" under it`. So `approved:` alone is written wrong with `subject` and `checks` missing, and `approved: deployments` with `requirement: not an object`. A `checks` or a `has` that is `null` isn't read this way.
+- [policy.version](#policies): `ergo_spec`, the version of the spec the policy is written for.
+- [policy.unknown_fields](#policies), [policy.old_fields](#policies): a field a level doesn't take is written wrong.
+- [subjects.sentence](semantics.md#requirements): `from` is a `from` line, and `identified_by` a path or one of the forms.
+- [ids.source](semantics.md#ids), [subjects.no_from](semantics.md#requirements): a subject that reads its own items needs `identified_by`, so a definition that is `null` is written wrong.
+- [sentence.check](#the-shape-of-a-sentence), [sentence.any_of](#the-shape-of-a-sentence): how a check is written.
+- [examples.shape](#examples): what `tests` holds.
+- [written_wrong.subject](#written-wrong): a `subject` that isn't in `subjects`.
 
-**[policy.unknown_fields]** Every level of a policy refuses a field it doesn't take. The top level takes `ergo_spec`, `subjects`, `requirements`, `description`, `meta` and `tests`, and a policy with any other field, like `test` in place of `tests` or `Requirements` in place of `requirements`, is written wrong. The `$well_formed` row of every requirement lists each such field as its own input, named `policy` and the field's name, with `["unknown field"]`, like `{"name": "policy test", "value": ["unknown field"], "locations": []}`, the way [policy.old_fields](#policies) lists a requirement's field. The field's name is written as [written_wrong.row](#written-wrong) writes a requirement's unknown field, so a name that isn't a plain key is quoted, like `policy "a; b"` or `policy ""`, and one with a `$` in it, like `$schema`, is not, so it reads `policy $schema`. These inputs come after the requirement's own problems, sorted by name with the policy's other problems, like `policy ergo_spec`. A policy with no requirement lists them on the row of `$policy` ([policy.no_requirements](#policies)). So a typo is never skipped without a word, and anything extra an author wants to keep goes under `meta`. `examples` and `example_params`, what `tests.examples` and `tests.params` were called before, are unknown fields like any other.
+**[policy.version]** A policy names the version of the spec it's written for in `ergo_spec`, at its top, like `ergo_spec: v0.10-dev`, and an engine follows one version. A version is a `v`, a number, a dot and a number, and optionally `-dev`, like `v0.5`. A policy whose `ergo_spec` is missing, `null`, not a string, not a version, or not the version the engine follows MUST be written wrong, so the `$well_formed` row of every requirement fails, with an input named `policy ergo_spec`. In YAML, `ergo_spec: 0.1` is a number, so it is not a string. The problem MUST be, where `<version>` is the version the engine follows:
+
+- missing or `null`: `missing: write the spec version, like "<version>"`
+- not a string: `not a string`
+- a string that isn't a version: `not a version <ergo_spec>`, like `not a version V0.1`
+- another version: `unsupported version <ergo_spec>, expected <version>`
+
+Follows from:
+
+- [written_wrong.row](#written-wrong): where `policy ergo_spec` sits among the inputs of the row.
+- [Versions](README.md#versions): the spec has one version, for the policy, the report and what one means for the other.
+
+**[policy.no_requirements]** A policy with no requirement, because `requirements` is missing, `null`, not an object, a list included, or empty, MUST get a requirement of Ergo's own, `$policy`. Its entry MUST have `subject` `$policy`, and `total` and `matching` 0, and is otherwise that of a requirement with no `description`, `meta` or `require`. Its one check is `$well_formed`, whose description SHOULD be `The policy is written correctly` and its expression `count(problems) == 0`. Its one row MUST have `$policy` as the `type` and the `id` of its subject, fail with `value`, and list `requirements` and the policy's other problems, like `policy ergo_spec`, sorted by name. The problem of `requirements` MUST be:
+
+- missing or `null`: `missing: write at least one requirement, with its subject and its checks`
+- not an object: `not an object: write each requirement's name, with its subject and checks under it`
+- empty: `empty: write at least one requirement, with its subject and its checks`
+
+A policy that isn't an object MUST list `policy` with `not an object: write "ergo_spec", "subjects" and "requirements" in it` in place of `requirements`. The report's `subjects` MUST stay empty.
+
+Follows from:
+
+- [report.requirements](semantics.md#statuses): a requirement that writes no `description`, `meta` or `require` has empty text, an empty object and `every`.
+- [status](semantics.md#statuses), [report.causes](semantics.md#statuses): a requirement whose `$well_formed` row fails is `not_met`, and its `causes` count that row as `value`.
+- [written_wrong.row](#written-wrong): a policy with a requirement lists its own problems on the `$well_formed` row of every requirement.
+- [compliant](semantics.md#statuses), [violations](semantics.md#violations): a policy with no requirement is never compliant, and the row is a violation like any row that failed.
+
+**[policy.old_fields]** A requirement with a field it doesn't take, like `from`, `identified_by`, `applies_to` or `subject_type`, MUST be written wrong, and the `$well_formed` row MUST list the field with `unknown field`. So MUST a subject definition with a field it doesn't take, like `applies_to`, `of`, or `id`, the old name for `identified_by`. A check written as an object with `op`, the syntax before 0.1, MUST be written wrong: each field it doesn't take MUST be an `unknown field <name>`, like `unknown field op`, and one with neither `assert` nor `any_of` MUST also be `missing assert: write a sentence`.
+
+Follows from:
+
+- [policy.shape](#policies): the fields a requirement and a subject definition take.
+- [written_wrong.row](#written-wrong): the names the row gives a requirement's field and a subject's field.
+- [subjects.sentence](semantics.md#requirements): a `from` or an `identified_by` that isn't a string, like a list of steps, is `not a string`.
+- [sentence.check](#the-shape-of-a-sentence): the problems of a check written as an object.
+- [sentence.print.written_wrong](#printing-the-sentence): the `expression` of such a check is `<missing assert>`.
+
+**[policy.requirement_shape]** A requirement that is `null`, like `approved:` alone in YAML, MUST be read as one with no fields, so it is written wrong with `subject` and `checks` missing. Any other requirement that isn't an object, like `approved: deployments`, MUST be written wrong with `requirement` and `not an object: write "subject" and "checks" under it`. A `checks` or a `has` that is `null` MUST NOT be read as one with no fields.
+
+**[policy.unknown_fields]** Every level of a policy MUST refuse a field it doesn't take, so a typo is never skipped without a word, and anything extra an author wants to keep goes under `meta`. A policy with a top-level field it doesn't take, like `test` in place of `tests`, `Requirements` in place of `requirements`, or `examples` and `example_params`, what `tests.examples` and `tests.params` were called before, MUST be written wrong. The `$well_formed` row of every requirement MUST list each such field as its own input, named `policy`, a space and the field's name, with `unknown field`, like `policy test`. A name that [sentence.path.string](#paths) wouldn't write bare MUST be in double quotes, like `policy "a; b"` or `policy ""`, where a `$` counts as a letter, so `$schema` gives `policy $schema` and `$1` gives `policy $1`. A policy with no requirement MUST list them on the row of `$policy`.
+
+Follows from:
+
+- [policy.shape](#policies): the fields the top level takes.
+- [written_wrong.row](#written-wrong): these inputs come last, sorted by name with the policy's other problems, like `policy ergo_spec`.
+- [policy.no_requirements](#policies): the row of `$policy`.
 
 ## Parts
 
@@ -197,7 +252,22 @@ Follows from:
 
 ## Paths
 
-**[path.steps]** A path is written as a sentence writes it (see [sentence.path.string](#paths)). A bare first key starts at the subject, `$input` starts the path at the input and `$params` at the params.
+**[path.steps]** A path MUST be read as a sentence writes it: `$input` starts it at the input, `$params` at the params, and a bare first key at the subject, unless [sentence.path.start](#paths) reads that key as another name first.
+
+Follows from:
+
+- [sentence.path.string](#paths): how the keys of a path are written.
+- [sentence.path.start](#paths): which name the first key reads.
+
+<!-- examples: path.steps -->
+
+**Examples**
+
+| Check                          | Input                                            | Result    |
+|--------------------------------|--------------------------------------------------|-----------|
+| `.a is less than $input.limit` | `{"limit": 5, "things": [{"a": 1, "id": "t1"}]}` | satisfied |
+
+<!-- end examples -->
 
 **[sentence.path.string]** A path is keys joined by `.`, and an engine MUST read it so. A key is written bare when it starts with an ASCII letter or `_` and the rest is ASCII letters, digits, `_` and `-`. Any other key, and any key with a `$` in it, is written as a JSON string in double quotes, which MUST be read as one key, dots included. A row's `inputs` MUST print each key by the same rule, and a message SHOULD, so `$` only ever starts `$params` or `$input`, and a path from a row can be pasted into a policy.
 
@@ -1605,13 +1675,33 @@ Follows from:
 - [sentence.resolve.root](#where-a-name-resolves): after `every` or `some`, the right side reads the subject, so the same name there is another place, with or without a dot.
 - [sentence.for.line](#the-for-line), [sentence.check](#the-shape-of-a-sentence), [sentence.any_of.written_wrong](#the-shape-of-a-sentence): what goes in front of a problem on a `for` line, on a line of a list and in an `any_of` option.
 
-**[written_wrong.row]** A check [written wrong](semantics.md#the-model-of-a-check) makes the `$well_formed` row list it in its `inputs`, after `count(checks)` and `require`, in three groups: the requirement's own fields first, then the fields of its subjects, named `subjects.<subject>.<field>` like `subjects.deployment.from`, then its checks, named `checks.<name>`. Each group is sorted by name as the report writes it, quotes and escapes included, by code point, with the list of what's wrong, sorted. An `ergo_spec`, `description` or `meta` of the policy that's written wrong, and each top-level field the policy doesn't take ([policy.unknown_fields](#policies)), come last, named `policy ergo_spec`, `policy description`, `policy meta` or `policy` and the field's name, like `policy test`, and sorted by name, in words and not as a path, because a name that starts with `$` is one a check can read.
+**[written_wrong.row]** The fields and checks of these four groups that are written wrong MUST be listed in the `inputs` of the requirement's `$well_formed` row, after `count(checks)` and `require`, in this order:
+
+1. the requirement's own fields
+2. the fields of its subjects, named `subjects.<subject>.<field>`, like `subjects.deployment.from`
+3. its checks, named `checks.<name>`
+4. an `ergo_spec`, `description` or `meta` of the policy written wrong, named `policy ergo_spec`, `policy description` or `policy meta`, and each top-level field the policy doesn't take, named `policy` and the field's name, like `policy test`
+
+Each group MUST be sorted by name as the report writes it, quotes and escapes included, by code point, and each input MUST hold the list of what's wrong, sorted.
+
+Follows from:
+
+- [written_wrong](semantics.md#the-model-of-a-check), [well_formed](semantics.md#requirements): what is written wrong makes the `$well_formed` row fail, and its first two inputs.
+- [policy.unknown_fields](#policies): how the name of a top-level field the policy doesn't take is written.
+
+Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ) and [differs from the general rules](OPEN.md#differs-from-the-general-rules)
 
 **[written_wrong.quotes]** A problem SHOULD put in double quotes each word of the grammar it names and each example of what to write, like `expected a phrase, like "is" or "exists"`. So an `identified_by` written wrong says `identified_by is a path, like "id" or "build.number", or "its location", "its position" or "its value"`, and `some approvers, if any, is not empty` says `"if any" can't go with "some"`.
 
 **[written_wrong.what_to_write]** A problem that says a field is missing, empty or not an object SHOULD go on to say what to write there. An example, in quotes, comes only from the policy or the engine, like a subject's name or the spec version, or shows only the shape of what to write, like "build.number" for a path. So a requirement with no `checks` says `checks: missing: write at least one check, a name and then a sentence`, and a subject written `loan: loans` says `subjects.loan: not an object: write "from" and "identified_by" under it, like "from: loans"`, with the text written put back as a `from` line, in double quotes and escaped as [message.print](semantics.md#messages) escapes text, never cut. When the subject is a number, a boolean or a list, the problem ends before `, like`.
 
-**[written_wrong.subject]** A requirement whose `subject` isn't in `subjects` lists `subject` with `not in subjects`, then what to write: `write "loan", or define "load" under subjects` for `subject: load` when the policy defines `loan` alone, `write one of "borrower" or "loan", or define "load" under subjects` when it defines two, with `, ` between all but the last two names, and `define "load" under subjects` when it defines none. It names every subject the policy defines, sorted by name by code point as [written_wrong.row](#written-wrong) sorts, and puts each name in double quotes, escaped as [message.print](semantics.md#messages) escapes text and never cut, so the right one is there however far it is from what was written.
+**[written_wrong.subject]** A requirement whose `subject` isn't in `subjects` MUST list `subject` with one of these problems, where `<subject>` is the name it wrote:
+
+- when the policy defines no subject: `not in subjects: define "<subject>" under subjects`
+- when it defines one: `not in subjects: write "<name>", or define "<subject>" under subjects`
+- when it defines more: `not in subjects: write one of <names>, or define "<subject>" under subjects`, with `, ` between all but the last two names and ` or ` between those
+
+The problem MUST name every subject the policy defines, sorted by code point as [written_wrong.row](#written-wrong) sorts, each in double quotes, escaped as [message.print](semantics.md#messages) escapes text and never cut, so the right one is there however far it is from what was written.
 
 ## Printing the sentence
 
@@ -1664,15 +1754,76 @@ Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ), how a 
 
 A row's `inputs`, a ref's entry in `$refs`, an input of an entry in `failures` and a path in an `expression` name the paths they read the way a sentence writes them (see [Paths](#paths)). A name made of keys, positions and `named by` one key, starting at the subject, `$params` or `$input`, can be pasted into a sentence. The `[]` of a list's items has no sentence spelling yet, so a name with it can't. The names `$well_formed` gives the policy's own fields, like `checks.c` or `subjects.deployment.from`, follow [written_wrong.row](#written-wrong) instead.
 
-**[name.keys]** Keys are joined with `.`. A key is written as it is when it starts with an ASCII letter or `_` and the rest is ASCII letters, digits, `_` or `-`, and in double quotes otherwise, so a key with a `$` in it is quoted, like `"$schema".x` or `x."$b"`. A first key that's a word of the sentence grammar (see [sentence.words](#words-a-field-cant-be-called)) has a `.` in front, like `.empty` or `.a`, and so does a field called like the subject, like `.region` (see [sentence.path.subject](#paths)). The subject itself is named by its name, and a name that starts at it follows the rules below as a field's does, so with subject `region`, `first of region` is `item 1 of region`, as `first of xs` is `item 1 of xs`. A path that starts at the input or the params starts with `$input` or `$params`, and one that starts at an alias keeps it, like `pr.author`.
+**[name.keys]** A name MUST write its keys as [sentence.path.string](#paths) writes a path's keys, joined with `.`, so a key with a `$` in it is in double quotes, like `"$schema".x` or `x."$b"`. A first key that is a word of the grammar, or a field named like the subject, MUST have a `.` in front, like `.empty` or `.region`. The subject itself MUST be named by its name, and a name that starts at it follows the rules of this section as a field's name does, so with subject `region`, `first of region` is `item 1 of region`. A name that starts at the input or the params MUST start with `$input` or `$params`, and one that starts at an alias MUST keep the alias, like `pr.author`. The rules of this section MUST hold in a row's `inputs` and in `$refs`, and SHOULD in an input of an entry under `failures` and in an `expression`.
 
-**[name.dot]** Where a check, a `for` line or the `whose` of a `from` line reads the item's own field and the field is named like the subject, a parent subject, a part of the subject or an alias of a `for` line, the name has a `.` in front of the path, like `.s`, `.art.k`, `.cov.pct`, or `."$x".k` for a parent called `$x`, so it isn't taken for the subject, the parent, the part or the alias that `s`, `art.k` or `cov.pct` would read. That holds in a row's `inputs`, in its message, in the `item` and `path` of its `failed_items`, and in the `from` the report gives for the subject. It holds whether the line wrote the `.` or, on the left of a `whose`, left it out, because that side reads the item's own field anyway, but a `from` the report gives is written as it was, so there only a `.` that was written stays. A position goes after the dot: `item 1 of .art.xs`, for `.art.xs[0]`, `item 1 of .art.xs` or `first of .art.xs`. The name of the list a `count of` or `sum of` reads, and of a list a walk names with `[]`, keeps the dot too, like `.art.xs[]`. A path to a field that no subject, parent, part or alias is called has none, and neither has the read of the subject, the parent, the part or the alias itself. A name that a subject declares as a part but that is refused, like `cov` in a child subject when its parent has a part `cov`, or a part whose value isn't a path, still counts as one, so a `.cov` written in that subject's `whose` or checks is printed with its dot. A part of the parent alone doesn't: in a child with no part of its own, `.cov` is printed `cov`. The failed items nested in the failed assertions of a `for` line keep the dot as well. A check whose `for` isn't a string is printed as it was written, with the dots it had.
+Follows from:
 
-**[name.index]** An index at the end of a path is written `item <n> of <path>`, counting from 1, so `["xs", 1]` is `item 2 of xs`, and so is a position in a list check's `failures` whose path is empty: `item 2 of xss[]`. An index with more steps after it, or with nothing before it, is written in brackets, counting from 0: `xs[1].k`, `[0]`. For a subject that is a list, `it` is the thing before, so an item of it is `item 1 of it`.
+- [sentence.path.string](#paths): which keys are written bare and which in double quotes.
+- [sentence.words](#words-a-field-cant-be-called), [sentence.path.subject](#paths): the words of the grammar, the subject's name, and the dot in front of a field named like either.
+- [value.refs](semantics.md#values): an entry of `$refs` names its ref as this section names a path.
 
-**[name.ref_step]** A ref step whose ref reads one string key of the input or the params is written ` named by $params.key`, like `obj named by $params.k.v`. Any other ref step, and one that starts the path, is written in brackets, like `k[$params.a.b]` or `[$params.key]`.
+<!-- examples: name.keys -->
 
-**[name.part]** A path that starts with a part's alias is named with the alias, and the steps the alias stands for aren't named, so the full path `compliance_status.attestations_statuses.coverage-verification.attestation_data.hunks_total` is `coverage.attestation_data.hunks_total` when it was written with the alias. A path read through a child subject's parent, like `artifact.pr_attestation.approvers`, is named the same way, and a list the alias stands for is `coverage[]` when it's walked. A path written in full is named in full, whether or not a part stands for it. A position is never hidden: when a walk (`every`, `some`, `count of`, `sum of`, a `for` line) goes through a list inside a part's path, not at its end, every name from that walk uses the full path, like `pull_requests[2].reviews[0].state` for a part `reviews` that stands for `pull_requests.reviews`. Only the names differ: a row's `expression`, `inputs` and the paths of its `failed_items` use the alias, and the values in them are the same.
+**Examples**
+
+| Check                                                     | Input                                                                                          | Result                                                 |
+|-----------------------------------------------------------|------------------------------------------------------------------------------------------------|--------------------------------------------------------|
+| `sum of "$c" of tests whose kind is "unit" is at most 15` | `{"builds": [{"id": "b1", "tests": [{"$c": 14, "kind": "unit"}, {"$c": 6, "kind": "unit"}]}]}` | value, sum of "$c" of tests whose kind is "unit" is 20 |
+| `metadata."app.kubernetes.io/name" is "web"`              | `{"things": [{"id": "t1", "metadata": {"app": "web"}}]}`                                       | absent, metadata."app.kubernetes.io/name" is missing   |
+| `"$schema" is "v1"`                                       | `{"things": [{"id": "t1"}]}`                                                                   | absent, "$schema" is missing                           |
+
+<!-- end examples -->
+
+**[name.dot]** Where a check, a `for` line or the `whose` of a `from` line reads the item's own field, and the field is named like the subject, a parent subject, a part of the subject or an alias of a `for` line, the name MUST have a `.` in front, like `.s`, `.art.k` or `.cov.pct`, so it isn't taken for what `s`, `art.k` or `cov.pct` read. That holds whether the line wrote the `.` or, on the left of a `whose`, left it out. A position goes after the dot, like `item 1 of .art.xs` for `.art.xs[0]`, and the list that a `count of` or a `sum of` reads, or that a walk names with `[]`, keeps the dot, like `.art.xs[]`. The read of the subject, the parent, the part or the alias itself, and a field none of them is named like, MUST have no dot. A name that the subject declares as a part counts even when the part is refused, like `cov` in a child subject whose parent has a part `cov`, or a part whose value isn't a path, but a part of the parent alone doesn't, so in a child with no part of its own `.cov` is named `cov`. This MUST hold in a row's `inputs`, and SHOULD in its message and everywhere under its `failures`. The `from` the report gives for the subject SHOULD keep only a written `.`.
+
+Follows from:
+
+- [sentence.path.start](#paths), [sentence.resolve.clause](#where-a-name-resolves): a key written with a dot reads a field, and the left of a `whose` reads the item's field anyway.
+- [report.subjects.from](semantics.md#statuses): the `from` the report gives for a subject.
+- [sentence.print.written_wrong](#printing-the-sentence): a check whose `for` isn't a string prints its sentences as written, with their dots.
+
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
+
+**[name.index]** A position at the end of a name MUST be written `item <n> of <path>`, counting from 1, so the second item of `xs` is `item 2 of xs`, and so is a position in a list check's `failures` whose path is empty, like `item 2 of xss[]`. A position with more steps after it, or with nothing before it, MUST be written in brackets, counting from 0, like `xs[1].k`. For a subject that is a list, the path before the position is `it`, so an item of it is `item 1 of it`. This MUST hold in a row's `inputs` and in `$refs`, and SHOULD in an input of an entry under `failures` and in an `expression`.
+
+Follows from:
+
+- [sentence.path.index](#paths), [sentence.path.brackets](#paths): the word form of a position counts from 1, and brackets count from 0.
+
+<!-- examples: name.index -->
+
+**Examples**
+
+| Check                | Input                                     | Result                          |
+|----------------------|-------------------------------------------|---------------------------------|
+| `item 2 of x exists` | `{"things": [{"id": "t1", "x": ["a"]}]}`  | value, item 2 of x is missing   |
+| `first of xs is "a"` | `{"things": [{"id": "t1", "xs": []}]}`    | absent, item 1 of xs is missing |
+| `xs[1] is "b"`       | `{"things": [{"id": "t1", "xs": ["a"]}]}` | absent, item 2 of xs is missing |
+
+<!-- end examples -->
+
+**[name.ref_step]** A ref step whose ref reads one string key of the input or the params MUST be written ` named by ` and the ref, like `obj named by $params.k.v`, where `.v` is the next step. Any other ref step, and one that starts the name, MUST be written in brackets, like `k[$params.a.b]`. This MUST hold in a row's `inputs` and in `$refs`, and SHOULD in an input of an entry under `failures` and in an `expression`.
+
+Follows from:
+
+- [sentence.path.dynamic](#paths), [sentence.path.brackets](#paths): `named by` and brackets read the key a ref holds.
+
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
+
+<!-- examples: name.ref_step -->
+
+**Examples**
+
+| Check                         | Input                                                                 | Result                                                   |
+|-------------------------------|-----------------------------------------------------------------------|----------------------------------------------------------|
+| `obj named by $params.k is 1` | `{"things": [{"id": "t1", "obj": {"b": 2}}]}`<br>params: `{"k": "b"}` | value, obj named by $params.k is 2, and $params.k is "b" |
+| `obj named by $params.k is 1` | `{"things": [{"id": "t1", "obj": {"c": 1}}]}`<br>params: `{"k": "b"}` | absent, obj named by $params.k is missing                |
+
+<!-- end examples -->
+
+**[name.part]** A name that starts with a part's alias MUST start with the alias, and MUST NOT name the steps the alias stands for, so the path `compliance_status.attestations_statuses.coverage-verification.attestation_data.hunks_total` written with the alias is named `coverage.attestation_data.hunks_total`. So MUST a name read through a child subject's parent, like `artifact.pr_attestation.approvers`, and a list the alias stands for is `coverage[]` when it's walked. A path written in full MUST be named in full, whether or not a part stands for it. A position is never hidden: when a walk (`every`, `some`, `count of`, `sum of` or a `for` line) goes through a list inside a part's path, not at its end, every name from that walk MUST use the full path, like `pull_requests[2].reviews[0].state` for a part `reviews` that stands for `pull_requests.reviews`. Only the names differ, and the values read are the same. This MUST hold in a row's `inputs`, and SHOULD in the `expression` of its check and in the names under its `failures`.
+
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
 ## Expressions
 
@@ -1680,19 +1831,35 @@ Each check's definition in the report has an `expression` that says what it chec
 
 ## Checks Ergo adds
 
-**[added.text]** The checks Ergo adds have these descriptions and expressions, where `<type>` is the name of the requirement's subject, and `<from>` is the name of the subject's `from`, or `$input` when it has no steps. When `from` starts with a position on the input, `<from>` starts at `$input`, like `item 1 of $input` for `$input[0]` or `every $input[1].commits`. A `from` that starts at the input with a `named by` step, like `every $input named by $params.k`, is `<from>` as written, whatever steps follow: `count(matching(every $input named by $params.k)) >= 1`, `every $input named by $params.k named by $params.j`, `every $input named by $params.k.x` and `item 1 of $input named by $params.k` for `$input named by $params.k[0]`. For a subject that goes on into another subject, `<from>` is its `from` as written, starting with that subject's name: `artifact.pull_requests`, or, read from a part of it, `artifact.pr_attestation.pull_requests`.
+**[added.text]** The checks Ergo adds SHOULD have these descriptions and expressions, where `<type>` is the name of the requirement's subject, `<n>` its `min_subjects`, and `<from>` the name of the subject's `from`, or `$input` when it has no steps:
 
-| Check                  | Description                                                                                                             | Expression                                                                                                                                      |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `$well_formed`         | `The requirement is written correctly`                                                                                  | `count(problems) == 0`                                                                                                                          |
-| `$min_subjects`        | `The in-scope <type> count is at least <n>`, or with `min_subjects: 0`, `The <type> list can be read`                   | `count(matching(<from>)) >= <n>`, or `<from> can be read`                                                                                       |
-| `$unique_ids`          | `Every <type> has a unique id`                                                                                          | `count(missing(ids(<from>))) + count(repeated(ids(<from>))) == 0`                                                                               |
-| `$unique_ancestor_ids` | `Every <ancestor> has a unique id` for each ancestor, outermost first, joined with ` and `, and `every` after the first | `count(missing(ids(<ancestor's from>))) + count(repeated(ids(<ancestor's from>))) == 0` for each ancestor, outermost first, joined with ` and ` |
-| `$applies`             | `The <type> is in scope`                                                                                                | the `from` line's filters in the order written, joined with ` and `                                                                             |
+- `$well_formed`: `The requirement is written correctly` and `count(problems) == 0`.
+- `$min_subjects`: `The in-scope <type> count is at least <n>` and `count(matching(<from>)) >= <n>`, or with `min_subjects: 0`, `The <type> list can be read` and `<from> can be read`.
+- `$unique_ids`: `Every <type> has a unique id` and `count(missing(ids(<from>))) + count(repeated(ids(<from>))) == 0`.
+- `$applies`: `The <type> is in scope`, and the `from` line's filters in the order written, joined with ` and `.
 
-**[added.inputs]** `$min_subjects` names its input `in-scope <type> count`, `$unique_ids` names its input `repeated <type> ids`, and `$unique_ancestor_ids` names its input `repeated <ancestor> ids`, where `<ancestor>` is the subject's parent or grandparent, outermost first ([unique_ids.ancestors](semantics.md#requirements)). `$well_formed` names its first two `count(checks)` and `require`, and when `require` is written wrong, its value is `["neither every nor some"]`. A field Ergo doesn't know is listed with `["unknown field"]`, and `checks: {}` with `empty: write at least one check, a name and then a sentence`. A requirement without a `subject` has `subject` with `missing: write the name of a subject`, followed by `, like` and the policy's first subject by name, in quotes, when it defines one, and one whose `subject` isn't in `subjects` has the problem [written_wrong.subject](#written-wrong) gives.
+When `from` starts at the input with a `named by` step, `<from>` is as written, whatever steps follow, like `every $input named by $params.k.x`, and `item 1 of $input named by $params.k` for `$input named by $params.k[0]`. For a subject that goes on into another subject, `<from>` is its `from` as written, starting with that subject's name, like `artifact.pull_requests`, or `artifact.pr_attestation.pull_requests` from a part of it.
 
-**[added.causes]** The `causes` of a requirement entry is a list of `{"cause": <cause>, "rows": <number>}`, as in `[{"cause": "value", "rows": 2}]`.
+Follows from:
+
+- [unique_ids.ancestors.entry](semantics.md#requirements): the description and the expression of `$unique_ancestor_ids`.
+- [name.keys](#naming-a-path), [name.index](#naming-a-path): how `<from>` names a path, so one that starts with a position on the input starts at `$input`, like `item 1 of $input` for `$input[0]` or `every $input[1].commits`.
+- [report.requirements](semantics.md#statuses): each check Ergo adds has an entry in its requirement's `checks`.
+
+**[added.inputs]** The input of `$min_subjects` MUST be named `in-scope <type> count`, the input of `$unique_ids` `repeated <type> ids`, and the input of each `$unique_ancestor_ids` row `repeated <ancestor> ids`, where `<ancestor>` is the subject's parent or grandparent that the row is about, outermost first. In the `$well_formed` row, a `require` written wrong MUST have `neither every nor some`, a `checks` that is empty `empty: write at least one check, a name and then a sentence`, and a requirement without a `subject` `missing: write the name of a subject`, followed by `, like` and the policy's first subject by name, in double quotes, when the policy defines one.
+
+Follows from:
+
+- [well_formed](semantics.md#requirements): the first two inputs of `$well_formed` are `count(checks)` and `require`.
+- [unique_ids.ancestors](semantics.md#requirements): which ancestors a requirement checks.
+- [policy.old_fields](#policies): a field Ergo doesn't know has `unknown field`.
+- [written_wrong.subject](#written-wrong): the problem of a `subject` that isn't in `subjects`.
+
+**[added.causes]** Each entry of a requirement's `causes` MUST be an object with two fields: `cause`, the cause, and `rows`, the number of rows that have it.
+
+Follows from:
+
+- [report.causes](semantics.md#statuses): which causes are listed, in which order, and which rows count.
 
 ## Examples
 
@@ -1732,19 +1899,16 @@ Follows from:
 
 - [policy.unknown_fields](#policies): the report lists a top-level `examples` or `example_params` as unknown fields.
 
-**[examples.ignored]** A report ignores `tests`, whether it is written correctly or not. It gives no `$well_formed` problem and changes nothing in the report, so a mistake in an example never fails a policy. Only a runner of the examples reads it.
+**[examples.ignored]** A report MUST ignore `tests`, whether it is written correctly or not, so a mistake in an example never fails a policy. With or without `tests`, everything the verdicts class of [Conformance](semantics.md#conformance) compares MUST be the same, `$well_formed` included, and the rest of the report SHOULD be the same. Only a runner of the examples reads it.
 
-**[when.line]** An example's `when` is a line, as text, or a non-empty list of lines, that says how the example's input changes. It changes the input: it isn't a condition on running the example. A line holds one change, in one of these forms, each with a path first, as [sentence.path.argument](#paths) asks of a sentence:
+**[when.line]** An example's `when` MUST be a line, as text, or a non-empty list of lines, and each line MUST hold one change to the example's input, in one of the forms `<path> becomes <value>`, `<path> goes missing`, `<path> gets <value>`, `<path> goes in reverse order` and `<path> appears as <value>`. A line changes the input, and isn't a condition on running the example. `goes in reverse order` puts the items of a list in another order, and `appears as` adds a field that isn't there, so it is the opposite of `goes missing`, and `becomes` stays for a field that is there. Only `becomes` and `goes missing` can start with `every` or `one of`. An example with several changes lists one line for each.
 
-| Form                           | Can start with `every` or `one of` |
-| ------------------------------ | ---------------------------------- |
-| `<path> becomes <value>`       | yes                                |
-| `<path> goes missing`          | yes                                |
-| `<path> gets <value>`          | no                                 |
-| `<path> goes in reverse order` | no                                 |
-| `<path> appears as <value>`    | no                                 |
+Follows from:
 
-`goes in reverse order` puts the items of a list in another order, and `appears as` adds a field that isn't there, so it is the opposite of `goes missing`, and `becomes` stays for a field that is there. An example with several changes lists one line for each, and its lines change the input together ([when.variations](semantics.md#examples)).
+- [sentence.path.argument](#paths): each form starts with a path, as a sentence does.
+- [when.line.path](#examples): `gets`, `goes in reverse order` and `appears as` take neither `every` nor `one of`.
+- [when.variations](semantics.md#examples): the lines of an example change its input together.
+- [when.reading.refused](#examples): a runner refuses a `when` that isn't text or a non-empty list of text.
 
 **[when.line.path]** `member of` can follow `every` and `one of`, as it follows `every` in a check. `gets`, `goes in reverse order` and `appears as` take neither, because [walk.lists](semantics.md#every-and-some) would walk into the list they change, and each makes one change. So a line with them MUST be written wrong ([when.refused_words](#examples)), and lists inside lists go on the `for` line.
 

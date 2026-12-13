@@ -1,16 +1,6 @@
-added.causes
-added.inputs
-added.text
 for.inputs
 for.pick
 for.roots
-name.dot
-name.index
-name.ref_step
-policy.no_requirements
-policy.old_fields
-policy.unknown_fields
-policy.version
 sentence.operand.followed_by
 sentence.phrase.ignoring
 walk.flaws

@@ -33619,6 +33619,9 @@
           "tally.sum",
           "tally.inputs",
           "walk.kept"
+        ],
+        "shown": [
+          "name.keys"
         ]
       }
     ]

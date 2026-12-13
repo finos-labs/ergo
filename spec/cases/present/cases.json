@@ -606,6 +606,7 @@
       {
         "description": "fails as value when the list is too short",
         "rules": ["present.missing", "path.absent", "name.index"],
+        "shown": ["name.index"],
         "input": {"things": [{"id": "t1", "x": ["a"]}]},
         "results": [
           {

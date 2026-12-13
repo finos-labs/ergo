@@ -1,6 +1,3 @@
-added.causes
-added.inputs
-added.text
 all_of.cause
 all_of.failed_assertions
 all_of.inputs
@@ -22,7 +19,6 @@ contains_some.pass
 contains_some.values
 empty_string_or_list.fail
 equals.pass
-examples.ignored
 has_type.fail
 has_type.pass
 ids.filters
@@ -35,11 +31,6 @@ lacks_type.pass
 min_subjects
 missing.filter
 missing.pass
-name.dot
-name.index
-name.keys
-name.part
-name.ref_step
 non_empty_string.fail
 not_in.fail
 not_in.pass
@@ -48,17 +39,10 @@ outside_range.fail
 outside_range.pass
 path.inputs
 path.right_inputs
-path.steps
 patterns.fail
 patterns.list
 patterns.pass
 patterns.syntax
-policy.no_requirements
-policy.old_fields
-policy.requirement_shape
-policy.shape
-policy.unknown_fields
-policy.version
 present.filter
 present.missing
 present.no_params
@@ -93,9 +77,6 @@ violations
 well_formed
 when.change
 when.limit
-when.line
 when.outcome
 when.variations.order
 written_wrong
-written_wrong.row
-written_wrong.subject

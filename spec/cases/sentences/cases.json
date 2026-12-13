@@ -13962,7 +13962,7 @@
       {
         "description": "fails as absent when the key is missing",
         "rules": ["sentence.path.string", "sentence.phrase.is", "name.keys", "path.absent"],
-        "shown": ["sentence.path.string"],
+        "shown": ["sentence.path.string", "name.keys"],
         "input": {"things": [{"id": "t1", "metadata": {"app": "web"}}]},
         "results": [
           {
@@ -14081,6 +14081,7 @@
       {
         "description": "fails as absent when it's missing",
         "rules": ["sentence.path.string", "sentence.phrase.is", "name.keys", "path.absent"],
+        "shown": ["name.keys"],
         "input": {"things": [{"id": "t1"}]},
         "results": [
           {
@@ -14305,7 +14306,7 @@
       {
         "description": "fails as value when the other key holds another value",
         "rules": ["sentence.path.dynamic", "sentence.phrase.is", "path.ref_step", "name.ref_step", "value.refs"],
-        "shown": ["sentence.path.dynamic"],
+        "shown": ["sentence.path.dynamic", "name.ref_step"],
         "input": {"things": [{"id": "t1", "obj": {"b": 2}}]},
         "results": [
           {
@@ -14370,6 +14371,7 @@
       {
         "description": "fails as absent when the key isn't there",
         "rules": ["sentence.path.dynamic", "sentence.phrase.is", "path.ref_step", "name.ref_step", "value.refs", "path.absent"],
+        "shown": ["name.ref_step"],
         "input": {"things": [{"id": "t1", "obj": {"c": 1}}]},
         "results": [
           {
@@ -14913,7 +14915,7 @@
       {
         "description": "fails as absent on an empty list",
         "rules": ["sentence.path.index", "sentence.phrase.is", "path.absent", "name.index"],
-        "shown": ["sentence.path.index"],
+        "shown": ["sentence.path.index", "name.index"],
         "input": {"things": [{"id": "t1", "xs": []}]},
         "results": [
           {
@@ -14997,7 +14999,7 @@
       {
         "description": "fails as absent when the list is too short",
         "rules": ["sentence.path.brackets", "sentence.path.index", "sentence.phrase.is", "sentence.print.canonical", "path.absent", "name.index"],
-        "shown": ["sentence.path.brackets"],
+        "shown": ["sentence.path.brackets", "name.index"],
         "input": {"things": [{"id": "t1", "xs": ["a"]}]},
         "results": [
           {
