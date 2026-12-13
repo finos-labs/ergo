@@ -57,7 +57,13 @@ A syntax reads each check into this model. Everything below is said in terms of 
 - A **value** is a JSON value or a ref.
 - A **ref** is a path that starts at the input or the params and whose steps are all keys or indexes.
 
-**[written_wrong]** A check that can't be read into this model is written wrong. The requirement's `$well_formed` row fails with cause `value` and lists what's wrong, and the requirement gets no other row, as [well_formed](#requirements) says. [syntax.md](syntax.md#written-wrong) says what counts as written wrong in a sentence, and [written_wrong.row](syntax.md#written-wrong) how it's reported.
+**[written_wrong]** A check that can't be read into this model MUST make its requirement written wrong, so the requirement's `$well_formed` row fails and is its only row.
+
+Follows from:
+
+- [well_formed](#requirements): how a requirement written wrong is reported, with cause `value`.
+- [sentence.written_wrong.slot](syntax.md#written-wrong): a sentence that doesn't parse is written wrong, and the other rules of that section say what else is.
+- [written_wrong.row](syntax.md#written-wrong): how what's wrong is listed in the row.
 
 ## Reading a path
 
@@ -307,7 +313,24 @@ Follows from:
 
 <!-- end examples -->
 
-**[value.ref]** A value that's a ref is read from the input or the params, and the check runs with the value it reads. If the ref ends anything but `found`, the check fails with the ref's outcome as its cause, whatever the subject holds. A ref that reads `null` fails it as `null`, even when the field is `null` too. A value read through a ref is data, so nothing inside it is read as a ref.
+**[value.ref]** A value that's a ref MUST be read from the input or the params, and the check MUST run with the value it reads. When the ref ends anything but `found`, the check MUST fail with the ref's outcome as its cause, whatever the field holds, so a ref that reads `null` fails the check as `null` even when the field is `null` too. The exceptions are the outcomes of the field that [equals.fail](#equals) and [compare.fail](#compare) put first. A value read through a ref is data, so an engine MUST NOT read anything inside it as a ref.
+
+Follows from:
+
+- [equals.fail](#equals): a field that ends anything but `found` or `null` gives the cause of an `equals`, even against a ref.
+- [compare.fail](#compare): a `compare` takes the first of its two outcomes in the order of Causes.
+
+<!-- examples: value.ref -->
+
+**Examples**
+
+| Check                               | Input                                                           | Result                            |
+|-------------------------------------|-----------------------------------------------------------------|-----------------------------------|
+| `x does not contain $params.banned` | `{"things": [{"id": "t1", "x": ["a"]}]}`<br>params: `{}`        | absent, $params.banned is missing |
+| `x is in $params.k`                 | `{"things": [{"id": "t1", "x": "a"}]}`<br>params: `{}`          | absent, $params.k is missing      |
+| `x is in $params.k`                 | `{"things": [{"id": "t1", "x": "a"}]}`<br>params: `{"k": null}` | null, $params.k is null           |
+
+<!-- end examples -->
 
 **[value.refs]** A check that reads a ref MUST have `$refs` in its definition in the report: one entry for each ref, sorted by name. Each entry MUST hold the ref's name, as [syntax.md](syntax.md#naming-a-path) names a path, the value it read or `null` when it read nothing, and an `outcome`, so that [violations](#violations) can copy it. A ref is every path from `$params` or `$input` that the check reads, wherever it is in the sentence:
 
@@ -532,7 +555,13 @@ Follows from:
 - [value.refs](#values): every entry of a check's `$refs` has an `outcome` too.
 - [problems.all_said](#which-problems-a-message-says), [problems.item_order](#which-problems-a-message-says): every problem is said, the roots worst cause first and then by name.
 
-**[row.inputs_once]** A row shows each entry of its `inputs` once. When a check reads the same value twice, like `count of approvals plus count of approvals is 4`, the second read gives no entry of its own when its name, its value and its locations all match the first's, as [location.merged](#where-a-value-was-read) says, and the rest keep their order.
+**[row.inputs_once]** A row MUST list each entry of its `inputs` once. When a check reads the same value twice, like `count of approvals plus count of approvals is 4`, the second read MUST give no entry of its own when its name, its value and its locations all match the first's, and the other entries MUST keep their order.
+
+Follows from:
+
+- [location.merged](#where-a-value-was-read): two reads with the same name, value and locations give one entry, and two that differ in any of them each keep one.
+
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
 ## Messages
 
@@ -3080,7 +3109,12 @@ Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#whe
 
 A policy has two sections. `subjects` defines each kind of subject once, and `requirements` says what must be true of them. A subject definition has a way to find its subjects (`from`), which can end with filters after `whose`, and a path to each subject's id (`identified_by`). A requirement names one subject definition with `subject`, and has `require`, `min_subjects` and checks. It can also have a `description` and `meta`, which Ergo copies into the report and never reads, and so can the policy.
 
-**[requirement.subject]** A requirement checks the subjects of the definition it names, with its own rows. Several requirements can name the same definition. A requirement that names none, or one that isn't in `subjects`, is written wrong, so its `$well_formed` row fails. The name of the definition is the `type` in each row's `subject`.
+**[requirement.subject]** A requirement MUST check the subjects of the definition its `subject` names, with its own rows, and several requirements MAY name the same definition. A requirement that names none, or one that isn't in `subjects`, MUST be written wrong. The `type` in each row's `subject` MUST be the name of the definition.
+
+Follows from:
+
+- [written_wrong.subject](syntax.md#written-wrong): the problem listed under `subject`.
+- [well_formed](#requirements): a requirement written wrong gets only its `$well_formed` row, which fails.
 
 **[subjects.from]** A subject definition's `from` is a path into the input. For a line without `every` or `named by each of` that doesn't start at another subject's name, when its path has one name and ends `found` on a list, each item MUST be a subject, in list order, and when its path ends `found` on an object, that object MUST be the only subject. The other lines give their subjects as the rules this one follows from say.
 
@@ -3652,9 +3686,20 @@ Follows from:
 
 - [path.not_an_object](#reading-a-path): a path with steps on a value that isn't an object, and its exceptions.
 
-**[require]** `require` is `every` or `some`, and `every` by default. Under `every`, every subject in scope must pass every check. Under `some`, at least one subject in scope must pass every check by itself, so two subjects that each pass half the checks don't meet it.
+**[require]** `require` MUST be `every` or `some`, and MUST be read as `every` when the requirement has none. Anything else written there MUST make the requirement written wrong, with `neither every nor some` under `require`. The checks MUST pass under `require` when no subject is in scope. Otherwise they MUST pass when every subject in scope passes every check under `every`, and when at least one subject in scope passes every check by itself under `some`, so two subjects that each pass half the checks don't meet it, and they MUST NOT pass in any other case.
 
-**[require.some.parent]** Under `some`, a child subject ([subjects.chain](#requirements)) needs a passing subject under each parent: every parent that has a subject in scope must have at least one that passes every check by itself, and the requirement isn't met when one has none. The parent is the direct parent, the one whose id is the last in `in` ([subjects.chain.levels](#requirements)), so with release, artifact and signature, each artifact needs a passing signature. A parent with no subject in scope isn't decided here: it fails its own `$min_subjects` row, or passes it with `min_subjects: 0`, and then it is skipped. The rows under a parent that has a passing subject aren't violations and aren't counted in `causes`, and every failing row under a parent that has none is, with the parent under `in`. Ergo adds no row of its own for a parent. Subjects that have no `in`, the ones of a subject that isn't a child subject, a subject that narrows one of those, and a `from` line with `every` that reads from the input like `every commits.pull_requests`, are one group, as [require] says.
+Follows from:
+
+- [require.some.parent](#requirements): under `some`, the subjects of a child subject are one group for each parent.
+- [status](#statuses): checks that don't pass under `require` make the requirement `not_met`.
+
+**[require.some.parent]** Under `some`, the subjects of a child subject ([subjects.chain](#requirements)) MUST be one group for each direct parent, the one whose id is the last in `in`, so with release, artifact and signature, each artifact needs a passing signature. The checks MUST pass under `require` only when each parent that has a subject in scope has at least one that passes every check by itself. A parent with no subject in scope is left out of this, because its own `$min_subjects` row decides it. The rows under a parent that has a passing subject MUST NOT be violations, and every failing row under a parent that has none MUST be one, with the parent under `in`. Ergo MUST NOT add a row that says a parent has no passing subject. The subjects that have no `in` are one group, as [require](#requirements) says: those of a subject that isn't a child subject, of a subject that narrows one of those, and of a `from` line with `every` that reads from the input, like `every commits.pull_requests`.
+
+Follows from:
+
+- [subjects.chain.levels](#requirements), [subjects.chain.levels.in](#requirements): the direct parent of a subject at the third level of a chain.
+- [subjects.chain.count](#requirements): a parent with fewer subjects than `min_subjects` fails its own `$min_subjects` row, and passes it with `min_subjects: 0`.
+- [report.causes](#statuses): rows that aren't violations aren't counted in `causes`.
 
 **[min_subjects]** `min_subjects` MUST be a whole number from 0 to 1,000,000, and MUST be read as 1 when it isn't written. Anything else written there MUST make the requirement written wrong, with one problem under `min_subjects`: `number with more than 15 significant digits` or `number out of range` for a number that [sentence.value.scalar](syntax.md#values) refuses for that reason, and otherwise `not a whole number from 0 to 1000000`, whatever its type, `null`, text, `true` and an object included. The `$min_subjects` row MUST pass when `from` could be read and at least that many subjects are left after the subject's filters, and its input MUST be the number left. Otherwise it MUST fail with `value`, or with the cause [subjects.from.unreadable](#requirements) gives.
 
@@ -3801,7 +3846,13 @@ Follows from:
 
 - [added.text](syntax.md#checks-ergo-adds): the description and the expression of `$unique_ids`.
 
-**[well_formed]** The `$well_formed` row passes when the requirement can be read into the model, names a subject definition that can be read too, and has at least one check. Otherwise it fails with `value`, and the requirement is never met. Its inputs start with `count(checks)` and `require`, and `require` stays second when it is what's wrong, listing its problem. A requirement that's written wrong gets only that row: Ergo doesn't read its subjects, so it has no `$min_subjects`, `$unique_ids`, `$unique_ancestor_ids`, `$applies` or check rows, and its `subjects` counts are 0. The policy alone decides whether it's written wrong, so it fails on every input, and any other row would be checked against a policy Ergo couldn't read as written. Its entry in `requirements` still lists every check, the ones Ergo adds included, so the report shows what the policy wrote. Other requirements of the policy still get their rows.
+**[well_formed]** The `$well_formed` row MUST fail with `value` when the requirement is written wrong, as when it can't be read into the model, doesn't name a subject definition that can be read, or has no check, and MUST pass otherwise. Its `inputs` MUST start with `count(checks)` and `require`, and `require` stays second when it is what's wrong, holding its problem, apart from the row of Ergo's own requirement `$policy`, which [policy.no_requirements](syntax.md#policies) gives. A requirement written wrong MUST get only that row, so it has no `$min_subjects`, `$unique_ids`, `$unique_ancestor_ids`, `$applies` or check rows, and its `subjects` counts MUST be 0. The policy alone decides whether it's written wrong, so the row fails on every input, and any other row would be checked against a policy Ergo couldn't read as written. Its entry in `requirements` MUST still list every check, the ones Ergo adds included, so the report shows what the policy wrote. Other requirements of the policy MUST still get their rows.
+
+Follows from:
+
+- [written_wrong](#the-model-of-a-check), [report.policy.wrong](#statuses): what makes a requirement written wrong.
+- [written_wrong.row](syntax.md#written-wrong): what's wrong is listed after the first two inputs.
+- [status](#statuses): a failed `$well_formed` row makes the requirement `not_met`.
 
 **[names.dollar]** A name written in a policy that starts with `$` MUST be written wrong, with `a name can't start with $`, so a name can't be mistaken for one of Ergo's own, like `$well_formed`, `$refs` or `$policy`. That holds for the name of a subject, a requirement, a check, an `any_of` option and a part. Only `$input` and `$params` can also be read: they aren't names, so they keep working at the start of a path, and a sentence path that starts with `$policy` MUST be written wrong. The problem MUST be listed under `subjects.<name>`, `checks.<name>`, `subjects.<subject>.has.<alias>`, or `requirement name` for a requirement, and as `option <name>: a name can't start with $` for an option, in the `$well_formed` row of each requirement it touches. A `$` after the first character MUST NOT make a name written wrong as this rule says. A check with such a name MUST NOT have an entry of its own in `requirements`, so no name ever stands for two checks. A `for` alias can't be written with a `$`, because the line doesn't parse.
 
@@ -3982,21 +4033,41 @@ Follows from:
 
 ## Scope
 
-**[scope.filters]** A subject is in scope when it passes every filter in its definition's `from` line. Each subject gets one `$applies` row when the definition has filters, and a subject that's out of scope gets no other rows, but its `$applies` row stays.
+**[scope.filters]** A subject MUST be in scope when it passes every filter in its definition's `from` line, and only then. When the definition has filters, each subject MUST get one `$applies` row, and a subject that isn't in scope MUST get no other row.
 
-**[scope.out]** A subject is out of scope only when every filter it fails fails with `value`, or one of them is a `present` filter that found its field missing ([present.filter]). Then its `$applies` row fails with `value`.
+**[scope.out]** A subject MUST be out of scope only when every filter it fails fails with `value`, or one of them is a `present` filter that found its field missing. Then its `$applies` row MUST fail with `value`.
 
-**[scope.unreadable]** When a filter fails with any other cause, Ergo can't tell whether the subject is in scope. Its `$applies` row fails with the first such cause, in the order of [causes](#causes), even when another filter would rule it out, and the requirement isn't met, even with `min_subjects: 0`.
+Follows from:
 
-**[scope.failures]** An `$applies` row has the `failures` the check row would have if its conditions were the assertions of a check: an `assertion` entry for each condition that failed, in the order written, with its own `cause`, `inputs`, `message` and `locations` like `$policy:/subjects/t/from#2`, and under a `some` or an `every` condition the items it walks, as [walk.failed_items](#every-and-some) says, and under a `count of` or a `sum of` the items it can't read, as [row.parts.items](#what-a-row-shows) says, whether the condition is alone or not. A row that passes has none. A single condition that isn't a `some` or an `every`, like `environment is "prod"`, has one assertion entry, as a plain check does. The row's own `cause` is the one [scope.out](#scope) and [scope.unreadable](#scope) give, so the `cause` of an entry can be `absent` or `null` where the row's is `value`, as when a `present` filter rules the subject out.
+- [present.filter](#present): a `present` filter that fails rules the subject out, whatever the other filters give.
+
+**[scope.unreadable]** When a subject isn't in scope and [scope.out](#scope) doesn't rule it out, Ergo can't tell whether the subject is in scope, and its `$applies` row MUST fail with the first, in the order of [Causes](#causes), among the causes other than `value` of the filters it fails, even when another filter fails with `value`, and even with `min_subjects: 0`, so the requirement is `not_met`.
+
+Follows from:
+
+- [status](#statuses): an `$applies` row that fails with anything but `value` makes the requirement `not_met`.
+
+**[scope.failures]** A failed `$applies` row SHOULD have the `failures` a check row would have if the filters were the assertions of a check, whether a filter is alone or not: an `assertion` entry for each filter that failed, in the order written, with its own `cause`, `inputs`, `message` and `locations`, and under it the items a `some` or an `every` walks and the items a `count of` or a `sum of` can't read. The row's own `cause` MUST be the one [scope.out](#scope) and [scope.unreadable](#scope) give, so the `cause` of an entry can be `absent` or `null` where the row's is `value`, as when a `present` filter rules the subject out.
+
+Follows from:
+
+- [walk.failed_items](#every-and-some): the items under a `some` or an `every`.
+- [row.parts.items](#what-a-row-shows): the items under a `count of` or a `sum of`.
+- [row.parts.locations](#what-a-row-shows): each sentence of a `from` line gets `#` and its number in its `locations`.
+- [row.parts](#what-a-row-shows): a row that passed has no `failures`.
 
 ## Statuses
 
-**[status]** Each requirement has a `status`:
+**[status]** Each requirement MUST have a `status`, the first of these that holds:
 
-- `not_met` when its `$well_formed`, `$min_subjects`, `$unique_ids` or `$unique_ancestor_ids` row fails, when an `$applies` row fails with anything but `value`, or when its checks fail under `require`
-- `not_applicable` when it would otherwise be met but no subject is in scope, which only happens with `min_subjects: 0`
-- `met` otherwise
+1. `not_met` when its `$well_formed`, `$min_subjects`, `$unique_ids` or `$unique_ancestor_ids` row fails, when an `$applies` row fails with anything but `value`, or when its checks don't pass under `require`
+2. `not_applicable` when no subject is in scope, which only happens with `min_subjects: 0`
+3. `met` otherwise
+
+Follows from:
+
+- [require](#requirements), [require.some.parent](#requirements): when the checks pass under `require`.
+- [scope.out](#scope), [scope.unreadable](#scope): an `$applies` row fails with `value` only for a subject out of scope.
 
 **[compliant]** The report MUST be `compliant` when it has at least one requirement and none is `not_met`, and MUST NOT be otherwise.
 
@@ -4027,7 +4098,7 @@ Follows from:
 
 **[report.policy.wrong]** A policy `description` that isn't text, or a `meta` that isn't an object, makes the `$well_formed` row of every requirement fail, because the policy belongs to all of them, and the report MUST show empty text or an empty object in its place. A `meta` that holds something JSON can't makes the same row fail too, and shows as an empty object. These are a number out of range and a number with more than 15 significant digits ([sentence.value.scalar](syntax.md#values)). The row says which, as `number out of range` or `number with more than 15 significant digits`. A number like that in the `meta` of the policy, of a requirement or of a check makes the row fail, and the report shows `{}` for the `meta` of the policy and of a requirement. A requirement fails only its own row.
 
-**[report.keys]** Every object in the report, `meta` and values copied from the input included, has its keys sorted by code point, whatever order the policy or the input wrote them in.
+**[report.keys]** Every object in the report, `meta` and values copied from the input included, SHOULD have its keys sorted by code point, whatever order the policy or the input wrote them in.
 
 **[report.version]** The report MUST have `ergo` at its top, holding the version of the spec the implementation follows, starting with `v`, even when the policy names another version or none.
 
@@ -4040,7 +4111,9 @@ Follows from:
 
 Apart from `engine`, a report MUST depend only on the policy, the input and the params. So it says nothing about the machine that made it, like the version of OPA, and an implementation MUST read nothing from that machine: no clock, randomness, network or environment variables.
 
-**[report.hash]** The hash of a report is the SHA-256, in lowercase hex, of the report without `engine`, written as [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785) says. So the same policy, input, params and spec version give the same hash whichever engine made the report, apart from numbers that a 64-bit float doesn't keep (see [OPEN.md](OPEN.md#numbers-in-a-reports-hash)). An implementation doesn't have to compute it.
+**[report.hash]** An implementation MAY compute the hash of a report. The hash MUST be the SHA-256, in lowercase hex, of the report without `engine`, written as [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785) says. So the same policy, input, params and spec version give the same hash whichever engine made the report, apart from numbers that a 64-bit float doesn't keep.
+
+Known gaps: [OPEN.md](OPEN.md#numbers-in-a-reports-hash)
 
 **[report.subjects]** The report MUST have `subjects` at its top, with an entry for each subject a requirement uses, by name. An entry has:
 
@@ -4055,11 +4128,16 @@ A subject that is written wrong still has its entry.
 
 **[report.subjects.listed]** The subjects listed are the one a requirement names, the subjects that subject narrows or reads from, and so on to the end of the chain. A subject no requirement uses MUST NOT be listed, and a requirement with no subject, or one that isn't in the policy, lists none. A subject whose `from` starts at another subject lists that subject even when the line is written wrong. A `from` that doesn't parse, or isn't text, lists no other subject.
 
-**[report.subjects.from]** `from` is the line printed the same way whatever spaces or form the policy used, with each name and position written as the naming rules of [name.keys](syntax.md#naming-a-path) write them. A subject without `from` reads the input field named like it, and shows that name written as [name.keys](syntax.md#naming-a-path) writes it. A `from` that is written wrong or isn't text, and the `from` of a subject in a loop ([subjects.chain.loop](#requirements)), shows `<invalid from>`, even when the line reads and has only a problem like values of mixed types. So does a subject that has `applies_to` or `of`, because those fields said how it was found. Any other unknown field leaves `from` as it is.
+**[report.subjects.from]** A subject's `from` SHOULD be its line printed the same way whatever spaces or form the policy used, with each name and position written as [name.keys](syntax.md#naming-a-path) writes them. For a subject without `from`, `from` SHOULD be the name of the input field the subject reads, written the same way. `from` SHOULD be `<invalid from>` when the subject's line is written wrong or isn't text, even when the line reads and has only a problem like values of mixed types, when the subject is in a loop, and when the subject has `applies_to` or `of`, because those fields said how it was found. Any other field the subject doesn't take SHOULD leave `from` as it is.
+
+Follows from:
+
+- [subjects.no_from](#requirements): a subject without `from` reads the input field named like it.
+- [subjects.chain.loop](#requirements): a subject in a loop.
 
 **[report.subjects.identified_by]** `identified_by` is the path of the subject's id, or `its location`, `its position` or `its value` with one space between the words, or `null` when the subject has none. A subject that narrows another MUST show the id of the subject at the top of its chain, the one that narrows nothing, also when its own `from` is written wrong and whatever `identified_by` it has itself ([subjects.narrow.id](#requirements)). A `from` line that starts at a blank name narrows nothing ([subjects.sentence.blank](#requirements)). An id that is written wrong shows `<invalid identified_by>`. When the subjects it narrows loop, no subject is at the top: it shows `null`, or `<invalid identified_by>` when it has an `identified_by` of its own. A subject that narrows nothing shows `null` when it has no `identified_by`, because its `from` line gives the id or because it is written wrong without one ([ids.source](#ids)).
 
-**[report.subjects.parts]** `parts` lists every part the subject has, the ones it keeps from a subject it narrows included, by alias. Each part has `from`, its path written the way a sentence writes it, so the spaces around it are dropped, and a key read with brackets is written with `named by`, and `identified_by`, the path of its id or `null` when it has none. A part written as one line has no id. A part written wrong shows `<invalid from>` for a path that can't be read and `<invalid identified_by>` for an id that can't, and a part that is neither text nor an object shows `<invalid from>` and `null`.
+**[report.subjects.parts]** `parts` MUST list every part the subject has, the ones it keeps from a subject it narrows included, by alias, each with `from` and `identified_by`. `from` SHOULD be the part's path written the way a sentence writes it, so the spaces around it are dropped, and a key read with brackets is written with `named by`. `identified_by` MUST be the path of the part's id, or `null` when it has none, like a part written as one line. A part written wrong SHOULD show `<invalid from>` for a path that can't be read and `<invalid identified_by>` for an id that can't, and a part that is neither text nor an object SHOULD show `<invalid from>` and `null`.
 
 Follows from:
 
@@ -4067,7 +4145,12 @@ Follows from:
 - [parts.narrow](#parts): which parts a narrowing subject keeps.
 - [subjects.narrow.id](#requirements): the id of a subject that narrows another.
 
-**[report.causes]** `causes` lists the causes of the rows that would be [violations](#violations) of the requirement, each with `rows`, the number of rows that have it. It counts rows, not subjects, and lists the causes in the order of [causes](#causes), worst first. A requirement that's `met` or `not_applicable` has an empty list.
+**[report.causes]** A requirement's `causes` MUST list each cause of the rows of the requirement that would be violations, with `rows`, the number of those rows that have it, so it counts rows, not subjects. It SHOULD list the causes in the order of [Causes](#causes), worst first. So a requirement that's `met` or `not_applicable` has an empty list.
+
+Follows from:
+
+- [violations](#violations): which rows would be violations, none of them in a requirement that's `met` or `not_applicable`.
+- [added.causes](syntax.md#checks-ergo-adds): the two fields of each entry.
 
 ## Row order
 
@@ -4082,7 +4165,18 @@ Names are sorted by code point.
 
 ## Violations
 
-**[violations]** The violations of a report are its rows that are real problems, in the order of `results`, each with its check's `description` and `expression` added and its `$refs` added at the end of its `inputs`, each entry once: one the row lists already isn't added again. Each keeps its row's `message` ([messages](#messages)). A violation keeps its row's `failures`, a `$min_subjects` row's included, and so does an `$applies` row that has them ([scope.failures](#scope)). The violations leave out rows that passed, `$applies` rows that failed with `value`, and every row of a requirement that's `met` or `not_applicable`, so under `require: some` the subjects that failed aren't violations when another one passed, or, for a child subject, when another one passed under the same parent ([require.some.parent](#requirements)). They're worked out from the report alone.
+**[violations]** The violations of a report MUST be worked out from the report alone. They MUST be its failed rows, apart from:
+
+- `$applies` rows that failed with `value`;
+- every row of a requirement that's `met` or `not_applicable`, so under `require: some` the subjects that failed aren't violations when another one passed and the requirement is `met`;
+- the rows [require.some.parent](#requirements) leaves out, under a parent that has a passing subject.
+
+Each MUST be its row with its check's `$refs` added at the end of its `inputs`, apart from an entry the row lists already. Each SHOULD have its check's `description` and `expression` added and keep its row's `message` and `failures`, those of a `$min_subjects` row and an `$applies` row included, and the violations SHOULD come in the order of `results`.
+
+Follows from:
+
+- [messages](#messages), [scope.failures](#scope): the `message` and the `failures` a row has.
+- [value.refs](#values): the `$refs` of a check.
 
 ## Examples
 
@@ -4144,17 +4238,58 @@ Follows from:
 - [outcome.coverage](#examples): which rows an example's check lines cover.
 - [when.variations](#examples): the variations of an example with a `when` line.
 
-**[vary.changes]** Experimental. A runner can run each input again with changes that must not matter, each to one list or one object at a time, and only the input, never the params. A list of two items or more is turned by moving its first item to the end, once for each item but the last, and is put in reverse order. A list of one item or more gets a copy of its last item at the end and a copy of its first item at the start. An object of one field or more gets a copy of its first field in key order under the key `<key> copy`, or `<key> copy 2` and so on when that key is taken. A change whose list equals the list as written, or the list of a change already made, isn't run. A list that subjects are read from gets no copied item unless they are identified by their position or their location, because a copy would repeat an id. In the same way, an object whose members are subjects identified by a field or by their value gets no copied field. A runner finds these lists by reading the `from` lines over the input, whether or not a report locates them, and with `all` too.
+**[vary.changes]** Experimental. A runner MAY run each input again with changes that must not matter. Each change MUST be to one list or one object of the input, never of the params, and MUST be one of these:
 
-**[vary.where]** Experimental. With `read`, a runner picks the lists and objects to change from the locations of each row of the report of the input, one row at a time ([location](#where-a-value-was-read)). A location points at an item or a field when it points at it or inside it. A list is turned and reversed only when a location points at the list itself, or at some but not all of its items. It gets copied items only when a location points at the list itself or at every one of its items. An object gets a copied field only when a location points at it or at every one of its fields. With `all`, every list and object is changed, with `none`, nothing is, and a runner uses `read` unless it is told otherwise. On the inputs as written, `read` and `all` find the same, except that `all` also copies an item a `for` line picks, which can tie the sort ([for.pick](#for)).
+- A list of two items or more is turned by moving its first item to the end, once for each item but the last, and is put in reverse order.
+- A list of one item or more gets a copy of its last item at the end and a copy of its first item at the start.
+- An object of one field or more gets a copy of its first field in key order under the key `<key> copy`, or `<key> copy 2` and so on when that key is taken.
 
-**[vary.inputs]** Experimental. A runner changes each input the examples use as written, with its params, once, the input of an example with a `when` line included, and compares each change with the report of that input. It also changes each variation of an example with a `when` line ([when.variations](#examples)), and compares it with the report of that variation. With `read` it changes only the lists and objects on the path to a place the variation changed, and the place itself.
+A change whose list equals the list as written, or the list of a change already made, MUST NOT be run. A list that subjects are read from MUST get no copied item unless they are identified by their position or their location, because a copy would repeat an id, and an object whose members are subjects identified by a field or by their value MUST get no copied field. A runner finds those lists and objects by reading the `from` lines over the input, whether or not a report locates them, and with `all` too.
 
-**[vary.finding]** Experimental. A runner matches the rows of the two reports by requirement, check, subject type, id and the ids after `in`, and the rows of a subject identified by its position or its location by the place of the subject, in scope or not, followed back through the change. A row under a parent so identified is matched by the place of its parent in the same way. Rows that match one another, like those of two subjects that share an id, are compared as a set of their `passed`, `cause` and failed items, whatever their order in the report. A finding is a row whose `passed` or `cause` differs, a row that fails in both on other items, comparing the locations of the `item` entries in its `failures` as sets after following them back, a new row that fails, and a row that disappears. The message, the `inputs` and the locations of a row are never compared. A finding fails the run, as a failed example does, and a runner lists the findings only when every example passed, like [outcome.missing](#examples).
+**[vary.where]** Experimental. With `read`, a runner MUST pick the lists and objects to change from the locations of each row of the report of the input, one row at a time. A location points at an item or a field when it points at it or inside it, and:
 
-**[vary.acknowledged]** Experimental. An example on the same input acknowledges a finding when one of its `when` lines makes the same kind of change at the place of the finding, named as [when.fit](#examples) names places, and its outcome lines cover every row the finding names ([outcome.coverage](#examples)). A `goes in reverse order` line stands for every other order of a list, a `gets` line for one more item in a list and an `appears as` line for one more field in an object. A finding on a variation of an example is acknowledged by an example with the same `for` line and the same `when` lines, compared as read, and a line of the right kind at that place, among them or one more. An example also acknowledges a finding on one of its own variations when one of its own `when` lines makes that kind of change at that place, and its outcome lines cover every row the finding names. A runner doesn't list an acknowledged finding, and it doesn't fail the run.
+- a list MUST be turned and reversed only when a location points at the list itself, or at some but not all of its items;
+- a list MUST get copied items only when a location points at the list itself or at every one of its items;
+- an object MUST get a copied field only when a location points at it or at every one of its fields.
 
-**[vary.shown]** Experimental. A runner shows each finding once for each input or variation, with the row as it was and how it moved, and under it each change that moved it, in the order they are made.
+With `all`, every list and object MUST be changed, and with `none`, nothing. A runner MUST use `read` unless it is told otherwise. On the inputs as written, `read` and `all` find the same, except that `all` also copies an item a `for` line picks, which can tie the sort.
+
+Follows from:
+
+- [location](#where-a-value-was-read): the locations of a row.
+- [for.pick](#for): a tie among the items a `for` line sorts.
+
+**[vary.inputs]** Experimental. A runner that runs the changes of [vary.changes](#examples) MUST change each input the examples use as written, with its params, once, the input of an example with a `when` line included, and MUST compare each change with the report of that input. It MUST also change each variation of an example with a `when` line, and compare each change with the report of that variation. With `read`, the runner MUST change only the lists and objects of a variation on the path to a place the variation changed, and the place itself.
+
+Follows from:
+
+- [when.variations](#examples): the variations of an example with a `when` line.
+
+**[vary.finding]** Experimental. A runner MUST match the rows of the two reports by requirement, check, subject type, id and the ids after `in`, and the rows of a subject identified by its position or its location by the place of the subject, in scope or not, followed back through the change. A row under a parent so identified MUST be matched by the place of its parent in the same way. Rows that match one another, like those of two subjects that share an id, MUST be compared as a set of their `passed`, `cause` and failed items, whatever their order in the report. A finding is:
+
+- a row whose `passed` or `cause` differs;
+- a row that fails in both on other items, comparing the locations of the `item` entries in its `failures` as sets after following them back;
+- a new row that fails;
+- a row that disappears.
+
+The message, the `inputs` and the locations of a row MUST NOT be compared. A finding MUST fail the run, as a failed example does, and a runner MUST list the findings only when every example passed.
+
+Follows from:
+
+- [outcome.missing](#examples): a runner lists what it finds after the examples only when every example passed.
+
+**[vary.acknowledged]** Experimental. A runner MUST NOT list an acknowledged finding, and the finding MUST NOT fail the run. A `goes in reverse order` line stands for every other order of a list, a `gets` line for one more item in a list and an `appears as` line for one more field in an object, and an example acknowledges a finding when its outcome lines cover every row the finding names and:
+
+- for a finding on an input, the example is on the same input and one of its `when` lines makes the same kind of change at the place of the finding;
+- for a finding on a variation of an example, the example has the same `for` line and the same `when` lines, compared as read, and a line of the right kind at that place, among them or one more;
+- for a finding on one of its own variations, one of its own `when` lines makes that kind of change at that place.
+
+Follows from:
+
+- [when.fit](#examples): how a place is named.
+- [outcome.coverage](#examples): which rows an example's outcome lines cover.
+
+**[vary.shown]** Experimental. A runner SHOULD show each finding once for each input or variation, with the row as it was and how it moved, and under it each change that moved it, in the order they are made.
 
 **[when.shown]** When an example with a `when` line fails because its outcome doesn't agree on some variations, a runner SHOULD show the variations that broke it, in the order they are made, and under each one what didn't agree ([when.shown.rows](#examples)). It shows each variation by what changed, not the whole input: each place it changed, named as a path from the input as [when.fit](#examples) names it, and how, with a value printed as [message.print](#messages) prints it:
 
@@ -4214,15 +4349,22 @@ A position, and a path with nothing in front, give one, and so do `goes in rever
 
 A `when` line MUST be made under the last item of the `for` line whose alias it reads, in its path or its value, and once, outside the `for` line, when it reads none of its aliases. A variation takes one choice from every line and makes all of them, and every combination MUST be made, in the order [when.variations.order](#examples) gives.
 
-**[when.variations.order]** The choices combine as if every line were made under the last item of the `for` line, with the first line changing slowest:
+**[when.variations.order]** The choices MUST combine as if every line were made under the last item of the `for` line, with the first line changing slowest:
 
 - Under an item with `every`, a variation takes one choice from what is made inside each item, and every combination is made, with the first item changing slowest.
 - Under an item with `one of`, the choices inside the first item come first, then those inside the second, and so on, and the other items stay as written.
 - Under a position, they are the choices inside that one item.
 
-The one exception is a line made outside an item with `every` that reaches two items or more, because it is made once there: a variation takes one choice from what is made inside the items and one from each such line, with the items changing slowest, and then those lines in the order they are written. So the variations have a fixed order, and a line that reads no alias is made once, however many items the `for` line reaches. A runner says the places a variation changed in the order its choices are made, apart from what [when.shown](#examples) moves.
+The one exception is a line made outside an item with `every` that reaches two items or more, because it is made once there: a variation takes one choice from what is made inside the items and one from each such line, with the items changing slowest, and then those lines in the order they are written. So the variations have a fixed order, and a line that reads no alias is made once, however many items the `for` line reaches. A runner SHOULD say the places a variation changed in the order its choices are made, apart from what [when.shown](#examples) moves.
 
-**[when.change]** `becomes` puts its value at each place it changes, in place of what is there, `null` included. `goes missing` removes each place it changes: a field leaves its object, and an item leaves its list, so `every d.approvers goes missing` leaves `[]`. `gets` adds its value to the list as a new item at the place chosen, counted among the items as written, so an item of the list that goes missing doesn't move that place. `appears as` adds its field to its object, with its value. A change inside a list or an object is made before a `gets` or an `appears as` on it. `goes in reverse order` puts the items of its list in reverse order, last of all, so a change to an item of the list, or to a place inside one, and a `gets` on the list itself, are made first, and the items then move with their changes: with `commits` holding `a` then `b`, `for: every pull_requests as pr, last of pr.commits as c` with `when: [c.verified becomes false, pr.commits goes in reverse order]` makes a variation where the changed `b` comes first. Everything else in the input stays as written.
+**[when.change]** Each change of a variation MUST be made as its word says, and everything else in the input MUST stay as written:
+
+- `becomes` puts its value at each place it changes, in place of what is there, `null` included.
+- `goes missing` removes each place it changes: a field leaves its object, and an item leaves its list, so `every d.approvers goes missing` leaves `[]`.
+- `gets` adds its value to the list as a new item at the place chosen, counted among the items as written, so an item of the list that goes missing doesn't move that place.
+- `appears as` adds its field to its object, with its value.
+
+A change inside a list or an object MUST be made before a `gets` or an `appears as` on it. `goes in reverse order` MUST put the items of its list in reverse order, last of all, so a change to an item of the list, or to a place inside one, and a `gets` on the list itself, are made first, and the items then move with their changes: with `commits` holding `a` then `b`, `for: every pull_requests as pr, last of pr.commits as c` with `when: [c.verified becomes false, pr.commits goes in reverse order]` makes a variation where the changed `b` comes first.
 
 **[when.fit]** A change that doesn't fit the input MUST fail the example with a message, and the example never passes. A change doesn't fit when:
 
@@ -4239,9 +4381,17 @@ So `becomes` and `goes missing` need the place to be there, and an input that ne
 
 **[when.fit.unchanged]** An example MUST also fail when every variation equals the input as written, as [value.equal](#values) compares values, like a `becomes` that sets the value already there, or a `goes in reverse order` on a list that is the same in reverse order, an empty list included. A variation that can't be compared with the input, like one that holds a number Ergo can't read, counts as equal to it. Some variations equal to the input are fine.
 
-**[when.limit]** An example makes at most 100 variations. One whose lines would make more fails with a message that says how many, like `this when makes 3486784401 variations; at most 100`, and no variation of it is run. The count is worked out from the sizes of the lists the lines reach, without making the variations, so it is exact however large it is. A runner never runs only some of them and never picks at random, so two runs of one policy always agree. A line that can't be read on the input ([when.fit](#examples)) is said first, and a place changed twice only when the count is within the limit.
+**[when.limit]** An example whose lines would make more than 100 variations MUST fail, and a runner MUST NOT run any of its variations. The runner MUST work out the count from the sizes of the lists the lines reach, without making the variations, so it is exact however large it is, and MUST NOT run only some of the variations or pick them at random, so two runs of one policy always agree. The message SHOULD say how many, like `this when makes 3486784401 variations; at most 100`. A line that can't be read on the input SHOULD be said first, and a place changed twice only when the count is within the limit.
 
-**[when.outcome]** For an example with a `when` line, a runner builds one report for each variation, with the example's params, and checks the example's outcome on each one with [outcome.match](#examples) and [outcome.coverage](#examples). It builds no report for the input as written and never checks the outcome on it, so an outcome that already holds there is fine. The example passes when its outcome passes on every variation. A message after `because` must equal the row's whole message on every variation, so when the message changes from one variation to the next, the example fails. A cause after `with cause` must equal the row's cause on every variation too. For [outcome.missing](#examples), a check line of an example that passed shows its check, as in any example.
+Follows from:
+
+- [when.fit](#examples), [when.fit.twice](#examples): a line that can't be read on the input, and a place changed twice.
+
+**[when.outcome]** For an example with a `when` line, a runner MUST build one report for each variation, with the example's params, and check the example's outcome on each one. It MUST NOT check the outcome on the input as written, and needs no report for it, so an outcome that already holds there is fine. The example MUST pass when its outcome passes on every variation, and fail otherwise. So a message after `because` and a cause after `with cause` have to agree with the row on every variation, and when the message changes from one variation to the next, the example fails. For [outcome.missing](#examples), a check line of an example that passed shows its check, as in any example.
+
+Follows from:
+
+- [outcome.match](#examples), [outcome.coverage](#examples): how an outcome is checked on a report.
 
 **[outcome.print]** The outcome a runner prints for a report MUST be `compliant` or `not compliant`, then each requirement as a heading with its status and a line for each row of its own checks, and its lines MUST be these:
 

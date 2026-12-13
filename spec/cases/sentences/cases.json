@@ -4202,6 +4202,7 @@
       {
         "description": "fails as absent whatever the field holds",
         "rules": ["sentence.phrase.one_of", "value.ref", "value.refs", "path.absent"],
+        "shown": ["value.ref"],
         "input": {"things": [{"id": "t1", "x": "a"}]},
         "results": [
           {
@@ -4289,6 +4290,7 @@
       {
         "description": "fails as null whatever the field holds",
         "rules": ["sentence.phrase.one_of", "value.ref", "value.refs", "path.null"],
+        "shown": ["value.ref"],
         "input": {"things": [{"id": "t1", "x": "a"}]},
         "results": [
           {
