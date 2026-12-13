@@ -12328,8 +12328,6 @@
         "rules": [
           "tally.walk",
           "for.roots",
-          "for.roots.message",
-          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -12637,7 +12635,6 @@
         "rules": [
           "tally.walk",
           "for.roots",
-          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -12945,8 +12942,6 @@
         "rules": [
           "tally.walk",
           "for.roots",
-          "for.roots.message",
-          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -13256,7 +13251,6 @@
         "rules": [
           "tally.walk",
           "for.roots",
-          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -13454,8 +13448,6 @@
         "rules": [
           "tally.walk",
           "for.roots",
-          "for.roots.message",
-          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -13612,7 +13604,6 @@
         "rules": [
           "tally.walk",
           "for.roots",
-          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -13769,8 +13760,6 @@
         "rules": [
           "tally.walk",
           "for.roots",
-          "for.roots.message",
-          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -13929,7 +13918,6 @@
         "rules": [
           "tally.walk",
           "for.roots",
-          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -14060,8 +14048,6 @@
         "rules": [
           "tally.walk",
           "for.roots",
-          "for.roots.message",
-          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -14254,7 +14240,6 @@
         "rules": [
           "tally.walk",
           "for.roots",
-          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -14447,8 +14432,6 @@
         "rules": [
           "tally.walk",
           "for.roots",
-          "for.roots.message",
-          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -14643,7 +14626,6 @@
         "rules": [
           "tally.walk",
           "for.roots",
-          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -14792,8 +14774,6 @@
         "rules": [
           "tally.walk",
           "for.roots",
-          "for.roots.message",
-          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -14935,7 +14915,6 @@
         "rules": [
           "tally.walk",
           "for.roots",
-          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -15077,8 +15056,6 @@
         "rules": [
           "tally.walk",
           "for.roots",
-          "for.roots.message",
-          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -15222,7 +15199,6 @@
         "rules": [
           "tally.walk",
           "for.roots",
-          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {
@@ -15338,8 +15314,6 @@
         "rules": [
           "tally.walk",
           "for.roots",
-          "for.roots.message",
-          "for.roots.phrases",
           "walk.right.fail"
         ],
         "input": {

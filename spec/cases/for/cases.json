@@ -7658,6 +7658,7 @@
         "rules": [
           "sentence.for.pick",
           "for.pick",
+          "for.pick.sorted_by",
           "for.inputs",
           "for.inputs.lists",
           "for.failed_items",
@@ -8153,6 +8154,7 @@
         "rules": [
           "sentence.for.pick",
           "for.pick",
+          "for.pick.sorted_by",
           "for.inputs",
           "for.failed_items"
         ],
@@ -8257,6 +8259,7 @@
         "rules": [
           "sentence.for.pick",
           "for.pick",
+          "for.pick.sorted_by",
           "for.inputs",
           "for.failed_items"
         ],
@@ -8364,6 +8367,7 @@
         "rules": [
           "sentence.for.pick",
           "for.pick",
+          "for.pick.sorted_by",
           "for.inputs",
           "for.failed_items"
         ],
@@ -8949,6 +8953,7 @@
         "rules": [
           "sentence.for.pick",
           "for.pick",
+          "for.pick.sorted_by",
           "for.inputs",
           "for.failed_items",
           "compare.alphabetical"
@@ -9006,9 +9011,11 @@
         "rules": [
           "sentence.for.pick",
           "for.pick",
+          "for.pick.sorted_by",
           "for.inputs",
           "for.failed_items"
         ],
+        "shown": ["for.pick.sorted_by"],
         "input": {
           "teams": [
             {
@@ -9302,6 +9309,7 @@
         "rules": [
           "sentence.for.pick",
           "for.pick",
+          "for.pick.sorted_by",
           "for.inputs",
           "for.failed_items",
           "time.format",
@@ -9354,6 +9362,7 @@
         "rules": [
           "sentence.for.pick",
           "for.pick",
+          "for.pick.sorted_by",
           "for.inputs",
           "for.failed_items",
           "time.fail"
@@ -9440,6 +9449,7 @@
         "rules": [
           "sentence.for.pick",
           "for.pick",
+          "for.pick.sorted_by",
           "for.inputs",
           "for.failed_items",
           "time.format"
@@ -77200,7 +77210,7 @@
     "cases": [
       {
         "description": "each item of the parent's list is read, and the entry is rel.os[].name",
-        "rules": ["walk.right", "walk.right.fail", "walk.right.inputs", "for.roots", "for.roots.message", "for.inputs", "tally.whose"],
+        "rules": ["walk.right", "walk.right.fail", "walk.right.inputs", "for.roots", "for.inputs", "tally.whose"],
         "input": {"rels": [{"kids": [{"rows": [{"v": "bob", "ws": [{"x": "bob"}]}]}], "os": [{"name": "ann"}, {"name": "bob"}]}]},
         "results": [
           {
@@ -100652,7 +100662,6 @@
         "rules": [
           "walk.right.fail",
           "for.roots",
-          "for.roots.message",
           "for.roots.phrases",
           "for.if_any"
         ],
@@ -102181,7 +102190,6 @@
         "rules": [
           "walk.right.fail",
           "for.roots",
-          "for.roots.message",
           "for.roots.earlier_alias",
           "for.roots.phrases",
           "for.if_any"
@@ -115245,7 +115253,6 @@
           "for.pick.second_item",
           "for.named_by",
           "for.roots",
-          "for.roots.message",
           "for.roots.earlier_alias",
           "for.try",
           "for.pass",

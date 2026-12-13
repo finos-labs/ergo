@@ -14174,7 +14174,6 @@
         "rules": [
           "for.walk",
           "for.roots",
-          "for.roots.message",
           "for.roots.phrases",
           "walk.lists",
           "walk.every",
@@ -62606,7 +62605,6 @@
         "description": "xs is empty, the alias is text and e is another text, so the that keeps nothing and the check passes",
         "rules": [
           "for.roots",
-          "for.roots.message",
           "for.roots.phrases",
           "for.if_any",
           "tally.field",
@@ -62772,7 +62770,6 @@
         "description": "xs is empty, the alias is 5 and e is 7, which the that keeps, and x isn't read, so the check passes",
         "rules": [
           "for.roots",
-          "for.roots.message",
           "for.roots.phrases",
           "for.if_any",
           "tally.field",
@@ -63404,7 +63401,6 @@
           "sentence.path.dynamic",
           "for.named_by",
           "for.roots",
-          "for.roots.message",
           "tally.whose",
           "tally.field",
           "tally.count",
@@ -64176,8 +64172,7 @@
           "for.inputs",
           "tally.whose",
           "for.roots",
-          "for.roots.message",
-          "for.roots.phrases",
+          "for.roots.item_names",
           "sentence.for.fail"
         ],
         "input": {

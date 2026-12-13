@@ -9545,6 +9545,7 @@
           "message.items",
           "walk.flaws",
           "walk.flaws.message",
+          "walk.flaws.root",
           "tally.walk"
         ],
         "input": {"cs": [{"id": "c1", "os": [{"name": "bob"}, {}], "rows": [{"v": "bob"}], "ms": [{"ws": [{"v": "bob"}]}]}]},

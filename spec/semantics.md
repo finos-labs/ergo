@@ -2604,7 +2604,7 @@ Known gaps: [OPEN.md](OPEN.md#sentences-the-spec-doesnt-say-enough-about-yet)
 
 <!-- end examples -->
 
-**[walk.flaws.root]** A root that is missing or `null` MUST fail the check as `absent` or `null`, whatever the list holds. A root that the phrase, a `whose` or a `that` reads as a list and that isn't one, or one of the wrong type for any other phrase, fails the check as `unusable`. A root is a `$params` or `$input` path, a field of the subject, a part, a parent's or a grandparent's part, or an alias, in an option of an `any_of` too.
+**[walk.flaws.root]** A root that is missing or `null` MUST fail the check as `absent` or `null`, whatever the list holds. A root that the phrase, a `whose` or a `that` reads as a list and that isn't one, or one of the wrong type for any other phrase, MUST fail the check as `unusable`, whatever the list holds. A root is a `$params` or `$input` path, a field of the subject, a part, a parent's or a grandparent's part, or an alias, in an option of an `any_of` too.
 
 **[walk.flaws.subject]** A path that starts at a subject that isn't an object or a list, `null` included, MUST fail the check as `not_an_object`, whatever the list holds.
 
@@ -2815,15 +2815,14 @@ Follows from:
 **[for.pick]** An item with a position MUST walk its path as [for.walk](#for) says, with an empty list allowed along the way, and pick one of the items its `whose` keeps in these steps. When an item fails at any step, nothing is picked.
 
 1. An item the `whose` can't decide fails the check with its cause.
-2. With `sorted by`, the items are ordered by the field read on each, the focus: numbers, RFC 3339 times and dates as [time.pass](#compare_time) compares them, or with `alphabetically` strings as [compare.alphabetical](#compare) does. A field that's missing fails its item as `absent`, a `null` one as `null`, one on an item that isn't an object as `not_an_object`, and any other the order can't use as `unusable`. When numbers, times and dates mix, the items of the first kind in that order are kept and the others fail as `unusable`. Without `sorted by`, the order is the walk's.
+2. The items are ordered as [for.pick.sorted_by](#for) says.
 3. The position counts from 1, from the start of that order, or from its end with `last of` and `from last`. A position past the end, an empty list included, fails the check as `absent`.
 4. When another item's field equals the picked item's, the check fails as `ambiguous`.
 5. Otherwise the alias stands for the picked item, tried as an `every` over that one item.
 
 Follows from:
 
-- [time.pass](#compare_time): how times and dates are ordered.
-- [compare.alphabetical](#compare): how strings are ordered with `alphabetically`.
+- [for.pick.sorted_by](#for): how the items are ordered.
 - [for.try](#for): how the picked item is tried.
 - [for.pick.failures](#for): what `failures` holds for a position past the end and for a tie.
 - [for.pick.second_item](#for): a pick that reads the first item's alias.
@@ -2839,6 +2838,25 @@ Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 | `for: last of tags as tag`<br>`tag is "v2"`                                            | `{"releases": [{"id": "r1", "tags": ["v10", "v2"]}]}`                                       | satisfied                                          |
 | `for: first of owners sorted by name alphabetically as owner`<br>`owner.name is "Zoe"` | `{"teams": [{"id": "t1", "owners": [{"name": "adam"}, {"name": "Zoe"}, {"name": "bob"}]}]}` | satisfied                                          |
 | `for: first of owners sorted by name alphabetically as owner`<br>`owner.name is "Zoe"` | `{"teams": [{"id": "t1", "owners": [{"name": "Zoe"}, {"name": "Zoe"}, {"name": "adam"}]}]}` | ambiguous, item 1 and item 2 of owners tie on name |
+
+<!-- end examples -->
+
+**[for.pick.sorted_by]** With `sorted by`, the items MUST be ordered by the field read on each, the focus: numbers, RFC 3339 times and dates as [time.pass](#compare_time) compares them, or with `alphabetically` strings as [compare.alphabetical](#compare) does. A field that's missing fails its item as `absent`, a `null` one as `null`, one on an item that isn't an object as `not_an_object`, and any other the order can't use as `unusable`. When numbers, times and dates mix, the items of the first kind in that order are kept and the others fail as `unusable`. Without `sorted by`, the order is the walk's.
+
+Follows from:
+
+- [time.pass](#compare_time): how times and dates are ordered.
+- [compare.alphabetical](#compare): how strings are ordered with `alphabetically`.
+
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
+
+<!-- examples: for.pick.sorted_by -->
+
+**Examples**
+
+| Check                                                                                  | Input                                                                 | Result                                                  |
+|----------------------------------------------------------------------------------------|-----------------------------------------------------------------------|---------------------------------------------------------|
+| `for: first of owners sorted by name alphabetically as owner`<br>`owner.name is "Zoe"` | `{"teams": [{"id": "t1", "owners": [{"name": "Zoe"}, {"name": 7}]}]}` | unusable, item 2 of owners: name is 7, which isn't text |
 
 <!-- end examples -->
 
@@ -3195,13 +3213,15 @@ Follows from:
 
 - [problems.all_said](#which-problems-a-message-says): every problem is said, and the cause is the worst of them.
 
-Known gaps: [OPEN.md](OPEN.md#differs-from-the-general-rules)
+Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ) and [differs from the general rules](OPEN.md#differs-from-the-general-rules)
 
 **[for.roots.failures]** The row's `failures` SHOULD list every item that failed under its sentence, also when the message names a root once.
 
 Follows from:
 
 - [for.roots.message](#for): a root is said once.
+
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 
 **[for.roots.message]** The message SHOULD say what [problems.all_said](#which-problems-a-message-says) gives, in this order:
 

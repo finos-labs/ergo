@@ -1379,11 +1379,23 @@ Follows from:
 - [sentence.phrase.ignoring.steps](#phrases): a list read from a path after the words.
 - [sentence.phrase.ignoring.phrases](#phrases), [sentence.phrase.ignoring.sides](#phrases): the phrases and the sides that can't take the words.
 
-**[sentence.phrase.ignoring.steps]** With the words, a list read from a path MUST have one step at most, where each name, key, position and `named by` step counts, `it` and a part's name included, and `$input` and `$params` don't. This depends only on what is written, never on the input. A list read from a path of more than one step MUST be written wrong, with the problem `"is in" can't take "ignoring case" yet`, or `"is not in" can't take "ignoring case" yet` for the `not` forms, where `ignoring case` stands for the words written.
+**[sentence.phrase.ignoring.steps]** With the words `ignoring case`, `ignoring surrounding spaces` or `ignoring case and surrounding spaces`, a list read from a path MUST have one step at most, where each name, key, position and `named by` step counts, `it` and a part's name included, and `$input` and `$params` don't. This depends only on what is written, never on the input. A list read from a path of more than one step MUST be written wrong, with the problem `"is in" can't take "ignoring case" yet`, or `"is not in" can't take "ignoring case" yet` for the `not` forms, where `ignoring case` stands for the words written.
 
-**[sentence.phrase.ignoring.phrases]** The words after any other phrase than those [text.ignoring](semantics.md#text-ignoring-case-and-surrounding-spaces) lists, apart from `within` and the phrases named below, like `is at least` or `matches`, MUST be written wrong, with the problem `"is at least" can't take "ignoring case"`, where `ignoring case` stands for the words written. The words after `within` MUST be written wrong too, and the problem SHOULD be `"within" can't take "ignoring case"`. `contains`, `starts with`, `ends with`, their negated forms and `is alphabetically ...` don't take the words yet, so a sentence that ends with them after one of those MUST be written wrong.
+Follows from:
 
-**[sentence.phrase.ignoring.sides]** A written value that isn't text, and a `plus`, `count of` or `sum of` on either side, MUST be written wrong, and their problems SHOULD be `"ignoring case" takes text`, and `"ignoring case" can't take a "count of", a "sum of" or a "plus"` on the right or `"ignoring case" can't follow a "count of", a "sum of" or a "plus"` on the left.
+- [sentence.phrase.ignoring](#phrases): the words, and the phrases that take them.
+
+**[sentence.phrase.ignoring.phrases]** With the words `ignoring case`, `ignoring surrounding spaces` or `ignoring case and surrounding spaces` after any other phrase than those [text.ignoring](semantics.md#text-ignoring-case-and-surrounding-spaces) lists, apart from `within` and the phrases named below, like `is at least` or `matches`, the words MUST be written wrong, with the problem `"is at least" can't take "ignoring case"`, where `ignoring case` stands for the words written. The words after `within` MUST be written wrong too, and the problem SHOULD be `"within" can't take "ignoring case"`. `contains`, `starts with`, `ends with`, their negated forms and `is alphabetically ...` don't take the words yet, so a sentence that ends with them after one of those MUST be written wrong.
+
+Follows from:
+
+- [sentence.phrase.ignoring](#phrases): the words, and the phrases that take them.
+
+**[sentence.phrase.ignoring.sides]** With the words `ignoring case`, `ignoring surrounding spaces` or `ignoring case and surrounding spaces`, a written value that isn't text, and a `plus`, `count of` or `sum of` on either side, MUST be written wrong, and their problems MUST be `"ignoring case" takes text`, and `"ignoring case" can't take a "count of", a "sum of" or a "plus"` on the right or `"ignoring case" can't follow a "count of", a "sum of" or a "plus"` on the left, where `ignoring case` stands for the words written.
+
+Follows from:
+
+- [sentence.phrase.ignoring](#phrases): the words, and the phrases that take them.
 
 **[sentence.phrase.one_of]** The forms are `<path> is one of <values>`, `<path> is not one of <values>`, `<path> is in <path>` and `<path> is not in <path>`. `is one of` and `is in` MUST read the same, and so MUST their negated forms, so either can take written values or a path. The check MUST pass when the field equals one of the values, or none of them. Both forms MUST fail as `absent` on a missing field, as `null` on a `null` one, even when the values include `null`, and as `unusable` on one of the wrong type. The values have one type, leaving `null` aside, so written values of more than one type MUST be written wrong, with `values of mixed types`, and a list read from a path whose values have more than one type MUST fail the check as `unusable`. An empty list can't be written. A list read from a path that isn't a list MUST fail the check as `unusable`, and an empty one MUST fail `is in` as `value` and pass `is not in`. The report SHOULD print `is one of` before written values and `is in` before a path, usually `$params`: `type is one of "development", "test"`, `author is in $params.external_contributors`.
 
