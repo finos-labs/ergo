@@ -244,7 +244,11 @@ fn with_words(text: &str, mut named: Vec<Token>) -> Vec<Token> {
         }
         words_between(&chars, at, start, &mut out);
         at = end;
-        out.push(Token { start, end, ..token });
+        out.push(Token {
+            start,
+            end,
+            ..token
+        });
     }
     words_between(&chars, at, chars.len(), &mut out);
     out
