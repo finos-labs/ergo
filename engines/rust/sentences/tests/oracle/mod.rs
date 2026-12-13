@@ -2392,6 +2392,8 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ),
     ("meta.cov", "meta.cov"),
     ("things whose due is a date", "things whose due is a date"),
+    ("deploys", "deploys"),
+    ("every commit.reviews", "every commit.reviews"),
 ];
 
 pub const FROM_ERRORS: &[(&str, &[&str])] = &[

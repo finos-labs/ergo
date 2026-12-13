@@ -14059,6 +14059,160 @@
     ]
   },
   {
+    "description": "a chain of three subjects is read, and a fourth subject below it is written wrong",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "artifact": {
+          "from": "artifacts",
+          "identified_by": "id"
+        },
+        "pull_request": {
+          "from": "every artifact.pulls",
+          "identified_by": "id"
+        },
+        "commit": {
+          "from": "every pull_request.commits",
+          "identified_by": "sha"
+        },
+        "review": {
+          "from": "every commit.reviews",
+          "identified_by": "by"
+        }
+      },
+      "requirements": {
+        "third": {
+          "subject": "commit",
+          "checks": {
+            "c": "verified is true"
+          }
+        },
+        "fourth": {
+          "subject": "review",
+          "checks": {
+            "c": "approved is true"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "checks the commit at the third level, with both its ancestors under in, and fails only the requirement on the review at the fourth level as written wrong",
+        "rules": [
+          "sentence.subject.depth",
+          "subjects.chain.levels",
+          "subjects.chain.levels.in",
+          "subjects.chain.levels.limit"
+        ],
+        "input": {
+          "artifacts": [
+            {
+              "id": "a1",
+              "pulls": [
+                {
+                  "id": "p1",
+                  "commits": [
+                    {
+                      "sha": "c1",
+                      "verified": true,
+                      "reviews": [
+                        {
+                          "by": "ann",
+                          "approved": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "status": {
+          "third": "met",
+          "fourth": "not_met"
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.review.from",
+                "value": [
+                  "a chain of more than three subjects isn't supported yet"
+                ]
+              }
+            ],
+            "passed": false,
+            "requirement": "fourth",
+            "subject": {
+              "id": null,
+              "type": "review"
+            },
+            "message": "subjects.review.from: a chain of more than three subjects isn't supported yet"
+          },
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "third",
+            "subject": {
+              "id": null,
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/artifacts/0/pulls/0/commits/0/verified"
+                ],
+                "name": "verified",
+                "value": true
+              }
+            ],
+            "passed": true,
+            "requirement": "third",
+            "subject": {
+              "id": "c1",
+              "in": {
+                "artifact": "a1",
+                "pull_request": "p1"
+              },
+              "type": "commit"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a from line with every",
     "policy": {
       "ergo_spec": "{{spec}}",

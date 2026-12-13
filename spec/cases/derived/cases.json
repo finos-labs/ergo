@@ -6661,6 +6661,309 @@
     ]
   },
   {
+    "description": "a bare name on the right of a count of or a sum of is the subject's field, not the input's",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "deploy": {
+          "from": "deploys",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "deploy",
+          "checks": {
+            "c": "sum of stages.usd equals total_usd",
+            "d": "count of stages is at least min_stages"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "passes when the subject's own fields agree, though the input's fields of the same names don't",
+        "rules": [
+          "sentence.argument.subject",
+          "sentence.resolve.root"
+        ],
+        "input": {
+          "total_usd": 6,
+          "min_stages": 3,
+          "deploys": [
+            {
+              "id": "d1",
+              "stages": [
+                {
+                  "usd": 2
+                },
+                {
+                  "usd": 3
+                }
+              ],
+              "total_usd": 5,
+              "min_stages": 2
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/deploys/0/stages/0/usd",
+                  "/deploys/0/stages/1/usd"
+                ],
+                "name": "sum of stages.usd",
+                "value": 5
+              },
+              {
+                "locations": [
+                  "/deploys/0/stages/0/usd",
+                  "/deploys/0/stages/1/usd"
+                ],
+                "name": "stages[].usd",
+                "value": [
+                  2,
+                  3
+                ]
+              },
+              {
+                "locations": [
+                  "/deploys/0/total_usd"
+                ],
+                "name": "total_usd",
+                "value": 5
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "d1",
+              "type": "deploy"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "d",
+            "inputs": [
+              {
+                "locations": [
+                  "/deploys/0/stages/0",
+                  "/deploys/0/stages/1"
+                ],
+                "name": "count of stages",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/deploys/0/stages/0",
+                  "/deploys/0/stages/1"
+                ],
+                "name": "stages[]",
+                "value": [
+                  {
+                    "usd": 2
+                  },
+                  {
+                    "usd": 3
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/deploys/0/min_stages"
+                ],
+                "name": "min_stages",
+                "value": 2
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "d1",
+              "type": "deploy"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the subject has no such field, though the input has one",
+        "rules": [
+          "sentence.argument.subject",
+          "sentence.resolve.root"
+        ],
+        "input": {
+          "total_usd": 5,
+          "min_stages": 2,
+          "deploys": [
+            {
+              "id": "d2",
+              "stages": [
+                {
+                  "usd": 2
+                },
+                {
+                  "usd": 3
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/deploys/0/stages/0/usd",
+                      "/deploys/0/stages/1/usd"
+                    ],
+                    "name": "sum of stages.usd",
+                    "value": 5
+                  },
+                  {
+                    "locations": [
+                      "/deploys/0"
+                    ],
+                    "name": "total_usd",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "total_usd is missing",
+                "name": "sum of stages.usd equals total_usd"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/deploys/0/stages/0/usd",
+                  "/deploys/0/stages/1/usd"
+                ],
+                "name": "sum of stages.usd",
+                "value": 5
+              },
+              {
+                "locations": [
+                  "/deploys/0/stages/0/usd",
+                  "/deploys/0/stages/1/usd"
+                ],
+                "name": "stages[].usd",
+                "value": [
+                  2,
+                  3
+                ],
+                "outcome": "usable"
+              },
+              {
+                "locations": [
+                  "/deploys/0"
+                ],
+                "name": "total_usd",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "total_usd is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "d2",
+              "type": "deploy"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "d",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/deploys/0/stages/0",
+                      "/deploys/0/stages/1"
+                    ],
+                    "name": "count of stages",
+                    "value": 2
+                  },
+                  {
+                    "locations": [
+                      "/deploys/0"
+                    ],
+                    "name": "min_stages",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/d"
+                ],
+                "message": "min_stages is missing",
+                "name": "count of stages is at least min_stages"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/deploys/0/stages/0",
+                  "/deploys/0/stages/1"
+                ],
+                "name": "count of stages",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/deploys/0/stages/0",
+                  "/deploys/0/stages/1"
+                ],
+                "name": "stages[]",
+                "value": [
+                  {
+                    "usd": 2
+                  },
+                  {
+                    "usd": 3
+                  }
+                ],
+                "outcome": "usable"
+              },
+              {
+                "locations": [
+                  "/deploys/0"
+                ],
+                "name": "min_stages",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "min_stages is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "d2",
+              "type": "deploy"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a path plus a number on the left",
     "policy": {
       "ergo_spec": "{{spec}}",
@@ -8065,6 +8368,157 @@
             "subject": {
               "id": "r1",
               "type": "release"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a number or an elapsed time can be the first term of a plus",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "deploy": {
+          "from": "deploys",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "deploy",
+          "checks": {
+            "c": "1 plus days elapsed from started to ended is 3",
+            "d": "days elapsed from started to ended plus count of stages is 3"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "adds the terms and passes when they add up to 3",
+        "rules": [
+          "sentence.forms",
+          "sentence.derived.plus",
+          "sentence.derived.elapsed",
+          "tally.inputs"
+        ],
+        "input": {
+          "deploys": [
+            {
+              "id": "d1",
+              "started": 0,
+              "ended": 172800,
+              "stages": [
+                {
+                  "usd": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/deploys/0/started",
+                  "/deploys/0/ended"
+                ],
+                "name": "1 plus days elapsed from started to ended",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/deploys/0/started",
+                  "/deploys/0/ended"
+                ],
+                "name": "days elapsed from started to ended",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/deploys/0/started"
+                ],
+                "name": "started",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "/deploys/0/ended"
+                ],
+                "name": "ended",
+                "value": 172800
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "d1",
+              "type": "deploy"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "d",
+            "inputs": [
+              {
+                "locations": [
+                  "/deploys/0/started",
+                  "/deploys/0/ended",
+                  "/deploys/0/stages/0"
+                ],
+                "name": "days elapsed from started to ended plus count of stages",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/deploys/0/started",
+                  "/deploys/0/ended"
+                ],
+                "name": "days elapsed from started to ended",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/deploys/0/started"
+                ],
+                "name": "started",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "/deploys/0/ended"
+                ],
+                "name": "ended",
+                "value": 172800
+              },
+              {
+                "locations": [
+                  "/deploys/0/stages/0"
+                ],
+                "name": "count of stages",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/deploys/0/stages/0"
+                ],
+                "name": "stages[]",
+                "value": [
+                  {
+                    "usd": 2
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "d1",
+              "type": "deploy"
             }
           }
         ]
