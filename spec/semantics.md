@@ -371,10 +371,10 @@ Follows from:
 
 **Examples**
 
-| Check               | Input                                                           | Result                                                             |
-|---------------------|-----------------------------------------------------------------|--------------------------------------------------------------------|
-| `x is in $params.l` | `{"things": [{"id": "t1", "x": 3}]}`<br>params: `{"l": [1, 2]}` | value, x is 3, and $params.l is [1, 2]<br>inputs: `x`, `$params.l` |
-| `x is in $input.l`  | `{"things": [{"id": "t1", "x": 1}]}`<br>params: `{}`            | absent, $input.l is missing<br>inputs: `x`, `$input.l`             |
+| Check               | Input                                                           | Result                                 |
+|---------------------|-----------------------------------------------------------------|----------------------------------------|
+| `x is in $params.l` | `{"things": [{"id": "t1", "x": 3}]}`<br>params: `{"l": [1, 2]}` | value, x is 3, and $params.l is [1, 2] |
+| `x is in $input.l`  | `{"things": [{"id": "t1", "x": 1}]}`<br>params: `{}`            | absent, $input.l is missing            |
 
 <!-- end examples -->
 
@@ -2942,11 +2942,11 @@ Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#whe
 
 **Examples**
 
-| Check                                                     | Input                                                                               | Result                                                                                                    |
-|-----------------------------------------------------------|-------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------|
-| `for: every batches as b`<br>`b named by key is 9`        | `{"releases": [{"id": "r1", "key": "k1", "batches": [{"k1": 9}, {"k1": [1, 2]}]}]}` | unusable, item 2 of batches: b named by key is [1, 2], which isn't a number<br>inputs: `batches[]`, `key` |
-| `for: every m as x`<br>`item 3 of x.q is 1`               | `{"items": [{"id": "t1", "m": [{"q": [{"z": 1}]}]}]}`                               | absent, item 1 of m: item 3 of x.q is missing<br>inputs: `m[]`                                            |
-| `for: every xs as x`<br>`every "#rows".n is at least x.v` | `{"things": [{"id": "t1", "#rows": [{"n": 1, "z": 2}], "xs": [{"v": 5, "w": 7}]}]}` | value, item 1 of xs: item 1 of "#rows": n is 1, and x.v is 5<br>inputs: `"#rows"[].n`, `xs[]`             |
+| Check                                                     | Input                                                                               | Result                                                                      |
+|-----------------------------------------------------------|-------------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
+| `for: every batches as b`<br>`b named by key is 9`        | `{"releases": [{"id": "r1", "key": "k1", "batches": [{"k1": 9}, {"k1": [1, 2]}]}]}` | unusable, item 2 of batches: b named by key is [1, 2], which isn't a number |
+| `for: every m as x`<br>`item 3 of x.q is 1`               | `{"items": [{"id": "t1", "m": [{"q": [{"z": 1}]}]}]}`                               | absent, item 1 of m: item 3 of x.q is missing                               |
+| `for: every xs as x`<br>`every "#rows".n is at least x.v` | `{"things": [{"id": "t1", "#rows": [{"n": 1, "z": 2}], "xs": [{"v": 5, "w": 7}]}]}` | value, item 1 of xs: item 1 of "#rows": n is 1, and x.v is 5                |
 
 <!-- end examples -->
 
