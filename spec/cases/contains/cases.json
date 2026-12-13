@@ -6,6 +6,7 @@
       {
         "description": "passes when the list contains it",
         "rules": ["contains.pass", "sentence.print.canonical"],
+        "shown": ["contains.pass"],
         "input": {"things": [{"id": "t1", "x": ["b", "a"]}]},
         "results": [
           {
@@ -90,6 +91,7 @@
       {
         "description": "fails as value on an empty list",
         "rules": ["contains.pass", "contains.fail"],
+        "shown": ["contains.fail"],
         "input": {"things": [{"id": "t1", "x": []}]},
         "results": [
           {
@@ -350,6 +352,7 @@
       {
         "description": "passes on 1.0, because numbers compare by value",
         "rules": ["contains.pass", "value.equal"],
+        "shown": ["contains.pass"],
         "input": {"things": [{"id": "t1", "x": [2, 1.0]}]},
         "results": [
           {
@@ -637,6 +640,7 @@
       {
         "description": "passes on an empty list",
         "rules": ["contains.pass"],
+        "shown": ["contains.pass"],
         "input": {"things": [{"id": "t1", "x": []}]},
         "results": [
           {
@@ -663,6 +667,7 @@
       {
         "description": "fails as unusable on a list of another type, which can't hold it",
         "rules": ["contains.fail"],
+        "shown": ["contains.fail"],
         "input": {"things": [{"id": "t1", "x": [1, 2]}]},
         "results": [
           {
@@ -823,6 +828,7 @@
       {
         "description": "fails as absent when the field is missing, instead of passing",
         "rules": ["contains.fail", "path.absent"],
+        "shown": ["contains.fail"],
         "input": {"things": [{"id": "t1"}]},
         "results": [
           {

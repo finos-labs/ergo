@@ -1339,19 +1339,64 @@ Follows from:
 
 <!-- end examples -->
 
-**[contains.pass]** `includes` passes when its path ends `found`, the value is a list, and an item [equals](#values) the value, or with a list of values, when each of them equals an item. `excludes` passes when its path ends `found`, the value is a list, and no item equals the value, or any of the values. So an empty list fails `includes` and passes `excludes`.
+**[contains.pass]** `includes` MUST pass when its path ends `found`, the value is a list whose items are of the type of the values, leaving `null` aside, and an item [equals](#values) the value, or with a list of values, when each of them equals an item. `excludes` MUST pass when its path ends `found`, the value is such a list, and no item equals the value, or any of the values. So an empty list fails `includes` and passes `excludes`.
 
-**[contains.fail]** Both fail with the path's outcome as their cause when the path ends anything but `found`, and with `unusable` when the value isn't a list, a string or an object included, or when its items and the values have more than one type, leaving `null` aside. Otherwise they fail with `value`. An empty list holds no type, so it fails `includes` with `value`.
+Follows from:
+
+- [contains.value](#includes-and-excludes): the field's items and the values have one type, leaving `null` aside.
+
+<!-- examples: contains.pass -->
+
+**Examples**
+
+| Check                    | Input                                         | Result    |
+|--------------------------|-----------------------------------------------|-----------|
+| `x contains "a"`         | `{"things": [{"id": "t1", "x": ["b", "a"]}]}` | satisfied |
+| `x contains 1`           | `{"things": [{"id": "t1", "x": [2, 1.0]}]}`   | satisfied |
+| `x does not contain "a"` | `{"things": [{"id": "t1", "x": []}]}`         | satisfied |
+
+<!-- end examples -->
+
+**[contains.fail]** When the values can be read and used, both MUST fail with the path's outcome as their cause when the path ends anything but `found`, and with `unusable` when the value isn't a list, a string or an object included, or when its items and the values have more than one type, leaving `null` aside. Otherwise they MUST fail with `value`. An empty list holds no type, so it MUST fail `includes` with `value`.
+
+Follows from:
+
+- [value.ref](#values): a ref to the values that ends anything but `found` fails the check with its outcome, whatever the field holds.
+- [contains.value](#includes-and-excludes): values that can't be used fail the check as `unusable`, whatever the field holds.
+
+<!-- examples: contains.fail -->
+
+**Examples**
+
+| Check                    | Input                                     | Result                                            |
+|--------------------------|-------------------------------------------|---------------------------------------------------|
+| `x contains "a"`         | `{"things": [{"id": "t1", "x": []}]}`     | value, x is []                                    |
+| `x does not contain "a"` | `{"things": [{"id": "t1", "x": [1, 2]}]}` | unusable, x is [1, 2], which isn't a list of text |
+| `x does not contain "a"` | `{"things": [{"id": "t1"}]}`              | absent, x is missing                              |
+
+<!-- end examples -->
 
 ## `includes_some` and `not_includes_all`
 
 `includes_some` takes a path and a list of values, and asks whether the field is a list that contains at least one of them. `not_includes_all` asks whether it's a list that lacks at least one of them. They're what the sentences `contains some of` and `does not contain all of` read into.
 
-**[contains_some.values]** The values are as [contains.value](#includes-and-excludes) says for a list of values: at least one item, all of one type, and read through a ref when it's a ref.
+**[contains_some.values]** Their values MUST be read and used as [contains.value](#includes-and-excludes) says for a list of values.
 
-**[contains_some.pass]** `includes_some` passes when its path ends `found`, the value is a list, and some item [equals](#values) one of the values. `not_includes_all` passes when its path ends `found`, the value is a list, and one of the values equals no item. So an empty list fails `includes_some` and passes `not_includes_all`.
+Follows from:
 
-**[contains_some.fail]** Both fail as [contains.fail](#includes-and-excludes) says for `includes` and `excludes`: with the path's outcome as their cause when the path ends anything but `found`, with `unusable` when the value isn't a list or its items and the values have more than one type, leaving `null` aside, and with `value` otherwise.
+- [contains.value](#includes-and-excludes): the list has at least one item, all of one type, and is read through a ref when it's a ref.
+
+**[contains_some.pass]** `includes_some` MUST pass when its path ends `found`, the value is a list whose items are of the type of the values, leaving `null` aside, and some item [equals](#values) one of the values. `not_includes_all` MUST pass when its path ends `found`, the value is such a list, and one of the values equals no item. So an empty list fails `includes_some` and passes `not_includes_all`.
+
+Follows from:
+
+- [contains.value](#includes-and-excludes): the field's items and the values have one type, leaving `null` aside.
+
+**[contains_some.fail]** Both MUST fail as [contains.fail](#includes-and-excludes) says for `includes` and `excludes`.
+
+Follows from:
+
+- [contains.fail](#includes-and-excludes): the path's outcome when the path ends anything but `found`, `unusable` when the value isn't a list or its items and the values have more than one type, leaving `null` aside, and `value` otherwise.
 
 ## `compare`
 
