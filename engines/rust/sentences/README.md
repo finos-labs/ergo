@@ -14,6 +14,13 @@ pub fn parse_path(line: &str) -> Result<Path, Vec<SyntaxError>>;
 pub fn parse_when(line: &str) -> Result<WhenLine, Vec<SyntaxError>>;
 pub fn parse_example_for(line: &str) -> Result<ExampleForLine, Vec<SyntaxError>>;
 
+pub fn check_tokens(line: &str) -> Option<Vec<Token>>;
+pub fn for_tokens(line: &str) -> Option<Vec<Token>>;
+pub fn from_tokens(line: &str) -> Option<Vec<Token>>;
+pub fn path_tokens(line: &str) -> Option<Vec<Token>>;
+pub fn when_tokens(line: &str) -> Option<Vec<Token>>;
+pub fn example_for_tokens(line: &str) -> Option<Vec<Token>>;
+
 pub fn check_problems(check: &Check, aliases: &[&str]) -> Vec<String>;
 pub fn check_self_problems(check: &Check, aliases: &[&str]) -> Vec<String>;
 pub fn for_problems(line: &ForLine, aliases: &[&str]) -> Vec<String>;
@@ -39,7 +46,7 @@ pub fn rust_pattern(pattern: &str) -> Option<String>;
 ## Using it
 
 ```rust
-use ergo_policy_sentences::{check_problems, parse_check, print_check};
+use ergo_policy_sentences::{check_problems, check_tokens, parse_check, print_check, Token, TokenKind};
 
 let check = parse_check("approvals   is at least 2").unwrap();
 assert!(check_problems(&check, &[]).is_empty());
@@ -56,6 +63,11 @@ let stopped = parse_check("approved_by is a non empty string").unwrap_err();
 assert_eq!(stopped[0].message, "doesn't parse");
 assert_eq!(stopped[0].column, Some(18));
 assert_eq!(stopped[0].expected, ["boolean", "date", "list", "non-empty", "number", "object", "string", "time"]);
+assert_eq!(stopped[0].place.range(), Some(17..20));
+
+let tokens = check_tokens("approvals is at least 2").unwrap();
+assert_eq!(tokens[0], Token { start: 0, end: 9, kind: TokenKind::Start });
+assert_eq!(tokens[4], Token { start: 22, end: 23, kind: TokenKind::Number });
 ```
 
 An editor reads each line with the `parse_` function for its kind, shows the `SyntaxError`s of a line that doesn't read, and the `_problems` of one that does.
@@ -74,11 +86,13 @@ An editor reads each line with the `parse_` function for its kind, shows the `Sy
 - When a line is only a path, the message is what's wrong with the path, like `"and" is a word of the grammar: write ".and"`, or `nothing after the path at column N` when nothing is. A `from` line that reads as a `for` item says `an item starts with "every", "some" or a position`. Both are what `ergo.rego` says.
 - `parse_when` and `parse_example_for` read an example's `when` and `for` lines, which `ergo.rego` doesn't read, with a check's messages where the same rule applies. They refuse `some`, `whose`, `that`, `distinct`, `sorted by` and `, if any,` with a message that names each, like `in a when line, write one of instead of some`. `when_problems` and `example_for_problems` give the rules that need only the tree, like `unknown name $foo`, `d is given twice` or `a when line changes the input, never $params`, and `unread_aliases` names each alias of a `for` line that neither its second item nor a `when` line reads.
 - Reading takes time in proportion to the length of the line, so a long pasted line doesn't stall an editor.
+- The parts of a tree that name something keep where they are written: a `Path` and each of its parts, in `places`, a field written in front of its list with `of`, each alias after `as`, and each written value and number. A `Place` counts characters of the trimmed line from 0, with the end left out, so a part that starts at `s` is at column `s + 1`. A character is a Unicode scalar value, a Rust `char`, and a position in the Language Server Protocol counts UTF-16 code units, so a language server converts between them. A place isn't part of what a line says: every place equals every other, hashes to nothing and is never serialized, so a tree compares, hashes and turns into JSON as if it had none. A tree built by hand or read from JSON has no places. A `doesn't parse` has a `place` too: the word the reading stopped at, up to the next space or to the end of a string that starts there, and empty when the reading stopped at the end of the line.
+- The `_tokens` functions read a line with its `parse_` function and give its words in order, each as a `Token { start, end, kind }` with `start` and `end` counted like a place, or `None` when the line doesn't read. `kind` says what the word is: `Word` for a word of the grammar, `Start` for the first name of a path, `Key` for a later one and for every name of a field written in front of its list with `of`, and `Dollar`, `Alias`, `ValueName`, `Number`, `Text`, `Boolean` or `Null`. Every word of the line is in one token, and only spaces and the `.`, `,`, `[` and `]` between words are left out. The words of the grammar aren't kept in the tree: a token for one is a word between the parts the tree has places for.
 - `invalid pattern` follows RE2, which `ergo.rego` uses: `regex-syntax` does the parsing, with fixes for the places where RE2 differs (`\Q...\E`, a `{` that is not a repeat, flags other than `i`, `m`, `s` and `U`, a repeat of a repeat, and repeat counts above 1000). `rust_pattern` gives the pattern as the `regex` crate should read it, or `None` when RE2 rejects it, with RE2's ASCII-only `\d`, `\w`, `\s` and `\b`. The engine matches with it.
 
 ## The tree
 
-Every type derives `Debug`, `Clone`, `PartialEq`, `Eq` and `Hash`, and `SyntaxError` is also a `std::error::Error` whose `Display` is its message. With the `serde` feature, which is off by default, they also derive `Serialize` and `Deserialize`.
+Every type derives `Debug`, `Clone`, `PartialEq`, `Eq` and `Hash`, but `Place`, `Places` and `PathPlaces` equal every other value of their type and hash to nothing, and `SyntaxError` is also a `std::error::Error` whose `Display` is its message. With the `serde` feature, which is off by default, they also derive `Serialize` and `Deserialize`, apart from the places and the tokens.
 
 | Type             | ABNF rule                       | Example                                                      |
 | ---------------- | ------------------------------- | ------------------------------------------------------------ |
@@ -116,6 +130,11 @@ Every type derives `Debug`, `Clone`, `PartialEq`, `Eq` and `Hash`, and `SyntaxEr
 | `ExampleForItem` | `example-for-item`              | `one of deployments as d`, `last of deployments as d`        |
 | `Side`           | none                            | where a path is printed: left of a phrase, or right of it    |
 | `SyntaxError`    | none                            | `unclosed quote at column 14`                                |
+| `Place`          | none                            | where a part is written, like `0..3` for `x.y` in `x.y is 1` |
+| `Places`         | none                            | where each of several parts is written                       |
+| `PathPlaces`     | none                            | where a path, its start and each of its steps are written    |
+| `Token`          | none                            | a word of a line, where it is written and what it is         |
+| `TokenKind`      | none                            | `Word`, `Start`, `Key`, `Dollar`, `Number`, `Text`           |
 
 The tree is not part of the spec and carries no promise of staying the same yet.
 

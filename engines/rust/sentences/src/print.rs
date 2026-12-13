@@ -338,7 +338,9 @@ fn position_text(position: &Position) -> String {
     match position {
         Position::First => "first of ".to_string(),
         Position::Last => "last of ".to_string(),
-        Position::Item { number, from_last } => {
+        Position::Item {
+            number, from_last, ..
+        } => {
             format!(
                 "item {number}{} of ",
                 if *from_last { " from last" } else { "" }
@@ -367,6 +369,7 @@ fn path_text_with(path: &Path, side: Side, aliases: &[&str], own: bool, lift: bo
             Some(Position::Item {
                 number: increment(number),
                 from_last: false,
+                place: Place::default(),
             })
         }
         _ => None,
@@ -470,7 +473,7 @@ fn elapsed_text(elapsed: &Elapsed, aliases: &[&str], own: bool) -> String {
 fn term_text(term: &Term, aliases: &[&str], own: bool) -> String {
     match term {
         Term::Path(path) => path_text(path, Side::Right, aliases, false),
-        Term::Number(number) => number_text(number),
+        Term::Number(number, _) => number_text(number),
         Term::Derived(derived) => derived_text(derived, aliases, own),
         Term::Elapsed(elapsed) => elapsed_text(elapsed, aliases, own),
     }
@@ -483,7 +486,7 @@ fn terms_text(terms: &[Term], aliases: &[&str]) -> String {
 
 fn operand_text(operand: &Operand, aliases: &[&str]) -> String {
     match operand {
-        Operand::Value(value) => value_text(value),
+        Operand::Value(value, _) => value_text(value),
         Operand::Field(terms) => terms_text(terms, aliases),
         Operand::Joined(pieces) => pieces
             .iter()
@@ -495,7 +498,7 @@ fn operand_text(operand: &Operand, aliases: &[&str]) -> String {
 
 fn list_text(list: &List, aliases: &[&str]) -> String {
     match list {
-        List::Values(values) => {
+        List::Values(values, _) => {
             let parts: Vec<String> = values.iter().map(value_text).collect();
             parts.join(", ")
         }
@@ -540,6 +543,7 @@ fn phrase_text(phrase: &Phrase, aliases: &[&str]) -> String {
             not,
             operand: o,
             within,
+            ..
         } => {
             let field = matches!(o, Operand::Field(_));
             let words = match (*not, field) {
@@ -566,7 +570,7 @@ fn phrase_text(phrase: &Phrase, aliases: &[&str]) -> String {
             };
             operand(words, o)
         }
-        Phrase::Between { not, min, max } => format!(
+        Phrase::Between { not, min, max, .. } => format!(
             "{} {} and {}",
             if *not { "is not between" } else { "is between" },
             number_text(min),
@@ -735,6 +739,7 @@ fn for_item_text(item: &ForItem, names: &[&str], sorted_names: &[&str]) -> Strin
             whose,
             if_any,
             alias,
+            ..
         } => format!(
             "{} {}{}{}{} as {alias}",
             quantifier_text(*quantifier),
@@ -749,6 +754,7 @@ fn for_item_text(item: &ForItem, names: &[&str], sorted_names: &[&str]) -> Strin
             whose,
             sorted_by,
             alias,
+            ..
         } => {
             let mut placed = path.clone();
             placed.position = Some(position.clone());

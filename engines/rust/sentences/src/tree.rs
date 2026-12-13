@@ -75,6 +75,9 @@ pub struct FieldOf {
     pub path: Path,
     /// The `that` conditions written between the field and `of`, which keep the field's values.
     pub that: Vec<Condition>,
+    /// Where the field, its `that` conditions and the `of` are written.
+    #[cfg_attr(feature = "serde", serde(skip))]
+    pub place: Place,
 }
 
 /// The `quantifier` rule: how many items must match.
@@ -139,8 +142,12 @@ pub enum Left {
 pub enum Term {
     /// A path.
     Path(Path),
-    /// A number, with its digits as written.
-    Number(String),
+    /// A number, with its digits as written, and where it is written.
+    #[cfg_attr(
+        feature = "serde",
+        serde(serialize_with = "without_place", deserialize_with = "with_no_place")
+    )]
+    Number(String, Place),
     /// A `count` or `sum`.
     Derived(Derived),
     /// A time between two paths.
@@ -243,6 +250,9 @@ pub enum Phrase {
         operand: Operand,
         /// The `within` number, with its digits as written.
         within: Option<String>,
+        /// Where the `within` number is written.
+        #[cfg_attr(feature = "serde", serde(skip))]
+        within_place: Place,
     },
     /// `is at least`, `is at most`, `is more than` or `is less than`.
     Order {
@@ -259,6 +269,12 @@ pub enum Phrase {
         min: String,
         /// The upper number, with its digits as written.
         max: String,
+        /// Where the lower number is written.
+        #[cfg_attr(feature = "serde", serde(skip))]
+        min_place: Place,
+        /// Where the upper number is written.
+        #[cfg_attr(feature = "serde", serde(skip))]
+        max_place: Place,
     },
     /// `is one of` or `is not one of` a list.
     OneOf {
@@ -498,8 +514,12 @@ pub enum DateTime {
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum Operand {
-    /// A written value.
-    Value(Value),
+    /// A written value, and where it is written.
+    #[cfg_attr(
+        feature = "serde",
+        serde(serialize_with = "without_place", deserialize_with = "with_no_place")
+    )]
+    Value(Value, Place),
     /// A field, or fields added with `plus`.
     Field(Vec<Term>),
     /// Pieces joined with `followed by`, each a written value or a field.
@@ -515,8 +535,12 @@ pub enum Operand {
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum List {
-    /// Values written out.
-    Values(Vec<Value>),
+    /// Values written out, and where each is written.
+    #[cfg_attr(
+        feature = "serde",
+        serde(serialize_with = "without_place", deserialize_with = "with_no_place")
+    )]
+    Values(Vec<Value>, Places),
     /// A path to a list.
     Path(Path),
 }
@@ -561,6 +585,9 @@ pub struct Path {
     pub start: Start,
     /// The steps after the start.
     pub steps: Vec<Step>,
+    /// Where the path and its parts are written.
+    #[cfg_attr(feature = "serde", serde(skip))]
+    pub places: PathPlaces,
 }
 
 /// The `position` rule: which item of a list.
@@ -580,6 +607,9 @@ pub enum Position {
         number: String,
         /// True for `from last`.
         from_last: bool,
+        /// Where the number is written.
+        #[cfg_attr(feature = "serde", serde(skip))]
+        place: Place,
     },
     /// `first`.
     First,
@@ -709,6 +739,9 @@ pub enum ForItem {
         if_any: bool,
         /// The name given with `as`.
         alias: String,
+        /// Where the name given with `as` is written.
+        #[cfg_attr(feature = "serde", serde(skip))]
+        alias_place: Place,
     },
     /// One item at a position, like `last of ys`.
     Pick {
@@ -722,6 +755,9 @@ pub enum ForItem {
         sorted_by: Option<SortedBy>,
         /// The name given with `as`.
         alias: String,
+        /// Where the name given with `as` is written.
+        #[cfg_attr(feature = "serde", serde(skip))]
+        alias_place: Place,
     },
 }
 
@@ -817,6 +853,102 @@ fn is_false(value: &bool) -> bool {
     !*value
 }
 
+#[cfg(feature = "serde")]
+fn without_place<T: serde::Serialize, P, S: serde::Serializer>(
+    value: &T,
+    _: &P,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    value.serialize(serializer)
+}
+
+#[cfg(feature = "serde")]
+fn with_no_place<'de, T: serde::Deserialize<'de>, P: Default, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<(T, P), D::Error> {
+    T::deserialize(deserializer).map(|value| (value, P::default()))
+}
+
+/// Where a part of a sentence is written: its start and its end, counted in characters of the line without the whitespace at its ends, from 0, with the end left out. A part that starts at `s` is at the column `s + 1` that a `SyntaxError` names.
+///
+/// A character is a Unicode scalar value, a Rust `char`, and a position in the Language Server Protocol counts UTF-16 code units, so a language server converts between them.
+///
+/// A place isn't part of what a sentence says. Every place equals every other and hashes to nothing, so two parts that read the same are equal wherever they are written, and no place is serialized. A part that wasn't read from a line, like one built by hand or read from JSON, has no place.
+///
+/// ```
+/// use ergo_policy_sentences::parse_check;
+///
+/// let check = parse_check("approvals is at least 2").unwrap();
+/// let again = parse_check("approvals   is at least 2").unwrap();
+/// assert_eq!(check, again);
+/// ```
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Place(Option<(u32, u32)>);
+
+impl Place {
+    pub(crate) fn new(start: usize, end: usize) -> Place {
+        Place(u32::try_from(start).ok().zip(u32::try_from(end).ok()))
+    }
+
+    pub(crate) fn starting_at(self, start: usize) -> Place {
+        self.range()
+            .map_or(self, |range| Place::new(start, range.end))
+    }
+
+    pub(crate) fn joined(self, other: Place) -> Place {
+        match (self.range(), other.range()) {
+            (Some(a), Some(b)) => Place::new(a.start.min(b.start), a.end.max(b.end)),
+            (Some(_), None) => self,
+            (None, _) => other,
+        }
+    }
+
+    /// The characters the part is written in, or `None` when it wasn't read from a line or ends past the 4,294,967,295th character.
+    #[must_use]
+    pub fn range(&self) -> Option<std::ops::Range<usize>> {
+        self.0.map(|(start, end)| start as usize..end as usize)
+    }
+}
+
+impl PartialEq for Place {
+    fn eq(&self, _: &Place) -> bool {
+        true
+    }
+}
+
+impl Eq for Place {}
+
+impl std::hash::Hash for Place {
+    fn hash<H: std::hash::Hasher>(&self, _: &mut H) {}
+}
+
+/// Where each of several parts is written, in their order, like the values of a list. Like a [`Place`], it is never compared, hashed or serialized.
+#[derive(Debug, Clone, Default)]
+pub struct Places(pub Vec<Place>);
+
+impl PartialEq for Places {
+    fn eq(&self, _: &Places) -> bool {
+        true
+    }
+}
+
+impl Eq for Places {}
+
+impl std::hash::Hash for Places {
+    fn hash<H: std::hash::Hasher>(&self, _: &mut H) {}
+}
+
+/// Where a path and its parts are written. Like a [`Place`], it is never compared, hashed or serialized.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
+pub struct PathPlaces {
+    /// The whole path, with its position, like `item 2 of xs`, and its leading dot.
+    pub whole: Place,
+    /// The start, like `pr`, `$params` or `"empty"`, without a leading dot.
+    pub start: Place,
+    /// Each step's name, in the order of the steps: the key of `.key`, the reference of `named by k`, and what is between the brackets of `[k]`, `["a b"]` and `[2]`.
+    pub steps: Places,
+}
+
 /// The `change-word` rule: `every` or `one of`, in an example's `when` line or `for` line.
 ///
 /// ```text
@@ -898,12 +1030,20 @@ pub enum WhenLine {
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum WhenValue {
-    /// A written value.
-    Value(Value),
+    /// A written value, and where it is written.
+    #[cfg_attr(
+        feature = "serde",
+        serde(serialize_with = "without_place", deserialize_with = "with_no_place")
+    )]
+    Value(Value, Place),
     /// A path, read on the input as written.
     Path(Path),
-    /// `the value <name>`: the value of that name in the policy's `tests.values`.
-    Named(String),
+    /// `the value <name>`: the value of that name in the policy's `tests.values`, and where the name is written.
+    #[cfg_attr(
+        feature = "serde",
+        serde(serialize_with = "without_place", deserialize_with = "with_no_place")
+    )]
+    Named(String, Place),
 }
 
 /// The `example-for-line` rule: the items an example's `when` line changes, each with an alias.
@@ -938,6 +1078,9 @@ pub enum ExampleForItem {
         path: Path,
         /// The name given with `as`.
         alias: String,
+        /// Where the name given with `as` is written.
+        #[cfg_attr(feature = "serde", serde(skip))]
+        alias_place: Place,
     },
     /// One item at a position, like `last of deployments`.
     Pick {
@@ -947,6 +1090,9 @@ pub enum ExampleForItem {
         path: Path,
         /// The name given with `as`.
         alias: String,
+        /// Where the name given with `as` is written.
+        #[cfg_attr(feature = "serde", serde(skip))]
+        alias_place: Place,
     },
 }
 

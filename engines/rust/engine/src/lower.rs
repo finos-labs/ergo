@@ -123,6 +123,7 @@ fn position_step(position: &Option<s::Position>) -> Result<Option<Step>, Vec<Str
         Some(s::Position::Item {
             number,
             from_last: false,
+            ..
         }) => position_of(number).map(|at| Some(Step::Index(at))),
         Some(_) => Err(last_unsupported()),
     }
@@ -459,6 +460,7 @@ impl Scope {
                     dot: true,
                 },
                 steps: written.steps.clone(),
+                places: s::PathPlaces::default(),
             },
             s::Side::Left,
             &names,
@@ -626,7 +628,7 @@ fn phrase_terms(phrase: &s::Phrase) -> &[s::Term] {
         | s::Phrase::Alphabetically { operand, .. }
         | s::Phrase::Time { operand, .. } => match operand {
             s::Operand::Field(terms) => terms,
-            s::Operand::Value(_) | s::Operand::Joined(_) => &[],
+            s::Operand::Value(..) | s::Operand::Joined(_) => &[],
         },
         _ => &[],
     }
@@ -1050,6 +1052,7 @@ pub(crate) fn field_path(field: &s::FieldOf) -> s::Path {
         position: None,
         start,
         steps: field.path.steps.clone(),
+        places: s::PathPlaces::default(),
     }
 }
 
@@ -1103,6 +1106,7 @@ pub fn lower_quantified(
         position: None,
         start: s::Start::That,
         steps: Vec::new(),
+        places: s::PathPlaces::default(),
     };
     let field = match field {
         Some(written) => match if names_a_for_alias(written, scope) {

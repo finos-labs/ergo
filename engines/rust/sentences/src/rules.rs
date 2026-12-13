@@ -158,12 +158,12 @@ pub(crate) fn when_base(line: &WhenLine) -> BTreeSet<String> {
         walk.out.insert(WALK_TOO_LONG.to_string());
     }
     match value {
-        Some(WhenValue::Value(value)) => walk.value(value),
+        Some(WhenValue::Value(value, _)) => walk.value(value),
         Some(WhenValue::Path(path)) => walk.path(path),
-        Some(WhenValue::Named(name)) if bad_name(name) => {
+        Some(WhenValue::Named(name, _)) if bad_name(name) => {
             walk.out.insert(format!("{name} can't name a value"));
         }
-        Some(WhenValue::Named(_)) | None => {}
+        Some(WhenValue::Named(..)) | None => {}
     }
     walk.finish()
 }
@@ -523,7 +523,7 @@ impl Walk {
     fn term(&mut self, term: &Term) {
         match term {
             Term::Path(path) => self.path(path),
-            Term::Number(text) => self.number(text),
+            Term::Number(text, _) => self.number(text),
             Term::Derived(derived) => self.derived(derived),
             Term::Elapsed(elapsed) => self.elapsed(elapsed),
         }
@@ -531,7 +531,7 @@ impl Walk {
 
     fn operand(&mut self, operand: &Operand) {
         match operand {
-            Operand::Value(value) => self.value(value),
+            Operand::Value(value, _) => self.value(value),
             Operand::Field(terms) => terms.iter().for_each(|t| self.term(t)),
             Operand::Joined(pieces) => pieces.iter().for_each(|p| self.operand(p)),
         }
@@ -547,7 +547,7 @@ impl Walk {
         }
         for piece in pieces {
             match piece {
-                Operand::Value(value) if !matches!(value, Value::String(_)) => {
+                Operand::Value(value, _) if !matches!(value, Value::String(_)) => {
                     self.out.insert("\"followed by\" takes text".to_string());
                 }
                 Operand::Field(terms) if !matches!(terms.as_slice(), [Term::Path(_)]) => {
@@ -563,7 +563,7 @@ impl Walk {
 
     fn list(&mut self, list: &List) {
         match list {
-            List::Values(values) => values.iter().for_each(|v| self.value(v)),
+            List::Values(values, _) => values.iter().for_each(|v| self.value(v)),
             List::Path(path) => self.path(path),
         }
     }
@@ -589,13 +589,14 @@ impl Walk {
                 not,
                 operand,
                 within,
+                ..
             } => {
-                if *not && matches!(operand, Operand::Value(Value::Null)) {
+                if *not && matches!(operand, Operand::Value(Value::Null, _)) {
                     self.out
                         .insert("\"is not null\" is written \"exists\"".to_string());
                 }
                 if let Some(within) = within {
-                    if let Operand::Value(value) = operand
+                    if let Operand::Value(value, _) = operand
                         && !in_range_number(value)
                     {
                         self.out
@@ -619,7 +620,7 @@ impl Walk {
                         .insert(format!("\"{op}\" can't take \"followed by\""));
                 }
                 self.joined(operand, false);
-                if let Operand::Value(value) = operand
+                if let Operand::Value(value, _) = operand
                     && !matches!(value, Value::Number(_))
                 {
                     self.out.insert(format!("\"{op}\" takes a number"));
@@ -632,7 +633,7 @@ impl Walk {
                         .insert(format!("\"{op}\" can't take \"followed by\""));
                 }
                 self.joined(operand, false);
-                if let Operand::Value(value) = operand {
+                if let Operand::Value(value, _) = operand {
                     let fine = match value {
                         Value::Number(_) => true,
                         Value::String(text) => written_time(text),
@@ -650,7 +651,7 @@ impl Walk {
             | Phrase::NotStartsWith(operand)
             | Phrase::NotEndsWith(operand)
             | Phrase::Alphabetically { operand, .. } => {
-                if let Operand::Value(value) = operand
+                if let Operand::Value(value, _) = operand
                     && !matches!(value, Value::String(_))
                 {
                     self.out.insert(format!("\"{op}\" takes text"));
@@ -681,7 +682,7 @@ impl Walk {
                 self.list(list);
             }
             Phrase::Matches { list, .. } => {
-                if let List::Values(values) = list {
+                if let List::Values(values, _) = list {
                     for value in values {
                         let text = match value {
                             Value::String(text) if valid_pattern(text) => continue,
@@ -752,11 +753,11 @@ impl Walk {
         let text = |value: &Value| matches!(value, Value::String(_));
         let takes_text = match phrase {
             Phrase::Is {
-                operand: Operand::Value(value),
+                operand: Operand::Value(value, _),
                 ..
             } => text(value),
             Phrase::OneOf {
-                list: List::Values(values),
+                list: List::Values(values, _),
                 ..
             } => values.iter().all(text),
             _ => true,
@@ -814,7 +815,7 @@ impl Walk {
                 op_name(phrase)
             ));
         }
-        if let [Term::Number(text)] = terms
+        if let [Term::Number(text, _)] = terms
             && !unusable_number(text)
         {
             self.out
@@ -988,6 +989,7 @@ fn lifted(path: &Path) -> (Option<Position>, Vec<Step>) {
             Some(Position::Item {
                 number: increment(number),
                 from_last: false,
+                place: Place::default(),
             }),
             path.steps[..path.steps.len() - 1]
                 .iter()
@@ -1094,7 +1096,7 @@ fn phrase_list_path(phrase: &Phrase) -> Option<&Path> {
         | Phrase::ContainsSome(list)
         | Phrase::NotContainsAll(list) => match list {
             List::Path(path) => Some(path),
-            List::Values(_) => None,
+            List::Values(..) => None,
         },
         _ => None,
     }
@@ -1110,13 +1112,13 @@ fn term_holds_of(term: &Term) -> bool {
         Term::Path(path) => path.position.is_some(),
         Term::Derived(_) => true,
         Term::Elapsed(elapsed) => elapsed.from.position.is_some() || elapsed.to.position.is_some(),
-        Term::Number(_) => false,
+        Term::Number(..) => false,
     }
 }
 
 fn operand_holds_of(operand: &Operand) -> bool {
     match operand {
-        Operand::Value(_) => false,
+        Operand::Value(..) => false,
         Operand::Field(terms) => terms.iter().any(term_holds_of),
         Operand::Joined(pieces) => pieces.iter().any(operand_holds_of),
     }

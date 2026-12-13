@@ -174,7 +174,7 @@ fn a_list_of_ten_thousand_values_parses_in_time_that_grows_with_its_length() {
         Assertion::Plain {
             phrase:
                 Phrase::OneOf {
-                    list: List::Values(values),
+                    list: List::Values(values, _),
                     ..
                 },
             ..

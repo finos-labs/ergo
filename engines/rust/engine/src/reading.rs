@@ -128,7 +128,7 @@ pub struct Reading {
 }
 
 enum FromState {
-    Parsed(s::FromLine),
+    Parsed(Box<s::FromLine>),
     Errors(Vec<String>),
     NotText,
 }
@@ -352,6 +352,7 @@ fn synthesized(name: &str) -> s::FromLine {
                 dot: name::is_word(name),
             },
             steps: Vec::new(),
+            places: s::PathPlaces::default(),
         },
         named_by_each_of: None,
         whose: Vec::new(),
@@ -595,6 +596,7 @@ impl Raws<'_, '_> {
                         position: None,
                         start: line.path.start.clone(),
                         steps: Vec::new(),
+                        places: s::PathPlaces::default(),
                     },
                     s::Side::Left,
                     &[],
@@ -838,6 +840,7 @@ fn source_of(
                     dot: false,
                 },
                 steps: line.path.steps.clone(),
+                places: s::PathPlaces::default(),
             };
             let path = scope.path(&sentence_path)?;
             let each_of = match &line.named_by_each_of {
@@ -975,12 +978,12 @@ impl Reading {
             let Some(def) = def else { continue };
             let from = match &def.from {
                 Text::Written(text) => match s::parse_from(text) {
-                    Ok(line) => FromState::Parsed(line),
+                    Ok(line) => FromState::Parsed(Box::new(line)),
                     Err(errors) => {
                         FromState::Errors(errors.into_iter().map(|e| e.message).collect())
                     }
                 },
-                Text::Missing => FromState::Parsed(synthesized(name)),
+                Text::Missing => FromState::Parsed(Box::new(synthesized(name))),
                 Text::Invalid => FromState::NotText,
             };
             let relation = match &from {
@@ -1154,6 +1157,7 @@ impl Reading {
                                                 dot: false,
                                             },
                                             steps: Vec::new(),
+                                            places: s::PathPlaces::default(),
                                         }),
                                         ..condition.clone()
                                     };

@@ -294,11 +294,14 @@ pub fn lower_for(
                 whose,
                 sorted_by,
                 alias,
+                ..
             } => {
                 let spot = match position {
                     s::Position::First => Some(Spot::First),
                     s::Position::Last => Some(Spot::Last),
-                    s::Position::Item { number, from_last } => match position_of(number) {
+                    s::Position::Item {
+                        number, from_last, ..
+                    } => match position_of(number) {
                         Ok(at) if *from_last => Some(Spot::NthFromLast(at)),
                         Ok(at) => Some(Spot::Nth(at)),
                         Err(found) => {

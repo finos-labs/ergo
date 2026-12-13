@@ -42,7 +42,7 @@ fn one_of_path_becomes_a_value_changes_one_item_at_a_time() {
             choices: Some(Choices::OneOf),
             member: false,
             path: d("approvers"),
-            value: WhenValue::Value(text("ann")),
+            value: WhenValue::Value(text("ann"), Default::default()),
         }
     );
 }
@@ -55,7 +55,7 @@ fn a_path_becomes_null_on_its_own() {
             choices: None,
             member: false,
             path: d("approvers"),
-            value: WhenValue::Value(Value::Null),
+            value: WhenValue::Value(Value::Null, Default::default()),
         }
     );
 }
@@ -66,9 +66,18 @@ fn the_value_is_read_like_the_right_side_of_a_check() {
         WhenLine::Becomes { value, .. } | WhenLine::Gets { value, .. } => value,
         other => panic!("{other:?}"),
     };
-    assert_eq!(value("x becomes 1.5"), WhenValue::Value(number("1.5")));
-    assert_eq!(value("x becomes true"), WhenValue::Value(Value::True));
-    assert_eq!(value("x becomes 'a'"), WhenValue::Value(text("a")));
+    assert_eq!(
+        value("x becomes 1.5"),
+        WhenValue::Value(number("1.5"), Default::default())
+    );
+    assert_eq!(
+        value("x becomes true"),
+        WhenValue::Value(Value::True, Default::default())
+    );
+    assert_eq!(
+        value("x becomes 'a'"),
+        WhenValue::Value(text("a"), Default::default())
+    );
     assert_eq!(value("x gets .\"Ann\""), WhenValue::Path(dotted("Ann")));
     assert_eq!(value("x becomes .empty"), WhenValue::Path(dotted("empty")));
     assert_eq!(
@@ -77,6 +86,7 @@ fn the_value_is_read_like_the_right_side_of_a_check() {
             position: None,
             start: Start::Params,
             steps: vec![dot("y")],
+            places: Default::default()
         })
     );
     assert_eq!(value("x becomes missing"), WhenValue::Path(key("missing")));
@@ -93,7 +103,7 @@ fn the_value_and_a_name_read_a_value_of_tests_values() {
         when("d.reviews gets the value author_approval"),
         WhenLine::Gets {
             path: d("reviews"),
-            value: WhenValue::Named("author_approval".into()),
+            value: WhenValue::Named("author_approval".into(), Default::default()),
         }
     );
     assert_eq!(
@@ -102,7 +112,7 @@ fn the_value_and_a_name_read_a_value_of_tests_values() {
             choices: Some(Choices::Every),
             member: false,
             path: d("approvers"),
-            value: WhenValue::Named("v-2".into()),
+            value: WhenValue::Named("v-2".into(), Default::default()),
         }
     );
     assert!(when_problems(&when("x becomes the value author_approval")).is_empty());
@@ -190,7 +200,7 @@ fn a_field_appears_as_a_value_read_as_after_becomes() {
         when("d.approved_at appears as \"2026-01-01\""),
         WhenLine::AppearsAs {
             path: d("approved_at"),
-            value: WhenValue::Value(text("2026-01-01")),
+            value: WhenValue::Value(text("2026-01-01"), Default::default()),
         }
     );
     assert_eq!(
@@ -204,14 +214,14 @@ fn a_field_appears_as_a_value_read_as_after_becomes() {
         when("d.review appears as the value approval"),
         WhenLine::AppearsAs {
             path: d("review"),
-            value: WhenValue::Named("approval".into()),
+            value: WhenValue::Named("approval".into(), Default::default()),
         }
     );
     assert_eq!(
         when("d.approver appears as null"),
         WhenLine::AppearsAs {
             path: d("approver"),
-            value: WhenValue::Value(Value::Null),
+            value: WhenValue::Value(Value::Null, Default::default()),
         }
     );
 }
@@ -286,7 +296,7 @@ fn member_of_and_a_position_read_as_in_a_check() {
             choices: Some(Choices::Every),
             member: true,
             path: d("labels"),
-            value: WhenValue::Value(text("x")),
+            value: WhenValue::Value(text("x"), Default::default()),
         }
     );
     assert_eq!(
@@ -298,12 +308,14 @@ fn member_of_and_a_position_read_as_in_a_check() {
                 position: Some(Position::Item {
                     number: "2".into(),
                     from_last: false,
+                    place: Default::default()
                 }),
                 start: Start::Field {
                     key: "d".into(),
                     dot: false,
                 },
                 steps: vec![dot("approvers")],
+                places: Default::default()
             },
         }
     );
@@ -451,6 +463,7 @@ fn an_unclosed_quote_names_its_column_as_in_a_check() {
             column: Some(11),
             expected: Vec::new(),
             message: "unclosed quote at column 11".into(),
+            place: Default::default()
         }]
     );
 }
@@ -487,7 +500,7 @@ fn a_word_of_the_grammar_is_written_with_a_dot_on_either_side() {
             choices: None,
             member: false,
             path: dotted("empty"),
-            value: WhenValue::Value(number("1")),
+            value: WhenValue::Value(number("1"), Default::default()),
         }
     );
 }

@@ -1404,7 +1404,7 @@ fn lower_term(
     let scope_left = scope.prints_left().then_some(parent_refs.as_slice());
     match term {
         s::Term::Path(path) => scope.term_path(path).map(|p| Some(Term::Path(p))),
-        s::Term::Number(text) => match scope.value(&s::Value::Number(text.clone()))? {
+        s::Term::Number(text, _) => match scope.value(&s::Value::Number(text.clone()))? {
             Value::Number(n) => Ok(Some(Term::Number(n))),
             _ => Ok(None),
         },
@@ -1603,7 +1603,7 @@ fn plain_right(
     names: &[&str],
 ) -> Result<Option<Side>, Vec<String>> {
     match operand {
-        s::Operand::Value(v) => Ok(Some(Side::Plain(compare::Side::Value(scope.value(v)?)))),
+        s::Operand::Value(v, _) => Ok(Some(Side::Plain(compare::Side::Value(scope.value(v)?)))),
         s::Operand::Field(terms) => lower_side(terms, scope, names, None),
         s::Operand::Joined(_) => Ok(None),
     }
@@ -1633,6 +1633,7 @@ fn lower_test(
             not,
             operand,
             within,
+            ..
         } => {
             let within = match within {
                 Some(text) => match number(text, scope) {
@@ -1653,7 +1654,7 @@ fn lower_test(
             None,
             operand,
         ),
-        s::Phrase::Between { not, min, max } => Some(
+        s::Phrase::Between { not, min, max, .. } => Some(
             number(min, scope)
                 .and_then(|min| number(max, scope).map(|max| (min, max)))
                 .map(|(min, max)| {

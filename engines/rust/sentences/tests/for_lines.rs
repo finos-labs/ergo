@@ -14,7 +14,8 @@ fn a_walk_item_has_a_quantifier_a_path_and_an_alias() {
             path: with_steps(key("items"), vec![dot("x")]),
             whose: vec![],
             if_any: false,
-            alias: "i".into()
+            alias: "i".into(),
+            alias_place: Place::default(),
         }]
     );
 }
@@ -47,7 +48,8 @@ fn a_pick_item_has_a_position_a_path_whose_and_sorted_by() {
         vec![ForItem::Pick {
             position: Position::Item {
                 number: "2".into(),
-                from_last: true
+                from_last: true,
+                place: Place::default(),
             },
             path: with_steps(key("items"), vec![dot("x")]),
             whose: vec![Condition {
@@ -55,7 +57,8 @@ fn a_pick_item_has_a_position_a_path_whose_and_sorted_by() {
                 phrase: Phrase::Is {
                     not: false,
                     operand: value(number("1")),
-                    within: None
+                    within: None,
+                    within_place: Place::default(),
                 },
                 that: false
             }],
@@ -63,7 +66,8 @@ fn a_pick_item_has_a_position_a_path_whose_and_sorted_by() {
                 path: key("created"),
                 alphabetically: true
             }),
-            alias: "l".into()
+            alias: "l".into(),
+            alias_place: Place::default(),
         }]
     );
     assert!(matches!(

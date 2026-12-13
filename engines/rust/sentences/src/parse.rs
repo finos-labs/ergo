@@ -131,6 +131,7 @@ impl FromRead {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Stop {
     pub(crate) column: usize,
+    pub(crate) end: usize,
     pub(crate) expected: Vec<String>,
 }
 
@@ -182,7 +183,22 @@ impl Parser {
             .unwrap_or_default();
         Stop {
             column: at + 1,
+            end: self.word_end(at) + 1,
             expected: expected.into_iter().collect(),
+        }
+    }
+
+    fn word_end(&self, at: usize) -> usize {
+        let string = match self.at(at) {
+            Some('"') => self.dq(at),
+            Some('\'') => self.sq(at),
+            _ => None,
+        };
+        match string {
+            Some((_, end)) => end,
+            None => (at..self.len())
+                .find(|&i| self.at(i) == Some(' '))
+                .unwrap_or(self.len()),
         }
     }
 
@@ -439,12 +455,14 @@ impl Parser {
         out
     }
 
-    fn values(&self, i: usize) -> Reads<Vec<Value>> {
+    fn values(&self, i: usize) -> Reads<(Vec<Value>, Vec<Place>)> {
         let mut all = Vec::new();
+        let mut places = Vec::new();
         let mut at = i;
         let mut end = i;
         while let Some((value, j)) = self.value(at).into_iter().next() {
             all.push(value);
+            places.push(Place::new(at, j));
             end = j;
             if self.at(j) != Some(',') {
                 break;
@@ -454,7 +472,7 @@ impl Parser {
         if all.is_empty() {
             Vec::new()
         } else {
-            vec![(all, end)]
+            vec![((all, places), end)]
         }
     }
 
@@ -462,7 +480,7 @@ impl Parser {
         let mut out: Reads<List> = self
             .values(i)
             .into_iter()
-            .map(|(v, j)| (List::Values(v), j))
+            .map(|((v, places), j)| (List::Values(v, Places(places)), j))
             .collect();
         out.extend(
             self.path(i, Side::Right)
@@ -510,55 +528,62 @@ impl Parser {
         Some((Reference::Name(name), end))
     }
 
-    fn step(&self, i: usize) -> Option<(Step, usize)> {
+    fn step(&self, i: usize) -> Option<(Step, Place, usize)> {
         match self.at(i)? {
             '.' => {
                 let (key, end) = self.key(i + 1)?;
-                Some((Step::Key(key), end))
+                Some((Step::Key(key), Place::new(i + 1, end), end))
             }
             ' ' => {
                 let j = self.ws(i)?;
                 let j = self.lead(j, "named by")?;
                 let (reference, end) = self.reference(j)?;
-                Some((Step::NamedBy(reference), end))
+                Some((Step::NamedBy(reference), Place::new(j, end), end))
             }
             '[' => {
                 let j = i + 1;
                 if let Some((reference, k)) = self.reference(j) {
-                    return self.lit(k, "]").map(|end| (Step::Brackets(reference), end));
+                    return self
+                        .lit(k, "]")
+                        .map(|end| (Step::Brackets(reference), Place::new(j, k), end));
                 }
                 if let Some((key, k)) = self.dq(j) {
-                    return self.lit(k, "]").map(|end| (Step::BracketKey(key), end));
+                    return self
+                        .lit(k, "]")
+                        .map(|end| (Step::BracketKey(key), Place::new(j, k), end));
                 }
                 let k = self.int(j)?;
                 let digits: String = self.c[j..k].iter().collect();
-                self.lit(k, "]").map(|end| (Step::Index(digits), end))
+                self.lit(k, "]")
+                    .map(|end| (Step::Index(digits), Place::new(j, k), end))
             }
             _ => None,
         }
     }
 
-    fn steps(&self, i: usize) -> Reads<Vec<Step>> {
+    fn steps(&self, i: usize) -> Reads<(Vec<Step>, Vec<Place>)> {
         let mut all = Vec::new();
+        let mut places = Vec::new();
         let mut ends = vec![i];
         let mut at = i;
-        while let Some((step, j)) = self.step(at) {
+        while let Some((step, place, j)) = self.step(at) {
             all.push(step);
+            places.push(place);
             ends.push(j);
             at = j;
         }
         let whole = all.len();
-        let mut out: Reads<Vec<Step>> = Vec::new();
+        let mut out: Reads<(Vec<Step>, Vec<Place>)> = Vec::new();
         for n in (0..whole).rev() {
             if self
                 .ws(ends[n])
                 .and_then(|m| self.lead(m, "named by each of"))
                 .is_some()
             {
-                out.push((all[..n].to_vec(), ends[n]));
+                out.push(((all[..n].to_vec(), places[..n].to_vec()), ends[n]));
             }
         }
-        out.insert(0, (all, ends[whole]));
+        out.insert(0, ((all, places), ends[whole]));
         out
     }
 
@@ -602,14 +627,20 @@ impl Parser {
             self.expect(i, "a path");
             return Vec::new();
         };
+        let named = if self.at(i) == Some('.') { i + 1 } else { i };
         self.steps(j)
             .into_iter()
-            .map(|(steps, end)| {
+            .map(|((steps, places), end)| {
                 (
                     Path {
                         position: None,
                         start: start.clone(),
                         steps,
+                        places: PathPlaces {
+                            whole: Place::new(i, end),
+                            start: Place::new(named, j),
+                            steps: Places(places),
+                        },
                     },
                     end,
                 )
@@ -639,6 +670,7 @@ impl Parser {
                     Position::Item {
                         number: number.clone(),
                         from_last: true,
+                        place: Place::new(j, k),
                     },
                     end,
                 ));
@@ -647,6 +679,7 @@ impl Parser {
                 Position::Item {
                     number,
                     from_last: false,
+                    place: Place::new(j, k),
                 },
                 k,
             ));
@@ -669,6 +702,7 @@ impl Parser {
         for (position, k) in self.after_position(i) {
             for (mut path, end) in self.plain_path(k, side) {
                 path.position = Some(position.clone());
+                path.places.whole = Place::new(i, end);
                 out.push((path, end));
             }
         }
@@ -751,7 +785,10 @@ impl Parser {
                 .into_iter()
                 .map(|(p, j)| (Term::Path(p), j)),
         );
-        out.extend(self.number(i).map(|(n, j)| (Term::Number(n), j)));
+        out.extend(
+            self.number(i)
+                .map(|(n, j)| (Term::Number(n, Place::new(i, j)), j)),
+        );
         out
     }
 
@@ -790,7 +827,7 @@ impl Parser {
         if let Some((number, j)) = self.number(i) {
             for (rest, end) in self.plus_tail(j) {
                 if !rest.is_empty() {
-                    let mut all = vec![Term::Number(number.clone())];
+                    let mut all = vec![Term::Number(number.clone(), Place::new(i, j))];
                     all.extend(rest);
                     out.push((Operand::Field(all), end));
                 }
@@ -799,7 +836,7 @@ impl Parser {
         out.extend(
             self.value(i)
                 .into_iter()
-                .map(|(v, j)| (Operand::Value(v), j)),
+                .map(|(v, j)| (Operand::Value(v, Place::new(i, j)), j)),
         );
         let mut heads: Reads<Term> = self
             .derived(i)
@@ -843,7 +880,7 @@ impl Parser {
                 next.extend(
                     self.value(k)
                         .into_iter()
-                        .map(|(v, j)| (Operand::Value(v), j)),
+                        .map(|(v, j)| (Operand::Value(v, Place::new(k, j)), j)),
                 );
                 let value_ends: Vec<usize> = next.iter().map(|(_, j)| *j).collect();
                 next.extend(
@@ -975,7 +1012,16 @@ impl Parser {
                 continue;
             };
             if let Some((max, end)) = self.number(m) {
-                out.push((Phrase::Between { not, min, max }, end));
+                out.push((
+                    Phrase::Between {
+                        not,
+                        min,
+                        max,
+                        min_place: Place::new(j, k),
+                        max_place: Place::new(m, end),
+                    },
+                    end,
+                ));
             }
         }
     }
@@ -997,6 +1043,7 @@ impl Parser {
                                 not,
                                 operand: operand.clone(),
                                 within: Some(within),
+                                within_place: Place::new(k, stop),
                             },
                             stop,
                         ));
@@ -1006,6 +1053,7 @@ impl Parser {
                             not,
                             operand,
                             within: None,
+                            within_place: Place::default(),
                         },
                         end,
                     ));
@@ -1185,6 +1233,7 @@ impl Parser {
                         position: None,
                         start: Start::That,
                         steps: Vec::new(),
+                        places: PathPlaces::default(),
                     }),
                     phrase,
                     that: true,
@@ -1332,11 +1381,14 @@ impl Parser {
                 continue;
             }
             for (that, k) in self.front_thats(j) {
-                if let Some(end) = self.ws(k).and_then(|m| self.lead(m, "of")) {
+                if let Some(of) = self.ws(k).and_then(|m| self.words(m, "of"))
+                    && let Some(end) = self.ws(of)
+                {
                     out.push((
                         FieldOf {
                             path: path.clone(),
                             that,
+                            place: Place::new(i, of),
                         },
                         end,
                     ));

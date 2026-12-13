@@ -4,7 +4,7 @@ use ergo_policy_sentences::*;
 use support::*;
 
 fn vals(values: Vec<Value>) -> List {
-    List::Values(values)
+    List::Values(values, Default::default())
 }
 
 fn params(name: &str) -> Path {
@@ -12,6 +12,7 @@ fn params(name: &str) -> Path {
         position: None,
         start: Start::Params,
         steps: vec![dot(name)],
+        places: Default::default(),
     }
 }
 
@@ -254,7 +255,9 @@ fn between_keeps_both_numbers_as_written() {
         Phrase::Between {
             not: false,
             min: "-1.50".into(),
-            max: "2E3".into()
+            max: "2E3".into(),
+            max_place: Default::default(),
+            min_place: Default::default()
         }
     );
     assert!(parse_from("x whose y is between 1").is_err());
@@ -275,6 +278,7 @@ fn is_reads_a_value_or_a_field_with_any_of_its_spellings() {
         not,
         operand,
         within: within.map(str::to_string),
+        within_place: Default::default(),
     };
     assert_eq!(phrase("is \"a\""), is(false, value(text("a")), None));
     assert_eq!(phrase("is equal to 1"), is(false, value(number("1")), None));
@@ -292,7 +296,8 @@ fn within_goes_after_the_operand_of_is_and_keeps_its_digits() {
         Phrase::Is {
             not: false,
             operand: value(number("1")),
-            within: Some("0.50".into())
+            within: Some("0.50".into()),
+            within_place: Default::default()
         }
     );
     assert_eq!(
@@ -300,7 +305,8 @@ fn within_goes_after_the_operand_of_is_and_keeps_its_digits() {
         Phrase::Is {
             not: false,
             operand: field("k"),
-            within: Some("2".into())
+            within: Some("2".into()),
+            within_place: Default::default()
         }
     );
 }
@@ -312,7 +318,8 @@ fn within_goes_after_the_operand_of_is_not_and_does_not_equal() {
         Phrase::Is {
             not: true,
             operand: value(number("1")),
-            within: Some("0.50".into())
+            within: Some("0.50".into()),
+            within_place: Default::default()
         }
     );
     assert_eq!(
@@ -320,7 +327,8 @@ fn within_goes_after_the_operand_of_is_not_and_does_not_equal() {
         Phrase::Is {
             not: true,
             operand: field("k"),
-            within: Some("2".into())
+            within: Some("2".into()),
+            within_place: Default::default()
         }
     );
     assert!(parse_from("x whose y is not 1 within").is_err());
@@ -334,7 +342,9 @@ fn is_not_between_keeps_both_numbers_as_written() {
         Phrase::Between {
             not: true,
             min: "1".into(),
-            max: "2.50".into()
+            max: "2.50".into(),
+            max_place: Default::default(),
+            min_place: Default::default()
         }
     );
     assert!(parse_from("x whose y is not between 1").is_err());
@@ -418,7 +428,7 @@ fn an_operand_can_add_terms_with_plus() {
             not: false,
             operand: Operand::Field(vec![
                 Term::Path(key("k")),
-                Term::Number("1".into()),
+                Term::Number("1".into(), Default::default()),
                 Term::Derived(Derived {
                     distinct: false,
                     member: false,
@@ -427,7 +437,8 @@ fn an_operand_can_add_terms_with_plus() {
                     whose: vec![]
                 })
             ]),
-            within: None
+            within: None,
+            within_place: Default::default()
         }
     );
 }
@@ -438,7 +449,10 @@ fn an_operand_can_start_with_a_number_when_a_plus_follows() {
         phrase("is more than 1 plus k"),
         Phrase::Order {
             order: Order::MoreThan,
-            operand: Operand::Field(vec![Term::Number("1".into()), Term::Path(key("k"))])
+            operand: Operand::Field(vec![
+                Term::Number("1".into(), Default::default()),
+                Term::Path(key("k"))
+            ])
         }
     );
 }
@@ -479,10 +493,12 @@ fn terms_can_be_a_sum_an_elapsed_time_or_a_position() {
                         key: "d".into(),
                         dot: false
                     },
-                    steps: vec![]
+                    steps: vec![],
+                    places: Default::default()
                 })
             ]),
-            within: None
+            within: None,
+            within_place: Default::default()
         }
     );
 }
@@ -563,7 +579,8 @@ fn a_condition_may_start_with_some_or_every() {
             phrase: Phrase::Is {
                 not: false,
                 operand: value(number("1")),
-                within: None
+                within: None,
+                within_place: Default::default()
             }
         }]
     );
@@ -610,7 +627,8 @@ fn followed_by_joins_values_and_fields_in_the_order_written() {
         Phrase::Is {
             not: false,
             operand: Operand::Joined(vec![value(text("v")), field("k")]),
-            within: None
+            within: None,
+            within_place: Default::default()
         }
     );
     assert_eq!(
@@ -618,7 +636,8 @@ fn followed_by_joins_values_and_fields_in_the_order_written() {
         Phrase::Is {
             not: true,
             operand: Operand::Joined(vec![field("k"), value(text("a")), field("m")]),
-            within: None
+            within: None,
+            within_place: Default::default()
         }
     );
     assert_eq!(
@@ -641,7 +660,8 @@ fn followed_by_inside_a_string_is_part_of_the_string() {
         Phrase::Is {
             not: false,
             operand: value(text("a followed by b")),
-            within: None
+            within: None,
+            within_place: Default::default()
         }
     );
     assert_eq!(
@@ -649,7 +669,8 @@ fn followed_by_inside_a_string_is_part_of_the_string() {
         Phrase::Is {
             not: false,
             operand: Operand::Joined(vec![value(text("x followed by y")), field("k")]),
-            within: None
+            within: None,
+            within_place: Default::default()
         }
     );
 }
@@ -675,6 +696,7 @@ fn ignoring_words_follow_is_and_is_one_of() {
         not: false,
         operand: value(text("a")),
         within: None,
+        within_place: Default::default(),
     };
     assert_eq!(
         phrase("is \"a\" ignoring case"),
@@ -708,7 +730,8 @@ fn ignoring_words_in_the_wrong_order_still_read() {
             Phrase::Is {
                 not: false,
                 operand: field("k"),
-                within: None
+                within: None,
+                within_place: Default::default()
             },
             Ignoring::SurroundingSpacesAndCase
         )

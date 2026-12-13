@@ -130,10 +130,16 @@ fn every_kind_of_value_survives_a_trip_through_json() {
     ] {
         trip(&value);
     }
-    trip(&List::Values(vec![Value::True, Value::Null]));
+    trip(&List::Values(
+        vec![Value::True, Value::Null],
+        Default::default(),
+    ));
     trip(&List::Path(path("$params.l")));
-    trip(&Operand::Value(Value::Null));
-    trip(&Operand::Field(vec![Term::Number("1".into())]));
+    trip(&Operand::Value(Value::Null, Default::default()));
+    trip(&Operand::Field(vec![Term::Number(
+        "1".into(),
+        Default::default(),
+    )]));
 }
 
 #[test]
@@ -248,4 +254,21 @@ fn list_options_stay_flat_in_json_and_distinct_is_left_out_when_false() {
     let plain = serde_json::to_value(assertion("every xs exists")).unwrap();
     assert!(plain["Quantified"].get("distinct").is_none());
     assert_eq!(plain["Quantified"]["if_any"], false);
+}
+
+#[test]
+fn the_json_of_a_tree_has_no_place_in_it() {
+    let check = parse_check(
+        "item 2 of p.b named by $params.k is c followed by \"d\" and h is 1 plus c within 3 and e is between 1 and 2 and f is one of 1, \"g\" and every status of tests whose kind is \"unit\" is \"ok\" and count of x[0] is 2",
+    )
+    .unwrap();
+    let when = parse_when("d.x becomes the value v").unwrap();
+    let value = parse_when("d.x gets null").unwrap();
+    let items = parse_for("every xs as x, item 2 of ys sorted by z as y").unwrap();
+    let example = parse_example_for("one of xs as x, last of ys as y").unwrap();
+    let json = serde_json::json!([check, when, value, items, example]).to_string();
+    assert_eq!(
+        json,
+        r#"[{"assertions":[{"Plain":{"path":{"position":{"Item":{"from_last":false,"number":"2"}},"start":{"Field":{"dot":false,"key":"p"}},"steps":[{"Key":"b"},{"NamedBy":{"Params":"k"}}]},"phrase":{"Is":{"not":false,"operand":{"Joined":[{"Field":[{"Path":{"position":null,"start":{"Field":{"dot":false,"key":"c"}},"steps":[]}}]},{"Value":{"String":"d"}}]},"within":null}}}},{"Plain":{"path":{"position":null,"start":{"Field":{"dot":false,"key":"h"}},"steps":[]},"phrase":{"Is":{"not":false,"operand":{"Field":[{"Number":"1"},{"Path":{"position":null,"start":{"Field":{"dot":false,"key":"c"}},"steps":[]}}]},"within":"3"}}}},{"Plain":{"path":{"position":null,"start":{"Field":{"dot":false,"key":"e"}},"steps":[]},"phrase":{"Between":{"max":"2","min":"1","not":false}}}},{"Plain":{"path":{"position":null,"start":{"Field":{"dot":false,"key":"f"}},"steps":[]},"phrase":{"OneOf":{"list":{"Values":[{"Number":"1"},{"String":"g"}]},"not":false}}}},{"Quantified":{"field":{"path":{"position":null,"start":{"Field":{"dot":false,"key":"status"}},"steps":[]},"that":[]},"if_any":false,"path":{"position":null,"start":{"Field":{"dot":false,"key":"tests"}},"steps":[]},"phrase":{"Is":{"not":false,"operand":{"Value":{"String":"ok"}},"within":null}},"quantifier":"Every","whose":[{"left":{"Path":{"position":null,"start":{"Field":{"dot":false,"key":"kind"}},"steps":[]}},"phrase":{"Is":{"not":false,"operand":{"Value":{"String":"unit"}},"within":null}},"that":false}]}},{"Derived":{"phrase":{"Is":{"not":false,"operand":{"Value":{"Number":"2"}},"within":null}},"terms":[{"Derived":{"kind":"Count","path":{"position":null,"start":{"Field":{"dot":false,"key":"x"}},"steps":[{"Index":"0"}]},"whose":[]}}]}}]},{"Becomes":{"choices":null,"path":{"position":null,"start":{"Field":{"dot":false,"key":"d"}},"steps":[{"Key":"x"}]},"value":{"Named":"v"}}},{"Gets":{"path":{"position":null,"start":{"Field":{"dot":false,"key":"d"}},"steps":[{"Key":"x"}]},"value":{"Value":"Null"}}},{"items":[{"Walk":{"alias":"x","if_any":false,"path":{"position":null,"start":{"Field":{"dot":false,"key":"xs"}},"steps":[]},"quantifier":"Every","whose":[]}},{"Pick":{"alias":"y","path":{"position":null,"start":{"Field":{"dot":false,"key":"ys"}},"steps":[]},"position":{"Item":{"from_last":false,"number":"2"}},"sorted_by":{"alphabetically":false,"path":{"position":null,"start":{"Field":{"dot":false,"key":"z"}},"steps":[]}},"whose":[]}}]},{"items":[{"Walk":{"alias":"x","choices":"OneOf","path":{"position":null,"start":{"Field":{"dot":false,"key":"xs"}},"steps":[]}}},{"Pick":{"alias":"y","path":{"position":null,"start":{"Field":{"dot":false,"key":"ys"}},"steps":[]},"position":"Last"}}]}]"#
+    );
 }
