@@ -22,6 +22,7 @@
       {
         "description": "passes when every check of one option passes",
         "rules": ["any_of.pass", "any_of.inputs", "sentence.print.canonical"],
+        "shown": ["any_of.pass", "any_of.inputs"],
         "input": {"things": [{"id": "t1", "type": "Chore"}]},
         "results": [
           {
@@ -158,6 +159,7 @@
       {
         "description": "fails as absent when a field an option needs is missing",
         "rules": ["any_of.cause"],
+        "shown": ["any_of.cause"],
         "input": {"things": [{"id": "t1", "state": "Done"}]},
         "results": [
           {
@@ -280,6 +282,7 @@
       {
         "description": "settles that option as value when the field is missing",
         "rules": ["any_of.cause", "present.missing"],
+        "shown": ["any_of.cause"],
         "input": {"things": [{"id": "t1", "y": 2}]},
         "results": [
           {

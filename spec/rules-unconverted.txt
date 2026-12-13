@@ -1,17 +1,7 @@
-all_of.cause
-all_of.failed_assertions
-all_of.inputs
-all_of.pass
-any_of.cause
-any_of.inputs
-any_of.pass
-any_of.refs
-applies.inputs
 compare.fail
 compare.inputs
 compare.text
 compare.within
-compliant
 contains.fail
 contains.pass
 contains_some.fail
@@ -28,7 +18,6 @@ in.pass
 in.values
 lacks_type.fail
 lacks_type.pass
-min_subjects
 missing.filter
 missing.pass
 non_empty_string.fail

@@ -7082,6 +7082,9 @@
               "type": "thing"
             }
           }
+        ],
+        "shown": [
+          "any_of.pass"
         ]
       },
       {
