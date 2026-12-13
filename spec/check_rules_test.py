@@ -24,7 +24,7 @@ SEMANTICS = """# Title
 """
 
 
-def tree(directory, semantics, allowed, unconverted=""):
+def tree(directory, semantics, allowed):
     os.makedirs(os.path.join(directory, "spec", "cases", "one"))
     with open(os.path.join(directory, "spec", "semantics.md"), "w") as f:
         f.write(semantics)
@@ -32,8 +32,6 @@ def tree(directory, semantics, allowed, unconverted=""):
         f.write("# Syntax\n")
     with open(os.path.join(directory, "spec", "rules-long-allowed.txt"), "w") as f:
         f.write(allowed)
-    with open(os.path.join(directory, "spec", "rules-unconverted.txt"), "w") as f:
-        f.write(unconverted)
     with open(os.path.join(directory, "spec", "OPEN.md"), "w") as f:
         f.write("# Open\n\n## Rules without cases\n\n")
     names = json.dumps(re.findall(r"\*\*\[([a-z_.]+)\]\*\*", semantics))
@@ -41,9 +39,9 @@ def tree(directory, semantics, allowed, unconverted=""):
         f.write('[{"description": "g", "cases": [{"description": "c", "rules": %s}]}]' % names)
 
 
-def run(semantics, allowed, unconverted=""):
+def run(semantics, allowed):
     with tempfile.TemporaryDirectory() as directory:
-        tree(directory, semantics, allowed, unconverted)
+        tree(directory, semantics, allowed)
         done = subprocess.run([sys.executable, os.path.join(here, "check_rules.py")], cwd=directory, stdout=subprocess.PIPE, text=True)
         return done.returncode, done.stdout
 
@@ -182,37 +180,28 @@ class AllowListTest(unittest.TestCase):
         self.assertEqual((code, out), (0, ""))
 
 
-class UnconvertedListTest(unittest.TestCase):
-    SEMANTICS = "# T\n\n## S\n\n**[a.done]** It MUST pass.\n\n**[a.old]** It passes.\n\n**[a.line]** It MUST pass. **[a.inline]** It MUST pass too.\n"
+class RuleFormatTest(unittest.TestCase):
+    OUT = "# T\n\n## S\n\n**[a.done]** It MUST pass.\n\n**[a.old]** It passes.\n\n**[a.line]** It MUST pass. **[a.inline]** It MUST pass too.\n"
+    GOOD = "# T\n\n## S\n\n**[a.done]** It MUST pass.\n\n**[a.more]** It SHOULD pass.\n"
 
-    def test_a_rule_out_of_the_format_that_is_not_on_the_list_fails_the_check(self):
-        code, out = run(self.SEMANTICS, "", "a.inline\n")
+    def test_a_rule_with_no_keyword_in_its_statement_fails_the_check(self):
+        code, out = run(self.OUT, "")
         self.assertEqual(code, 1)
         self.assertIn("spec/semantics.md: a.old has no MUST, SHOULD or MAY in its statement", out)
         self.assertNotIn("a.done", out)
 
-    def test_a_rule_that_does_not_start_a_line_of_its_own_is_out_of_the_format(self):
-        code, out = run(self.SEMANTICS, "", "a.old\n")
+    def test_a_rule_that_does_not_start_a_line_of_its_own_fails_the_check(self):
+        code, out = run(self.OUT, "")
         self.assertEqual(code, 1)
         self.assertIn("spec/semantics.md: a.inline doesn't start a line of its own", out)
 
-    def test_a_rule_on_the_list_that_is_in_the_format_fails_the_check(self):
-        code, out = run(self.SEMANTICS, "", "a.done\na.inline\na.old\n")
-        self.assertEqual(code, 1)
-        self.assertIn("spec/rules-unconverted.txt: a.done is in the format now: remove it from the list", out)
-
-    def test_a_name_on_the_list_that_is_no_rule_fails_the_check(self):
-        code, out = run(self.SEMANTICS, "", "a.inline\na.old\nno.such\n")
-        self.assertEqual(code, 1)
-        self.assertIn("spec/rules-unconverted.txt: no.such isn't a rule", out)
-
     def test_a_keyword_outside_a_rule_statement_fails_the_check(self):
-        code, out = run(self.SEMANTICS + "\n## Other\n\nAn outro that MAY help.\n", "", "a.inline\na.old\n")
+        code, out = run(self.GOOD + "\n## Other\n\nAn outro that MAY help.\n", "")
         self.assertEqual(code, 1)
-        self.assertIn("spec/semantics.md:13: MAY is outside a rule's statement", out)
+        self.assertIn("spec/semantics.md:9: MAY is outside a rule's statement", out)
 
-    def test_the_check_passes_when_the_list_is_exactly_the_rules_out_of_the_format(self):
-        code, out = run(self.SEMANTICS, "", "a.inline\na.old\n")
+    def test_the_check_passes_when_every_rule_is_in_the_format(self):
+        code, out = run(self.GOOD, "")
         self.assertEqual((code, out), (0, ""))
 
 
