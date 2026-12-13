@@ -17006,6 +17006,8 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("first of x[3] as f", "first of x[3] as f", &[], &[]),
     ("first of xs as b", "first of xs as b", &[], &[]),
+    ("first of $input.xs as n", "first of $input.xs as n", &[], &[]),
+    ("first of pl.v as n", "first of pl.v as n", &[], &[]),
     (
         "first of zz sorted by x[0] as j",
         "first of zz sorted by x[0] as j",
