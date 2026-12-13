@@ -336,6 +336,61 @@ fn grammar_words() -> BTreeSet<String> {
         .collect()
 }
 
+fn quoted(text: &str) -> bool {
+    let mut ends = text.chars();
+    match (ends.next(), ends.next_back()) {
+        (Some(first), Some(last)) => (first == '"' || first == '\'') && last == first,
+        _ => false,
+    }
+}
+
+fn a_name(text: &str) -> bool {
+    let starts = text
+        .chars()
+        .next()
+        .is_some_and(|ch| ch.is_alphanumeric() || ch == '_' || ch == '-');
+    let ends = text
+        .chars()
+        .next_back()
+        .is_some_and(|ch| !ch.is_whitespace() && !".,[]".contains(ch));
+    (starts && ends) || quoted(text)
+}
+
+fn covers_its_kind(text: &str, kind: TokenKind) -> bool {
+    match kind {
+        Word => true,
+        Number => text.parse::<f64>().is_ok(),
+        Text => quoted(text),
+        Dollar => text.starts_with('$') && a_name(&text[1..]),
+        Boolean => text == "true" || text == "false",
+        Null => text == "null",
+        Start | Key | Alias | ValueName => a_name(text),
+    }
+}
+
+#[test]
+fn the_sweep_knows_what_each_kind_of_token_covers() {
+    assert!(covers_its_kind("-1.5e3", Number));
+    assert!(!covers_its_kind("x", Number));
+    assert!(covers_its_kind("'a'", Text));
+    assert!(!covers_its_kind("\"a'", Text));
+    assert!(!covers_its_kind("\"", Text));
+    assert!(covers_its_kind("$params", Dollar));
+    assert!(!covers_its_kind("params", Dollar));
+    assert!(covers_its_kind("false", Boolean));
+    assert!(!covers_its_kind("null", Boolean));
+    assert!(covers_its_kind("null", Null));
+    assert!(covers_its_kind("a_b", Key));
+    assert!(covers_its_kind("\"a b\"", Start));
+    assert!(!covers_its_kind(".key", Key));
+    assert!(!covers_its_kind("[k", Alias));
+    assert!(!covers_its_kind("k]", Alias));
+    assert!(!covers_its_kind("k.", Start));
+    assert!(!covers_its_kind("k,", Start));
+    assert!(!covers_its_kind(" k", Key));
+    assert!(!covers_its_kind("k ", Key));
+}
+
 fn assert_covers(line: &str, tokens: Option<Vec<Token>>, grammar: &BTreeSet<String>) {
     let tokens = tokens.unwrap_or_else(|| panic!("{line:?} reads but has no tokens"));
     let chars: Vec<char> = line.trim().chars().collect();
@@ -357,6 +412,11 @@ fn assert_covers(line: &str, tokens: Option<Vec<Token>>, grammar: &BTreeSet<Stri
                 "{line:?}: {text:?} isn't a word of the grammar"
             );
         }
+        assert!(
+            covers_its_kind(&text, token.kind),
+            "{line:?}: {text:?} isn't a {:?}",
+            token.kind
+        );
         at = token.end;
     }
     let rest: String = chars[at..].iter().collect();
