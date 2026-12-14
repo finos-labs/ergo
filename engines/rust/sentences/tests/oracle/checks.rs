@@ -13653,6 +13653,13 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ("verified is true", "verified is true", &[], &[]),
     ("owner.name is \" Zoe\"", "owner.name is \" Zoe\"", &[], &[]),
     ("owner.name is \"Bob \"", "owner.name is \"Bob \"", &[], &[]),
+    (
+        "o.meta.name is \"adam\"",
+        "o.meta.name is \"adam\"",
+        &[],
+        &[],
+    ),
+    ("owner.name is \"Bob\"", "owner.name is \"Bob\"", &[], &[]),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -15014,6 +15021,123 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "pr.labels contains \"bug\" ignoring case",
+        &["doesn't parse"],
+    ),
+    (
+        "branch does not end with \"2.1\" ignoring surrounding spaces",
+        &["doesn't parse"],
+    ),
+    (
+        "branch does not end with \"3.0\" ignoring case and surrounding spaces",
+        &["doesn't parse"],
+    ),
+    (
+        "branch does not end with $params.zz ignoring surrounding spaces",
+        &["doesn't parse"],
+    ),
+    (
+        "branch does not start with \"release\" ignoring surrounding spaces",
+        &["doesn't parse"],
+    ),
+    (
+        "branch does not start with prefix ignoring case",
+        &["doesn't parse"],
+    ),
+    ("branch ends with \"2.1\" ignoring case", &["doesn't parse"]),
+    (
+        "branch ends with \"2.1\" ignoring case and surrounding spaces",
+        &["doesn't parse"],
+    ),
+    (
+        "branch starts with \"RELEASE\" followed by $params.sep ignoring case",
+        &["doesn't parse"],
+    ),
+    (
+        "branch starts with cfg.prefix ignoring case",
+        &["doesn't parse"],
+    ),
+    (
+        "count of prs whose labels contains \"bug\" ignoring case is 1",
+        &["doesn't parse"],
+    ),
+    (
+        "every prs.labels contains \"bug\" ignoring case",
+        &["doesn't parse"],
+    ),
+    (
+        "every prs.title starts with \"fix\" ignoring case",
+        &["doesn't parse"],
+    ),
+    (
+        "labels contains $input.cfg.want ignoring case",
+        &["doesn't parse"],
+    ),
+    (
+        "labels contains all of \"Bug\", \"WIP\" ignoring surrounding spaces",
+        &["doesn't parse"],
+    ),
+    (
+        "labels contains none of \"bug \" ignoring surrounding spaces",
+        &["doesn't parse"],
+    ),
+    (
+        "labels contains none of $params.missing ignoring case",
+        &["doesn't parse"],
+    ),
+    (
+        "labels contains some of \"bug\", \"x\" ignoring case",
+        &["doesn't parse"],
+    ),
+    (
+        "labels contains some of \"bug\", \"x\" ignoring case and surrounding spaces",
+        &["doesn't parse"],
+    ),
+    (
+        "labels does not contain \"B\" followed by rest ignoring case",
+        &["doesn't parse"],
+    ),
+    (
+        "labels does not contain all of \"Bug\", \"wip\" ignoring surrounding spaces",
+        &["doesn't parse"],
+    ),
+    (
+        "labels does not contain all of wl ignoring case",
+        &["doesn't parse"],
+    ),
+    (
+        "labels does not contain wanted ignoring case",
+        &["doesn't parse"],
+    ),
+    (
+        "meta.labels contains all of \"a\", \"b\" ignoring case",
+        &["doesn't parse"],
+    ),
+    (
+        "name is alphabetically after \"  LIME\" ignoring case and surrounding spaces",
+        &["doesn't parse"],
+    ),
+    (
+        "name is alphabetically after $params.high ignoring case",
+        &["doesn't parse"],
+    ),
+    (
+        "name is alphabetically before \"Mango\" ignoring surrounding spaces",
+        &["doesn't parse"],
+    ),
+    (
+        "name is alphabetically before \"NUT\" ignoring case and surrounding spaces",
+        &["doesn't parse"],
+    ),
+    (
+        "name is alphabetically before meta.other ignoring case",
+        &["doesn't parse"],
+    ),
+    (
+        "name is alphabetically on or after \" MANGO \" ignoring case",
+        &["doesn't parse"],
+    ),
+    (
+        "some prs.labels contains \"bug\" ignoring case",
         &["doesn't parse"],
     ),
 ];
@@ -19578,6 +19702,18 @@ pub const FOR_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "last of owners sorted by name alphabetically ignoring case as owner",
+        &["doesn't parse"],
+    ),
+    (
+        "first of owners sorted by meta.name alphabetically ignoring case as o",
+        &["doesn't parse"],
+    ),
+    (
+        "first of owners sorted by name alphabetically ignoring surrounding spaces and case as owner",
+        &["doesn't parse"],
+    ),
+    (
+        "item 2 of owners sorted by name alphabetically ignoring case as owner",
         &["doesn't parse"],
     ),
 ];

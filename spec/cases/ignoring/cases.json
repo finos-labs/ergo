@@ -16050,6 +16050,362 @@
             }
           }
         ]
+      },
+      {
+        "description": "fail as unusable on a field and a piece on the right that are numbers, when the field on the left is text",
+        "rules": ["text.not_text", "compare.alphabetical", "compare.join"],
+        "input": {"things": [{"id": "t1", "name": "apple", "other": 8, "tail": 5}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "a",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/name"
+                    ],
+                    "name": "name",
+                    "outcome": "usable",
+                    "value": "apple"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/a"
+                ],
+                "message": "name is \"apple\"",
+                "name": "name is alphabetically after \"APPLE\" ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/name"
+                ],
+                "name": "name",
+                "outcome": "usable",
+                "value": "apple"
+              }
+            ],
+            "message": "name is \"apple\"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "b",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/name"
+                ],
+                "name": "name",
+                "value": "apple"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "ba",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/name"
+                    ],
+                    "name": "name",
+                    "outcome": "usable",
+                    "value": "apple"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/ba"
+                ],
+                "message": "name is \"apple\"",
+                "name": "name is alphabetically before \"APPLE\" ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/name"
+                ],
+                "name": "name",
+                "outcome": "usable",
+                "value": "apple"
+              }
+            ],
+            "message": "name is \"apple\"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "f",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/name"
+                    ],
+                    "name": "name",
+                    "outcome": "usable",
+                    "value": "apple"
+                  },
+                  {
+                    "locations": [
+                      "/things/0/other"
+                    ],
+                    "name": "other",
+                    "outcome": "unusable",
+                    "value": 8
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/f"
+                ],
+                "message": "other is 8, which isn't text",
+                "name": "name is alphabetically on or before other ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/name"
+                ],
+                "name": "name",
+                "outcome": "usable",
+                "value": "apple"
+              },
+              {
+                "locations": [
+                  "/things/0/other"
+                ],
+                "name": "other",
+                "outcome": "unusable",
+                "value": 8
+              }
+            ],
+            "message": "other is 8, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "ge",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/name"
+                ],
+                "name": "name",
+                "value": "apple"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "gs",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/name"
+                ],
+                "name": "name",
+                "value": "apple"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "j",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/name"
+                    ],
+                    "name": "name",
+                    "outcome": "usable",
+                    "value": "apple"
+                  },
+                  {
+                    "locations": [
+                      "/things/0/tail"
+                    ],
+                    "name": "tail",
+                    "outcome": "unusable",
+                    "value": 5
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/j"
+                ],
+                "message": "tail is 5, which isn't text",
+                "name": "name is alphabetically on or before \"APP\" followed by tail ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/name"
+                ],
+                "name": "name",
+                "outcome": "usable",
+                "value": "apple"
+              },
+              {
+                "locations": [
+                  "/things/0/tail"
+                ],
+                "name": "tail",
+                "outcome": "unusable",
+                "value": 5
+              }
+            ],
+            "message": "tail is 5, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "le",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/name"
+                ],
+                "name": "name",
+                "value": "apple"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "p",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/name"
+                ],
+                "name": "name",
+                "value": "apple"
+              },
+              {
+                "locations": [
+                  "$params:/low"
+                ],
+                "name": "$params.low",
+                "value": " A"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "u",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/name"
+                    ],
+                    "name": "name",
+                    "outcome": "usable",
+                    "value": "apple"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/u"
+                ],
+                "message": "name is \"apple\"",
+                "name": "name is alphabetically before \"Ab\" ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/name"
+                ],
+                "name": "name",
+                "outcome": "usable",
+                "value": "apple"
+              }
+            ],
+            "message": "name is \"apple\"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
       }
     ]
   },
@@ -18523,6 +18879,440 @@
             }
           }
         ]
+      },
+      {
+        "description": "fail as unusable on items that are true, a list or an object, named in list order, even when another item matches",
+        "rules": ["text.not_text", "contains.fail", "contains_some.fail", "message.items"],
+        "input": {"things": [{"id": "t1", "labels": ["bug", true, ["x"], {"a": 1}]}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "al",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "unusable",
+                    "value": [
+                      "bug",
+                      true,
+                      [
+                        "x"
+                      ],
+                      {
+                        "a": 1
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/al"
+                ],
+                "message": "item 2 of labels is true, which isn't text; item 3 of labels is [\"x\"], which isn't text; item 4 of labels is {\"a\": 1}, which isn't text",
+                "name": "labels contains all of \"BUG\", \"wip\" ignoring case and surrounding spaces"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "unusable",
+                "value": [
+                  "bug",
+                  true,
+                  [
+                    "x"
+                  ],
+                  {
+                    "a": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of labels is true, which isn't text; item 3 of labels is [\"x\"], which isn't text; item 4 of labels is {\"a\": 1}, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "unusable",
+                    "value": [
+                      "bug",
+                      true,
+                      [
+                        "x"
+                      ],
+                      {
+                        "a": 1
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "item 2 of labels is true, which isn't text; item 3 of labels is [\"x\"], which isn't text; item 4 of labels is {\"a\": 1}, which isn't text",
+                "name": "labels contains \"bug\" ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "unusable",
+                "value": [
+                  "bug",
+                  true,
+                  [
+                    "x"
+                  ],
+                  {
+                    "a": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of labels is true, which isn't text; item 3 of labels is [\"x\"], which isn't text; item 4 of labels is {\"a\": 1}, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "cs",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "unusable",
+                    "value": [
+                      "bug",
+                      true,
+                      [
+                        "x"
+                      ],
+                      {
+                        "a": 1
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/cs"
+                ],
+                "message": "item 2 of labels is true, which isn't text; item 3 of labels is [\"x\"], which isn't text; item 4 of labels is {\"a\": 1}, which isn't text",
+                "name": "labels contains \" bug \" ignoring surrounding spaces"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "unusable",
+                "value": [
+                  "bug",
+                  true,
+                  [
+                    "x"
+                  ],
+                  {
+                    "a": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of labels is true, which isn't text; item 3 of labels is [\"x\"], which isn't text; item 4 of labels is {\"a\": 1}, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "na",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "unusable",
+                    "value": [
+                      "bug",
+                      true,
+                      [
+                        "x"
+                      ],
+                      {
+                        "a": 1
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/na"
+                ],
+                "message": "item 2 of labels is true, which isn't text; item 3 of labels is [\"x\"], which isn't text; item 4 of labels is {\"a\": 1}, which isn't text",
+                "name": "labels does not contain all of \"bug\", \"wip\" ignoring case and surrounding spaces"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "unusable",
+                "value": [
+                  "bug",
+                  true,
+                  [
+                    "x"
+                  ],
+                  {
+                    "a": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of labels is true, which isn't text; item 3 of labels is [\"x\"], which isn't text; item 4 of labels is {\"a\": 1}, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "nb",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "unusable",
+                    "value": [
+                      "bug",
+                      true,
+                      [
+                        "x"
+                      ],
+                      {
+                        "a": 1
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/nb"
+                ],
+                "message": "item 2 of labels is true, which isn't text; item 3 of labels is [\"x\"], which isn't text; item 4 of labels is {\"a\": 1}, which isn't text",
+                "name": "labels does not contain \"wip\" ignoring case and surrounding spaces"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "unusable",
+                "value": [
+                  "bug",
+                  true,
+                  [
+                    "x"
+                  ],
+                  {
+                    "a": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of labels is true, which isn't text; item 3 of labels is [\"x\"], which isn't text; item 4 of labels is {\"a\": 1}, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "no",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "unusable",
+                    "value": [
+                      "bug",
+                      true,
+                      [
+                        "x"
+                      ],
+                      {
+                        "a": 1
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/no"
+                ],
+                "message": "item 2 of labels is true, which isn't text; item 3 of labels is [\"x\"], which isn't text; item 4 of labels is {\"a\": 1}, which isn't text",
+                "name": "labels contains none of \"WIP\" ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "unusable",
+                "value": [
+                  "bug",
+                  true,
+                  [
+                    "x"
+                  ],
+                  {
+                    "a": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of labels is true, which isn't text; item 3 of labels is [\"x\"], which isn't text; item 4 of labels is {\"a\": 1}, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "so",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "unusable",
+                    "value": [
+                      "bug",
+                      true,
+                      [
+                        "x"
+                      ],
+                      {
+                        "a": 1
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/so"
+                ],
+                "message": "item 2 of labels is true, which isn't text; item 3 of labels is [\"x\"], which isn't text; item 4 of labels is {\"a\": 1}, which isn't text",
+                "name": "labels contains some of \"x\", \"WIP \" ignoring surrounding spaces"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "unusable",
+                "value": [
+                  "bug",
+                  true,
+                  [
+                    "x"
+                  ],
+                  {
+                    "a": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of labels is true, which isn't text; item 3 of labels is [\"x\"], which isn't text; item 4 of labels is {\"a\": 1}, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
       }
     ]
   },
@@ -19795,6 +20585,266 @@
             }
           }
         ]
+      },
+      {
+        "description": "fail as unusable on a value on the right that is a list, which is one value and isn't text",
+        "rules": ["text.not_text", "contains.value", "contains.fail"],
+        "input": {"things": [{"id": "t1", "labels": ["Bug", "wip"], "wanted": ["bug"], "rest": "UG", "wl": [" wip "], "meta": {"labels": ["BUG"]}}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "d",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/meta/labels"
+                ],
+                "name": "meta.labels",
+                "value": [
+                  "BUG"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "f",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "usable",
+                    "value": [
+                      "Bug",
+                      "wip"
+                    ]
+                  },
+                  {
+                    "locations": [
+                      "/things/0/wanted"
+                    ],
+                    "name": "wanted",
+                    "outcome": "unusable",
+                    "value": [
+                      "bug"
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/f"
+                ],
+                "message": "wanted is [\"bug\"], which isn't text",
+                "name": "labels contains wanted ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "usable",
+                "value": [
+                  "Bug",
+                  "wip"
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/wanted"
+                ],
+                "name": "wanted",
+                "outcome": "unusable",
+                "value": [
+                  "bug"
+                ]
+              }
+            ],
+            "message": "wanted is [\"bug\"], which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "j",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "value": [
+                  "Bug",
+                  "wip"
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/rest"
+                ],
+                "name": "rest",
+                "value": "UG"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "p",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "value": [
+                  "Bug",
+                  "wip"
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/need"
+                ],
+                "name": "$params.need",
+                "value": [
+                  "BUG",
+                  "Wip"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "pb",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "usable",
+                    "value": [
+                      "Bug",
+                      "wip"
+                    ]
+                  },
+                  {
+                    "locations": [
+                      "$params:/bad"
+                    ],
+                    "name": "$params.bad",
+                    "outcome": "unusable",
+                    "value": [
+                      "x",
+                      null
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/pb"
+                ],
+                "message": "item 2 of $params.bad is null",
+                "name": "labels contains none of $params.bad ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "usable",
+                "value": [
+                  "Bug",
+                  "wip"
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/bad"
+                ],
+                "name": "$params.bad",
+                "outcome": "unusable",
+                "value": [
+                  "x",
+                  null
+                ]
+              }
+            ],
+            "message": "item 2 of $params.bad is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "w",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "value": [
+                  "Bug",
+                  "wip"
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/wl"
+                ],
+                "name": "wl",
+                "value": [
+                  " wip "
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
       }
     ]
   },
@@ -19913,6 +20963,90 @@
               }
             ],
             "message": "item 2 of prs: pr.labels is [\"Wip\"]",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as null on the item whose list holds null, though that list holds the value too",
+        "rules": ["text.not_text", "contains.fail", "text.ignoring.walks"],
+        "input": {"things": [{"id": "t1", "prs": [{"labels": ["Bug"]}, {"labels": ["Bug", null]}]}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/prs/1/labels"
+                        ],
+                        "name": "pr.labels",
+                        "outcome": "unusable",
+                        "value": [
+                          "Bug",
+                          null
+                        ]
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/prs/1"
+                    ],
+                    "message": "item 2 of pr.labels is null",
+                    "name": "item 2 of prs",
+                    "value": {
+                      "labels": [
+                        "Bug",
+                        null
+                      ]
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert"
+                ],
+                "message": "",
+                "name": "pr.labels contains \"bug\" ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/prs/0",
+                  "/things/0/prs/1"
+                ],
+                "name": "prs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "labels": [
+                      "Bug"
+                    ]
+                  },
+                  {
+                    "labels": [
+                      "Bug",
+                      null
+                    ]
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of prs: item 2 of pr.labels is null",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -20179,6 +21313,2962 @@
               }
             ],
             "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the not forms ignoring the words never pass on a value on the right that is missing, null or not text",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"na": "labels does not contain all of wl ignoring case", "nc": "labels does not contain wanted ignoring case", "ne": "branch does not end with $params.zz ignoring surrounding spaces", "nj": "labels does not contain \"B\" followed by rest ignoring case", "no": "labels contains none of $params.missing ignoring case", "ns": "branch does not start with prefix ignoring case"}}}},
+    "cases": [
+      {
+        "description": "fail as absent on a value, a piece or a list on the right that is missing",
+        "rules": ["text.not_text", "compare.text", "compare.join", "contains.fail", "contains_some.fail"],
+        "input": {"things": [{"id": "t1", "branch": "release/2.1", "labels": ["Bug"]}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "na",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "usable",
+                    "value": [
+                      "Bug"
+                    ]
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "wl",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/na"
+                ],
+                "message": "wl is missing",
+                "name": "labels does not contain all of wl ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "usable",
+                "value": [
+                  "Bug"
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "wl",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "wl is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "nc",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "usable",
+                    "value": [
+                      "Bug"
+                    ]
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "wanted",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/nc"
+                ],
+                "message": "wanted is missing",
+                "name": "labels does not contain wanted ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "usable",
+                "value": [
+                  "Bug"
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "wanted",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "wanted is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "ne",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/branch"
+                    ],
+                    "name": "branch",
+                    "outcome": "usable",
+                    "value": "release/2.1"
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.zz",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/ne"
+                ],
+                "message": "$params.zz is missing",
+                "name": "branch does not end with $params.zz ignoring surrounding spaces"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "outcome": "usable",
+                "value": "release/2.1"
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.zz",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.zz is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "nj",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "usable",
+                    "value": [
+                      "Bug"
+                    ]
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "rest",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/nj"
+                ],
+                "message": "rest is missing",
+                "name": "labels does not contain \"B\" followed by rest ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "usable",
+                "value": [
+                  "Bug"
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "rest",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "rest is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "no",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "usable",
+                    "value": [
+                      "Bug"
+                    ]
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.missing",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/no"
+                ],
+                "message": "$params.missing is missing",
+                "name": "labels contains none of $params.missing ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "usable",
+                "value": [
+                  "Bug"
+                ]
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.missing",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.missing is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "ns",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/branch"
+                    ],
+                    "name": "branch",
+                    "outcome": "usable",
+                    "value": "release/2.1"
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "prefix",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/ns"
+                ],
+                "message": "prefix is missing",
+                "name": "branch does not start with prefix ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "outcome": "usable",
+                "value": "release/2.1"
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "prefix",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "prefix is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fail as null on a value, a piece or a list on the right that is null",
+        "rules": ["text.not_text", "compare.text", "compare.join", "contains.fail", "contains_some.fail"],
+        "input": {"things": [{"id": "t1", "branch": "release/2.1", "labels": ["Bug"], "prefix": null, "wanted": null, "rest": null, "wl": null}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "na",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "usable",
+                    "value": [
+                      "Bug"
+                    ]
+                  },
+                  {
+                    "locations": [
+                      "/things/0/wl"
+                    ],
+                    "name": "wl",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/na"
+                ],
+                "message": "wl is null",
+                "name": "labels does not contain all of wl ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "usable",
+                "value": [
+                  "Bug"
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/wl"
+                ],
+                "name": "wl",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "wl is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "nc",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "usable",
+                    "value": [
+                      "Bug"
+                    ]
+                  },
+                  {
+                    "locations": [
+                      "/things/0/wanted"
+                    ],
+                    "name": "wanted",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/nc"
+                ],
+                "message": "wanted is null",
+                "name": "labels does not contain wanted ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "usable",
+                "value": [
+                  "Bug"
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/wanted"
+                ],
+                "name": "wanted",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "wanted is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "ne",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/branch"
+                    ],
+                    "name": "branch",
+                    "outcome": "usable",
+                    "value": "release/2.1"
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.zz",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/ne"
+                ],
+                "message": "$params.zz is missing",
+                "name": "branch does not end with $params.zz ignoring surrounding spaces"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "outcome": "usable",
+                "value": "release/2.1"
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.zz",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.zz is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "nj",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "usable",
+                    "value": [
+                      "Bug"
+                    ]
+                  },
+                  {
+                    "locations": [
+                      "/things/0/rest"
+                    ],
+                    "name": "rest",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/nj"
+                ],
+                "message": "rest is null",
+                "name": "labels does not contain \"B\" followed by rest ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "usable",
+                "value": [
+                  "Bug"
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/rest"
+                ],
+                "name": "rest",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "rest is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "no",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "usable",
+                    "value": [
+                      "Bug"
+                    ]
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.missing",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/no"
+                ],
+                "message": "$params.missing is missing",
+                "name": "labels contains none of $params.missing ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "usable",
+                "value": [
+                  "Bug"
+                ]
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.missing",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.missing is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "ns",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/branch"
+                    ],
+                    "name": "branch",
+                    "outcome": "usable",
+                    "value": "release/2.1"
+                  },
+                  {
+                    "locations": [
+                      "/things/0/prefix"
+                    ],
+                    "name": "prefix",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/ns"
+                ],
+                "message": "prefix is null",
+                "name": "branch does not start with prefix ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "outcome": "usable",
+                "value": "release/2.1"
+              },
+              {
+                "locations": [
+                  "/things/0/prefix"
+                ],
+                "name": "prefix",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "prefix is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fail as unusable on a value or a piece on the right that is a number, and on a list on the right that is a number",
+        "rules": ["text.not_text", "compare.text", "compare.join", "contains.fail", "contains_some.fail"],
+        "input": {"things": [{"id": "t1", "branch": "release/2.1", "labels": ["Bug"], "prefix": 3, "wanted": 3, "rest": 3, "wl": 5}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "na",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "usable",
+                    "value": [
+                      "Bug"
+                    ]
+                  },
+                  {
+                    "locations": [
+                      "/things/0/wl"
+                    ],
+                    "name": "wl",
+                    "outcome": "unusable",
+                    "value": 5
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/na"
+                ],
+                "message": "wl is 5, which isn't a list",
+                "name": "labels does not contain all of wl ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "usable",
+                "value": [
+                  "Bug"
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/wl"
+                ],
+                "name": "wl",
+                "outcome": "unusable",
+                "value": 5
+              }
+            ],
+            "message": "wl is 5, which isn't a list",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "nc",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "usable",
+                    "value": [
+                      "Bug"
+                    ]
+                  },
+                  {
+                    "locations": [
+                      "/things/0/wanted"
+                    ],
+                    "name": "wanted",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/nc"
+                ],
+                "message": "wanted is 3, which isn't text",
+                "name": "labels does not contain wanted ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "usable",
+                "value": [
+                  "Bug"
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/wanted"
+                ],
+                "name": "wanted",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "wanted is 3, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "ne",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/branch"
+                    ],
+                    "name": "branch",
+                    "outcome": "usable",
+                    "value": "release/2.1"
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.zz",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/ne"
+                ],
+                "message": "$params.zz is missing",
+                "name": "branch does not end with $params.zz ignoring surrounding spaces"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "outcome": "usable",
+                "value": "release/2.1"
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.zz",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.zz is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "nj",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "usable",
+                    "value": [
+                      "Bug"
+                    ]
+                  },
+                  {
+                    "locations": [
+                      "/things/0/rest"
+                    ],
+                    "name": "rest",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/nj"
+                ],
+                "message": "rest is 3, which isn't text",
+                "name": "labels does not contain \"B\" followed by rest ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "usable",
+                "value": [
+                  "Bug"
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/rest"
+                ],
+                "name": "rest",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "rest is 3, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "no",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "usable",
+                    "value": [
+                      "Bug"
+                    ]
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.missing",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/no"
+                ],
+                "message": "$params.missing is missing",
+                "name": "labels contains none of $params.missing ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "usable",
+                "value": [
+                  "Bug"
+                ]
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.missing",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.missing is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "ns",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/branch"
+                    ],
+                    "name": "branch",
+                    "outcome": "usable",
+                    "value": "release/2.1"
+                  },
+                  {
+                    "locations": [
+                      "/things/0/prefix"
+                    ],
+                    "name": "prefix",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/ns"
+                ],
+                "message": "prefix is 3, which isn't text",
+                "name": "branch does not start with prefix ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "outcome": "usable",
+                "value": "release/2.1"
+              },
+              {
+                "locations": [
+                  "/things/0/prefix"
+                ],
+                "name": "prefix",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "prefix is 3, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fail as null on a null item of a list on the right, though no item of the field matches, and pass with text that matches nothing",
+        "rules": ["text.not_text", "text.ignoring.prepared", "compare.text", "compare.join", "contains.pass", "contains_some.fail"],
+        "input": {"things": [{"id": "t1", "branch": "release/2.1", "labels": ["Bug"], "prefix": "main", "wanted": "wip", "rest": "X", "wl": ["x", null]}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "na",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "usable",
+                    "value": [
+                      "Bug"
+                    ]
+                  },
+                  {
+                    "locations": [
+                      "/things/0/wl"
+                    ],
+                    "name": "wl",
+                    "outcome": "unusable",
+                    "value": [
+                      "x",
+                      null
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/na"
+                ],
+                "message": "item 2 of wl is null",
+                "name": "labels does not contain all of wl ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "usable",
+                "value": [
+                  "Bug"
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/wl"
+                ],
+                "name": "wl",
+                "outcome": "unusable",
+                "value": [
+                  "x",
+                  null
+                ]
+              }
+            ],
+            "message": "item 2 of wl is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "nc",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "value": [
+                  "Bug"
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/wanted"
+                ],
+                "name": "wanted",
+                "value": "wip"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "ne",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/branch"
+                    ],
+                    "name": "branch",
+                    "outcome": "usable",
+                    "value": "release/2.1"
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.zz",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/ne"
+                ],
+                "message": "$params.zz is missing",
+                "name": "branch does not end with $params.zz ignoring surrounding spaces"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "outcome": "usable",
+                "value": "release/2.1"
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.zz",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.zz is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "nj",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "value": [
+                  "Bug"
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/rest"
+                ],
+                "name": "rest",
+                "value": "X"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "no",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "usable",
+                    "value": [
+                      "Bug"
+                    ]
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.missing",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/no"
+                ],
+                "message": "$params.missing is missing",
+                "name": "labels contains none of $params.missing ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "usable",
+                "value": [
+                  "Bug"
+                ]
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.missing",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.missing is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "ns",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "value": "release/2.1"
+              },
+              {
+                "locations": [
+                  "/things/0/prefix"
+                ],
+                "name": "prefix",
+                "value": "main"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count whose whose reads a list with a null item before contains ignoring case",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "count of prs whose labels contains \"bug\" ignoring case is 1"}}}},
+    "cases": [
+      {
+        "description": "fails as null on the item whose list holds null, though the other item is counted",
+        "rules": ["text.not_text", "tally.whose", "tally.fail", "contains.fail"],
+        "input": {"things": [{"id": "t1", "prs": [{"labels": ["bug"]}, {"labels": ["x", null]}]}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/prs/1/labels"
+                        ],
+                        "name": "prs[1].labels",
+                        "outcome": "unusable",
+                        "value": [
+                          "x",
+                          null
+                        ]
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/prs/1"
+                    ],
+                    "message": "item 2 of labels is null",
+                    "name": "item 2 of prs",
+                    "value": {
+                      "labels": [
+                        "x",
+                        null
+                      ]
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/prs/0",
+                      "/things/0/prs/1"
+                    ],
+                    "name": "count of prs whose labels contains \"bug\" ignoring case",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "",
+                "name": "count of prs whose labels contains \"bug\" ignoring case is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/prs/0",
+                  "/things/0/prs/1"
+                ],
+                "name": "count of prs whose labels contains \"bug\" ignoring case",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/prs/0",
+                  "/things/0/prs/1"
+                ],
+                "name": "prs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "labels": [
+                      "bug"
+                    ]
+                  },
+                  {
+                    "labels": [
+                      "x",
+                      null
+                    ]
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of prs: item 2 of labels is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "paths of more than one step that no phrase walks, after the ignoring words",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"ab": "name is alphabetically before meta.other ignoring case", "ca": "meta.labels contains all of \"a\", \"b\" ignoring case", "ci": "labels contains $input.cfg.want ignoring case", "st": "branch starts with cfg.prefix ignoring case"}}}},
+    "cases": [
+      {
+        "description": "are read whatever their steps, and pass once both sides are prepared",
+        "rules": ["text.ignoring.walks", "sentence.phrase.ignoring.steps", "text.ignoring.prepared", "compare.text", "compare.alphabetical", "contains.pass", "contains.value"],
+        "input": {"cfg": {"want": "BUG"}, "things": [{"id": "t1", "branch": "Release/2.1", "cfg": {"prefix": "release/"}, "labels": ["bug"], "name": "apple", "meta": {"other": "Banana", "labels": ["A", "B"]}}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "ab",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/name"
+                ],
+                "name": "name",
+                "value": "apple"
+              },
+              {
+                "locations": [
+                  "/things/0/meta/other"
+                ],
+                "name": "meta.other",
+                "value": "Banana"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "ca",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/meta/labels"
+                ],
+                "name": "meta.labels",
+                "value": [
+                  "A",
+                  "B"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "ci",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "value": [
+                  "bug"
+                ]
+              },
+              {
+                "locations": [
+                  "/cfg/want"
+                ],
+                "name": "$input.cfg.want",
+                "value": "BUG"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "st",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "value": "Release/2.1"
+              },
+              {
+                "locations": [
+                  "/things/0/cfg/prefix"
+                ],
+                "name": "cfg.prefix",
+                "value": "release/"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "every over a list before starts with ignoring case",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"st": "every prs.title starts with \"fix\" ignoring case"}}}},
+    "cases": [
+      {
+        "description": "passes when each item starts with the value once both are prepared",
+        "rules": ["text.ignoring.prepared", "text.ignoring.walks", "walk.every", "compare.text"],
+        "input": {"things": [{"id": "t1", "prs": [{"title": "Fix a"}, {"title": "FIX b"}]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "st",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/prs/0/title",
+                  "/things/0/prs/1/title"
+                ],
+                "name": "prs[].title",
+                "value": [
+                  "Fix a",
+                  "FIX b"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value on the item that doesn't, shown as it is in the input",
+        "rules": ["text.ignoring.prepared", "walk.every", "compare.text"],
+        "input": {"things": [{"id": "t1", "prs": [{"title": "Fix a"}, {"title": "docs"}]}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "st",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/prs/1/title"
+                        ],
+                        "name": "prs[1].title",
+                        "outcome": "usable",
+                        "value": "docs"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/prs/1"
+                    ],
+                    "message": "title is \"docs\"",
+                    "name": "item 2 of prs",
+                    "value": {
+                      "title": "docs"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/st"
+                ],
+                "message": "",
+                "name": "every prs.title starts with \"fix\" ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/prs/0/title",
+                  "/things/0/prs/1/title"
+                ],
+                "name": "prs[].title",
+                "outcome": "usable",
+                "value": [
+                  "Fix a",
+                  "docs"
+                ]
+              }
+            ],
+            "message": "item 2 of prs: title is \"docs\"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as null on the item whose title is null",
+        "rules": ["text.not_text", "walk.every", "compare.text"],
+        "input": {"things": [{"id": "t1", "prs": [{"title": "Fix a"}, {"title": null}]}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "st",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/prs/1/title"
+                        ],
+                        "name": "prs[1].title",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/prs/1"
+                    ],
+                    "message": "title is null",
+                    "name": "item 2 of prs",
+                    "value": {
+                      "title": null
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/st"
+                ],
+                "message": "",
+                "name": "every prs.title starts with \"fix\" ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/prs/0/title",
+                  "/things/0/prs/1/title"
+                ],
+                "name": "prs[].title",
+                "outcome": "usable",
+                "value": [
+                  "Fix a",
+                  null
+                ]
+              }
+            ],
+            "message": "item 2 of prs: title is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "contains ignoring case after every or some",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "every prs.labels contains \"bug\" ignoring case", "s": "some prs.labels contains \"bug\" ignoring case"}}}},
+    "cases": [
+      {
+        "description": "is written wrong as it is without the words, because the last list is walked too",
+        "rules": ["sentence.every.walk", "sentence.phrase.ignoring"],
+        "input": {"things": [{"id": "t1", "prs": [{"labels": ["Bug"]}]}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 2
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "\"contains\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.s",
+                "value": [
+                  "\"contains\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line"
+                ]
+              }
+            ],
+            "message": "checks.c: \"contains\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line; checks.s: \"contains\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "is alphabetically after a root from the params that is missing or null, ignoring the words, with the params {\"low\": null}",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"pm": "name is alphabetically after $params.high ignoring case", "pn": "name is alphabetically after $params.low ignoring surrounding spaces"}}}},
+    "params": {"low": null},
+    "cases": [
+      {
+        "description": "fails as absent on the missing root and as null on the null one",
+        "rules": ["text.not_text", "compare.alphabetical"],
+        "input": {"things": [{"id": "t1", "name": "Bob"}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "pm",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/name"
+                    ],
+                    "name": "name",
+                    "outcome": "usable",
+                    "value": "Bob"
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.high",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/pm"
+                ],
+                "message": "$params.high is missing",
+                "name": "name is alphabetically after $params.high ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/name"
+                ],
+                "name": "name",
+                "outcome": "usable",
+                "value": "Bob"
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.high",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.high is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "pn",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/name"
+                    ],
+                    "name": "name",
+                    "outcome": "usable",
+                    "value": "Bob"
+                  },
+                  {
+                    "locations": [
+                      "$params:/low"
+                    ],
+                    "name": "$params.low",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/pn"
+                ],
+                "message": "$params.low is null",
+                "name": "name is alphabetically after $params.low ignoring surrounding spaces"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/name"
+                ],
+                "name": "name",
+                "outcome": "usable",
+                "value": "Bob"
+              },
+              {
+                "locations": [
+                  "$params:/low"
+                ],
+                "name": "$params.low",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "$params.low is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "ends with, the not forms of starts with and ends with, the contains of phrases and the is alphabetically phrases, with each form of the ignoring words",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"aab": "name is alphabetically after \"  LIME\" ignoring case and surrounding spaces", "abb": "name is alphabetically before \"NUT\" ignoring case and surrounding spaces", "abs": "name is alphabetically before \"Mango\" ignoring surrounding spaces", "aoc": "name is alphabetically on or after \" MANGO \" ignoring case", "als": "labels contains all of \"Bug\", \"WIP\" ignoring surrounding spaces", "eb": "branch ends with \"2.1\" ignoring case and surrounding spaces", "ec": "branch ends with \"2.1\" ignoring case", "nas": "labels does not contain all of \"Bug\", \"wip\" ignoring surrounding spaces", "neb": "branch does not end with \"3.0\" ignoring case and surrounding spaces", "nes": "branch does not end with \"2.1\" ignoring surrounding spaces", "nos": "labels contains none of \"bug \" ignoring surrounding spaces", "nss": "branch does not start with \"release\" ignoring surrounding spaces", "sob": "labels contains some of \"bug\", \"x\" ignoring case and surrounding spaces", "soc": "labels contains some of \"bug\", \"x\" ignoring case"}}}},
+    "cases": [
+      {
+        "description": "prepare the values only as the words say, so spaces at the end of a field stay without surrounding spaces",
+        "rules": ["text.ignoring", "text.ignoring.prepared", "text.case", "text.surrounding_spaces", "sentence.phrase.ignoring", "compare.text", "compare.alphabetical", "contains.pass", "contains.fail", "contains_some.pass", "contains_some.fail"],
+        "input": {"things": [{"id": "t1", "branch": "RELEASE/2.1 ", "labels": [" Bug ", "WIP"], "name": " Mango "}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "aab",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/name"
+                ],
+                "name": "name",
+                "value": " Mango "
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "abb",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/name"
+                ],
+                "name": "name",
+                "value": " Mango "
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "abs",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/name"
+                    ],
+                    "name": "name",
+                    "outcome": "usable",
+                    "value": " Mango "
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/abs"
+                ],
+                "message": "name is \" Mango \"",
+                "name": "name is alphabetically before \"Mango\" ignoring surrounding spaces"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/name"
+                ],
+                "name": "name",
+                "outcome": "usable",
+                "value": " Mango "
+              }
+            ],
+            "message": "name is \" Mango \"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "als",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "value": [
+                  " Bug ",
+                  "WIP"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "aoc",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/name"
+                ],
+                "name": "name",
+                "value": " Mango "
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "eb",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "value": "RELEASE/2.1 "
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "ec",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/branch"
+                    ],
+                    "name": "branch",
+                    "outcome": "usable",
+                    "value": "RELEASE/2.1 "
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/ec"
+                ],
+                "message": "branch is \"RELEASE/2.1 \"",
+                "name": "branch ends with \"2.1\" ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "outcome": "usable",
+                "value": "RELEASE/2.1 "
+              }
+            ],
+            "message": "branch is \"RELEASE/2.1 \"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "nas",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "value": [
+                  " Bug ",
+                  "WIP"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "neb",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "value": "RELEASE/2.1 "
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "nes",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/branch"
+                    ],
+                    "name": "branch",
+                    "outcome": "usable",
+                    "value": "RELEASE/2.1 "
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/nes"
+                ],
+                "message": "branch is \"RELEASE/2.1 \"",
+                "name": "branch does not end with \"2.1\" ignoring surrounding spaces"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "outcome": "usable",
+                "value": "RELEASE/2.1 "
+              }
+            ],
+            "message": "branch is \"RELEASE/2.1 \"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "nos",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "value": [
+                  " Bug ",
+                  "WIP"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "nss",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "value": "RELEASE/2.1 "
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "sob",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "value": [
+                  " Bug ",
+                  "WIP"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "soc",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "usable",
+                    "value": [
+                      " Bug ",
+                      "WIP"
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/soc"
+                ],
+                "message": "labels is [\" Bug \", \"WIP\"]",
+                "name": "labels contains some of \"bug\", \"x\" ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "usable",
+                "value": [
+                  " Bug ",
+                  "WIP"
+                ]
+              }
+            ],
+            "message": "labels is [\" Bug \", \"WIP\"]",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "compare text without spaces around it, where only case can change a verdict",
+        "rules": ["text.ignoring", "text.ignoring.prepared", "text.case", "text.surrounding_spaces", "sentence.phrase.ignoring", "compare.text", "compare.alphabetical", "contains.pass", "contains.fail", "contains_some.pass", "contains_some.fail"],
+        "input": {"things": [{"id": "t1", "branch": "release/3.0", "labels": ["bug", "wip"], "name": "mango"}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "aab",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/name"
+                ],
+                "name": "name",
+                "value": "mango"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "abb",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/name"
+                ],
+                "name": "name",
+                "value": "mango"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "abs",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/name"
+                    ],
+                    "name": "name",
+                    "outcome": "usable",
+                    "value": "mango"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/abs"
+                ],
+                "message": "name is \"mango\"",
+                "name": "name is alphabetically before \"Mango\" ignoring surrounding spaces"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/name"
+                ],
+                "name": "name",
+                "outcome": "usable",
+                "value": "mango"
+              }
+            ],
+            "message": "name is \"mango\"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "als",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "usable",
+                    "value": [
+                      "bug",
+                      "wip"
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/als"
+                ],
+                "message": "labels is [\"bug\", \"wip\"]",
+                "name": "labels contains all of \"Bug\", \"WIP\" ignoring surrounding spaces"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "usable",
+                "value": [
+                  "bug",
+                  "wip"
+                ]
+              }
+            ],
+            "message": "labels is [\"bug\", \"wip\"]",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "aoc",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/name"
+                ],
+                "name": "name",
+                "value": "mango"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "eb",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/branch"
+                    ],
+                    "name": "branch",
+                    "outcome": "usable",
+                    "value": "release/3.0"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/eb"
+                ],
+                "message": "branch is \"release/3.0\"",
+                "name": "branch ends with \"2.1\" ignoring case and surrounding spaces"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "outcome": "usable",
+                "value": "release/3.0"
+              }
+            ],
+            "message": "branch is \"release/3.0\"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "ec",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/branch"
+                    ],
+                    "name": "branch",
+                    "outcome": "usable",
+                    "value": "release/3.0"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/ec"
+                ],
+                "message": "branch is \"release/3.0\"",
+                "name": "branch ends with \"2.1\" ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "outcome": "usable",
+                "value": "release/3.0"
+              }
+            ],
+            "message": "branch is \"release/3.0\"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "nas",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "value": [
+                  "bug",
+                  "wip"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "neb",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/branch"
+                    ],
+                    "name": "branch",
+                    "outcome": "usable",
+                    "value": "release/3.0"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/neb"
+                ],
+                "message": "branch is \"release/3.0\"",
+                "name": "branch does not end with \"3.0\" ignoring case and surrounding spaces"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "outcome": "usable",
+                "value": "release/3.0"
+              }
+            ],
+            "message": "branch is \"release/3.0\"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "nes",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "value": "release/3.0"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "nos",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "usable",
+                    "value": [
+                      "bug",
+                      "wip"
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/nos"
+                ],
+                "message": "labels is [\"bug\", \"wip\"]",
+                "name": "labels contains none of \"bug \" ignoring surrounding spaces"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "usable",
+                "value": [
+                  "bug",
+                  "wip"
+                ]
+              }
+            ],
+            "message": "labels is [\"bug\", \"wip\"]",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "nss",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/branch"
+                    ],
+                    "name": "branch",
+                    "outcome": "usable",
+                    "value": "release/3.0"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/nss"
+                ],
+                "message": "branch is \"release/3.0\"",
+                "name": "branch does not start with \"release\" ignoring surrounding spaces"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "outcome": "usable",
+                "value": "release/3.0"
+              }
+            ],
+            "message": "branch is \"release/3.0\"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "sob",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "value": [
+                  "bug",
+                  "wip"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "soc",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "value": [
+                  "bug",
+                  "wip"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a followed by with a piece from the params, ignoring case, with the params {\"sep\": \"/\"}",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"j": "branch starts with \"RELEASE\" followed by $params.sep ignoring case"}}}},
+    "params": {"sep": "/"},
+    "cases": [
+      {
+        "description": "prepares the piece from the params like any other piece",
+        "rules": ["text.ignoring.prepared", "compare.join", "compare.text"],
+        "input": {"things": [{"id": "t1", "branch": "release/2.1"}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "j",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "value": "release/2.1"
+              },
+              {
+                "locations": [
+                  "$params:/sep"
+                ],
+                "name": "$params.sep",
+                "value": "/"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value when the field doesn't start with the pieces joined, shown as they are written and in the params",
+        "rules": ["text.ignoring.prepared", "compare.join", "compare.text", "message.followed_by"],
+        "input": {"things": [{"id": "t1", "branch": "release-2.1"}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "j",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/branch"
+                    ],
+                    "name": "branch",
+                    "outcome": "usable",
+                    "value": "release-2.1"
+                  },
+                  {
+                    "locations": [
+                      "$params:/sep"
+                    ],
+                    "name": "$params.sep",
+                    "outcome": "usable",
+                    "value": "/"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/j"
+                ],
+                "message": "branch is \"release-2.1\", and \"RELEASE\" followed by $params.sep is \"RELEASE/\"",
+                "name": "branch starts with \"RELEASE\" followed by $params.sep ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "outcome": "usable",
+                "value": "release-2.1"
+              },
+              {
+                "locations": [
+                  "$params:/sep"
+                ],
+                "name": "$params.sep",
+                "outcome": "usable",
+                "value": "/"
+              }
+            ],
+            "message": "branch is \"release-2.1\", and \"RELEASE\" followed by $params.sep is \"RELEASE/\"",
+            "passed": false,
             "requirement": "s",
             "subject": {
               "id": "t1",
