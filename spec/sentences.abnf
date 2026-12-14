@@ -38,7 +38,7 @@ front-that        = "that" WS phrase *(WS "and" WS "that" WS phrase)
 for-line          = for-item ["," WS for-item]
 for-item          = quantifier WS [distinct] [member-of] path [WS whose] [if-any] WS "as" WS alias
                   / position WS "of" WS plain-path [WS whose] [WS sorted-by] WS "as" WS alias
-sorted-by         = "sorted" WS "by" WS first-key *step [WS "alphabetically"]
+sorted-by         = "sorted" WS "by" WS first-key *step [WS "alphabetically"] [WS ignoring]
 alias             = bare-key
 
 ; A subject's from: line. syntax.md writes distinct without every wrong,
@@ -88,14 +88,14 @@ operand           = value / field / joined
 joined            = (value / field) 1*(WS "followed" WS "by" WS (value / right-path))
 
 ; Phrases. compare-phrase is the subset a derived value can take.
-; ignoring reads after every phrase but the text phrases. syntax.md writes it
-; wrong after a phrase other than is, is not, is one of, is not one of, is in
-; and is not in, and after a list read from a path of more than one step,
-; for now.
+; ignoring reads after every phrase and after sorted-by. syntax.md writes it
+; wrong after a phrase that doesn't compare or order text, after sorted-by
+; without "alphabetically", and after a list read from a path of more than
+; one step, for now.
 phrase            = (one-of-phrase / exists-phrase / empty-phrase / type-phrase / date-time-phrase
-                  / matches-phrase / time-phrase) [WS ignoring]
-                  / contains-phrase / contains-all-phrase
-                  / starts-phrase / alphabetical-phrase / compare-phrase
+                  / matches-phrase / time-phrase / contains-phrase / contains-all-phrase
+                  / starts-phrase / alphabetical-phrase) [WS ignoring]
+                  / compare-phrase
 compare-phrase    = (within-phrase / order-phrase / between-phrase / is-phrase) [WS ignoring]
 ignoring          = "ignoring" WS ("case" [WS "and" WS "surrounding" WS "spaces"]
                   / "surrounding" WS "spaces" [WS "and" WS "case"])

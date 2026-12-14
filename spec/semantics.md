@@ -1756,7 +1756,7 @@ Follows from:
 
 <!-- end examples -->
 
-**[contains.pass]** `includes` MUST pass when its path ends `found`, the value is a list whose items are of the type of the values, leaving `null` aside, and an item [equals](#values) the value, or with a list of values, when each of them equals an item. `excludes` MUST pass when its path ends `found`, the value is such a list, and no item equals the value, or any of the values. So an empty list fails `includes` and passes `excludes`.
+**[contains.pass]** `includes` MUST pass when its path ends `found`, the value is a list whose items are of the type of the values, leaving `null` aside, and an item [equals](#values) the value, or with a list of values, when each of them equals an item. `excludes` MUST pass when its path ends `found`, the value is such a list, and no item equals the value, or any of the values. So an empty list fails `includes` and passes `excludes`. With the `ignoring` words, the items and the values MUST be prepared first, as [text.ignoring.prepared](#text-ignoring-case-and-surrounding-spaces) says.
 
 Follows from:
 
@@ -1774,7 +1774,7 @@ Follows from:
 
 <!-- end examples -->
 
-**[contains.fail]** When the values can be read and used, both MUST fail with the path's outcome as their cause when the path ends anything but `found`, and with `unusable` when the value isn't a list, a string or an object included, or when its items and the values have more than one type, leaving `null` aside. Otherwise they MUST fail with `value`. An empty list holds no type, so it MUST fail `includes` with `value`.
+**[contains.fail]** When the values can be read and used, both MUST fail with the path's outcome as their cause when the path ends anything but `found`, and with `unusable` when the value isn't a list, a string or an object included, or when its items and the values have more than one type, leaving `null` aside. Otherwise they MUST fail with `value`. An empty list holds no type, so it MUST fail `includes` with `value`. With the `ignoring` words, a field, an item or a value that isn't text MUST fail them as [text.not_text](#text-ignoring-case-and-surrounding-spaces) says, so a `null` item isn't left aside.
 
 Follows from:
 
@@ -1803,7 +1803,7 @@ Follows from:
 
 - [contains.value](#includes-and-excludes): the list has at least one item, all of one type, and is read through a ref when it's a ref.
 
-**[contains_some.pass]** `includes_some` MUST pass when its path ends `found`, the value is a list whose items are of the type of the values, leaving `null` aside, and some item [equals](#values) one of the values. `not_includes_all` MUST pass when its path ends `found`, the value is such a list, and one of the values equals no item. So an empty list fails `includes_some` and passes `not_includes_all`.
+**[contains_some.pass]** `includes_some` MUST pass when its path ends `found`, the value is a list whose items are of the type of the values, leaving `null` aside, and some item [equals](#values) one of the values. `not_includes_all` MUST pass when its path ends `found`, the value is such a list, and one of the values equals no item. So an empty list fails `includes_some` and passes `not_includes_all`. With the `ignoring` words, the items and the values MUST be prepared first, as [text.ignoring.prepared](#text-ignoring-case-and-surrounding-spaces) says.
 
 Follows from:
 
@@ -1916,7 +1916,7 @@ Follows from:
 
 <!-- end examples -->
 
-**[compare.text]** Four more comparisons, `starts_with`, `ends_with`, `not_starts_with` and `not_ends_with`, are what the sentences `starts with`, `ends with`, `does not start with` and `does not end with` read into. They MUST pass when both values are strings and the left one starts, or ends, with the right one, code point by code point, and for the last two when it doesn't. When either path ends anything but `found`, they MUST fail as [compare.fail](#compare) says, with the first of the two outcomes in the order of [Causes](#causes). When both end `found`, anything but two strings, two numbers included, MUST fail with `unusable`, and two strings with `value`.
+**[compare.text]** Four more comparisons, `starts_with`, `ends_with`, `not_starts_with` and `not_ends_with`, are what the sentences `starts with`, `ends with`, `does not start with` and `does not end with` read into. They MUST pass when both values are strings and the left one starts, or ends, with the right one, code point by code point, and for the last two when it doesn't. When either path ends anything but `found`, they MUST fail as [compare.fail](#compare) says, with the first of the two outcomes in the order of [Causes](#causes). When both end `found`, anything but two strings, two numbers included, MUST fail with `unusable`, and two strings with `value`. With the `ignoring` words, both strings MUST be prepared first, as [text.ignoring.prepared](#text-ignoring-case-and-surrounding-spaces) says.
 
 Follows from:
 
@@ -1934,7 +1934,7 @@ Follows from:
 
 <!-- end examples -->
 
-**[compare.alphabetical]** Four more comparisons, `alphabetically_before`, `alphabetically_after`, `alphabetically_lte` and `alphabetically_gte`, are what the sentences `is alphabetically before`, `is alphabetically after`, `is alphabetically on or before` and `is alphabetically on or after` read into ([sentence.phrase.alphabetical](syntax.md#phrases)). They MUST pass when both values are strings and the left one comes before, or after, the right one, or for the last two is the same or comes before, or after. Strings are compared code point by code point, so an uppercase ASCII letter comes before a lowercase one, and a character above U+FFFF after any character below it. Equal strings fail the first two and pass the last two. Anything but two strings, two numbers included, MUST fail with `unusable`, and the rest is as [compare.fail](#compare) says.
+**[compare.alphabetical]** Four more comparisons, `alphabetically_before`, `alphabetically_after`, `alphabetically_lte` and `alphabetically_gte`, are what the sentences `is alphabetically before`, `is alphabetically after`, `is alphabetically on or before` and `is alphabetically on or after` read into ([sentence.phrase.alphabetical](syntax.md#phrases)). They MUST pass when both values are strings and the left one comes before, or after, the right one, or for the last two is the same or comes before, or after. Strings are compared code point by code point, so an uppercase ASCII letter comes before a lowercase one, and a character above U+FFFF after any character below it. Equal strings fail the first two and pass the last two. Anything but two strings, two numbers included, MUST fail with `unusable`, and the rest is as [compare.fail](#compare) says. With the `ignoring` words, both strings MUST be prepared first, as [text.ignoring.prepared](#text-ignoring-case-and-surrounding-spaces) says.
 
 <!-- examples: compare.alphabetical -->
 
@@ -2032,46 +2032,52 @@ Follows from:
 
 ## Text ignoring case and surrounding spaces
 
-**[text.ignoring]** `is`, `equals`, `is equal to`, `is not`, `does not equal`, `is one of`, `is not one of`, `is in` and `is not in` can end with `ignoring case`, `ignoring surrounding spaces` or `ignoring case and surrounding spaces` ([sentence.phrase.ignoring](syntax.md#phrases)), whether the values are written out or read from a path. Both sides MUST be prepared before they are compared:
-
-- the field and the written values;
-- a field on the right, and a root on the right, like a `$params` or `$input` path, a part or a parent;
-- each piece of a `followed by` on the right;
-- each item of a list read from a path of one step, a field of the subject, `$params` or `$input`, which walks the subject or `$input` when it is a list.
-
-A list read from a path of more than one step is written wrong for now ([sentence.phrase.ignoring.steps](syntax.md#phrases)). A piece of a `followed by` that isn't text MUST fail as `unusable`, and one that is `null` as `null`, like any other side. The row's `inputs` MUST show each value as it is in the input, never prepared, and so SHOULD its message.
+**[text.ignoring]** A phrase that compares text with text, or orders text, MAY end with `ignoring case`, `ignoring surrounding spaces` or `ignoring case and surrounding spaces` ([sentence.phrase.ignoring](syntax.md#phrases)), and so MAY `sorted by` with `alphabetically` on a `for` line. A phrase that compares numbers, times or patterns, and `within`, MUST NOT take the words, so `matches` doesn't. [`sentences.abnf`](sentences.abnf) lists the phrases.
 
 Follows from:
 
-- [text.case](#text-ignoring-case-and-surrounding-spaces), [text.surrounding_spaces](#text-ignoring-case-and-surrounding-spaces): how a value is prepared.
-- [walk.start](#every-and-some): a subject or an input that is a list is walked.
+- [text.ignoring.prepared](#text-ignoring-case-and-surrounding-spaces): what the words do to the values.
+- [sentence.phrase.ignoring.phrases](syntax.md#phrases): the words after any other phrase are written wrong.
+- [sentence.for.pick](syntax.md#the-for-line): the words after `sorted by` without `alphabetically` are written wrong.
 
 <!-- examples: text.ignoring -->
 
 **Examples**
 
-| Check                                  | Input                                                                          | Result                                                      |
-|----------------------------------------|--------------------------------------------------------------------------------|-------------------------------------------------------------|
-| `$params.v is in states ignoring case` | `{"things": [[{"states": ["B"]}, {"states": ["b"]}]]}`<br>params: `{"v": "a"}` | value, $params.v is "a", and thing[].states[] is ["B", "b"] |
-| `x is in $input.ls ignoring case`      | `{"things": [{"id": "t1", "x": "A"}], "ls": ["a"]}`                            | satisfied                                                   |
+| Check                                                       | Input                                                                          | Result                                                      |
+|-------------------------------------------------------------|--------------------------------------------------------------------------------|-------------------------------------------------------------|
+| `$params.v is in states ignoring case`                      | `{"things": [[{"states": ["B"]}, {"states": ["b"]}]]}`<br>params: `{"v": "a"}` | value, $params.v is "a", and thing[].states[] is ["B", "b"] |
+| `x is in $input.ls ignoring case`                           | `{"things": [{"id": "t1", "x": "A"}], "ls": ["a"]}`                            | satisfied                                                   |
+| `name is alphabetically on or before "APPLE" ignoring case` | `{"things": [{"id": "t1", "name": "apple"}]}`                                  | satisfied                                                   |
 
 <!-- end examples -->
 
-**[text.case]** `ignoring case` MUST lowercase each code point on its own, with Unicode's simple lowercase mapping, which is what OPA's `lower` does. So a dotted capital I becomes a plain i, a capital sigma always becomes the plain small sigma and never the final one, a capital sharp s becomes a small sharp s, and the Kelvin sign becomes k. There is no full case folding, so a double s and a sharp s stay different. The Unicode version isn't pinned.
+**[text.ignoring.prepared]** With the words, every text value the phrase compares MUST be prepared first, as [text.case](#text-ignoring-case-and-surrounding-spaces) and [text.surrounding_spaces](#text-ignoring-case-and-surrounding-spaces) say: both sides, written out or read from a path, a field and a root on the right, each piece of a `followed by` on its own, each item of a list, and the field after `sorted by` on each item. The phrase MUST then work on the prepared values as it does without the words. So text is ordered code point by code point on the prepared values, with no locale's order, and two values whose prepared text is the same are equal, neither before nor after each other, and tie after `sorted by`. The row's `inputs` MUST show each value as it is in the input, never prepared, and so SHOULD its message and its `failures`.
 
-Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
+Follows from:
 
-**[text.surrounding_spaces]** `ignoring surrounding spaces` MUST drop every character with Unicode's `White_Space` property at the start and at the end, the characters [sentence.ends](syntax.md#the-grammar) lists, which is what OPA's `trim_space` does. So a no-break space (U+00A0), a next line (U+0085), an ideographic space (U+3000) and a line separator (U+2028) are dropped, and a zero-width space (U+200B) and a byte order mark (U+FEFF) stay. Spaces inside the text MUST stay, so two words with two spaces between them don't equal the same words with one.
+- [compare.alphabetical](#compare), [compare.text](#compare), [contains.pass](#includes-and-excludes), [in.pass](#in), [for.pick](#for): what each phrase does with the prepared values.
+- [walk.start](#every-and-some): a subject or an input that is a list is walked.
 
-**[text.not_text]** A value that is missing MUST fail the check as `absent`, and `null` as `null`, as without the words. A value that is there but isn't text, a number, `true` or `false`, a list or an object, MUST fail it as `unusable`, on either side. The `not` forms fail the same way, and MUST NOT pass on a value that can't be compared.
+<!-- examples: text.ignoring.prepared -->
 
-Each item of a list read from a path is a value on the right, and isn't left aside when it is `null`, unlike in [in.values](#in) without the words. An item that is `null` MUST fail the check as `null`, and one that is there but isn't text as `unusable`, whatever the field holds, so the field matching another item doesn't save it. The worst cause of all of them, the field's included, MUST win. The message SHOULD name such items once, in list order, after what the field itself can't give, and a list that only holds `null` names each item too. A list read from each item of a subject that is a list SHOULD name its items as [walk.right.fail](#compare) does.
+**Examples**
+
+| Check                                                       | Input                                                 | Result    |
+|-------------------------------------------------------------|-------------------------------------------------------|-----------|
+| `branch starts with "release " ignoring surrounding spaces` | `{"things": [{"id": "t1", "branch": "release/2.1"}]}` | satisfied |
+
+<!-- end examples -->
+
+**[text.not_text]** Every value [text.ignoring.prepared](#text-ignoring-case-and-surrounding-spaces) prepares MUST be text. One that is missing MUST fail the check as `absent`, one that is `null` as `null`, and any other, a number, `true`, `false`, a list or an object, as `unusable`, on either side, and the `not` forms MUST NOT pass on a value that can't be compared. Each item of a list is such a value, so an item that is `null` isn't left aside as it is without the words, and the field matching another item doesn't save the check. The worst cause of all of them MUST win. The message SHOULD name such items once, in list order, after what the field itself can't give. A list on the right that holds such an item is a root on which no item can pass, so after `every`, `some`, `count of` and `sum of`, in a `whose` and in the sentences of a `for` line, it MUST fail the check even when no item is walked or kept, `if any` included, and its problem SHOULD be said once, before any item. A list read from each item of a subject that is a list SHOULD name its items as [walk.right.fail](#compare) does.
 
 Follows from:
 
 - [sentence.phrase.ignoring.sides](syntax.md#phrases): a written value that isn't text, `null` included, is written wrong, so every written value the check compares is text.
+- [in.values](#in), [contains.pass](#includes-and-excludes): without the words, a `null` item is left aside.
+- [tally.walk](#counts-and-sums-in-sentences), [walk.flaws](#every-and-some), [for.roots](#for): a root is read before any item.
 - [message.items](#messages): three items at most, and then `and N more`.
-- [problems.all_said](#which-problems-a-message-says), [problems.item_order](#which-problems-a-message-says): the worst cause wins, and the order.
+- [problems.all_said](#which-problems-a-message-says), [problems.same_path](#which-problems-a-message-says), [problems.where_said](#which-problems-a-message-says), [problems.item_order](#which-problems-a-message-says): the worst cause wins, the root is said once, before any item, and the order.
 
 <!-- examples: text.not_text -->
 
@@ -2085,26 +2091,30 @@ Follows from:
 
 <!-- end examples -->
 
-**[text.not_text.root]** A list with an item that is `null` or isn't text can't be used, whatever the field holds, so after `every`, `some`, `count of` and `sum of`, in a `whose` and in the sentences of a `for` line, it is a root on which no item can pass, read before any item. It MUST fail the check, even when the list walked is empty or a `whose` leaves no item, with `if any` too, and the row MUST take the worst cause of the list's items and of everything else it says. Its problem SHOULD be said once, before any item, and then each item whose own value the phrase can't compare, in list order.
+**[text.ignoring.walks]** With the words, a list that the path after the phrase can walk MUST be read from a path of one step at most, for now, as [sentence.phrase.ignoring.steps](syntax.md#phrases) says. That is the list after `is in`, `is one of`, `is not in`, `is not one of`, `contains all of`, `contains none of`, `contains some of` and `does not contain all of`. A path that is never walked, like the field before `contains`, the value after `contains` or `starts with`, or the field after `sorted by`, MUST be read whatever its steps.
 
 Follows from:
 
-- [tally.walk](#counts-and-sums-in-sentences), [walk.flaws](#every-and-some), [for.roots](#for): a root is read before any item.
-- [problems.all_said](#which-problems-a-message-says): the row's cause is the worst of all it says.
-- [problems.same_path](#which-problems-a-message-says), [problems.where_said](#which-problems-a-message-says): the root is said once, before any item.
-- [message.items](#messages): the items in list order.
+- [walk.right](#compare): which paths after a phrase walk a list.
+- [contains.value](#includes-and-excludes): the path of a phrase that takes one value isn't walked.
 
-<!-- examples: text.not_text.root -->
+Known gaps: [OPEN.md](OPEN.md#sentences-the-spec-doesnt-say-enough-about-yet)
+
+<!-- examples: text.ignoring.walks -->
 
 **Examples**
 
-| Check                                        | Input                                                       | Result                                                   |
-|----------------------------------------------|-------------------------------------------------------------|----------------------------------------------------------|
-| `every xs.v, if any, is in ys ignoring case` | `{"things": [{"id": "t1", "xs": [], "ys": [1, "a"]}]}`      | unusable, item 1 of ys is 1, which isn't text            |
-| `every xs.v, if any, is in ys ignoring case` | `{"things": [{"id": "t1", "xs": [], "ys": ["a", null]}]}`   | null, item 2 of ys is null                               |
-| `some xs.v is in ys ignoring case`           | `{"things": [{"id": "t1", "xs": [{}], "ys": ["a", null]}]}` | absent, item 2 of ys is null; item 1 of xs: v is missing |
+| Check                                      | Input                                                     | Result    |
+|--------------------------------------------|-----------------------------------------------------------|-----------|
+| `meta.labels contains "bug" ignoring case` | `{"things": [{"id": "t1", "meta": {"labels": ["Bug"]}}]}` | satisfied |
 
 <!-- end examples -->
+
+**[text.case]** `ignoring case` MUST lowercase each code point on its own, with Unicode's simple lowercase mapping, which is what OPA's `lower` does. So a dotted capital I becomes a plain i, a capital sigma always becomes the plain small sigma and never the final one, a capital sharp s becomes a small sharp s, and the Kelvin sign becomes k. There is no full case folding, so a double s and a sharp s stay different. The Unicode version isn't pinned.
+
+Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
+
+**[text.surrounding_spaces]** `ignoring surrounding spaces` MUST drop every character with Unicode's `White_Space` property at the start and at the end, the characters [sentence.ends](syntax.md#the-grammar) lists, which is what OPA's `trim_space` does. So a no-break space (U+00A0), a next line (U+0085), an ideographic space (U+3000) and a line separator (U+2028) are dropped, and a zero-width space (U+200B) and a byte order mark (U+FEFF) stay. Spaces inside the text MUST stay, so two words with two spaces between them don't equal the same words with one.
 
 ## Counts and sums in sentences
 
@@ -2869,7 +2879,7 @@ Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
 <!-- end examples -->
 
-**[for.pick.sorted_by]** With `sorted by`, the items MUST be ordered by the field read on each, the focus: numbers, RFC 3339 times and dates as [time.pass](#compare_time) compares them, or with `alphabetically` strings as [compare.alphabetical](#compare) does. A field that's missing fails its item as `absent`, a `null` one as `null`, one on an item that isn't an object as `not_an_object`, and any other the order can't use as `unusable`. When numbers, times and dates mix, the items of the first kind in that order are kept and the others fail as `unusable`. Without `sorted by`, the order is the walk's.
+**[for.pick.sorted_by]** With `sorted by`, the items MUST be ordered by the field read on each, the focus: numbers, RFC 3339 times and dates as [time.pass](#compare_time) compares them, or with `alphabetically` strings as [compare.alphabetical](#compare) does, prepared first when the `ignoring` words follow, as [text.ignoring.prepared](#text-ignoring-case-and-surrounding-spaces) says. A field that's missing fails its item as `absent`, a `null` one as `null`, one on an item that isn't an object as `not_an_object`, and any other the order can't use as `unusable`. When numbers, times and dates mix, the items of the first kind in that order are kept and the others fail as `unusable`. Without `sorted by`, the order is the walk's.
 
 Follows from:
 

@@ -1252,6 +1252,14 @@ Follows from:
 - [for.pick](semantics.md#for): which item is picked, how `sorted by` and `alphabetically` order the items, and that a second item that reads the first one's alias is picked again for each item of the first list.
 - [sentence.resolve.clause](#where-a-name-resolves): the field after `sorted by` is the item's.
 - [sentence.resolve.root](#where-a-name-resolves): a field of the picked item is read through its alias.
+- [sentence.phrase.ignoring](#phrases), [sentence.for.pick.ignoring](#the-for-line): the `ignoring` words after `alphabetically`, and without it.
+
+**[sentence.for.pick.ignoring]** The words of [sentence.phrase.ignoring](#phrases) after `sorted by` and its field, without `alphabetically`, MUST make the check written wrong, with the problem `for: "sorted by" can't take "ignoring case": to put text in order, write "sorted by <field> alphabetically ignoring case"`, where `ignoring case` stands for the words and `<field>` for the field, as written. The words only prepare text, and `alphabetically` is what puts text in order, so the policy alone shows what to write.
+
+Follows from:
+
+- [written_wrong.what_to_write](#written-wrong): a problem about words that can't go where they are written says what to write when the policy shows a change that keeps what they ask for.
+- [for.pick.sorted_by](semantics.md#for): `alphabetically` orders strings, and without it the order reads numbers and times.
 
 **[sentence.for.comma]** On a `for` line, a `, ` followed by `every`, `some` or a position MUST start the next item, because a value can't start with one of them, so a `, ` between values MUST NOT end an item.
 
@@ -1370,26 +1378,29 @@ Follows from:
 
 <!-- end examples -->
 
-**[sentence.phrase.ignoring]** The phrases [text.ignoring](semantics.md#text-ignoring-case-and-surrounding-spaces) lists MAY end with the words `ignoring case`, `ignoring surrounding spaces` or `ignoring case and surrounding spaces`, in that order only. `ignoring surrounding spaces and case` MUST be written wrong, with the problem `"ignoring surrounding spaces and case" is written "ignoring case and surrounding spaces"`. The report SHOULD print the words after the phrase.
+**[sentence.phrase.ignoring]** A phrase that [text.ignoring](semantics.md#text-ignoring-case-and-surrounding-spaces) lets take them, and `sorted by` with `alphabetically` on a `for` line, MAY end with the words `ignoring case`, `ignoring surrounding spaces` or `ignoring case and surrounding spaces`, in that order only. After `sorted by`, the words MUST come after `alphabetically` and before `as`. `ignoring surrounding spaces and case` MUST be written wrong, with the problem `"ignoring surrounding spaces and case" is written "ignoring case and surrounding spaces"`. The report SHOULD print the words after the phrase.
 
 Follows from:
 
-- [text.ignoring](semantics.md#text-ignoring-case-and-surrounding-spaces): how both sides are prepared, with the values written out or read from a path.
+- [text.ignoring](semantics.md#text-ignoring-case-and-surrounding-spaces): which phrases take the words.
+- [text.ignoring.prepared](semantics.md#text-ignoring-case-and-surrounding-spaces): how the values are prepared, written out or read from a path.
 - [text.not_text](semantics.md#text-ignoring-case-and-surrounding-spaces): a value that is missing, `null` or not text fails the check, on either side.
 - [sentence.phrase.ignoring.steps](#phrases): a list read from a path after the words.
-- [sentence.phrase.ignoring.phrases](#phrases), [sentence.phrase.ignoring.sides](#phrases): the phrases and the sides that can't take the words.
+- [sentence.phrase.ignoring.phrases](#phrases), [sentence.phrase.ignoring.sides](#phrases), [sentence.for.pick](#the-for-line): the phrases and the sides that can't take the words.
 
-**[sentence.phrase.ignoring.steps]** With the words `ignoring case`, `ignoring surrounding spaces` or `ignoring case and surrounding spaces`, a list read from a path MUST have one step at most, where each name, key, position and `named by` step counts, `it` and a part's name included, and `$input` and `$params` don't. This depends only on what is written, never on the input. A list read from a path of more than one step MUST be written wrong, with the problem `"is in" can't take "ignoring case" yet`, or `"is not in" can't take "ignoring case" yet` for the `not` forms, where `ignoring case` stands for the words written.
-
-Follows from:
-
-- [sentence.phrase.ignoring](#phrases): the words, and the phrases that take them.
-
-**[sentence.phrase.ignoring.phrases]** With the words `ignoring case`, `ignoring surrounding spaces` or `ignoring case and surrounding spaces` after any other phrase than those [text.ignoring](semantics.md#text-ignoring-case-and-surrounding-spaces) lists, apart from `within` and the phrases named below, like `is at least` or `matches`, the words MUST be written wrong, with the problem `"is at least" can't take "ignoring case"`, where `ignoring case` stands for the words written. The words after `within` MUST be written wrong too, and the problem SHOULD be `"within" can't take "ignoring case"`. `contains`, `starts with`, `ends with`, their negated forms and `is alphabetically ...` don't take the words yet, so a sentence that ends with them after one of those MUST be written wrong.
+**[sentence.phrase.ignoring.steps]** With the words `ignoring case`, `ignoring surrounding spaces` or `ignoring case and surrounding spaces`, a list read from a path after `is in`, `is one of`, `is not in`, `is not one of`, `contains all of`, `contains none of`, `contains some of` or `does not contain all of` MUST have one step at most, where each name, key, position and `named by` step counts, `it` and a part's name included, and `$input` and `$params` don't. This depends only on what is written, never on the input. Such a list read from a path of more than one step MUST be written wrong, with the problem `"is in" can't take "ignoring case" yet`, where `ignoring case` stands for the words written and `is in` for the phrase as written, but `is in` after `is one of` and `is not in` after `is not one of`. Any other path after the words MUST be read whatever its steps.
 
 Follows from:
 
 - [sentence.phrase.ignoring](#phrases): the words, and the phrases that take them.
+- [text.ignoring.walks](semantics.md#text-ignoring-case-and-surrounding-spaces): only a list that a path can walk has the limit.
+
+**[sentence.phrase.ignoring.phrases]** With the words `ignoring case`, `ignoring surrounding spaces` or `ignoring case and surrounding spaces` after a phrase that [text.ignoring](semantics.md#text-ignoring-case-and-surrounding-spaces) doesn't let take them, like `is at least`, `is before` or `matches`, the words MUST be written wrong, with the problem `"is at least" can't take "ignoring case"`, where `is at least` stands for the phrase and `ignoring case` for the words, as written. The words after `within` MUST be written wrong too, and the problem SHOULD be `"within" can't take "ignoring case"`. No other words keep what the words ask for there, so these problems SHOULD say no more.
+
+Follows from:
+
+- [sentence.phrase.ignoring](#phrases): the words, and the phrases that take them.
+- [written_wrong.what_to_write](#written-wrong): a problem says what to write only when the policy shows a change that keeps what the words ask for.
 
 **[sentence.phrase.ignoring.sides]** With the words `ignoring case`, `ignoring surrounding spaces` or `ignoring case and surrounding spaces`, a written value that isn't text, and a `plus`, `count of` or `sum of` on either side, MUST be written wrong, and their problems MUST be `"ignoring case" takes text`, and `"ignoring case" can't take a "count of", a "sum of" or a "plus"` on the right or `"ignoring case" can't follow a "count of", a "sum of" or a "plus"` on the left, where `ignoring case` stands for the words written.
 
@@ -1714,7 +1725,7 @@ Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#whe
 
 **[written_wrong.quotes]** A problem SHOULD put in double quotes each word of the grammar it names and each example of what to write, like `expected a phrase, like "is" or "exists"`. So an `identified_by` written wrong says `identified_by is a path, like "id" or "build.number", or "its location", "its position" or "its value"`, and `some approvers, if any, is not empty` says `"if any" can't go with "some"`.
 
-**[written_wrong.what_to_write]** A problem that says a field is missing, empty or not an object SHOULD go on to say what to write there. An example, in quotes, comes only from the policy or the engine, like a subject's name or the spec version, or shows only the shape of what to write, like "build.number" for a path. So a requirement with no `checks` says `checks: missing: write at least one check, a name and then a sentence`, and a subject written `loan: loans` says `subjects.loan: not an object: write "from" and "identified_by" under it, like "from: loans"`, with the text written put back as a `from` line, in double quotes and escaped as [message.print](semantics.md#messages) escapes text, never cut. When the subject is a number, a boolean or a list, the problem ends before `, like`.
+**[written_wrong.what_to_write]** A problem that says a field is missing, empty or not an object SHOULD go on to say what to write there. A problem that says words can't go where they are written SHOULD say what to write too when the policy alone shows a change that keeps what the words ask for, and SHOULD say no more otherwise. An example, in quotes, comes only from the policy or the engine, like a subject's name or the spec version, or shows only the shape of what to write, like "build.number" for a path. So a requirement with no `checks` says `checks: missing: write at least one check, a name and then a sentence`, and a subject written `loan: loans` says `subjects.loan: not an object: write "from" and "identified_by" under it, like "from: loans"`, with the text written put back as a `from` line, in double quotes and escaped as [message.print](semantics.md#messages) escapes text, never cut. When the subject is a number, a boolean or a list, the problem ends before `, like`.
 
 **[written_wrong.subject]** A requirement whose `subject` isn't in `subjects` MUST list `subject` with one of these problems, where `<subject>` is the name it wrote:
 

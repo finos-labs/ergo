@@ -251,6 +251,11 @@ for / every on a position of the params, with params as true / fails as unusable
 for / every over the subs of the first item that whose kept, with every leaf checked / fails, and the subs under the item whose left out aren't shown
 for / first of and last of an empty second for list whose whose reads params that are an object, not a list, say the params, then the empty list / ys is empty
 for / first of and last of an empty second for list whose whose reads params that are text, not a list, say the params, then the empty list / ys is empty
+for / first of and last of sorted by a field alphabetically, ignoring case, surrounding spaces or both / fails as absent on an owner with no name
+for / first of and last of sorted by a field alphabetically, ignoring case, surrounding spaces or both / fails as ambiguous when the first two names are the same once prepared, with no fallback to the list's order, and last of picks the other name
+for / first of and last of sorted by a field alphabetically, ignoring case, surrounding spaces or both / fails as null on an owner whose name is null
+for / first of and last of sorted by a field alphabetically, ignoring case, surrounding spaces or both / fails as unusable on an owner whose name is a number
+for / first of and last of sorted by a field alphabetically, ignoring case, surrounding spaces or both / orders the names once prepared, so each form of the words picks another owner
 for / params that are a list leave a tie on a for line ambiguous when the check doesn't read them / the tied items are named and the cause is ambiguous
 for / params that are a number are named before a tie on a for line that reads them / the params are named first and the cause is ambiguous
 for / params that are a number leave a tie on a for line ambiguous when the check doesn't read them / the tied items are named and the cause is ambiguous
@@ -259,8 +264,43 @@ for / params that are text leave a tie on a for line ambiguous when the check do
 for / params that are true leave a tie on a for line ambiguous when the check doesn't read them / the tied items are named and the cause is ambiguous
 for / some on a position of the params, with params as a number / fails as unusable and names the params and what they are
 for / the failed items of a list beside the first keep the values only on the sentences / a list that can't be walked is listed once with no sentences, and the item that failed a sentence has its values
+for / the ignoring words after sorted by without alphabetically / are written wrong, and the problem says to write alphabetically before the words, with the field as written
 for / the latest commit picked on a for line / fails as ambiguous when another item ties with the one picked, and names every tied item
 for / two items over sibling lists, with two assertions / an approver who breaks both sentences lists both, in the order written
+ignoring / a list from the params with a null item after a contains of phrase, ignoring case, in a whose over an empty list, with the params {"bad": ["x", null]} / fails as null, though no item is checked
+ignoring / contains and the contains of phrases ignoring the words, with a field, a root or a followed by on the right, and a field of two steps on the left, with the params {"need": ["BUG", "Wip"], "bad": ["x", null]} / fail as absent and null on a value on the right that is missing or null, and as null on a null item of a list on the right
+ignoring / contains and the contains of phrases ignoring the words, with a field, a root or a followed by on the right, and a field of two steps on the left, with the params {"need": ["BUG", "Wip"], "bad": ["x", null]} / fail as unusable on a value on the right that is a number, and on a field that isn't a list
+ignoring / contains and the contains of phrases ignoring the words, with a field, a root or a followed by on the right, and a field of two steps on the left, with the params {"need": ["BUG", "Wip"], "bad": ["x", null]} / prepare the field, the root and the list on the right and each piece of a followed by, and read a list on the left of contains through two steps
+ignoring / contains ignoring case on a list read through a for line's alias / fails as value on the item whose list doesn't hold the value, shown as it is in the input
+ignoring / contains ignoring case on a list read through a for line's alias / reads, because a path on the left of contains is never walked, so it has no limit on its steps
+ignoring / contains ignoring case on a list read through two steps / passes, because a path on the left of contains is never walked
+ignoring / contains ignoring case on a list with a null item / fails as null, though another item matches
+ignoring / contains, does not contain and the four contains of phrases ignoring case, surrounding spaces or both / compare each item of the list with each value once both are prepared, and show the list as it is in the input
+ignoring / contains, does not contain and the four contains of phrases ignoring case, surrounding spaces or both / fail as absent on a missing list
+ignoring / contains, does not contain and the four contains of phrases ignoring case, surrounding spaces or both / fail as null on a null item, which isn't left aside, even when another item matches
+ignoring / contains, does not contain and the four contains of phrases ignoring case, surrounding spaces or both / fail as null on a null list
+ignoring / contains, does not contain and the four contains of phrases ignoring case, surrounding spaces or both / fail as unusable on a field that is text and not a list
+ignoring / contains, does not contain and the four contains of phrases ignoring case, surrounding spaces or both / fail as unusable on an item that is a number, even when another item matches
+ignoring / contains, does not contain and the four contains of phrases ignoring case, surrounding spaces or both / name each item that isn't text in list order, and take the worst cause
+ignoring / contains, does not contain and the four contains of phrases ignoring case, surrounding spaces or both / work on an empty list as without the words
+ignoring / is alphabetically on or before ignoring case, on text that differs only in case / passes, because the prepared values are the same
+ignoring / starts with and ends with ignoring the words, with a field, a root or a followed by on the right, with the params {"suffix": " /2.1", "n": 3} / fail as absent and null on a field and a piece on the right that are missing or null
+ignoring / starts with and ends with ignoring the words, with a field, a root or a followed by on the right, with the params {"suffix": " /2.1", "n": 3} / fail as unusable on a field and a piece on the right that are numbers
+ignoring / starts with and ends with ignoring the words, with a field, a root or a followed by on the right, with the params {"suffix": " /2.1", "n": 3} / keep the spaces inside the field, so a space before the separator still fails
+ignoring / starts with and ends with ignoring the words, with a field, a root or a followed by on the right, with the params {"suffix": " /2.1", "n": 3} / prepare the field on the right, the root on the right and each piece of a followed by on its own
+ignoring / starts with and ends with, and their not forms, ignoring case, surrounding spaces or both / compare the field and the written value once both are prepared, and show the field as it is in the input
+ignoring / starts with and ends with, and their not forms, ignoring case, surrounding spaces or both / drop the spaces at the end of the field only with surrounding spaces, and lowercase it only with case
+ignoring / starts with and ends with, and their not forms, ignoring case, surrounding spaces or both / fail as absent on a missing field, the not forms too
+ignoring / starts with and ends with, and their not forms, ignoring case, surrounding spaces or both / fail as null on a null field, the not forms too
+ignoring / starts with and ends with, and their not forms, ignoring case, surrounding spaces or both / fail as unusable on a field that is a number, the not forms too
+ignoring / starts with ignoring surrounding spaces, with spaces at the end of the written value / passes, because the written value is trimmed too
+ignoring / the four is alphabetically phrases ignoring case, surrounding spaces or both, with the params {"low": " A"} / fail as absent on a missing field
+ignoring / the four is alphabetically phrases ignoring case, surrounding spaces or both, with the params {"low": " A"} / fail as null on a null field
+ignoring / the four is alphabetically phrases ignoring case, surrounding spaces or both, with the params {"low": " A"} / fail as unusable on a field that is a number
+ignoring / the four is alphabetically phrases ignoring case, surrounding spaces or both, with the params {"low": " A"} / keep a space at the start of the field without surrounding spaces, and fail as null when the field or the piece on the right is null
+ignoring / the four is alphabetically phrases ignoring case, surrounding spaces or both, with the params {"low": " A"} / order an underscore before a lowercase letter, with no locale's order, and fail as absent when the field or the piece on the right is missing
+ignoring / the four is alphabetically phrases ignoring case, surrounding spaces or both, with the params {"low": " A"} / order the prepared values code point by code point, so text that differs only in case is neither before nor after, and is on or before and on or after
+ignoring / the words after contains, a starts with form and is alphabetically / read, and compare the values once both are prepared
 in / a count of or a sum of that is on both sides of a comparison is named once when its list is missing or null / says the list is missing once
 in / a count of or a sum of that is on both sides of a comparison is named once when its list is missing or null / says the list is null once
 in / a field that is on both sides of a phrase is named once in the message / says the value once
@@ -470,6 +510,7 @@ sentences / naming the items of a for line whose path goes past the list / names
 sentences / starts with and ends with / fails as unusable on numbers, even two of them
 sentences / the examples the rules for where a name resolves were decided on / a focus that is missing fails as absent, and one that is null as not_an_object, naming the item and the value
 sentences / the examples the rules for where a name resolves were decided on / each check reads its names where the rules say, on the pull request of the decision
+sentences / the ignoring words on the phrases that compare or order text, and on the phrases that refuse them / are written wrong after a phrase that compares numbers, times or patterns, after within, after a value that isn't text, in the wrong order and after a list of more than one step, with the problems unchanged and no hint of what to write
 sentences / the path before a named by field that can't be read / decides the cause before the field is read, whatever the field holds
 sentences / the path before a named by field that can't be read / reads the field when the null is just before it, so the field decides, and a good one ends the path null, as a plain path through null does
 sentences / the path before a named by field that can't be read, in a count, a sum, a plus, an elapsed time, a some and a for line / ends absent when the path is missing, whatever the field holds
