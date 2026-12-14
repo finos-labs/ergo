@@ -1372,7 +1372,7 @@ impl For {
         }
         let last = depth + 1 == self.items.len();
         let fixed: Tried = if last && !cands.live.is_empty() {
-            self.tried_without(&item.alias, &settled.free, ctx)
+            self.tried_without(&[&item.alias], &settled.free, ctx)
         } else {
             Vec::new()
         };
@@ -1419,13 +1419,9 @@ impl For {
                 )
             } else if last {
                 let by_last = settled.by_last.get(&live.location.render());
-                let known: Tried = (0..self.sentences.len())
-                    .map(|idx| {
-                        [Some(&settled.free), Some(&fixed), by_last]
-                            .into_iter()
-                            .flatten()
-                            .find_map(|tried| tried.get(idx).cloned().flatten())
-                    })
+                let known: Vec<&Tried> = [Some(&settled.free), Some(&fixed), by_last]
+                    .into_iter()
+                    .flatten()
                     .collect();
                 self.try_sentences(&bound, false, &known)
             } else {
@@ -1433,7 +1429,8 @@ impl For {
                 if nested.cause == Cause::Satisfied
                     && nested.children.is_empty()
                     && matches!(self.items[depth + 1].how, How::Every { if_any: true })
-                    && let (Some(failed), sfails) = self.try_sentences(&bound, true, &settled.free)
+                    && let (Some(failed), sfails) =
+                        self.try_sentences(&bound, true, &[&settled.free])
                 {
                     nested = Level {
                         cause: failed.cause,
@@ -1678,16 +1675,8 @@ impl For {
     }
 
     fn settled(&self, ctx: &Ctx) -> Settled {
-        let free: Tried = (0..self.sentences.len())
-            .map(|idx| {
-                let check = &self.sentences[idx].check;
-                (!self
-                    .items
-                    .iter()
-                    .any(|item| mentions_alias(check, &item.alias)))
-                .then(|| self.try_sentence(idx, ctx))
-            })
-            .collect();
+        let aliases = self.alias_names();
+        let free = self.tried_without(&aliases, &Vec::new(), ctx);
         let mut by_last = std::collections::BTreeMap::new();
         if let Some((last, earlier)) = self.items.split_last()
             && !earlier.is_empty()
@@ -1695,30 +1684,23 @@ impl For {
                 .iter()
                 .any(|item| item_mentions_alias(last, &item.alias))
         {
+            let earlier = &aliases[..earlier.len()];
             for live in self.candidates(self.items.len() - 1, ctx).live {
                 let mut bound = ctx.clone();
                 bound.aliases.insert(last.alias.clone(), live.at.clone());
-                let tried: Tried = (0..self.sentences.len())
-                    .map(|idx| {
-                        let check = &self.sentences[idx].check;
-                        (free[idx].is_none()
-                            && !earlier
-                                .iter()
-                                .any(|item| mentions_alias(check, &item.alias)))
-                        .then(|| self.try_sentence(idx, &bound))
-                    })
-                    .collect();
+                let tried = self.tried_without(earlier, &free, &bound);
                 by_last.insert(live.location.render(), tried);
             }
         }
         Settled { free, by_last }
     }
 
-    fn tried_without(&self, alias: &str, free: &Tried, ctx: &Ctx) -> Tried {
+    fn tried_without(&self, aliases: &[&str], settled: &Tried, ctx: &Ctx) -> Tried {
         (0..self.sentences.len())
             .map(|idx| {
-                (free.get(idx).is_some_and(Option::is_none)
-                    && !mentions_alias(&self.sentences[idx].check, alias))
+                let check = &self.sentences[idx].check;
+                (!matches!(settled.get(idx), Some(Some(_)))
+                    && !aliases.iter().any(|alias| mentions_alias(check, alias)))
                 .then(|| self.try_sentence(idx, ctx))
             })
             .collect()
@@ -1728,15 +1710,17 @@ impl For {
         &self,
         ctx: &Ctx,
         skip_last: bool,
-        known: &Tried,
+        known: &[&Tried],
     ) -> (Option<Outcome>, Vec<Sfail>) {
         let alias = self.last_alias();
         let mut sfails: Vec<Sfail> = (0..self.sentences.len())
             .filter(|idx| !(skip_last && self.sentences[*idx].reads_last))
-            .filter_map(|idx| match known.get(idx) {
-                Some(Some(tried)) => tried.clone(),
-                _ => self.try_sentence(idx, ctx),
-            })
+            .filter_map(
+                |idx| match known.iter().find_map(|tried| tried.get(idx)?.as_ref()) {
+                    Some(tried) => tried.clone(),
+                    _ => self.try_sentence(idx, ctx),
+                },
+            )
             .collect();
         let Some(cause) = Cause::worst(sfails.iter().map(|f| f.cause)) else {
             return (None, sfails);
