@@ -781,6 +781,22 @@ test_the_inputs_of_a_for_line_take_a_walk_read_for_the_parent_instead_of_walking
 	shared in ins
 }
 
+test_a_parent_works_out_its_for_sentences_once_for_all_its_subjects_unless_a_subject_is_judged_alone if {
+	pr := {"commits": [{"timestamp": 2}], "approvers": [{"username": "a", "timestamp": 1}, {"username": "b", "timestamp": 3}]}
+	req := {"subject": "branch commit"}
+	prepared := {"approved": _shared_check, "plain": {"op": "compare", "cmp": "ne", "left": ["author"], "right": ["$pull request", "author"]}}
+	entries := [{"subject": {"author": "dev0"}}, {"subject": {"author": "dev1"}}]
+	at := {"ergo/names": {"$at": {"names": {"pull request": "/pull_requests/0"}}}}
+	known := ergo._for_parent_of(req, prepared, entries, set()) with data.ergo_parent as {"pull request": pr} with input as at
+	object.keys(known) == {_shared_check}
+	count(known[_shared_check].lines) == 4
+	count(known[_shared_check].inputs) == 2
+	ergo._for_parent_of(req, prepared, entries, {1}) == {} with data.ergo_parent as {"pull request": pr} with input as at
+	ergo._for_parent_of(req, prepared, [], set()) == {} with data.ergo_parent as {"pull request": pr} with input as at
+	ergo._for_parent_of(req, prepared, [{"subject": "dev0"}], set()) == {} with data.ergo_parent as {"pull request": pr} with input as at
+	ergo._for_parent_of(req, prepared, entries, set()) == {} with input as at
+}
+
 _shared_pr := {"commits": [{"timestamp": 2}], "approvers": [{"timestamp": 1}]}
 
 _shared_check := {
