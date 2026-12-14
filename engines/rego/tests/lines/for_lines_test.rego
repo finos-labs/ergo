@@ -803,6 +803,19 @@ test_a_parent_works_out_nothing_ahead_for_a_single_subject_because_the_subject_w
 	ergo._for_parent_of({"subject": "branch commit"}, {"approved": _shared_check}, [{"subject": {"author": "dev0"}}], set()) == {} with data.ergo_parent as {"pull request": pr} with input as at
 }
 
+test_a_parent_works_out_the_lines_with_the_roots_read_again_only_for_three_subjects_or_more_and_when_a_subject_could_need_them if {
+	held := {"commits": [{"timestamp": 2}], "approvers": [{"username": "a", "timestamp": 1}, {"username": "b", "timestamp": 3}]}
+	failed := {"commits": [{"timestamp": 2}], "approvers": [{"username": "a", "timestamp": 1}, {"username": "b", "timestamp": 2}]}
+	ignoring := object.union(_shared_check, {"checks": [_shared_check.checks[0], object.union(_shared_check.checks[1], {"ignoring": "case"})]})
+	at := {"ergo/names": {"$at": {"names": {"pull request": "/pull_requests/0"}}}}
+	every x in [[_shared_check, held, 3, {false, true}], [_shared_check, held, 2, {false}], [_shared_check, failed, 3, {false}], [ignoring, failed, 3, {false, true}], [ignoring, failed, 2, {false}]] {
+		entries := [{"subject": {"author": a}} | some a in array.slice(["dev0", "dev1", "dev2"], 0, x[2])]
+		known := ergo._for_parent_of({"subject": "branch commit"}, {"approved": x[0]}, entries, set()) with data.ergo_parent as {"pull request": x[1]} with input as at
+		{k[0] | some ls in known[x[0]].lines; some k, _ in ls} == x[3]
+		{k[0] | some ks in known[x[0]].inputs; some k, _ in ks} == x[3]
+	}
+}
+
 _shared_pr := {"commits": [{"timestamp": 2}], "approvers": [{"timestamp": 1}]}
 
 _shared_check := {
