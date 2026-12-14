@@ -1016,6 +1016,131 @@ _for_reads_only(c, name, other) if {
 	not _reads_name(c, other)
 }
 
+_for_bound_reads(check, c, names) := [[item.as, object.get(names, item.as, _absent), object.get(names, ["$at", "names", item.as], null)] | some item in check.items; _reads_name(c, item.as)]
+
+_for_parent_of(req, prepared, entries, longs) := {check: known |
+	some check in prepared
+	_for_parent_check(check)
+	known := _for_parent_known(check, subj, s["ergo/names"], count(entries)) with input as s
+} if {
+	count(entries) > 1
+	some check in prepared
+	_for_parent_check(check)
+	longs == set()
+	_parent_names != {}
+	_scoped(req)
+	subj := entries[0].subject
+	is_object(subj)
+	s := _scope_of(req, subj)
+} else := {}
+
+_for_parent_check(check) if {
+	is_object(check)
+	check.op == "for"
+	some c in check.checks
+	_for_parent_sentence(check, c)
+}
+
+_for_parent_known(check, subj, names, n) := _for_parent_known_of(check, subj, names, n, _for_parent_lines(check, subj, names, false))
+
+_for_parent_known_of(check, subj, names, n, lines) := {
+	"lines": {i: object.union(ls, again[i]) | some i, ls in lines},
+	"inputs": {c: object.union(xs, again_inputs[c]) | some c, xs in _for_parent_inputs(check, subj, names, false)},
+} if {
+	n > 2
+	_for_parent_reads_again(check, lines)
+	again := _for_parent_lines(check, subj, names, true)
+	again_inputs := _for_parent_inputs(check, subj, names, true)
+} else := {"lines": lines, "inputs": _for_parent_inputs(check, subj, names, false)}
+
+_for_parent_lines(check, subj, names, roots) := {i: {[roots, _for_bound_reads(check, c, b)]: ls |
+	some b in _for_parent_bindings(check, c, subj, names)
+	ls := _for_check_lines(check, subj, b, {}, i, c) with _walk_roots_on as roots
+} |
+	some i, c in check.checks
+	_for_parent_sentence(check, c)
+}
+
+_for_parent_inputs(check, subj, names, roots) := {c: {[roots, _for_bound_reads(check, c, names)]: xs} |
+	some c in check.checks
+	_walks(c)
+	_for_parent_sentence(check, c)
+	xs := _walk_read_row(c, subj).inputs with _walk_roots_on as roots
+}
+
+_for_parent_reads_again(_, lines) if {
+	some ls in lines
+	some l in ls
+	l == []
+}
+
+_for_parent_reads_again(check, _) if {
+	some c in check.checks
+	c.ignoring
+}
+
+_for_parent_bindings(check, c, _, names) := [names] if not _for_reads_an_alias(check, c)
+
+_for_parent_bindings(check, c, subj, names) := [_bound(names, item.as, e.v, _walk_at(w, e)) | some e in w.items] if {
+	[item] := [x | some x in check.items; _reads_name(c, x.as)]
+	w := _for_walk(item, subj, names)
+}
+
+_for_parent_sentence(check, c) if {
+	c.op in {"every", "some"}
+	_for_parent_keys(c, {"op", "path", "if_any", "whose", "check"})
+	_for_parent_path(check, c.path)
+	c.whose == []
+	_for_parent_keys(c.check, {"op", "cmp", "left", "right"})
+	c.check.op in {"compare", "compare_time"}
+	_for_parent_path(check, c.check.right)
+	_for_parent_aliases(check, c)
+}
+
+_for_parent_sentence(check, c) if {
+	c.op in {"compare", "compare_time"}
+	_for_parent_keys(c, {"op", "cmp", "left", "right"})
+	_for_parent_path(check, c.left)
+	_for_parent_path(check, c.right)
+	_for_parent_aliases(check, c)
+}
+
+_for_parent_keys(x, allowed) if {
+	is_object(x)
+	every k in object.keys(x) {
+		_for_parent_key(k, allowed)
+	}
+}
+
+_for_parent_key(k, allowed) if k in allowed
+
+_for_parent_key(k, _) if startswith(k, "$")
+
+_for_parent_aliases(check, c) if {
+	read := [item | some item in check.items; _reads_name(c, item.as)]
+	count(read) < 2
+	every item in read {
+		_for_parent_item(item)
+	}
+}
+
+_for_parent_item(item) if {
+	_for_parent_keys(item, {"as", "if_any", "path", "q", "whose"})
+	item.whose == []
+	_for_parent_path({"items": []}, item.path)
+}
+
+_for_parent_path(check, p) if {
+	is_array(p)
+	is_string(p[0])
+	startswith(p[0], "$")
+	not startswith(p[0], "$$")
+	substring(p[0], 1, -1) in ({n | some n, _ in _parent_names} | {item.as | some item in check.items})
+	every seg in array.slice(p, 1, count(p)) {
+		is_string(seg)
+	}
+}
+
 _for_known_at(xs, k) := x if {
 	x := xs[k]
 } else := {}
@@ -1071,6 +1196,9 @@ _for_own_lines(check, own) := [l | some i, _ in check.checks; some l in own[i]]
 
 _for_check_lines(check, subj, names, known, i, c) := ls if {
 	ls := known[i]
+} else := ls if {
+	parent := data.ergo_for_parent[check].lines[i]
+	ls := parent[[_walk_roots_on, _for_bound_reads(check, c, names)]]
 } else := [object.union({"assertion": check.assertions[i], "cause": cause, "inputs": _for_line_inputs(check, c, o.read), "msg": [_m_aliased(x) | some x in m]}, object.remove(o, ["read"])) |
 	cause := _for_cause(c, subj) with input as {"ergo/names": names}
 	cause != "satisfied"
@@ -1338,7 +1466,7 @@ _for_input_pairs(check, subj, names, item, w) := (((((((((({object.get(w, "input
 	some c in check.checks
 	_walks(c)
 	not _for_alias_path(check, c.path)
-	some i in _walk_read_row(c, subj).inputs
+	some i in _for_walk_inputs(check, c, subj)
 	not i in _named_inputs(subj, [p | some p in _walk_condition_paths(c); _for_alias_path(check, p)])
 	not i.name in {c.field.name | some w in c.whose; some p in _condition_paths(w); _for_alias_path(check, p)}
 }) | {_for_tuple(i) |
@@ -1361,6 +1489,11 @@ _for_input_pairs(check, subj, names, item, w) := (((((((((({object.get(w, "input
 	c.op in _right_ref_ops
 	some i in _ref_inputs(object.remove(c, ["path"]))
 }
+
+_for_walk_inputs(check, c, subj) := xs if {
+	parent := data.ergo_for_parent[check].inputs[c]
+	xs := parent[[_walk_roots_on, _for_bound_reads(check, c, _for_names)]]
+} else := _walk_read_row(c, subj).inputs
 
 _for_read_paths(c) := array.concat(
 	array.concat(_leaf_paths(c), [piece |
