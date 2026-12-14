@@ -2085,9 +2085,9 @@ Follows from:
 
 | Check                                  | Input                                                                             | Result                                                             |
 |----------------------------------------|-----------------------------------------------------------------------------------|--------------------------------------------------------------------|
+| `some xs.v is in ys ignoring case`     | `{"things": [{"id": "t1", "xs": [{}], "ys": ["a", null]}]}`                       | absent, item 2 of ys is null; item 1 of xs: v is missing           |
 | `$params.v is in states ignoring case` | `{"things": [[{"states": ["A"]}, {"states": ["b", 3]}]]}`<br>params: `{"v": "a"}` | unusable, item 2 of thing: item 2 of states is 3, which isn't text |
-| `x is in $input.ls ignoring case`      | `{"things": [{"id": "t1", "x": "A"}], "ls": ["a", 3]}`                            | unusable, item 2 of $input.ls is 3, which isn't text               |
-| `x is in $input.ls ignoring case`      | `{"things": [{"id": "t1", "x": "A"}], "ls": ["a", null]}`                         | null, item 2 of $input.ls is null                                  |
+| `labels contains "bug" ignoring case`  | `{"things": [{"id": "t1", "labels": ["bug", null]}]}`                             | null, item 2 of labels is null                                     |
 
 <!-- end examples -->
 

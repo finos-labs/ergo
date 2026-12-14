@@ -8176,6 +8176,7 @@
       {
         "description": "is said first, and the item after it with its own cause",
         "rules": ["text.not_text", "problems.all_said"],
+        "shown": ["text.not_text"],
         "input": {"things": [{"id": "t1", "xs": [{}], "ys": ["a", null]}]},
         "results": [
           {
@@ -10969,7 +10970,6 @@
       {
         "description": "gives the list the outcome unusable when an item is a number",
         "rules": ["text.not_text", "value.refs", "row.parts"],
-        "shown": ["text.not_text"],
         "input": {"things": [{"id": "t1", "x": "A"}], "ls": ["a", 3]},
         "results": [
           {
@@ -11059,7 +11059,6 @@
       {
         "description": "gives the list the outcome unusable when an item is null",
         "rules": ["text.not_text", "value.refs", "row.parts"],
-        "shown": ["text.not_text"],
         "input": {"things": [{"id": "t1", "x": "A"}], "ls": ["a", null]},
         "results": [
           {
@@ -11666,45 +11665,21 @@
       {
         "description": "drop the spaces at the end of the field only with surrounding spaces, and lowercase it only with case",
         "rules": ["text.ignoring", "text.ignoring.prepared", "text.case", "text.surrounding_spaces", "sentence.phrase.ignoring", "compare.text"],
-        "input": {"things": [{"id": "t1", "branch": "RELEASE/3.0 "}]},
+        "input": {"things": [{"id": "t1", "branch": "RELEASE/2.1 "}]},
         "results": [
           {
-            "cause": "value",
+            "cause": "satisfied",
             "check": "es",
-            "failures": [
-              {
-                "cause": "value",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/things/0/branch"
-                    ],
-                    "name": "branch",
-                    "outcome": "usable",
-                    "value": "RELEASE/3.0 "
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/s/checks/es"
-                ],
-                "message": "branch is \"RELEASE/3.0 \"",
-                "name": "branch ends with \"/2.1 \" ignoring surrounding spaces"
-              }
-            ],
             "inputs": [
               {
                 "locations": [
                   "/things/0/branch"
                 ],
                 "name": "branch",
-                "outcome": "usable",
-                "value": "RELEASE/3.0 "
+                "value": "RELEASE/2.1 "
               }
             ],
-            "message": "branch is \"RELEASE/3.0 \"",
-            "passed": false,
+            "passed": true,
             "requirement": "s",
             "subject": {
               "id": "t1",
@@ -11720,7 +11695,7 @@
                   "/things/0/branch"
                 ],
                 "name": "branch",
-                "value": "RELEASE/3.0 "
+                "value": "RELEASE/2.1 "
               }
             ],
             "passed": true,
@@ -11744,14 +11719,14 @@
                     ],
                     "name": "branch",
                     "outcome": "usable",
-                    "value": "RELEASE/3.0 "
+                    "value": "RELEASE/2.1 "
                   }
                 ],
                 "kind": "assertion",
                 "locations": [
                   "$policy:/requirements/s/checks/ns"
                 ],
-                "message": "branch is \"RELEASE/3.0 \"",
+                "message": "branch is \"RELEASE/2.1 \"",
                 "name": "branch does not start with \"release/\" ignoring case and surrounding spaces"
               }
             ],
@@ -11762,10 +11737,10 @@
                 ],
                 "name": "branch",
                 "outcome": "usable",
-                "value": "RELEASE/3.0 "
+                "value": "RELEASE/2.1 "
               }
             ],
-            "message": "branch is \"RELEASE/3.0 \"",
+            "message": "branch is \"RELEASE/2.1 \"",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -11782,7 +11757,7 @@
                   "/things/0/branch"
                 ],
                 "name": "branch",
-                "value": "RELEASE/3.0 "
+                "value": "RELEASE/2.1 "
               }
             ],
             "passed": true,
@@ -11801,7 +11776,7 @@
                   "/things/0/branch"
                 ],
                 "name": "branch",
-                "value": "RELEASE/3.0 "
+                "value": "RELEASE/2.1 "
               }
             ],
             "passed": true,
@@ -11825,14 +11800,14 @@
                     ],
                     "name": "branch",
                     "outcome": "usable",
-                    "value": "RELEASE/3.0 "
+                    "value": "RELEASE/2.1 "
                   }
                 ],
                 "kind": "assertion",
                 "locations": [
                   "$policy:/requirements/s/checks/ss"
                 ],
-                "message": "branch is \"RELEASE/3.0 \"",
+                "message": "branch is \"RELEASE/2.1 \"",
                 "name": "branch starts with \"release/\" ignoring surrounding spaces"
               }
             ],
@@ -11843,10 +11818,10 @@
                 ],
                 "name": "branch",
                 "outcome": "usable",
-                "value": "RELEASE/3.0 "
+                "value": "RELEASE/2.1 "
               }
             ],
-            "message": "branch is \"RELEASE/3.0 \"",
+            "message": "branch is \"RELEASE/2.1 \"",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -18315,7 +18290,7 @@
       },
       {
         "description": "work on an empty list as without the words",
-        "rules": ["text.ignoring.prepared", "contains.pass", "contains.fail", "contains_some.pass"],
+        "rules": ["text.ignoring.prepared", "contains.pass", "contains.fail", "contains_some.pass", "contains_some.fail"],
         "input": {"things": [{"id": "t1", "labels": []}]},
         "results": [
           {
@@ -20123,6 +20098,7 @@
       {
         "description": "fails as null, though another item matches",
         "rules": ["text.not_text", "contains.fail"],
+        "shown": ["text.not_text"],
         "input": {"things": [{"id": "t1", "labels": ["bug", null]}]},
         "results": [
           {
