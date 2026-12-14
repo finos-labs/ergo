@@ -1774,7 +1774,7 @@ Follows from:
 
 <!-- end examples -->
 
-**[contains.fail]** When the values can be read and used, both MUST fail with the path's outcome as their cause when the path ends anything but `found`, and with `unusable` when the value isn't a list, a string or an object included, or when its items and the values have more than one type, leaving `null` aside. Otherwise they MUST fail with `value`. An empty list holds no type, so it MUST fail `includes` with `value`. With the `ignoring` words, a field, an item or a value that isn't text MUST fail them as [text.not_text](#text-ignoring-case-and-surrounding-spaces) says, so a `null` item isn't left aside.
+**[contains.fail]** When the values can be read and used, both MUST fail with the path's outcome as their cause when the path ends anything but `found`, and with `unusable` when the value isn't a list, a string or an object included, or when its items and the values have more than one type, leaving `null` aside. Otherwise they MUST fail with `value`. An empty list holds no type, so it MUST fail `includes` with `value`. With the `ignoring` words, a field, an item or a value that isn't text MUST fail them as [text.not_text](#text-ignoring-case-and-surrounding-spaces) says, so a `null` item isn't left aside, and the cause MUST be the worst of all of them and of the path's outcome, whether or not the values can be read and used.
 
 Follows from:
 
