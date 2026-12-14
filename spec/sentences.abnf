@@ -89,7 +89,7 @@ joined            = (value / field) 1*(WS "followed" WS "by" WS (value / right-p
 
 ; Phrases. compare-phrase is the subset a derived value can take.
 ; ignoring reads after every phrase and after sorted-by. syntax.md writes it
-; wrong after a phrase that doesn't compare or order text, after sorted-by
+; wrong after a phrase that text.ignoring in semantics.md doesn't list, after sorted-by
 ; without "alphabetically", and after a list read from a path of more than
 ; one step, for now.
 phrase            = (one-of-phrase / exists-phrase / empty-phrase / type-phrase / date-time-phrase

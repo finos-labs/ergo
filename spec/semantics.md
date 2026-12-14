@@ -2032,13 +2032,13 @@ Follows from:
 
 ## Text ignoring case and surrounding spaces
 
-**[text.ignoring]** A phrase that compares text with text, or orders text, MAY end with `ignoring case`, `ignoring surrounding spaces` or `ignoring case and surrounding spaces` ([sentence.phrase.ignoring](syntax.md#phrases)), and so MAY `sorted by` with `alphabetically` on a `for` line. A phrase that compares numbers, times or patterns, and `within`, MUST NOT take the words, so `matches` doesn't. [`sentences.abnf`](sentences.abnf) lists the phrases.
+**[text.ignoring]** A phrase that compares text with text, or orders text, MAY end with `ignoring case`, `ignoring surrounding spaces` or `ignoring case and surrounding spaces` ([sentence.phrase.ignoring](syntax.md#phrases)), and so MAY `sorted by` with `alphabetically` on a `for` line. A phrase that compares numbers, times or patterns, and `within`, MUST NOT take the words, so `matches` doesn't. This is the one list of the phrases that take them: `is`, `equals`, `is equal to`, `is not`, `does not equal`, `is one of`, `is not one of`, `is in`, `is not in`, `contains`, `does not contain`, `contains all of`, `contains none of`, `contains some of`, `does not contain all of`, `starts with`, `ends with`, `does not start with`, `does not end with`, `is alphabetically before`, `is alphabetically after`, `is alphabetically on or before` and `is alphabetically on or after`.
 
 Follows from:
 
 - [text.ignoring.prepared](#text-ignoring-case-and-surrounding-spaces): what the words do to the values.
 - [sentence.phrase.ignoring.phrases](syntax.md#phrases): the words after any other phrase are written wrong.
-- [sentence.for.pick](syntax.md#the-for-line): the words after `sorted by` without `alphabetically` are written wrong.
+- [sentence.for.pick.ignoring](syntax.md#the-for-line): the words after `sorted by` without `alphabetically` are written wrong.
 
 <!-- examples: text.ignoring -->
 
