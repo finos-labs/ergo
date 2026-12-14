@@ -96,6 +96,7 @@ type Ran = (Cause, Option<String>, Vec<Clause>);
 #[cfg(test)]
 thread_local! {
     pub static RAN: std::cell::RefCell<Vec<Ran>> = const { std::cell::RefCell::new(Vec::new()) };
+    pub static TRIED: std::cell::RefCell<Vec<usize>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 pub(crate) fn all_paths(check: &Check) -> Vec<&Path> {
@@ -187,6 +188,55 @@ pub fn reads_alias(check: &Check, alias: &str) -> bool {
             .chain(super::lists::right_paths(inner))
             .any(|path| reads_path(path, alias))
     })
+}
+
+fn path_mentions_alias(path: &Path, alias: &str) -> bool {
+    let steps_mention = |steps: &[Step]| {
+        steps.iter().any(|step| match step {
+            Step::Ref(inner) | Step::Field(inner) => path_mentions_alias(inner, alias),
+            Step::Key(_) | Step::Index(_) | Step::Members => false,
+        })
+    };
+    let start_mentions = match &path.start {
+        Start::Alias(name) => name == alias,
+        Start::Part(part) => {
+            path_mentions_alias(
+                &Path {
+                    start: part.base.clone(),
+                    steps: part.steps.clone(),
+                },
+                alias,
+            ) || part.id.as_deref().is_some_and(steps_mention)
+        }
+        Start::Subject | Start::Own | Start::Input | Start::Params => false,
+    };
+    start_mentions || steps_mention(&path.steps)
+}
+
+fn mentions_alias(check: &Check, alias: &str) -> bool {
+    nested_checks(check).into_iter().any(|inner| {
+        all_paths(inner)
+            .into_iter()
+            .chain(inner.paths())
+            .chain(super::lists::right_paths(inner))
+            .chain(walked_paths(inner, &[]).into_iter().map(|(path, _)| path))
+            .chain(match inner {
+                Check::Walk(walk) => walk.field.as_ref().map(|field| &field.path),
+                _ => None,
+            })
+            .any(|path| path_mentions_alias(path, alias))
+            || inner
+                .refs()
+                .iter()
+                .chain(&inner.walking_refs())
+                .any(|path| path_mentions_alias(path, alias))
+    })
+}
+
+fn item_mentions_alias(item: &Item, alias: &str) -> bool {
+    path_mentions_alias(&item.path, alias)
+        || item.whose.iter().any(|check| mentions_alias(check, alias))
+        || matches!(&item.how, How::Pick { sorted: Some(sorted), .. } if path_mentions_alias(&sorted.path, alias))
 }
 
 fn reads_alias_whole(check: &Check, alias: &str) -> bool {
@@ -1116,6 +1166,14 @@ fn sorted_stash(found: &Live, key: &str, cause: Cause) -> Value {
 
 type SortRead<'a> = (Live<'a>, Result<Value, Cause>, Option<Location>, String);
 
+type Tried = Vec<Option<Option<Sfail>>>;
+
+struct Settled {
+    free: Tried,
+    by_last: std::collections::BTreeMap<String, Tried>,
+}
+
+#[derive(Clone)]
 struct Sfail {
     own: bool,
     one: bool,
@@ -1210,7 +1268,13 @@ impl Collect {
 }
 
 impl For {
-    fn level<'a>(&self, depth: usize, ctx: &Ctx<'a>, collect: &mut Collect) -> Level {
+    fn level<'a>(
+        &self,
+        depth: usize,
+        ctx: &Ctx<'a>,
+        collect: &mut Collect,
+        settled: &Settled,
+    ) -> Level {
         let item = &self.items[depth];
         let cands = self.candidates(depth, ctx);
         let list_name = cands.list.name.clone();
@@ -1307,6 +1371,11 @@ impl For {
             };
         }
         let last = depth + 1 == self.items.len();
+        let fixed: Tried = if last && !cands.live.is_empty() {
+            self.tried_without(&[&item.alias], &settled.free, ctx)
+        } else {
+            Vec::new()
+        };
         let mut children = Vec::new();
         let mut passed = 0;
         for live in cands.live {
@@ -1349,13 +1418,19 @@ impl For {
                     Vec::new(),
                 )
             } else if last {
-                self.try_sentences(&bound, false)
+                let by_last = settled.by_last.get(&live.location.render());
+                let known: Vec<&Tried> = [Some(&settled.free), Some(&fixed), by_last]
+                    .into_iter()
+                    .flatten()
+                    .collect();
+                self.try_sentences(&bound, false, &known)
             } else {
-                let mut nested = self.level(depth + 1, &bound, collect);
+                let mut nested = self.level(depth + 1, &bound, collect, settled);
                 if nested.cause == Cause::Satisfied
                     && nested.children.is_empty()
                     && matches!(self.items[depth + 1].how, How::Every { if_any: true })
-                    && let (Some(failed), sfails) = self.try_sentences(&bound, true)
+                    && let (Some(failed), sfails) =
+                        self.try_sentences(&bound, true, &[&settled.free])
                 {
                     nested = Level {
                         cause: failed.cause,
@@ -1528,77 +1603,125 @@ impl For {
             .unwrap_or_default()
     }
 
-    fn try_sentences(&self, ctx: &Ctx, skip_last: bool) -> (Option<Outcome>, Vec<Sfail>) {
+    fn try_sentence(&self, idx: usize, ctx: &Ctx) -> Option<Sfail> {
         let alias = self.last_alias();
-        let mut sfails = Vec::new();
-        for (idx, sentence) in self.sentences.iter().enumerate() {
-            if skip_last && sentence.reads_last {
-                continue;
-            }
-            let ran = run_full(&sentence.check, ctx);
-            let verdict = ran.verdict.clone();
-            if !verdict.passed() {
-                let (_, clauses) = self.said_clauses(sentence, &ran, ctx);
-                let own = sentence.reads_last && !reads_other(&sentence.check, alias);
-                let walks = matches!(sentence.check, Check::Walk(_));
-                let mut verdict = verdict;
-                let mut text = match (&ran.message, walks) {
-                    (Some(said), true) => said.clone(),
-                    _ => super::message::message(&sentence.check, ctx, &verdict),
-                };
-                if !walks
-                    && let Some((key, base, cause)) = sentence
-                        .check
-                        .paths()
-                        .into_iter()
-                        .find_map(|path| super::key_base::alias_base(path, ctx))
-                    && text == key
+        let sentence = &self.sentences[idx];
+        #[cfg(test)]
+        TRIED.with(|tried| tried.borrow_mut().push(idx));
+        let ran = run_full(&sentence.check, ctx);
+        let verdict = ran.verdict.clone();
+        if verdict.passed() {
+            return None;
+        }
+        let (_, clauses) = self.said_clauses(sentence, &ran, ctx);
+        let own = sentence.reads_last && !reads_other(&sentence.check, alias);
+        let walks = matches!(sentence.check, Check::Walk(_));
+        let mut verdict = verdict;
+        let mut text = match (&ran.message, walks) {
+            (Some(said), true) => said.clone(),
+            _ => super::message::message(&sentence.check, ctx, &verdict),
+        };
+        if !walks
+            && let Some((key, base, cause)) = sentence
+                .check
+                .paths()
+                .into_iter()
+                .find_map(|path| super::key_base::alias_base(path, ctx))
+            && text == key
+        {
+            text = format!("{key}; {base}");
+            verdict.cause = Cause::worst([verdict.cause, cause]).unwrap_or(cause);
+            for input in &mut verdict.inputs {
+                if let Some(state) = super::key_base::worse_state(input.state, cause)
+                    && input.state != crate::path::Outcome::Found
                 {
-                    text = format!("{key}; {base}");
-                    verdict.cause = Cause::worst([verdict.cause, cause]).unwrap_or(cause);
-                    for input in &mut verdict.inputs {
-                        if let Some(state) = super::key_base::worse_state(input.state, cause)
-                            && input.state != crate::path::Outcome::Found
-                        {
-                            input.state = state;
-                        }
-                    }
+                    input.state = state;
                 }
-                let parts = match ran.parts {
-                    Some(parts) if walks && !parts.is_empty() => {
-                        let mut once: Vec<String> = Vec::new();
-                        for part in super::clause::lines(&parts) {
-                            push_new(&mut once, part);
-                        }
-                        once
-                    }
-                    _ => vec![text.clone()],
-                };
-                let inputs: Vec<Value> =
-                    reading_order(&sentence.check, &verdict.inputs, &self.alias_names())
-                        .iter()
-                        .filter(|input| !self.keyed_alias_input(&sentence.check, input))
-                        .map(|input| {
-                            crate::parts::with_outcome(
-                                input,
-                                crate::checks::input_unfit(&[&sentence.check], input, ctx),
-                            )
-                        })
-                        .collect();
-                sfails.push(Sfail {
-                    own,
-                    one: inputs.len() == 1 && !keyed_by_alias(&sentence.check, alias),
-                    text,
-                    parts,
-                    reads_last: sentence.reads_last,
-                    idx,
-                    cause: verdict.cause,
-                    inputs,
-                    clauses,
-                    named: Vec::new(),
-                });
             }
         }
+        let parts = match ran.parts {
+            Some(parts) if walks && !parts.is_empty() => {
+                let mut once: Vec<String> = Vec::new();
+                for part in super::clause::lines(&parts) {
+                    push_new(&mut once, part);
+                }
+                once
+            }
+            _ => vec![text.clone()],
+        };
+        let inputs: Vec<Value> =
+            reading_order(&sentence.check, &verdict.inputs, &self.alias_names())
+                .iter()
+                .filter(|input| !self.keyed_alias_input(&sentence.check, input))
+                .map(|input| {
+                    crate::parts::with_outcome(
+                        input,
+                        crate::checks::input_unfit(&[&sentence.check], input, ctx),
+                    )
+                })
+                .collect();
+        Some(Sfail {
+            own,
+            one: inputs.len() == 1 && !keyed_by_alias(&sentence.check, alias),
+            text,
+            parts,
+            reads_last: sentence.reads_last,
+            idx,
+            cause: verdict.cause,
+            inputs,
+            clauses,
+            named: Vec::new(),
+        })
+    }
+
+    fn settled(&self, ctx: &Ctx) -> Settled {
+        let aliases = self.alias_names();
+        let free = self.tried_without(&aliases, &Vec::new(), ctx);
+        let mut by_last = std::collections::BTreeMap::new();
+        if let Some((last, earlier)) = self.items.split_last()
+            && !earlier.is_empty()
+            && !earlier
+                .iter()
+                .any(|item| item_mentions_alias(last, &item.alias))
+        {
+            let earlier = &aliases[..earlier.len()];
+            for live in self.candidates(self.items.len() - 1, ctx).live {
+                let mut bound = ctx.clone();
+                bound.aliases.insert(last.alias.clone(), live.at.clone());
+                let tried = self.tried_without(earlier, &free, &bound);
+                by_last.insert(live.location.render(), tried);
+            }
+        }
+        Settled { free, by_last }
+    }
+
+    fn tried_without(&self, aliases: &[&str], settled: &Tried, ctx: &Ctx) -> Tried {
+        (0..self.sentences.len())
+            .map(|idx| {
+                let check = &self.sentences[idx].check;
+                (!matches!(settled.get(idx), Some(Some(_)))
+                    && !aliases.iter().any(|alias| mentions_alias(check, alias)))
+                .then(|| self.try_sentence(idx, ctx))
+            })
+            .collect()
+    }
+
+    fn try_sentences(
+        &self,
+        ctx: &Ctx,
+        skip_last: bool,
+        known: &[&Tried],
+    ) -> (Option<Outcome>, Vec<Sfail>) {
+        let alias = self.last_alias();
+        let mut sfails: Vec<Sfail> = (0..self.sentences.len())
+            .filter(|idx| !(skip_last && self.sentences[*idx].reads_last))
+            .filter_map(
+                |idx| match known.iter().find_map(|tried| tried.get(idx)?.as_ref()) {
+                    Some(tried) => tried.clone(),
+                    _ => self.try_sentence(idx, ctx),
+                },
+            )
+            .collect();
         let Some(cause) = Cause::worst(sfails.iter().map(|f| f.cause)) else {
             return (None, sfails);
         };
@@ -2467,7 +2590,7 @@ impl For {
             seen: vec![false; self.items.len()],
             keyed: false,
         };
-        let level = self.level(0, ctx, &mut collect);
+        let level = self.level(0, ctx, &mut collect, &self.settled(ctx));
         let keyed = collect.keyed;
         let mut inputs: Vec<Input> = collect.lists.into_iter().map(|(_, list)| list).collect();
         for (depth, (item, seen)) in self.items.iter().zip(&collect.seen).enumerate() {
