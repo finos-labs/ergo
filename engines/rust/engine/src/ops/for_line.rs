@@ -96,6 +96,7 @@ type Ran = (Cause, Option<String>, Vec<Clause>);
 #[cfg(test)]
 thread_local! {
     pub static RAN: std::cell::RefCell<Vec<Ran>> = const { std::cell::RefCell::new(Vec::new()) };
+    pub static TRIED: std::cell::RefCell<Vec<usize>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 pub(crate) fn all_paths(check: &Check) -> Vec<&Path> {
@@ -1531,6 +1532,8 @@ impl For {
     fn try_sentence(&self, idx: usize, ctx: &Ctx) -> Option<Sfail> {
         let alias = self.last_alias();
         let sentence = &self.sentences[idx];
+        #[cfg(test)]
+        TRIED.with(|tried| tried.borrow_mut().push(idx));
         let ran = run_full(&sentence.check, ctx);
         let verdict = ran.verdict.clone();
         if verdict.passed() {

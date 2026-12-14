@@ -87,6 +87,30 @@ fn a_for_item_that_names_an_earlier_alias_in_its_path_is_read() {
     assert_eq!(found["cause"], "satisfied");
 }
 
+fn times_tried(for_line: &str, assertions: Value, subject: Value) -> Vec<usize> {
+    super::TRIED.with(|tried| tried.borrow_mut().clear());
+    row(for_line, assertions.clone(), subject);
+    let tried = super::TRIED.with(|tried| tried.take());
+    (0..assertions.as_array().unwrap().len())
+        .map(|idx| tried.iter().filter(|at| **at == idx).count())
+        .collect()
+}
+
+#[test]
+fn a_sentence_of_a_two_list_for_line_is_worked_out_once_per_binding_of_the_aliases_it_reads() {
+    let tried = times_tried(
+        "some xs as x, some ys as y",
+        json!([
+            "x.a equals 1",
+            "y.b equals 2",
+            "x.a is at most y.b",
+            "id equals 1"
+        ]),
+        json!({"xs": [{"a": 0}, {"a": 0}, {"a": 0}], "ys": [{"b": 2}, {"b": 2}]}),
+    );
+    assert_eq!(tried, [3, 2, 6, 1]);
+}
+
 fn items(row: &Value) -> Vec<String> {
     row["failed_items"]
         .as_array()
