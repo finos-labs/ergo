@@ -143,7 +143,11 @@ pub fn ordered(clauses: &[Clause]) -> Vec<Clause> {
 }
 
 pub fn shown(clauses: &[Clause]) -> Vec<Clause> {
-    let once = ordered(clauses);
+    shown_of_ordered(ordered(clauses))
+}
+
+/// What [`shown`] gives, from clauses [`ordered`] already gave.
+pub fn shown_of_ordered(once: Vec<Clause>) -> Vec<Clause> {
     let leaves: usize = once
         .iter()
         .filter(|clause| clause.kind == Kind::Item)

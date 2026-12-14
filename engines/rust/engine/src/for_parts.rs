@@ -1077,7 +1077,8 @@ pub fn for_failures(
         }
     }
     let mut tree: Vec<clause::Piece> = Vec::new();
-    let from_tree = clause::text(&clause::shown(row)) == message;
+    let ordered = clause::ordered(row);
+    let from_tree = clause::text(&clause::shown_of_ordered(ordered.clone())) == message;
     if !from_tree {
         tree.extend(clauses(message).into_iter().map(|piece| clause::Piece {
             text: piece.to_string(),
@@ -1085,7 +1086,7 @@ pub fn for_failures(
             cut: false,
         }));
     }
-    for said in clause::ordered(row).into_iter().filter(|_| from_tree) {
+    for said in ordered.into_iter().filter(|_| from_tree) {
         match said.kind {
             Kind::More(_) => {}
             Kind::Root | Kind::List => {
