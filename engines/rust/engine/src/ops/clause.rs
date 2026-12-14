@@ -181,7 +181,7 @@ pub fn shown_of_ordered(once: Vec<Clause>) -> Vec<Clause> {
 }
 
 fn said_once(clauses: &[Clause]) -> Vec<Clause> {
-    let mut once: Vec<Clause> = Vec::new();
+    let mut once: Vec<(Clause, Vec<String>)> = Vec::new();
     for clause in clauses {
         let clause = if clause.kind == Kind::Item {
             Clause {
@@ -191,21 +191,28 @@ fn said_once(clauses: &[Clause]) -> Vec<Clause> {
         } else {
             clause.clone()
         };
-        match once.iter_mut().find(|seen| says_alike(seen, &clause)) {
-            Some(seen) => {
+        let said = match clause.kind {
+            Kind::Item => pieces(&clause),
+            _ => Vec::new(),
+        };
+        match once
+            .iter_mut()
+            .find(|(seen, seen_said)| says_alike((seen, seen_said), (&clause, &said)))
+        {
+            Some((seen, _)) => {
                 seen.group = seen.group.min(clause.group);
                 seen.take_owners(&clause.owners);
             }
-            None => once.push(clause),
+            None => once.push((clause, said)),
         }
     }
-    once
+    once.into_iter().map(|(clause, _)| clause).collect()
 }
 
-fn says_alike(a: &Clause, b: &Clause) -> bool {
+fn says_alike((a, a_said): (&Clause, &[String]), (b, b_said): (&Clause, &[String])) -> bool {
     let bare = |clause: &Clause| clause.kind != Kind::Item || clause.said.is_empty();
     match (a.kind, b.kind) {
-        (Kind::Item, Kind::Item) => pieces(a) == pieces(b),
+        (Kind::Item, Kind::Item) => a_said == b_said,
         (Kind::More(_), _) | (_, Kind::More(_)) => false,
         _ => bare(a) && bare(b) && a.text == b.text,
     }
