@@ -1113,6 +1113,39 @@ pub fn for_failures(
             }
         }
     }
+    let items_said: Vec<(String, String, Vec<String>)> = failed
+        .iter()
+        .filter_map(|f| {
+            let named = text(f, "item");
+            if !crate::parts::is_item(&named) {
+                return None;
+            }
+            let sentences: Vec<(&Value, Vec<String>)> = list(f, "failed_assertions")
+                .iter()
+                .map(|l| (l, clause::lines(&own_said(l, &root_texts))))
+                .collect();
+            let joined = sentences
+                .iter()
+                .filter(|(l, _)| !free_texts.contains(&text(l, "assertion")))
+                .flat_map(|(_, said)| said.iter().cloned())
+                .collect::<Vec<_>>()
+                .join(", and ");
+            let pieces = sentences
+                .iter()
+                .flat_map(|(_, said)| said.iter().flat_map(|t| clauses(t)))
+                .map(str::to_string)
+                .collect();
+            Some((format!("{named}: "), joined, pieces))
+        })
+        .collect();
+    let mut pair_leads: Vec<String> = Vec::new();
+    for f in failed {
+        for l in list(f, "failed_assertions") {
+            for pair in list(l, "items") {
+                pair_leads.push(format!("{}: {}: ", text(f, "item"), text(pair, "item")));
+            }
+        }
+    }
     for piece in &tree {
         if piece.cut {
             keep(&mut leftover, &piece.text, piece.cause);
@@ -1137,37 +1170,12 @@ pub fn for_failures(
         }
         if clause.is_empty()
             || skipped.contains(&clause)
-            || failed.iter().any(|f| {
-                let named = text(f, "item");
-                crate::parts::is_item(&named)
-                    && clause
-                        .strip_prefix(&format!("{named}: "))
-                        .is_some_and(|rest| {
-                            let sentences = list(f, "failed_assertions");
-                            let joined: Vec<String> = sentences
-                                .iter()
-                                .filter(|l| !free_texts.contains(&text(l, "assertion")))
-                                .flat_map(|l| clause::lines(&own_said(l, &root_texts)))
-                                .collect();
-                            joined.join(", and ") == rest
-                                || sentences.iter().any(|l| {
-                                    clause::lines(&own_said(l, &root_texts))
-                                        .iter()
-                                        .any(|t| clauses(t).contains(&rest))
-                                })
-                        })
+            || items_said.iter().any(|(lead, joined, pieces)| {
+                clause
+                    .strip_prefix(lead.as_str())
+                    .is_some_and(|rest| joined == rest || pieces.iter().any(|p| p == rest))
             })
-            || failed.iter().any(|f| {
-                list(f, "failed_assertions").iter().any(|l| {
-                    list(l, "items").iter().any(|pair| {
-                        clause.starts_with(&format!(
-                            "{}: {}: ",
-                            text(f, "item"),
-                            text(pair, "item")
-                        ))
-                    })
-                })
-            })
+            || pair_leads.iter().any(|lead| clause.starts_with(lead.as_str()))
             || ops::message::cap_note(clause).is_some()
             || row_said.iter().any(|t| t == clause)
             || walk_broke.iter().any(|t| t == clause)
