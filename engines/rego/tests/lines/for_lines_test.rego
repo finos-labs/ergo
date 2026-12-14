@@ -732,7 +732,44 @@ test_a_for_sentence_takes_the_lines_worked_out_for_the_parent_instead_of_working
 	names := ergo._bound({"pull request": _shared_pr, "$at": {"names": {"pull request": "/pull_requests/0"}}}, "approver", {"timestamp": 1}, "/pull_requests/0/approvers/0")
 	shared := {"assertion": check.assertions[0], "cause": "value", "inputs": [], "msg": ["worked out for the parent"]}
 	key := [false, 0, [["approver", {"timestamp": 1}, "/pull_requests/0/approvers/0"]]]
-	ergo._for_check_lines(check, {"author": "dev0"}, names, {}, 0, check.checks[0]) == [shared] with data.ergo_for_shared as {check: {"lines": {key: [shared]}, "inputs": {}}}
+	ergo._for_check_lines(check, {"author": "dev0"}, names, {}, 0, check.checks[0]) == [shared] with data.ergo_for_parent as {check: {"lines": {key: [shared]}, "inputs": {}}}
+}
+
+test_the_parent_works_out_once_for_each_item_of_its_alias_a_for_sentence_that_reads_no_field_of_the_subject if {
+	check := _shared_check
+	pr := {"commits": [{"timestamp": 2}], "approvers": [{"username": "a", "timestamp": 1}, {"username": "b", "timestamp": 3}]}
+	names := {"pull request": pr, "$at": {"names": {"pull request": "/pull_requests/0"}}}
+	subj := {"author": "dev0", "timestamp": 2}
+	shared := ergo._for_parent_known(check, subj, names) with input as {"ergo/names": names} with data.ergo_parent as {"pull request": pr}
+	{[k[0], k[1], [b[1].username | some b in k[2]]] | some k, _ in shared.lines} == {[false, 0, ["a"]], [true, 0, ["a"]], [false, 0, ["b"]], [true, 0, ["b"]]}
+	{[k[0], k[2]] | some k, _ in shared.inputs} == {[false, [["approver", ergo._absent, null]]], [true, [["approver", ergo._absent, null]]]}
+	bound := ergo._bound(names, "approver", pr.approvers[0], "/pull_requests/0/approvers/0")
+	shared.lines[[false, 0, [["approver", pr.approvers[0], "/pull_requests/0/approvers/0"]]]] == ergo._for_check_lines(check, subj, bound, {}, 0, check.checks[0]) with data.ergo_parent as {"pull request": pr}
+	shared.lines[[false, 0, [["approver", pr.approvers[0], "/pull_requests/0/approvers/0"]]]] != []
+}
+
+test_only_a_for_sentence_that_reads_the_parent_and_one_alias_of_an_item_of_the_parent_is_worked_out_for_the_parent if {
+	pr := {"commits": [], "approvers": []}
+	two := object.union(_shared_check, {"items": array.concat(_shared_check.items, [{"as": "c", "if_any": false, "path": ["$pull request", "commits"], "q": "every", "whose": []}])})
+	ergo._for_parent_sentence(_shared_check, _shared_check.checks[0]) with data.ergo_parent as {"pull request": pr}
+	ergo._for_parent_sentence(_shared_check, {"op": "compare", "cmp": "ne", "left": ["$approver", "username"], "right": ["$pull request", "author"]}) with data.ergo_parent as {"pull request": pr}
+	every c in [
+		_shared_check.checks[1],
+		object.union(_shared_check.checks[0], {"check": object.union(_shared_check.checks[0].check, {"right": ["deadline"]})}),
+		object.union(_shared_check.checks[0], {"whose": [{"op": "compare", "cmp": "eq", "left": ["author"], "right": ["$approver", "username"]}]}),
+		object.union(_shared_check.checks[0], {"path": ["$pull request", {"named_by": "approver"}, "timestamp"]}),
+		{"op": "compare", "cmp": "ne", "left": ["$approver", "username"], "right": {"literal": "x"}},
+	] {
+		not ergo._for_parent_sentence(_shared_check, c) with data.ergo_parent as {"pull request": pr}
+	}
+	not ergo._for_parent_sentence(two, {"op": "compare", "cmp": "ne", "left": ["$approver", "username"], "right": ["$c", "author"]}) with data.ergo_parent as {"pull request": pr}
+	every item in [
+		object.union(_shared_check.items[0], {"path": ["approvers"]}),
+		object.union(_shared_check.items[0], {"whose": [{"op": "present", "path": ["username"]}]}),
+		object.union(_shared_check.items[0], {"distinct": true}),
+	] {
+		not ergo._for_parent_sentence(object.union(_shared_check, {"items": [item]}), _shared_check.checks[0]) with data.ergo_parent as {"pull request": pr}
+	}
 }
 
 _shared_pr := {"commits": [{"timestamp": 2}], "approvers": [{"timestamp": 1}]}
