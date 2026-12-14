@@ -209,13 +209,21 @@ _evaluation_with(doc, written, name, fixed) := {
 	matches := {i: _subject_matches(evals[i], req) | some i, _ in raw}
 	applies := _applies_rows(raw, refs, evals, req, name, fixed.conditions)
 	matching := [raw[i] | some i, _ in raw; matches[i]]
-	parent := _for_parent_of(req, fixed.prepared, matching, longs)
-	groups := [rows |
-		some i, entry in raw
-		matches[i]
-		rows := _subject_rows_alone(entry, refs[i], req, name, fixed, i in longs)
-	] with data.ergo_for_parent as parent
+	groups := _subject_groups(raw, matches, refs, longs, req, name, fixed, _for_parent_of(req, fixed.prepared, matching, longs))
 }
+
+_subject_groups(raw, matches, refs, longs, req, name, fixed, {}) := _subject_groups_of(raw, matches, refs, longs, req, name, fixed)
+
+_subject_groups(raw, matches, refs, longs, req, name, fixed, parent) := gs if {
+	parent != {}
+	gs := _subject_groups_of(raw, matches, refs, longs, req, name, fixed) with data.ergo_for_parent as parent
+}
+
+_subject_groups_of(raw, matches, refs, longs, req, name, fixed) := [rows |
+	some i, entry in raw
+	matches[i]
+	rows := _subject_rows_alone(entry, refs[i], req, name, fixed, i in longs)
+]
 
 _long_subjects(raw) := set() if count({entry.subject | some entry in raw}) == count(raw)
 

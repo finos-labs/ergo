@@ -752,7 +752,7 @@ test_only_a_for_sentence_that_reads_the_parent_and_one_alias_of_an_item_of_the_p
 	pr := {"commits": [], "approvers": []}
 	two := object.union(_shared_check, {"items": array.concat(_shared_check.items, [{"as": "c", "if_any": false, "path": ["$pull request", "commits"], "q": "every", "whose": []}])})
 	ergo._for_parent_sentence(_shared_check, _shared_check.checks[0]) with data.ergo_parent as {"pull request": pr}
-	ergo._for_parent_sentence(_shared_check, {"op": "compare", "cmp": "ne", "left": ["$approver", "username"], "right": ["$pull request", "author"]}) with data.ergo_parent as {"pull request": pr}
+	ergo._for_parent_sentence(_shared_check, {"op": "compare", "cmp": "ne", "left": ["$approver", "username"], "right": ["$pull request", "author"], "$once": false}) with data.ergo_parent as {"pull request": pr}
 	every c in [
 		_shared_check.checks[1],
 		object.union(_shared_check.checks[0], {"check": object.union(_shared_check.checks[0].check, {"right": ["deadline"]})}),

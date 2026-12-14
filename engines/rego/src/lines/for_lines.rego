@@ -1020,11 +1020,11 @@ _for_bound_reads(check, c, names) := [[item.as, object.get(names, item.as, _abse
 
 _for_parent_of(req, prepared, entries, longs) := {check: known |
 	some check in prepared
-	is_object(check)
-	check.op == "for"
+	_for_parent_check(check)
 	known := _for_parent_known(check, subj, s["ergo/names"]) with input as s
-	known != {"lines": {}, "inputs": {}}
 } if {
+	some check in prepared
+	_for_parent_check(check)
 	longs == set()
 	_parent_names != {}
 	_scoped(req)
@@ -1032,6 +1032,13 @@ _for_parent_of(req, prepared, entries, longs) := {check: known |
 	is_object(subj)
 	s := _scope_of(req, subj)
 } else := {}
+
+_for_parent_check(check) if {
+	is_object(check)
+	check.op == "for"
+	some c in check.checks
+	_for_parent_sentence(check, c)
+}
 
 _for_parent_known(check, subj, names) := {
 	"lines": {i: {[roots, _for_bound_reads(check, c, b)]: ls |
