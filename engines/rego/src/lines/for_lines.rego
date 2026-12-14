@@ -1023,6 +1023,7 @@ _for_parent_of(req, prepared, entries, longs) := {check: known |
 	_for_parent_check(check)
 	known := _for_parent_known(check, subj, s["ergo/names"]) with input as s
 } if {
+	count(entries) > 1
 	some check in prepared
 	_for_parent_check(check)
 	longs == set()
