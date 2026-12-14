@@ -1421,7 +1421,7 @@ _for_input_pairs(check, subj, names, item, w) := (((((((((({object.get(w, "input
 	some c in check.checks
 	_walks(c)
 	not _for_alias_path(check, c.path)
-	some i in _walk_read_row(c, subj).inputs
+	some i in _for_walk_inputs(check, c, subj)
 	not i in _named_inputs(subj, [p | some p in _walk_condition_paths(c); _for_alias_path(check, p)])
 	not i.name in {c.field.name | some w in c.whose; some p in _condition_paths(w); _for_alias_path(check, p)}
 }) | {_for_tuple(i) |
@@ -1444,6 +1444,10 @@ _for_input_pairs(check, subj, names, item, w) := (((((((((({object.get(w, "input
 	c.op in _right_ref_ops
 	some i in _ref_inputs(object.remove(c, ["path"]))
 }
+
+_for_walk_inputs(check, c, subj) := xs if {
+	xs := data.ergo_for_parent[check].inputs[[_walk_roots_on, c, _for_bound_reads(check, c, _for_names)]]
+} else := _walk_read_row(c, subj).inputs
 
 _for_read_paths(c) := array.concat(
 	array.concat(_leaf_paths(c), [piece |
