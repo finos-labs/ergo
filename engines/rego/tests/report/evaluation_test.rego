@@ -141,6 +141,19 @@ test_a_key_the_field_in_front_of_a_list_reads_from_the_subject_is_a_key_field_of
 	ergo._key_fields(ergo._s_model(ergo._sentence(`every m named by $params.k of tests whose kind is "unit" is 1`).assertions[0])) == []
 }
 
+test_each_matching_subject_of_a_parent_reads_the_for_sentences_the_parent_worked_out if {
+	raw := [{"subject": "a"}, {"subject": "b"}, {"subject": "c"}]
+	matches := {0: true, 1: false, 2: true}
+	refs := {0: "ref a", 1: "ref b", 2: "ref c"}
+	parent := {"check": "worked out for the parent"}
+	ergo._subject_groups(raw, matches, refs, set(), {}, "r", {}, parent) == [["ref a", parent], ["ref c", parent]] with ergo._subject_rows_alone as _rows_with_the_parent
+	ergo._subject_groups(raw, matches, refs, set(), {}, "r", {}, {}) == [["ref a", "none"], ["ref c", "none"]] with ergo._subject_rows_alone as _rows_with_the_parent
+}
+
+_rows_with_the_parent(_, ref, _, _, _, _) := [ref, p] if {
+	p := data.ergo_for_parent
+} else := [ref, "none"]
+
 test_the_inputs_of_a_field_in_front_of_a_list_with_a_key_from_the_subject_are_sorted_by_name if {
 	check := ergo._s_model(ergo._sentence(`every m named by key of tests whose kind is "unit" is 1`).assertions[0])
 	inputs := ergo._with_key_fields({"key": "a"}, check, [{"name": "m named by key of tests", "value": [], "locations": []}, {"name": "tests[]", "value": [], "locations": []}])

@@ -816,6 +816,29 @@ test_a_parent_works_out_the_lines_with_the_roots_read_again_only_for_three_subje
 	}
 }
 
+test_a_for_sentence_the_parent_left_out_is_worked_out_by_the_subject_so_the_parent_may_work_out_only_a_part if {
+	check := _shared_check
+	names := ergo._bound({"pull request": _shared_pr, "$at": {"names": {"pull request": "/pull_requests/0"}}}, "approver", {"timestamp": 1}, "/pull_requests/0/approvers/0")
+	shared := {"assertion": check.assertions[0], "cause": "value", "inputs": [], "msg": ["worked out for the parent"]}
+	known := {check: {"lines": {0: {[false, [["approver", {"timestamp": 1}, "/pull_requests/0/approvers/0"]]]: [shared]}}, "inputs": {}}}
+	alone := ergo._for_check_lines(check, {"author": "dev0"}, names, {}, 0, check.checks[0]) with ergo._walk_roots_on as true with data.ergo_parent as {"pull request": _shared_pr}
+	alone != [shared]
+	ergo._for_check_lines(check, {"author": "dev0"}, names, {}, 0, check.checks[0]) == alone with ergo._walk_roots_on as true with data.ergo_parent as {"pull request": _shared_pr} with data.ergo_for_parent as known
+}
+
+test_the_parent_works_out_once_a_for_sentence_that_reads_neither_the_subject_nor_an_alias if {
+	plain := {"op": "compare", "cmp": "lt", "left": ["$pull request", "opened"], "right": ["$pull request", "merged"]}
+	check := object.union(_shared_check, {"checks": [_shared_check.checks[1], plain], "assertions": [_shared_check.assertions[1], "\"pull request\".opened is less than \"pull request\".merged"]})
+	pr := {"opened": 2, "merged": 1, "approvers": [{"username": "a", "timestamp": 1}, {"username": "b", "timestamp": 3}]}
+	names := {"pull request": pr, "$at": {"names": {"pull request": "/pull_requests/0"}}}
+	subj := {"author": "dev0"}
+	shared := ergo._for_parent_known(check, subj, names, 3) with input as {"ergo/names": names} with data.ergo_parent as {"pull request": pr}
+	object.keys(shared.lines) == {1}
+	object.keys(shared.lines[1]) == {[false, []]}
+	shared.lines[1][[false, []]] == ergo._for_check_lines(check, subj, names, {}, 1, plain) with input as {"ergo/names": names} with data.ergo_parent as {"pull request": pr}
+	shared.lines[1][[false, []]] != []
+}
+
 _shared_pr := {"commits": [{"timestamp": 2}], "approvers": [{"timestamp": 1}]}
 
 _shared_check := {
