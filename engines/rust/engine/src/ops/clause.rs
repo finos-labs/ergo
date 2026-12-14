@@ -118,6 +118,7 @@ const SHOWN_ITEMS: usize = 3;
 thread_local! {
     pub static ORDERED: std::cell::RefCell<Vec<usize>> = const { std::cell::RefCell::new(Vec::new()) };
     pub static PIECES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    pub static LEADS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 /// The clauses a row says, each once and in the order the row says them,
@@ -269,7 +270,7 @@ pub fn item_says(name: &str, alias: &str, said: &[Clause]) -> String {
     }
     let mut leads: Vec<String> = Vec::new();
     for (line, _) in &lines {
-        let lead = super::for_line::lead_of(line);
+        let lead = lead_of(line);
         if !leads.contains(&lead) {
             leads.push(lead);
         }
@@ -279,7 +280,7 @@ pub fn item_says(name: &str, alias: &str, said: &[Clause]) -> String {
         .map(|lead| {
             let group: Vec<&(String, bool)> = lines
                 .iter()
-                .filter(|(line, _)| super::for_line::lead_of(line) == *lead)
+                .filter(|(line, _)| lead_of(line) == *lead)
                 .collect();
             let rest: Vec<&str> = group[1..]
                 .iter()
@@ -301,6 +302,12 @@ pub fn item_says(name: &str, alias: &str, said: &[Clause]) -> String {
         })
         .collect::<Vec<_>>()
         .join("; ")
+}
+
+fn lead_of(line: &str) -> String {
+    #[cfg(test)]
+    LEADS.with(|count| count.set(count.get() + 1));
+    super::for_line::lead_of(line)
 }
 
 fn pieces(item: &Clause) -> Vec<String> {
