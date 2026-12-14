@@ -111,6 +111,67 @@ fn a_sentence_of_a_two_list_for_line_is_worked_out_once_per_binding_of_the_alias
     assert_eq!(tried, [3, 2, 6, 1]);
 }
 
+fn for_checks(value: &Value, out: &mut Vec<(String, Vec<String>)>) {
+    match value {
+        Value::Object(map) => {
+            if let (Some(Value::String(line)), Some(assert)) = (map.get("for"), map.get("assert")) {
+                let asserts = match assert {
+                    Value::String(text) => vec![text.clone()],
+                    Value::Array(texts) => texts
+                        .iter()
+                        .filter_map(|text| text.as_str().map(str::to_string))
+                        .collect(),
+                    _ => Vec::new(),
+                };
+                out.push((line.clone(), asserts));
+            }
+            map.values().for_each(|inner| for_checks(inner, out));
+        }
+        Value::Array(values) => values.iter().for_each(|inner| for_checks(inner, out)),
+        _ => {}
+    }
+}
+
+#[test]
+fn a_sentence_is_seen_to_read_every_alias_it_names_anywhere_in_its_check() {
+    let mut lines: Vec<(String, Vec<String>)> = Vec::new();
+    for (_, _, policy, _) in for_line_cases() {
+        for_checks(&policy, &mut lines);
+    }
+    lines.sort();
+    lines.dedup();
+    let mut seen = 0;
+    let mut wrong: Vec<String> = Vec::new();
+    for (line, asserts) in &lines {
+        let Ok(parsed) = ergo_policy_sentences::parse_for(line) else {
+            continue;
+        };
+        let trees: Vec<_> = asserts
+            .iter()
+            .filter_map(|text| ergo_policy_sentences::parse_check(text).ok())
+            .flat_map(|tree| tree.assertions)
+            .collect();
+        let places: Vec<String> = trees.iter().map(|_| "p".to_string()).collect();
+        let Ok(crate::ops::Check::For(lowered)) =
+            super::lower_for(&parsed, &trees, &places, &crate::lower::Scope::new())
+        else {
+            continue;
+        };
+        for sentence in &lowered.sentences {
+            for item in &lowered.items {
+                seen += 1;
+                let named =
+                    format!("{:?}", sentence.check).contains(&format!("Alias({:?})", item.alias));
+                if super::mentions_alias(&sentence.check, &item.alias) != named {
+                    wrong.push(format!("{line}: {} / {}", sentence.text, item.alias));
+                }
+            }
+        }
+    }
+    assert!(seen > 500, "{seen}");
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
 fn items(row: &Value) -> Vec<String> {
     row["failed_items"]
         .as_array()

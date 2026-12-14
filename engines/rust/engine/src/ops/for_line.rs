@@ -190,6 +190,55 @@ pub fn reads_alias(check: &Check, alias: &str) -> bool {
     })
 }
 
+fn path_mentions_alias(path: &Path, alias: &str) -> bool {
+    let steps_mention = |steps: &[Step]| {
+        steps.iter().any(|step| match step {
+            Step::Ref(inner) | Step::Field(inner) => path_mentions_alias(inner, alias),
+            Step::Key(_) | Step::Index(_) | Step::Members => false,
+        })
+    };
+    let start_mentions = match &path.start {
+        Start::Alias(name) => name == alias,
+        Start::Part(part) => {
+            path_mentions_alias(
+                &Path {
+                    start: part.base.clone(),
+                    steps: part.steps.clone(),
+                },
+                alias,
+            ) || part.id.as_deref().is_some_and(steps_mention)
+        }
+        Start::Subject | Start::Own | Start::Input | Start::Params => false,
+    };
+    start_mentions || steps_mention(&path.steps)
+}
+
+fn mentions_alias(check: &Check, alias: &str) -> bool {
+    nested_checks(check).into_iter().any(|inner| {
+        all_paths(inner)
+            .into_iter()
+            .chain(inner.paths())
+            .chain(super::lists::right_paths(inner))
+            .chain(walked_paths(inner, &[]).into_iter().map(|(path, _)| path))
+            .chain(match inner {
+                Check::Walk(walk) => walk.field.as_ref().map(|field| &field.path),
+                _ => None,
+            })
+            .any(|path| path_mentions_alias(path, alias))
+            || inner
+                .refs()
+                .iter()
+                .chain(&inner.walking_refs())
+                .any(|path| path_mentions_alias(path, alias))
+    })
+}
+
+fn item_mentions_alias(item: &Item, alias: &str) -> bool {
+    path_mentions_alias(&item.path, alias)
+        || item.whose.iter().any(|check| mentions_alias(check, alias))
+        || matches!(&item.how, How::Pick { sorted: Some(sorted), .. } if path_mentions_alias(&sorted.path, alias))
+}
+
 fn reads_alias_whole(check: &Check, alias: &str) -> bool {
     let whole = |path: &Path| {
         matches!(&path.start, Start::Alias(name) if name == alias) && path.steps.is_empty()
@@ -1117,6 +1166,14 @@ fn sorted_stash(found: &Live, key: &str, cause: Cause) -> Value {
 
 type SortRead<'a> = (Live<'a>, Result<Value, Cause>, Option<Location>, String);
 
+type Tried = Vec<Option<Option<Sfail>>>;
+
+struct Settled {
+    free: Tried,
+    by_last: std::collections::BTreeMap<String, Tried>,
+}
+
+#[derive(Clone)]
 struct Sfail {
     own: bool,
     one: bool,
@@ -1211,7 +1268,13 @@ impl Collect {
 }
 
 impl For {
-    fn level<'a>(&self, depth: usize, ctx: &Ctx<'a>, collect: &mut Collect) -> Level {
+    fn level<'a>(
+        &self,
+        depth: usize,
+        ctx: &Ctx<'a>,
+        collect: &mut Collect,
+        settled: &Settled,
+    ) -> Level {
         let item = &self.items[depth];
         let cands = self.candidates(depth, ctx);
         let list_name = cands.list.name.clone();
@@ -1308,6 +1371,11 @@ impl For {
             };
         }
         let last = depth + 1 == self.items.len();
+        let fixed: Tried = if last && !cands.live.is_empty() {
+            self.tried_without(&item.alias, &settled.free, ctx)
+        } else {
+            Vec::new()
+        };
         let mut children = Vec::new();
         let mut passed = 0;
         for live in cands.live {
@@ -1350,13 +1418,22 @@ impl For {
                     Vec::new(),
                 )
             } else if last {
-                self.try_sentences(&bound, false)
+                let by_last = settled.by_last.get(&live.location.render());
+                let known: Tried = (0..self.sentences.len())
+                    .map(|idx| {
+                        [Some(&settled.free), Some(&fixed), by_last]
+                            .into_iter()
+                            .flatten()
+                            .find_map(|tried| tried.get(idx).cloned().flatten())
+                    })
+                    .collect();
+                self.try_sentences(&bound, false, &known)
             } else {
-                let mut nested = self.level(depth + 1, &bound, collect);
+                let mut nested = self.level(depth + 1, &bound, collect, settled);
                 if nested.cause == Cause::Satisfied
                     && nested.children.is_empty()
                     && matches!(self.items[depth + 1].how, How::Every { if_any: true })
-                    && let (Some(failed), sfails) = self.try_sentences(&bound, true)
+                    && let (Some(failed), sfails) = self.try_sentences(&bound, true, &settled.free)
                 {
                     nested = Level {
                         cause: failed.cause,
@@ -1600,11 +1677,66 @@ impl For {
         })
     }
 
-    fn try_sentences(&self, ctx: &Ctx, skip_last: bool) -> (Option<Outcome>, Vec<Sfail>) {
+    fn settled(&self, ctx: &Ctx) -> Settled {
+        let free: Tried = (0..self.sentences.len())
+            .map(|idx| {
+                let check = &self.sentences[idx].check;
+                (!self
+                    .items
+                    .iter()
+                    .any(|item| mentions_alias(check, &item.alias)))
+                .then(|| self.try_sentence(idx, ctx))
+            })
+            .collect();
+        let mut by_last = std::collections::BTreeMap::new();
+        if let Some((last, earlier)) = self.items.split_last()
+            && !earlier.is_empty()
+            && !earlier
+                .iter()
+                .any(|item| item_mentions_alias(last, &item.alias))
+        {
+            for live in self.candidates(self.items.len() - 1, ctx).live {
+                let mut bound = ctx.clone();
+                bound.aliases.insert(last.alias.clone(), live.at.clone());
+                let tried: Tried = (0..self.sentences.len())
+                    .map(|idx| {
+                        let check = &self.sentences[idx].check;
+                        (free[idx].is_none()
+                            && !earlier
+                                .iter()
+                                .any(|item| mentions_alias(check, &item.alias)))
+                        .then(|| self.try_sentence(idx, &bound))
+                    })
+                    .collect();
+                by_last.insert(live.location.render(), tried);
+            }
+        }
+        Settled { free, by_last }
+    }
+
+    fn tried_without(&self, alias: &str, free: &Tried, ctx: &Ctx) -> Tried {
+        (0..self.sentences.len())
+            .map(|idx| {
+                (free.get(idx).is_some_and(Option::is_none)
+                    && !mentions_alias(&self.sentences[idx].check, alias))
+                .then(|| self.try_sentence(idx, ctx))
+            })
+            .collect()
+    }
+
+    fn try_sentences(
+        &self,
+        ctx: &Ctx,
+        skip_last: bool,
+        known: &Tried,
+    ) -> (Option<Outcome>, Vec<Sfail>) {
         let alias = self.last_alias();
         let mut sfails: Vec<Sfail> = (0..self.sentences.len())
             .filter(|idx| !(skip_last && self.sentences[*idx].reads_last))
-            .filter_map(|idx| self.try_sentence(idx, ctx))
+            .filter_map(|idx| match known.get(idx) {
+                Some(Some(tried)) => tried.clone(),
+                _ => self.try_sentence(idx, ctx),
+            })
             .collect();
         let Some(cause) = Cause::worst(sfails.iter().map(|f| f.cause)) else {
             return (None, sfails);
@@ -2474,7 +2606,7 @@ impl For {
             seen: vec![false; self.items.len()],
             keyed: false,
         };
-        let level = self.level(0, ctx, &mut collect);
+        let level = self.level(0, ctx, &mut collect, &self.settled(ctx));
         let keyed = collect.keyed;
         let mut inputs: Vec<Input> = collect.lists.into_iter().map(|(_, list)| list).collect();
         for (depth, (item, seen)) in self.items.iter().zip(&collect.seen).enumerate() {
