@@ -115,6 +115,17 @@ Promise.all([budgetsOnly ? null : load(runtimeDir, { initial: 36 }), load(ergoDi
       },
     },
   };
+  const noApprovals = { deployments: document.deployments.map((d) => ({ ...d, approvals: [] })) };
+  const pairPolicy = {
+    ergo_spec: "v0.10-dev",
+    subjects: budgetPolicy.subjects,
+    requirements: {
+      approved: {
+        subject: "deployment",
+        checks: { approved: { for: "every approvals as approval, every tests as t", assert: ["approval.by equals t.by", "t.ok is true"] } },
+      },
+    },
+  };
   const numbers = { rows: Array.from({ length: 100 }, (_, i) => ({ id: `r-${i}`, n: 1000 + i, m: 1000 + i, f: 0.5 + i / 1000 })) };
   const numbersPolicy = {
     ergo_spec: "v0.10-dev",
@@ -146,6 +157,7 @@ Promise.all([budgetsOnly ? null : load(runtimeDir, { initial: 36 }), load(ergoDi
   const withChain = await measure("deployments with the tests of each prod deployment as subjects", chainPolicy, 266, 132, 45);
   const withFor = await measure("deployments with two for checks on each deployment", forPolicy, 235, 66, 118, { ok: true });
   const withNumbers = await measure("rows with four checks that compare numbers", numbersPolicy, 403, 100, 53, {}, numbers);
+  const withPairs = await measure("deployments with a for check on pairs and no approvals", pairPolicy, 169, 66, 106, {}, noApprovals);
   const mixedKinds = [
     ['every status of tests whose kind is "unit" is "passed"', false],
     ['every status of tests whose kind is "unit" is "PASSED" ignoring case', false],
@@ -179,5 +191,5 @@ Promise.all([budgetsOnly ? null : load(runtimeDir, { initial: 36 }), load(ergoDi
       return false;
     }
   })();
-  process.exit(failed.length > 0 || !withEvery || !withSentences || !withChain || !withFor || !withNumbers || !mixed ? 1 : 0);
+  process.exit(failed.length > 0 || !withEvery || !withSentences || !withChain || !withFor || !withNumbers || !withPairs || !mixed ? 1 : 0);
 });
