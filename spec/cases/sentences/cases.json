@@ -38021,6 +38021,119 @@
     ]
   },
   {
+    "description": "an every or a some joined to more terms with plus is none of the things a sentence can start with, so it is written wrong",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "deploy": {
+          "from": "deploys",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "deploy",
+          "checks": {
+            "c": "every stages.usd plus 1 is at least 2"
+          }
+        },
+        "b": {
+          "subject": "deploy",
+          "checks": {
+            "c": "some stages.usd plus 1 is at least 2"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails the $well_formed row of each requirement with doesn't parse",
+        "rules": [
+          "sentence.forms",
+          "sentence.written_wrong.slot"
+        ],
+        "input": {
+          "deploys": [
+            {
+              "id": "d1",
+              "stages": [
+                {
+                  "usd": 2
+                }
+              ]
+            }
+          ]
+        },
+        "status": {
+          "a": "not_met",
+          "b": "not_met"
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "doesn't parse"
+                ]
+              }
+            ],
+            "passed": false,
+            "requirement": "a",
+            "subject": {
+              "id": null,
+              "type": "deploy"
+            },
+            "message": "checks.c: doesn't parse"
+          },
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "doesn't parse"
+                ]
+              }
+            ],
+            "passed": false,
+            "requirement": "b",
+            "subject": {
+              "id": null,
+              "type": "deploy"
+            },
+            "message": "checks.c: doesn't parse"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "whitespace at either end of an identified_by and of a part's path",
     "policy": {
       "ergo_spec": "{{spec}}",

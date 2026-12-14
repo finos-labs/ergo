@@ -78,7 +78,6 @@ from-item         = "whose" WS from-condition / "that" WS phrase
 ; Derived values: count of, sum of, and terms added with plus.
 ; Only the last term on the left can carry a whose, and none on the right.
 derived           = ("count" / "sum") WS "of" WS [distinct] [member-of] path
-; ergo.rego doesn't run an elapsed time in a whose or after a plus yet.
 elapsed           = ("seconds" / "minutes" / "hours" / "days" / "weeks") WS "elapsed" WS "from" WS path WS "to" WS path
 term              = right-path / derived / elapsed / number
 derived-left      = derived [WS whose]

@@ -13625,6 +13625,32 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ("some ds is not a time", "some ds is not a time", &[], &[]),
     ("time is a time", "time is a time", &[], &[]),
     ("time is not a date", "time is not a date", &[], &[]),
+    (
+        "1 plus days elapsed from started to ended is 3",
+        "1 plus days elapsed from started to ended is 3",
+        &[],
+        &[],
+    ),
+    ("approved is true", "approved is true", &[], &[]),
+    (
+        "count of stages is at least min_stages",
+        "count of stages is at least min_stages",
+        &[],
+        &[],
+    ),
+    (
+        "days elapsed from started to ended plus count of stages is 3",
+        "days elapsed from started to ended plus count of stages is 3",
+        &[],
+        &[],
+    ),
+    (
+        "sum of stages.usd equals total_usd",
+        "sum of stages.usd equals total_usd",
+        &[],
+        &[],
+    ),
+    ("verified is true", "verified is true", &[], &[]),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -14819,6 +14845,8 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
         "sum of xs is a time",
         &["\"is a\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
+    ("every stages.usd plus 1 is at least 2", &["doesn't parse"]),
+    ("some stages.usd plus 1 is at least 2", &["doesn't parse"]),
 ];
 
 pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[

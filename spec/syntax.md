@@ -169,8 +169,8 @@ Follows from:
 - `every <path>` or `some <path>`, optionally with `whose` or `that`, and the assertion is about each item the path ends at
 - `count of <path>` or `sum of <path>`, optionally with `whose` or `that`, and the assertion is about the number
 - one of those two with `distinct` before the path, or with `<field> of <list> whose <conditions>` as its path
-- a path, a `count of` or a `sum of` joined to more terms with `plus`
-- `<unit> elapsed from <path> to <path>`, alone, and the assertion is about the number of units between the two times
+- a path, a number, a `count of`, a `sum of` or an elapsed time joined to more terms with `plus`
+- `<unit> elapsed from <path> to <path>`, and the assertion is about the number of units between the two times
 
 Follows from:
 
