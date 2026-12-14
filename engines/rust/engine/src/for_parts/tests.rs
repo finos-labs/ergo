@@ -882,3 +882,55 @@ fn a_list_of_a_failed_record_is_read_in_place_not_copied() {
     assert!(std::ptr::eq(list(&record, "failed_assertions").as_ptr(), kept));
     assert!(list(&record, "failed_items").is_empty());
 }
+
+#[test]
+fn for_failures_orders_the_clauses_of_the_row_once() {
+    let parsed = ergo_policy_sentences::parse_for("some xs as x, some ys as y").unwrap();
+    let assertions = ["x.n equals y.n", "y.m is 1"]
+        .iter()
+        .flat_map(|text| ergo_policy_sentences::parse_check(text).unwrap().assertions)
+        .collect::<Vec<_>>();
+    let Check::For(line) = crate::ops::for_line::lower_for(
+        &parsed,
+        &assertions,
+        &["p".to_string()],
+        &crate::lower::Scope::new(),
+    )
+    .unwrap() else {
+        panic!("not a for line");
+    };
+    let input = json!({"things": [{"xs": [{"n": 1}, {"n": 2}], "ys": [{"n": 3, "m": 2}, {"n": 4}]}]});
+    let params = json!({});
+    let ctx = Ctx {
+        label: None,
+        item_by_item: false,
+        subject: crate::path::Located {
+            value: &input["things"][0],
+            location: crate::path::Location::input_root().key("things").index(0),
+        },
+        input: &input,
+        params: Some(&params),
+        aliases: std::collections::BTreeMap::new(),
+    };
+    let run = line.run(&ctx);
+    assert!(!run.verdict.passed());
+    assert!(!run.clauses.is_empty());
+    let message = run.message.clone().unwrap_or_default();
+    clause::ORDERED.with(|seen| seen.borrow_mut().clear());
+    let entries = for_failures(
+        &line,
+        &LineRow {
+            cause: run.verdict.cause,
+            inputs: &[],
+            message: &message,
+            clauses: &run.clauses,
+        },
+        &run.failed_items,
+        &[],
+        &ctx,
+    );
+    assert!(!entries.is_empty());
+    let row = run.clauses.as_ptr() as usize;
+    let orderings = clause::ORDERED.with(|seen| seen.take());
+    assert_eq!(orderings.iter().filter(|at| **at == row).count(), 1);
+}

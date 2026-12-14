@@ -114,9 +114,16 @@ impl Clause {
 
 const SHOWN_ITEMS: usize = 3;
 
+#[cfg(test)]
+thread_local! {
+    pub static ORDERED: std::cell::RefCell<Vec<usize>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
 /// The clauses a row says, each once and in the order the row says them,
 /// with no item left out.
 pub fn ordered(clauses: &[Clause]) -> Vec<Clause> {
+    #[cfg(test)]
+    ORDERED.with(|seen| seen.borrow_mut().push(clauses.as_ptr() as usize));
     let mut once = said_once(clauses);
     let rank = |clause: &Clause| match clause.kind {
         Kind::Root => 0,
