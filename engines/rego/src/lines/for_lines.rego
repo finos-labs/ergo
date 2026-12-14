@@ -506,8 +506,9 @@ _for_outer_of(check, subj, names) := {"cause": w.unread, "inputs": _for_inputs(c
 	item := check.items[0]
 	w := _for_walk(item, subj, names)
 	pre := _for_pre(check, subj, names)
-	known := _for_known(check, subj, names, pre)
-	raw := [_for_judge_outer(check, subj, names, item, e, pre, known, w) | some e in w.items]
+	whs := [_for_whose(item, e, names) | some e in w.items]
+	known := _for_known(check, subj, names, pre, whs)
+	raw := [_for_judge_outer(check, subj, names, item, e, whs[k], pre, known, w) | some k, e in w.items]
 	judged := _for_copies_merged(item, names, w, raw)
 	passed := _for_passed_items(item, w, raw)
 	fails := array.concat(array.concat([object.union(f, {"lines": []}) | some f in w.fails], [object.union(f, {"lines": []}) | some f in _walk_stop(w)]), [j.failure | some j in judged; j.failure != null])
@@ -861,8 +862,7 @@ _for_from_first(check) if {
 	step.named_by == check.items[0].as
 }
 
-_for_judge_outer(check, subj, names, item, e, pre, known, w) := {"passed": res.passed, "kept": wh.kept, "failure": _for_why(true, item, e, names, wh, _for_failure(e, wh.undecided, wh.kept, res, w)), "lines": res.lines} if {
-	wh := _for_whose(item, e, names)
+_for_judge_outer(check, subj, names, item, e, wh, pre, known, w) := {"passed": res.passed, "kept": wh.kept, "failure": _for_why(true, item, e, names, wh, _for_failure(e, wh.undecided, wh.kept, res, w)), "lines": res.lines} if {
 	res := _for_outer_next(check, subj, _bound(names, item.as, e.v, _walk_at(w, e)), wh.undecided, wh.kept, pre, known)
 }
 
@@ -980,23 +980,32 @@ _for_inner(check, subj, names, w, known) := _for_inner_freed(check, own, _for_in
 	own := _for_first_known(check, subj, names, known)
 }
 
-_for_known(check, subj, names, pre) := {"free": free, "second": _for_second_known(check, subj, names, pre)} if {
+_for_known(check, subj, names, pre, whs) := {"free": free, "second": _for_second_known(check, subj, names, pre)} if {
 	count(check.items) == 2
+	_for_some_kept(whs)
 	free := {i: _for_check_lines(check, subj, names, {}, i, c) | some i, c in check.checks; not _for_reads_an_alias(check, c)}
 } else := {"free": {}, "second": []}
+
+_for_some_kept(whs) if {
+	some wh in whs
+	wh.undecided == []
+	wh.kept
+}
 
 _for_second_known(check, subj, names, pre) := [_for_second_item_known(check, subj, names, pre, e) | some e in pre.items] if {
 	pre != null
 	not _for_needs_first(check)
+	_for_some_second_only(check)
+} else := []
+
+_for_some_second_only(check) if {
 	some c in check.checks
 	_for_reads_only(c, check.items[1].as, check.items[0].as)
-} else := []
+}
 
 _for_second_item_known(check, subj, names, pre, e) := {i: _for_check_lines(check, subj, bound, {}, i, c) | some i, c in check.checks; _for_reads_only(c, item.as, check.items[0].as)} if {
 	item := check.items[1]
-	wh := _for_whose(item, e, names)
-	wh.undecided == []
-	wh.kept
+	_for_some_kept([_for_whose(item, e, names)])
 	bound := _bound(names, item.as, e.v, _walk_at(pre, e))
 } else := {}
 
