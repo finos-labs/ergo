@@ -500,7 +500,7 @@ test_a_sentence_key_from_the_first_lines_alias_is_said_on_the_row_and_not_under_
 	check := ergo._s_written_check({"for": "every ks as k, every xs, if any, as m", "assert": "m.t named by k is 1"})
 	subj := {"ks": [3], "xs": []}
 	names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "k", 3, "/ks/0")
-	ergo._for_inner_result(check, subj, names, [], [], "satisfied").passed
+	ergo._for_inner_result(check, ergo._for_first_known(check, subj, names, {"free": {}}), [], [], "satisfied").passed
 	[[x.fl, x.ms] | some x in ergo._for_second_roots(check, subj)] == [["unusable", ["item 1 of ks: k is 3, which isn't text"]]] with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
 }
 
@@ -660,5 +660,69 @@ test_the_second_roots_of_an_item_of_the_first_list_come_worst_cause_first_and_th
 		names := {"ergo/subject": subj, "$at": {"names": {}}}
 		[[x.fl, x.ms] | some x in ergo._for_second_roots(check, subj)] == roots with input as {"ergo/names": names}
 		ergo._for_said(ergo._for_row(check, subj)).message == concat("; ", [m | some r in roots; some m in r[1]]) with input as {"ergo/names": names}
+	}
+}
+
+test_a_pair_takes_a_sentence_already_worked_out_instead_of_working_it_out_again if {
+	check := ergo._s_written_check({"for": "every xs as x, every ys as y", "assert": ["x.a equals y.a", "y.b is 1"]})
+	subj := {"xs": [{"a": 1}], "ys": [{"a": 1, "b": 1}]}
+	names := ergo._bound(ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "x", {"a": 1}, "/xs/0"), "y", {"a": 1, "b": 1}, "/ys/0")
+	known := {"assertion": "y.b is 1", "cause": "value", "inputs": [], "msg": ["worked out before"]}
+	ergo._for_lines_known(check, subj, names, {1: [known]}).lines == [known]
+}
+
+test_each_pair_of_a_for_line_with_two_items_takes_the_sentences_already_worked_out_for_its_items if {
+	check := ergo._s_written_check({"for": "every xs as x, every ys as y", "assert": ["x.a equals y.a", "y.b is 1", "z is 1"]})
+	subj := {"xs": [{"a": 1}], "ys": [{"a": 1, "b": 1}, {"a": 1, "b": 1}], "z": 1}
+	names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "x", {"a": 1}, "/xs/0")
+	w := ergo._for_walk(check.items[1], subj, names) with input as {"ergo/names": names}
+	second := {"assertion": "y.b is 1", "cause": "value", "inputs": [], "msg": ["worked out before"]}
+	free := {"assertion": "z is 1", "cause": "value", "inputs": [], "msg": ["worked out before"]}
+	res := ergo._for_inner(check, subj, names, w, {"free": {2: [free]}, "second": [{}, {1: [second]}]})
+	[[l.assertion, [i.item | some i in object.get(l, "items", [])]] | some l in res.lines] == [["y.b is 1", ["item 2 of ys"]], ["z is 1", []]]
+}
+
+test_a_sentence_that_reads_no_alias_or_only_the_second_is_worked_out_once_for_every_item_of_the_first_list if {
+	check := ergo._s_written_check({"for": "every xs as x, every ys as y", "assert": ["x.a equals y.a", "y.b is 1", "x.c is 1", "z is 1"]})
+	subj := {"xs": [{"a": 1, "c": 2}], "ys": [{"a": 1, "b": 2}, {"a": 1, "b": 1}], "z": 2}
+	names := {"ergo/subject": subj, "$at": {"names": {}}}
+	pre := ergo._for_pre(check, subj, names) with input as {"ergo/names": names}
+	known := ergo._for_known(check, subj, names, pre, [{"undecided": [], "kept": true}]) with input as {"ergo/names": names}
+	{k: [l.assertion | some l in ls] | some k, ls in known.free} == {3: ["z is 1"]}
+	[{k: [l.assertion | some l in ls] | some k, ls in s} | some s in known.second] == [{1: ["y.b is 1"]}, {1: []}]
+}
+
+test_a_sentence_that_reads_only_the_first_alias_is_worked_out_once_for_its_item if {
+	check := ergo._s_written_check({"for": "every xs as x, every ys as y", "assert": ["x.a equals y.a", "y.b is 1", "x.c is 1", "z is 1"]})
+	subj := {"xs": [{"a": 1, "c": 2}], "ys": [{"a": 1, "b": 1}], "z": 1}
+	names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "x", {"a": 1, "c": 2}, "/xs/0")
+	own := ergo._for_first_known(check, subj, names, {"free": {3: []}, "second": []})
+	{k: [l.assertion | some l in ls] | some k, ls in own} == {2: ["x.c is 1"], 3: []}
+}
+
+test_a_sentence_that_reads_only_the_second_alias_is_worked_out_for_each_pair_when_the_second_list_reads_the_first_alias if {
+	every line in ["every xs as x, every x.ys as y", "every xs as x, every ys whose k is x.k as y"] {
+		check := ergo._s_written_check({"for": line, "assert": ["y.b is 1"]})
+		subj := {"xs": [{"k": 1, "ys": [{"k": 1, "b": 2}]}], "ys": [{"k": 1, "b": 2}]}
+		names := {"ergo/subject": subj, "$at": {"names": {}}}
+		pre := ergo._for_pre(check, subj, names) with input as {"ergo/names": names}
+		ergo._for_known(check, subj, names, pre, [{"undecided": [], "kept": true}]).second == [] with input as {"ergo/names": names}
+	}
+}
+
+test_nothing_is_worked_out_ahead_when_no_item_of_the_first_list_is_kept if {
+	check := ergo._s_written_check({"for": "every xs as x, every ys as y", "assert": ["x.a equals y.a", "y.b is 1", "z is 1"]})
+	subj := {"xs": [], "ys": [{"a": 1, "b": 2}, {"a": 1, "b": 2}], "z": 2}
+	names := {"ergo/subject": subj, "$at": {"names": {}}}
+	pre := ergo._for_pre(check, subj, names) with input as {"ergo/names": names}
+	every whs in [[], [{"undecided": [], "kept": false}], [{"undecided": ["absent"], "kept": true}]] {
+		ergo._for_known(check, subj, names, pre, whs) == {"free": {}, "second": []} with input as {"ergo/names": names}
+	}
+}
+
+test_the_second_list_is_worked_out_ahead_only_for_a_check_with_a_sentence_that_reads_only_the_second_alias if {
+	ergo._for_some_second_only(ergo._s_written_check({"for": "every xs as x, every ys as y", "assert": ["x.a equals y.a", "y.b is 1"]}))
+	every sentences in [["x.a equals y.a"], ["x.a equals y.a", "x.c is 1", "z is 1"]] {
+		not ergo._for_some_second_only(ergo._s_written_check({"for": "every xs as x, every ys as y", "assert": sentences}))
 	}
 }

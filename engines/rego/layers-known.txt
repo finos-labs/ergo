@@ -49,6 +49,9 @@ _fl_parent_unread -> _chained
 _fl_type_name -> _m_from_item_name
 _fl_type_name -> _m_from_root
 _flawed_root_msgs -> _m_for_said
+_for_check_lines -> _m_aliased
+_for_check_lines -> _m_line
+_for_check_lines -> _m_own_msg
 _for_failed_base -> _m_rest_named
 _for_failure -> _for_rest
 _for_free_texts -> _m_line_msg
@@ -63,9 +66,6 @@ _for_judge_outer -> _for_why
 _for_key_fields -> _key_fields
 _for_line_items -> _m_own_under
 _for_line_items -> _m_under
-_for_lines -> _m_aliased
-_for_lines -> _m_line
-_for_lines -> _m_own_msg
 _for_listed_pairs -> _leaf_paths
 _for_picked -> _for_rest
 _for_read -> _with_key_fields
