@@ -681,3 +681,31 @@ test_each_pair_of_a_for_line_with_two_items_takes_the_sentences_already_worked_o
 	res := ergo._for_inner(check, subj, names, w, {"free": {2: [first]}, "second": [{}, {1: [second]}]})
 	[[l.assertion, [i.item | some i in object.get(l, "items", [])]] | some l in res.lines] == [["y.b is 1", ["item 2 of ys"]], ["x.c is 1", []]]
 }
+
+test_a_sentence_that_reads_no_alias_or_only_the_second_is_worked_out_once_for_every_item_of_the_first_list if {
+	check := ergo._s_written_check({"for": "every xs as x, every ys as y", "assert": ["x.a equals y.a", "y.b is 1", "x.c is 1", "z is 1"]})
+	subj := {"xs": [{"a": 1, "c": 2}], "ys": [{"a": 1, "b": 2}, {"a": 1, "b": 1}], "z": 2}
+	names := {"ergo/subject": subj, "$at": {"names": {}}}
+	pre := ergo._for_pre(check, subj, names) with input as {"ergo/names": names}
+	known := ergo._for_known(check, subj, names, pre) with input as {"ergo/names": names}
+	{k: [l.assertion | some l in ls] | some k, ls in known.free} == {3: ["z is 1"]}
+	[{k: [l.assertion | some l in ls] | some k, ls in s} | some s in known.second] == [{1: ["y.b is 1"]}, {1: []}]
+}
+
+test_a_sentence_that_reads_only_the_first_alias_is_worked_out_once_for_its_item if {
+	check := ergo._s_written_check({"for": "every xs as x, every ys as y", "assert": ["x.a equals y.a", "y.b is 1", "x.c is 1", "z is 1"]})
+	subj := {"xs": [{"a": 1, "c": 2}], "ys": [{"a": 1, "b": 1}], "z": 1}
+	names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "x", {"a": 1, "c": 2}, "/xs/0")
+	own := ergo._for_first_known(check, subj, names, {"free": {3: []}, "second": []})
+	{k: [l.assertion | some l in ls] | some k, ls in own} == {2: ["x.c is 1"], 3: []}
+}
+
+test_a_sentence_that_reads_only_the_second_alias_is_worked_out_for_each_pair_when_the_second_list_reads_the_first_alias if {
+	every line in ["every xs as x, every x.ys as y", "every xs as x, every ys whose k is x.k as y"] {
+		check := ergo._s_written_check({"for": line, "assert": ["y.b is 1"]})
+		subj := {"xs": [{"k": 1, "ys": [{"k": 1, "b": 2}]}], "ys": [{"k": 1, "b": 2}]}
+		names := {"ergo/subject": subj, "$at": {"names": {}}}
+		pre := ergo._for_pre(check, subj, names) with input as {"ergo/names": names}
+		ergo._for_known(check, subj, names, pre).second == [] with input as {"ergo/names": names}
+	}
+}
