@@ -14,11 +14,11 @@ fn text(value: &Value, key: &str) -> String {
         .to_string()
 }
 
-fn list(value: &Value, key: &str) -> Vec<Value> {
+fn list<'a>(value: &'a Value, key: &str) -> &'a [Value] {
     value
         .get(key)
         .and_then(Value::as_array)
-        .cloned()
+        .map(Vec::as_slice)
         .unwrap_or_default()
 }
 
@@ -108,7 +108,7 @@ fn walked_under(
         sentence,
         &text(l, "assertion"),
         cause,
-        list(l, "inputs"),
+        list(l, "inputs").to_vec(),
         &[],
         &at,
         true,
@@ -516,8 +516,9 @@ fn said_by(entry: &Failure, lead: &[String], out: &mut Vec<String>) {
 
 fn alias_inputs(l: &Value, aliases: &[&str]) -> Vec<Value> {
     list(l, "inputs")
-        .into_iter()
+        .iter()
         .filter(|x| alias_named(&text(x, "name"), aliases))
+        .cloned()
         .collect()
 }
 
@@ -537,9 +538,10 @@ fn walked_list(sentence: &Check, input: &Value) -> bool {
 
 fn assertion_reads(sentence: &Check, l: &Value, aliases: &[&str]) -> Vec<Value> {
     list(l, "inputs")
-        .into_iter()
+        .iter()
         .chain(list(l, "items").iter().flat_map(|y| list(y, "inputs")))
         .filter(|x| !alias_named(&text(x, "name"), aliases) && !walked_list(sentence, x))
+        .cloned()
         .collect()
 }
 
