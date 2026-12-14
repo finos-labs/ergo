@@ -797,6 +797,12 @@ test_a_parent_works_out_its_for_sentences_once_for_all_its_subjects_unless_a_sub
 	ergo._for_parent_of(req, prepared, entries, set()) == {} with input as at
 }
 
+test_a_parent_works_out_nothing_ahead_for_a_single_subject_because_the_subject_would_work_out_less if {
+	pr := {"commits": [{"timestamp": 2}], "approvers": [{"username": "a", "timestamp": 1}, {"username": "b", "timestamp": 3}]}
+	at := {"ergo/names": {"$at": {"names": {"pull request": "/pull_requests/0"}}}}
+	ergo._for_parent_of({"subject": "branch commit"}, {"approved": _shared_check}, [{"subject": {"author": "dev0"}}], set()) == {} with data.ergo_parent as {"pull request": pr} with input as at
+}
+
 _shared_pr := {"commits": [{"timestamp": 2}], "approvers": [{"timestamp": 1}]}
 
 _shared_check := {
