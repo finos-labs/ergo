@@ -268,9 +268,9 @@ pub fn item_says(name: &str, alias: &str, said: &[Clause]) -> String {
     if let [(one, false)] = lines.as_slice() {
         return one.clone();
     }
-    let mut leads: Vec<String> = Vec::new();
-    for (line, _) in &lines {
-        let lead = lead_of(line);
+    let line_leads: Vec<String> = lines.iter().map(|(line, _)| lead_of(line)).collect();
+    let mut leads: Vec<&String> = Vec::new();
+    for lead in &line_leads {
         if !leads.contains(&lead) {
             leads.push(lead);
         }
@@ -280,7 +280,9 @@ pub fn item_says(name: &str, alias: &str, said: &[Clause]) -> String {
         .map(|lead| {
             let group: Vec<&(String, bool)> = lines
                 .iter()
-                .filter(|(line, _)| lead_of(line) == *lead)
+                .zip(&line_leads)
+                .filter(|(_, line_lead)| line_lead == lead)
+                .map(|(line, _)| line)
                 .collect();
             let rest: Vec<&str> = group[1..]
                 .iter()
