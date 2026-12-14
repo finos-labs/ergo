@@ -662,3 +662,22 @@ test_the_second_roots_of_an_item_of_the_first_list_come_worst_cause_first_and_th
 		ergo._for_said(ergo._for_row(check, subj)).message == concat("; ", [m | some r in roots; some m in r[1]]) with input as {"ergo/names": names}
 	}
 }
+
+test_a_pair_takes_a_sentence_already_worked_out_instead_of_working_it_out_again if {
+	check := ergo._s_written_check({"for": "every xs as x, every ys as y", "assert": ["x.a equals y.a", "y.b is 1"]})
+	subj := {"xs": [{"a": 1}], "ys": [{"a": 1, "b": 1}]}
+	names := ergo._bound(ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "x", {"a": 1}, "/xs/0"), "y", {"a": 1, "b": 1}, "/ys/0")
+	known := {"assertion": "y.b is 1", "cause": "value", "inputs": [], "msg": ["worked out before"]}
+	ergo._for_lines_known(check, subj, names, {1: [known]}).lines == [known]
+}
+
+test_each_pair_of_a_for_line_with_two_items_takes_the_sentences_already_worked_out_for_its_items if {
+	check := ergo._s_written_check({"for": "every xs as x, every ys as y", "assert": ["x.a equals y.a", "y.b is 1", "x.c is 1"]})
+	subj := {"xs": [{"a": 1, "c": 1}], "ys": [{"a": 1, "b": 1}, {"a": 1, "b": 1}]}
+	names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "x", {"a": 1, "c": 1}, "/xs/0")
+	w := ergo._for_walk(check.items[1], subj, names) with input as {"ergo/names": names}
+	second := {"assertion": "y.b is 1", "cause": "value", "inputs": [], "msg": ["worked out before"]}
+	first := {"assertion": "x.c is 1", "cause": "value", "inputs": [], "msg": ["worked out before"]}
+	res := ergo._for_inner(check, subj, names, w, {"free": {2: [first]}, "second": [{}, {1: [second]}]})
+	[[l.assertion, [i.item | some i in object.get(l, "items", [])]] | some l in res.lines] == [["y.b is 1", ["item 2 of ys"]], ["x.c is 1", []]]
+}
