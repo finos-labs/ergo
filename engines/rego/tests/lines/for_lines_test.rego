@@ -500,7 +500,7 @@ test_a_sentence_key_from_the_first_lines_alias_is_said_on_the_row_and_not_under_
 	check := ergo._s_written_check({"for": "every ks as k, every xs, if any, as m", "assert": "m.t named by k is 1"})
 	subj := {"ks": [3], "xs": []}
 	names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "k", 3, "/ks/0")
-	ergo._for_inner_result(check, subj, names, [], [], "satisfied").passed
+	ergo._for_inner_result(check, ergo._for_first_known(check, subj, names, {"free": {}}), [], [], "satisfied").passed
 	[[x.fl, x.ms] | some x in ergo._for_second_roots(check, subj)] == [["unusable", ["item 1 of ks: k is 3, which isn't text"]]] with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
 }
 

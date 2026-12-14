@@ -976,7 +976,7 @@ _for_raw(e) := {"raw": e.iv} if {
 	not is_object(e.iv)
 } else := {}
 
-_for_inner(check, subj, names, w, known) := _for_inner_freed(check, subj, names, _for_inner_raw(check, subj, names, w, known.second, own)) if {
+_for_inner(check, subj, names, w, known) := _for_inner_freed(check, own, _for_inner_raw(check, subj, names, w, known.second, own)) if {
 	own := _for_first_known(check, subj, names, known)
 }
 
@@ -1011,10 +1011,10 @@ _for_known_at(xs, k) := x if {
 	x := xs[k]
 } else := {}
 
-_for_inner_freed(check, subj, names, res) := object.union(res, {"cause": _worst_or_value({res.cause} | {l.cause | some l in lines}), "lines": array.concat(res.lines, lines)}) if {
+_for_inner_freed(check, own, res) := object.union(res, {"cause": _worst_or_value({res.cause} | {l.cause | some l in lines}), "lines": array.concat(res.lines, lines)}) if {
 	not res.passed
 	ran := {l.assertion | some l in res.lines}
-	lines := [l | some l in _for_lines(_for_without(check, check.items[1].as), subj, names).lines; not l.assertion in ran]
+	lines := [l | some l in _for_own_lines(check, own); not l.assertion in ran]
 	lines != []
 } else := res
 
@@ -1036,10 +1036,10 @@ _for_inner_raw(check, subj, names, w, second, own) := {"passed": false, "cause":
 	judged := _for_copies_merged(item, names, w, [_for_judge_inner(check, subj, names, item, e, w, object.union(own, _for_known_at(second, k))) | some k, e in w.items])
 	fails := array.concat(array.concat([_for_pick_why(check, names, object.union(f, {"lines": []})) | some f in w.fails], [object.union(f, {"lines": []}) | some f in _walk_stop(w)]), [j.failure | some j in judged; j.failure != null])
 	cause := _for_verdict(item, w, judged, fails)
-	res := _for_inner_result(check, subj, names, judged, fails, cause)
+	res := _for_inner_result(check, own, judged, fails, cause)
 }
 
-_for_inner_result(check, subj, names, judged, fails, cause) := _for_lines(_for_without(check, check.items[1].as), subj, names) if {
+_for_inner_result(check, own, judged, fails, cause) := _for_lines_of(_for_own_lines(check, own)) if {
 	cause == "satisfied"
 	check.items[1].if_any == true
 	every j in judged {
@@ -1054,9 +1054,11 @@ _for_without(check, name) := object.union(check, {
 
 _for_lines(check, subj, names) := _for_lines_known(check, subj, names, {})
 
-_for_lines_known(check, subj, names, known) := {"passed": count(lines) == 0, "cause": _all_of_cause(lines), "lines": lines} if {
-	lines := [l | some i, c in check.checks; some l in _for_check_lines(check, subj, names, known, i, c)]
-}
+_for_lines_known(check, subj, names, known) := _for_lines_of([l | some i, c in check.checks; some l in _for_check_lines(check, subj, names, known, i, c)])
+
+_for_lines_of(lines) := {"passed": count(lines) == 0, "cause": _all_of_cause(lines), "lines": lines}
+
+_for_own_lines(check, own) := [l | some i, _ in check.checks; some l in own[i]]
 
 _for_check_lines(check, subj, names, known, i, c) := ls if {
 	ls := known[i]
