@@ -980,9 +980,32 @@ _for_inner(check, subj, names, w, known) := _for_inner_freed(check, subj, names,
 	own := _for_first_known(check, subj, names, known)
 }
 
-_for_known(_, _, _, _) := {"free": object.union({}, {}), "second": array.concat([], [])}
+_for_known(check, subj, names, pre) := {"free": free, "second": _for_second_known(check, subj, names, pre)} if {
+	count(check.items) == 2
+	free := {i: _for_check_lines(check, subj, names, {}, i, c) | some i, c in check.checks; not _for_reads_an_alias(check, c)}
+} else := {"free": {}, "second": []}
 
-_for_first_known(_, _, _, known) := known.free
+_for_second_known(check, subj, names, pre) := [_for_second_item_known(check, subj, names, pre, e) | some e in pre.items] if {
+	pre != null
+	not _for_needs_first(check)
+	some c in check.checks
+	_for_reads_only(c, check.items[1].as, check.items[0].as)
+} else := []
+
+_for_second_item_known(check, subj, names, pre, e) := {i: _for_check_lines(check, subj, bound, {}, i, c) | some i, c in check.checks; _for_reads_only(c, item.as, check.items[0].as)} if {
+	item := check.items[1]
+	wh := _for_whose(item, e, names)
+	wh.undecided == []
+	wh.kept
+	bound := _bound(names, item.as, e.v, _walk_at(pre, e))
+} else := {}
+
+_for_first_known(check, subj, names, known) := object.union(known.free, {i: _for_check_lines(check, subj, names, {}, i, c) | some i, c in check.checks; _for_reads_only(c, check.items[0].as, check.items[1].as)})
+
+_for_reads_only(c, name, other) if {
+	_reads_name(c, name)
+	not _reads_name(c, other)
+}
 
 _for_known_at(xs, k) := x if {
 	x := xs[k]

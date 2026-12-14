@@ -672,14 +672,14 @@ test_a_pair_takes_a_sentence_already_worked_out_instead_of_working_it_out_again 
 }
 
 test_each_pair_of_a_for_line_with_two_items_takes_the_sentences_already_worked_out_for_its_items if {
-	check := ergo._s_written_check({"for": "every xs as x, every ys as y", "assert": ["x.a equals y.a", "y.b is 1", "x.c is 1"]})
-	subj := {"xs": [{"a": 1, "c": 1}], "ys": [{"a": 1, "b": 1}, {"a": 1, "b": 1}]}
-	names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "x", {"a": 1, "c": 1}, "/xs/0")
+	check := ergo._s_written_check({"for": "every xs as x, every ys as y", "assert": ["x.a equals y.a", "y.b is 1", "z is 1"]})
+	subj := {"xs": [{"a": 1}], "ys": [{"a": 1, "b": 1}, {"a": 1, "b": 1}], "z": 1}
+	names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "x", {"a": 1}, "/xs/0")
 	w := ergo._for_walk(check.items[1], subj, names) with input as {"ergo/names": names}
 	second := {"assertion": "y.b is 1", "cause": "value", "inputs": [], "msg": ["worked out before"]}
-	first := {"assertion": "x.c is 1", "cause": "value", "inputs": [], "msg": ["worked out before"]}
-	res := ergo._for_inner(check, subj, names, w, {"free": {2: [first]}, "second": [{}, {1: [second]}]})
-	[[l.assertion, [i.item | some i in object.get(l, "items", [])]] | some l in res.lines] == [["y.b is 1", ["item 2 of ys"]], ["x.c is 1", []]]
+	free := {"assertion": "z is 1", "cause": "value", "inputs": [], "msg": ["worked out before"]}
+	res := ergo._for_inner(check, subj, names, w, {"free": {2: [free]}, "second": [{}, {1: [second]}]})
+	[[l.assertion, [i.item | some i in object.get(l, "items", [])]] | some l in res.lines] == [["y.b is 1", ["item 2 of ys"]], ["z is 1", []]]
 }
 
 test_a_sentence_that_reads_no_alias_or_only_the_second_is_worked_out_once_for_every_item_of_the_first_list if {
