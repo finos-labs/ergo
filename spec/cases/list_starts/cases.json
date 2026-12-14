@@ -9419,5 +9419,125 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a for item with a position doesn't walk an input that is a list",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "$input", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"pos": {"for": "first of $input.xs as n", "assert": "n.v is 1"}}}}},
+    "cases": [
+      {
+        "description": "the key read in the input fails as not_an_object and names the input, as on a subject that is a list",
+        "rules": [
+          "walk.start",
+          "path.not_an_object"
+        ],
+        "input": [
+          {
+            "id": "a",
+            "xs": [
+              {
+                "v": 1
+              }
+            ]
+          }
+        ],
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "pos",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [],
+                "kind": "list",
+                "message": "$input is [{\"id\": \"a\", \"xs\": [{\"v\": 1}]}], which isn't an object",
+                "name": "$input.xs"
+              }
+            ],
+            "inputs": [],
+            "message": "$input is [{\"id\": \"a\", \"xs\": [{\"v\": 1}]}], which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a for item with a position doesn't walk a part that is a list",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "id", "has": {"pl": "c"}}}, "requirements": {"r": {"subject": "t", "checks": {"pos": {"for": "first of pl.v as n", "assert": "n is 1"}}}}},
+    "cases": [
+      {
+        "description": "the key read in the part fails as unusable and names the part, as a plain check does",
+        "rules": [
+          "walk.start",
+          "path.unusable"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "c": [
+                {
+                  "v": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "pos",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/c"
+                    ],
+                    "name": "pl",
+                    "outcome": "unusable",
+                    "value": [
+                      {
+                        "v": 1
+                      }
+                    ]
+                  }
+                ],
+                "kind": "list",
+                "message": "pl is [{\"v\": 1}], which isn't an object",
+                "name": "pl"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "pl.v",
+                "outcome": "unusable",
+                "part": {
+                  "id": null,
+                  "name": "pl"
+                },
+                "value": []
+              }
+            ],
+            "message": "pl is [{\"v\": 1}], which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
