@@ -731,8 +731,8 @@ test_a_for_sentence_takes_the_lines_worked_out_for_the_parent_instead_of_working
 	check := _shared_check
 	names := ergo._bound({"pull request": _shared_pr, "$at": {"names": {"pull request": "/pull_requests/0"}}}, "approver", {"timestamp": 1}, "/pull_requests/0/approvers/0")
 	shared := {"assertion": check.assertions[0], "cause": "value", "inputs": [], "msg": ["worked out for the parent"]}
-	key := [false, 0, [["approver", {"timestamp": 1}, "/pull_requests/0/approvers/0"]]]
-	ergo._for_check_lines(check, {"author": "dev0"}, names, {}, 0, check.checks[0]) == [shared] with data.ergo_for_parent as {check: {"lines": {key: [shared]}, "inputs": {}}}
+	key := [false, [["approver", {"timestamp": 1}, "/pull_requests/0/approvers/0"]]]
+	ergo._for_check_lines(check, {"author": "dev0"}, names, {}, 0, check.checks[0]) == [shared] with data.ergo_for_parent as {check: {"lines": {0: {key: [shared]}}, "inputs": {}}}
 }
 
 test_the_parent_works_out_once_for_each_item_of_its_alias_a_for_sentence_that_reads_no_field_of_the_subject if {
@@ -741,11 +741,11 @@ test_the_parent_works_out_once_for_each_item_of_its_alias_a_for_sentence_that_re
 	names := {"pull request": pr, "$at": {"names": {"pull request": "/pull_requests/0"}}}
 	subj := {"author": "dev0", "timestamp": 2}
 	shared := ergo._for_parent_known(check, subj, names) with input as {"ergo/names": names} with data.ergo_parent as {"pull request": pr}
-	{[k[0], k[1], [b[1].username | some b in k[2]]] | some k, _ in shared.lines} == {[false, 0, ["a"]], [true, 0, ["a"]], [false, 0, ["b"]], [true, 0, ["b"]]}
-	{[k[0], k[2]] | some k, _ in shared.inputs} == {[false, [["approver", ergo._absent, null]]], [true, [["approver", ergo._absent, null]]]}
+	{[i, k[0], [b[1].username | some b in k[1]]] | some i, ks in shared.lines; some k, _ in ks} == {[0, false, ["a"]], [0, true, ["a"]], [0, false, ["b"]], [0, true, ["b"]]}
+	{[c, k] | some c, ks in shared.inputs; some k, _ in ks} == {[check.checks[0], [false, [["approver", ergo._absent, null]]]], [check.checks[0], [true, [["approver", ergo._absent, null]]]]}
 	bound := ergo._bound(names, "approver", pr.approvers[0], "/pull_requests/0/approvers/0")
-	shared.lines[[false, 0, [["approver", pr.approvers[0], "/pull_requests/0/approvers/0"]]]] == ergo._for_check_lines(check, subj, bound, {}, 0, check.checks[0]) with data.ergo_parent as {"pull request": pr}
-	shared.lines[[false, 0, [["approver", pr.approvers[0], "/pull_requests/0/approvers/0"]]]] != []
+	shared.lines[0][[false, [["approver", pr.approvers[0], "/pull_requests/0/approvers/0"]]]] == ergo._for_check_lines(check, subj, bound, {}, 0, check.checks[0]) with data.ergo_parent as {"pull request": pr}
+	shared.lines[0][[false, [["approver", pr.approvers[0], "/pull_requests/0/approvers/0"]]]] != []
 }
 
 test_only_a_for_sentence_that_reads_the_parent_and_one_alias_of_an_item_of_the_parent_is_worked_out_for_the_parent if {
@@ -776,7 +776,7 @@ test_the_inputs_of_a_for_line_take_a_walk_read_for_the_parent_instead_of_walking
 	check := _shared_check
 	names := {"pull request": _shared_pr, "$at": {"names": {"pull request": "/pull_requests/0"}}}
 	shared := {"name": "worked out for the parent", "value": [], "locations": []}
-	known := {check: {"lines": {}, "inputs": {[false, check.checks[0], [["approver", ergo._absent, null]]]: [shared]}}}
+	known := {check: {"lines": {}, "inputs": {check.checks[0]: {[false, [["approver", ergo._absent, null]]]: [shared]}}}}
 	ins := ergo._for_inputs(check, {"author": "dev0"}, names, check.items[0], {"items": [], "fails": [], "walked": set()}) with input as {"ergo/names": names} with data.ergo_parent as {"pull request": _shared_pr} with data.ergo_for_parent as known
 	shared in ins
 }
@@ -789,8 +789,8 @@ test_a_parent_works_out_its_for_sentences_once_for_all_its_subjects_unless_a_sub
 	at := {"ergo/names": {"$at": {"names": {"pull request": "/pull_requests/0"}}}}
 	known := ergo._for_parent_of(req, prepared, entries, set()) with data.ergo_parent as {"pull request": pr} with input as at
 	object.keys(known) == {_shared_check}
-	count(known[_shared_check].lines) == 4
-	count(known[_shared_check].inputs) == 2
+	{i: count(ks) | some i, ks in known[_shared_check].lines} == {0: 4}
+	[count(ks) | some ks in known[_shared_check].inputs] == [2]
 	ergo._for_parent_of(req, prepared, entries, {1}) == {} with data.ergo_parent as {"pull request": pr} with input as at
 	ergo._for_parent_of(req, prepared, [], set()) == {} with data.ergo_parent as {"pull request": pr} with input as at
 	ergo._for_parent_of(req, prepared, [{"subject": "dev0"}], set()) == {} with data.ergo_parent as {"pull request": pr} with input as at

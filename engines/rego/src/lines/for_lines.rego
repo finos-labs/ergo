@@ -1018,20 +1018,37 @@ _for_reads_only(c, name, other) if {
 
 _for_bound_reads(check, c, names) := [[item.as, object.get(names, item.as, _absent), object.get(names, ["$at", "names", item.as], null)] | some item in check.items; _reads_name(c, item.as)]
 
+_for_parent_of(req, prepared, entries, longs) := {check: known |
+	some check in prepared
+	is_object(check)
+	check.op == "for"
+	known := _for_parent_known(check, subj, s["ergo/names"]) with input as s
+	known != {"lines": {}, "inputs": {}}
+} if {
+	longs == set()
+	_parent_names != {}
+	_scoped(req)
+	subj := entries[0].subject
+	is_object(subj)
+	s := _scope_of(req, subj)
+} else := {}
+
 _for_parent_known(check, subj, names) := {
-	"lines": {[roots, i, _for_bound_reads(check, c, b)]: ls |
-		some i, c in check.checks
-		_for_parent_sentence(check, c)
+	"lines": {i: {[roots, _for_bound_reads(check, c, b)]: ls |
 		some b in _for_parent_bindings(check, c, subj, names)
 		some roots in [false, true]
 		ls := _for_check_lines(check, subj, b, {}, i, c) with _walk_roots_on as roots
+	} |
+		some i, c in check.checks
+		_for_parent_sentence(check, c)
 	},
-	"inputs": {[roots, c, _for_bound_reads(check, c, names)]: xs |
+	"inputs": {c: {[roots, _for_bound_reads(check, c, names)]: xs |
+		some roots in [false, true]
+		xs := _walk_read_row(c, subj).inputs with _walk_roots_on as roots
+	} |
 		some c in check.checks
 		_walks(c)
 		_for_parent_sentence(check, c)
-		some roots in [false, true]
-		xs := _walk_read_row(c, subj).inputs with _walk_roots_on as roots
 	},
 }
 
@@ -1153,7 +1170,8 @@ _for_own_lines(check, own) := [l | some i, _ in check.checks; some l in own[i]]
 _for_check_lines(check, subj, names, known, i, c) := ls if {
 	ls := known[i]
 } else := ls if {
-	ls := data.ergo_for_parent[check].lines[[_walk_roots_on, i, _for_bound_reads(check, c, names)]]
+	parent := data.ergo_for_parent[check].lines[i]
+	ls := parent[[_walk_roots_on, _for_bound_reads(check, c, names)]]
 } else := [object.union({"assertion": check.assertions[i], "cause": cause, "inputs": _for_line_inputs(check, c, o.read), "msg": [_m_aliased(x) | some x in m]}, object.remove(o, ["read"])) |
 	cause := _for_cause(c, subj) with input as {"ergo/names": names}
 	cause != "satisfied"
@@ -1446,7 +1464,8 @@ _for_input_pairs(check, subj, names, item, w) := (((((((((({object.get(w, "input
 }
 
 _for_walk_inputs(check, c, subj) := xs if {
-	xs := data.ergo_for_parent[check].inputs[[_walk_roots_on, c, _for_bound_reads(check, c, _for_names)]]
+	parent := data.ergo_for_parent[check].inputs[c]
+	xs := parent[[_walk_roots_on, _for_bound_reads(check, c, _for_names)]]
 } else := _walk_read_row(c, subj).inputs
 
 _for_read_paths(c) := array.concat(
