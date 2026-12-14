@@ -1016,6 +1016,8 @@ _for_reads_only(c, name, other) if {
 	not _reads_name(c, other)
 }
 
+_for_bound_reads(check, c, names) := [[item.as, object.get(names, item.as, _absent), object.get(names, ["$at", "names", item.as], null)] | some item in check.items; _reads_name(c, item.as)]
+
 _for_known_at(xs, k) := x if {
 	x := xs[k]
 } else := {}
@@ -1071,6 +1073,8 @@ _for_own_lines(check, own) := [l | some i, _ in check.checks; some l in own[i]]
 
 _for_check_lines(check, subj, names, known, i, c) := ls if {
 	ls := known[i]
+} else := ls if {
+	ls := data.ergo_for_shared[check].lines[[_walk_roots_on, i, _for_bound_reads(check, c, names)]]
 } else := [object.union({"assertion": check.assertions[i], "cause": cause, "inputs": _for_line_inputs(check, c, o.read), "msg": [_m_aliased(x) | some x in m]}, object.remove(o, ["read"])) |
 	cause := _for_cause(c, subj) with input as {"ergo/names": names}
 	cause != "satisfied"
