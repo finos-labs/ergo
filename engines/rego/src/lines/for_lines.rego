@@ -1021,7 +1021,7 @@ _for_bound_reads(check, c, names) := [[item.as, object.get(names, item.as, _abse
 _for_parent_of(req, prepared, entries, longs) := {check: known |
 	some check in prepared
 	_for_parent_check(check)
-	known := _for_parent_known(check, subj, s["ergo/names"]) with input as s
+	known := _for_parent_known(check, subj, s["ergo/names"], count(entries)) with input as s
 } if {
 	count(entries) > 1
 	some check in prepared
@@ -1041,23 +1041,42 @@ _for_parent_check(check) if {
 	_for_parent_sentence(check, c)
 }
 
-_for_parent_known(check, subj, names) := {
-	"lines": {i: {[roots, _for_bound_reads(check, c, b)]: ls |
-		some b in _for_parent_bindings(check, c, subj, names)
-		some roots in [false, true]
-		ls := _for_check_lines(check, subj, b, {}, i, c) with _walk_roots_on as roots
-	} |
-		some i, c in check.checks
-		_for_parent_sentence(check, c)
-	},
-	"inputs": {c: {[roots, _for_bound_reads(check, c, names)]: xs |
-		some roots in [false, true]
-		xs := _walk_read_row(c, subj).inputs with _walk_roots_on as roots
-	} |
-		some c in check.checks
-		_walks(c)
-		_for_parent_sentence(check, c)
-	},
+_for_parent_known(check, subj, names, n) := _for_parent_known_of(check, subj, names, n, _for_parent_lines(check, subj, names, false))
+
+_for_parent_known_of(check, subj, names, n, lines) := {
+	"lines": {i: object.union(ls, again[i]) | some i, ls in lines},
+	"inputs": {c: object.union(xs, again_inputs[c]) | some c, xs in _for_parent_inputs(check, subj, names, false)},
+} if {
+	n > 2
+	_for_parent_reads_again(check, lines)
+	again := _for_parent_lines(check, subj, names, true)
+	again_inputs := _for_parent_inputs(check, subj, names, true)
+} else := {"lines": lines, "inputs": _for_parent_inputs(check, subj, names, false)}
+
+_for_parent_lines(check, subj, names, roots) := {i: {[roots, _for_bound_reads(check, c, b)]: ls |
+	some b in _for_parent_bindings(check, c, subj, names)
+	ls := _for_check_lines(check, subj, b, {}, i, c) with _walk_roots_on as roots
+} |
+	some i, c in check.checks
+	_for_parent_sentence(check, c)
+}
+
+_for_parent_inputs(check, subj, names, roots) := {c: {[roots, _for_bound_reads(check, c, names)]: xs} |
+	some c in check.checks
+	_walks(c)
+	_for_parent_sentence(check, c)
+	xs := _walk_read_row(c, subj).inputs with _walk_roots_on as roots
+}
+
+_for_parent_reads_again(_, lines) if {
+	some ls in lines
+	some l in ls
+	l == []
+}
+
+_for_parent_reads_again(check, _) if {
+	some c in check.checks
+	c.ignoring
 }
 
 _for_parent_bindings(check, c, _, names) := [names] if not _for_reads_an_alias(check, c)

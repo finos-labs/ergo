@@ -740,7 +740,7 @@ test_the_parent_works_out_once_for_each_item_of_its_alias_a_for_sentence_that_re
 	pr := {"commits": [{"timestamp": 2}], "approvers": [{"username": "a", "timestamp": 1}, {"username": "b", "timestamp": 3}]}
 	names := {"pull request": pr, "$at": {"names": {"pull request": "/pull_requests/0"}}}
 	subj := {"author": "dev0", "timestamp": 2}
-	shared := ergo._for_parent_known(check, subj, names) with input as {"ergo/names": names} with data.ergo_parent as {"pull request": pr}
+	shared := ergo._for_parent_known(check, subj, names, 3) with input as {"ergo/names": names} with data.ergo_parent as {"pull request": pr}
 	{[i, k[0], [b[1].username | some b in k[1]]] | some i, ks in shared.lines; some k, _ in ks} == {[0, false, ["a"]], [0, true, ["a"]], [0, false, ["b"]], [0, true, ["b"]]}
 	{[c, k] | some c, ks in shared.inputs; some k, _ in ks} == {[check.checks[0], [false, [["approver", ergo._absent, null]]]], [check.checks[0], [true, [["approver", ergo._absent, null]]]]}
 	bound := ergo._bound(names, "approver", pr.approvers[0], "/pull_requests/0/approvers/0")
@@ -785,7 +785,7 @@ test_a_parent_works_out_its_for_sentences_once_for_all_its_subjects_unless_a_sub
 	pr := {"commits": [{"timestamp": 2}], "approvers": [{"username": "a", "timestamp": 1}, {"username": "b", "timestamp": 3}]}
 	req := {"subject": "branch commit"}
 	prepared := {"approved": _shared_check, "plain": {"op": "compare", "cmp": "ne", "left": ["author"], "right": ["$pull request", "author"]}}
-	entries := [{"subject": {"author": "dev0"}}, {"subject": {"author": "dev1"}}]
+	entries := [{"subject": {"author": "dev0"}}, {"subject": {"author": "dev1"}}, {"subject": {"author": "dev2"}}]
 	at := {"ergo/names": {"$at": {"names": {"pull request": "/pull_requests/0"}}}}
 	known := ergo._for_parent_of(req, prepared, entries, set()) with data.ergo_parent as {"pull request": pr} with input as at
 	object.keys(known) == {_shared_check}
@@ -793,7 +793,7 @@ test_a_parent_works_out_its_for_sentences_once_for_all_its_subjects_unless_a_sub
 	[count(ks) | some ks in known[_shared_check].inputs] == [2]
 	ergo._for_parent_of(req, prepared, entries, {1}) == {} with data.ergo_parent as {"pull request": pr} with input as at
 	ergo._for_parent_of(req, prepared, [], set()) == {} with data.ergo_parent as {"pull request": pr} with input as at
-	ergo._for_parent_of(req, prepared, [{"subject": "dev0"}], set()) == {} with data.ergo_parent as {"pull request": pr} with input as at
+	ergo._for_parent_of(req, prepared, [{"subject": "dev0"}, {"subject": "dev1"}], set()) == {} with data.ergo_parent as {"pull request": pr} with input as at
 	ergo._for_parent_of(req, prepared, entries, set()) == {} with input as at
 }
 
