@@ -688,7 +688,12 @@ fn ordering_works_out_the_pieces_of_each_item_once_and_still_says_a_repeated_ite
         once.iter()
             .map(|clause| clause.name.as_str())
             .collect::<Vec<_>>(),
-        ["item 1 of xs", "item 2 of xs", "item 3 of xs", "item 4 of xs"]
+        [
+            "item 1 of xs",
+            "item 2 of xs",
+            "item 3 of xs",
+            "item 4 of xs"
+        ]
     );
 }
 

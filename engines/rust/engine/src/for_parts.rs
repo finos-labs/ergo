@@ -1012,18 +1012,18 @@ pub fn for_failures(
                     }
                 }
                 for l in list(f, "failed_assertions") {
-                    if text(&l, "assertion") != sentence.text {
+                    if text(l, "assertion") != sentence.text {
                         continue;
                     }
-                    causes.push(cause_of(&l));
-                    for x in assertion_reads(&sentence.check, &l, &aliases) {
+                    causes.push(cause_of(l));
+                    for x in assertion_reads(&sentence.check, l, &aliases) {
                         ops::push_new(&mut inputs, x);
                     }
                     if frees[i].is_none() {
-                        let walked = walked_under(line, &sentence.check, f, &l, &aliases, ctx);
+                        let walked = walked_under(line, &sentence.check, f, l, &aliases, ctx);
                         let lifted = alias_roots(line, i, f, row, ctx);
                         if let Some(entry) =
-                            item_entry(f, &l, &aliases, &root_texts, &lifted, walked, ctx)
+                            item_entry(f, l, &aliases, &root_texts, &lifted, walked, ctx)
                         {
                             causes.push(entry.part().cause);
                             items.push(entry);
@@ -1175,7 +1175,9 @@ pub fn for_failures(
                     .strip_prefix(lead.as_str())
                     .is_some_and(|rest| joined == rest || pieces.iter().any(|p| p == rest))
             })
-            || pair_leads.iter().any(|lead| clause.starts_with(lead.as_str()))
+            || pair_leads
+                .iter()
+                .any(|lead| clause.starts_with(lead.as_str()))
             || ops::message::cap_note(clause).is_some()
             || row_said.iter().any(|t| t == clause)
             || walk_broke.iter().any(|t| t == clause)

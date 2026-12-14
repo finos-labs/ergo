@@ -879,7 +879,10 @@ fn an_assertion_that_reads_the_alias_and_fails_only_on_an_item_its_count_whose_c
 fn a_list_of_a_failed_record_is_read_in_place_not_copied() {
     let record = json!({"failed_assertions": [{"assertion": "x is 1"}, {"assertion": "y is 2"}]});
     let kept = record["failed_assertions"].as_array().unwrap().as_ptr();
-    assert!(std::ptr::eq(list(&record, "failed_assertions").as_ptr(), kept));
+    assert!(std::ptr::eq(
+        list(&record, "failed_assertions").as_ptr(),
+        kept
+    ));
     assert!(list(&record, "failed_items").is_empty());
 }
 
@@ -899,7 +902,8 @@ fn for_failures_orders_the_clauses_of_the_row_once() {
     .unwrap() else {
         panic!("not a for line");
     };
-    let input = json!({"things": [{"xs": [{"n": 1}, {"n": 2}], "ys": [{"n": 3, "m": 2}, {"n": 4}]}]});
+    let input =
+        json!({"things": [{"xs": [{"n": 1}, {"n": 2}], "ys": [{"n": 3, "m": 2}, {"n": 4}]}]});
     let params = json!({});
     let ctx = Ctx {
         label: None,
