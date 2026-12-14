@@ -1528,77 +1528,81 @@ impl For {
             .unwrap_or_default()
     }
 
-    fn try_sentences(&self, ctx: &Ctx, skip_last: bool) -> (Option<Outcome>, Vec<Sfail>) {
+    fn try_sentence(&self, idx: usize, ctx: &Ctx) -> Option<Sfail> {
         let alias = self.last_alias();
-        let mut sfails = Vec::new();
-        for (idx, sentence) in self.sentences.iter().enumerate() {
-            if skip_last && sentence.reads_last {
-                continue;
-            }
-            let ran = run_full(&sentence.check, ctx);
-            let verdict = ran.verdict.clone();
-            if !verdict.passed() {
-                let (_, clauses) = self.said_clauses(sentence, &ran, ctx);
-                let own = sentence.reads_last && !reads_other(&sentence.check, alias);
-                let walks = matches!(sentence.check, Check::Walk(_));
-                let mut verdict = verdict;
-                let mut text = match (&ran.message, walks) {
-                    (Some(said), true) => said.clone(),
-                    _ => super::message::message(&sentence.check, ctx, &verdict),
-                };
-                if !walks
-                    && let Some((key, base, cause)) = sentence
-                        .check
-                        .paths()
-                        .into_iter()
-                        .find_map(|path| super::key_base::alias_base(path, ctx))
-                    && text == key
+        let sentence = &self.sentences[idx];
+        let ran = run_full(&sentence.check, ctx);
+        let verdict = ran.verdict.clone();
+        if verdict.passed() {
+            return None;
+        }
+        let (_, clauses) = self.said_clauses(sentence, &ran, ctx);
+        let own = sentence.reads_last && !reads_other(&sentence.check, alias);
+        let walks = matches!(sentence.check, Check::Walk(_));
+        let mut verdict = verdict;
+        let mut text = match (&ran.message, walks) {
+            (Some(said), true) => said.clone(),
+            _ => super::message::message(&sentence.check, ctx, &verdict),
+        };
+        if !walks
+            && let Some((key, base, cause)) = sentence
+                .check
+                .paths()
+                .into_iter()
+                .find_map(|path| super::key_base::alias_base(path, ctx))
+            && text == key
+        {
+            text = format!("{key}; {base}");
+            verdict.cause = Cause::worst([verdict.cause, cause]).unwrap_or(cause);
+            for input in &mut verdict.inputs {
+                if let Some(state) = super::key_base::worse_state(input.state, cause)
+                    && input.state != crate::path::Outcome::Found
                 {
-                    text = format!("{key}; {base}");
-                    verdict.cause = Cause::worst([verdict.cause, cause]).unwrap_or(cause);
-                    for input in &mut verdict.inputs {
-                        if let Some(state) = super::key_base::worse_state(input.state, cause)
-                            && input.state != crate::path::Outcome::Found
-                        {
-                            input.state = state;
-                        }
-                    }
+                    input.state = state;
                 }
-                let parts = match ran.parts {
-                    Some(parts) if walks && !parts.is_empty() => {
-                        let mut once: Vec<String> = Vec::new();
-                        for part in super::clause::lines(&parts) {
-                            push_new(&mut once, part);
-                        }
-                        once
-                    }
-                    _ => vec![text.clone()],
-                };
-                let inputs: Vec<Value> =
-                    reading_order(&sentence.check, &verdict.inputs, &self.alias_names())
-                        .iter()
-                        .filter(|input| !self.keyed_alias_input(&sentence.check, input))
-                        .map(|input| {
-                            crate::parts::with_outcome(
-                                input,
-                                crate::checks::input_unfit(&[&sentence.check], input, ctx),
-                            )
-                        })
-                        .collect();
-                sfails.push(Sfail {
-                    own,
-                    one: inputs.len() == 1 && !keyed_by_alias(&sentence.check, alias),
-                    text,
-                    parts,
-                    reads_last: sentence.reads_last,
-                    idx,
-                    cause: verdict.cause,
-                    inputs,
-                    clauses,
-                    named: Vec::new(),
-                });
             }
         }
+        let parts = match ran.parts {
+            Some(parts) if walks && !parts.is_empty() => {
+                let mut once: Vec<String> = Vec::new();
+                for part in super::clause::lines(&parts) {
+                    push_new(&mut once, part);
+                }
+                once
+            }
+            _ => vec![text.clone()],
+        };
+        let inputs: Vec<Value> =
+            reading_order(&sentence.check, &verdict.inputs, &self.alias_names())
+                .iter()
+                .filter(|input| !self.keyed_alias_input(&sentence.check, input))
+                .map(|input| {
+                    crate::parts::with_outcome(
+                        input,
+                        crate::checks::input_unfit(&[&sentence.check], input, ctx),
+                    )
+                })
+                .collect();
+        Some(Sfail {
+            own,
+            one: inputs.len() == 1 && !keyed_by_alias(&sentence.check, alias),
+            text,
+            parts,
+            reads_last: sentence.reads_last,
+            idx,
+            cause: verdict.cause,
+            inputs,
+            clauses,
+            named: Vec::new(),
+        })
+    }
+
+    fn try_sentences(&self, ctx: &Ctx, skip_last: bool) -> (Option<Outcome>, Vec<Sfail>) {
+        let alias = self.last_alias();
+        let mut sfails: Vec<Sfail> = (0..self.sentences.len())
+            .filter(|idx| !(skip_last && self.sentences[*idx].reads_last))
+            .filter_map(|idx| self.try_sentence(idx, ctx))
+            .collect();
         let Some(cause) = Cause::worst(sfails.iter().map(|f| f.cause)) else {
             return (None, sfails);
         };
