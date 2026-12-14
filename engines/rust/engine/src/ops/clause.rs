@@ -114,9 +114,18 @@ impl Clause {
 
 const SHOWN_ITEMS: usize = 3;
 
+#[cfg(test)]
+thread_local! {
+    pub static ORDERED: std::cell::RefCell<Vec<usize>> = const { std::cell::RefCell::new(Vec::new()) };
+    pub static PIECES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    pub static LEADS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
 /// The clauses a row says, each once and in the order the row says them,
 /// with no item left out.
 pub fn ordered(clauses: &[Clause]) -> Vec<Clause> {
+    #[cfg(test)]
+    ORDERED.with(|seen| seen.borrow_mut().push(clauses.as_ptr() as usize));
     let mut once = said_once(clauses);
     let rank = |clause: &Clause| match clause.kind {
         Kind::Root => 0,
@@ -136,7 +145,11 @@ pub fn ordered(clauses: &[Clause]) -> Vec<Clause> {
 }
 
 pub fn shown(clauses: &[Clause]) -> Vec<Clause> {
-    let once = ordered(clauses);
+    shown_of_ordered(ordered(clauses))
+}
+
+/// What [`shown`] gives, from clauses [`ordered`] already gave.
+pub fn shown_of_ordered(once: Vec<Clause>) -> Vec<Clause> {
     let leaves: usize = once
         .iter()
         .filter(|clause| clause.kind == Kind::Item)
@@ -169,7 +182,7 @@ pub fn shown(clauses: &[Clause]) -> Vec<Clause> {
 }
 
 fn said_once(clauses: &[Clause]) -> Vec<Clause> {
-    let mut once: Vec<Clause> = Vec::new();
+    let mut once: Vec<(Clause, Vec<String>)> = Vec::new();
     for clause in clauses {
         let clause = if clause.kind == Kind::Item {
             Clause {
@@ -179,21 +192,28 @@ fn said_once(clauses: &[Clause]) -> Vec<Clause> {
         } else {
             clause.clone()
         };
-        match once.iter_mut().find(|seen| says_alike(seen, &clause)) {
-            Some(seen) => {
+        let said = match clause.kind {
+            Kind::Item => pieces(&clause),
+            _ => Vec::new(),
+        };
+        match once
+            .iter_mut()
+            .find(|(seen, seen_said)| says_alike((seen, seen_said), (&clause, &said)))
+        {
+            Some((seen, _)) => {
                 seen.group = seen.group.min(clause.group);
                 seen.take_owners(&clause.owners);
             }
-            None => once.push(clause),
+            None => once.push((clause, said)),
         }
     }
-    once
+    once.into_iter().map(|(clause, _)| clause).collect()
 }
 
-fn says_alike(a: &Clause, b: &Clause) -> bool {
+fn says_alike((a, a_said): (&Clause, &[String]), (b, b_said): (&Clause, &[String])) -> bool {
     let bare = |clause: &Clause| clause.kind != Kind::Item || clause.said.is_empty();
     match (a.kind, b.kind) {
-        (Kind::Item, Kind::Item) => pieces(a) == pieces(b),
+        (Kind::Item, Kind::Item) => a_said == b_said,
         (Kind::More(_), _) | (_, Kind::More(_)) => false,
         _ => bare(a) && bare(b) && a.text == b.text,
     }
@@ -248,9 +268,9 @@ pub fn item_says(name: &str, alias: &str, said: &[Clause]) -> String {
     if let [(one, false)] = lines.as_slice() {
         return one.clone();
     }
-    let mut leads: Vec<String> = Vec::new();
-    for (line, _) in &lines {
-        let lead = super::for_line::lead_of(line);
+    let line_leads: Vec<String> = lines.iter().map(|(line, _)| lead_of(line)).collect();
+    let mut leads: Vec<&String> = Vec::new();
+    for lead in &line_leads {
         if !leads.contains(&lead) {
             leads.push(lead);
         }
@@ -260,7 +280,9 @@ pub fn item_says(name: &str, alias: &str, said: &[Clause]) -> String {
         .map(|lead| {
             let group: Vec<&(String, bool)> = lines
                 .iter()
-                .filter(|(line, _)| super::for_line::lead_of(line) == *lead)
+                .zip(&line_leads)
+                .filter(|(_, line_lead)| line_lead == lead)
+                .map(|(line, _)| line)
                 .collect();
             let rest: Vec<&str> = group[1..]
                 .iter()
@@ -284,7 +306,15 @@ pub fn item_says(name: &str, alias: &str, said: &[Clause]) -> String {
         .join("; ")
 }
 
+fn lead_of(line: &str) -> String {
+    #[cfg(test)]
+    LEADS.with(|count| count.set(count.get() + 1));
+    super::for_line::lead_of(line)
+}
+
 fn pieces(item: &Clause) -> Vec<String> {
+    #[cfg(test)]
+    PIECES.with(|count| count.set(count.get() + 1));
     said_pieces(item, &|_: &Clause| false)
         .into_iter()
         .map(|piece| piece.text)

@@ -674,3 +674,46 @@ fn an_items_clauses_about_different_items_under_it_are_said_apart() {
         "w.n is missing, and w.m is null; item 1 of w.ys: v is missing; item 2 of w.ys: v is null"
     );
 }
+
+#[test]
+fn ordering_works_out_the_pieces_of_each_item_once_and_still_says_a_repeated_item_once() {
+    let clauses = with(
+        items_of("xs", 1, 4, || vec![missing("x.n")]),
+        items_of("xs", 2, 2, || vec![missing("x.n")]),
+    );
+    PIECES.with(|count| count.set(0));
+    let once = ordered(&clauses);
+    assert_eq!(PIECES.with(std::cell::Cell::get), clauses.len());
+    assert_eq!(
+        once.iter()
+            .map(|clause| clause.name.as_str())
+            .collect::<Vec<_>>(),
+        [
+            "item 1 of xs",
+            "item 2 of xs",
+            "item 3 of xs",
+            "item 4 of xs"
+        ]
+    );
+}
+
+#[test]
+fn an_item_entry_finds_the_lead_of_each_of_its_lines_once() {
+    let said: Vec<Clause> = (1..=4)
+        .map(|n| {
+            item(
+                &format!("item {n} of w.ys"),
+                Cause::Absent,
+                vec![missing("v")],
+            )
+        })
+        .chain([missing("w.n"), null("w.m")])
+        .collect();
+    LEADS.with(|count| count.set(0));
+    let says = item_says("item 1 of ws", "w", &said);
+    assert_eq!(LEADS.with(std::cell::Cell::get), said.len());
+    assert_eq!(
+        says,
+        "item 1 of w.ys: v is missing; item 2 of w.ys: v is missing; item 3 of w.ys: v is missing; item 4 of w.ys: v is missing; w.n is missing, and w.m is null"
+    );
+}
