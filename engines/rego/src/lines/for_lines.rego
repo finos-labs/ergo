@@ -1018,6 +1018,85 @@ _for_reads_only(c, name, other) if {
 
 _for_bound_reads(check, c, names) := [[item.as, object.get(names, item.as, _absent), object.get(names, ["$at", "names", item.as], null)] | some item in check.items; _reads_name(c, item.as)]
 
+_for_parent_known(check, subj, names) := {
+	"lines": {[roots, i, _for_bound_reads(check, c, b)]: ls |
+		some i, c in check.checks
+		_for_parent_sentence(check, c)
+		some b in _for_parent_bindings(check, c, subj, names)
+		some roots in [false, true]
+		ls := _for_check_lines(check, subj, b, {}, i, c) with _walk_roots_on as roots
+	},
+	"inputs": {[roots, c, _for_bound_reads(check, c, names)]: xs |
+		some c in check.checks
+		_walks(c)
+		_for_parent_sentence(check, c)
+		some roots in [false, true]
+		xs := _walk_read_row(c, subj).inputs with _walk_roots_on as roots
+	},
+}
+
+_for_parent_bindings(check, c, _, names) := [names] if not _for_reads_an_alias(check, c)
+
+_for_parent_bindings(check, c, subj, names) := [_bound(names, item.as, e.v, _walk_at(w, e)) | some e in w.items] if {
+	[item] := [x | some x in check.items; _reads_name(c, x.as)]
+	w := _for_walk(item, subj, names)
+}
+
+_for_parent_sentence(check, c) if {
+	c.op in {"every", "some"}
+	_for_parent_keys(c, {"op", "path", "if_any", "whose", "check"})
+	_for_parent_path(check, c.path)
+	c.whose == []
+	_for_parent_keys(c.check, {"op", "cmp", "left", "right"})
+	c.check.op in {"compare", "compare_time"}
+	_for_parent_path(check, c.check.right)
+	_for_parent_aliases(check, c)
+}
+
+_for_parent_sentence(check, c) if {
+	c.op in {"compare", "compare_time"}
+	_for_parent_keys(c, {"op", "cmp", "left", "right"})
+	_for_parent_path(check, c.left)
+	_for_parent_path(check, c.right)
+	_for_parent_aliases(check, c)
+}
+
+_for_parent_keys(x, allowed) if {
+	is_object(x)
+	every k in object.keys(x) {
+		_for_parent_key(k, allowed)
+	}
+}
+
+_for_parent_key(k, allowed) if k in allowed
+
+_for_parent_key(k, _) if startswith(k, "$")
+
+_for_parent_aliases(check, c) if {
+	read := [item | some item in check.items; _reads_name(c, item.as)]
+	count(read) < 2
+	every item in read {
+		_for_parent_item(item)
+	}
+}
+
+_for_parent_item(item) if {
+	_for_parent_keys(item, {"as", "if_any", "path", "q", "whose"})
+	item.whose == []
+	_for_parent_path({"items": []}, item.path)
+}
+
+_for_parent_path(check, p) if {
+	is_array(p)
+	is_string(p[0])
+	startswith(p[0], "$")
+	not startswith(p[0], "$$")
+	substring(p[0], 1, -1) in ({n | some n, _ in _parent_names} | {item.as | some item in check.items})
+	every seg in array.slice(p, 1, count(p)) {
+		is_string(seg)
+	}
+}
+
 _for_known_at(xs, k) := x if {
 	x := xs[k]
 } else := {}
