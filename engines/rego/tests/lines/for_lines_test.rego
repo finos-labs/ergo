@@ -772,6 +772,15 @@ test_only_a_for_sentence_that_reads_the_parent_and_one_alias_of_an_item_of_the_p
 	}
 }
 
+test_the_inputs_of_a_for_line_take_a_walk_read_for_the_parent_instead_of_walking_it_again_for_each_subject if {
+	check := _shared_check
+	names := {"pull request": _shared_pr, "$at": {"names": {"pull request": "/pull_requests/0"}}}
+	shared := {"name": "worked out for the parent", "value": [], "locations": []}
+	known := {check: {"lines": {}, "inputs": {[false, check.checks[0], [["approver", ergo._absent, null]]]: [shared]}}}
+	ins := ergo._for_inputs(check, {"author": "dev0"}, names, check.items[0], {"items": [], "fails": [], "walked": set()}) with input as {"ergo/names": names} with data.ergo_parent as {"pull request": _shared_pr} with data.ergo_for_parent as known
+	shared in ins
+}
+
 _shared_pr := {"commits": [{"timestamp": 2}], "approvers": [{"timestamp": 1}]}
 
 _shared_check := {
