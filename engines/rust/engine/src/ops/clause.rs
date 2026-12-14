@@ -117,6 +117,7 @@ const SHOWN_ITEMS: usize = 3;
 #[cfg(test)]
 thread_local! {
     pub static ORDERED: std::cell::RefCell<Vec<usize>> = const { std::cell::RefCell::new(Vec::new()) };
+    pub static PIECES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 /// The clauses a row says, each once and in the order the row says them,
@@ -296,6 +297,8 @@ pub fn item_says(name: &str, alias: &str, said: &[Clause]) -> String {
 }
 
 fn pieces(item: &Clause) -> Vec<String> {
+    #[cfg(test)]
+    PIECES.with(|count| count.set(count.get() + 1));
     said_pieces(item, &|_: &Clause| false)
         .into_iter()
         .map(|piece| piece.text)
