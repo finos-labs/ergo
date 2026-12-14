@@ -726,3 +726,24 @@ test_the_second_list_is_worked_out_ahead_only_for_a_check_with_a_sentence_that_r
 		not ergo._for_some_second_only(ergo._s_written_check({"for": "every xs as x, every ys as y", "assert": sentences}))
 	}
 }
+
+test_a_for_sentence_takes_the_lines_worked_out_for_the_parent_instead_of_working_them_out_again_for_each_subject if {
+	check := _shared_check
+	names := ergo._bound({"pull request": _shared_pr, "$at": {"names": {"pull request": "/pull_requests/0"}}}, "approver", {"timestamp": 1}, "/pull_requests/0/approvers/0")
+	shared := {"assertion": check.assertions[0], "cause": "value", "inputs": [], "msg": ["worked out for the parent"]}
+	key := [false, 0, [["approver", {"timestamp": 1}, "/pull_requests/0/approvers/0"]]]
+	ergo._for_check_lines(check, {"author": "dev0"}, names, {}, 0, check.checks[0]) == [shared] with data.ergo_for_shared as {check: {"lines": {key: [shared]}, "inputs": {}}}
+}
+
+_shared_pr := {"commits": [{"timestamp": 2}], "approvers": [{"timestamp": 1}]}
+
+_shared_check := {
+	"op": "for",
+	"expression": "for some \"pull request\".approvers as approver: every \"pull request\".commits.timestamp is before approver.timestamp and approver.username does not equal author",
+	"assertions": ["every \"pull request\".commits.timestamp is before approver.timestamp", "approver.username does not equal author"],
+	"items": [{"as": "approver", "if_any": false, "path": ["$pull request", "approvers"], "q": "some", "whose": []}],
+	"checks": [
+		{"op": "every", "path": ["$pull request", "commits", "timestamp"], "if_any": false, "whose": [], "check": {"op": "compare_time", "cmp": "lt", "left": ["x"], "right": ["$approver", "timestamp"]}},
+		{"op": "compare", "cmp": "ne", "left": ["$approver", "username"], "right": ["author"]},
+	],
+}
