@@ -687,7 +687,7 @@ test_a_sentence_that_reads_no_alias_or_only_the_second_is_worked_out_once_for_ev
 	subj := {"xs": [{"a": 1, "c": 2}], "ys": [{"a": 1, "b": 2}, {"a": 1, "b": 1}], "z": 2}
 	names := {"ergo/subject": subj, "$at": {"names": {}}}
 	pre := ergo._for_pre(check, subj, names) with input as {"ergo/names": names}
-	known := ergo._for_known(check, subj, names, pre) with input as {"ergo/names": names}
+	known := ergo._for_known(check, subj, names, pre, [{"undecided": [], "kept": true}]) with input as {"ergo/names": names}
 	{k: [l.assertion | some l in ls] | some k, ls in known.free} == {3: ["z is 1"]}
 	[{k: [l.assertion | some l in ls] | some k, ls in s} | some s in known.second] == [{1: ["y.b is 1"]}, {1: []}]
 }
@@ -706,6 +706,23 @@ test_a_sentence_that_reads_only_the_second_alias_is_worked_out_for_each_pair_whe
 		subj := {"xs": [{"k": 1, "ys": [{"k": 1, "b": 2}]}], "ys": [{"k": 1, "b": 2}]}
 		names := {"ergo/subject": subj, "$at": {"names": {}}}
 		pre := ergo._for_pre(check, subj, names) with input as {"ergo/names": names}
-		ergo._for_known(check, subj, names, pre).second == [] with input as {"ergo/names": names}
+		ergo._for_known(check, subj, names, pre, [{"undecided": [], "kept": true}]).second == [] with input as {"ergo/names": names}
+	}
+}
+
+test_nothing_is_worked_out_ahead_when_no_item_of_the_first_list_is_kept if {
+	check := ergo._s_written_check({"for": "every xs as x, every ys as y", "assert": ["x.a equals y.a", "y.b is 1", "z is 1"]})
+	subj := {"xs": [], "ys": [{"a": 1, "b": 2}, {"a": 1, "b": 2}], "z": 2}
+	names := {"ergo/subject": subj, "$at": {"names": {}}}
+	pre := ergo._for_pre(check, subj, names) with input as {"ergo/names": names}
+	every whs in [[], [{"undecided": [], "kept": false}], [{"undecided": ["absent"], "kept": true}]] {
+		ergo._for_known(check, subj, names, pre, whs) == {"free": {}, "second": []} with input as {"ergo/names": names}
+	}
+}
+
+test_the_second_list_is_worked_out_ahead_only_for_a_check_with_a_sentence_that_reads_only_the_second_alias if {
+	ergo._for_some_second_only(ergo._s_written_check({"for": "every xs as x, every ys as y", "assert": ["x.a equals y.a", "y.b is 1"]}))
+	every sentences in [["x.a equals y.a"], ["x.a equals y.a", "x.c is 1", "z is 1"]] {
+		not ergo._for_some_second_only(ergo._s_written_check({"for": "every xs as x, every ys as y", "assert": sentences}))
 	}
 }
