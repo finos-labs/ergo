@@ -506,7 +506,8 @@ _for_outer_of(check, subj, names) := {"cause": w.unread, "inputs": _for_inputs(c
 	item := check.items[0]
 	w := _for_walk(item, subj, names)
 	pre := _for_pre(check, subj, names)
-	raw := [_for_judge_outer(check, subj, names, item, e, pre, w) | some e in w.items]
+	known := _for_known(check, subj, names, pre)
+	raw := [_for_judge_outer(check, subj, names, item, e, pre, known, w) | some e in w.items]
 	judged := _for_copies_merged(item, names, w, raw)
 	passed := _for_passed_items(item, w, raw)
 	fails := array.concat(array.concat([object.union(f, {"lines": []}) | some f in w.fails], [object.union(f, {"lines": []}) | some f in _walk_stop(w)]), [j.failure | some j in judged; j.failure != null])
@@ -860,14 +861,14 @@ _for_from_first(check) if {
 	step.named_by == check.items[0].as
 }
 
-_for_judge_outer(check, subj, names, item, e, pre, w) := {"passed": res.passed, "kept": wh.kept, "failure": _for_why(true, item, e, names, wh, _for_failure(e, wh.undecided, wh.kept, res, w)), "lines": res.lines} if {
+_for_judge_outer(check, subj, names, item, e, pre, known, w) := {"passed": res.passed, "kept": wh.kept, "failure": _for_why(true, item, e, names, wh, _for_failure(e, wh.undecided, wh.kept, res, w)), "lines": res.lines} if {
 	wh := _for_whose(item, e, names)
-	res := _for_outer_next(check, subj, _bound(names, item.as, e.v, _walk_at(w, e)), wh.undecided, wh.kept, pre)
+	res := _for_outer_next(check, subj, _bound(names, item.as, e.v, _walk_at(w, e)), wh.undecided, wh.kept, pre, known)
 }
 
-_for_judge_inner(check, subj, names, item, e, w) := {"passed": res.passed, "kept": wh.kept, "failure": _for_why(false, item, e, names, wh, _for_failure(e, wh.undecided, wh.kept, res, w)), "lines": res.lines} if {
+_for_judge_inner(check, subj, names, item, e, w, known) := {"passed": res.passed, "kept": wh.kept, "failure": _for_why(false, item, e, names, wh, _for_failure(e, wh.undecided, wh.kept, res, w)), "lines": res.lines} if {
 	wh := _for_whose(item, e, names)
-	res := _for_inner_next(check, subj, _bound(names, item.as, e.v, _walk_at(w, e)), wh.undecided, wh.kept)
+	res := _for_inner_next(check, subj, _bound(names, item.as, e.v, _walk_at(w, e)), wh.undecided, wh.kept, known)
 }
 
 _for_copies_merged(item, _, _, judged) := judged if object.get(item, "distinct", false) != true
@@ -940,21 +941,21 @@ _for_mark_cause(e) := ["unusable"] if {
 
 _for_mark_cause(e) := [] if not _walk_marked(e.v)
 
-_for_outer_next(_, _, _, undecided, _, _) := {"passed": false, "cause": undecided[0], "lines": []} if undecided != []
+_for_outer_next(_, _, _, undecided, _, _, _) := {"passed": false, "cause": undecided[0], "lines": []} if undecided != []
 
-_for_outer_next(_, _, _, [], false, _) := {"passed": false, "cause": "value", "lines": []}
+_for_outer_next(_, _, _, [], false, _, _) := {"passed": false, "cause": "value", "lines": []}
 
-_for_outer_next(check, subj, bound, [], true, null) := _for_inner(check, subj, bound, _for_walk(check.items[1], subj, bound)) if count(check.items) == 2
+_for_outer_next(check, subj, bound, [], true, null, known) := _for_inner(check, subj, bound, _for_walk(check.items[1], subj, bound), known) if count(check.items) == 2
 
-_for_outer_next(check, subj, bound, [], true, pre) := _for_inner(check, subj, bound, pre) if pre != null
+_for_outer_next(check, subj, bound, [], true, pre, known) := _for_inner(check, subj, bound, pre, known) if pre != null
 
-_for_outer_next(check, subj, bound, [], true, _) := _for_lines(check, subj, bound) if count(check.items) == 1
+_for_outer_next(check, subj, bound, [], true, _, _) := _for_lines(check, subj, bound) if count(check.items) == 1
 
-_for_inner_next(_, _, _, undecided, _) := {"passed": false, "cause": undecided[0], "lines": []} if undecided != []
+_for_inner_next(_, _, _, undecided, _, _) := {"passed": false, "cause": undecided[0], "lines": []} if undecided != []
 
-_for_inner_next(_, _, _, [], false) := {"passed": false, "cause": "value", "lines": []}
+_for_inner_next(_, _, _, [], false, _) := {"passed": false, "cause": "value", "lines": []}
 
-_for_inner_next(check, subj, bound, [], true) := _for_lines(check, subj, bound)
+_for_inner_next(check, subj, bound, [], true, known) := _for_lines_known(check, subj, bound, known)
 
 _for_failure(_, [], false, _, _) := null
 
@@ -975,7 +976,17 @@ _for_raw(e) := {"raw": e.iv} if {
 	not is_object(e.iv)
 } else := {}
 
-_for_inner(check, subj, names, w) := _for_inner_freed(check, subj, names, _for_inner_raw(check, subj, names, w))
+_for_inner(check, subj, names, w, known) := _for_inner_freed(check, subj, names, _for_inner_raw(check, subj, names, w, known.second, own)) if {
+	own := _for_first_known(check, subj, names, known)
+}
+
+_for_known(_, _, _, _) := {"free": object.union({}, {}), "second": array.concat([], [])}
+
+_for_first_known(_, _, _, known) := known.free
+
+_for_known_at(xs, k) := x if {
+	x := xs[k]
+} else := {}
 
 _for_inner_freed(check, subj, names, res) := object.union(res, {"cause": _worst_or_value({res.cause} | {l.cause | some l in lines}), "lines": array.concat(res.lines, lines)}) if {
 	not res.passed
@@ -984,7 +995,7 @@ _for_inner_freed(check, subj, names, res) := object.union(res, {"cause": _worst_
 	lines != []
 } else := res
 
-_for_inner_raw(check, subj, names, w) := {"passed": false, "cause": "not_an_object", "lines": []} if {
+_for_inner_raw(check, subj, names, w, second, own) := {"passed": false, "cause": "not_an_object", "lines": []} if {
 	check.items[1].path[0] == concat("", ["$", check.items[0].as])
 	count(check.items[1].path) > 1
 	not is_object(names[check.items[0].as])
@@ -999,7 +1010,7 @@ _for_inner_raw(check, subj, names, w) := {"passed": false, "cause": "not_an_obje
 	u := [object.union(f, _m_unread_names(check.items[1].path, subj, f)) | some f in _for_unwalked(check, w)] with input as {"ergo/names": names}
 } else := res if {
 	item := check.items[1]
-	judged := _for_copies_merged(item, names, w, [_for_judge_inner(check, subj, names, item, e, w) | some e in w.items])
+	judged := _for_copies_merged(item, names, w, [_for_judge_inner(check, subj, names, item, e, w, object.union(own, _for_known_at(second, k))) | some k, e in w.items])
 	fails := array.concat(array.concat([_for_pick_why(check, names, object.union(f, {"lines": []})) | some f in w.fails], [object.union(f, {"lines": []}) | some f in _walk_stop(w)]), [j.failure | some j in judged; j.failure != null])
 	cause := _for_verdict(item, w, judged, fails)
 	res := _for_inner_result(check, subj, names, judged, fails, cause)
@@ -1018,16 +1029,19 @@ _for_without(check, name) := object.union(check, {
 	"assertions": [check.assertions[i] | some i, c in check.checks; not _reads_name(c, name)],
 })
 
-_for_lines(check, subj, names) := {"passed": count(lines) == 0, "cause": _all_of_cause(lines), "lines": lines} if {
-	lines := [object.union({"assertion": check.assertions[i], "cause": cause, "inputs": _for_line_inputs(check, c, o.read), "msg": [_m_aliased(x) | some x in m]}, object.remove(o, ["read"])) |
-		some i, c in check.checks
-		cause := _for_cause(c, subj) with input as {"ergo/names": names}
-		cause != "satisfied"
-		read := _for_read(c, subj) with input as {"ergo/names": names}
-		m := _m_line(c, subj, cause) with input as {"ergo/names": names}
-		o := _m_own_msg(check, c, m, [read, subj, cause]) with input as {"ergo/names": names}
-	]
+_for_lines(check, subj, names) := _for_lines_known(check, subj, names, {})
+
+_for_lines_known(check, subj, names, known) := {"passed": count(lines) == 0, "cause": _all_of_cause(lines), "lines": lines} if {
+	lines := [l | some i, c in check.checks; some l in _for_check_lines(check, subj, names, known, i, c)]
 }
+
+_for_check_lines(check, subj, names, _, i, c) := [object.union({"assertion": check.assertions[i], "cause": cause, "inputs": _for_line_inputs(check, c, o.read), "msg": [_m_aliased(x) | some x in m]}, object.remove(o, ["read"])) |
+	cause := _for_cause(c, subj) with input as {"ergo/names": names}
+	cause != "satisfied"
+	read := _for_read(c, subj) with input as {"ergo/names": names}
+	m := _m_line(c, subj, cause) with input as {"ergo/names": names}
+	o := _m_own_msg(check, c, m, [read, subj, cause]) with input as {"ergo/names": names}
+]
 
 _for_cause(c, subj) := e.cause if {
 	_derived_once(c)
