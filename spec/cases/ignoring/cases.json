@@ -26304,5 +26304,1687 @@
         ]
       }
     ]
+  },
+  {
+    "description": "an empty list from a ref after contains ... of on a for line, ignoring case",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "a": {
+              "for": "every prs as pr",
+              "assert": "pr.labels contains none of $params.bad ignoring case"
+            },
+            "b": {
+              "for": "every prs as pr",
+              "assert": "pr.labels does not contain all of $params.bad ignoring case"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "bad": []
+    },
+    "cases": [
+      {
+        "description": "fails as unusable and names only the list, though the item isn't an object",
+        "rules": [
+          "for.flaws",
+          "contains.value"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "prs": [
+                3
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "a",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/bad"
+                    ],
+                    "name": "$params.bad",
+                    "outcome": "unusable",
+                    "value": []
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/a/assert"
+                ],
+                "message": "$params.bad is [], which isn't a list with at least one value",
+                "name": "pr.labels contains none of $params.bad ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/bad"
+                ],
+                "name": "$params.bad",
+                "outcome": "unusable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/prs/0"
+                ],
+                "name": "prs[]",
+                "outcome": "usable",
+                "value": [
+                  3
+                ]
+              }
+            ],
+            "message": "$params.bad is [], which isn't a list with at least one value",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "b",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/bad"
+                    ],
+                    "name": "$params.bad",
+                    "outcome": "unusable",
+                    "value": []
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/b/assert"
+                ],
+                "message": "$params.bad is [], which isn't a list with at least one value",
+                "name": "pr.labels does not contain all of $params.bad ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/bad"
+                ],
+                "name": "$params.bad",
+                "outcome": "unusable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/prs/0"
+                ],
+                "name": "prs[]",
+                "outcome": "usable",
+                "value": [
+                  3
+                ]
+              }
+            ],
+            "message": "$params.bad is [], which isn't a list with at least one value",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable and names only the list, with no item, though the item could be read",
+        "rules": [
+          "for.flaws",
+          "contains.value"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "prs": [
+                {
+                  "labels": [
+                    "a"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "a",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/bad"
+                    ],
+                    "name": "$params.bad",
+                    "outcome": "unusable",
+                    "value": []
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/a/assert"
+                ],
+                "message": "$params.bad is [], which isn't a list with at least one value",
+                "name": "pr.labels contains none of $params.bad ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/bad"
+                ],
+                "name": "$params.bad",
+                "outcome": "unusable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/prs/0"
+                ],
+                "name": "prs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "labels": [
+                      "a"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "message": "$params.bad is [], which isn't a list with at least one value",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "b",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/bad"
+                    ],
+                    "name": "$params.bad",
+                    "outcome": "unusable",
+                    "value": []
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/b/assert"
+                ],
+                "message": "$params.bad is [], which isn't a list with at least one value",
+                "name": "pr.labels does not contain all of $params.bad ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/bad"
+                ],
+                "name": "$params.bad",
+                "outcome": "unusable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/prs/0"
+                ],
+                "name": "prs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "labels": [
+                      "a"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "message": "$params.bad is [], which isn't a list with at least one value",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "an empty list from a ref after contains ... of, ignoring case",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "a": "l contains all of $params.vs ignoring case",
+            "b": "l contains none of $params.vs ignoring case",
+            "c": "l contains some of $input.vs ignoring case",
+            "d": "l does not contain all of $params.vs ignoring case"
+          }
+        }
+      }
+    },
+    "params": {
+      "vs": []
+    },
+    "cases": [
+      {
+        "description": "says the list isn't one with at least one value",
+        "rules": [
+          "contains.value",
+          "problems.all_said"
+        ],
+        "input": {
+          "vs": [],
+          "things": [
+            {
+              "id": "t1",
+              "l": [
+                "Bug"
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "a",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/l"
+                    ],
+                    "name": "l",
+                    "outcome": "usable",
+                    "value": [
+                      "Bug"
+                    ]
+                  },
+                  {
+                    "locations": [
+                      "$params:/vs"
+                    ],
+                    "name": "$params.vs",
+                    "outcome": "unusable",
+                    "value": []
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/a"
+                ],
+                "message": "$params.vs is [], which isn't a list with at least one value",
+                "name": "l contains all of $params.vs ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/l"
+                ],
+                "name": "l",
+                "outcome": "usable",
+                "value": [
+                  "Bug"
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/vs"
+                ],
+                "name": "$params.vs",
+                "outcome": "unusable",
+                "value": []
+              }
+            ],
+            "message": "$params.vs is [], which isn't a list with at least one value",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "b",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/l"
+                    ],
+                    "name": "l",
+                    "outcome": "usable",
+                    "value": [
+                      "Bug"
+                    ]
+                  },
+                  {
+                    "locations": [
+                      "$params:/vs"
+                    ],
+                    "name": "$params.vs",
+                    "outcome": "unusable",
+                    "value": []
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/b"
+                ],
+                "message": "$params.vs is [], which isn't a list with at least one value",
+                "name": "l contains none of $params.vs ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/l"
+                ],
+                "name": "l",
+                "outcome": "usable",
+                "value": [
+                  "Bug"
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/vs"
+                ],
+                "name": "$params.vs",
+                "outcome": "unusable",
+                "value": []
+              }
+            ],
+            "message": "$params.vs is [], which isn't a list with at least one value",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/l"
+                    ],
+                    "name": "l",
+                    "outcome": "usable",
+                    "value": [
+                      "Bug"
+                    ]
+                  },
+                  {
+                    "locations": [
+                      "/vs"
+                    ],
+                    "name": "$input.vs",
+                    "outcome": "unusable",
+                    "value": []
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "$input.vs is [], which isn't a list with at least one value",
+                "name": "l contains some of $input.vs ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/l"
+                ],
+                "name": "l",
+                "outcome": "usable",
+                "value": [
+                  "Bug"
+                ]
+              },
+              {
+                "locations": [
+                  "/vs"
+                ],
+                "name": "$input.vs",
+                "outcome": "unusable",
+                "value": []
+              }
+            ],
+            "message": "$input.vs is [], which isn't a list with at least one value",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "d",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/l"
+                    ],
+                    "name": "l",
+                    "outcome": "usable",
+                    "value": [
+                      "Bug"
+                    ]
+                  },
+                  {
+                    "locations": [
+                      "$params:/vs"
+                    ],
+                    "name": "$params.vs",
+                    "outcome": "unusable",
+                    "value": []
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/d"
+                ],
+                "message": "$params.vs is [], which isn't a list with at least one value",
+                "name": "l does not contain all of $params.vs ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/l"
+                ],
+                "name": "l",
+                "outcome": "usable",
+                "value": [
+                  "Bug"
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/vs"
+                ],
+                "name": "$params.vs",
+                "outcome": "unusable",
+                "value": []
+              }
+            ],
+            "message": "$params.vs is [], which isn't a list with at least one value",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "says the list first and then the field that is null",
+        "rules": [
+          "contains.value",
+          "problems.all_said",
+          "problems.item_order"
+        ],
+        "input": {
+          "vs": [],
+          "things": [
+            {
+              "id": "t1",
+              "l": null
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "a",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/l"
+                    ],
+                    "name": "l",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/vs"
+                    ],
+                    "name": "$params.vs",
+                    "outcome": "unusable",
+                    "value": []
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/a"
+                ],
+                "message": "$params.vs is [], which isn't a list with at least one value, and l is null",
+                "name": "l contains all of $params.vs ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/l"
+                ],
+                "name": "l",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "$params:/vs"
+                ],
+                "name": "$params.vs",
+                "outcome": "unusable",
+                "value": []
+              }
+            ],
+            "message": "$params.vs is [], which isn't a list with at least one value, and l is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "b",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/l"
+                    ],
+                    "name": "l",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/vs"
+                    ],
+                    "name": "$params.vs",
+                    "outcome": "unusable",
+                    "value": []
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/b"
+                ],
+                "message": "$params.vs is [], which isn't a list with at least one value, and l is null",
+                "name": "l contains none of $params.vs ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/l"
+                ],
+                "name": "l",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "$params:/vs"
+                ],
+                "name": "$params.vs",
+                "outcome": "unusable",
+                "value": []
+              }
+            ],
+            "message": "$params.vs is [], which isn't a list with at least one value, and l is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/l"
+                    ],
+                    "name": "l",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/vs"
+                    ],
+                    "name": "$input.vs",
+                    "outcome": "unusable",
+                    "value": []
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "$input.vs is [], which isn't a list with at least one value, and l is null",
+                "name": "l contains some of $input.vs ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/l"
+                ],
+                "name": "l",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/vs"
+                ],
+                "name": "$input.vs",
+                "outcome": "unusable",
+                "value": []
+              }
+            ],
+            "message": "$input.vs is [], which isn't a list with at least one value, and l is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "d",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/l"
+                    ],
+                    "name": "l",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/vs"
+                    ],
+                    "name": "$params.vs",
+                    "outcome": "unusable",
+                    "value": []
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/d"
+                ],
+                "message": "$params.vs is [], which isn't a list with at least one value, and l is null",
+                "name": "l does not contain all of $params.vs ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/l"
+                ],
+                "name": "l",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "$params:/vs"
+                ],
+                "name": "$params.vs",
+                "outcome": "unusable",
+                "value": []
+              }
+            ],
+            "message": "$params.vs is [], which isn't a list with at least one value, and l is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a field before contains and a value after it that are both missing or null, ignoring case",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "a": "l contains x ignoring case",
+            "b": "l contains all of $params.vs ignoring case",
+            "c": "l contains \"B\" followed by x ignoring case"
+          }
+        }
+      }
+    },
+    "params": {},
+    "cases": [
+      {
+        "description": "says both, the missing one first",
+        "rules": [
+          "message.cause",
+          "problems.all_said",
+          "problems.item_order"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "l": null
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "a",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/l"
+                    ],
+                    "name": "l",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "x",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/a"
+                ],
+                "message": "x is missing, and l is null",
+                "name": "l contains x ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/l"
+                ],
+                "name": "l",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "x",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "x is missing, and l is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "b",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/l"
+                    ],
+                    "name": "l",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.vs",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/b"
+                ],
+                "message": "$params.vs is missing, and l is null",
+                "name": "l contains all of $params.vs ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/l"
+                ],
+                "name": "l",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.vs",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.vs is missing, and l is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/l"
+                    ],
+                    "name": "l",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "x",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "x is missing, and l is null",
+                "name": "l contains \"B\" followed by x ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/l"
+                ],
+                "name": "l",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "x",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "x is missing, and l is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "says both, the missing one first, when the field is the missing one",
+        "rules": [
+          "message.cause",
+          "problems.all_said",
+          "problems.item_order"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "x": null
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "a",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "l",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/x"
+                    ],
+                    "name": "x",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/a"
+                ],
+                "message": "l is missing, and x is null",
+                "name": "l contains x ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "l",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/x"
+                ],
+                "name": "x",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "l is missing, and x is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "b",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "l",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.vs",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/b"
+                ],
+                "message": "$params.vs is missing, and l is missing",
+                "name": "l contains all of $params.vs ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "l",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.vs",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.vs is missing, and l is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "l",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/x"
+                    ],
+                    "name": "x",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "l is missing, and x is null",
+                "name": "l contains \"B\" followed by x ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "l",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/x"
+                ],
+                "name": "x",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "l is missing, and x is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a field before contains that is missing or null, beside a value after it that isn't text, ignoring case",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "a": "l contains x ignoring case",
+            "b": "l contains $params.x ignoring case",
+            "c": "l contains \"B\" followed by x ignoring case"
+          }
+        }
+      }
+    },
+    "params": {
+      "x": 3
+    },
+    "cases": [
+      {
+        "description": "says the value first and then the field that is null",
+        "rules": [
+          "text.not_text",
+          "problems.all_said",
+          "problems.item_order"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "l": null,
+              "x": 3
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "a",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/l"
+                    ],
+                    "name": "l",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/x"
+                    ],
+                    "name": "x",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/a"
+                ],
+                "message": "x is 3, which isn't text, and l is null",
+                "name": "l contains x ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/l"
+                ],
+                "name": "l",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/x"
+                ],
+                "name": "x",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "x is 3, which isn't text, and l is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "b",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/l"
+                    ],
+                    "name": "l",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/x"
+                    ],
+                    "name": "$params.x",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/b"
+                ],
+                "message": "$params.x is 3, which isn't text, and l is null",
+                "name": "l contains $params.x ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/l"
+                ],
+                "name": "l",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "$params:/x"
+                ],
+                "name": "$params.x",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "$params.x is 3, which isn't text, and l is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/l"
+                    ],
+                    "name": "l",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/x"
+                    ],
+                    "name": "x",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "x is 3, which isn't text, and l is null",
+                "name": "l contains \"B\" followed by x ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/l"
+                ],
+                "name": "l",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/x"
+                ],
+                "name": "x",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "x is 3, which isn't text, and l is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "says the value first and then the field that is missing",
+        "rules": [
+          "text.not_text",
+          "problems.all_said",
+          "problems.item_order"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "x": 3
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "a",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "l",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/x"
+                    ],
+                    "name": "x",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/a"
+                ],
+                "message": "x is 3, which isn't text, and l is missing",
+                "name": "l contains x ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "l",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/x"
+                ],
+                "name": "x",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "x is 3, which isn't text, and l is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "b",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "l",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/x"
+                    ],
+                    "name": "$params.x",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/b"
+                ],
+                "message": "$params.x is 3, which isn't text, and l is missing",
+                "name": "l contains $params.x ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "l",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "$params:/x"
+                ],
+                "name": "$params.x",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "$params.x is 3, which isn't text, and l is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "l",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/x"
+                    ],
+                    "name": "x",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "x is 3, which isn't text, and l is missing",
+                "name": "l contains \"B\" followed by x ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "l",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/x"
+                ],
+                "name": "x",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "x is 3, which isn't text, and l is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
