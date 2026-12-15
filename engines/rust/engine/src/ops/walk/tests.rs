@@ -797,6 +797,45 @@ fn an_item_says_its_own_value_beside_a_count_of_a_root_it_cant_read() {
     );
 }
 
+fn whose_roots_said(sentence: &str, params: Value) -> Vec<(Cause, String)> {
+    let Check::Walk(walk_check) = lowered(sentence) else {
+        panic!("{sentence} is not every or some");
+    };
+    let subject = json!({"items": []});
+    let input = json!({});
+    let context = ctx(&subject, &input, Some(&params));
+    whose_roots(&walk_check, &outer(&context), false)
+        .into_iter()
+        .map(|root| (root.cause, root.text))
+        .collect()
+}
+
+#[test]
+fn a_root_read_through_the_items_own_key_on_the_value_side_of_a_whose_is_read_before_any_item() {
+    for sentence in [
+        "every items whose v is in $params.m named by key, if any, exists",
+        "every items whose tags contains $params.m named by key, if any, exists",
+        "every items whose v is $params.m named by key, if any, exists",
+        "every items whose v is at least $params.m named by key, if any, exists",
+        "every items whose v is one of $params.m named by key, if any, exists",
+    ] {
+        for (params, said) in [
+            (json!({}), (Cause::Absent, "$params.m is missing")),
+            (json!({"m": null}), (Cause::Null, "$params.m is null")),
+            (
+                json!({"m": 3}),
+                (Cause::Unusable, "$params.m is 3, which isn't an object"),
+            ),
+        ] {
+            assert_eq!(
+                whose_roots_said(sentence, params.clone()),
+                [(said.0, said.1.to_string())],
+                "{sentence} {params}"
+            );
+        }
+    }
+}
+
 fn judged(sentence: &str, items: Value, params: Value) -> Vec<Option<(Cause, String)>> {
     let Check::Walk(walk_check) = lowered(sentence) else {
         panic!("{sentence} is not every or some");
