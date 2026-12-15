@@ -112,6 +112,35 @@ test_is_ignoring_case_fails_as_unusable_on_a_value_that_isnt_text_on_either_side
 	}
 }
 
+test_starts_with_ends_with_and_is_alphabetically_ignoring_the_words_compare_the_prepared_texts if {
+	every row in [
+		["starts_with", "  Release/2.1", "release/", "case and surrounding spaces", true],
+		["starts_with", "  Release/2.1", "release/", "case", false],
+		["starts_with", "release/2.1", "release ", "surrounding spaces", true],
+		["ends_with", "Release/2.1 ", "/2.1", "surrounding spaces", true],
+		["not_starts_with", "Release", "rel", "case", false],
+		["not_ends_with", "Release", "SE", "case", false],
+		["alphabetically_before", "apple", "Banana", "case", true],
+		["alphabetically_before", "apple", "APPLE", "case", false],
+		["alphabetically_lte", "apple", "APPLE", "case", true],
+		["alphabetically_gte", " b", "A", "surrounding spaces", true],
+		["alphabetically_after", "_x", "Ab", "case", false],
+	] {
+		check := {"op": "compare", "left": ["x"], "cmp": row[0], "right": {"literal": row[2]}, "ignoring": row[3]}
+		ergo._leaf_passed(check, {"x": row[1]}) == row[4]
+	}
+}
+
+test_starts_with_and_is_alphabetically_ignoring_the_words_fail_as_unusable_on_a_value_that_isnt_text_on_either_side if {
+	every cmp in ["starts_with", "not_ends_with", "alphabetically_before", "alphabetically_gte"] {
+		check := {"op": "compare", "left": ["x"], "cmp": cmp, "right": ["y"], "ignoring": "case"}
+		every subj in [{"x": 3, "y": "3"}, {"x": "3", "y": 3}, {"x": ["a"], "y": "a"}, {"x": "a", "y": {"a": 1}}] {
+			not ergo._leaf_passed(check, subj)
+			ergo._unusable_states(check, subj) == {"unusable"}
+		}
+	}
+}
+
 test_in_ignoring_case_compares_the_prepared_texts if {
 	check := {"op": "in", "path": ["x"], "values": ["in progress", "done"], "ignoring": "case and surrounding spaces"}
 	ergo._leaf_passed(check, {"x": " IN Progress "})
