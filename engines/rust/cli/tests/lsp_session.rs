@@ -323,6 +323,113 @@ fn json_that_does_not_parse_gets_one_underline_where_the_parser_stopped() {
     assert_eq!(editor.shut_down(), 0);
 }
 
+fn underline(editor: &mut Editor, uri: &str, text: &str) -> (String, (u64, u64), (u64, u64)) {
+    editor.open(uri, text);
+    let found = editor.diagnostics(uri);
+    assert_eq!(found.len(), 1, "{found:?}");
+    let end = &found[0]["range"]["end"];
+    (
+        found[0]["message"].as_str().unwrap().to_string(),
+        start_of(&found[0]),
+        (
+            end["line"].as_u64().unwrap(),
+            end["character"].as_u64().unwrap(),
+        ),
+    )
+}
+
+#[test]
+fn a_control_character_is_underlined_on_the_line_its_message_names() {
+    let mut editor = Editor::started();
+    let text = format!("ergo_spec: {SPEC}\na: 1\nb: 2\nc: 3\nd: 4\ne: 5\nx: \"a\u{1}b\"\n");
+    assert_eq!(
+        underline(&mut editor, "file:///work/control.ergo.yaml", &text),
+        (
+            "isn't valid YAML: line 7 holds the control character U+0001, which YAML doesn't allow"
+                .to_string(),
+            (6, 5),
+            (6, 8)
+        )
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn an_ergo_spec_after_a_quoted_value_the_engine_indents_again_is_underlined_where_it_is_written() {
+    let mut editor = Editor::started();
+    let text = "x: \"a\nb\"\nergo_spec: v0.8\nrequirements: {}\n";
+    assert_eq!(
+        underline(&mut editor, "file:///work/quoted.ergo.yaml", text),
+        (
+            format!("unsupported version v0.8, expected {SPEC}"),
+            (2, 0),
+            (2, 15)
+        )
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn an_ergo_spec_after_a_json_key_with_an_escaped_emoji_is_underlined_on_its_member() {
+    let mut editor = Editor::started();
+    let text = r#"{"\ud83c\udf75": 1, "ergo_spec": "v0.8"}"#;
+    assert_eq!(
+        underline(&mut editor, "file:///work/escaped.ergo.json", text),
+        (
+            format!("unsupported version v0.8, expected {SPEC}"),
+            (0, 20),
+            (0, 39)
+        )
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn yaml_with_a_next_line_character_is_underlined_where_its_message_points() {
+    let mut editor = Editor::started();
+    let text = format!("ergo_spec: {SPEC}\nx: a\u{85}y: [\n");
+    assert_eq!(
+        underline(&mut editor, "file:///work/next-line.ergo.yaml", &text),
+        (
+            "isn't valid YAML: while parsing a node, did not find expected node content at byte 31 line 4 column 1"
+                .to_string(),
+            (2, 0),
+            (2, 0)
+        )
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn an_ergo_spec_a_merge_key_brings_in_is_underlined_on_that_merge_key() {
+    let mut editor = Editor::started();
+    let text = "requirements: {}\nbase: &b\n  ergo_spec: v0.8\n<<: *b\n";
+    assert_eq!(
+        underline(&mut editor, "file:///work/merge.ergo.yaml", text),
+        (
+            format!("unsupported version v0.8, expected {SPEC}"),
+            (3, 0),
+            (3, 6)
+        )
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_value_json_can_not_hold_is_underlined_where_it_is_written() {
+    let mut editor = Editor::started();
+    let text = format!("ergo_spec: {SPEC}\nlimit: .inf\n");
+    assert_eq!(
+        underline(&mut editor, "file:///work/inf.ergo.yaml", &text),
+        (
+            "is valid YAML that JSON can't hold: .inf isn't a JSON number".to_string(),
+            (1, 7),
+            (1, 11)
+        )
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
 #[test]
 fn a_file_that_goes_from_broken_to_valid_and_back_gets_its_underlines_cleared_and_back() {
     let mut editor = Editor::started();
