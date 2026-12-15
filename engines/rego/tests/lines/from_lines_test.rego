@@ -261,3 +261,7 @@ test_a_name_mentions_a_part_by_its_exact_text_at_any_place_it_appears if {
 	ergo._mentions("nothing here", ["x", "here"])
 	not ergo._mentions("d", ["dd"])
 }
+
+test_every_list_phrase_op_is_in_the_ops_that_keep_the_second_walk_read if {
+	count((ergo._list_phrase_ops | ergo._single_contain_ops) - ergo._list_cmps) == 0
+}
