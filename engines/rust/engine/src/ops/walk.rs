@@ -1223,7 +1223,28 @@ pub(super) fn item_own(
         outside(path) || root_key(path) || super::key_base::of_path(path, false, &focus).is_some()
     };
     let mut item = Clause::item(&name, Cause::Satisfied, String::new(), Vec::new());
-    let alone = stood_in(check, &focus, blocked)
+    let keyed_root = check
+        .paths()
+        .into_iter()
+        .chain(listed_refs(check))
+        .any(|path| {
+            root_key(path)
+                || super::key_base::of_path(path, false, &focus).is_some()
+                || path.steps.iter().any(|step| {
+                    matches!(step, Step::Field(key) | Step::Ref(key)
+                        if matches!(key.start, Start::Subject | Start::Own))
+                })
+        });
+    let hidden = !keyed_root
+        && root_hides_items(check)
+        && check
+            .paths()
+            .into_iter()
+            .chain(listed_refs(check))
+            .any(blocked);
+    let alone = (!hidden)
+        .then(|| stood_in(check, &focus, blocked))
+        .flatten()
         .map(|alone| (run_check(&alone, &focus), alone))
         .filter(|(verdict, _)| verdict.cause.is_failure());
     let on_item = |path: &Path| {
@@ -1336,6 +1357,26 @@ fn roots_written_in(check: &Check, focus: &Ctx, blocked: impl Fn(&Path) -> bool)
             }))
         }
         _ => None,
+    }
+}
+
+fn root_hides_items(check: &Check) -> bool {
+    use super::compare::Cmp;
+    use super::lists::{Right, Wanted};
+    match check {
+        Check::Compare(compare) => matches!(
+            compare.cmp,
+            Cmp::StartsWith
+                | Cmp::EndsWith
+                | Cmp::NotStartsWith
+                | Cmp::NotEndsWith
+                | Cmp::AlphabeticallyBefore
+                | Cmp::AlphabeticallyAfter
+                | Cmp::AlphabeticallyOnOrBefore
+                | Cmp::AlphabeticallyOnOrAfter
+        ),
+        Check::Contains(contains) => matches!(contains.wanted, Wanted::One(Right::Ref(_))),
+        _ => false,
     }
 }
 

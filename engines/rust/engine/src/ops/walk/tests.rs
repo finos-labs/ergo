@@ -1586,15 +1586,22 @@ fn a_walk_item_beside_a_key_it_cant_read_holds_the_value_before_the_key_with_the
 fn a_walk_row_says_a_root_its_items_cant_read_before_them() {
     assert_eq!(
         said_row(
-            "every es whose v contains $params.x is an object",
+            "every es whose v is in $params.x is an object",
             json!({"es": [{}, {"v": []}, {"v": 3}]}),
             json!({}),
         ),
         (
-            Cause::Unusable,
-            "$params.x is missing; item 1 of es: v is missing; item 3 of es: v is 3, which isn't a list"
-                .to_string()
+            Cause::Absent,
+            "$params.x is missing; item 1 of es: v is missing".to_string()
         )
+    );
+    assert_eq!(
+        said_row(
+            "every es whose v contains $params.x is an object",
+            json!({"es": [{}, {"v": []}, {"v": 3}]}),
+            json!({}),
+        ),
+        (Cause::Absent, "$params.x is missing".to_string())
     );
 }
 
