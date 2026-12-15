@@ -107,6 +107,19 @@ test_a_list_after_is_in_ignoring_case_names_each_item_that_isnt_text_in_list_ord
 	ergo._message(ref, {"x": "a"}, "unusable") == `$params.l is "s", which isn't a list` with data.ergo_params as {"l": "s"}
 }
 
+test_a_list_before_contains_ignoring_case_names_each_item_that_isnt_text_in_list_order if {
+	every check in [
+		{"op": "includes", "path": ["labels"], "value": "bug", "ignoring": "case"},
+		{"op": "excludes", "path": ["labels"], "values": ["bug"], "ignoring": "case"},
+		{"op": "not_includes_all", "path": ["labels"], "values": ["bug"], "ignoring": "case"},
+	] {
+		ergo._message(check, {"labels": ["bug", null]}, "null") == "item 2 of labels is null"
+		ergo._message(check, {"labels": ["bug", 3]}, "unusable") == "item 2 of labels is 3, which isn't text"
+		ergo._message(check, {"labels": [null, " BUG", 4]}, "unusable") == "item 1 of labels is null; item 3 of labels is 4, which isn't text"
+		ergo._message(check, {"labels": "bug"}, "unusable") == `labels is "bug", which isn't a list`
+	}
+}
+
 test_a_list_walked_from_the_input_after_is_in_ignoring_case_names_each_item_it_cant_use_as_the_walk_names_it if {
 	ref := {"op": "in", "path": ["x"], "values": {"ref": ["$$input[]", "cs", "name"]}, "ignoring": "case"}
 	ergo._message(ref, {"x": "a"}, "unusable") == "item 1 of $input.cs: name is null; item 3 of $input.cs: name is true, which isn't text" with data.ergo_document as {"cs": [{"name": null}, {"name": "a"}, {"name": true}]}
