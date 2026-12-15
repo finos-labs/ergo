@@ -2275,7 +2275,11 @@ fn whose_roots(walk: &Walk, outer: &Ctx, failing: bool) -> Vec<Clause> {
     }
     let keyed = whose
         .iter()
-        .filter_map(|check| check.left_path())
+        .flat_map(|check| {
+            let mut paths = check.paths();
+            paths.extend(super::lists::right_paths(check));
+            paths
+        })
         .filter_map(|path| super::key_base::base_of(path, true, outer))
         .map(|(name, text, cause)| Clause::root(&name, cause, text))
         .collect();
