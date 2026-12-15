@@ -7,6 +7,7 @@ mod parse;
 mod print;
 mod problems;
 mod rules;
+mod suggest;
 mod tokens;
 mod tree;
 mod words;
@@ -22,6 +23,7 @@ pub use rules::{
     SUBJECT_MARK, check_problems, check_self_problems, example_for_problems, for_problems,
     from_problems, from_self_problems, unread_aliases, when_problems,
 };
+pub use suggest::{LineKind, Suggestions, suggest};
 pub use tokens::{
     Token, TokenKind, check_tokens, example_for_tokens, for_tokens, from_tokens, path_tokens,
     when_tokens,
