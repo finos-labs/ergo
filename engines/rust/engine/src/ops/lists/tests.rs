@@ -1902,17 +1902,90 @@ fn contains_ignoring_says_the_field_and_then_the_items_of_a_list_on_the_right() 
 }
 
 #[test]
-fn contains_ignoring_says_only_a_value_on_the_right_that_is_missing_or_null() {
+fn contains_ignoring_says_only_what_is_missing_or_null_beside_a_value_on_the_right_that_is() {
     for (subject, said) in [
         (json!({"labels": ["a", 3]}), "wanted is missing"),
         (
             json!({"labels": ["a", 3], "wanted": null}),
             "wanted is null",
         ),
+        (json!({"labels": "bug"}), "wanted is missing"),
     ] {
         assert_eq!(
             text_problems_of("labels contains wanted ignoring case", subject, None),
             Some(vec![said.to_string()])
+        );
+    }
+}
+
+#[test]
+fn contains_ignoring_says_the_roots_worst_cause_first_and_then_by_name_before_the_items() {
+    let said = |sentence, subject, params| text_problems_of(sentence, subject, params).unwrap();
+    let all = "l contains all of $params.vs ignoring case";
+    for (sentence, subject, params, want) in [
+        (
+            "l contains x ignoring case",
+            json!({"l": null}),
+            None,
+            vec!["x is missing", "l is null"],
+        ),
+        (
+            "l contains x ignoring case",
+            json!({"x": null}),
+            None,
+            vec!["l is missing", "x is null"],
+        ),
+        (
+            "l contains x ignoring case",
+            json!({"l": null, "x": null}),
+            None,
+            vec!["l is null", "x is null"],
+        ),
+        (
+            "l contains \"B\" followed by x ignoring case",
+            json!({"l": null}),
+            None,
+            vec!["x is missing", "l is null"],
+        ),
+        (all, json!({}), Some(json!({})), vec!["$params.vs is missing", "l is missing"]),
+        (
+            all,
+            json!({"l": null}),
+            Some(json!({"vs": []})),
+            vec![
+                "$params.vs is [], which isn't a list with at least one value",
+                "l is null",
+            ],
+        ),
+        (
+            all,
+            json!({"l": null}),
+            Some(json!({"vs": 3})),
+            vec!["$params.vs is 3, which isn't a list", "l is null"],
+        ),
+        (
+            all,
+            json!({"l": null}),
+            Some(json!({"vs": [3]})),
+            vec!["l is null", "item 1 of $params.vs is 3, which isn't text"],
+        ),
+        (
+            "l contains x ignoring case",
+            json!({"l": ["a", 3], "x": 3}),
+            None,
+            vec!["x is 3, which isn't text", "item 2 of l is 3, which isn't text"],
+        ),
+        (
+            "l contains x ignoring case",
+            json!({"l": "bug", "x": 3}),
+            None,
+            vec!["l is \"bug\", which isn't a list", "x is 3, which isn't text"],
+        ),
+    ] {
+        assert_eq!(
+            said(sentence, subject.clone(), params.clone()),
+            want.into_iter().map(String::from).collect::<Vec<_>>(),
+            "{sentence} on {subject} with {params:?}"
         );
     }
 }
