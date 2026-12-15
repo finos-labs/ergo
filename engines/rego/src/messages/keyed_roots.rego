@@ -51,7 +51,7 @@ _keyed_list(check) := k if {
 	k := _keyed_side(object.get(check, "left", null), object.get(check, "right", null))
 }
 
-_keyed_side(side, other) := {"path": side.count_of, "clause": c, "count": true} if {
+_keyed_side(side, other) := {"path": side.count_of, "clause": c} if {
 	is_object(side)
 	is_array(object.get(side, "whose", null))
 	object.keys(side) == {"count_of", "text", "whose"}
