@@ -149,10 +149,12 @@ fn an_empty_list_fails_as_value_unless_if_any_or_a_tally_skips_it() {
         Options {
             if_any: true,
             empty_adds_nothing: false,
+            positioned: false,
         },
         Options {
             if_any: false,
             empty_adds_nothing: true,
+            positioned: false,
         },
     ] {
         let (items, failures, _) = walked(subject.clone(), &["xs", "a"], options);

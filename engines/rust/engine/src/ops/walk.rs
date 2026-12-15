@@ -85,6 +85,7 @@ impl Seg {
 pub struct Options {
     pub if_any: bool,
     pub empty_adds_nothing: bool,
+    pub positioned: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -488,9 +489,14 @@ pub(super) fn walk_kept<'a>(
     let mut raws: Vec<Raw> = Vec::new();
     for level in 0..=total {
         let seg = segs.get(level);
-        let walks_here = entries.iter().any(|entry| {
-            entry.val.array().is_some() && seg.map_or(!member, |seg| !matches!(seg, Seg::Index(_)))
-        });
+        let held_at_start = options.positioned
+            && level == leading.len()
+            && seg.is_some_and(|seg| !matches!(seg, Seg::Index(_)));
+        let walks_here = !held_at_start
+            && entries.iter().any(|entry| {
+                entry.val.array().is_some()
+                    && seg.map_or(!member, |seg| !matches!(seg, Seg::Index(_)))
+            });
         if walks_here {
             walked.insert(level);
             let inside = path::leading_steps(&path.start).len();
@@ -556,13 +562,18 @@ pub(super) fn walk_kept<'a>(
         raws.extend(found);
     }
     if walked.is_empty() && (!member || stops_early) {
+        let held = |segs: &Vec<Seg>, val: &Val| {
+            options.positioned && segs.len() == leading.len() && val.array().is_some()
+        };
         let stopped = trail
             .iter()
-            .find(|(_, val, _)| !val.container())
+            .find(|(segs, val, _)| held(segs, val) || !val.container())
             .or(trail.last());
         if let Some((stop_segs, val, location)) = stopped {
             raws.push(Raw {
-                kind: if matches!(val.shown(), Value::Object(_)) {
+                kind: if held(stop_segs, val) {
+                    "an object"
+                } else if matches!(val.shown(), Value::Object(_)) {
                     "a list"
                 } else {
                     "a list or an object"
@@ -571,6 +582,8 @@ pub(super) fn walk_kept<'a>(
                 unaliased: false,
                 cause: if val.gone() {
                     val.cause()
+                } else if held(stop_segs, val) && !matches!(path.start, Start::Part(_)) {
+                    Cause::NotAnObject
                 } else {
                     Cause::Unusable
                 },
@@ -1837,6 +1850,7 @@ fn along<'a>(walk: &Walk, listed: &Walked<'a>, ctx: &Ctx<'a>) -> Option<Walked<'
         Options {
             if_any: walk.if_any,
             empty_adds_nothing: false,
+            positioned: false,
         },
         Some((level, &kept)),
     );
@@ -2031,6 +2045,7 @@ fn read_row(walk: &Walk, ctx: &Ctx) -> Run {
     let options = Options {
         if_any: walk.if_any,
         empty_adds_nothing: false,
+        positioned: false,
     };
     let walked = self::walk(&walk.path, &outer, options);
     let walked = match walk.field.as_ref().filter(|field| keyed(field)) {
@@ -2367,6 +2382,7 @@ pub fn walks_nothing(walk: &Walk, ctx: &Ctx) -> bool {
         Options {
             if_any: walk.if_any,
             empty_adds_nothing: false,
+            positioned: false,
         },
     );
     walked.unreadable.is_none() && walked.failures.is_empty() && walked.items.is_empty()
