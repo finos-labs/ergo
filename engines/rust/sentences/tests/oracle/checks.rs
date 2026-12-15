@@ -19810,6 +19810,24 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ("item 1 of pl.v as n", "item 1 of pl.v as n", &[], &[]),
     ("last of $input.xs as n", "last of $input.xs as n", &[], &[]),
     ("last of pl.v as n", "last of pl.v as n", &[], &[]),
+    (
+        "every xs as x, every $input.ys as n",
+        "every xs as x, every $input.ys as n",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as x, item 1 of $input.ys as n",
+        "every xs as x, item 1 of $input.ys as n",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as x, last of $input.ys as n",
+        "every xs as x, last of $input.ys as n",
+        &[],
+        &[],
+    ),
 ];
 
 pub const FOR_ERRORS: &[(&str, &[&str])] = &[
