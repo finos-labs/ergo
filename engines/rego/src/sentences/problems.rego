@@ -58,7 +58,14 @@ _s_text_phrase_ops := {
 	"is alphabetically before", "is alphabetically after", "is alphabetically on or before", "is alphabetically on or after",
 }
 
-_s_ignoring_list_op := {"is one of": "is in", "is not one of": "is not in"}
+_s_ignoring_list_op := {
+	"is one of": "is in",
+	"is not one of": "is not in",
+	"contains all of": "contains all of",
+	"contains none of": "contains none of",
+	"contains some of": "contains some of",
+	"does not contain all of": "does not contain all of",
+}
 
 _s_ignoring_long_list_path(node) if {
 	node.op in object.keys(_s_ignoring_list_op)
