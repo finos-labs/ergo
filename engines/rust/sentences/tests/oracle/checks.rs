@@ -14413,6 +14413,43 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "count of tests whose v is in pm named by key is 0",
+        "count of tests whose v is in pm named by key is 0",
+        &[],
+        &[],
+    ),
+    (
+        "every tests whose tags contains pm named by key, if any, exists",
+        "every tests whose tags contains pm named by key, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "every tests whose v is in pm named by key, if any, exists",
+        "every tests whose v is in pm named by key, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "every tests whose v is one of pm named by key, if any, exists",
+        "every tests whose v is in pm named by key, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "every tests whose v is pm named by key, if any, exists",
+        "every tests whose v equals pm named by key, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "every y.tests whose v is in y.m named by key, if any, exists",
+        "every y.tests whose v is in y.m named by key, if any, exists",
+        &[],
+        &[],
+    ),
+    ("t.v exists", "t.v exists", &[], &[]),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -19825,6 +19862,12 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every xs as x, last of $input.ys as n",
         "every xs as x, last of $input.ys as n",
+        &[],
+        &[],
+    ),
+    (
+        "every tests whose v is in pm named by key, if any, as t",
+        "every tests whose v is in pm named by key, if any, as t",
         &[],
         &[],
     ),
