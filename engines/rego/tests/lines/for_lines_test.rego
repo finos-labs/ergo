@@ -848,12 +848,12 @@ test_a_for_sentence_that_walks_builds_its_line_from_the_one_walk_it_is_given if 
 	at_held := ergo._bound({"ergo/subject": held, "$at": {"names": {}}}, "y", {"n": 2}, "/ys/0")
 	r := ergo._walk_row(c, failed) with input as {"ergo/names": at_failed}
 	ergo._for_check_lines(check, held, at_held, {}, 0, c) == []
-	[line] := ergo._for_walk_line(check, 0, c, held, r) with input as {"ergo/names": at_held}
-	line.cause == r.cause
-	line.assertion == "every xs.v is at most y.n"
-	[[i.name, i.value] | some i in line.inputs] == [[x.name, x.value] | some x in r.inputs]
-	[5] in [i.value | some i in line.inputs]
-	line.msg == ergo._m_walk_sentence(c, held, r.cause, r) with input as {"ergo/names": at_held}
+	ergo._for_walk_line(check, 0, c, held, r) == [{
+		"assertion": "every xs.v is at most y.n",
+		"cause": "value",
+		"inputs": [{"locations": ["/ys/0/n"], "name": "y.n", "value": 2}, {"locations": ["~~/xs/0/v", "~~/xs/1/v"], "name": "xs[].v", "value": [1, 5]}],
+		"msg": ["item 2 of xs: v is 5, and y.n is 2"],
+	}] with input as {"ergo/names": at_held}
 	ergo._for_walk_line(check, 0, c, failed, object.union(r, {"cause": "satisfied"})) == [] with input as {"ergo/names": at_failed}
 }
 
