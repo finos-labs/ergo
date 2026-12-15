@@ -103,3 +103,14 @@ test_an_empty_list_from_a_ref_after_contains_of_ignoring_case_isnt_a_list_with_a
 	}
 	ergo._m_ref_list_fault({"op": "in", "path": ["x"], "values": {"ref": ["$$params[]", "vs"]}, "ignoring": "case"}) == [] with data.ergo_params as {"vs": []}
 }
+
+test_a_field_that_cant_be_read_is_said_beside_an_empty_list_from_a_ref_after_contains_of_ignoring_case if {
+	every op in ["includes", "excludes", "includes_some", "not_includes_all"] {
+		check := {"op": op, "path": ["labels"], "values": {"ref": ["$$params[]", "vs"]}, "ignoring": "case"}
+		[p.text | some p in ergo._m_text_side_said({"labels": null}, check)] == ["labels is null"] with data.ergo_params as {"vs": []}
+		[p.text | some p in ergo._m_text_side_said({}, check)] == ["labels is missing"] with data.ergo_params as {"vs": []}
+		[p.text | some p in ergo._m_text_side_said({}, check)] == ["labels is missing"] with data.ergo_params as {"vs": 3}
+		ergo._list_flaw(check, {"labels": null}) == {"unusable", "null"} with data.ergo_params as {"vs": []}
+	}
+	ergo._list_flaw({"op": "includes", "path": ["labels"], "values": {"ref": ["$$params[]", "vs"]}, "ignoring": "case"}, {"labels": ["a"]}) == {"null"} with data.ergo_params as {"vs": [null]}
+}
