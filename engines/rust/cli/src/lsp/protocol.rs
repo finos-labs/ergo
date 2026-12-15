@@ -41,18 +41,20 @@ pub fn document<'a>(method: &str, params: Option<&'a Value>) -> Option<Document<
     let params = params?;
     let fields = params.get("textDocument")?.as_object()?;
     let uri = fields.get("uri")?.as_str()?;
-    let version = fields.get("version");
-    let text = match method {
-        "textDocument/didOpen" => Some(fields.get("text")?.as_str()?),
-        "textDocument/didChange" => Some(
-            params
-                .get("contentChanges")?
-                .as_array()?
-                .last()?
-                .get("text")?
-                .as_str()?,
+    let (version, text) = match method {
+        "textDocument/didOpen" => (fields.get("version"), Some(fields.get("text")?.as_str()?)),
+        "textDocument/didChange" => (
+            fields.get("version"),
+            Some(
+                params
+                    .get("contentChanges")?
+                    .as_array()?
+                    .last()?
+                    .get("text")?
+                    .as_str()?,
+            ),
         ),
-        _ => None,
+        _ => (None, None),
     };
     Some(Document { uri, version, text })
 }
