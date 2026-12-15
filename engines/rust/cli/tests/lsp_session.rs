@@ -837,6 +837,58 @@ fn a_valid_sentence_of_every_kind_gets_no_underline() {
     assert_eq!(editor.shut_down(), 0);
 }
 
+#[test]
+fn a_subject_identified_by_a_form_gets_no_underline_and_its_words_are_offered_after_its() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/ids.ergo.yaml";
+    let subject = |name: &str, id: &str| {
+        format!("  {name}:\n    from: every deployments\n    identified_by: {id}\n")
+    };
+    let text = format!(
+        "ergo_spec: {SPEC}\nsubjects:\n{}{}{}{}",
+        subject("a", "its position"),
+        subject("b", "its location"),
+        subject("c", "its value"),
+        subject("d", "its "),
+    );
+    assert_eq!(underlines(&mut editor, uri, &text), []);
+    assert_eq!(
+        labels(&mut editor, uri, 13, 23),
+        ["location", "position", "value"]
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_part_identified_by_a_form_is_underlined_because_a_part_takes_a_path() {
+    let mut editor = Editor::started();
+    let text = format!(
+        "ergo_spec: {SPEC}\nsubjects:\n  d:\n    from: every deployments\n    identified_by: id\n    has:\n      p:\n        from: approvals\n        identified_by: its position\n"
+    );
+    let found = underlines(&mut editor, "file:///work/part-id.ergo.yaml", &text);
+    let starts: Vec<(u64, u64)> = found.iter().map(|(_, start, _)| *start).collect();
+    assert_eq!(starts, [(8, 27)], "{found:?}");
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_part_offers_no_word_a_path_can_not_take() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/part.ergo.yaml";
+    editor.open(
+        uri,
+        &format!(
+            "ergo_spec: {SPEC}\nsubjects:\n  d:\n    from: every deployments \n    identified_by: id \n    has:\n      p: approvals \n      q:\n        from: approvals \n        identified_by: id \n"
+        ),
+    );
+    assert!(labels(&mut editor, uri, 3, 28).contains(&"whose".to_string()));
+    assert_eq!(labels(&mut editor, uri, 4, 22), Vec::<String>::new());
+    assert_eq!(labels(&mut editor, uri, 6, 19), Vec::<String>::new());
+    assert_eq!(labels(&mut editor, uri, 8, 24), Vec::<String>::new());
+    assert_eq!(labels(&mut editor, uri, 9, 26), Vec::<String>::new());
+    assert_eq!(editor.shut_down(), 0);
+}
+
 fn completion(editor: &mut Editor, uri: &str, line: u64, character: u64) -> Vec<Value> {
     let reply = editor.call(
         "textDocument/completion",

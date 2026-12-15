@@ -1,7 +1,7 @@
 use crate::parse::{is_key_char, trim};
 use crate::problems::stop;
 
-/// How a line is read: as a check sentence, a `for` line, a `from` line, an example's `when` line or an example's `for` line.
+/// How a line is read: as a check sentence, a `for` line, a `from` line, a subject's `identified_by`, the path of a part, an example's `when` line or an example's `for` line.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum LineKind {
     /// A check sentence, read as [`parse_check`](crate::parse_check) reads it.
@@ -10,6 +10,10 @@ pub enum LineKind {
     For,
     /// A `from` line, read as [`parse_from`](crate::parse_from) reads it.
     From,
+    /// A subject's `identified_by`: `its location`, `its position`, `its value` or a path, as the `identified-by` rule of `spec/sentences.abnf` reads it.
+    Id,
+    /// A path, as a part of a subject is written, its `from` and its `identified_by` too, read as [`parse_path`](crate::parse_path) reads it.
+    Path,
     /// An example's `when` line, read as [`parse_when`](crate::parse_when) reads it.
     When,
     /// An example's `for` line, read as [`parse_example_for`](crate::parse_example_for) reads it.

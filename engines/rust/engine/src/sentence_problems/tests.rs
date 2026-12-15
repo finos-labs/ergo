@@ -120,6 +120,30 @@ fn a_policy_whose_sentences_all_read_lists_nothing() {
 }
 
 #[test]
+fn a_subject_identified_by_one_of_its_forms_reads_but_a_part_identified_by_one_does_not() {
+    let subject = |id: &str| json!({"from": "every xs", "identified_by": id});
+    let policy = json!({
+        "subjects": {
+            "a": subject("its position"),
+            "b": subject("its   location"),
+            "c": subject(" its value "),
+            "d": {
+                "from": "every xs",
+                "identified_by": "id",
+                "has": {"p": {"from": "ys", "identified_by": "its position"}}
+            }
+        }
+    });
+    assert_eq!(
+        places(&of(&policy)),
+        [(
+            "/subjects/d/has/p/identified_by".to_string(),
+            "doesn't parse".to_string()
+        )]
+    );
+}
+
+#[test]
 fn a_value_that_is_not_text_is_not_a_sentence_problem() {
     let policy = json!({
         "subjects": {"s": {"from": 1, "has": {"p": null}}},
@@ -158,6 +182,7 @@ fn every_sentence_of_a_policy_is_listed_with_its_place_and_how_it_is_read() {
     policy["requirements"]["r"]["checks"]["c"] = json!({"assert": [true]});
     let check = |place: &str| (place.to_string(), s::LineKind::Check);
     let from = |place: &str| (place.to_string(), s::LineKind::From);
+    let path = |place: &str| (place.to_string(), s::LineKind::Path);
     assert_eq!(
         sentences(&policy),
         [
@@ -168,10 +193,10 @@ fn every_sentence_of_a_policy_is_listed_with_its_place_and_how_it_is_read() {
             check("/requirements/r/checks/b/assert/1"),
             ("/requirements/r/checks/b/for".to_string(), s::LineKind::For),
             from("/subjects/s/from"),
-            from("/subjects/s/has/p"),
-            from("/subjects/s/has/q/from"),
-            from("/subjects/s/has/q/identified_by"),
-            from("/subjects/s/identified_by"),
+            path("/subjects/s/has/p"),
+            path("/subjects/s/has/q/from"),
+            path("/subjects/s/has/q/identified_by"),
+            ("/subjects/s/identified_by".to_string(), s::LineKind::Id),
             ("/tests/examples/0/for".to_string(), s::LineKind::ExampleFor),
             ("/tests/examples/0/when".to_string(), s::LineKind::When),
         ]

@@ -103,3 +103,23 @@ fn a_for_line_a_from_line_a_when_line_and_an_example_for_line_offer_their_own_wo
         &["whose"]
     ));
 }
+
+#[test]
+fn an_identified_by_offers_its_forms_after_its_and_its_first_word_at_the_start() {
+    assert_eq!(
+        words(LineKind::Id, "its "),
+        ["location", "position", "value"]
+    );
+    assert_eq!(words(LineKind::Id, "its po"), ["position"]);
+    assert!(has(&words(LineKind::Id, ""), &["its"]));
+    assert!(has(&suggest(LineKind::Id, "").kinds, &["a path"]));
+}
+
+#[test]
+fn an_identified_by_or_a_part_that_reads_whole_offers_no_word_a_path_can_not_take() {
+    assert_eq!(words(LineKind::Id, "build.number "), Vec::<String>::new());
+    assert_eq!(words(LineKind::Path, "approvals "), Vec::<String>::new());
+    assert_eq!(words(LineKind::Path, "its "), Vec::<String>::new());
+    assert!(!has(&words(LineKind::Path, ""), &["every"]));
+    assert!(has(&suggest(LineKind::Path, "").kinds, &["a path"]));
+}

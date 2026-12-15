@@ -41,7 +41,9 @@ pub(crate) fn stop(kind: LineKind, text: &str) -> parse::Stop {
     match kind {
         LineKind::Check => drop(parser.read_check()),
         LineKind::For => drop(parser.read_for(2)),
-        LineKind::From => drop(parser.whole(parser.read_from_line(0))),
+        LineKind::From | LineKind::Id | LineKind::Path => {
+            drop(parser.whole(parser.read_from_line(0)))
+        }
         LineKind::When => drop(parser.read_when()),
         LineKind::ExampleFor => drop(parser.read_example_for(2)),
     }
