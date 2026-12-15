@@ -2436,6 +2436,31 @@ fn a_field_of_the_subject_after_contains_ignoring_case_that_isnt_text_is_a_root_
 }
 
 #[test]
+fn a_root_after_contains_ignoring_case_that_isnt_text_beside_a_list_that_cant_be_read_fails_as_the_worst_of_both()
+ {
+    for assertion in [
+        "p.f contains r ignoring case",
+        "p.f does not contain r ignoring case",
+    ] {
+        for prs in [None, Some(Value::Null), Some(json!(4))] {
+            let mut subject = json!({"r": 3});
+            if let Some(prs) = &prs {
+                subject["prs"] = prs.clone();
+            }
+            let row = row("every prs as p", json!([assertion]), subject);
+            assert_eq!(row["cause"], json!("unusable"), "{assertion} {prs:?}");
+            assert!(
+                row["message"]
+                    .as_str()
+                    .is_some_and(|said| said.starts_with("r is 3, which isn't text; prs is ")),
+                "{assertion} {prs:?} {}",
+                row["message"]
+            );
+        }
+    }
+}
+
+#[test]
 fn a_ref_after_contains_ignoring_case_or_a_piece_of_followed_by_that_isnt_text_is_a_root_said_whatever_the_list_holds()
  {
     for (assertion, said) in [
