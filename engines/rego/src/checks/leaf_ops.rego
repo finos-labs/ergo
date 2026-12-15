@@ -459,7 +459,21 @@ _orderable(c, v) if {
 	c in _text_cmps
 }
 
-_unusable_states(leaf, x) := {"unusable" | _unusable(leaf, x)}
+_unusable_states(leaf, x) := {"unusable" | _unusable(leaf, x)} | _text_item_states(leaf, x)
+
+_text_item_states(leaf, x) := {st} if {
+	leaf.ignoring
+	v := _found(x, _text_list_path(leaf))
+	is_array(v)
+	st := _text_items_state(v)
+} else := set()
+
+_text_list_path(leaf) := leaf.path if leaf.op in _contain_ops
+
+else := leaf.left if {
+	leaf.op == "compare"
+	leaf.cmp in _list_left_cmps
+}
 
 _unusable(leaf, x) if {
 	leaf.ignoring
@@ -496,6 +510,7 @@ _unusable(leaf, x) if {
 
 _unusable(leaf, x) if {
 	leaf.op in _contain_ops
+	not leaf.ignoring
 	v := _found(x, leaf.path)
 	is_array(v)
 	not _items_fit(v, _leaf_wants(leaf))
