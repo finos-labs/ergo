@@ -189,6 +189,7 @@ fn a_ref_after_in_contains_and_matches_is_listed_after_the_field_whatever_the_ca
             path: x(),
             wanted: Wanted::All(ref_k()),
             not: false,
+            ignoring: None,
         };
         let matches_check = Matches {
             path: x(),
@@ -217,6 +218,7 @@ fn contains(subject: Value, wanted: Wanted, not: bool) -> Cause {
         path: x(),
         wanted,
         not,
+        ignoring: None,
     };
     on(subject, None, |ctx| run_contains(&check, ctx)).cause
 }
@@ -1552,5 +1554,242 @@ fn a_walked_list_after_is_in_ignoring_case_with_an_item_that_isnt_text_is_a_root
             json!([{"name": "a"}])
         ),
         None
+    );
+}
+
+const CASE: super::super::compare::Ignoring = super::super::compare::Ignoring {
+    case: true,
+    spaces: false,
+};
+
+const SPACES: super::super::compare::Ignoring = super::super::compare::Ignoring {
+    case: false,
+    spaces: true,
+};
+
+fn contains_ignoring(
+    subject: Value,
+    params: Option<Value>,
+    wanted: Wanted,
+    not: bool,
+    ignoring: super::super::compare::Ignoring,
+) -> Cause {
+    let check = Contains {
+        path: x(),
+        wanted,
+        not,
+        ignoring: Some(ignoring),
+    };
+    on(subject, params, |ctx| run_contains(&check, ctx)).cause
+}
+
+#[test]
+fn each_contains_phrase_reads_into_contains_with_the_ignoring_words() {
+    for (sentence, all, not) in [
+        ("x contains \"a\" ignoring case", false, false),
+        ("x does not contain $params.v ignoring case", false, true),
+        ("x contains all of \"a\", \"b\" ignoring case", true, false),
+        ("x contains none of ys ignoring case", true, true),
+        ("x contains some of \"a\" ignoring case", false, false),
+        ("x does not contain all of ys ignoring case", false, true),
+    ] {
+        match lowered_check(sentence) {
+            Check::Contains(c) => {
+                assert_eq!(matches!(c.wanted, Wanted::All(_)), all, "{sentence}");
+                assert_eq!(c.not, not, "{sentence}");
+                assert_eq!(c.ignoring, Some(CASE), "{sentence}");
+            }
+            other => panic!("{sentence}: {other:?}"),
+        }
+    }
+}
+
+#[test]
+fn contains_ignoring_compares_each_item_with_each_value_once_both_are_prepared() {
+    let labels = json!({"x": ["Bug", "  WIP"]});
+    let one = |v: &str| Wanted::One(written(json!(v)));
+    let all = |v: Value| Wanted::All(written(v));
+    let some = |v: Value| Wanted::Some(written(v));
+    for (wanted, not, ignoring, cause) in [
+        (one("bug"), false, CASE, Cause::Satisfied),
+        (one(" bug "), false, SPACES, Cause::Value),
+        (one("wip"), true, BOTH, Cause::Value),
+        (all(json!(["BUG", "wip"])), false, BOTH, Cause::Satisfied),
+        (all(json!(["WIP"])), true, CASE, Cause::Satisfied),
+        (some(json!(["x", "WIP "])), false, SPACES, Cause::Satisfied),
+        (some(json!(["bug", "wip"])), true, BOTH, Cause::Value),
+    ] {
+        assert_eq!(
+            contains_ignoring(labels.clone(), None, wanted.clone(), not, ignoring),
+            cause,
+            "{wanted:?} {not}"
+        );
+    }
+}
+
+#[test]
+fn contains_ignoring_fails_on_an_item_of_the_field_that_isnt_text_even_when_another_matches() {
+    let one = Wanted::One(written(json!("bug")));
+    let all = Wanted::All(written(json!(["bug"])));
+    for (wanted, not) in [
+        (one.clone(), false),
+        (one, true),
+        (all.clone(), false),
+        (all, true),
+    ] {
+        for (subject, cause) in [
+            (json!({"x": ["bug", null]}), Cause::Null),
+            (json!({"x": ["bug", 3]}), Cause::Unusable),
+            (json!({"x": ["bug", 3, null]}), Cause::Unusable),
+            (
+                json!({"x": ["bug", true, ["x"], {"a": 1}]}),
+                Cause::Unusable,
+            ),
+            (json!({"x": "bug"}), Cause::Unusable),
+            (json!({"x": null}), Cause::Null),
+            (json!({}), Cause::Absent),
+        ] {
+            assert_eq!(
+                contains_ignoring(subject.clone(), None, wanted.clone(), not, CASE),
+                cause,
+                "{subject} {wanted:?} {not}"
+            );
+        }
+    }
+}
+
+#[test]
+fn contains_ignoring_works_on_an_empty_list_as_without_the_words() {
+    let empty = json!({"x": []});
+    let one = Wanted::One(written(json!("bug")));
+    let all = Wanted::All(written(json!(["bug"])));
+    assert_eq!(
+        contains_ignoring(empty.clone(), None, one.clone(), false, CASE),
+        Cause::Value
+    );
+    assert_eq!(
+        contains_ignoring(empty.clone(), None, one, true, CASE),
+        Cause::Satisfied
+    );
+    assert_eq!(
+        contains_ignoring(empty.clone(), None, all.clone(), false, CASE),
+        Cause::Value
+    );
+    assert_eq!(
+        contains_ignoring(empty, None, all, true, CASE),
+        Cause::Satisfied
+    );
+}
+
+#[test]
+fn contains_ignoring_lets_a_value_on_the_right_that_is_missing_or_null_decide_first() {
+    let wanted = Wanted::One(Right::Field(key_path(Start::Subject, &["w"])));
+    for not in [false, true] {
+        for (subject, cause) in [
+            (json!({"x": ["a", 3]}), Cause::Absent),
+            (json!({"x": ["a", 3], "w": null}), Cause::Null),
+            (json!({"x": 3, "w": null}), Cause::Null),
+            (json!({"x": ["a"], "w": 3}), Cause::Unusable),
+            (json!({"x": ["a"], "w": ["a"]}), Cause::Unusable),
+            (
+                json!({"x": ["A"], "w": "a"}),
+                if not { Cause::Value } else { Cause::Satisfied },
+            ),
+        ] {
+            assert_eq!(
+                contains_ignoring(subject.clone(), None, wanted.clone(), not, CASE),
+                cause,
+                "{subject} {not}"
+            );
+        }
+    }
+}
+
+#[test]
+fn contains_ignoring_fails_on_an_item_of_a_list_on_the_right_that_isnt_text_and_takes_the_worst_cause()
+ {
+    let params = Wanted::All(Right::Ref(key_path(Start::Params, &["l"])));
+    let field = Wanted::Some(Right::Field(key_path(Start::Subject, &["ys"])));
+    for not in [false, true] {
+        for (list, labels, cause) in [
+            (json!(["x", null]), json!(["x"]), Cause::Null),
+            (json!(["x", 3]), json!(["x"]), Cause::Unusable),
+            (json!(["x", null]), json!(null), Cause::Null),
+            (json!(["x", 3]), json!(null), Cause::Unusable),
+            (json!([]), json!(["x"]), Cause::Unusable),
+            (json!("x"), json!(["x"]), Cause::Unusable),
+        ] {
+            assert_eq!(
+                contains_ignoring(
+                    json!({ "x": labels }),
+                    Some(json!({ "l": list })),
+                    params.clone(),
+                    not,
+                    CASE
+                ),
+                cause,
+                "{list} {labels} {not}"
+            );
+            assert_eq!(
+                contains_ignoring(
+                    json!({ "x": labels, "ys": list }),
+                    None,
+                    field.clone(),
+                    not,
+                    CASE
+                ),
+                cause,
+                "{list} {labels} {not}"
+            );
+        }
+        assert_eq!(
+            contains_ignoring(
+                json!({}),
+                Some(json!({"l": ["x", null]})),
+                params.clone(),
+                not,
+                CASE
+            ),
+            Cause::Absent,
+            "{not}"
+        );
+    }
+}
+
+#[test]
+fn contains_ignoring_prepares_each_piece_of_a_join_on_its_own() {
+    let joined = Wanted::One(Right::Join(vec![
+        written(json!("Release ")),
+        Right::Field(key_path(Start::Subject, &["sep"])),
+    ]));
+    assert_eq!(
+        contains_ignoring(
+            json!({"x": ["release/"], "sep": " /"}),
+            None,
+            joined.clone(),
+            false,
+            BOTH
+        ),
+        Cause::Satisfied
+    );
+    assert_eq!(
+        contains_ignoring(
+            json!({"x": ["release/"], "sep": null}),
+            None,
+            joined.clone(),
+            false,
+            BOTH
+        ),
+        Cause::Null
+    );
+    assert_eq!(
+        contains_ignoring(
+            json!({"x": ["release/"], "sep": 3}),
+            None,
+            joined,
+            false,
+            BOTH
+        ),
+        Cause::Unusable
     );
 }

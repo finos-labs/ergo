@@ -1390,6 +1390,7 @@ fn stood_in(check: &Check, focus: &Ctx, blocked: impl Fn(&Path) -> bool) -> Opti
                 path: list.clone(),
                 wanted: Wanted::One(Right::Written(Value::Null)),
                 not: false,
+                ignoring: None,
             }))
         }
         _ => None,

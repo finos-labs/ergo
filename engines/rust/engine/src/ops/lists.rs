@@ -52,6 +52,7 @@ pub struct Contains {
     pub path: Path,
     pub wanted: Wanted,
     pub not: bool,
+    pub ignoring: Option<super::compare::Ignoring>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -891,7 +892,14 @@ pub fn lower_phrase(
 ) -> Option<Result<Check, Vec<String>>> {
     let left = || scope.left_path(path);
     let contains = |wanted: Result<Wanted, Vec<String>>, not: bool| {
-        joined(left(), wanted).map(|(path, wanted)| Check::Contains(Contains { path, wanted, not }))
+        joined(left(), wanted).map(|(path, wanted)| {
+            Check::Contains(Contains {
+                path,
+                wanted,
+                not,
+                ignoring: None,
+            })
+        })
     };
     Some(match phrase {
         tree::Phrase::OneOf { not, list } => joined(left(), one_typed(list_right(list, scope)))
