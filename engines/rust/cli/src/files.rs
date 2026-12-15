@@ -101,15 +101,32 @@ pub struct Unreadable {
 pub fn read_text(text: &str, is_yaml: bool) -> Result<Value, Unreadable> {
     let parsed = if is_yaml {
         yaml::parse(text).map_err(|e| match e {
-            yaml::Error::Invalid(m, _) => ("isn't valid YAML", m),
-            yaml::Error::NotJson(m, _) => ("is valid YAML that JSON can't hold", m),
-            yaml::Error::Refused(m, _) => ("can't be read", m),
+            yaml::Error::Invalid(m, at) => ("isn't valid YAML", m, at),
+            yaml::Error::NotJson(m, at) => ("is valid YAML that JSON can't hold", m, at),
+            yaml::Error::Refused(m, at) => ("can't be read", m, at),
         })
     } else {
-        serde_json::from_str(text).map_err(|e| ("isn't valid JSON", e.to_string()))
+        serde_json::from_str(text).map_err(|e| {
+            let at = char_at(text, e.line(), e.column());
+            ("isn't valid JSON", e.to_string(), Some(at))
+        })
     };
-    parsed.map_err(|(problem, message)| Unreadable {
+    parsed.map_err(|(problem, message, at)| Unreadable {
         problem: format!("{problem}: {}", message.lines().next().unwrap_or("")),
-        at: None,
+        at,
     })
+}
+
+fn char_at(text: &str, line: usize, column: usize) -> usize {
+    let start: usize = text
+        .split_inclusive('\n')
+        .take(line.saturating_sub(1))
+        .map(str::len)
+        .sum();
+    let end = text[start..].find('\n').map_or(text.len(), |at| start + at);
+    let mut byte = (start + column.saturating_sub(1)).min(end);
+    while !text.is_char_boundary(byte) {
+        byte -= 1;
+    }
+    text[..byte].chars().count()
 }

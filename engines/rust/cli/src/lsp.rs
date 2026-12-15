@@ -1,6 +1,7 @@
 mod diagnostics;
 mod format;
 mod frame;
+mod json;
 mod place;
 mod protocol;
 mod server;
