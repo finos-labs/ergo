@@ -2643,7 +2643,7 @@ Known gaps: [OPEN.md](OPEN.md#sentences-the-spec-doesnt-say-enough-about-yet)
 
 <!-- end examples -->
 
-**[walk.flaws.root]** A root that is missing or `null` MUST fail the check as `absent` or `null`, whatever the list holds. A root that the phrase, a `whose` or a `that` reads as a list and that isn't one, or one of the wrong type for any other phrase, MUST fail the check as `unusable`, whatever the list holds. A root is a `$params` or `$input` path, a field of the subject, a part, a parent's or a grandparent's part, or an alias, in an option of an `any_of` too.
+**[walk.flaws.root]** A root that is missing or `null` MUST fail the check as `absent` or `null`, whatever the list holds, and the row still takes the worst cause of all it says, as [problems.all_said](#which-problems-a-message-says) says, so a missing field beside a `null` root fails it as `absent` after a phrase [compare.fail](#compare) decides. A root that the phrase, a `whose` or a `that` reads as a list and that isn't one, or one of the wrong type for any other phrase, MUST fail the check as `unusable`, whatever the list holds. A root is a `$params` or `$input` path, a field of the subject, a part, a parent's or a grandparent's part, or an alias, in an option of an `any_of` too.
 
 **[walk.flaws.subject]** A path that starts at a subject that isn't an object or a list, `null` included, MUST fail the check as `not_an_object`, whatever the list holds.
 
