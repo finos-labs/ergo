@@ -4,6 +4,7 @@ mod frame;
 mod json;
 mod place;
 mod protocol;
+mod scalar;
 mod server;
 
 use frame::Frame;
