@@ -1,4 +1,5 @@
-use crate::parse::{Parser, Stop, is_key_char, trim};
+use crate::parse::{is_key_char, trim};
+use crate::problems::stop;
 
 /// How a line is read: as a check sentence, a `for` line, a `from` line, an example's `when` line or an example's `for` line.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -66,16 +67,4 @@ pub fn suggest(kind: LineKind, before: &str) -> Suggestions {
         words,
         kinds,
     }
-}
-
-fn stop(kind: LineKind, text: &str) -> Stop {
-    let parser = Parser::probe(text);
-    match kind {
-        LineKind::Check => drop(parser.read_check()),
-        LineKind::For => drop(parser.read_for(2)),
-        LineKind::From => drop(parser.whole(parser.read_from_line(0))),
-        LineKind::When => drop(parser.read_when()),
-        LineKind::ExampleFor => drop(parser.read_example_for(2)),
-    }
-    parser.stop()
 }
