@@ -89,6 +89,25 @@ test_a_failing_for_row_is_read_again_only_when_one_of_its_own_assertions_has_the
 	not ergo._walk_read_again({"passed": false, "inputs": []}, if_any) with input as {"ergo/names": {"ergo/subject": subj}}
 }
 
+test_a_passed_row_is_read_again_only_when_its_check_reads_a_list_or_ignores_case if {
+	raw := {"passed": true, "inputs": [{"value": []}]}
+	before := {"op": "compare", "cmp": "lt", "left": [], "right": ["$$input[]", "limit"]}
+	every_before := {"op": "every", "path": ["xs", "v"], "check": before, "whose": [], "if_any": false}
+	every_ts := {"op": "every", "path": ["commits", "ts"], "check": {"op": "compare", "cmp": "lt", "left": [], "right": ["$a", "ts"]}, "whose": [], "if_any": false}
+	approver := {"as": "a", "if_any": false, "path": ["approvers"], "q": "some", "whose": []}
+	not ergo._walk_read_again(raw, every_before)
+	not ergo._walk_read_again({"passed": true, "inputs": []}, {"op": "for", "items": [approver], "checks": [every_ts]})
+	ergo._walk_read_again(raw, object.union(every_before, {"check": object.union(before, {"cmp": "eq", "ignoring": "case"})}))
+	every cmp in ["in", "not_in", "includes", "excludes", "matches_any", "not_matches_any", "includes_all", "excludes_all", "includes_some", "not_includes_all"] {
+		ergo._walk_read_again(raw, object.union(every_before, {"check": object.union(before, {"cmp": cmp})}))
+	}
+	every op in ergo._list_phrase_ops | ergo._single_contain_ops {
+		ergo._walk_read_again(raw, object.union(every_before, {"check": {"op": op, "path": [], "values": {"ref": ["$$input[]", "ok"]}}}))
+	}
+	whose := {"op": "compare", "cmp": "in", "left": ["id"], "right": ["$$input[]", "ids"]}
+	ergo._walk_read_again({"passed": true, "inputs": []}, {"op": "for", "items": [object.union(approver, {"whose": [whose]})], "checks": [every_ts]})
+}
+
 test_a_from_line_whose_reads_an_empty_input_list_on_the_right_of_an_empty_walked_list_as_a_check_does if {
 	field := {"op": "in", "path": ["x"], "values": {"ref": ["$$input[]", "cs", "name"]}}
 	every_field := {"op": "every", "path": ["xs", "v"], "check": field, "whose": [], "if_any": true}

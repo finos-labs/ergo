@@ -973,7 +973,20 @@ _walk_rooted_outcome(raw, c, subj, flaw, check, req) := o if {
 _walk_read_again(raw, c) if {
 	raw.passed == true
 	_may_hide_a_root(raw, c)
+	_list_or_case(c)
 }
+
+_list_or_case(c) if {
+	walk(c, [_, x])
+	is_object(x)
+	_list_or_case_at(x)
+}
+
+_list_or_case_at(x) if "ignoring" in object.keys(x)
+
+_list_or_case_at(x) if x.op in _list_cmps
+
+_list_or_case_at(x) if x.cmp in _list_cmps
 
 _walk_read_again(raw, c) if {
 	raw.passed == false
