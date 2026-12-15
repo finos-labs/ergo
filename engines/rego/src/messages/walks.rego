@@ -63,7 +63,29 @@ _m_text_unfit_names(check, subj) := {s.name |
 	check.ignoring
 	check.op == "compare"
 	check.cmp in (_equality_cmps | _text_cmps)
+} else := {s.name |
+	some side in _m_text_left_lists(check)
+	s := _m_shown(subj, side)
+	s.state == "value"
+	not is_array(s.value)
+} if {
+	check.ignoring
+} else := {_root_label(p) |
+	some p in _root_reads(check.check)
+	v := _root_value(subj, p)
+	not is_string(v)
+} if {
+	check.op in _walk_ops
+	check.check.ignoring
+	check.check.op == "compare"
+	check.check.cmp in (_equality_cmps | _text_cmps)
 } else := set()
+
+_m_walk_marked(o, check, subj) := object.union(o, {"inputs": _m_marked(o.inputs, names)}) if {
+	check.op in _walk_ops
+	names := _m_text_unfit_names(check, subj)
+	count(names) > 0
+} else := o
 
 _m_all_of_marks(check, subj, raw) := _m_parts_marks(raw, "failed_assertions", [_m_unusable_names_of(check.checks[fa.at], subj, fa.cause) | some fa in raw.failed_assertions]) if {
 	some fa in raw.failed_assertions
@@ -153,7 +175,7 @@ _or_blank(null) := ""
 
 _or_blank(t) := t if t != null
 
-_messaged(raw, check, _, subj) := _for_once_said(_keyed_rooted(_for_said(raw), check, subj), check) if {
+_messaged(raw, check, _, subj) := _for_once_said(_keyed_rooted(_m_walk_marked(_for_said(raw), check, subj), check, subj), check) if {
 	raw.passed == false
 	"message" in object.keys(raw)
 }

@@ -750,5 +750,5 @@ test_a_root_that_isnt_text_beside_a_list_after_every_that_cant_be_read_ignoring_
 	ergo._m_unusable_names_of(walk, {"other": ["a"]}, "absent") == {"other"}
 	ergo._m_unusable_names_of(walk, {"prs": [3], "other": {"a": 1}}, "not_an_object") == {"other"}
 	ergo._m_unusable_names_of(walk, {"prs": [3], "other": "a"}, "not_an_object") == set()
-	ergo._m_unusable_names_of(object.union(walk, {"check": object.remove(c, ["ignoring"])}), {"prs": null, "other": 3}, "null") == set()
+	ergo._m_unusable_names_of(object.union(object.remove(walk, ["check"]), {"check": object.remove(c, ["ignoring"])}), {"prs": null, "other": 3}, "null") == set()
 }
