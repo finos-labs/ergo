@@ -803,7 +803,7 @@ fn every_kind_of_sentence_is_underlined_where_the_parser_stopped() {
 fn a_valid_sentence_of_every_kind_gets_no_underline() {
     let mut editor = Editor::started();
     let text = format!(
-        "ergo_spec: {SPEC}\nsubjects:\n  d:\n    from: every deployments\n    identified_by: id\nrequirements:\n  r:\n    subject: d\n    checks:\n      c:\n        for: every approvals as a\n        assert:\n          - a.by is a non-empty string\n      e: |\n        it.label is \"thé 🍵\"\n"
+        "ergo_spec: {SPEC}\nsubjects:\n  d:\n    from: every deployments\n    identified_by: id\nrequirements:\n  r:\n    subject: d\n    checks:\n      c:\n        for: every approvals as ap\n        assert:\n          - ap.by is a non-empty string\n      e: |\n        it.label is \"thé 🍵\"\n"
     );
     assert_eq!(
         underlines(&mut editor, "file:///work/valid.ergo.yaml", &text),

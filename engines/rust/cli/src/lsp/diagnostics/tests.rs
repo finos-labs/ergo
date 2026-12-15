@@ -227,10 +227,14 @@ fn a_sentence_that_does_not_parse_is_underlined_on_the_word_it_stopped_at_with_t
 
 #[test]
 fn a_sentence_that_stops_at_its_end_is_an_empty_range_there() {
-    let text = "requirements:\n  r:\n    checks: {age: '  it.age is at  '}\n";
+    let text = "requirements:\n  r:\n    checks: {age: '  it.age is at least  '}\n";
     assert_eq!(
         of_text(Format::Yaml, text),
-        one((2, 33), (2, 33), "doesn't parse: expected least, most")
+        one(
+            (2, 39),
+            (2, 39),
+            "doesn't parse: expected a number, a path, a string, count, days, false, first, hours, item, last, minutes, null, seconds, sum, true, weeks"
+        )
     );
 }
 

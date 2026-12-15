@@ -1,8 +1,9 @@
 use super::format::Format;
 use super::json;
 use super::place::{self, Range};
+use super::written::Scalars;
 use ergo_policy_cli::files::read_text;
-use ergo_policy_engine::{ergo_spec_problem, yaml};
+use ergo_policy_engine::{ergo_spec_problem, sentence_problems, yaml};
 use serde_json::Value;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -17,7 +18,79 @@ pub fn of_text(format: Format, text: &str) -> Vec<Diagnostic> {
             range: place::rest_of_line(text, place::byte_of_char(text, unreadable.at.unwrap_or(0))),
             message: unreadable.problem,
         }],
-        Ok(policy) => wrong_spec(format, text, &policy).into_iter().collect(),
+        Ok(policy) => wrong_spec(format, text, &policy)
+            .into_iter()
+            .chain(sentences(format, text, &policy))
+            .collect(),
+    }
+}
+
+fn sentences(format: Format, text: &str, policy: &Value) -> Vec<Diagnostic> {
+    let problems = sentence_problems(policy);
+    let problems = problems.as_array().map_or(&[][..], Vec::as_slice);
+    if problems.is_empty() {
+        return Vec::new();
+    }
+    let scalars = Scalars::read(format, text);
+    problems
+        .iter()
+        .map(|problem| {
+            let place = problem["place"].as_str().unwrap_or_default();
+            let sentence = policy
+                .pointer(place)
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            let (from, to) = stretch(sentence.trim(), problem["column"].as_u64());
+            let (start, end) = scalars.sentence(place, sentence).bytes(from, to);
+            Diagnostic {
+                range: place::range(text, start, end),
+                message: said(problem),
+            }
+        })
+        .collect()
+}
+
+fn stretch(sentence: &str, column: Option<u64>) -> (usize, usize) {
+    let chars: Vec<char> = sentence.chars().collect();
+    let Some(column) = column.and_then(|column| usize::try_from(column).ok()) else {
+        return (0, chars.len());
+    };
+    let start = column.saturating_sub(1).min(chars.len());
+    let end = match chars.get(start) {
+        Some(&quote) if quote == '"' || quote == '\'' => closing(&chars, start, quote),
+        _ => chars[start..]
+            .iter()
+            .position(|c| *c == ' ')
+            .map_or(chars.len(), |at| start + at),
+    };
+    (start, end)
+}
+
+fn closing(chars: &[char], start: usize, quote: char) -> usize {
+    let mut at = start + 1;
+    while let Some(&c) = chars.get(at) {
+        match c {
+            '\\' if quote == '"' => at += 2,
+            '\'' if quote == '\'' && chars.get(at + 1) == Some(&'\'') => at += 2,
+            _ if c == quote => return at + 1,
+            _ => at += 1,
+        }
+    }
+    chars.len()
+}
+
+fn said(problem: &Value) -> String {
+    let message = problem["message"].as_str().unwrap_or_default();
+    let expected: Vec<&str> = problem["expected"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .collect();
+    if expected.is_empty() {
+        message.to_string()
+    } else {
+        format!("{message}: expected {}", expected.join(", "))
     }
 }
 
