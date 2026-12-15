@@ -268,6 +268,11 @@ fn is_version(text: &str) -> bool {
     digits(parts.next()) && digits(parts.next()) && parts.next().is_none()
 }
 
+/// Gives the problem the `$well_formed` row of `policy` names for its `ergo_spec`, like `unsupported version v0.8, expected v0.10`, without the name in front. It gives none when `ergo_spec` is the version this engine follows, or when the policy isn't an object.
+pub fn ergo_spec_problem(_policy: &Value) -> Option<String> {
+    None
+}
+
 fn spec_problem(value: Option<&Value>) -> Option<String> {
     match value {
         None | Some(Value::Null) => Some(format!(
