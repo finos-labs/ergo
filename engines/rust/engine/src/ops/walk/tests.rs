@@ -3130,3 +3130,27 @@ fn an_items_list_with_an_item_that_isnt_text_after_contains_ignoring_case_is_unu
         .any(|(_, _, outcome)| outcome == "unusable")
     );
 }
+
+#[test]
+fn a_list_after_a_contains_of_phrase_ignoring_case_with_an_item_that_isnt_text_is_said_on_an_empty_list_too()
+ {
+    for sentence in [
+        "every xs whose labels contains none of $params.bad ignoring case, if any, exists",
+        "every xs whose labels contains some of $params.bad ignoring case, if any, exists",
+        "every xs whose labels contains all of $params.bad ignoring case, if any, exists",
+        "every xs whose labels does not contain all of $params.bad ignoring case, if any, exists",
+    ] {
+        let out = row_of(sentence, json!({"xs": []}), json!({"bad": ["x", null]}));
+        assert_eq!(
+            (out.verdict.cause, out.message.as_deref()),
+            (Cause::Null, Some("item 2 of $params.bad is null")),
+            "{sentence}"
+        );
+    }
+    let out = row_of(
+        "every xs whose labels contains none of $params.bad, if any, exists",
+        json!({"xs": []}),
+        json!({"bad": ["x", null]}),
+    );
+    assert_eq!(out.verdict.cause, Cause::Satisfied);
+}
