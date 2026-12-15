@@ -27,6 +27,19 @@ test_a_check_problem_for_a_list_ignoring_case_quotes_the_words_of_the_grammar_it
 	ergo._sentence("count of xs is in ps.b ignoring case").problems == [`"is in" can't take "ignoring case" yet`, `"is one of" can't follow a "count of", a "sum of" or a "plus"`]
 }
 
+test_the_contains_of_phrases_cant_take_the_ignoring_words_yet_after_a_list_of_more_than_one_step if {
+	every sentence, problem in {
+		"labels contains none of $input.m named by k ignoring case": `"contains none of" can't take "ignoring case" yet`,
+		"labels contains some of xs[0] ignoring case": `"contains some of" can't take "ignoring case" yet`,
+		"labels contains all of meta.wanted ignoring case": `"contains all of" can't take "ignoring case" yet`,
+		"labels does not contain all of $input.cfg.labels ignoring surrounding spaces": `"does not contain all of" can't take "ignoring surrounding spaces" yet`,
+	} {
+		ergo._sentence(sentence).problems == [problem]
+	}
+	not ergo._sentence("labels contains all of wanted ignoring case").problems
+	not ergo._sentence("labels contains all of $params.wanted ignoring case").problems
+}
+
 test_a_for_line_problem_quotes_the_words_of_the_grammar_it_names if {
 	every line, problem in {
 		"every ts sorted by k as t": `"sorted by" goes after a position, like "last of", not after "every" or "some"`,
