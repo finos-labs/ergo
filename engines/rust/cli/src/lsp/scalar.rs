@@ -184,7 +184,9 @@ fn block(raw: &str, folded: bool, out: &mut Out) -> Option<usize> {
     let indent = lines
         .iter()
         .find(|(_, line)| !line.trim().is_empty())
-        .map_or(0, |(_, line)| line.len() - line.trim_start_matches(' ').len());
+        .map_or(0, |(_, line)| {
+            line.len() - line.trim_start_matches(' ').len()
+        });
     let mut previous: Option<(usize, bool)> = None;
     let mut empty = Vec::new();
     for (at, line) in lines {

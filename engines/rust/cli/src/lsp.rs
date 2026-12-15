@@ -6,6 +6,7 @@ mod place;
 mod protocol;
 mod scalar;
 mod server;
+mod written;
 
 use frame::Frame;
 use server::Server;
