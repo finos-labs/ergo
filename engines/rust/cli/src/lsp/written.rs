@@ -49,8 +49,29 @@ impl<'a> Scalars<'a> {
         }
     }
 
-    pub fn key(&self, _keys: &[String]) -> Option<(usize, usize)> {
-        None
+    pub fn key(&self, keys: &[String]) -> Option<(usize, usize)> {
+        let names: Vec<&str> = keys.iter().map(String::as_str).collect();
+        match &self.index {
+            Index::Yaml(scalars) => {
+                let span = match names.as_slice() {
+                    [name] => yaml::top_key(self.text, name)?,
+                    _ => {
+                        let scalars = scalars.as_ref()?;
+                        let key = scalars.key(&names)?;
+                        let end = scalars
+                            .at(&names)
+                            .filter(|value| value.start >= key.end)
+                            .map_or(key.end, |value| value.end);
+                        key.start..end
+                    }
+                };
+                Some((
+                    self.lines.byte_of_char(span.start),
+                    self.lines.byte_of_char(span.end),
+                ))
+            }
+            Index::Json(_) => json::key(self.text, &names).map(|span| (span.start, span.end)),
+        }
     }
 
     pub fn start(&self, place: &str) -> Option<usize> {

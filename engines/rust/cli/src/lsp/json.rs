@@ -4,8 +4,13 @@ use std::ops::Range;
 
 const SPACE: &[char] = &[' ', '\t', '\n', '\r'];
 
-pub fn top_key(text: &str, key: &str) -> Option<Range<usize>> {
-    let value = value_at(text, &[key])?;
+pub fn top_key(text: &str, name: &str) -> Option<Range<usize>> {
+    key(text, &[name])
+}
+
+pub fn key(text: &str, keys: &[&str]) -> Option<Range<usize>> {
+    keys.last()?;
+    let value = value_at(text, keys)?;
     let name = text[..value.start]
         .trim_end_matches(SPACE)
         .strip_suffix(':')?
@@ -29,10 +34,6 @@ pub fn top_key(text: &str, key: &str) -> Option<Range<usize>> {
     } else {
         Some(opening..value.end)
     }
-}
-
-pub fn key(_text: &str, _keys: &[&str]) -> Option<Range<usize>> {
-    None
 }
 
 pub fn value_at(text: &str, keys: &[&str]) -> Option<Range<usize>> {
