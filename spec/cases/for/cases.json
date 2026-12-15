@@ -125728,5 +125728,207 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a piece of followed by from outside the item that isn't text, on a for line over an empty list it tolerates",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "a": {
+              "for": "every prs, if any, as p",
+              "assert": "p.f starts with \"a\" followed by $params.r"
+            },
+            "b": {
+              "for": "every prs, if any, as p",
+              "assert": "p.f is \"a\" followed by r"
+            },
+            "c": {
+              "for": "every prs, if any, as p",
+              "assert": "p.f contains \"a\" followed by $params.r"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "r": 3
+    },
+    "cases": [
+      {
+        "description": "fails as unusable on the piece, whatever the list holds",
+        "rules": [
+          "compare.join",
+          "for.flaws",
+          "walk.flaws.root"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "prs": [],
+              "r": 3
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "a",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/r"
+                    ],
+                    "name": "$params.r",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/a/assert"
+                ],
+                "message": "$params.r is 3, which isn't text",
+                "name": "p.f starts with \"a\" followed by $params.r"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/r"
+                ],
+                "name": "$params.r",
+                "outcome": "unusable",
+                "value": 3
+              },
+              {
+                "locations": [],
+                "name": "prs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.r is 3, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "b",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/r"
+                    ],
+                    "name": "r",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/b/assert"
+                ],
+                "message": "r is 3, which isn't text",
+                "name": "p.f is \"a\" followed by r"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "prs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/r"
+                ],
+                "name": "r",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "r is 3, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/r"
+                    ],
+                    "name": "$params.r",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert"
+                ],
+                "message": "$params.r is 3, which isn't text",
+                "name": "p.f contains \"a\" followed by $params.r"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/r"
+                ],
+                "name": "$params.r",
+                "outcome": "unusable",
+                "value": 3
+              },
+              {
+                "locations": [],
+                "name": "prs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.r is 3, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

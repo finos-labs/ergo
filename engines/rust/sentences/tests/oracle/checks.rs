@@ -14280,6 +14280,84 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "count of prs whose f does not contain $params.r ignoring case is 0",
+        "count of prs whose f does not contain $params.r ignoring case is 0",
+        &[],
+        &[],
+    ),
+    (
+        "every prs whose f does not contain $params.r ignoring case, if any, exists",
+        "every prs whose f does not contain $params.r ignoring case, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "every prs whose f is alphabetically before $params.r ignoring case, if any, exists",
+        "every prs whose f is alphabetically before $params.r ignoring case, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "every prs whose f starts with $params.r ignoring case, if any, exists",
+        "every prs whose f starts with $params.r ignoring case, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "every prs whose f starts with $params.r, if any, exists",
+        "every prs whose f starts with $params.r, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "p.f contains \"a\" followed by $params.r",
+        "p.f contains \"a\" followed by $params.r",
+        &[],
+        &[],
+    ),
+    (
+        "p.f contains \"a\" followed by $params.r ignoring case",
+        "p.f contains \"a\" followed by $params.r ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "p.f contains $input.r ignoring case",
+        "p.f contains $input.r ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "p.f contains r ignoring case",
+        "p.f contains r ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "p.f does not contain $params.r ignoring case",
+        "p.f does not contain $params.r ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "p.f does not contain r ignoring case",
+        "p.f does not contain r ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "p.f is \"a\" followed by r",
+        "p.f is \"a\" followed by r",
+        &[],
+        &[],
+    ),
+    (
+        "p.f starts with \"a\" followed by $params.r",
+        "p.f starts with \"a\" followed by $params.r",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -19630,6 +19708,13 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "item 2 of owners sorted by name alphabetically ignoring case as owner",
         "item 2 of owners sorted by name alphabetically ignoring case as owner",
+        &[],
+        &[],
+    ),
+    ("every prs as p", "every prs as p", &[], &[]),
+    (
+        "every prs, if any, as p",
+        "every prs, if any, as p",
         &[],
         &[],
     ),

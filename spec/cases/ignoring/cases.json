@@ -28000,5 +28000,1013 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a field of the subject after contains ignoring case that isn't text, on a for line over an empty list it tolerates",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "a": {
+              "for": "every prs, if any, as p",
+              "assert": "p.f contains r ignoring case"
+            },
+            "b": {
+              "for": "every prs, if any, as p",
+              "assert": "p.f does not contain r ignoring case"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as unusable on the field, whatever the list holds",
+        "rules": [
+          "text.not_text",
+          "for.flaws",
+          "walk.flaws.root"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "prs": [],
+              "r": 3
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "a",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/r"
+                    ],
+                    "name": "r",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/a/assert"
+                ],
+                "message": "r is 3, which isn't text",
+                "name": "p.f contains r ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "prs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/r"
+                ],
+                "name": "r",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "r is 3, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "b",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/r"
+                    ],
+                    "name": "r",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/b/assert"
+                ],
+                "message": "r is 3, which isn't text",
+                "name": "p.f does not contain r ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "prs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/r"
+                ],
+                "name": "r",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "r is 3, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a ref after contains ignoring case that isn't text, in a for line, a whose and a count over an empty list",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "a": {
+              "for": "every prs, if any, as p",
+              "assert": "p.f does not contain $params.r ignoring case"
+            },
+            "b": {
+              "for": "every prs, if any, as p",
+              "assert": "p.f contains $input.r ignoring case"
+            },
+            "c": {
+              "for": "every prs, if any, as p",
+              "assert": "p.f contains \"a\" followed by $params.r ignoring case"
+            },
+            "d": "every prs whose f does not contain $params.r ignoring case, if any, exists",
+            "e": "count of prs whose f does not contain $params.r ignoring case is 0"
+          }
+        }
+      }
+    },
+    "params": {
+      "r": 3
+    },
+    "cases": [
+      {
+        "description": "fails as unusable on the ref, whatever the list holds",
+        "rules": [
+          "text.not_text",
+          "for.flaws",
+          "walk.flaws.root",
+          "compare.join"
+        ],
+        "input": {
+          "r": 3,
+          "things": [
+            {
+              "id": "t1",
+              "prs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "a",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/r"
+                    ],
+                    "name": "$params.r",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/a/assert"
+                ],
+                "message": "$params.r is 3, which isn't text",
+                "name": "p.f does not contain $params.r ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/r"
+                ],
+                "name": "$params.r",
+                "outcome": "unusable",
+                "value": 3
+              },
+              {
+                "locations": [],
+                "name": "prs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.r is 3, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "b",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/r"
+                    ],
+                    "name": "$input.r",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/b/assert"
+                ],
+                "message": "$input.r is 3, which isn't text",
+                "name": "p.f contains $input.r ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/r"
+                ],
+                "name": "$input.r",
+                "outcome": "unusable",
+                "value": 3
+              },
+              {
+                "locations": [],
+                "name": "prs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$input.r is 3, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/r"
+                    ],
+                    "name": "$params.r",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert"
+                ],
+                "message": "$params.r is 3, which isn't text",
+                "name": "p.f contains \"a\" followed by $params.r ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/r"
+                ],
+                "name": "$params.r",
+                "outcome": "unusable",
+                "value": 3
+              },
+              {
+                "locations": [],
+                "name": "prs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.r is 3, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "d",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/r"
+                    ],
+                    "name": "$params.r",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/d"
+                ],
+                "message": "$params.r is 3, which isn't text",
+                "name": "every prs whose f does not contain $params.r ignoring case, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "prs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.r is 3, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "e",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of prs whose f does not contain $params.r ignoring case",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/e"
+                ],
+                "message": "$params.r is 3, which isn't text",
+                "name": "count of prs whose f does not contain $params.r ignoring case is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of prs whose f does not contain $params.r ignoring case",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "prs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.r is 3, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a ref a whose can't read after a phrase that orders text or after contains, beside items that can't be read",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "a": "every prs whose f starts with $params.r ignoring case, if any, exists",
+            "b": "every prs whose f starts with $params.r, if any, exists",
+            "c": "every prs whose f is alphabetically before $params.r ignoring case, if any, exists",
+            "d": "count of prs whose f does not contain $params.r ignoring case is 0"
+          }
+        }
+      }
+    },
+    "params": {},
+    "cases": [
+      {
+        "description": "fails with the ref's cause and names no item",
+        "rules": [
+          "value.ref",
+          "walk.flaws.root",
+          "message.items.clause"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "prs": [
+                {
+                  "f": 3
+                },
+                {},
+                {
+                  "f": [
+                    "Ab"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "a",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/a"
+                ],
+                "message": "$params.r is missing",
+                "name": "every prs whose f starts with $params.r ignoring case, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/prs/0",
+                  "/things/0/prs/1",
+                  "/things/0/prs/2"
+                ],
+                "name": "prs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "f": 3
+                  },
+                  {},
+                  {
+                    "f": [
+                      "Ab"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "message": "$params.r is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "b",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/b"
+                ],
+                "message": "$params.r is missing",
+                "name": "every prs whose f starts with $params.r, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/prs/0",
+                  "/things/0/prs/1",
+                  "/things/0/prs/2"
+                ],
+                "name": "prs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "f": 3
+                  },
+                  {},
+                  {
+                    "f": [
+                      "Ab"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "message": "$params.r is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "$params.r is missing",
+                "name": "every prs whose f is alphabetically before $params.r ignoring case, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/prs/0",
+                  "/things/0/prs/1",
+                  "/things/0/prs/2"
+                ],
+                "name": "prs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "f": 3
+                  },
+                  {},
+                  {
+                    "f": [
+                      "Ab"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "message": "$params.r is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "d",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/prs/0",
+                      "/things/0/prs/1",
+                      "/things/0/prs/2"
+                    ],
+                    "name": "count of prs whose f does not contain $params.r ignoring case",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/d"
+                ],
+                "message": "$params.r is missing",
+                "name": "count of prs whose f does not contain $params.r ignoring case is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/prs/0",
+                  "/things/0/prs/1",
+                  "/things/0/prs/2"
+                ],
+                "name": "count of prs whose f does not contain $params.r ignoring case",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/prs/0",
+                  "/things/0/prs/1",
+                  "/things/0/prs/2"
+                ],
+                "name": "prs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "f": 3
+                  },
+                  {},
+                  {
+                    "f": [
+                      "Ab"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "message": "$params.r is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a field of the subject after contains ignoring case that isn't text, beside a for line's list that can't be read",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "a": {
+              "for": "every prs as p",
+              "assert": "p.f contains r ignoring case"
+            },
+            "b": {
+              "for": "every prs as p",
+              "assert": "p.f does not contain r ignoring case"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as unusable and says the field and the list",
+        "rules": [
+          "for.flaws",
+          "text.not_text",
+          "problems.all_said"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "r": 3
+            },
+            {
+              "id": "t2",
+              "r": 3,
+              "prs": null
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "a",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/r"
+                    ],
+                    "name": "r",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/a/assert"
+                ],
+                "message": "r is 3, which isn't text",
+                "name": "p.f contains r ignoring case"
+              },
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "prs",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "list",
+                "message": "prs is missing",
+                "name": "prs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "prs",
+                "outcome": "absent",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/r"
+                ],
+                "name": "r",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "r is 3, which isn't text; prs is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "b",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/r"
+                    ],
+                    "name": "r",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/b/assert"
+                ],
+                "message": "r is 3, which isn't text",
+                "name": "p.f does not contain r ignoring case"
+              },
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "prs",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "list",
+                "message": "prs is missing",
+                "name": "prs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "prs",
+                "outcome": "absent",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/r"
+                ],
+                "name": "r",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "r is 3, which isn't text; prs is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "a",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/1/r"
+                    ],
+                    "name": "r",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/a/assert"
+                ],
+                "message": "r is 3, which isn't text",
+                "name": "p.f contains r ignoring case"
+              },
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/1/prs"
+                    ],
+                    "name": "prs",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "list",
+                "message": "prs is null",
+                "name": "prs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "prs",
+                "outcome": "null",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/1/r"
+                ],
+                "name": "r",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "r is 3, which isn't text; prs is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t2",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "b",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/1/r"
+                    ],
+                    "name": "r",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/b/assert"
+                ],
+                "message": "r is 3, which isn't text",
+                "name": "p.f does not contain r ignoring case"
+              },
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/1/prs"
+                    ],
+                    "name": "prs",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "list",
+                "message": "prs is null",
+                "name": "prs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "prs",
+                "outcome": "null",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/1/r"
+                ],
+                "name": "r",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "r is 3, which isn't text; prs is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t2",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
