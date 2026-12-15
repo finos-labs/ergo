@@ -757,15 +757,48 @@ fn ignoring_words_read_after_phrases_that_cant_take_them() {
 }
 
 #[test]
-fn ignoring_words_dont_read_after_contains_starts_with_ends_with_or_alphabetically_yet() {
+fn ignoring_words_follow_contains_starts_with_ends_with_and_alphabetically() {
+    assert_eq!(
+        phrase("contains \"a\" ignoring case"),
+        ignoring(
+            Phrase::Contains {
+                not: false,
+                operand: value(text("a"))
+            },
+            Ignoring::Case
+        )
+    );
+    assert_eq!(
+        phrase("starts with k ignoring surrounding spaces"),
+        ignoring(Phrase::StartsWith(field("k")), Ignoring::SurroundingSpaces)
+    );
+    assert_eq!(
+        phrase("is alphabetically on or after \"a\" ignoring case and surrounding spaces"),
+        ignoring(
+            Phrase::Alphabetically {
+                after: true,
+                or_equal: true,
+                operand: value(text("a"))
+            },
+            Ignoring::CaseAndSurroundingSpaces
+        )
+    );
     for line in [
         "x whose y contains \"a\" ignoring case",
+        "x whose y does not contain \"a\" ignoring case",
         "x whose y contains all of \"a\" ignoring case",
+        "x whose y contains none of \"a\", \"b\" ignoring case",
+        "x whose y contains some of $params.l ignoring case",
+        "x whose y does not contain all of \"a\" ignoring case",
         "x whose y starts with \"a\" ignoring case",
+        "x whose y ends with \"a\" followed by k ignoring case",
+        "x whose y does not start with \"a\" ignoring case",
         "x whose y does not end with \"a\" ignoring case",
         "x whose y is alphabetically before \"a\" ignoring case",
+        "x whose y is alphabetically after k ignoring surrounding spaces",
+        "x whose y is alphabetically on or before \"a\" ignoring case",
     ] {
-        assert!(parse_from(line).is_err(), "{line}");
+        assert!(parse_from(line).is_ok(), "{line}");
     }
     assert!(parse_check("x is \"a\" ignoring spaces").is_err());
     assert!(parse_check("x is \"a\" ignoring").is_err());
