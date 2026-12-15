@@ -185,6 +185,19 @@ test_a_root_list_after_is_in_ignoring_case_fails_with_the_worst_cause_of_its_ite
 	ergo._m_for_root_text({"v": "a"}, ref, p, "null") == "item 2 of $params.l is null" with data.ergo_params as {"l": ["a", null]}
 }
 
+test_a_root_list_after_contains_of_ignoring_case_fails_with_the_worst_cause_of_its_items_and_names_each if {
+	ref := {"op": "includes_some", "path": ["labels"], "values": {"ref": ["$$params[]", "l"]}, "ignoring": "case"}
+	p := ["$$params[]", "l"]
+	ergo._root_state({"labels": ["a"]}, ref, p, set()) == "unusable" with data.ergo_params as {"l": ["a", 3]}
+	ergo._root_state({"labels": ["a"]}, ref, p, set()) == "null" with data.ergo_params as {"l": ["a", null]}
+	ergo._root_state({"labels": ["a"]}, ref, p, set()) == "value" with data.ergo_params as {"l": ["a"]}
+	ergo._m_for_root_text({"labels": ["a"]}, ref, p, "null") == "item 2 of $params.l is null" with data.ergo_params as {"l": ["a", null]}
+	check := {"op": "every", "path": ["prs"], "whose": [ref], "check": {"op": "present", "path": ["x"]}, "if_any": true}
+	r := ergo._walk_row(check, {"prs": []}) with data.ergo_params as {"l": ["a", null]} with input as {}
+	r.cause == "null"
+	[m.text | some m in r.root_msgs] == ["item 2 of $params.l is null"]
+}
+
 test_a_row_whose_items_fail_only_on_a_root_beside_a_list_after_is_in_ignoring_case_says_the_roots_and_no_item if {
 	c := {"op": "in", "path": ["$$params", "k"], "values": {"ref": ["$$params[]", "l"]}, "ignoring": "case"}
 	check := {"op": "every", "path": ["xs"], "whose": [c], "check": {"op": "present", "path": ["x"]}, "if_any": true}
