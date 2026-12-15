@@ -7,15 +7,22 @@ _messaged(raw, _, _, _) := raw if raw.passed == true
 _messaged(raw, check, req, subj) := _keyed_rooted(object.union(raw, said), check, subj) if {
 	raw.passed == false
 	not "message" in object.keys(raw)
-	not _m_marked_cause(raw.cause)
+	not _m_marked_row(raw.cause, check)
 	said := _row_said(_labelled_for(check, req, subj), subj, raw)
 }
 
 _messaged(raw, check, req, subj) := _keyed_rooted(object.union(object.union(raw, _row_said(c, subj, raw)), _m_marks(c, subj, raw)), check, subj) if {
 	raw.passed == false
 	not "message" in object.keys(raw)
-	_m_marked_cause(raw.cause)
+	_m_marked_row(raw.cause, check)
 	c := _labelled_for(check, req, subj)
+}
+
+_m_marked_row(cause, _) if _m_marked_cause(cause)
+
+_m_marked_row(cause, check) if {
+	cause in _no_value_states
+	check.ignoring
 }
 
 _m_marked_cause("unusable")
