@@ -811,3 +811,132 @@ fn a_valid_sentence_of_every_kind_gets_no_underline() {
     );
     assert_eq!(editor.shut_down(), 0);
 }
+
+fn completion(editor: &mut Editor, uri: &str, line: u64, character: u64) -> Vec<Value> {
+    let reply = editor.call(
+        "textDocument/completion",
+        json!({"textDocument": {"uri": uri}, "position": {"line": line, "character": character}}),
+    );
+    assert!(reply.get("error").is_none(), "{reply}");
+    reply["result"].as_array().cloned().unwrap_or_default()
+}
+
+fn labels(editor: &mut Editor, uri: &str, line: u64, character: u64) -> Vec<String> {
+    completion(editor, uri, line, character)
+        .iter()
+        .map(|item| item["label"].as_str().unwrap().to_string())
+        .collect()
+}
+
+#[test]
+fn initialize_says_the_server_completes_words_and_asks_again_after_a_space() {
+    let mut editor = Editor::start();
+    let reply = editor.initialize();
+    assert_eq!(
+        reply["result"]["capabilities"]["completionProvider"]["triggerCharacters"],
+        json!([" "])
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn the_words_the_parser_expected_where_it_stopped_are_offered_at_the_cursor() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/age.ergo.yaml";
+    editor.open(
+        uri,
+        &format!(
+            "ergo_spec: {SPEC}\nrequirements:\n  r:\n    checks: {{age: it.age is at lest}}\n"
+        ),
+    );
+    assert_eq!(labels(&mut editor, uri, 3, 31), ["least", "most"]);
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_word_being_typed_in_the_middle_of_a_sentence_is_completed_in_place() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/middle.ergo.yaml";
+    editor.open(
+        uri,
+        &format!(
+            "ergo_spec: {SPEC}\nrequirements:\n  r:\n    checks: {{age: it.age is at le 18}}\n"
+        ),
+    );
+    let items = completion(&mut editor, uri, 3, 33);
+    assert_eq!(items.len(), 1, "{items:?}");
+    assert_eq!(items[0]["label"], "least");
+    assert_eq!(
+        items[0]["textEdit"],
+        json!({"range": {"start": {"line": 3, "character": 31}, "end": {"line": 3, "character": 33}}, "newText": "least"})
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn the_words_are_offered_at_the_end_of_a_line_after_a_space() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/end.ergo.yaml";
+    editor.open(uri, &with_checks("      age: x exists\n"));
+    editor.change(uri, 2, &with_checks("      age: it.age is at \n"));
+    assert_eq!(labels(&mut editor, uri, 4, 24), ["least", "most"]);
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn the_words_are_offered_inside_quotes_after_escapes_an_accent_and_an_emoji() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/quoted.ergo.yaml";
+    editor.open(
+        uri,
+        &with_checks("      x: 'it.label is ''thé 🍵'' ignoring '\n"),
+    );
+    assert_eq!(labels(&mut editor, uri, 4, 42), ["case", "surrounding"]);
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn the_words_are_offered_in_a_json_policy() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/age.ergo.json";
+    let text = format!(
+        "{{\"ergo_spec\": \"{SPEC}\", \"requirements\": {{\"r\": {{\"checks\": {{\"age\": \"it.label is \\\"th\\u00e9 🍵\\\" ignoring \"}}}}}}}}"
+    );
+    editor.open(uri, &text);
+    let cursor = text.find("ignoring ").unwrap() + 9;
+    let character = text[..cursor].encode_utf16().count() as u64;
+    assert_eq!(
+        labels(&mut editor, uri, 0, character),
+        ["case", "surrounding"]
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn nothing_is_offered_outside_a_sentence() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/deploy.ergo.yaml";
+    editor.open(uri, &format!("description: it.age is at \n{}", policy()));
+    assert_eq!(labels(&mut editor, uri, 0, 26), Vec::<String>::new());
+    assert_eq!(labels(&mut editor, uri, 8, 16), Vec::<String>::new());
+    assert_eq!(labels(&mut editor, uri, 10, 8), Vec::<String>::new());
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn nothing_is_offered_in_a_file_the_server_does_not_read() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/notes.yaml";
+    editor.open(
+        uri,
+        &format!(
+            "ergo_spec: {SPEC}\nrequirements:\n  r:\n    checks: {{age: it.age is at lest}}\n"
+        ),
+    );
+    assert_eq!(labels(&mut editor, uri, 3, 31), Vec::<String>::new());
+    assert_eq!(
+        labels(&mut editor, "file:///work/never-opened.ergo.yaml", 0, 0),
+        Vec::<String>::new()
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
