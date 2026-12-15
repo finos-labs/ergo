@@ -865,6 +865,16 @@ fn every_kind_of_sentence_is_underlined_where_the_parser_stopped() {
 }
 
 #[test]
+fn a_sentence_that_stops_at_its_end_is_underlined_on_its_last_word() {
+    let mut editor = Editor::started();
+    let text = with_checks("      age: it.age is at least\n");
+    let found = underlines(&mut editor, "file:///work/end.ergo.yaml", &text);
+    let ranges: Vec<_> = found.iter().map(|(_, start, end)| (*start, *end)).collect();
+    assert_eq!(ranges, [((4, 24), (4, 29))], "{found:?}");
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
 fn a_valid_sentence_of_every_kind_gets_no_underline() {
     let mut editor = Editor::started();
     let text = format!(
@@ -938,7 +948,7 @@ fn each_line_of_a_when_written_as_a_list_is_underlined_and_completed_as_a_when_l
     );
     let found = underlines(&mut editor, uri, &text);
     let starts: Vec<(u64, u64)> = found.iter().map(|(_, start, _)| *start).collect();
-    assert_eq!(starts, [(6, 17), (6, 30), (12, 14)], "{found:?}");
+    assert_eq!(starts, [(6, 17), (6, 27), (12, 14)], "{found:?}");
     assert!(labels(&mut editor, uri, 6, 31).contains(&"becomes".to_string()));
     assert_eq!(editor.shut_down(), 0);
 }
