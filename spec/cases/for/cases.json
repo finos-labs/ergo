@@ -103742,12 +103742,13 @@
     },
     "cases": [
       {
-        "description": "the check fails with the piece's cause, and the row and the check's $refs list the piece",
+        "description": "the check fails with the piece's cause, said once before any item, and the row and the check's $refs list the piece",
         "rules": [
           "for.inputs",
           "compare.join",
           "value.refs",
-          "value.ref"
+          "value.ref",
+          "problems.where_said"
         ],
         "input": {
           "things": [
@@ -103887,44 +103888,7 @@
             "failures": [
               {
                 "cause": "unusable",
-                "failures": [
-                  {
-                    "cause": "unusable",
-                    "failures": [],
-                    "inputs": [
-                      {
-                        "locations": [
-                          "/things/0/ts/0/tags"
-                        ],
-                        "name": "i.tags",
-                        "outcome": "usable",
-                        "value": [
-                          "ab"
-                        ]
-                      },
-                      {
-                        "locations": [
-                          "/things/0/ts/0/v"
-                        ],
-                        "name": "i.v",
-                        "outcome": "usable",
-                        "value": "a"
-                      }
-                    ],
-                    "kind": "item",
-                    "locations": [
-                      "/things/0/ts/0"
-                    ],
-                    "message": "$params.w is 3, which isn't text",
-                    "name": "item 1 of ts",
-                    "value": {
-                      "tags": [
-                        "ab"
-                      ],
-                      "v": "a"
-                    }
-                  }
-                ],
+                "failures": [],
                 "inputs": [
                   {
                     "locations": [
@@ -103939,7 +103903,7 @@
                 "locations": [
                   "$policy:/requirements/s/checks/number/assert"
                 ],
-                "message": "",
+                "message": "$params.w is 3, which isn't text",
                 "name": "i.tags contains i.v followed by $params.w"
               }
             ],
@@ -103968,7 +103932,7 @@
                 ]
               }
             ],
-            "message": "item 1 of ts: $params.w is 3, which isn't text",
+            "message": "$params.w is 3, which isn't text",
             "passed": false,
             "requirement": "s",
             "subject": {

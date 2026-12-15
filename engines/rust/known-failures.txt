@@ -138,7 +138,7 @@ for / a for item that is a list, read by position and then by a key from a field
 for / a for item that isn't an object, named by a field / fails as unusable when the key field is a number
 for / a for item that isn't an object, named by a field / fails as unusable when the key field is an object
 for / a for item that isn't an object, with a path that reads inside it and a key that comes from a field / fails as not_an_object whatever the key field holds: a number
-for / a for line assertion whose followed by reads a piece from $params that is missing, null or not text / the check fails with the piece's cause, and the row and the check's $refs list the piece
+for / a for line assertion whose followed by reads a piece from $params that is missing, null or not text / the check fails with the piece's cause, said once before any item, and the row and the check's $refs list the piece
 for / a for line runs the sentences that don't read the alias of an empty first list it tolerates, for each item of the second list / fails each approver that didn't approve when the whose of the first line leaves no commit
 for / a for line runs the sentences that don't read the alias of an empty list it tolerates on an item that isn't an object only when one of them reads the item / fails an approver that isn't an object with the sentence that reads it, and passes it when every sentence reads commit
 for / a for line runs the sentences that don't read the alias of an empty list it tolerates, for each item of the list before it / fails an approver whose subs can't be counted when there are no commits
