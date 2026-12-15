@@ -303,7 +303,7 @@ test_a_list_the_whose_leaves_nothing_of_is_said_after_a_sentence_that_reads_no_a
 	ergo._for_row(check, subj).message == `z is 2; xs is [{"v": 2}]` with input as {"ergo/names": names}
 }
 
-test_a_named_by_key_that_is_the_first_lines_alias_in_the_second_lines_whose_is_read_for_each_item_of_the_first_list_even_when_the_second_list_is_empty if {
+test_a_named_by_key_that_is_the_first_alias_in_the_second_lines_whose_is_read_for_each_first_item_even_when_the_second_is_empty if {
 	check := ergo._s_written_check({"for": "every xs as x, every es whose zz is m named by x, if any, as e", "assert": "e.v is 1"})
 	every c in [
 		[["q", 3], [["unusable", ["item 2 of xs: x is 3, which isn't text"]]]],
@@ -326,14 +326,14 @@ test_a_tally_root_a_key_names_in_the_lines_own_whose_is_said_once_and_under_no_i
 	}
 }
 
-test_a_tally_of_the_first_lines_alias_in_the_second_lines_whose_is_said_once_for_the_item_of_the_first_list if {
+test_a_tally_of_the_first_alias_in_the_second_lines_whose_is_said_once_for_the_item_of_the_first_list if {
 	check := ergo._s_written_check({"for": "every ws as w, every w.ys whose n is at least count of w.v, if any, as y", "assert": "y.n exists"})
 	subj := {"ws": [{"v": "s", "ys": [{"n": 5}, {"n": 1}]}]}
 	names := {"ergo/subject": subj, "$at": {"names": {}}}
 	ergo._for_said(ergo._for_row(check, subj)).message == `item 1 of ws: w.v is "s", which isn't a list or an object` with input as {"ergo/names": names}
 }
 
-test_a_tally_of_the_first_lines_alias_in_the_second_lines_whose_is_read_for_each_item_of_the_first_list_even_when_the_second_list_is_empty if {
+test_a_tally_of_the_first_alias_in_the_second_lines_whose_is_read_for_each_first_item_even_when_the_second_is_empty if {
 	every c in [
 		["count of", "s", [["unusable", [`item 1 of ws: w.z is "s", which isn't a list or an object`]]]],
 		["count of", {"a": 1}, [["unusable", [`item 1 of ws: w.z is {"a": 1}, which isn't a list`]]]],
@@ -349,7 +349,7 @@ test_a_tally_of_the_first_lines_alias_in_the_second_lines_whose_is_read_for_each
 	}
 }
 
-test_an_item_a_count_whose_cant_decide_over_the_first_lines_alias_is_said_for_each_item_of_the_first_list_even_when_the_second_list_is_empty if {
+test_an_item_a_count_whose_cant_decide_over_the_first_alias_is_said_for_each_first_item_even_when_the_second_is_empty if {
 	check := ergo._s_written_check({"for": "every ys as y, every xs, if any, as x", "assert": "count of y.zw whose k is 1 is at most x.n"})
 	every c in [
 		[{"k": "z"}, [["unusable", [`item 1 of ys: item 2 of y.zw: k is "z", which isn't a number`]]]],
@@ -364,7 +364,7 @@ test_an_item_a_count_whose_cant_decide_over_the_first_lines_alias_is_said_for_ea
 	}
 }
 
-test_the_first_lines_alias_of_the_wrong_type_on_the_right_of_a_count_whose_is_said_for_each_item_of_the_first_list_even_when_the_second_list_is_empty if {
+test_the_first_alias_of_the_wrong_type_on_the_right_of_a_count_whose_is_said_for_each_first_item_even_when_the_second_is_empty if {
 	every c in [
 		["count of zw whose k is at most y.rv is at most x.n", {"o": 1}, [["unusable", [`item 1 of ys: y.rv is {"o": 1}, which isn't a number`]]]],
 		["count of zw whose k is at most y.rv is at most x.n", "s", [["unusable", [`item 1 of ys: y.rv is "s", which isn't a number`]]]],
@@ -409,7 +409,7 @@ test_a_count_that_reads_the_first_alias_says_the_missing_list_once_beside_a_root
 	}
 }
 
-test_a_named_by_key_that_is_the_first_lines_alias_in_the_second_lines_whose_is_left_to_the_items_of_the_second_list_when_it_has_some if {
+test_a_named_by_key_that_is_the_first_alias_in_the_second_lines_whose_is_left_to_the_items_of_the_second_list_when_it_has_some if {
 	every c in [
 		["every xs as x, every es whose zz is m named by x as e", {"xs": ["q", 3], "es": [{"zz": 1, "v": 1, "m": {"q": 1}}]}],
 		["every xs as x, some es whose zz is m named by x as e", {"xs": ["q", 3], "es": [{"zz": 1, "v": 1, "m": {"q": 1}}]}],
@@ -422,7 +422,7 @@ test_a_named_by_key_that_is_the_first_lines_alias_in_the_second_lines_whose_is_l
 	}
 }
 
-test_a_sort_key_on_the_second_for_line_named_by_the_first_lines_alias_reads_the_key_that_alias_holds_for_each_item_of_the_first_list if {
+test_a_sort_key_on_the_second_for_line_named_by_the_first_alias_reads_the_key_that_alias_holds_for_each_first_item if {
 	every c in [
 		["every xs as x, first of es sorted by m named by x as e", ["q"]],
 		["some xs as x, first of es sorted by m named by x as e", ["q"]],
@@ -436,7 +436,7 @@ test_a_sort_key_on_the_second_for_line_named_by_the_first_lines_alias_reads_the_
 	}
 }
 
-test_a_sort_key_named_by_the_first_lines_alias_is_picked_for_each_item_of_the_first_list_as_a_whose_that_reads_it_is if {
+test_a_sort_key_named_by_the_first_alias_is_picked_for_each_first_item_as_a_whose_that_reads_it_is if {
 	every c in [
 		["every xs as x", [], "value", "xs is []"],
 		["some xs as x", [], "value", "xs is []"],
@@ -454,7 +454,7 @@ test_a_sort_key_named_by_the_first_lines_alias_is_picked_for_each_item_of_the_fi
 	}
 }
 
-test_a_sort_key_named_by_the_first_lines_alias_that_cannot_be_read_is_said_under_its_item_of_the_first_list if {
+test_a_sort_key_named_by_the_first_alias_that_cannot_be_read_is_said_under_its_item_of_the_first_list if {
 	every c in [
 		[[3], "unusable", "item 1 of xs: item 1 of es: x is 3, which isn't text"],
 		[[null], "null", "item 1 of xs: item 1 of es: x is null"],
@@ -467,7 +467,7 @@ test_a_sort_key_named_by_the_first_lines_alias_that_cannot_be_read_is_said_under
 	}
 }
 
-test_a_tie_on_a_sort_key_named_by_the_first_lines_alias_is_said_under_its_item_of_the_first_list if {
+test_a_tie_on_a_sort_key_named_by_the_first_alias_is_said_under_its_item_of_the_first_list if {
 	check := ergo._s_written_check({"for": "every xs as x, first of es sorted by m named by x as e", "assert": "e.v is 1"})
 	subj := {"xs": ["q", "r"], "es": [{"v": 1, "m": {"q": 1, "r": 1}}, {"v": 2, "m": {"q": 1, "r": 2}}]}
 	names := {"ergo/subject": subj, "$at": {"names": {}}}
@@ -496,7 +496,7 @@ test_a_path_a_plus_adds_is_left_to_the_params_when_they_arent_an_object if {
 	ergo._for_tally_texts(check.checks[0]) == [] with data.ergo_unreadable as [{"name": "$params", "value": ["not an object"]}]
 }
 
-test_a_sentence_key_from_the_first_lines_alias_is_said_on_the_row_and_not_under_an_item_when_the_second_list_is_empty if {
+test_a_sentence_key_from_the_first_alias_is_said_on_the_row_and_not_under_an_item_when_the_second_list_is_empty if {
 	check := ergo._s_written_check({"for": "every ks as k, every xs, if any, as m", "assert": "m.t named by k is 1"})
 	subj := {"ks": [3], "xs": []}
 	names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "k", 3, "/ks/0")
@@ -504,7 +504,7 @@ test_a_sentence_key_from_the_first_lines_alias_is_said_on_the_row_and_not_under_
 	[[x.fl, x.ms] | some x in ergo._for_second_roots(check, subj)] == [["unusable", ["item 1 of ks: k is 3, which isn't text"]]] with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
 }
 
-test_a_count_whose_key_from_the_first_lines_alias_is_said_for_each_item_of_the_first_list_even_when_the_second_list_is_empty if {
+test_a_count_whose_key_from_the_first_alias_is_said_for_each_first_item_even_when_the_second_is_empty if {
 	every line in ["every ys as y, every xs, if any, as x", "every ys as y, every xs as x"] {
 		check := ergo._s_written_check({"for": line, "assert": "count of zw.k that is in $params.m named by y named by x is at most 5"})
 		every c in [
@@ -520,7 +520,7 @@ test_a_count_whose_key_from_the_first_lines_alias_is_said_for_each_item_of_the_f
 	}
 }
 
-test_a_count_whose_key_from_the_first_lines_alias_is_left_to_the_items_when_the_whose_of_the_second_list_fails_one_condition_and_leaves_another_undecided if {
+test_a_count_whose_key_from_the_first_alias_is_left_to_the_items_when_the_whose_of_the_second_list_fails_one_condition_and_leaves_another_undecided if {
 	check := ergo._s_written_check({"for": "every ys as y, every xs whose v is 1 and whose w is 1, if any, as x", "assert": "count of zw.k that is in $params.m named by y named by x is at most 5"})
 	subj := {"ys": [3], "xs": [{"v": 2}], "zw": [{"k": 1}]}
 	names := {"ergo/subject": subj, "$at": {"names": {}}}
@@ -528,7 +528,7 @@ test_a_count_whose_key_from_the_first_lines_alias_is_left_to_the_items_when_the_
 	[x | some x in ergo._for_second_roots(check, subj)] == [] with input as {"ergo/names": names} with data.ergo_params as {"m": {"a": {"a": [1]}}}
 }
 
-test_a_count_whose_key_from_the_first_lines_alias_is_said_for_each_item_of_the_first_list_when_the_whose_of_the_second_list_leaves_no_item if {
+test_a_count_whose_key_from_the_first_alias_is_said_for_each_first_item_when_the_whose_of_the_second_list_leaves_no_item if {
 	every line in ["every ys as y, every xs whose v is 1, if any, as x", "some ys as y, every xs whose v is 1, if any, as x"] {
 		check := ergo._s_written_check({"for": line, "assert": "count of zw.k that is in $params.m named by y named by x is at most 5"})
 		every c in [
@@ -803,7 +803,7 @@ test_a_parent_works_out_nothing_ahead_for_a_single_subject_because_the_subject_w
 	ergo._for_parent_of({"subject": "branch commit"}, {"approved": _shared_check}, [{"subject": {"author": "dev0"}}], set()) == {} with data.ergo_parent as {"pull request": pr} with input as at
 }
 
-test_a_parent_works_out_the_lines_with_the_roots_read_again_only_for_three_subjects_or_more_when_its_check_reads_a_list_or_ignores_case_and_a_subject_could_need_them if {
+test_a_parent_reads_the_roots_again_only_for_three_subjects_or_more_when_its_check_reads_a_list_or_ignores_case if {
 	held := {"commits": [{"timestamp": 2}], "approvers": [{"username": "a", "timestamp": 1}, {"username": "b", "timestamp": 3}]}
 	failed := {"commits": [{"timestamp": 2}], "approvers": [{"username": "a", "timestamp": 1}, {"username": "b", "timestamp": 2}]}
 	ignoring := object.union(_shared_check, {"checks": [_shared_check.checks[0], object.union(_shared_check.checks[1], {"ignoring": "case"})]})
