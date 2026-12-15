@@ -47,6 +47,15 @@ pub enum Wanted {
     Some(Right),
 }
 
+impl Wanted {
+    fn right(&self) -> (&Right, bool) {
+        match self {
+            Wanted::One(right) => (right, false),
+            Wanted::All(right) | Wanted::Some(right) => (right, true),
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Contains {
     pub path: Path,
@@ -887,10 +896,7 @@ fn contains_text(
 }
 
 pub fn run_contains(check: &Contains, ctx: &Ctx) -> Verdict {
-    let (right, all) = match &check.wanted {
-        Wanted::One(right) => (right, false),
-        Wanted::All(right) | Wanted::Some(right) => (right, true),
-    };
+    let (right, all) = check.wanted.right();
     if let Some(ignoring) = check.ignoring {
         return judged_as(
             &check.path,
@@ -1586,10 +1592,7 @@ pub fn join_pieces(check: &super::Check) -> Vec<&Path> {
 }
 
 fn contains_text_faults(check: &Contains, ctx: &Ctx) -> Vec<(String, String)> {
-    let (right, all) = match &check.wanted {
-        Wanted::One(right) => (right, false),
-        Wanted::All(right) | Wanted::Some(right) => (right, true),
-    };
+    let (right, all) = check.wanted.right();
     let whole = super::Check::Contains(check.clone());
     std::iter::once((&check.path, Wants::TextList))
         .chain(
@@ -1614,10 +1617,7 @@ pub fn contains_faults(check: &Contains, ctx: &Ctx) -> Vec<(String, String)> {
     if let Wanted::One(Right::Join(pieces)) = &check.wanted {
         return join_faults(check, pieces, ctx);
     }
-    let (right, all) = match &check.wanted {
-        Wanted::One(right) => (right, false),
-        Wanted::All(right) | Wanted::Some(right) => (right, true),
-    };
+    let (right, all) = check.wanted.right();
     let mut out = Vec::new();
     let wanted: Option<Vec<Value>> = right_value(right, ctx, all).and_then(|w| {
         if all {
@@ -1705,10 +1705,7 @@ fn right_pieces(right: &Right) -> Vec<&Path> {
 
 pub(super) fn contains_text_problems(check: &Contains, ctx: &Ctx) -> Option<Vec<String>> {
     check.ignoring?;
-    let (right, all) = match &check.wanted {
-        Wanted::One(right) => (right, false),
-        Wanted::All(right) | Wanted::Some(right) => (right, true),
-    };
+    let (right, all) = check.wanted.right();
     let rights = right_pieces(right);
     if rights
         .iter()
