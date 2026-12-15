@@ -1,4 +1,5 @@
-use serde_json::Value;
+use ergo_policy_engine::report;
+use serde_json::{Value, json};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Problem {
@@ -7,11 +8,83 @@ pub struct Problem {
     pub text: String,
 }
 
-pub fn of(_policy: &Value) -> Vec<Problem> {
-    Vec::new()
+pub fn of(policy: &Value) -> Vec<Problem> {
+    let built = report(&json!({}), policy, &json!({}));
+    let mut found: Vec<Problem> = Vec::new();
+    let rows = built["results"].as_array().into_iter().flatten();
+    for row in rows.filter(|row| row["check"] == "$well_formed" && row["passed"] == false) {
+        let requirement = row["requirement"].as_str().unwrap_or_default();
+        for input in row["inputs"].as_array().into_iter().flatten() {
+            let name = input["name"].as_str().unwrap_or_default();
+            let Some(texts) = input["value"].as_array() else {
+                continue;
+            };
+            for text in texts {
+                let problem = Problem {
+                    keys: keys(name, requirement, policy),
+                    name: name.to_string(),
+                    text: text.as_str().map_or_else(|| text.to_string(), str::to_string),
+                };
+                if !found.contains(&problem) {
+                    found.push(problem);
+                }
+            }
+        }
+    }
+    found
 }
 
-fn keys(_name: &str, _requirement: &str, _policy: &Value) -> Option<Vec<String>> {
+fn keys(name: &str, requirement: &str, policy: &Value) -> Option<Vec<String>> {
+    if let Some(field) = name.strip_prefix("policy ") {
+        return match segments(field)?.as_slice() {
+            [one] => Some(vec![one.clone()]),
+            _ => None,
+        };
+    }
+    let read = segments(name)?;
+    let under = read[0] != "subjects" && policy["requirements"].get(requirement).is_some();
+    Some(if under {
+        [vec!["requirements".to_string(), requirement.to_string()], read].concat()
+    } else {
+        read
+    })
+}
+
+fn segments(name: &str) -> Option<Vec<String>> {
+    let mut read = Vec::new();
+    let mut rest = name;
+    loop {
+        let (segment, after) = if rest.starts_with('"') {
+            quoted(rest)?
+        } else {
+            let (bare, after) = rest.split_at(rest.find('.').unwrap_or(rest.len()));
+            if bare.is_empty() {
+                return None;
+            }
+            (bare.to_string(), after)
+        };
+        read.push(segment);
+        match after.strip_prefix('.') {
+            Some(next) => rest = next,
+            None if after.is_empty() => return Some(read),
+            None => return None,
+        }
+    }
+}
+
+fn quoted(text: &str) -> Option<(String, &str)> {
+    let mut escaped = false;
+    for (at, c) in text.char_indices().skip(1) {
+        match c {
+            _ if escaped => escaped = false,
+            '\\' => escaped = true,
+            '"' => {
+                let decoded = serde_json::from_str(&text[..=at]).ok()?;
+                return Some((decoded, &text[at + 1..]));
+            }
+            _ => {}
+        }
+    }
     None
 }
 
