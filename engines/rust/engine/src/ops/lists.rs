@@ -1713,7 +1713,9 @@ fn text_side_said(path: &Path, wants: Wants, ctx: &Ctx) -> Option<SideSaid> {
             Cause::Unusable,
             super::message::isnt(&first.name, value, "a list"),
         ),
-        (Outcome::Absent, _, _) => root(Cause::Absent, format!("{} is missing", first.stopped_at())),
+        (Outcome::Absent, _, _) => {
+            root(Cause::Absent, format!("{} is missing", first.stopped_at()))
+        }
         (Outcome::Null, _, _) => root(Cause::Null, format!("{} is null", first.stopped_at())),
         _ => None,
     }

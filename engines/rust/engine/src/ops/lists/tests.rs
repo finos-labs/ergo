@@ -1947,7 +1947,12 @@ fn contains_ignoring_says_the_roots_worst_cause_first_and_then_by_name_before_th
             None,
             vec!["x is missing", "l is null"],
         ),
-        (all, json!({}), Some(json!({})), vec!["$params.vs is missing", "l is missing"]),
+        (
+            all,
+            json!({}),
+            Some(json!({})),
+            vec!["$params.vs is missing", "l is missing"],
+        ),
         (
             all,
             json!({"l": null}),
@@ -1973,13 +1978,19 @@ fn contains_ignoring_says_the_roots_worst_cause_first_and_then_by_name_before_th
             "l contains x ignoring case",
             json!({"l": ["a", 3], "x": 3}),
             None,
-            vec!["x is 3, which isn't text", "item 2 of l is 3, which isn't text"],
+            vec![
+                "x is 3, which isn't text",
+                "item 2 of l is 3, which isn't text",
+            ],
         ),
         (
             "l contains x ignoring case",
             json!({"l": "bug", "x": 3}),
             None,
-            vec!["l is \"bug\", which isn't a list", "x is 3, which isn't text"],
+            vec![
+                "l is \"bug\", which isn't a list",
+                "x is 3, which isn't text",
+            ],
         ),
     ] {
         assert_eq!(
