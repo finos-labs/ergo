@@ -22,6 +22,7 @@ pub enum Spot {
 pub struct Sorted {
     pub path: Path,
     pub alphabetically: bool,
+    pub ignoring: Option<super::compare::Ignoring>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -368,6 +369,7 @@ pub fn lower_for(
                         Ok(path) => Some(Sorted {
                             path,
                             alphabetically: sorted.alphabetically,
+                            ignoring: sorted.ignoring.map(super::compare::Ignoring::of),
                         }),
                         Err(found) => {
                             problems.extend(found);
@@ -640,10 +642,15 @@ fn compare_keys(a: &Key, b: &Key) -> Ordering {
     }
 }
 
-fn sort_key(value: &Value, alphabetically: bool) -> Option<Key> {
+fn sort_key(
+    value: &Value,
+    alphabetically: bool,
+    ignoring: Option<super::compare::Ignoring>,
+) -> Option<Key> {
     if alphabetically {
-        return match value {
-            Value::String(text) => Some(Key::Text(text.clone())),
+        return match (value, ignoring) {
+            (Value::String(text), Some(ignoring)) => Some(Key::Text(ignoring.prepare(text))),
+            (Value::String(text), None) => Some(Key::Text(text.clone())),
             _ => None,
         };
     }
@@ -981,7 +988,7 @@ impl For {
             let mut keys: Vec<(Live, Key, Value, Option<Location>)> = Vec::new();
             for (found, result, location, text) in checks {
                 match result {
-                    Ok(value) => match sort_key(&value, sorted.alphabetically) {
+                    Ok(value) => match sort_key(&value, sorted.alphabetically, sorted.ignoring) {
                         Some(key) => keys.push((found, key, value, location)),
                         None => failed.push(sort_failure(
                             &found,
