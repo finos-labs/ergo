@@ -71,38 +71,65 @@ pub fn top_key(text: &str, key: &str) -> Option<Range<usize>> {
 }
 
 /// Where the scalars of a YAML document are written, from [scalars].
-pub struct Scalars;
+pub struct Scalars {
+    root: Rc<Tree>,
+    padded: Vec<Vec<(usize, usize)>>,
+}
 
 impl Scalars {
-    /// Where the scalar at `keys` is written.
-    pub fn at(&self, _keys: &[&str]) -> Option<Range<usize>> {
-        None
+    /// Where the scalar at `keys` is written, in characters from the start of the text given to [scalars]: from its first character, a quote or the `|` or `>` of a block, to the end of its closing quote or its last character. A key of a mapping is its name, and an item of a list its position from 0. A scalar an alias or a merge key brings in is where it is written first. It gives none when `keys` leads nowhere or to a list or a mapping. For `"r:\n  c: x is 1\n"` and `["r", "c"]` it is `8..14`.
+    pub fn at(&self, keys: &[&str]) -> Option<Range<usize>> {
+        let mut tree = &self.root;
+        for key in keys {
+            tree = match &**tree {
+                Tree::Map(entries) => &entries.iter().find(|(name, _)| name == key)?.1,
+                Tree::List(items) => items.get(key.parse::<usize>().ok()?)?,
+                Tree::Leaf(..) => return None,
+            };
+        }
+        match &**tree {
+            Tree::Leaf(_, span) => {
+                Some(as_written(&self.padded, span.start)..as_written(&self.padded, span.end))
+            }
+            _ => None,
+        }
     }
 }
 
 /// Where each scalar of the first document of `text` is written, as [parse] reads it, or none when [parse] fails.
 pub fn scalars(text: &str) -> Option<Scalars> {
-    parse(text).ok().map(|_| Scalars)
+    let (read, padded) = parse_padded(text, None).ok()?;
+    Some(Scalars {
+        root: read.root,
+        padded,
+    })
 }
 
 struct Read {
     value: Value,
     repeated: Vec<Vec<String>>,
     key: Option<Range<usize>>,
+    root: Rc<Tree>,
 }
 
 fn parse_all(text: &str, key: Option<&str>) -> Result<Read, Error> {
+    parse_padded(text, key).map(|(read, _)| read)
+}
+
+type Padded = Vec<Vec<(usize, usize)>>;
+
+fn parse_padded(text: &str, key: Option<&str>) -> Result<(Read, Padded), Error> {
     characters(text)?;
     version(text)?;
     let mut text = text.replace('\u{85}', "\n");
-    let mut padded: Vec<Vec<(usize, usize)>> = Vec::new();
+    let mut padded: Padded = Vec::new();
     loop {
         match read(&text, key) {
             Ok(read) => {
                 let key = read
                     .key
                     .map(|span| as_written(&padded, span.start)..as_written(&padded, span.end));
-                return Ok(Read { key, ..read });
+                return Ok((Read { key, ..read }, padded));
             }
             Err(Stop::Error(error)) => {
                 return Err(error.placed(|at| at.map(|at| as_written(&padded, at))));
@@ -149,6 +176,7 @@ fn read(text: &str, key: Option<&str>) -> Result<Read, Stop> {
                     value: Value::Null,
                     repeated: Vec::new(),
                     key: None,
+                    root: Rc::new(Tree::Leaf(Value::Null, 0..0)),
                 });
             }
             Event::DocumentStart(_) => {
@@ -335,7 +363,7 @@ fn spanned<'a>(events: &mut Events<'a>) -> Result<(Event<'a>, Span), Stop> {
 }
 
 enum Tree {
-    Leaf(Value),
+    Leaf(Value, Range<usize>),
     List(Vec<Rc<Tree>>),
     Map(Vec<(String, Rc<Tree>)>),
 }
@@ -423,8 +451,9 @@ impl Reader {
                 }
                 self.decoded += 1;
                 let scalar = scalar(&text, style, tag.as_deref())?;
+                let written = self.written(source, &span, style);
                 let node = Node {
-                    value: scalar.value(&text).map(|v| Rc::new(Tree::Leaf(v))),
+                    value: scalar.value(&text).map(|v| Rc::new(Tree::Leaf(v, written))),
                     key: scalar.key(&text),
                     size: 1,
                     alias: None,
@@ -509,6 +538,7 @@ impl Reader {
                     value: json(&root),
                     repeated: std::mem::take(&mut self.repeated),
                     key: self.written.take().or(self.merged.take()),
+                    root,
                 }))
             }
             Some(frame) => {
@@ -619,6 +649,40 @@ impl Reader {
             size: 1,
         });
         Ok(())
+    }
+
+    fn written(&mut self, source: &str, span: &Span, style: ScalarStyle) -> Range<usize> {
+        let end = span.end.index();
+        let start = self.after_properties(source, span.start.index(), end);
+        match style {
+            ScalarStyle::DoubleQuoted => start..closing_quote(source, start, end, '"'),
+            ScalarStyle::SingleQuoted => start..closing_quote(source, start, end, '\''),
+            ScalarStyle::Literal | ScalarStyle::Folded => {
+                let from = self.byte(source, start);
+                let to = self.byte(source, end);
+                let trailing = source.get(from..to).map_or(0, |raw| {
+                    raw.chars().count() - raw.trim_end().chars().count()
+                });
+                start..end - trailing
+            }
+            _ => start..end,
+        }
+    }
+
+    fn after_properties(&mut self, source: &str, start: usize, end: usize) -> usize {
+        let from = self.byte(source, start);
+        let mut chars = source[from..].chars().peekable();
+        let mut at = start;
+        while at < end && chars.next_if(|c| *c == '&' || *c == '!').is_some() {
+            at += 1;
+            while chars.next_if(|c| !c.is_whitespace()).is_some() {
+                at += 1;
+            }
+            while chars.next_if(|c| c.is_whitespace()).is_some() {
+                at += 1;
+            }
+        }
+        at.min(end)
     }
 
     fn byte(&mut self, source: &str, index: usize) -> usize {
@@ -781,7 +845,7 @@ fn json(root: &Tree) -> Value {
     let mut values = Vec::new();
     while let Some(step) = steps.pop() {
         match step {
-            Step::Enter(Tree::Leaf(value)) => values.push(value.clone()),
+            Step::Enter(Tree::Leaf(value, _)) => values.push(value.clone()),
             Step::Enter(Tree::List(items)) => {
                 steps.push(Step::List(items.len()));
                 steps.extend(items.iter().rev().map(|item| Step::Enter(item)));
