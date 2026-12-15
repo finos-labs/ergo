@@ -797,3 +797,29 @@ test_a_well_formed_row_that_fails_with_no_problem_text_still_says_the_policy_is_
 	ergo._m_problems_row({"passed": false, "inputs": []}).message == "the policy isn't written correctly"
 	ergo._m_problems_row({"passed": false, "inputs": [{"name": "x", "value": "y", "locations": []}]}).message == "the policy isn't written correctly"
 }
+
+test_an_item_says_a_walking_sentence_with_the_clauses_its_line_kept_instead_of_walking_it_again if {
+	check := ergo._s_written_check({"for": "every ys as y", "assert": ["every xs.v is at most y.n"]})
+	subj := {"xs": [{"v": 1}], "ys": [{"n": 2}]}
+	names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "y", {"n": 2}, "/ys/0")
+	kept := ergo._m_clause("root", "kept by the line", "value", "kept by the line")
+	line := {"assertion": "every xs.v is at most y.n", "cause": "value", "inputs": [], "msg": ["kept by the line"], "ergo/clauses": [kept]}
+	ergo._for_item_sentences(check, {"failed_assertions": [line]}, names, [set()]) == [kept]
+	ergo._for_item_sentences(check, {"failed_assertions": [line]}, names, [{"kept by the line"}]) == []
+}
+
+test_an_item_says_nothing_of_a_walking_sentence_its_line_kept_clauses_for_when_the_params_cant_be_read if {
+	check := ergo._s_written_check({"for": "every ws as w", "assert": ["every w.xs.v is at least $params.min"]})
+	subj := {"ws": [{"xs": [{"v": 1}]}]}
+	names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "w", {"xs": [{"v": 1}]}, "/ws/0")
+	kept := ergo._m_clause("root", "kept by the line", "value", "kept by the line")
+	line := {"assertion": "every w.xs.v is at least $params.min", "cause": "value", "inputs": [], "msg": ["kept by the line"], "ergo/clauses": [kept]}
+	ergo._for_item_sentences(check, {"failed_assertions": [line]}, names, [set()]) == [] with data.ergo_params as "s"
+	ergo._for_item_sentences(check, {"failed_assertions": [line]}, names, [set()]) == [kept] with data.ergo_params as {"min": 0}
+}
+
+test_the_clauses_a_line_kept_are_left_out_of_the_failed_items_of_a_row if {
+	kept := ergo._m_clause("root", "kept by the line", "value", "kept by the line")
+	ergo._m_strip_line({"assertion": "a", "cause": "value", "msg": ["m"], "own_msg": ["o"], "ergo/clauses": [kept]}) == {"assertion": "a", "cause": "value"}
+	ergo._m_strip_line({"assertion": "a", "cause": "value", "items": [], "ergo/clauses": [kept]}) == {"assertion": "a", "cause": "value", "items": []}
+}

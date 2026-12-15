@@ -853,7 +853,9 @@ test_a_for_sentence_that_walks_builds_its_line_from_the_one_walk_it_is_given if 
 		"cause": "value",
 		"inputs": [{"locations": ["/ys/0/n"], "name": "y.n", "value": 2}, {"locations": ["~~/xs/0/v", "~~/xs/1/v"], "name": "xs[].v", "value": [1, 5]}],
 		"msg": ["item 2 of xs: v is 5, and y.n is 2"],
+		"ergo/clauses": ergo._m_walk_clauses(c, held, "value", r),
 	}] with input as {"ergo/names": at_held}
+	[ergo._m_aliased(t) | some t in ergo._m_clause_texts(ergo._m_walk_clauses(c, held, "value", r))] == ["item 2 of xs: v is 5, and y.n is 2"] with input as {"ergo/names": at_held}
 	ergo._for_walk_line(check, 0, c, failed, object.union(r, {"cause": "satisfied"})) == [] with input as {"ergo/names": at_failed}
 }
 
