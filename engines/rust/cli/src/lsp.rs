@@ -6,6 +6,7 @@ mod json;
 mod place;
 mod protocol;
 mod scalar;
+mod schema;
 mod server;
 mod structure;
 mod written;
