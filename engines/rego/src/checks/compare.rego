@@ -415,3 +415,24 @@ _text_compared(cmp, l, r, ignoring) if {
 	_texts(r)
 	_text_cmp(cmp, _prepared(l, ignoring), {_prepared(v, ignoring) | some v in r})
 }
+
+_text_compared(cmp, l, r, ignoring) if {
+	cmp in _single_contain_ops
+	_text_list(l)
+	is_string(r)
+	_cmp(cmp, _prepared_texts(l, ignoring), _prepared(r, ignoring), {}, {})
+}
+
+_text_compared(cmp, l, r, ignoring) if {
+	cmp in _all_cmps
+	_text_list(l)
+	_text_list(r)
+	_cmp(cmp, _prepared_texts(l, ignoring), _prepared_texts(r, ignoring), {}, {})
+}
+
+_text_list(v) if {
+	is_array(v)
+	_texts(v)
+}
+
+_prepared_texts(vs, ignoring) := [_prepared(v, ignoring) | some v in vs]

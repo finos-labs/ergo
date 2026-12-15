@@ -62,6 +62,7 @@ _leaf_op_passed("outside_range", check, subj) if {
 }
 
 _leaf_op_passed("includes_some", check, subj) if {
+	not check.ignoring
 	v := _value_at(subj, check.path)
 	is_array(v)
 	wants := _wants(check.values)
@@ -72,6 +73,7 @@ _leaf_op_passed("includes_some", check, subj) if {
 }
 
 _leaf_op_passed("not_includes_all", check, subj) if {
+	not check.ignoring
 	v := _value_at(subj, check.path)
 	is_array(v)
 	wants := _wants(check.values)
@@ -82,6 +84,7 @@ _leaf_op_passed("not_includes_all", check, subj) if {
 }
 
 _leaf_op_passed("excludes", check, subj) if {
+	not check.ignoring
 	v := _value_at(subj, check.path)
 	is_array(v)
 	want := _arg(check.value)
@@ -90,6 +93,7 @@ _leaf_op_passed("excludes", check, subj) if {
 }
 
 _leaf_op_passed("includes", check, subj) if {
+	not check.ignoring
 	v := _value_at(subj, check.path)
 	is_array(v)
 	want := _arg(check.value)
@@ -98,6 +102,7 @@ _leaf_op_passed("includes", check, subj) if {
 }
 
 _leaf_op_passed("excludes", check, subj) if {
+	not check.ignoring
 	v := _value_at(subj, check.path)
 	is_array(v)
 	wants := _wants(check.values)
@@ -109,6 +114,7 @@ _leaf_op_passed("excludes", check, subj) if {
 }
 
 _leaf_op_passed("includes", check, subj) if {
+	not check.ignoring
 	v := _value_at(subj, check.path)
 	is_array(v)
 	wants := _wants(check.values)
@@ -124,6 +130,24 @@ _leaf_op_passed(op, check, subj) if {
 	op in _membership_ops
 	_text_compared(op, _value_at(subj, check.path), _wants(check.values), check.ignoring)
 }
+
+_leaf_op_passed(op, check, subj) if {
+	check.ignoring
+	op in _contain_ops
+	_text_compared(_contain_cmp(check), _value_at(subj, check.path), _contain_wants(check), check.ignoring)
+}
+
+_contain_cmp(check) := check.op if "value" in object.keys(check)
+
+else := "includes_all" if check.op == "includes"
+
+else := "excludes_all" if check.op == "excludes"
+
+else := check.op
+
+_contain_wants(check) := _arg(check.value) if "value" in object.keys(check)
+
+else := _wants(check.values)
 
 _leaf_op_passed("in", check, subj) if {
 	not check.ignoring
