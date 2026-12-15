@@ -2599,5 +2599,4921 @@
         ]
       }
     ]
+  },
+  {
+    "description": "whose with field named by under every, like whose with a bare field",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"release": {"from": "releases", "identified_by": "id"}}, "requirements": {"s": {"subject": "release", "checks": {"c": "every approvers whose field named by $params.f is \"APPROVED\" is in $params.staff"}}}},
+    "params": {"f": "state", "staff": [{"username": "ann", "state": "APPROVED"}, {"username": "bob", "state": "APPROVED"}]},
+    "cases": [
+      {
+        "description": "passes when the kept items pass, and an item whose leaves out is not checked (mirrors walks / whose under every / passes when the kept items pass, and an item whose leaves out is not checked; rules sentence.path.dynamic and sentence.whose.every)",
+        "rules": ["sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.walk", "sentence.whose.every", "walk.every", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "input": {"releases": [{"id": "r1", "approvers": [{"username": "ann", "state": "APPROVED"}, {"username": "zed", "state": "CHANGES"}]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/approvers/0",
+                  "/releases/0/approvers/1"
+                ],
+                "name": "approvers[]",
+                "value": [
+                  {
+                    "state": "APPROVED",
+                    "username": "ann"
+                  },
+                  {
+                    "state": "CHANGES",
+                    "username": "zed"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value when a kept item fails, and lists only that item (mirrors walks / whose under every / fails as value when a kept item fails, and lists only that item; rules sentence.path.dynamic and sentence.whose.every)",
+        "rules": ["sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.walk", "sentence.whose.every", "walk.every", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "input": {"releases": [{"id": "r1", "approvers": [{"username": "ann", "state": "APPROVED"}, {"username": "zed", "state": "APPROVED"}, {"username": "bob", "state": "CHANGES"}]}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/approvers/1"
+                        ],
+                        "name": "approvers[1]",
+                        "outcome": "usable",
+                        "value": {
+                          "state": "APPROVED",
+                          "username": "zed"
+                        }
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/releases/0/approvers/1"
+                    ],
+                    "message": "item 2 of approvers is {\"state\": \"APPROVED\", \"username\": \"zed\"}, and $params.staff is [{\"state\": \"APPROVED\", \"username\": \"ann\"}, {\"state\": \"APPROVED\", \"username\": \"bob\"}]",
+                    "name": "item 2 of approvers",
+                    "value": {
+                      "state": "APPROVED",
+                      "username": "zed"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/staff"
+                    ],
+                    "name": "$params.staff",
+                    "outcome": "usable",
+                    "value": [
+                      {
+                        "state": "APPROVED",
+                        "username": "ann"
+                      },
+                      {
+                        "state": "APPROVED",
+                        "username": "bob"
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "",
+                "name": "every approvers whose field named by $params.f is \"APPROVED\" is in $params.staff"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/approvers/0",
+                  "/releases/0/approvers/1",
+                  "/releases/0/approvers/2"
+                ],
+                "name": "approvers[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "state": "APPROVED",
+                    "username": "ann"
+                  },
+                  {
+                    "state": "APPROVED",
+                    "username": "zed"
+                  },
+                  {
+                    "state": "CHANGES",
+                    "username": "bob"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of approvers is {\"state\": \"APPROVED\", \"username\": \"zed\"}, and $params.staff is [{\"state\": \"APPROVED\", \"username\": \"ann\"}, {\"state\": \"APPROVED\", \"username\": \"bob\"}]",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails with the cause of an item that whose cannot decide, listed by the field whose could not read (mirrors walks / whose under every / fails with the cause of an item that whose cannot decide, listed by the field whose could not read; rules sentence.path.dynamic and sentence.whose.every)",
+        "rules": ["sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.walk", "sentence.whose.undecided", "walk.every", "path.absent", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "input": {"releases": [{"id": "r1", "approvers": [{"username": "ann", "state": "APPROVED"}, {"username": "zed"}]}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/approvers/1"
+                        ],
+                        "name": "approvers[1].field named by $params.f",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/releases/0/approvers/1"
+                    ],
+                    "message": "field named by $params.f is missing",
+                    "name": "item 2 of approvers",
+                    "value": {
+                      "username": "zed"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/staff"
+                    ],
+                    "name": "$params.staff",
+                    "outcome": "usable",
+                    "value": [
+                      {
+                        "state": "APPROVED",
+                        "username": "ann"
+                      },
+                      {
+                        "state": "APPROVED",
+                        "username": "bob"
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "",
+                "name": "every approvers whose field named by $params.f is \"APPROVED\" is in $params.staff"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/approvers/0",
+                  "/releases/0/approvers/1"
+                ],
+                "name": "approvers[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "state": "APPROVED",
+                    "username": "ann"
+                  },
+                  {
+                    "username": "zed"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of approvers: field named by $params.f is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as null when the field whose reads is null (mirrors walks / whose under every / fails as null when the field whose reads is null; rules sentence.path.dynamic and sentence.whose.every)",
+        "rules": ["sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.walk", "sentence.whose.undecided", "walk.every", "path.null", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "input": {"releases": [{"id": "r1", "approvers": [{"username": "ann", "state": "APPROVED"}, {"username": "zed", "state": null}]}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/approvers/1/state"
+                        ],
+                        "name": "approvers[1].field named by $params.f",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/releases/0/approvers/1"
+                    ],
+                    "message": "field named by $params.f is null",
+                    "name": "item 2 of approvers",
+                    "value": {
+                      "state": null,
+                      "username": "zed"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/staff"
+                    ],
+                    "name": "$params.staff",
+                    "outcome": "usable",
+                    "value": [
+                      {
+                        "state": "APPROVED",
+                        "username": "ann"
+                      },
+                      {
+                        "state": "APPROVED",
+                        "username": "bob"
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "",
+                "name": "every approvers whose field named by $params.f is \"APPROVED\" is in $params.staff"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/approvers/0",
+                  "/releases/0/approvers/1"
+                ],
+                "name": "approvers[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "state": "APPROVED",
+                    "username": "ann"
+                  },
+                  {
+                    "state": null,
+                    "username": "zed"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of approvers: field named by $params.f is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value with no failed items when whose leaves no items (mirrors walks / whose under every / fails as value with no failed items when whose leaves no items; rules sentence.path.dynamic and sentence.whose.every)",
+        "rules": ["sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.walk", "sentence.whose.every", "sentence.every.empty", "walk.every", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "input": {"releases": [{"id": "r1", "approvers": [{"username": "ann", "state": "CHANGES"}]}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/approvers"
+                        ],
+                        "name": "approvers",
+                        "outcome": "usable",
+                        "value": [
+                          {
+                            "state": "CHANGES",
+                            "username": "ann"
+                          }
+                        ]
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "approvers is [{\"state\": \"CHANGES\", \"username\": \"ann\"}]",
+                    "name": "approvers"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/staff"
+                    ],
+                    "name": "$params.staff",
+                    "outcome": "usable",
+                    "value": [
+                      {
+                        "state": "APPROVED",
+                        "username": "ann"
+                      },
+                      {
+                        "state": "APPROVED",
+                        "username": "bob"
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "",
+                "name": "every approvers whose field named by $params.f is \"APPROVED\" is in $params.staff"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/approvers/0"
+                ],
+                "name": "approvers[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "state": "CHANGES",
+                    "username": "ann"
+                  }
+                ]
+              }
+            ],
+            "message": "approvers is [{\"state\": \"CHANGES\", \"username\": \"ann\"}]",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value when the list is empty, and lists the list (mirrors walks / whose under every / fails as value when the list is empty, and lists the list; rules sentence.path.dynamic and sentence.whose.every)",
+        "rules": ["sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.empty", "walk.every", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "input": {"releases": [{"id": "r1", "approvers": []}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/approvers"
+                        ],
+                        "name": "approvers",
+                        "outcome": "usable",
+                        "value": []
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "approvers is []",
+                    "name": "approvers"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/staff"
+                    ],
+                    "name": "$params.staff",
+                    "outcome": "usable",
+                    "value": [
+                      {
+                        "state": "APPROVED",
+                        "username": "ann"
+                      },
+                      {
+                        "state": "APPROVED",
+                        "username": "bob"
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "",
+                "name": "every approvers whose field named by $params.f is \"APPROVED\" is in $params.staff"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "approvers[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "approvers is []",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the list is missing, with nothing walked (mirrors walks / whose under every / fails as absent when the list is missing, with nothing walked; rules sentence.path.dynamic and sentence.whose.every)",
+        "rules": ["sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.walk", "walk.every", "path.absent", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "input": {"releases": [{"id": "r1"}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0"
+                        ],
+                        "name": "approvers",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "approvers is missing",
+                    "name": "approvers"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/staff"
+                    ],
+                    "name": "$params.staff",
+                    "outcome": "usable",
+                    "value": [
+                      {
+                        "state": "APPROVED",
+                        "username": "ann"
+                      },
+                      {
+                        "state": "APPROVED",
+                        "username": "bob"
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "",
+                "name": "every approvers whose field named by $params.f is \"APPROVED\" is in $params.staff"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "approvers",
+                "outcome": "absent",
+                "value": []
+              }
+            ],
+            "message": "approvers is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "whose with field named by under every with if any, like whose with a bare field",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"release": {"from": "releases", "identified_by": "id"}}, "requirements": {"s": {"subject": "release", "checks": {"c": "every approvers whose field named by $params.f is \"APPROVED\", if any, is in $params.staff"}}}},
+    "params": {"f": "state", "staff": [{"username": "ann", "state": "APPROVED"}, {"username": "bob", "state": "APPROVED"}]},
+    "cases": [
+      {
+        "description": "passes when whose leaves no items (mirrors walks / whose under every with if any / passes when whose leaves no items; rules sentence.path.dynamic and sentence.every.if_any)",
+        "rules": ["sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.if_any", "sentence.whose.every", "walk.every", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "input": {"releases": [{"id": "r1", "approvers": [{"username": "ann", "state": "CHANGES"}]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/approvers/0"
+                ],
+                "name": "approvers[]",
+                "value": [
+                  {
+                    "state": "CHANGES",
+                    "username": "ann"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ],
+        "expressions": {
+          "s": {
+            "c": "every approvers whose field named by $params.f is \"APPROVED\", if any, is in $params.staff"
+          }
+        }
+      },
+      {
+        "description": "passes when the list is empty (mirrors walks / whose under every with if any / passes when the list is empty; rules sentence.path.dynamic and sentence.every.if_any)",
+        "rules": ["sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.if_any", "walk.every", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "input": {"releases": [{"id": "r1", "approvers": []}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "approvers[]",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "still fails when a kept item fails (mirrors walks / whose under every with if any / still fails when a kept item fails; rules sentence.path.dynamic and sentence.every.if_any)",
+        "rules": ["sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.if_any", "walk.every", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "input": {"releases": [{"id": "r1", "approvers": [{"username": "zed", "state": "APPROVED"}]}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/approvers/0"
+                        ],
+                        "name": "approvers[0]",
+                        "outcome": "usable",
+                        "value": {
+                          "state": "APPROVED",
+                          "username": "zed"
+                        }
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/releases/0/approvers/0"
+                    ],
+                    "message": "item 1 of approvers is {\"state\": \"APPROVED\", \"username\": \"zed\"}, and $params.staff is [{\"state\": \"APPROVED\", \"username\": \"ann\"}, {\"state\": \"APPROVED\", \"username\": \"bob\"}]",
+                    "name": "item 1 of approvers",
+                    "value": {
+                      "state": "APPROVED",
+                      "username": "zed"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/staff"
+                    ],
+                    "name": "$params.staff",
+                    "outcome": "usable",
+                    "value": [
+                      {
+                        "state": "APPROVED",
+                        "username": "ann"
+                      },
+                      {
+                        "state": "APPROVED",
+                        "username": "bob"
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "",
+                "name": "every approvers whose field named by $params.f is \"APPROVED\", if any, is in $params.staff"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/approvers/0"
+                ],
+                "name": "approvers[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "state": "APPROVED",
+                    "username": "zed"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of approvers is {\"state\": \"APPROVED\", \"username\": \"zed\"}, and $params.staff is [{\"state\": \"APPROVED\", \"username\": \"ann\"}, {\"state\": \"APPROVED\", \"username\": \"bob\"}]",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "still fails when an item cannot be decided (mirrors walks / whose under every with if any / still fails when an item cannot be decided; rules sentence.path.dynamic and sentence.every.if_any)",
+        "rules": ["sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.if_any", "sentence.whose.undecided", "walk.every", "path.absent", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "input": {"releases": [{"id": "r1", "approvers": [{"username": "ann"}]}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/approvers/0"
+                        ],
+                        "name": "approvers[0].field named by $params.f",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/releases/0/approvers/0"
+                    ],
+                    "message": "field named by $params.f is missing",
+                    "name": "item 1 of approvers",
+                    "value": {
+                      "username": "ann"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/staff"
+                    ],
+                    "name": "$params.staff",
+                    "outcome": "usable",
+                    "value": [
+                      {
+                        "state": "APPROVED",
+                        "username": "ann"
+                      },
+                      {
+                        "state": "APPROVED",
+                        "username": "bob"
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "",
+                "name": "every approvers whose field named by $params.f is \"APPROVED\", if any, is in $params.staff"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/approvers/0"
+                ],
+                "name": "approvers[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "username": "ann"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of approvers: field named by $params.f is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "still fails as absent when the list is missing (mirrors walks / whose under every with if any / still fails as absent when the list is missing; rules sentence.path.dynamic and sentence.every.if_any)",
+        "rules": ["sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.if_any", "walk.every", "path.absent", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "input": {"releases": [{"id": "r1"}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0"
+                        ],
+                        "name": "approvers",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "approvers is missing",
+                    "name": "approvers"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/staff"
+                    ],
+                    "name": "$params.staff",
+                    "outcome": "usable",
+                    "value": [
+                      {
+                        "state": "APPROVED",
+                        "username": "ann"
+                      },
+                      {
+                        "state": "APPROVED",
+                        "username": "bob"
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "",
+                "name": "every approvers whose field named by $params.f is \"APPROVED\", if any, is in $params.staff"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "approvers",
+                "outcome": "absent",
+                "value": []
+              }
+            ],
+            "message": "approvers is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "whose with field named by on a for item, like whose with a bare field",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"release": {"from": "releases", "identified_by": "id"}}, "requirements": {"s": {"subject": "release", "checks": {"e": {"for": "every commits whose field named by $params.f is \"code\" as c", "assert": "c.signed is true"}, "s": {"for": "some commits whose field named by $params.f is \"code\" as c", "assert": "c.signed is true"}, "i": {"for": "every commits whose field named by $params.f is \"code\", if any, as c", "assert": "c.signed is true"}}}}},
+    "params": {"f": "kind"},
+    "cases": [
+      {
+        "description": "an item that whose leaves out is not checked, and is not listed (mirrors for / whose on a for item / an item that whose leaves out is not checked, and is not listed; rules sentence.path.dynamic and for.pass)",
+        "rules": ["for.walk", "for.try", "for.pass", "for.inputs", "for.failed_items", "sentence.whose.item", "sentence.for.line", "sentence.phrase.is", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "input": {"releases": [{"id": "r1", "commits": [{"kind": "doc", "signed": false}, {"kind": "code", "signed": true}]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "e",
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/commits/0",
+                  "/releases/0/commits/1"
+                ],
+                "name": "commits[]",
+                "value": [
+                  {
+                    "kind": "doc",
+                    "signed": false
+                  },
+                  {
+                    "kind": "code",
+                    "signed": true
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "i",
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/commits/0",
+                  "/releases/0/commits/1"
+                ],
+                "name": "commits[]",
+                "value": [
+                  {
+                    "kind": "doc",
+                    "signed": false
+                  },
+                  {
+                    "kind": "code",
+                    "signed": true
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "s",
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/commits/0",
+                  "/releases/0/commits/1"
+                ],
+                "name": "commits[]",
+                "value": [
+                  {
+                    "kind": "doc",
+                    "signed": false
+                  },
+                  {
+                    "kind": "code",
+                    "signed": true
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "an item that whose keeps and that fails is listed with its position in the whole list (mirrors for / whose on a for item / an item that whose keeps and that fails is listed with its position in the whole list; rules sentence.path.dynamic and for.pass)",
+        "rules": ["for.walk", "for.try", "for.pass", "for.inputs", "for.failed_items", "sentence.phrase.is", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "input": {"releases": [{"id": "r1", "commits": [{"kind": "doc", "signed": true}, {"kind": "code", "signed": false}]}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "e",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/commits/1/signed"
+                        ],
+                        "name": "c.signed",
+                        "outcome": "usable",
+                        "value": false
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/releases/0/commits/1"
+                    ],
+                    "message": "c.signed is false",
+                    "name": "item 2 of commits",
+                    "value": {
+                      "kind": "code",
+                      "signed": false
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/e/assert"
+                ],
+                "message": "",
+                "name": "c.signed is true"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/commits/0",
+                  "/releases/0/commits/1"
+                ],
+                "name": "commits[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "doc",
+                    "signed": true
+                  },
+                  {
+                    "kind": "code",
+                    "signed": false
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of commits: c.signed is false",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "i",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/commits/1/signed"
+                        ],
+                        "name": "c.signed",
+                        "outcome": "usable",
+                        "value": false
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/releases/0/commits/1"
+                    ],
+                    "message": "c.signed is false",
+                    "name": "item 2 of commits",
+                    "value": {
+                      "kind": "code",
+                      "signed": false
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/i/assert"
+                ],
+                "message": "",
+                "name": "c.signed is true"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/commits/0",
+                  "/releases/0/commits/1"
+                ],
+                "name": "commits[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "doc",
+                    "signed": true
+                  },
+                  {
+                    "kind": "code",
+                    "signed": false
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of commits: c.signed is false",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "s",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/commits/1/signed"
+                        ],
+                        "name": "c.signed",
+                        "outcome": "usable",
+                        "value": false
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/releases/0/commits/1"
+                    ],
+                    "message": "c.signed is false",
+                    "name": "item 2 of commits",
+                    "value": {
+                      "kind": "code",
+                      "signed": false
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/s/assert"
+                ],
+                "message": "",
+                "name": "c.signed is true"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/commits/0",
+                  "/releases/0/commits/1"
+                ],
+                "name": "commits[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "doc",
+                    "signed": true
+                  },
+                  {
+                    "kind": "code",
+                    "signed": false
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of commits: c.signed is false",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "when whose leaves no item in, every and some fail as value and if any passes (mirrors for / whose on a for item / when whose leaves no item in, every and some fail as value and if any passes; rules sentence.path.dynamic and for.pass)",
+        "rules": ["for.walk", "for.try", "for.pass", "for.inputs", "for.failed_items", "sentence.whose.every", "sentence.for.fail", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "input": {"releases": [{"id": "r1", "commits": [{"kind": "doc", "signed": true}]}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "e",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/releases/0/commits/0"
+                    ],
+                    "name": "commits[]",
+                    "outcome": "usable",
+                    "value": [
+                      {
+                        "kind": "doc",
+                        "signed": true
+                      }
+                    ]
+                  }
+                ],
+                "kind": "list",
+                "message": "commits is [{\"kind\": \"doc\", \"signed\": true}]",
+                "name": "commits"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/commits/0"
+                ],
+                "name": "commits[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "doc",
+                    "signed": true
+                  }
+                ]
+              }
+            ],
+            "message": "commits is [{\"kind\": \"doc\", \"signed\": true}]",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "i",
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/commits/0"
+                ],
+                "name": "commits[]",
+                "value": [
+                  {
+                    "kind": "doc",
+                    "signed": true
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "s",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/releases/0/commits/0"
+                    ],
+                    "name": "commits[]",
+                    "outcome": "usable",
+                    "value": [
+                      {
+                        "kind": "doc",
+                        "signed": true
+                      }
+                    ]
+                  }
+                ],
+                "kind": "list",
+                "message": "commits is [{\"kind\": \"doc\", \"signed\": true}]",
+                "name": "commits"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/commits/0"
+                ],
+                "name": "commits[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": "doc",
+                    "signed": true
+                  }
+                ]
+              }
+            ],
+            "message": "commits is [{\"kind\": \"doc\", \"signed\": true}]",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "an item whose kind is missing is undecided: every fails as absent, listing it, with no sentence checked (mirrors for / whose on a for item / an item whose kind is missing is undecided: every fails as absent, listing it, with no sentence checked; rules sentence.path.dynamic and for.pass)",
+        "rules": ["for.walk", "for.try", "for.pass", "for.inputs", "for.failed_items", "sentence.whose.undecided", "sentence.for.fail", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "input": {"releases": [{"id": "r1", "commits": [{"signed": true}, {"kind": "code", "signed": true}]}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "e",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/releases/0/commits/0"
+                    ],
+                    "name": "commits[0].field named by $params.f",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/releases/0/commits/0"
+                ],
+                "message": "field named by $params.f is missing",
+                "name": "item 1 of commits",
+                "value": {
+                  "signed": true
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/commits/0",
+                  "/releases/0/commits/1"
+                ],
+                "name": "commits[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "signed": true
+                  },
+                  {
+                    "kind": "code",
+                    "signed": true
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of commits: field named by $params.f is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "i",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/releases/0/commits/0"
+                    ],
+                    "name": "commits[0].field named by $params.f",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/releases/0/commits/0"
+                ],
+                "message": "field named by $params.f is missing",
+                "name": "item 1 of commits",
+                "value": {
+                  "signed": true
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/commits/0",
+                  "/releases/0/commits/1"
+                ],
+                "name": "commits[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "signed": true
+                  },
+                  {
+                    "kind": "code",
+                    "signed": true
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of commits: field named by $params.f is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "s",
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/commits/0",
+                  "/releases/0/commits/1"
+                ],
+                "name": "commits[]",
+                "value": [
+                  {
+                    "signed": true
+                  },
+                  {
+                    "kind": "code",
+                    "signed": true
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "under some, an undecided item and a failed item give the first cause, absent (mirrors for / whose on a for item / under some, an undecided item and a failed item give the first cause, absent; rules sentence.path.dynamic and for.pass)",
+        "rules": ["for.walk", "for.try", "for.pass", "for.inputs", "for.failed_items", "sentence.whose.undecided", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "input": {"releases": [{"id": "r1", "commits": [{"signed": true}, {"kind": "code", "signed": false}]}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "e",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/commits/1/signed"
+                        ],
+                        "name": "c.signed",
+                        "outcome": "usable",
+                        "value": false
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/releases/0/commits/1"
+                    ],
+                    "message": "c.signed is false",
+                    "name": "item 2 of commits",
+                    "value": {
+                      "kind": "code",
+                      "signed": false
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/e/assert"
+                ],
+                "message": "",
+                "name": "c.signed is true"
+              },
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/releases/0/commits/0"
+                    ],
+                    "name": "commits[0].field named by $params.f",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/releases/0/commits/0"
+                ],
+                "message": "field named by $params.f is missing",
+                "name": "item 1 of commits",
+                "value": {
+                  "signed": true
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/commits/0",
+                  "/releases/0/commits/1"
+                ],
+                "name": "commits[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "signed": true
+                  },
+                  {
+                    "kind": "code",
+                    "signed": false
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of commits: field named by $params.f is missing; item 2 of commits: c.signed is false",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "i",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/commits/1/signed"
+                        ],
+                        "name": "c.signed",
+                        "outcome": "usable",
+                        "value": false
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/releases/0/commits/1"
+                    ],
+                    "message": "c.signed is false",
+                    "name": "item 2 of commits",
+                    "value": {
+                      "kind": "code",
+                      "signed": false
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/i/assert"
+                ],
+                "message": "",
+                "name": "c.signed is true"
+              },
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/releases/0/commits/0"
+                    ],
+                    "name": "commits[0].field named by $params.f",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/releases/0/commits/0"
+                ],
+                "message": "field named by $params.f is missing",
+                "name": "item 1 of commits",
+                "value": {
+                  "signed": true
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/commits/0",
+                  "/releases/0/commits/1"
+                ],
+                "name": "commits[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "signed": true
+                  },
+                  {
+                    "kind": "code",
+                    "signed": false
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of commits: field named by $params.f is missing; item 2 of commits: c.signed is false",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "s",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/commits/1/signed"
+                        ],
+                        "name": "c.signed",
+                        "outcome": "usable",
+                        "value": false
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/releases/0/commits/1"
+                    ],
+                    "message": "c.signed is false",
+                    "name": "item 2 of commits",
+                    "value": {
+                      "kind": "code",
+                      "signed": false
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/s/assert"
+                ],
+                "message": "",
+                "name": "c.signed is true"
+              },
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/releases/0/commits/0"
+                    ],
+                    "name": "commits[0].field named by $params.f",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/releases/0/commits/0"
+                ],
+                "message": "field named by $params.f is missing",
+                "name": "item 1 of commits",
+                "value": {
+                  "signed": true
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/commits/0",
+                  "/releases/0/commits/1"
+                ],
+                "name": "commits[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "signed": true
+                  },
+                  {
+                    "kind": "code",
+                    "signed": false
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of commits: field named by $params.f is missing; item 2 of commits: c.signed is false",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "an item whose kind is null is undecided, and fails as null (mirrors for / whose on a for item / an item whose kind is null is undecided, and fails as null; rules sentence.path.dynamic and for.pass)",
+        "rules": ["for.walk", "for.try", "for.pass", "for.inputs", "for.failed_items", "sentence.whose.undecided", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "input": {"releases": [{"id": "r1", "commits": [{"kind": null, "signed": true}]}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "e",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/releases/0/commits/0"
+                    ],
+                    "name": "commits[0].field named by $params.f",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/releases/0/commits/0"
+                ],
+                "message": "field named by $params.f is null",
+                "name": "item 1 of commits",
+                "value": {
+                  "kind": null,
+                  "signed": true
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/commits/0"
+                ],
+                "name": "commits[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": null,
+                    "signed": true
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of commits: field named by $params.f is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "i",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/releases/0/commits/0"
+                    ],
+                    "name": "commits[0].field named by $params.f",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/releases/0/commits/0"
+                ],
+                "message": "field named by $params.f is null",
+                "name": "item 1 of commits",
+                "value": {
+                  "kind": null,
+                  "signed": true
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/commits/0"
+                ],
+                "name": "commits[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": null,
+                    "signed": true
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of commits: field named by $params.f is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "s",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/releases/0/commits/0"
+                    ],
+                    "name": "commits[0].field named by $params.f",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/releases/0/commits/0"
+                ],
+                "message": "field named by $params.f is null",
+                "name": "item 1 of commits",
+                "value": {
+                  "kind": null,
+                  "signed": true
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/commits/0"
+                ],
+                "name": "commits[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": null,
+                    "signed": true
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of commits: field named by $params.f is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "an item whose kind has the wrong type is undecided, but a string that differs is just left out (mirrors for / whose on a for item / an item whose kind has the wrong type is undecided, but a string that differs is just left out; rules sentence.path.dynamic and for.pass)",
+        "rules": ["for.walk", "for.try", "for.pass", "for.inputs", "for.failed_items", "sentence.whose.undecided", "sentence.whose.item", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "input": {"releases": [{"id": "r1", "commits": [{"kind": ["code"], "signed": true}]}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "e",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/releases/0/commits/0/kind"
+                    ],
+                    "name": "commits[0].field named by $params.f",
+                    "outcome": "unusable",
+                    "value": [
+                      "code"
+                    ]
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/releases/0/commits/0"
+                ],
+                "message": "field named by $params.f is [\"code\"], which isn't text",
+                "name": "item 1 of commits",
+                "value": {
+                  "kind": [
+                    "code"
+                  ],
+                  "signed": true
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/commits/0"
+                ],
+                "name": "commits[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": [
+                      "code"
+                    ],
+                    "signed": true
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of commits: field named by $params.f is [\"code\"], which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "i",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/releases/0/commits/0/kind"
+                    ],
+                    "name": "commits[0].field named by $params.f",
+                    "outcome": "unusable",
+                    "value": [
+                      "code"
+                    ]
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/releases/0/commits/0"
+                ],
+                "message": "field named by $params.f is [\"code\"], which isn't text",
+                "name": "item 1 of commits",
+                "value": {
+                  "kind": [
+                    "code"
+                  ],
+                  "signed": true
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/commits/0"
+                ],
+                "name": "commits[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": [
+                      "code"
+                    ],
+                    "signed": true
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of commits: field named by $params.f is [\"code\"], which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "s",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/releases/0/commits/0/kind"
+                    ],
+                    "name": "commits[0].field named by $params.f",
+                    "outcome": "unusable",
+                    "value": [
+                      "code"
+                    ]
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/releases/0/commits/0"
+                ],
+                "message": "field named by $params.f is [\"code\"], which isn't text",
+                "name": "item 1 of commits",
+                "value": {
+                  "kind": [
+                    "code"
+                  ],
+                  "signed": true
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/commits/0"
+                ],
+                "name": "commits[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "kind": [
+                      "code"
+                    ],
+                    "signed": true
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of commits: field named by $params.f is [\"code\"], which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a field named by on the left of a whose reads its key from the params before any item, so a key that is missing fails every check that reads it, on an empty list too",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"every": "every es whose field named by $params.k is \"z\", if any, exists", "some": "some es whose field named by $params.k is \"z\" exists", "for": {"for": "every es whose field named by $params.k is \"z\" as e", "assert": "e.v is 2"}, "for_if_any": {"for": "every es whose field named by $params.k is \"z\", if any, as e", "assert": "e.v is 2"}}}}},
+    "params": {},
+    "cases": [
+      {
+        "description": "fails every check, says the param first and then the empty list (mirrors walks / an every, a some or a for item that reads a named by key from $input reads the key before any item, on an empty list too / the key is missing; rules sentence.path.dynamic and for.roots.phrases)",
+        "rules": ["walk.flaws", "walk.flaws.key", "path.ref_step", "tally.whose", "for.flaws", "message.cause", "sentence.path.dynamic", "for.roots.phrases"],
+        "input": {"things": [{"id": "t", "m": {"a": 2}, "rs": [{"v": 2}], "es": []}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "every",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/every"
+                ],
+                "message": "$params.k is missing",
+                "name": "every es whose field named by $params.k is \"z\", if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.k is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "for",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/es"
+                    ],
+                    "name": "es",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "es is []",
+                "name": "es"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.k",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.k is missing; es is []",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "for_if_any",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.k",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.k is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "some",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/es"
+                        ],
+                        "name": "es",
+                        "outcome": "usable",
+                        "value": []
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "es is []",
+                    "name": "es"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/some"
+                ],
+                "message": "$params.k is missing",
+                "name": "some es whose field named by $params.k is \"z\" exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.k is missing; es is []",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a field named by on the left of a whose reads its key from the params before any item, so a key that is null fails every check that reads it, on an empty list too",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"every": "every es whose field named by $params.k is \"z\", if any, exists", "some": "some es whose field named by $params.k is \"z\" exists", "for": {"for": "every es whose field named by $params.k is \"z\" as e", "assert": "e.v is 2"}, "for_if_any": {"for": "every es whose field named by $params.k is \"z\", if any, as e", "assert": "e.v is 2"}}}}},
+    "params": {"k": null},
+    "cases": [
+      {
+        "description": "fails every check, says the param first and then the empty list (mirrors walks / an every, a some or a for item that reads a named by key from $input reads the key before any item, on an empty list too / the key is null; rules sentence.path.dynamic and for.roots.phrases)",
+        "rules": ["walk.flaws", "walk.flaws.key", "path.ref_step", "tally.whose", "for.flaws", "message.cause", "sentence.path.dynamic", "for.roots.phrases"],
+        "input": {"things": [{"id": "t", "m": {"a": 2}, "rs": [{"v": 2}], "es": []}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "every",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/k"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/every"
+                ],
+                "message": "$params.k is null",
+                "name": "every es whose field named by $params.k is \"z\", if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.k is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "for",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/es"
+                    ],
+                    "name": "es",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "es is []",
+                "name": "es"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "$params:/k"
+                ],
+                "name": "$params.k",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "$params.k is null; es is []",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "for_if_any",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "$params:/k"
+                ],
+                "name": "$params.k",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "$params.k is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "some",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/es"
+                        ],
+                        "name": "es",
+                        "outcome": "usable",
+                        "value": []
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "es is []",
+                    "name": "es"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/k"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/some"
+                ],
+                "message": "$params.k is null",
+                "name": "some es whose field named by $params.k is \"z\" exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.k is null; es is []",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a field named by on the left of a whose reads its key from the params before any item, so a key that is a number fails every check that reads it, on an empty list too",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"every": "every es whose field named by $params.k is \"z\", if any, exists", "some": "some es whose field named by $params.k is \"z\" exists", "for": {"for": "every es whose field named by $params.k is \"z\" as e", "assert": "e.v is 2"}, "for_if_any": {"for": "every es whose field named by $params.k is \"z\", if any, as e", "assert": "e.v is 2"}}}}},
+    "params": {"k": 3},
+    "cases": [
+      {
+        "description": "fails every check, says the param first and then the empty list (mirrors walks / an every, a some or a for item that reads a named by key from $input reads the key before any item, on an empty list too / the key is a number; rules sentence.path.dynamic and for.roots.phrases)",
+        "rules": ["walk.flaws", "walk.flaws.key", "path.ref_step", "tally.whose", "for.flaws", "message.cause", "sentence.path.dynamic", "for.roots.phrases"],
+        "input": {"things": [{"id": "t", "m": {"a": 2}, "rs": [{"v": 2}], "es": []}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "every",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/k"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/every"
+                ],
+                "message": "$params.k is 3, which isn't text",
+                "name": "every es whose field named by $params.k is \"z\", if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.k is 3, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "for",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/for/assert"
+                ],
+                "message": "$params.k is 3, which isn't text",
+                "name": "e.v is 2"
+              },
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/es"
+                    ],
+                    "name": "es",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "es is []",
+                "name": "es"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "$params:/k"
+                ],
+                "name": "$params.k",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "$params.k is 3, which isn't text; es is []",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "for_if_any",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/for_if_any/assert"
+                ],
+                "message": "$params.k is 3, which isn't text",
+                "name": "e.v is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "$params:/k"
+                ],
+                "name": "$params.k",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "$params.k is 3, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "some",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/es"
+                        ],
+                        "name": "es",
+                        "outcome": "usable",
+                        "value": []
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "es is []",
+                    "name": "es"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/k"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/some"
+                ],
+                "message": "$params.k is 3, which isn't text",
+                "name": "some es whose field named by $params.k is \"z\" exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.k is 3, which isn't text; es is []",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "count of a list that field named by reads, like count of a bare list",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"release": {"from": "releases", "identified_by": "id"}}, "requirements": {"s": {"subject": "release", "checks": {"c": "count of field named by $params.l is 2"}}}},
+    "params": {"l": "findings"},
+    "cases": [
+      {
+        "description": "passes when the list has that many items, and shows the number and the items (mirrors derived / count of a list / passes when the list has that many items, and shows the number and the items; rules sentence.path.dynamic and tally.count)",
+        "rules": ["sentence.derived.count", "tally.walk", "tally.count", "tally.inputs", "sentence.phrase.is", "sentence.path.dynamic"],
+        "input": {"releases": [{"findings": [{"id": 1}, {"id": 2}], "id": "r1"}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/findings/0",
+                  "/releases/0/findings/1"
+                ],
+                "name": "count of field named by $params.l",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/releases/0/findings/0",
+                  "/releases/0/findings/1"
+                ],
+                "name": "field named by $params.l[]",
+                "value": [
+                  {
+                    "id": 1
+                  },
+                  {
+                    "id": 2
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ],
+        "expressions": {
+          "s": {
+            "c": "count of field named by $params.l is 2"
+          }
+        }
+      },
+      {
+        "description": "fails as value when the count is different (mirrors derived / count of a list / fails as value when the count is different; rules sentence.path.dynamic and tally.count)",
+        "rules": ["sentence.derived.count", "tally.walk", "tally.count", "tally.inputs", "sentence.phrase.is", "sentence.path.dynamic"],
+        "input": {"releases": [{"findings": [{"id": 1}, {"id": 2}, {"id": 3}], "id": "r1"}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/releases/0/findings/0",
+                      "/releases/0/findings/1",
+                      "/releases/0/findings/2"
+                    ],
+                    "name": "count of field named by $params.l",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "count of field named by $params.l is 3",
+                "name": "count of field named by $params.l is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/findings/0",
+                  "/releases/0/findings/1",
+                  "/releases/0/findings/2"
+                ],
+                "name": "count of field named by $params.l",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/releases/0/findings/0",
+                  "/releases/0/findings/1",
+                  "/releases/0/findings/2"
+                ],
+                "name": "field named by $params.l[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "id": 1
+                  },
+                  {
+                    "id": 2
+                  },
+                  {
+                    "id": 3
+                  }
+                ]
+              }
+            ],
+            "message": "count of field named by $params.l is 3",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "counts an empty list as 0, so it fails as value here (mirrors derived / count of a list / counts an empty list as 0, so it fails as value here; rules sentence.path.dynamic and tally.count)",
+        "rules": ["sentence.derived.count", "tally.walk", "tally.count", "tally.inputs", "sentence.phrase.is", "sentence.path.dynamic"],
+        "input": {"releases": [{"findings": [], "id": "r1"}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of field named by $params.l",
+                    "value": 0
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "count of field named by $params.l is 0",
+                "name": "count of field named by $params.l is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of field named by $params.l",
+                "value": 0
+              },
+              {
+                "locations": [],
+                "name": "field named by $params.l[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "count of field named by $params.l is 0",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the list is missing, with the count shown as null (mirrors derived / count of a list / fails as absent when the list is missing, with the count shown as null; rules sentence.path.dynamic and tally.count)",
+        "rules": ["sentence.derived.count", "tally.walk", "tally.count", "tally.inputs", "tally.fail", "sentence.derived.fail", "sentence.phrase.is", "path.absent", "sentence.path.dynamic"],
+        "input": {"releases": [{"id": "r1"}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0"
+                        ],
+                        "name": "field named by $params.l",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "field named by $params.l is missing",
+                    "name": "field named by $params.l"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of field named by $params.l",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "",
+                "name": "count of field named by $params.l is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of field named by $params.l",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "field named by $params.l",
+                "outcome": "absent",
+                "value": []
+              }
+            ],
+            "message": "field named by $params.l is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as null when the list is null (mirrors derived / count of a list / fails as null when the list is null; rules sentence.path.dynamic and tally.count)",
+        "rules": ["sentence.derived.count", "tally.walk", "tally.count", "tally.inputs", "tally.fail", "sentence.derived.fail", "sentence.phrase.is", "path.null", "sentence.path.dynamic"],
+        "input": {"releases": [{"findings": null, "id": "r1"}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/findings"
+                        ],
+                        "name": "field named by $params.l",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "field named by $params.l is null",
+                    "name": "field named by $params.l"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of field named by $params.l",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "",
+                "name": "count of field named by $params.l is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of field named by $params.l",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "field named by $params.l",
+                "outcome": "null",
+                "value": []
+              }
+            ],
+            "message": "field named by $params.l is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable when the list is a string (mirrors derived / count of a list / fails as unusable when the list is a string; rules sentence.path.dynamic and tally.count)",
+        "rules": ["sentence.derived.count", "tally.walk", "tally.count", "tally.inputs", "tally.fail", "sentence.derived.fail", "sentence.phrase.is", "path.unusable", "sentence.path.dynamic"],
+        "input": {"releases": [{"findings": "abc", "id": "r1"}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/findings"
+                        ],
+                        "name": "field named by $params.l",
+                        "outcome": "unusable",
+                        "value": "abc"
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "field named by $params.l is \"abc\", which isn't a list or an object",
+                    "name": "field named by $params.l"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of field named by $params.l",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "",
+                "name": "count of field named by $params.l is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of field named by $params.l",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "field named by $params.l",
+                "outcome": "unusable",
+                "value": []
+              }
+            ],
+            "message": "field named by $params.l is \"abc\", which isn't a list or an object",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable when the list is an object (mirrors derived / count of a list / fails as unusable when the list is an object; rules sentence.path.dynamic and tally.count)",
+        "rules": ["sentence.derived.count", "tally.walk", "tally.count", "tally.inputs", "tally.fail", "sentence.derived.fail", "sentence.phrase.is", "path.unusable", "sentence.path.dynamic"],
+        "input": {"releases": [{"findings": {"id": 1}, "id": "r1"}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/findings"
+                        ],
+                        "name": "field named by $params.l",
+                        "outcome": "unusable",
+                        "value": {
+                          "id": 1
+                        }
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "field named by $params.l is {\"id\": 1}, which isn't a list",
+                    "name": "field named by $params.l"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of field named by $params.l",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "",
+                "name": "count of field named by $params.l is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of field named by $params.l",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "field named by $params.l",
+                "outcome": "unusable",
+                "value": []
+              }
+            ],
+            "message": "field named by $params.l is {\"id\": 1}, which isn't a list",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "every over a list that field named by reads, like every over a bare list",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"release": {"from": "releases", "identified_by": "id"}}, "requirements": {"s": {"subject": "release", "checks": {"c": "every field named by $params.l is true"}}}},
+    "params": {"l": "commits"},
+    "cases": [
+      {
+        "description": "fails as value on an empty list, and lists the list (mirrors walks / every over one list of objects / fails as value on an empty list, and lists the list; rules sentence.path.dynamic and walk.lists)",
+        "rules": ["sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "sentence.every.empty", "sentence.path.dynamic"],
+        "input": {"releases": [{"id": "r1", "commits": []}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/commits"
+                        ],
+                        "name": "field named by $params.l",
+                        "outcome": "usable",
+                        "value": []
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "field named by $params.l is []",
+                    "name": "field named by $params.l"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "",
+                "name": "every field named by $params.l is true"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "field named by $params.l[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "field named by $params.l is []",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the list is missing, and lists the list (mirrors walks / every over one list of objects / fails as absent when the list is missing, and lists the list; rules sentence.path.dynamic and walk.lists)",
+        "rules": ["sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "path.absent", "sentence.path.dynamic"],
+        "input": {"releases": [{"id": "r1"}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0"
+                        ],
+                        "name": "field named by $params.l",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "field named by $params.l is missing",
+                    "name": "field named by $params.l"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "",
+                "name": "every field named by $params.l is true"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "field named by $params.l",
+                "outcome": "absent",
+                "value": []
+              }
+            ],
+            "message": "field named by $params.l is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as null when the list is null, and lists the list (mirrors walks / every over one list of objects / fails as null when the list is null, and lists the list; rules sentence.path.dynamic and walk.lists)",
+        "rules": ["sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "path.absent", "sentence.path.dynamic"],
+        "input": {"releases": [{"id": "r1", "commits": null}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/commits"
+                        ],
+                        "name": "field named by $params.l",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "field named by $params.l is null",
+                    "name": "field named by $params.l"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "",
+                "name": "every field named by $params.l is true"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "field named by $params.l",
+                "outcome": "null",
+                "value": []
+              }
+            ],
+            "message": "field named by $params.l is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable when the list is a string, with nothing walked (mirrors walks / every over one list of objects / fails as unusable when the list is a string, with nothing walked; rules sentence.path.dynamic and walk.lists)",
+        "rules": ["sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "path.unusable", "sentence.path.dynamic"],
+        "input": {"releases": [{"id": "r1", "commits": "abc"}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/commits"
+                        ],
+                        "name": "field named by $params.l",
+                        "outcome": "unusable",
+                        "value": "abc"
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "field named by $params.l is \"abc\", which isn't a list or an object",
+                    "name": "field named by $params.l"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "",
+                "name": "every field named by $params.l is true"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "field named by $params.l",
+                "outcome": "unusable",
+                "value": []
+              }
+            ],
+            "message": "field named by $params.l is \"abc\", which isn't a list or an object",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "every with if any over a list that field named by reads still fails when the list is missing, null or text, like every with if any over a bare list",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"release": {"from": "releases", "identified_by": "id"}}, "requirements": {"s": {"subject": "release", "checks": {"c": "every field named by $params.l, if any, is true"}}}},
+    "params": {"l": "commits"},
+    "cases": [
+      {
+        "description": "fails as absent when the list is missing, and lists the list (mirrors walks / every over one list of objects / fails as absent when the list is missing, and lists the list; rules sentence.path.dynamic and sentence.every.if_any)",
+        "rules": ["sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "path.absent", "sentence.path.dynamic", "sentence.every.if_any"],
+        "input": {"releases": [{"id": "r1"}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0"
+                        ],
+                        "name": "field named by $params.l",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "field named by $params.l is missing",
+                    "name": "field named by $params.l"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "",
+                "name": "every field named by $params.l, if any, is true"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "field named by $params.l",
+                "outcome": "absent",
+                "value": []
+              }
+            ],
+            "message": "field named by $params.l is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as null when the list is null, and lists the list (mirrors walks / every over one list of objects / fails as null when the list is null, and lists the list; rules sentence.path.dynamic and sentence.every.if_any)",
+        "rules": ["sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "path.absent", "sentence.path.dynamic", "sentence.every.if_any"],
+        "input": {"releases": [{"id": "r1", "commits": null}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/commits"
+                        ],
+                        "name": "field named by $params.l",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "field named by $params.l is null",
+                    "name": "field named by $params.l"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "",
+                "name": "every field named by $params.l, if any, is true"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "field named by $params.l",
+                "outcome": "null",
+                "value": []
+              }
+            ],
+            "message": "field named by $params.l is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable when the list is a string, with nothing walked (mirrors walks / every over one list of objects / fails as unusable when the list is a string, with nothing walked; rules sentence.path.dynamic and sentence.every.if_any)",
+        "rules": ["sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "path.unusable", "sentence.path.dynamic", "sentence.every.if_any"],
+        "input": {"releases": [{"id": "r1", "commits": "abc"}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/commits"
+                        ],
+                        "name": "field named by $params.l",
+                        "outcome": "unusable",
+                        "value": "abc"
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "field named by $params.l is \"abc\", which isn't a list or an object",
+                    "name": "field named by $params.l"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "",
+                "name": "every field named by $params.l, if any, is true"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "field named by $params.l",
+                "outcome": "unusable",
+                "value": []
+              }
+            ],
+            "message": "field named by $params.l is \"abc\", which isn't a list or an object",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "every with if any over a list that field named by reads passes on an empty list, like every with if any over a bare list",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"release": {"from": "releases", "identified_by": "id"}}, "requirements": {"s": {"subject": "release", "checks": {"c": "every field named by $params.l, if any, is true"}}}},
+    "params": {"l": "pull_requests"},
+    "cases": [
+      {
+        "description": "passes when the list is empty (mirrors walks / every with if any / passes when the outer list is empty; rules sentence.path.dynamic and sentence.every.if_any)",
+        "rules": ["sentence.every.if_any", "sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "sentence.path.dynamic"],
+        "input": {"releases": [{"id": "r1", "pull_requests": []}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "field named by $params.l[]",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "for over a list that field named by reads, like for over a bare list",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": {"for": "every field named by $params.l as x", "assert": ["x is 1", "z is 3"]}}}}},
+    "params": {"l": "xs"},
+    "cases": [
+      {
+        "description": "says the sentence first and then the missing list (mirrors for / a for line whose list fails, with a sentence that reads no alias / says the sentence first and then the missing list; rules sentence.path.dynamic and for.walk)",
+        "rules": ["for.pass", "for.walk", "row.parts", "message.join", "sentence.path.dynamic"],
+        "input": {"things": [{"id": "t", "z": 2}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/z"
+                    ],
+                    "name": "z",
+                    "outcome": "usable",
+                    "value": 2
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert/1"
+                ],
+                "message": "z is 2",
+                "name": "z is 3"
+              },
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "field named by $params.l",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "list",
+                "message": "field named by $params.l is missing",
+                "name": "field named by $params.l"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "field named by $params.l",
+                "outcome": "absent",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/z"
+                ],
+                "name": "z",
+                "outcome": "usable",
+                "value": 2
+              }
+            ],
+            "message": "z is 2; field named by $params.l is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "says the sentence first and then the null list (mirrors for / a for line whose list fails, with a sentence that reads no alias / says the sentence first and then the null list; rules sentence.path.dynamic and for.walk)",
+        "rules": ["for.pass", "for.walk", "row.parts", "message.join", "sentence.path.dynamic"],
+        "input": {"things": [{"id": "t", "z": 2, "xs": null}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/z"
+                    ],
+                    "name": "z",
+                    "outcome": "usable",
+                    "value": 2
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert/1"
+                ],
+                "message": "z is 2",
+                "name": "z is 3"
+              },
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/xs"
+                    ],
+                    "name": "field named by $params.l",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "list",
+                "message": "field named by $params.l is null",
+                "name": "field named by $params.l"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "field named by $params.l",
+                "outcome": "null",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/z"
+                ],
+                "name": "z",
+                "outcome": "usable",
+                "value": 2
+              }
+            ],
+            "message": "z is 2; field named by $params.l is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "says the sentence first and then the empty list (mirrors for / a for line whose list fails, with a sentence that reads no alias / says the sentence first and then the empty list; rules sentence.path.dynamic and for.walk)",
+        "rules": ["for.pass", "for.walk", "row.parts", "message.join", "sentence.path.dynamic"],
+        "input": {"things": [{"id": "t", "z": 2, "xs": []}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/z"
+                    ],
+                    "name": "z",
+                    "outcome": "usable",
+                    "value": 2
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert/1"
+                ],
+                "message": "z is 2",
+                "name": "z is 3"
+              },
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/xs"
+                    ],
+                    "name": "field named by $params.l",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "field named by $params.l is []",
+                "name": "field named by $params.l"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "field named by $params.l[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/z"
+                ],
+                "name": "z",
+                "outcome": "usable",
+                "value": 2
+              }
+            ],
+            "message": "z is 2; field named by $params.l is []",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "says the sentence first and then the list that isn't a list (mirrors for / a for line whose list fails, with a sentence that reads no alias / says the sentence first and then the list that isn't a list; rules sentence.path.dynamic and for.walk)",
+        "rules": ["for.pass", "for.walk", "row.parts", "message.join", "sentence.path.dynamic"],
+        "input": {"things": [{"id": "t", "z": 2, "xs": "s"}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/z"
+                    ],
+                    "name": "z",
+                    "outcome": "usable",
+                    "value": 2
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert/1"
+                ],
+                "message": "z is 2",
+                "name": "z is 3"
+              },
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/xs"
+                    ],
+                    "name": "field named by $params.l",
+                    "outcome": "unusable",
+                    "value": "s"
+                  }
+                ],
+                "kind": "list",
+                "message": "field named by $params.l is \"s\", which isn't a list or an object",
+                "name": "field named by $params.l"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "field named by $params.l",
+                "outcome": "unusable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/z"
+                ],
+                "name": "z",
+                "outcome": "usable",
+                "value": 2
+              }
+            ],
+            "message": "z is 2; field named by $params.l is \"s\", which isn't a list or an object",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "says only the empty list when the sentence passes (mirrors for / a for line whose list fails, with a sentence that reads no alias / says only the empty list when the sentence passes; rules sentence.path.dynamic and for.walk)",
+        "rules": ["for.pass", "for.walk", "row.parts", "message.join", "sentence.path.dynamic"],
+        "input": {"things": [{"id": "t", "z": 3, "xs": []}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/xs"
+                    ],
+                    "name": "field named by $params.l",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "field named by $params.l is []",
+                "name": "field named by $params.l"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "field named by $params.l[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/z"
+                ],
+                "name": "z",
+                "outcome": "usable",
+                "value": 3
+              }
+            ],
+            "message": "field named by $params.l is []",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a key that is an alias of the for line, after field named by on the right of a whose, like a bare key after named by",
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": {"assert": "count of es whose zz is field named by x.k is 0", "for": "every xs as x"}}, "subject": "t"}}, "subjects": {"t": {"from": "things", "identified_by": "id"}}},
+    "cases": [
+      {
+        "compliant": false,
+        "description": "fails as unusable when the key x isn't text, even with es empty, because the key is read before any item and before .k is looked at (mirrors for / a named by key that is an alias of the for line is read before any item of the counted list, so it fails on an empty list too; rules sentence.path.dynamic and for.named_by)",
+        "input": {"things": [{"es": [], "id": "a", "xs": [{"k": 3}]}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [],
+                        "name": "count of es whose zz equals field named by x.k",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/xs/0"
+                    ],
+                    "message": "x is {\"k\": 3}, which isn't text",
+                    "name": "item 1 of xs",
+                    "value": {
+                      "k": 3
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "",
+                "name": "count of es whose zz equals field named by x.k is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 3
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of xs: x is {\"k\": 3}, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ],
+        "rules": ["for.named_by", "for.roots", "for.roots.earlier_alias", "for.roots.phrases", "for.try", "for.pass", "tally.whose", "tally.inputs", "for.failure_inputs", "for.inputs", "row.parts", "sentence.resolve.clause", "walk.items", "walk.inputs", "sentence.path.dynamic"]
+      }
+    ]
+  },
+  {
+    "description": "a key that is an alias of the for line, after field named by on the right of a whose, like a bare key after named by",
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": {"assert": "every es whose zz is field named by x, if any, exists", "for": "every xs as x"}}, "subject": "t"}}, "subjects": {"t": {"from": "things", "identified_by": "id"}}},
+    "cases": [
+      {
+        "compliant": false,
+        "description": "fails as unusable when the key x isn't text and as null when it's null, with es empty, and passes when it's text (mirrors for / a named by key that is an alias of the for line is read before any item of the list an every with if any walks, so it fails on an empty list too; rules sentence.path.dynamic and for.named_by)",
+        "input": {"things": [{"es": [], "id": "a", "xs": [3]}, {"es": [], "id": "b", "xs": [null]}, {"es": [], "id": "c", "xs": ["q"]}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/xs/0"
+                    ],
+                    "message": "x is 3, which isn't text",
+                    "name": "item 1 of xs",
+                    "value": 3
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "",
+                "name": "every es whose zz equals field named by x, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  3
+                ]
+              }
+            ],
+            "message": "item 1 of xs: x is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/things/1/xs/0"
+                    ],
+                    "message": "x is null",
+                    "name": "item 1 of xs",
+                    "value": null
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "",
+                "name": "every es whose zz equals field named by x, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/1/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  null
+                ]
+              }
+            ],
+            "message": "item 1 of xs: x is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/2/xs/0"
+                ],
+                "name": "xs[]",
+                "value": [
+                  "q"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "c",
+              "type": "t"
+            }
+          }
+        ],
+        "rules": ["for.named_by", "for.roots", "for.roots.earlier_alias", "for.roots.phrases", "for.if_any", "for.failed_items", "for.failure_inputs", "for.inputs", "row.parts", "sentence.path.dynamic"]
+      }
+    ]
+  },
+  {
+    "description": "a key that is an alias of the for line, after field named by on the left of a whose, like a bare key after named by",
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": {"assert": "every es whose field named by x is \"z\", if any, exists", "for": "every xs as x"}}, "subject": "t"}}, "subjects": {"t": {"from": "things", "identified_by": "id"}}},
+    "cases": [
+      {
+        "compliant": false,
+        "description": "fails as unusable when the key x isn't text and as null when it's null, with es empty, and passes when it's text (mirrors for / a named by key that is an alias of the for line is read before any item of the list an every with if any walks, so it fails on an empty list too; rules sentence.path.dynamic and for.named_by)",
+        "input": {"things": [{"es": [], "id": "a", "xs": [3]}, {"es": [], "id": "b", "xs": [null]}, {"es": [], "id": "c", "xs": ["q"]}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/xs/0"
+                    ],
+                    "message": "x is 3, which isn't text",
+                    "name": "item 1 of xs",
+                    "value": 3
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "",
+                "name": "every es whose field named by x is \"z\", if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  3
+                ]
+              }
+            ],
+            "message": "item 1 of xs: x is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/things/1/xs/0"
+                    ],
+                    "message": "x is null",
+                    "name": "item 1 of xs",
+                    "value": null
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "",
+                "name": "every es whose field named by x is \"z\", if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/1/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  null
+                ]
+              }
+            ],
+            "message": "item 1 of xs: x is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/2/xs/0"
+                ],
+                "name": "xs[]",
+                "value": [
+                  "q"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "c",
+              "type": "t"
+            }
+          }
+        ],
+        "rules": ["for.named_by", "for.roots", "for.roots.earlier_alias", "for.roots.phrases", "for.if_any", "for.failed_items", "for.failure_inputs", "for.inputs", "row.parts", "sentence.path.dynamic"]
+      }
+    ]
+  },
+  {
+    "description": "a key that is an alias of the for line, after field named by on the right of a whose, like a bare key after named by",
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": {"assert": "count of es whose zz is field named by x is 0", "for": "every xs as x"}}, "subject": "t"}}, "subjects": {"t": {"from": "things", "identified_by": "id"}}},
+    "cases": [
+      {
+        "compliant": false,
+        "description": "fails as unusable when es is missing and the key x isn't text, and as null when es is null and the key is null, naming es first and then the item (mirrors for / a named by key that is an alias of the for line is read before any item of the counted list, and said after the list when the list can't be read; rules sentence.path.dynamic and for.named_by)",
+        "input": {"things": [{"id": "a", "xs": [3]}, {"es": null, "id": "b", "xs": [null]}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [],
+                        "name": "count of es whose zz equals field named by x",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/xs/0"
+                    ],
+                    "message": "x is 3, which isn't text",
+                    "name": "item 1 of xs",
+                    "value": 3
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "es",
+                    "outcome": "absent",
+                    "value": []
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "es is missing",
+                "name": "count of es whose zz equals field named by x is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  3
+                ]
+              }
+            ],
+            "message": "es is missing; item 1 of xs: x is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [],
+                        "name": "count of es whose zz equals field named by x",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/1/xs/0"
+                    ],
+                    "message": "x is null",
+                    "name": "item 1 of xs",
+                    "value": null
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "es",
+                    "outcome": "null",
+                    "value": []
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "es is null",
+                "name": "count of es whose zz equals field named by x is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/1/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  null
+                ]
+              }
+            ],
+            "message": "es is null; item 1 of xs: x is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b",
+              "type": "t"
+            }
+          }
+        ],
+        "rules": ["tally.whose", "for.roots", "for.roots.message", "for.roots.earlier_alias", "for.roots.phrases", "problems.where_said", "for.failed_items", "for.failure_inputs", "for.inputs", "row.parts", "sentence.path.dynamic"]
+      }
+    ]
+  },
+  {
+    "description": "a key that is an alias of the for line, after field named by on the left of a whose, like a bare key after named by",
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": {"assert": "count of es whose field named by x is \"z\" is 0", "for": "every xs as x"}}, "subject": "t"}}, "subjects": {"t": {"from": "things", "identified_by": "id"}}},
+    "cases": [
+      {
+        "compliant": false,
+        "description": "fails as unusable when es is missing and the key x isn't text, and as null when es is null and the key is null, naming es first and then the item (mirrors for / a named by key that is an alias of the for line is read before any item of the counted list, and said after the list when the list can't be read; rules sentence.path.dynamic and for.named_by)",
+        "input": {"things": [{"id": "a", "xs": [3]}, {"es": null, "id": "b", "xs": [null]}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [],
+                        "name": "count of es whose field named by x is \"z\"",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/xs/0"
+                    ],
+                    "message": "x is 3, which isn't text",
+                    "name": "item 1 of xs",
+                    "value": 3
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "es",
+                    "outcome": "absent",
+                    "value": []
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "es is missing",
+                "name": "count of es whose field named by x is \"z\" is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  3
+                ]
+              }
+            ],
+            "message": "es is missing; item 1 of xs: x is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [],
+                        "name": "count of es whose field named by x is \"z\"",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/1/xs/0"
+                    ],
+                    "message": "x is null",
+                    "name": "item 1 of xs",
+                    "value": null
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "es",
+                    "outcome": "null",
+                    "value": []
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "es is null",
+                "name": "count of es whose field named by x is \"z\" is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/1/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  null
+                ]
+              }
+            ],
+            "message": "es is null; item 1 of xs: x is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b",
+              "type": "t"
+            }
+          }
+        ],
+        "rules": ["tally.whose", "for.roots", "for.roots.message", "for.roots.earlier_alias", "for.roots.phrases", "problems.where_said", "for.failed_items", "for.failure_inputs", "for.inputs", "row.parts", "sentence.path.dynamic"]
+      }
+    ]
+  },
+  {
+    "description": "a key that is an alias of the for line, after field named by on the right of a whose, like a bare key after named by",
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": {"assert": "e.v is 1", "for": "every xs as x, every es whose zz is field named by x, if any, as e"}}, "subject": "t"}}, "subjects": {"t": {"from": "things", "identified_by": "id"}}},
+    "cases": [
+      {
+        "compliant": false,
+        "description": "fails the item of xs as unusable when the key x isn't text and as null when it's null, with es empty, and passes when it's text (mirrors for / a named by key that is an alias of the for line, in the whose of its second list, is read before any item of that list, so it fails on an empty list too; rules sentence.path.dynamic and for.named_by)",
+        "input": {"things": [{"es": [], "id": "a", "xs": [3]}, {"es": [], "id": "b", "xs": [null]}, {"es": [], "id": "c", "xs": ["q"]}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/xs/0"
+                    ],
+                    "message": "x is 3, which isn't text",
+                    "name": "item 1 of xs",
+                    "value": 3
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "",
+                "name": "e.v is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  3
+                ]
+              }
+            ],
+            "message": "item 1 of xs: x is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/things/1/xs/0"
+                    ],
+                    "message": "x is null",
+                    "name": "item 1 of xs",
+                    "value": null
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "",
+                "name": "e.v is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/1/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  null
+                ]
+              }
+            ],
+            "message": "item 1 of xs: x is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/2/xs/0"
+                ],
+                "name": "xs[]",
+                "value": [
+                  "q"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "c",
+              "type": "t"
+            }
+          }
+        ],
+        "rules": ["for.named_by", "for.roots", "for.roots.earlier_alias", "for.roots.phrases", "for.if_any", "for.failed_items", "for.failure_inputs", "for.inputs", "row.parts", "problems.where_said", "sentence.path.dynamic"]
+      }
+    ]
+  },
+  {
+    "description": "a key that is an alias of the for line, after field named by on the left of a whose, like a bare key after named by",
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": {"assert": "e.v is 1", "for": "every xs as x, every es whose field named by x is \"z\", if any, as e"}}, "subject": "t"}}, "subjects": {"t": {"from": "things", "identified_by": "id"}}},
+    "cases": [
+      {
+        "compliant": false,
+        "description": "fails the item of xs as unusable when the key x isn't text and as null when it's null, with es empty, and passes when it's text (mirrors for / a named by key that is an alias of the for line, in the whose of its second list, is read before any item of that list, so it fails on an empty list too; rules sentence.path.dynamic and for.named_by)",
+        "input": {"things": [{"es": [], "id": "a", "xs": [3]}, {"es": [], "id": "b", "xs": [null]}, {"es": [], "id": "c", "xs": ["q"]}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/xs/0"
+                    ],
+                    "message": "x is 3, which isn't text",
+                    "name": "item 1 of xs",
+                    "value": 3
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "",
+                "name": "e.v is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  3
+                ]
+              }
+            ],
+            "message": "item 1 of xs: x is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/things/1/xs/0"
+                    ],
+                    "message": "x is null",
+                    "name": "item 1 of xs",
+                    "value": null
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "",
+                "name": "e.v is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/1/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  null
+                ]
+              }
+            ],
+            "message": "item 1 of xs: x is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "es[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/2/xs/0"
+                ],
+                "name": "xs[]",
+                "value": [
+                  "q"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "c",
+              "type": "t"
+            }
+          }
+        ],
+        "rules": ["for.named_by", "for.roots", "for.roots.earlier_alias", "for.roots.phrases", "for.if_any", "for.failed_items", "for.failure_inputs", "for.inputs", "row.parts", "problems.where_said", "sentence.path.dynamic"]
+      }
+    ]
   }
 ]

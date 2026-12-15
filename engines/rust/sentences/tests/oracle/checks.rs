@@ -14630,6 +14630,67 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "count of es whose field named by x is \"z\" is 0",
+        "count of es whose field named by x is \"z\" is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of es whose zz is field named by x is 0",
+        "count of es whose zz equals field named by x is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of es whose zz is field named by x.k is 0",
+        "count of es whose zz equals field named by x.k is 0",
+        &[],
+        &[],
+    ),
+    (
+        "every approvers whose field named by $params.f is \"APPROVED\" is in $params.staff",
+        "every approvers whose field named by $params.f is \"APPROVED\" is in $params.staff",
+        &[],
+        &[],
+    ),
+    (
+        "every approvers whose field named by $params.f is \"APPROVED\", if any, is in $params.staff",
+        "every approvers whose field named by $params.f is \"APPROVED\", if any, is in $params.staff",
+        &[],
+        &[],
+    ),
+    (
+        "every es whose field named by $params.k is \"z\", if any, exists",
+        "every es whose field named by $params.k is \"z\", if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "every es whose field named by x is \"z\", if any, exists",
+        "every es whose field named by x is \"z\", if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "every es whose zz is field named by x, if any, exists",
+        "every es whose zz equals field named by x, if any, exists",
+        &[],
+        &[],
+    ),
+    ("every field named by $params.l is true", "every field named by $params.l is true", &[], &[]),
+    (
+        "every field named by $params.l, if any, is true",
+        "every field named by $params.l, if any, is true",
+        &[],
+        &[],
+    ),
+    (
+        "some es whose field named by $params.k is \"z\" exists",
+        "some es whose field named by $params.k is \"z\" exists",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -20072,6 +20133,49 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every field named by $params.l as r",
         "every field named by $params.l as r",
+        &[],
+        &[],
+    ),
+    (
+        "every commits whose field named by $params.f is \"code\" as c",
+        "every commits whose field named by $params.f is \"code\" as c",
+        &[],
+        &[],
+    ),
+    (
+        "every commits whose field named by $params.f is \"code\", if any, as c",
+        "every commits whose field named by $params.f is \"code\", if any, as c",
+        &[],
+        &[],
+    ),
+    (
+        "every es whose field named by $params.k is \"z\" as e",
+        "every es whose field named by $params.k is \"z\" as e",
+        &[],
+        &[],
+    ),
+    (
+        "every es whose field named by $params.k is \"z\", if any, as e",
+        "every es whose field named by $params.k is \"z\", if any, as e",
+        &[],
+        &[],
+    ),
+    ("every field named by $params.l as x", "every field named by $params.l as x", &[], &[]),
+    (
+        "every xs as x, every es whose field named by x is \"z\", if any, as e",
+        "every xs as x, every es whose field named by x is \"z\", if any, as e",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as x, every es whose zz is field named by x, if any, as e",
+        "every xs as x, every es whose zz equals field named by x, if any, as e",
+        &[],
+        &[],
+    ),
+    (
+        "some commits whose field named by $params.f is \"code\" as c",
+        "some commits whose field named by $params.f is \"code\" as c",
         &[],
         &[],
     ),
