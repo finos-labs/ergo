@@ -21,8 +21,8 @@ _messaged(raw, check, req, subj) := _keyed_rooted(object.union(object.union(raw,
 _m_marked_row(cause, _) if _m_marked_cause(cause)
 
 _m_marked_row(cause, check) if {
-	cause in _no_value_states
 	check.ignoring
+	cause in _no_value_states
 }
 
 _m_marked_cause("unusable")
@@ -82,6 +82,7 @@ _m_text_unfit_names(check, subj) := {s.name |
 } else := set()
 
 _m_walk_marked(o, check, subj) := object.union(o, {"inputs": _m_marked(o.inputs, names)}) if {
+	check.check.ignoring
 	check.op in _walk_ops
 	names := _m_text_unfit_names(check, subj)
 	count(names) > 0

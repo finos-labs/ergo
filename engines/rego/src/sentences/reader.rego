@@ -248,10 +248,12 @@ _from_problems(text, pat) := ["a condition after \"whose\" can't have a \"whose\
 	regex.match(` +whose +(?:.* +and +whose +)?(?:(?:every|some) +|(?:count|sum) +of +)\S+ +whose +`, text)
 } else := _s_problems(text, pat)
 
-_s_pick_problems(parsed) := _s_pick_shape_problems(parsed) | _s_sort_ignoring_problems(parsed)
+_s_pick_problems(parsed) := _s_pick_shape_problems(parsed) | _s_sort_ignoring_problems(parsed.items) if is_array(parsed.items)
 
-_s_sort_ignoring_problems(parsed) := {concat("", [`"sorted by" can't take "ignoring `, item.ignoring, `": to put text in order, write "sorted by `, _s_dotted_path_text(item.sorted_by), ` alphabetically ignoring `, item.ignoring, `"`]) |
-	some item in object.get(parsed, "items", [])
+else := _s_pick_shape_problems(parsed)
+
+_s_sort_ignoring_problems(items) := {concat("", [`"sorted by" can't take "ignoring `, item.ignoring, `": to put text in order, write "sorted by `, _s_dotted_path_text(item.sorted_by), ` alphabetically ignoring `, item.ignoring, `"`]) |
+	some item in items
 	"ignoring" in object.keys(item)
 	object.get(item, "alphabetically", false) != true
 }
