@@ -27788,7 +27788,21 @@
               "type": "thing"
             }
           }
-        ]
+        ],
+        "refs": {
+          "s": {
+            "b": [
+              {
+                "locations": [
+                  "$params:/x"
+                ],
+                "name": "$params.x",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ]
+          }
+        }
       },
       {
         "description": "says the value first and then the field that is missing",
