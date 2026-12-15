@@ -20,7 +20,11 @@ _s_for_item_text(item) := concat("", [_s_quantified_text(item), " as ", item.as]
 
 _s_for_item_text(item) := concat("", [_s_distinct_text(item), _s_path_text(item.pick, "left"), _s_where_text(item), _s_sorted_by_text(item), " as ", item.as]) if "pick" in object.keys(item)
 
-_s_sorted_by_text(item) := concat("", [" sorted by ", _s_path_text(item.sorted_by, "left"), _s_alphabetically_text(item)]) if "sorted_by" in object.keys(item)
+_s_sort_ignoring_text(item) := concat("", [" ignoring ", item.ignoring]) if "ignoring" in object.keys(item)
+
+else := ""
+
+_s_sorted_by_text(item) := concat("", [" sorted by ", _s_path_text(item.sorted_by, "left"), _s_alphabetically_text(item), _s_sort_ignoring_text(item)]) if "sorted_by" in object.keys(item)
 
 else := ""
 

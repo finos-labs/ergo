@@ -8,12 +8,12 @@ _assertion_kinds(kinds) if {
 	}
 }
 
-_s_patterns := _s_pattern_set("")
+_s_patterns := _s_pattern_set("", "()")
 
 _s_ignoring_words := `case(?: +and +surrounding +spaces)?|surrounding +spaces(?: +and +case)?`
 
 _s_ignoring_patterns := object.union(
-	_s_pattern_set(concat("", [`(?: +ignoring +(?:`, _s_ignoring_words, `))?`])),
+	_s_pattern_set(concat("", [`(?: +ignoring +(?:`, _s_ignoring_words, `))?`]), concat("", [`(?: +ignoring +(`, _s_ignoring_words, `))?`])),
 	{"ignoring": concat("", [`^(.*\S) +ignoring +(`, _s_ignoring_words, `)$`])},
 )
 
@@ -21,11 +21,11 @@ _s_patterns_for(raw) := _s_ignoring_patterns if contains(raw, "ignoring")
 
 else := _s_patterns
 
-_s_pattern_set(tail) := {
+_s_pattern_set(tail, sort_tail) := {
 	"assertions": concat("", [`(`, assertion, `)(?: +and +|$)`]),
 	"assertion": concat("", [`^(?:(every|some) +(`, qpath, `)|(`, left, `))(?: +(`, conds, `))?(, +if +any,)? +(`, phrase, `)$`]),
 	"for_items": concat("", [`(`, for_item, `)(?:, +|$)`]),
-	"for_item": concat("", [`^(?:(every|some) +)?(`, qpath, `)(?: +(`, conds, `))?(?: +sorted +by +(`, path, `)( +alphabetically)?)?(, +if +any,)? +as +(`, key, `)$`]),
+	"for_item": concat("", [`^(?:(every|some) +)?(`, qpath, `)(?: +(`, conds, `))?(?: +sorted +by +(`, path, `)( +alphabetically)?`, sort_tail, `)?(, +if +any,)? +as +(`, key, `)$`]),
 	"from": concat("", [`^(`, qpath, `)(?: +named +by +each +of +(`, rpath, `))?(?: +(`, from_conds, `))?$`]),
 	"from_conds": concat("", [`(`, from_cond, `)(?: +and +|$)`]),
 	"from_cond": concat("", [`^(?:whose +(?:(every|some) +(`, qpath, `)(, +if +any,)?|(`, left, `)) +|that +)(`, phrase, `)$`]),
@@ -129,7 +129,7 @@ _s_pattern_set(tail) := {
 	from_cond := concat("", [`(?:whose +(?:(?:every|some) +`, qpath, `(?:, +if +any,)?|(?:`, derived, `|`, path, `)) +|that +)(?:`, phrase, `)`])
 	from_conds := concat("", [from_cond, `(?: +and +`, from_cond, `)*`])
 	assertion := concat("", [`(?:(?:every|some) +`, qpath, `|`, left, `)(?: +`, conds, `)?(?:, +if +any,)? +(?:`, phrase, `)`])
-	for_item := concat("", [`(?:(?:every|some) +)?`, qpath, `(?: +`, conds, `)?(?: +sorted +by +`, path, `(?: +alphabetically)?)?(?:, +if +any,)? +as +`, key])
+	for_item := concat("", [`(?:(?:every|some) +)?`, qpath, `(?: +`, conds, `)?(?: +sorted +by +`, path, `(?: +alphabetically)?`, tail, `)?(?:, +if +any,)? +as +`, key])
 }
 
 _s_kept_patterns := _s_kept_pattern_set(_s_patterns.pieces)
@@ -248,7 +248,21 @@ _from_problems(text, pat) := ["a condition after \"whose\" can't have a \"whose\
 	regex.match(` +whose +(?:.* +and +whose +)?(?:(?:every|some) +|(?:count|sum) +of +)\S+ +whose +`, text)
 } else := _s_problems(text, pat)
 
-_s_pick_problems(parsed) := (((({_s_distinct_misplaced |
+_s_pick_problems(parsed) := _s_pick_shape_problems(parsed) | _s_sort_ignoring_problems(parsed)
+
+_s_sort_ignoring_problems(parsed) := {concat("", [`"sorted by" can't take "ignoring `, item.ignoring, `": to put text in order, write "sorted by `, _s_dotted_path_text(item.sorted_by), ` alphabetically ignoring `, item.ignoring, `"`]) |
+	some item in object.get(parsed, "items", [])
+	"ignoring" in object.keys(item)
+	object.get(item, "alphabetically", false) != true
+}
+
+_s_dotted_path_text(p) := concat("", [".", t]) if {
+	object.get(p, "dot", false) == true
+	t := _s_path_text(p, "left")
+	not startswith(t, ".")
+} else := _s_path_text(p, "left")
+
+_s_pick_shape_problems(parsed) := (((({_s_distinct_misplaced |
 	some item in object.get(parsed, "items", [])
 	"pick" in object.keys(item)
 	object.get(item, "distinct", false) == true
@@ -382,10 +396,19 @@ _s_of_node(node) if {
 _s_for_item_of(text, pat) := out if {
 	m := regex.find_all_string_submatch_n(pat.for_item, text, 1)[0]
 	out := object.union(
-		object.union({_s_item_word(m[1]): _s_item_path_of(m[1], _s_unmember(_s_undistinct(m[2])), pat), "as": m[7]}, _s_list_words_of(m[2])),
-		object.union(object.union(_s_where_of(m[3], pat), _s_if_any(m[6])), _s_sorted_by(m[4], m[5], pat)),
+		object.union({_s_item_word(m[1]): _s_item_path_of(m[1], _s_unmember(_s_undistinct(m[2])), pat), "as": m[8]}, _s_list_words_of(m[2])),
+		object.union(object.union(object.union(_s_where_of(m[3], pat), _s_if_any(m[7])), _s_sorted_by(m[4], m[5], pat)), _s_sort_ignoring(m[4], m[6])),
 	)
 }
+
+_s_sort_ignoring(_, "") := {}
+
+_s_sort_ignoring(text, words) := {"ignoring": _s_spaced_words(words)} if {
+	text != ""
+	words != ""
+}
+
+_s_spaced_words(words) := concat(" ", [w | some w in split(words, " "); w != ""])
 
 _s_item_path_of("", text, pat) := _s_unlifted_path_of(text, pat)
 
@@ -600,7 +623,7 @@ _s_ref_of(text) := {"steps": [text]} if {
 
 _s_ref_of(text) := {"steps": [text], "bad_name": text} if _s_bad_name(text)
 
-_s_phrase_of(text, pat) := object.union(bare, {"ignoring": concat(" ", [w | some w in split(m[2], " "); w != ""])}) if {
+_s_phrase_of(text, pat) := object.union(bare, {"ignoring": _s_spaced_words(m[2])}) if {
 	contains(text, " ignoring ")
 	m := regex.find_all_string_submatch_n(pat.ignoring, text, 1)[0]
 	bare := _s_bare_phrase_of(m[1], pat)
