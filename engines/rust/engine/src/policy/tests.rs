@@ -83,6 +83,39 @@ fn spec_problems(ergo_spec: Value) -> Vec<String> {
 }
 
 #[test]
+fn the_ergo_spec_problem_of_a_policy_is_the_one_its_well_formed_row_gives() {
+    for ergo_spec in [
+        json!(null),
+        json!(0.1),
+        json!("V0.1"),
+        json!("v0.8"),
+        json!(SPEC),
+    ] {
+        let mut policy = one(valid());
+        policy["ergo_spec"] = ergo_spec.clone();
+        assert_eq!(
+            ergo_spec_problem(&policy).into_iter().collect::<Vec<_>>(),
+            spec_problems(ergo_spec.clone()),
+            "{ergo_spec}"
+        );
+    }
+    assert_eq!(
+        ergo_spec_problem(&json!({"ergo_spec": "v0.8"})),
+        Some(format!("unsupported version v0.8, expected {SPEC}"))
+    );
+    assert_eq!(
+        ergo_spec_problem(&json!({})),
+        Some(format!("missing: write the spec version, like \"{SPEC}\""))
+    );
+}
+
+#[test]
+fn a_policy_that_is_not_an_object_has_no_ergo_spec_problem() {
+    assert_eq!(ergo_spec_problem(&json!(["v0.8"])), None);
+    assert_eq!(ergo_spec_problem(&json!(null)), None);
+}
+
+#[test]
 fn ergo_spec_is_checked_as_policy_version_says() {
     assert_eq!(
         spec_problems(json!(null)),

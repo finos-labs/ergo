@@ -117,14 +117,20 @@ Usage: ergo <command> --policy <file> --input <file> [--params <file>] [--compac
        ergo report --format pretty ... [--show failed|all] [--color auto|always|never]
        ergo test <policy file> [--watch] [--show failed|all] [--max-count <N|all>] [--color auto|always|never] [--engine rust|rego] [--ergo-rego <file>] [--stdin-format json|yaml] [--vary none|read|all]
        ergo report|violations ... [--engine rust|rego] [--ergo-rego <file>]
+       ergo lsp
 
 Commands:
   report       print the report as JSON
   violations   print what failed in the report as JSON
   test         experimental: run the examples in a policy
+  lsp          experimental: a language server for editors, over stdio
   help         print this text
 
 ergo --version prints the version and the commit it was built from.
+
+Experimental: lsp talks to an editor over standard input and output, and
+underlines what is wrong in files named *.ergo.yaml, *.ergo.yml and
+*.ergo.json, by the spec version this ergo follows.
 
 Files can be .json, .yaml or .yml. Without --params the params are {}.
 A value of - for --policy, --input or --params (or the policy of test) reads

@@ -1,3 +1,5 @@
+mod lsp;
+
 use std::io::Write;
 use std::process::ExitCode;
 
@@ -9,6 +11,9 @@ fn main() -> ExitCode {
             ergo_policy_cli::usage(&ergo_policy_cli::Terminal::read())
         );
         return ExitCode::from(2);
+    }
+    if arguments[0] == "lsp" {
+        return lsp_main(&arguments[1..]);
     }
     let environment = ergo_policy_cli::Environment::read();
     let terminal = ergo_policy_cli::Terminal::read();
@@ -40,5 +45,26 @@ fn main() -> ExitCode {
     {
         Ok(()) => ExitCode::from(code),
         Err(_) => ExitCode::from(2),
+    }
+}
+
+fn lsp_main(arguments: &[String]) -> ExitCode {
+    match lsp::start(arguments) {
+        Ok(lsp::Start::Serve) => ExitCode::from(lsp::serve(
+            &mut std::io::stdin().lock(),
+            &mut std::io::stdout().lock(),
+            &mut std::io::stderr().lock(),
+        )),
+        Ok(lsp::Start::Help) => {
+            print!(
+                "{}",
+                ergo_policy_cli::usage(&ergo_policy_cli::Terminal::read())
+            );
+            ExitCode::SUCCESS
+        }
+        Err(message) => {
+            eprint!("{}", ergo_policy_cli::error_line(&message));
+            ExitCode::from(2)
+        }
     }
 }

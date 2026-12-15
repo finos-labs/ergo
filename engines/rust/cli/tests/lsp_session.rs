@@ -1,0 +1,655 @@
+use ergo_policy_engine::SPEC;
+use serde_json::{Value, json};
+use std::collections::VecDeque;
+use std::io::{BufRead, BufReader, Write};
+use std::process::{Child, ChildStdin, Command, Stdio};
+use std::sync::mpsc::{Receiver, RecvTimeoutError, channel};
+use std::thread;
+use std::time::{Duration, Instant};
+
+const WAIT: Duration = Duration::from_secs(30);
+
+fn read_frame(reader: &mut impl BufRead) -> Result<Option<Value>, String> {
+    let mut length = None;
+    let mut started = false;
+    loop {
+        let mut line = String::new();
+        let read = reader.read_line(&mut line).map_err(|e| e.to_string())?;
+        if read == 0 {
+            return if started {
+                Err("stdout ended inside a header".to_string())
+            } else {
+                Ok(None)
+            };
+        }
+        started = true;
+        if line == "\r\n" {
+            break;
+        }
+        let header = line
+            .strip_suffix("\r\n")
+            .ok_or_else(|| format!("stdout has a line that isn't a protocol header: {line:?}"))?;
+        match header.split_once(": ") {
+            Some(("Content-Length", n)) => {
+                length = Some(n.parse::<usize>().map_err(|e| e.to_string())?)
+            }
+            Some(("Content-Type", _)) => {}
+            _ => {
+                return Err(format!(
+                    "stdout has a line that isn't a protocol header: {line:?}"
+                ));
+            }
+        }
+    }
+    let length = length.ok_or("a message without Content-Length")?;
+    let mut body = vec![0; length];
+    reader.read_exact(&mut body).map_err(|e| e.to_string())?;
+    serde_json::from_slice(&body)
+        .map(Some)
+        .map_err(|e| format!("a message that isn't JSON: {e}"))
+}
+
+struct Editor {
+    child: Child,
+    stdin: Option<ChildStdin>,
+    messages: Receiver<Result<Value, String>>,
+    pending: VecDeque<Value>,
+    next_id: i64,
+}
+
+impl Editor {
+    fn start() -> Editor {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_ergo"))
+            .arg("lsp")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .unwrap();
+        let stdin = child.stdin.take();
+        let mut stdout = BufReader::new(child.stdout.take().unwrap());
+        let (sender, messages) = channel();
+        thread::spawn(move || {
+            loop {
+                match read_frame(&mut stdout) {
+                    Ok(Some(message)) => {
+                        if sender.send(Ok(message)).is_err() {
+                            return;
+                        }
+                    }
+                    Ok(None) => return,
+                    Err(problem) => {
+                        let _ = sender.send(Err(problem));
+                        return;
+                    }
+                }
+            }
+        });
+        Editor {
+            child,
+            stdin,
+            messages,
+            pending: VecDeque::new(),
+            next_id: 0,
+        }
+    }
+
+    fn started() -> Editor {
+        let mut editor = Editor::start();
+        editor.initialize();
+        editor
+    }
+
+    fn send_raw(&mut self, bytes: &[u8]) {
+        let stdin = self.stdin.as_mut().unwrap();
+        stdin.write_all(bytes).unwrap();
+        stdin.flush().unwrap();
+    }
+
+    fn send(&mut self, message: Value) {
+        let body = serde_json::to_vec(&message).unwrap();
+        let mut bytes = format!("Content-Length: {}\r\n\r\n", body.len()).into_bytes();
+        bytes.extend(body);
+        self.send_raw(&bytes);
+    }
+
+    fn request(&mut self, method: &str, params: Value) -> Value {
+        self.next_id += 1;
+        let id = json!(self.next_id);
+        self.send(json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params}));
+        id
+    }
+
+    fn notify(&mut self, method: &str, params: Value) {
+        self.send(json!({"jsonrpc": "2.0", "method": method, "params": params}));
+    }
+
+    fn receive(&mut self) -> Value {
+        match self.messages.recv_timeout(WAIT) {
+            Ok(Ok(message)) => message,
+            Ok(Err(problem)) => panic!("{problem}"),
+            Err(RecvTimeoutError::Disconnected) => panic!("the server closed its stdout"),
+            Err(RecvTimeoutError::Timeout) => panic!("the server sent nothing within {WAIT:?}"),
+        }
+    }
+
+    fn take(&mut self, wanted: impl Fn(&Value) -> bool) -> Value {
+        if let Some(at) = self.pending.iter().position(&wanted) {
+            return self.pending.remove(at).unwrap();
+        }
+        loop {
+            let message = self.receive();
+            if wanted(&message) {
+                return message;
+            }
+            self.pending.push_back(message);
+        }
+    }
+
+    fn response(&mut self, id: &Value) -> Value {
+        let id = id.clone();
+        self.take(move |m| m.get("method").is_none() && m["id"] == id)
+    }
+
+    fn call(&mut self, method: &str, params: Value) -> Value {
+        let id = self.request(method, params);
+        self.response(&id)
+    }
+
+    fn diagnostics(&mut self, uri: &str) -> Vec<Value> {
+        let uri = uri.to_string();
+        let message = self.take(move |m| {
+            m["method"] == "textDocument/publishDiagnostics" && m["params"]["uri"] == uri
+        });
+        message["params"]["diagnostics"].as_array().unwrap().clone()
+    }
+
+    fn next_published(&mut self) -> Value {
+        self.take(|m| m["method"] == "textDocument/publishDiagnostics")
+    }
+
+    fn initialize(&mut self) -> Value {
+        let reply = self.call(
+            "initialize",
+            json!({"processId": null, "rootUri": null, "capabilities": {}}),
+        );
+        self.notify("initialized", json!({}));
+        reply
+    }
+
+    fn open(&mut self, uri: &str, text: &str) {
+        self.notify(
+            "textDocument/didOpen",
+            json!({"textDocument": {"uri": uri, "languageId": "yaml", "version": 1, "text": text}}),
+        );
+    }
+
+    fn change(&mut self, uri: &str, version: i64, text: &str) {
+        self.notify(
+            "textDocument/didChange",
+            json!({"textDocument": {"uri": uri, "version": version}, "contentChanges": [{"text": text}]}),
+        );
+    }
+
+    fn close(&mut self, uri: &str) {
+        self.notify(
+            "textDocument/didClose",
+            json!({"textDocument": {"uri": uri}}),
+        );
+    }
+
+    fn exit_code(&mut self) -> i32 {
+        let until = Instant::now() + WAIT;
+        loop {
+            if let Some(status) = self.child.try_wait().unwrap() {
+                return status.code().expect("the server was killed by a signal");
+            }
+            if Instant::now() > until {
+                panic!("the server didn't exit within {WAIT:?}");
+            }
+            thread::sleep(Duration::from_millis(10));
+        }
+    }
+
+    fn shut_down(mut self) -> i32 {
+        let reply = self.call("shutdown", Value::Null);
+        assert_eq!(reply["result"], Value::Null, "{reply}");
+        assert!(reply.get("error").is_none(), "{reply}");
+        self.notify("exit", Value::Null);
+        self.exit_code()
+    }
+}
+
+impl Drop for Editor {
+    fn drop(&mut self) {
+        self.stdin.take();
+        if self.child.try_wait().ok().flatten().is_none() {
+            let _ = self.child.kill();
+            let _ = self.child.wait();
+        }
+    }
+}
+
+fn policy() -> String {
+    format!(
+        "ergo_spec: {SPEC}\nsubjects:\n  deployment:\n    from: deployments\n    identified_by: id\nrequirements:\n  approved:\n    subject: deployment\n    checks:\n      has_approver: approver is a non-empty string\n"
+    )
+}
+
+fn start_of(diagnostic: &Value) -> (u64, u64) {
+    let start = &diagnostic["range"]["start"];
+    (
+        start["line"].as_u64().unwrap(),
+        start["character"].as_u64().unwrap(),
+    )
+}
+
+const BROKEN_YAML: &str = "ergo_spec: v9.99-dev\nrequirements:\n  a: 1\n b: 2\n";
+const BROKEN_YAML_MESSAGE: &str = "isn't valid YAML: while parsing a block mapping, did not find expected key at byte 43 line 4 column 2";
+
+#[test]
+fn initialize_says_the_spec_version_the_server_follows_and_the_version_of_ergo() {
+    let mut editor = Editor::start();
+    let reply = editor.initialize();
+    let result = &reply["result"];
+    assert_eq!(result["capabilities"]["experimental"]["ergo"]["spec"], SPEC);
+    assert_eq!(
+        result["capabilities"]["experimental"]["ergo"]["version"],
+        env!("CARGO_PKG_VERSION")
+    );
+    assert_eq!(result["serverInfo"]["name"], "ergo");
+    assert_eq!(result["serverInfo"]["version"], env!("CARGO_PKG_VERSION"));
+    assert_eq!(
+        result["capabilities"]["textDocumentSync"]["openClose"],
+        true
+    );
+    assert_eq!(result["capabilities"]["textDocumentSync"]["change"], 1);
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_valid_policy_gets_no_underline() {
+    let mut editor = Editor::started();
+    editor.open("file:///work/deploy.ergo.yaml", &policy());
+    assert_eq!(
+        editor.diagnostics("file:///work/deploy.ergo.yaml"),
+        Vec::<Value>::new()
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_policy_for_another_spec_version_gets_the_engine_problem_on_its_ergo_spec_line() {
+    let mut editor = Editor::started();
+    let text = policy().replace(
+        &format!("ergo_spec: {SPEC}"),
+        "description: old\nergo_spec: v0.8",
+    );
+    editor.open("file:///work/old.ergo.yml", &text);
+    let found = editor.diagnostics("file:///work/old.ergo.yml");
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(
+        found[0]["message"],
+        format!("unsupported version v0.8, expected {SPEC}")
+    );
+    assert_eq!(found[0]["severity"], 1);
+    assert_eq!(start_of(&found[0]), (1, 0));
+    assert_eq!(found[0]["range"]["end"]["line"], 1);
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn yaml_that_does_not_parse_gets_one_underline_where_the_parser_stopped() {
+    let mut editor = Editor::started();
+    editor.open("file:///work/broken.ergo.yaml", BROKEN_YAML);
+    let found = editor.diagnostics("file:///work/broken.ergo.yaml");
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(found[0]["message"], BROKEN_YAML_MESSAGE);
+    assert_eq!(start_of(&found[0]), (3, 1));
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn json_that_does_not_parse_gets_one_underline_where_the_parser_stopped() {
+    let mut editor = Editor::started();
+    editor.open("file:///work/broken.ergo.json", "{\"d\": \"thé 🍵\", x}\n");
+    let found = editor.diagnostics("file:///work/broken.ergo.json");
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(
+        found[0]["message"],
+        "isn't valid JSON: key must be a string at line 1 column 20"
+    );
+    assert_eq!(start_of(&found[0]), (0, 16));
+    assert_eq!(editor.shut_down(), 0);
+}
+
+fn underline(editor: &mut Editor, uri: &str, text: &str) -> (String, (u64, u64), (u64, u64)) {
+    editor.open(uri, text);
+    let found = editor.diagnostics(uri);
+    assert_eq!(found.len(), 1, "{found:?}");
+    let end = &found[0]["range"]["end"];
+    (
+        found[0]["message"].as_str().unwrap().to_string(),
+        start_of(&found[0]),
+        (
+            end["line"].as_u64().unwrap(),
+            end["character"].as_u64().unwrap(),
+        ),
+    )
+}
+
+#[test]
+fn a_control_character_is_underlined_on_the_line_its_message_names() {
+    let mut editor = Editor::started();
+    let text = format!("ergo_spec: {SPEC}\na: 1\nb: 2\nc: 3\nd: 4\ne: 5\nx: \"a\u{1}b\"\n");
+    assert_eq!(
+        underline(&mut editor, "file:///work/control.ergo.yaml", &text),
+        (
+            "isn't valid YAML: line 7 holds the control character U+0001, which YAML doesn't allow"
+                .to_string(),
+            (6, 5),
+            (6, 8)
+        )
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn an_ergo_spec_after_a_quoted_value_the_engine_indents_again_is_underlined_where_it_is_written() {
+    let mut editor = Editor::started();
+    let text = "x: \"a\nb\"\nergo_spec: v0.8\nrequirements: {}\n";
+    assert_eq!(
+        underline(&mut editor, "file:///work/quoted.ergo.yaml", text),
+        (
+            format!("unsupported version v0.8, expected {SPEC}"),
+            (2, 0),
+            (2, 15)
+        )
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn an_ergo_spec_after_a_json_key_with_an_escaped_emoji_is_underlined_on_its_member() {
+    let mut editor = Editor::started();
+    let text = r#"{"\ud83c\udf75": 1, "ergo_spec": "v0.8"}"#;
+    assert_eq!(
+        underline(&mut editor, "file:///work/escaped.ergo.json", text),
+        (
+            format!("unsupported version v0.8, expected {SPEC}"),
+            (0, 20),
+            (0, 39)
+        )
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn yaml_with_a_next_line_character_is_underlined_where_its_message_points() {
+    let mut editor = Editor::started();
+    let text = format!("ergo_spec: {SPEC}\nx: a\u{85}y: [\n");
+    assert_eq!(
+        underline(&mut editor, "file:///work/next-line.ergo.yaml", &text),
+        (
+            "isn't valid YAML: while parsing a node, did not find expected node content at byte 31 line 4 column 1"
+                .to_string(),
+            (2, 0),
+            (2, 0)
+        )
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn an_ergo_spec_a_merge_key_brings_in_is_underlined_on_that_merge_key() {
+    let mut editor = Editor::started();
+    let text = "requirements: {}\nbase: &b\n  ergo_spec: v0.8\n<<: *b\n";
+    assert_eq!(
+        underline(&mut editor, "file:///work/merge.ergo.yaml", text),
+        (
+            format!("unsupported version v0.8, expected {SPEC}"),
+            (3, 0),
+            (3, 6)
+        )
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_value_json_can_not_hold_is_underlined_where_it_is_written() {
+    let mut editor = Editor::started();
+    let text = format!("ergo_spec: {SPEC}\nlimit: .inf\n");
+    assert_eq!(
+        underline(&mut editor, "file:///work/inf.ergo.yaml", &text),
+        (
+            "is valid YAML that JSON can't hold: .inf isn't a JSON number".to_string(),
+            (1, 7),
+            (1, 11)
+        )
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_quoted_ergo_spec_is_underlined_up_to_its_closing_quote_when_a_comment_holds_a_quote() {
+    let mut editor = Editor::started();
+    let text = "ergo_spec: \"v0.8\" # \"x\"\nrequirements: {}\n";
+    assert_eq!(
+        underline(&mut editor, "file:///work/comment.ergo.yaml", text),
+        (
+            format!("unsupported version v0.8, expected {SPEC}"),
+            (0, 0),
+            (0, 17)
+        )
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_key_that_is_a_list_is_underlined_where_it_starts() {
+    let mut editor = Editor::started();
+    let text = "? [1, 2]\n: x\n";
+    assert_eq!(
+        underline(&mut editor, "file:///work/list-key.ergo.yaml", text),
+        (
+            "is valid YAML that JSON can't hold: a key is a list or a mapping".to_string(),
+            (0, 2),
+            (0, 8)
+        )
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_file_that_goes_from_broken_to_valid_and_back_gets_its_underlines_cleared_and_back() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/edit.ergo.yaml";
+    editor.open(uri, BROKEN_YAML);
+    assert_eq!(editor.diagnostics(uri).len(), 1);
+    editor.change(uri, 2, &policy());
+    assert_eq!(editor.diagnostics(uri), Vec::<Value>::new());
+    editor.change(uri, 3, BROKEN_YAML);
+    let found = editor.diagnostics(uri);
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0]["message"], BROKEN_YAML_MESSAGE);
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn closing_a_file_clears_its_underlines() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/closed.ergo.yaml";
+    editor.open(uri, BROKEN_YAML);
+    assert_eq!(editor.diagnostics(uri).len(), 1);
+    editor.close(uri);
+    assert_eq!(editor.diagnostics(uri), Vec::<Value>::new());
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_file_not_named_like_a_policy_gets_nothing() {
+    let mut editor = Editor::started();
+    editor.open("file:///work/notes.yaml", BROKEN_YAML);
+    editor.open("file:///work/policy.json", "{");
+    editor.open("file:///work/deploy.ergo.yaml", &policy());
+    let first = editor.next_published();
+    assert_eq!(first["params"]["uri"], "file:///work/deploy.ergo.yaml");
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn two_files_open_at_once_keep_their_own_underlines() {
+    let mut editor = Editor::started();
+    let old = "file:///work/old.ergo.yaml";
+    let json = "file:///work/new.ergo.json";
+    editor.open(old, &policy().replace(SPEC, "v0.8"));
+    editor.open(
+        json,
+        &format!("{{\"ergo_spec\": \"{SPEC}\", \"requirements\": {{}}}}"),
+    );
+    assert_eq!(editor.diagnostics(old).len(), 1);
+    assert_eq!(editor.diagnostics(json), Vec::<Value>::new());
+    editor.change(json, 2, "{\"ergo_spec\": ");
+    assert_eq!(editor.diagnostics(json).len(), 1);
+    editor.close(old);
+    assert_eq!(editor.diagnostics(old), Vec::<Value>::new());
+    editor.change(json, 3, &format!("{{\"ergo_spec\": \"{SPEC}\"}}"));
+    assert_eq!(editor.next_published()["params"]["uri"], json);
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_very_big_file_is_read() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/big.ergo.yaml";
+    let mut text = policy();
+    while text.len() < 1_000_000 {
+        text.push_str(&format!(
+            "  r{}:\n    subject: deployment\n    checks:\n      c: approver is \"thé 🍵\"\n",
+            text.len()
+        ));
+    }
+    editor.open(uri, &text);
+    assert_eq!(editor.diagnostics(uri), Vec::<Value>::new());
+    text.push_str(" broken: [\n");
+    editor.change(uri, 2, &text);
+    assert_eq!(editor.diagnostics(uri).len(), 1);
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_request_before_initialize_gets_server_not_initialized() {
+    let mut editor = Editor::start();
+    let reply = editor.call(
+        "textDocument/hover",
+        json!({"textDocument": {"uri": "file:///work/a.ergo.yaml"}, "position": {"line": 0, "character": 0}}),
+    );
+    assert_eq!(reply["error"]["code"], -32002, "{reply}");
+    editor.open("file:///work/a.ergo.yaml", BROKEN_YAML);
+    let reply = editor.initialize();
+    assert_eq!(reply["result"]["serverInfo"]["name"], "ergo");
+    assert!(editor.pending.is_empty(), "{:?}", editor.pending);
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn an_unknown_request_gets_method_not_found_and_an_unknown_notification_nothing() {
+    let mut editor = Editor::started();
+    editor.notify("ergo/somethingNew", json!({}));
+    let reply = editor.call("ergo/unknown", json!({}));
+    assert_eq!(reply["error"]["code"], -32601, "{reply}");
+    assert!(editor.pending.is_empty(), "{:?}", editor.pending);
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn shutdown_then_exit_ends_with_code_0() {
+    let editor = Editor::started();
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn exit_without_shutdown_ends_with_code_1() {
+    let mut editor = Editor::started();
+    editor.notify("exit", Value::Null);
+    assert_eq!(editor.exit_code(), 1);
+}
+
+#[test]
+fn a_request_after_shutdown_gets_invalid_request() {
+    let mut editor = Editor::started();
+    let reply = editor.call("shutdown", Value::Null);
+    assert_eq!(reply["result"], Value::Null);
+    let reply = editor.call("ergo/unknown", json!({}));
+    assert_eq!(reply["error"]["code"], -32600, "{reply}");
+    editor.notify("exit", Value::Null);
+    assert_eq!(editor.exit_code(), 0);
+}
+
+#[test]
+fn a_message_with_garbage_gets_an_error_and_the_server_keeps_going() {
+    let mut editor = Editor::started();
+    editor.send_raw(b"Content-Length: 5\r\n\r\nhello");
+    let reply = editor.take(|m| m["id"].is_null() && m.get("error").is_some());
+    assert_eq!(reply["error"]["code"], -32700, "{reply}");
+    editor.send_raw(b"Content-Length: 2\r\n\r\n[]");
+    let reply = editor.take(|m| m["id"].is_null() && m.get("error").is_some());
+    assert_eq!(reply["error"]["code"], -32600, "{reply}");
+    editor.send_raw(b"this is no header\r\n\r\n");
+    editor.send(json!({"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": 7}}}));
+    let reply = editor.call("ergo/unknown", json!({}));
+    assert_eq!(reply["error"]["code"], -32601, "{reply}");
+    assert!(editor.pending.is_empty(), "{:?}", editor.pending);
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn stdin_closing_without_exit_ends_with_code_1() {
+    let mut editor = Editor::started();
+    editor.stdin.take();
+    assert_eq!(editor.exit_code(), 1);
+}
+
+#[test]
+fn ergo_lsp_takes_the_stdio_flag_editors_pass_and_refuses_other_arguments() {
+    let output = Command::new(env!("CARGO_BIN_EXE_ergo"))
+        .args(["lsp", "--port", "1"])
+        .stdin(Stdio::null())
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(2));
+    assert_eq!(output.stdout, b"");
+    assert_eq!(
+        String::from_utf8_lossy(&output.stderr),
+        "ergo: lsp takes no argument but --stdio: '--port'\n"
+    );
+    let output = Command::new(env!("CARGO_BIN_EXE_ergo"))
+        .args(["lsp", "--stdio"])
+        .stdin(Stdio::null())
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(output.stdout, b"");
+}
+
+#[test]
+fn help_lists_lsp_as_experimental_and_lsp_help_prints_it() {
+    let usage = ergo_policy_cli::USAGE;
+    for needle in [
+        "\n       ergo lsp\n",
+        "\n  lsp          experimental: a language server for editors, over stdio\n",
+    ] {
+        assert!(usage.contains(needle), "{usage}");
+    }
+    let output = Command::new(env!("CARGO_BIN_EXE_ergo"))
+        .args(["lsp", "--help"])
+        .env("LC_ALL", "en_US.UTF-8")
+        .stdin(Stdio::null())
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(0));
+    assert!(
+        String::from_utf8_lossy(&output.stdout).contains("ergo lsp\n"),
+        "{output:?}"
+    );
+}

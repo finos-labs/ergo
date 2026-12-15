@@ -16,4 +16,4 @@ path = "src/main.rs"
 
 [dependencies]
 ergo-policy-engine = { path = "../engine", version = "0.8.0-dev" }
-serde_json = { version = "1", features = ["arbitrary_precision"] }
+serde_json = { version = "1", features = ["arbitrary_precision", "raw_value"] }
