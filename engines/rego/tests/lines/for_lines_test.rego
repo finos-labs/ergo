@@ -922,3 +922,12 @@ test_a_for_item_with_a_position_does_not_walk_an_input_or_a_part_that_holds_a_li
 	_positioned_cause({"as": "n", "if_any": false, "path": [part, "c", "v"], "q": "every", "whose": []}, subj, {}) == "satisfied"
 	_positioned_cause({"as": "n", "if_any": false, "path": ["$$input", "xs"], "q": "every", "whose": []}, {"xs": [1]}, [{"xs": [1]}]) == "satisfied"
 }
+
+test_a_later_for_item_with_a_position_does_not_walk_an_input_that_is_a_list if {
+	item := {"as": "n", "if_any": false, "path": ["$$input", "ys"], "pick": {"at": 1, "from_last": true}, "q": "every", "whose": []}
+	subj := {"id": "a", "ys": [1]}
+	w := ergo._for_walk(item, subj, {"ergo/subject": subj}) with input as {"ergo/names": {"ergo/subject": subj}}
+		with data.ergo_document as [subj]
+	w.items == []
+	[[f.cause, f.msg, f.value] | some f in w.fails] == [["not_an_object", "an object", [subj]]]
+}
