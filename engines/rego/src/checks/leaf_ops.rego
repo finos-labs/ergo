@@ -329,9 +329,20 @@ _right_value(subj, check) := _lvalue(check, subj) if {
 
 _right_value(subj, check) := _simple_value(subj, check.right) if not _list_cmp(check)
 
-_compared(check, l, r, _) if {
+_compared(check, l, r, subj) if {
 	check.ignoring
-	_text_compared(check.cmp, l, r, check.ignoring)
+	_text_compared(check.cmp, l, _text_right(check, r, subj), check.ignoring)
+}
+
+_text_right(check, r, subj) := v if {
+	_side_form(check.right) == "join"
+	[v] := _prepared_join(subj, check.right, check.ignoring)
+} else := r
+
+_prepared_join(subj, side, ignoring) := [concat("", [_prepared(v, ignoring) | some v in pieces])] if {
+	pieces := [v | some piece in side.join; v := _simple_value(subj, piece)]
+	count(pieces) == count(side.join)
+	_texts(pieces)
 }
 
 _compared(check, l, r, subj) if {

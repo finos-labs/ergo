@@ -124,11 +124,11 @@ _eval_states(check, _, r, _) := r.states if {
 	count(r.states) > 0
 }
 
-_eval_states(check, l, r, subj) := (l.states | r.states) | {"unusable" | [lf] := l.found; [rf] := r.found; not _usable_sides(check, lf, rf, subj)} if {
+_eval_states(check, l, r, subj) := ((l.states | r.states) | {"unusable" | [lf] := l.found; [rf] := r.found; not _usable_sides(check, lf, rf, subj)}) | _text_item_states(check, subj) if {
 	not _side_form(check.right) == "join"
 }
 
-_eval_states(check, l, r, subj) := (l.states | r.states) | {"unusable" | [lf] := l.found; [rf] := r.found; not _usable_sides(check, lf, rf, subj)} if {
+_eval_states(check, l, r, subj) := ((l.states | r.states) | {"unusable" | [lf] := l.found; [rf] := r.found; not _usable_sides(check, lf, rf, subj)}) | _text_item_states(check, subj) if {
 	_side_form(check.right) == "join"
 	count(r.states) == 0
 }
