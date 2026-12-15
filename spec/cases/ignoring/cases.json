@@ -28694,6 +28694,23 @@
     ]
   },
   {
+    "description": "a null ref a whose can't read after a phrase that orders text, beside an item without the field, with the params {\"r\": null}",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"a": "every prs whose f starts with $params.r, if any, exists", "b": "some prs whose f ends with $params.r ignoring case exists", "c": "count of prs whose f is alphabetically before $params.r ignoring case is 0"}}}},
+    "params": {"r": null},
+    "cases": [
+      {
+        "description": "fails as absent and names the item, because the field's absent comes before the ref's null",
+        "rules": ["value.ref", "compare.fail", "compare.text", "problems.all_said", "message.items.clause"],
+        "input": {"things": [{"id": "t1", "prs": [{}]}]},
+        "results": [
+          {"requirement": "s", "subject": {"id": "t1", "type": "thing"}, "check": "a", "passed": false, "cause": "absent", "message": "$params.r is null; item 1 of prs: f is missing", "inputs": [{"name": "prs[]", "locations": ["/things/0/prs/0"], "outcome": "usable", "value": [{}]}]},
+          {"requirement": "s", "subject": {"id": "t1", "type": "thing"}, "check": "b", "passed": false, "cause": "absent", "message": "$params.r is null; item 1 of prs: f is missing", "inputs": [{"name": "prs[]", "locations": ["/things/0/prs/0"], "outcome": "usable", "value": [{}]}]},
+          {"requirement": "s", "subject": {"id": "t1", "type": "thing"}, "check": "c", "passed": false, "cause": "absent", "message": "$params.r is null; item 1 of prs: f is missing", "inputs": [{"name": "count of prs whose f is alphabetically before $params.r ignoring case", "locations": ["/things/0/prs/0"], "value": null}, {"name": "prs[]", "locations": ["/things/0/prs/0"], "outcome": "usable", "value": [{}]}]}
+        ]
+      }
+    ]
+  },
+  {
     "description": "a field of the subject after contains ignoring case that isn't text, beside a for line's list that can't be read",
     "policy": {
       "ergo_spec": "{{spec}}",
