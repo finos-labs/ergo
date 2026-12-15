@@ -311,7 +311,7 @@ A read stops at a value it can't go on from, and its cause depends on what it me
 
 A part that holds a list isn't one of the values [path.not_an_object](#reading-a-path) names, so a key read in it, outside the walks of [walk.start](#every-and-some), ends `unusable` ([path.unusable](#reading-a-path)).
 
-Three rows give different causes in different places, though [problems.same_path](#which-problems-a-message-says) says a path ends the same way wherever it is read: a list at the start of a path, an item of a walked list that is text, a number, true or false, and an item that is `null`. [OPEN.md](OPEN.md#differs-from-the-general-rules) lists each of them. Where an engine doesn't do what a cell says, [OPEN.md](OPEN.md) lists it too: a `null` before the end of a `from` line's path, or inside an item of a `for` line's list, ends `absent` in both engines, and so does a `null` item under a `from` line with `every`, and a `for` item with a position walks `$input` or a part that holds a list.
+Three rows give different causes in different places, though [problems.same_path](#which-problems-a-message-says) says a path ends the same way wherever it is read: a list at the start of a path, an item of a walked list that is text, a number, true or false, and an item that is `null`. [OPEN.md](OPEN.md#differs-from-the-general-rules) lists each of them. Where an engine doesn't do what a cell says, [OPEN.md](OPEN.md) lists it too: a `null` before the end of a `from` line's path, or inside an item of a `for` line's list, ends `absent` in both engines, and so does a `null` item under a `from` line with `every`.
 
 ## Values
 
