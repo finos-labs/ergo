@@ -99,3 +99,8 @@ test_each_phrase_that_compares_or_orders_text_keeps_the_ignoring_words_in_its_mo
 }
 
 _written_model(text) := object.remove(ergo._s_written_check(text), ["expression"])
+
+test_a_pick_sorted_by_alphabetically_ignoring_the_words_keeps_the_words_in_its_model if {
+	check := ergo._s_written_check({"for": "first of owners sorted by name alphabetically ignoring case as owner", "assert": "owner exists"})
+	check.items[0].pick == {"at": 1, "from_last": false, "by": ["name"], "alphabetically": true, "ignoring": "case"}
+}

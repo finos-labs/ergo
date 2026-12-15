@@ -726,3 +726,12 @@ test_the_second_list_is_worked_out_ahead_only_for_a_check_with_a_sentence_that_r
 		not ergo._for_some_second_only(ergo._s_written_check({"for": "every xs as x, every ys as y", "assert": sentences}))
 	}
 }
+
+test_a_sort_key_alphabetically_ignoring_the_words_is_the_prepared_text_so_names_the_same_once_prepared_tie if {
+	item := {"pick": {"at": 1, "from_last": false, "by": ["name"], "alphabetically": true, "ignoring": "case and surrounding spaces"}}
+	ergo._for_sort_key(item, {"i": [0], "iv": {"name": " Adam "}, "r": []}, {}) == ["text", "adam"]
+	items := [{"i": [0], "iv": {"name": "bob"}, "r": []}, {"i": [1], "iv": {"name": " Adam"}, "r": []}, {"i": [2], "iv": {"name": "adam "}, "r": []}]
+	ergo._for_order(item, items, {}) == [1, 2, 0]
+	ergo._for_sort_key({"pick": object.remove(item.pick, ["ignoring"])}, {"i": [0], "iv": {"name": " Adam "}, "r": []}, {}) == ["text", " Adam "]
+	not ergo._for_sort_key(item, {"i": [0], "iv": {"name": 3}, "r": []}, {})
+}
