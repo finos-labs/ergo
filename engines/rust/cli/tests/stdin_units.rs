@@ -1,4 +1,5 @@
 use ergo_policy_cli::args::{Parsed, StdinFormat, parse};
+use ergo_policy_cli::files::Unreadable;
 use ergo_policy_cli::{Failure, files};
 use std::io::Cursor;
 
@@ -242,4 +243,34 @@ fn the_test_usage_line_names_stdin_format() {
         .find(|l| l.trim_start().starts_with("ergo test <policy file>"))
         .unwrap();
     assert!(line.contains("[--stdin-format json|yaml]"), "{line}");
+}
+
+fn stop(text: &str, is_yaml: bool) -> Unreadable {
+    files::read_text(text, is_yaml).unwrap_err()
+}
+
+#[test]
+fn yaml_that_does_not_read_says_where_reading_stopped_in_characters() {
+    assert_eq!(
+        stop("d: thé\nx: \"\u{1}\"\n", true),
+        Unreadable {
+            problem: "isn't valid YAML: line 2 holds the control character U+0001, which YAML doesn't allow".to_string(),
+            at: Some(11),
+        }
+    );
+    assert_eq!(stop("d: thé\nlimit: .inf\n", true).at, Some(14));
+    assert_eq!(stop("x: \"thé\nb\"\ny: [\n", true).at, Some(16));
+}
+
+#[test]
+fn json_that_does_not_read_says_where_reading_stopped_in_characters() {
+    assert_eq!(
+        stop("{\"d\": \"thé 🍵\", x}\n", false),
+        Unreadable {
+            problem: "isn't valid JSON: key must be a string at line 1 column 20".to_string(),
+            at: Some(15),
+        }
+    );
+    assert_eq!(stop("{\n  \"é\": 1,\n  b\n}", false).at, Some(14));
+    assert_eq!(stop("{\"a\": 1,\n", false).at, Some(9));
 }

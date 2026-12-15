@@ -84,11 +84,21 @@ pub fn load(what: &str, path: &str) -> Result<Value, Failure> {
 }
 
 fn parse_text(name: &str, text: &str, is_yaml: bool) -> Result<Value, Failure> {
-    read_text(text, is_yaml).map_err(|problem| Failure::File(format!("{name} {problem}")))
+    read_text(text, is_yaml)
+        .map_err(|unreadable| Failure::File(format!("{name} {}", unreadable.problem)))
 }
 
-/// Reads `text` as YAML when `is_yaml` says so and as JSON otherwise. When it can't, it gives the problem as `ergo` says it after the file's name, like `isn't valid YAML: did not find expected key at byte 43 line 4 column 2`: what is wrong, then the first line of the parser's message.
-pub fn read_text(text: &str, is_yaml: bool) -> Result<Value, String> {
+/// Why the text of a policy, an input or params can't be read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Unreadable {
+    /// The problem as `ergo` says it after the file's name, like `isn't valid YAML: did not find expected key at byte 43 line 4 column 2`: what is wrong, then the first line of the parser's message.
+    pub problem: String,
+    /// Where reading stopped, in characters from the start of the text, at the place the problem names, like `11` for the control character in `"d: thé\nx: \"\u{1}\"\n"`. It is none when the parser doesn't say.
+    pub at: Option<usize>,
+}
+
+/// Reads `text` as YAML when `is_yaml` says so and as JSON otherwise. When it can't, it gives the problem and where reading stopped, as [Unreadable] says.
+pub fn read_text(text: &str, is_yaml: bool) -> Result<Value, Unreadable> {
     let parsed = if is_yaml {
         yaml::parse(text).map_err(|e| match e {
             yaml::Error::Invalid(m, _) => ("isn't valid YAML", m),
@@ -98,7 +108,8 @@ pub fn read_text(text: &str, is_yaml: bool) -> Result<Value, String> {
     } else {
         serde_json::from_str(text).map_err(|e| ("isn't valid JSON", e.to_string()))
     };
-    parsed.map_err(|(problem, message)| {
-        format!("{problem}: {}", message.lines().next().unwrap_or(""))
+    parsed.map_err(|(problem, message)| Unreadable {
+        problem: format!("{problem}: {}", message.lines().next().unwrap_or("")),
+        at: None,
     })
 }

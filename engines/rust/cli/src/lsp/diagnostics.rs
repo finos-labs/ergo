@@ -13,7 +13,7 @@ pub struct Diagnostic {
 
 pub fn of_text(format: Format, text: &str) -> Vec<Diagnostic> {
     match read_text(text, format == Format::Yaml) {
-        Err(message) => vec![unreadable(format, text, message)],
+        Err(unreadable) => vec![self::unreadable(format, text, unreadable.problem)],
         Ok(policy) => wrong_spec(text, &policy).into_iter().collect(),
     }
 }

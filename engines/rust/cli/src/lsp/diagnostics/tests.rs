@@ -64,15 +64,78 @@ fn a_yaml_stop_at_the_end_of_the_file_is_an_empty_range_there() {
 }
 
 #[test]
-fn yaml_the_ergo_command_refuses_with_no_place_from_the_parser_is_underlined_on_the_first_line() {
+fn a_yaml_value_json_can_not_hold_is_underlined_from_where_it_is_written() {
     let text = "description: x\nlimit: .inf\n";
     assert_eq!(
         of_text(Format::Yaml, text),
         one(
-            (0, 0),
-            (0, 14),
+            (1, 7),
+            (1, 11),
             "is valid YAML that JSON can't hold: .inf isn't a JSON number"
         )
+    );
+}
+
+#[test]
+fn a_control_character_is_underlined_from_that_character() {
+    let text = "description: thé\nx: \"🍵\u{1}\"\n";
+    assert_eq!(
+        of_text(Format::Yaml, text),
+        one(
+            (1, 6),
+            (1, 8),
+            "isn't valid YAML: line 2 holds the control character U+0001, which YAML doesn't allow"
+        )
+    );
+}
+
+#[test]
+fn an_ergo_spec_after_a_quoted_value_the_engine_indents_again_is_underlined_where_it_is_written() {
+    assert_eq!(
+        of_text(Format::Yaml, "x: \"a\nb\"\nergo_spec: v0.8\n"),
+        one(
+            (2, 0),
+            (2, 15),
+            &format!("unsupported version v0.8, expected {SPEC}")
+        )
+    );
+}
+
+#[test]
+fn an_ergo_spec_a_merge_key_brings_in_is_underlined_on_that_merge_key() {
+    assert_eq!(
+        of_text(Format::Yaml, "base: &b\n  ergo_spec: v0.8\n<<: *b\n"),
+        one(
+            (2, 0),
+            (2, 6),
+            &format!("unsupported version v0.8, expected {SPEC}")
+        )
+    );
+}
+
+#[test]
+fn json_for_another_spec_version_after_an_escaped_key_gets_the_engine_problem_on_its_member() {
+    assert_eq!(
+        of_text(
+            Format::Json,
+            "{\"\\ud83c\\udf75\": 1,\n \"ergo\\u005fspec\" :\t\"v0.8\" }"
+        ),
+        one(
+            (1, 1),
+            (1, 26),
+            &format!("unsupported version v0.8, expected {SPEC}")
+        )
+    );
+}
+
+#[test]
+fn json_whose_ergo_spec_is_written_twice_is_underlined_on_the_last_one() {
+    assert_eq!(
+        of_text(
+            Format::Json,
+            "{\"ergo_spec\": \"v0.1\", \"ergo_spec\": {\"a\": \"}\"}}"
+        ),
+        one((0, 22), (0, 33), "not a string")
     );
 }
 
