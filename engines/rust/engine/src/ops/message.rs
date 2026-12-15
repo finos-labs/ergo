@@ -948,6 +948,12 @@ pub fn pieces(check: &Check, ctx: &Ctx, verdict: &Verdict) -> Vec<Piece> {
     if !parts.is_empty() {
         return vec![Piece::Said(parts.join("; "))];
     }
+    if let Check::Contains(contains) = check
+        && matches!(verdict.cause, Cause::Absent | Cause::Null | Cause::Unusable)
+        && let Some(said) = lists::contains_text_problems(contains, ctx)
+    {
+        return said_all(said).collect();
+    }
     let clauses: Vec<Piece> = match verdict.cause {
         Cause::Value => {
             let mut said: Vec<String> = sources(check, ctx, verdict)

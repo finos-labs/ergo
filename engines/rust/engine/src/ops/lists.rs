@@ -278,8 +278,23 @@ fn text_right(check: &super::Check) -> Option<&Path> {
     }
 }
 
-fn text_walk(check: &super::Check, path: &Path, ctx: &Ctx) -> Option<Walked> {
+fn text_item_faults(name: &str, items: &[Value]) -> Vec<(Cause, String)> {
     use super::message::{isnt, stated};
+    items
+        .iter()
+        .enumerate()
+        .filter_map(|(at, item)| {
+            let name = format!("item {} of {name}", at + 1);
+            match item {
+                Value::String(_) => None,
+                Value::Null => Some((Cause::Null, stated(&name, Cause::Null, item, ""))),
+                other => Some((Cause::Unusable, isnt(&name, other, "text"))),
+            }
+        })
+        .collect()
+}
+
+fn text_walk(check: &super::Check, path: &Path, ctx: &Ctx) -> Option<Walked> {
     if text_right(check) != Some(path) {
         return None;
     }
@@ -292,18 +307,7 @@ fn text_walk(check: &super::Check, path: &Path, ctx: &Ctx) -> Option<Walked> {
     else {
         return None;
     };
-    let faults: Vec<(Cause, String)> = items
-        .iter()
-        .enumerate()
-        .filter_map(|(at, item)| {
-            let name = format!("item {} of {}", at + 1, first.name);
-            match item {
-                Value::String(_) => None,
-                Value::Null => Some((Cause::Null, stated(&name, Cause::Null, item, ""))),
-                other => Some((Cause::Unusable, isnt(&name, other, "text"))),
-            }
-        })
-        .collect();
+    let faults = text_item_faults(&first.name, items);
     let cause = Cause::worst(faults.iter().map(|f| f.0))?;
     Some(Walked {
         name: first.name.clone(),
@@ -332,7 +336,55 @@ pub(crate) fn text_fault(check: &super::Check, path: &Path, ctx: &Ctx) -> Option
     text_walk(check, path, ctx).and_then(|walk| walk.cause.map(|cause| (cause, walk.text)))
 }
 
+fn prepared_unfit(check: &super::Check, name: &str, ctx: &Ctx) -> bool {
+    let (texts, lists, nonempty): (Vec<&Path>, Vec<&Path>, Vec<&Path>) = match check {
+        super::Check::Compare(compare) if compare.ignoring.is_some() => (
+            compare
+                .left
+                .paths()
+                .into_iter()
+                .chain(compare.right.paths())
+                .collect(),
+            Vec::new(),
+            Vec::new(),
+        ),
+        super::Check::Contains(contains) if contains.ignoring.is_some() => match &contains.wanted {
+            Wanted::One(right) => (right_pieces(right), vec![&contains.path], Vec::new()),
+            Wanted::All(right) | Wanted::Some(right) => {
+                (Vec::new(), vec![&contains.path], right_pieces(right))
+            }
+        },
+        _ => return false,
+    };
+    let found = |path: &Path| {
+        let read = read_path(path, ctx);
+        let named = read.inputs.first().is_some_and(|input| input.name == name);
+        (read.outcome == Outcome::Found && named)
+            .then_some(read.value)
+            .flatten()
+    };
+    let text_list = |value: &Value, nonempty: bool| match value {
+        Value::Array(items) => {
+            (!nonempty || !items.is_empty()) && items.iter().all(Value::is_string)
+        }
+        _ => false,
+    };
+    texts
+        .into_iter()
+        .any(|path| found(path).is_some_and(|value| !value.is_string()))
+        || lists
+            .into_iter()
+            .any(|path| found(path).is_some_and(|value| !text_list(&value, false)))
+        || nonempty
+            .into_iter()
+            .any(|path| found(path).is_some_and(|value| !text_list(&value, true)))
+}
+
 pub(crate) fn text_unfit(check: &super::Check, name: &str, ctx: &Ctx) -> bool {
+    prepared_unfit(check, name, ctx) || text_unfit_list(check, name, ctx)
+}
+
+fn text_unfit_list(check: &super::Check, name: &str, ctx: &Ctx) -> bool {
     text_right(check)
         .and_then(|list| text_walk(check, list, ctx))
         .is_some_and(|walk| {
@@ -1513,7 +1565,32 @@ pub fn join_pieces(check: &super::Check) -> Vec<&Path> {
     }
 }
 
+fn contains_text_faults(check: &Contains, ctx: &Ctx) -> Vec<(String, String)> {
+    let (right, all) = match &check.wanted {
+        Wanted::One(right) => (right, false),
+        Wanted::All(right) | Wanted::Some(right) => (right, true),
+    };
+    let whole = super::Check::Contains(check.clone());
+    std::iter::once((&check.path, Wants::TextList))
+        .chain(
+            right_pieces(right)
+                .into_iter()
+                .map(|path| (path, if all { Wants::TextList } else { Wants::Text })),
+        )
+        .filter_map(|(path, wants)| {
+            let name = read_path(path, ctx).inputs.first()?.name.clone();
+            prepared_unfit(&whole, &name, ctx)
+                .then(|| text_side_problems(path, wants, ctx))
+                .flatten()
+                .map(|said| (name, super::message::joined(said)))
+        })
+        .collect()
+}
+
 pub fn contains_faults(check: &Contains, ctx: &Ctx) -> Vec<(String, String)> {
+    if check.ignoring.is_some() {
+        return contains_text_faults(check, ctx);
+    }
     if let Wanted::One(Right::Join(pieces)) = &check.wanted {
         return join_faults(check, pieces, ctx);
     }
@@ -1563,8 +1640,83 @@ pub fn contains_faults(check: &Contains, ctx: &Ctx) -> Vec<(String, String)> {
     out
 }
 
-pub(super) fn contains_text_problems(_check: &Contains, _ctx: &Ctx) -> Option<Vec<String>> {
-    None
+enum Wants {
+    Text,
+    TextList,
+}
+
+fn text_side_problems(path: &Path, wants: Wants, ctx: &Ctx) -> Option<Vec<String>> {
+    let read = read_path(path, ctx);
+    let first = read.inputs.first()?;
+    match (read.outcome, read.value.as_ref(), wants) {
+        (Outcome::Found, Some(Value::String(_)), Wants::Text) => Some(Vec::new()),
+        (Outcome::Found, Some(Value::Array(items)), Wants::TextList) if !items.is_empty() => Some(
+            text_item_faults(&first.name, items)
+                .into_iter()
+                .map(|(_, text)| text)
+                .collect(),
+        ),
+        (Outcome::Found, Some(value), Wants::Text) => {
+            Some(vec![super::message::isnt(&first.name, value, "text")])
+        }
+        (Outcome::Found, Some(value), Wants::TextList) => {
+            Some(vec![super::message::isnt(&first.name, value, "a list")])
+        }
+        (Outcome::Absent | Outcome::Null, _, _) => Some(vec![format!(
+            "{} is {}",
+            first.stopped_at(),
+            if read.outcome == Outcome::Absent {
+                "missing"
+            } else {
+                "null"
+            }
+        )]),
+        _ => None,
+    }
+}
+
+fn right_pieces(right: &Right) -> Vec<&Path> {
+    match right {
+        Right::Written(_) => Vec::new(),
+        Right::Ref(path) | Right::Field(path) => vec![path],
+        Right::Join(pieces) => pieces.iter().flat_map(right_pieces).collect(),
+    }
+}
+
+pub(super) fn contains_text_problems(check: &Contains, ctx: &Ctx) -> Option<Vec<String>> {
+    check.ignoring?;
+    let (right, all) = match &check.wanted {
+        Wanted::One(right) => (right, false),
+        Wanted::All(right) | Wanted::Some(right) => (right, true),
+    };
+    let rights = right_pieces(right);
+    if rights
+        .iter()
+        .any(|path| walked_from(path, ctx, true, true).is_some())
+    {
+        return None;
+    }
+    if let Some(unread) = rights.iter().find_map(|path| {
+        let read = read_path(path, ctx);
+        matches!(read.outcome, Outcome::Absent | Outcome::Null)
+            .then(|| text_side_problems(path, Wants::Text, ctx))
+            .flatten()
+    }) {
+        return Some(unread);
+    }
+    let mut groups = vec![text_side_problems(&check.path, Wants::TextList, ctx)?];
+    let mut right_said = Vec::new();
+    for path in rights {
+        let wants = if all { Wants::TextList } else { Wants::Text };
+        right_said.extend(text_side_problems(path, wants, ctx)?);
+    }
+    groups.push(right_said);
+    let said: Vec<String> = groups
+        .into_iter()
+        .filter(|group| !group.is_empty())
+        .map(super::message::joined)
+        .collect();
+    (!said.is_empty()).then_some(said)
 }
 
 pub fn matches_faults(check: &Matches, ctx: &Ctx) -> Vec<(String, String)> {
