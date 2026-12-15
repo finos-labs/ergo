@@ -508,6 +508,20 @@ _ref_node_unfit(x, r, v) if {
 	_text_list_unfit(r, v)
 }
 
+_ref_node_unfit(x, r, v) if {
+	x.ignoring
+	x.op in _contain_ops
+	x.values == {"ref": r}
+	_text_list_unfit(r, v)
+}
+
+_ref_node_unfit(x, r, v) if {
+	x.ignoring
+	x.op in _single_contain_ops
+	x.value == {"ref": r}
+	not is_string(v)
+}
+
 _text_list_unfit(r, v) if {
 	not _ref_walks(r)
 	is_array(v)
