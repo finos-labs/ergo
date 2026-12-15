@@ -741,8 +741,8 @@ test_the_parent_works_out_once_for_each_item_of_its_alias_a_for_sentence_that_re
 	names := {"pull request": pr, "$at": {"names": {"pull request": "/pull_requests/0"}}}
 	subj := {"author": "dev0", "timestamp": 2}
 	shared := ergo._for_parent_known(check, subj, names, 3) with input as {"ergo/names": names} with data.ergo_parent as {"pull request": pr}
-	{[i, k[0], [b[1].username | some b in k[1]]] | some i, ks in shared.lines; some k, _ in ks} == {[0, false, ["a"]], [0, true, ["a"]], [0, false, ["b"]], [0, true, ["b"]]}
-	{[c, k] | some c, ks in shared.inputs; some k, _ in ks} == {[check.checks[0], [false, [["approver", ergo._absent, null]]]], [check.checks[0], [true, [["approver", ergo._absent, null]]]]}
+	{[i, k[0], [b[1].username | some b in k[1]]] | some i, ks in shared.lines; some k, _ in ks} == {[0, false, ["a"]], [0, false, ["b"]]}
+	{[c, k] | some c, ks in shared.inputs; some k, _ in ks} == {[check.checks[0], [false, [["approver", ergo._absent, null]]]]}
 	bound := ergo._bound(names, "approver", pr.approvers[0], "/pull_requests/0/approvers/0")
 	shared.lines[0][[false, [["approver", pr.approvers[0], "/pull_requests/0/approvers/0"]]]] == ergo._for_check_lines(check, subj, bound, {}, 0, check.checks[0]) with data.ergo_parent as {"pull request": pr}
 	shared.lines[0][[false, [["approver", pr.approvers[0], "/pull_requests/0/approvers/0"]]]] != []
@@ -789,8 +789,8 @@ test_a_parent_works_out_its_for_sentences_once_for_all_its_subjects_unless_a_sub
 	at := {"ergo/names": {"$at": {"names": {"pull request": "/pull_requests/0"}}}}
 	known := ergo._for_parent_of(req, prepared, entries, set()) with data.ergo_parent as {"pull request": pr} with input as at
 	object.keys(known) == {_shared_check}
-	{i: count(ks) | some i, ks in known[_shared_check].lines} == {0: 4}
-	[count(ks) | some ks in known[_shared_check].inputs] == [2]
+	{i: count(ks) | some i, ks in known[_shared_check].lines} == {0: 2}
+	[count(ks) | some ks in known[_shared_check].inputs] == [1]
 	ergo._for_parent_of(req, prepared, entries, {1}) == {} with data.ergo_parent as {"pull request": pr} with input as at
 	ergo._for_parent_of(req, prepared, [], set()) == {} with data.ergo_parent as {"pull request": pr} with input as at
 	ergo._for_parent_of(req, prepared, [{"subject": "dev0"}, {"subject": "dev1"}], set()) == {} with data.ergo_parent as {"pull request": pr} with input as at
@@ -803,12 +803,12 @@ test_a_parent_works_out_nothing_ahead_for_a_single_subject_because_the_subject_w
 	ergo._for_parent_of({"subject": "branch commit"}, {"approved": _shared_check}, [{"subject": {"author": "dev0"}}], set()) == {} with data.ergo_parent as {"pull request": pr} with input as at
 }
 
-test_a_parent_works_out_the_lines_with_the_roots_read_again_only_for_three_subjects_or_more_and_when_a_subject_could_need_them if {
+test_a_parent_works_out_the_lines_with_the_roots_read_again_only_for_three_subjects_or_more_when_its_check_reads_a_list_or_ignores_case_and_a_subject_could_need_them if {
 	held := {"commits": [{"timestamp": 2}], "approvers": [{"username": "a", "timestamp": 1}, {"username": "b", "timestamp": 3}]}
 	failed := {"commits": [{"timestamp": 2}], "approvers": [{"username": "a", "timestamp": 1}, {"username": "b", "timestamp": 2}]}
 	ignoring := object.union(_shared_check, {"checks": [_shared_check.checks[0], object.union(_shared_check.checks[1], {"ignoring": "case"})]})
 	at := {"ergo/names": {"$at": {"names": {"pull request": "/pull_requests/0"}}}}
-	every x in [[_shared_check, held, 3, {false, true}], [_shared_check, held, 2, {false}], [_shared_check, failed, 3, {false}], [ignoring, failed, 3, {false, true}], [ignoring, failed, 2, {false}]] {
+	every x in [[_shared_check, held, 3, {false}], [ignoring, held, 3, {false, true}], [_shared_check, held, 2, {false}], [_shared_check, failed, 3, {false}], [ignoring, failed, 3, {false, true}], [ignoring, failed, 2, {false}]] {
 		entries := [{"subject": {"author": a}} | some a in array.slice(["dev0", "dev1", "dev2"], 0, x[2])]
 		known := ergo._for_parent_of({"subject": "branch commit"}, {"approved": x[0]}, entries, set()) with data.ergo_parent as {"pull request": x[1]} with input as at
 		{k[0] | some ls in known[x[0]].lines; some k, _ in ls} == x[3]
