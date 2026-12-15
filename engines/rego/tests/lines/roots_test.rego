@@ -1279,3 +1279,18 @@ test_a_sentence_whose_that_keeps_an_earlier_alias_it_cant_read_says_only_the_ali
 		ergo._second_root_texts(subj, c, root) == texts with input as {"ergo/names": names}
 	}
 }
+
+test_a_root_read_through_the_items_own_key_on_the_value_side_of_a_whose_is_read_before_any_item if {
+	every sentence in [
+		"every tests whose v is in $params.m named by key, if any, exists",
+		"every tests whose tags contains $params.m named by key, if any, exists",
+		"every tests whose v is $params.m named by key, if any, exists",
+		"every tests whose v is at least $params.m named by key, if any, exists",
+		"some tests whose v is one of $params.m named by key exists",
+	] {
+		check := ergo._s_written_check({"assert": sentence})
+		ergo._for_keyed_roots_said(check, {"tests": []}) == [["absent", "$params.m is missing"]] with data.ergo_params as {}
+		ergo._for_keyed_roots_said(check, {"tests": []}) == [["null", "$params.m is null"]] with data.ergo_params as {"m": null}
+		ergo._for_keyed_roots_said(check, {"tests": []}) == [["unusable", "$params.m is 3, which isn't an object"]] with data.ergo_params as {"m": 3}
+	}
+}
