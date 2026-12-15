@@ -101,3 +101,53 @@ fn a_json_file_is_read_as_json_and_not_as_yaml() {
         )
     );
 }
+
+#[test]
+fn yaml_for_another_spec_version_gets_the_engine_problem_on_its_ergo_spec_line() {
+    assert_eq!(
+        of_text(Format::Yaml, "description: x\nergo_spec: v0.8\n"),
+        one(
+            (1, 0),
+            (1, 15),
+            &format!("unsupported version v0.8, expected {SPEC}")
+        )
+    );
+}
+
+#[test]
+fn an_ergo_spec_that_is_not_a_string_gets_the_engine_problem_on_its_key() {
+    assert_eq!(
+        of_text(Format::Yaml, "ergo_spec: [v0.8]\n"),
+        one((0, 0), (0, 9), "not a string")
+    );
+}
+
+#[test]
+fn json_for_another_spec_version_gets_the_engine_problem_on_its_ergo_spec_member() {
+    assert_eq!(
+        of_text(
+            Format::Json,
+            "{\"description\": \"thé 🍵\", \"ergo_spec\": \"v0.8\"}"
+        ),
+        one(
+            (0, 26),
+            (0, 45),
+            &format!("unsupported version v0.8, expected {SPEC}")
+        )
+    );
+}
+
+#[test]
+fn a_policy_without_ergo_spec_gets_no_underline_from_the_server_yet() {
+    assert_eq!(of_text(Format::Yaml, "requirements: {}\n"), []);
+}
+
+#[test]
+fn a_yaml_that_does_not_parse_gets_only_the_parser_underline() {
+    let found = of_text(Format::Yaml, "ergo_spec: v0.8\nb: [\n");
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(
+        found[0].message.starts_with("isn't valid YAML: "),
+        "{found:?}"
+    );
+}

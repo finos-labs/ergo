@@ -6,5 +6,9 @@ pub fn stop(text: &str) -> Option<usize> {
         .map(|error| error.marker().index())
 }
 
+pub fn top_key(_text: &str, _key: &str) -> Option<(usize, usize)> {
+    None
+}
+
 #[cfg(test)]
 mod tests;
