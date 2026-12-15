@@ -274,6 +274,8 @@ for / the ignoring words in the wrong order after sorted by and alphabetically /
 for / the latest commit picked on a for line / fails as ambiguous when another item ties with the one picked, and names every tied item
 for / two items over sibling lists, with two assertions / an approver who breaks both sentences lists both, in the order written
 ignoring / a count whose whose reads a list with a null item before contains ignoring case / fails as null on the item whose list holds null, though the other item is counted
+ignoring / a field that isn't text beside a value on the right read from a path that is missing or null, ignoring case / fail as absent with the missing value as the only problem, whatever the field holds
+ignoring / a field that isn't text beside a value on the right read from a path that is missing or null, ignoring case / fail as null with the null value as the only problem, whatever the field holds
 ignoring / a followed by with a piece from the params, ignoring case, with the params {"sep": "/"} / fails as value when the field doesn't start with the pieces joined, shown as they are written and in the params
 ignoring / a followed by with a piece from the params, ignoring case, with the params {"sep": "/"} / prepares the piece from the params like any other piece
 ignoring / a list from the params with a null item after a contains of phrase, ignoring case, in a whose over an empty list, with the params {"bad": ["x", null]} / fails as null, though no item is checked

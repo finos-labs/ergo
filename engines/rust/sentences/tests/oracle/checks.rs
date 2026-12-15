@@ -14876,6 +14876,11 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
         "branch ends with $params.suffix ignoring case and surrounding spaces",
         &["doesn't parse"],
     ),
+    ("branch ends with prefix ignoring case", &["doesn't parse"]),
+    (
+        "branch is alphabetically before other ignoring case",
+        &["doesn't parse"],
+    ),
     (
         "branch starts with \"Release\" followed by sep ignoring case and surrounding spaces",
         &["doesn't parse"],

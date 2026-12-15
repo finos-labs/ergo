@@ -22741,6 +22741,628 @@
     ]
   },
   {
+    "description": "a field that isn't text beside a value on the right read from a path that is missing or null, ignoring case",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"a": "branch is alphabetically before other ignoring case", "c": "labels contains wanted ignoring case", "e": "branch ends with prefix ignoring case", "n": "branch does not start with prefix ignoring case", "s": "branch starts with prefix ignoring case"}}}},
+    "cases": [
+      {
+        "description": "fail as absent with the missing value as the only problem, whatever the field holds",
+        "rules": ["value.ref", "compare.fail", "compare.text", "compare.alphabetical", "contains.fail", "text.not_text", "row.parts.outcome"],
+        "input": {"things": [{"id": "t1", "branch": 3, "labels": ["a", 3]}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "a",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/branch"
+                    ],
+                    "name": "branch",
+                    "outcome": "unusable",
+                    "value": 3
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "other",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/a"
+                ],
+                "message": "other is missing",
+                "name": "branch is alphabetically before other ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "outcome": "unusable",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "other",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "other is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "unusable",
+                    "value": [
+                      "a",
+                      3
+                    ]
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "wanted",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "wanted is missing",
+                "name": "labels contains wanted ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "unusable",
+                "value": [
+                  "a",
+                  3
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "wanted",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "wanted is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "e",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/branch"
+                    ],
+                    "name": "branch",
+                    "outcome": "unusable",
+                    "value": 3
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "prefix",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/e"
+                ],
+                "message": "prefix is missing",
+                "name": "branch ends with prefix ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "outcome": "unusable",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "prefix",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "prefix is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "n",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/branch"
+                    ],
+                    "name": "branch",
+                    "outcome": "unusable",
+                    "value": 3
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "prefix",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/n"
+                ],
+                "message": "prefix is missing",
+                "name": "branch does not start with prefix ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "outcome": "unusable",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "prefix",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "prefix is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "s",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/branch"
+                    ],
+                    "name": "branch",
+                    "outcome": "unusable",
+                    "value": 3
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "prefix",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/s"
+                ],
+                "message": "prefix is missing",
+                "name": "branch starts with prefix ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "outcome": "unusable",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "prefix",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "prefix is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fail as null with the null value as the only problem, whatever the field holds",
+        "rules": ["value.ref", "compare.fail", "compare.text", "compare.alphabetical", "contains.fail", "text.not_text", "row.parts.outcome"],
+        "input": {"things": [{"id": "t1", "branch": 3, "labels": ["a", 3], "other": null, "prefix": null, "wanted": null}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "a",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/branch"
+                    ],
+                    "name": "branch",
+                    "outcome": "unusable",
+                    "value": 3
+                  },
+                  {
+                    "locations": [
+                      "/things/0/other"
+                    ],
+                    "name": "other",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/a"
+                ],
+                "message": "other is null",
+                "name": "branch is alphabetically before other ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "outcome": "unusable",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/things/0/other"
+                ],
+                "name": "other",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "other is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "unusable",
+                    "value": [
+                      "a",
+                      3
+                    ]
+                  },
+                  {
+                    "locations": [
+                      "/things/0/wanted"
+                    ],
+                    "name": "wanted",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "wanted is null",
+                "name": "labels contains wanted ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "unusable",
+                "value": [
+                  "a",
+                  3
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/wanted"
+                ],
+                "name": "wanted",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "wanted is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "e",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/branch"
+                    ],
+                    "name": "branch",
+                    "outcome": "unusable",
+                    "value": 3
+                  },
+                  {
+                    "locations": [
+                      "/things/0/prefix"
+                    ],
+                    "name": "prefix",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/e"
+                ],
+                "message": "prefix is null",
+                "name": "branch ends with prefix ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "outcome": "unusable",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/things/0/prefix"
+                ],
+                "name": "prefix",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "prefix is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "n",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/branch"
+                    ],
+                    "name": "branch",
+                    "outcome": "unusable",
+                    "value": 3
+                  },
+                  {
+                    "locations": [
+                      "/things/0/prefix"
+                    ],
+                    "name": "prefix",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/n"
+                ],
+                "message": "prefix is null",
+                "name": "branch does not start with prefix ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "outcome": "unusable",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/things/0/prefix"
+                ],
+                "name": "prefix",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "prefix is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "s",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/branch"
+                    ],
+                    "name": "branch",
+                    "outcome": "unusable",
+                    "value": 3
+                  },
+                  {
+                    "locations": [
+                      "/things/0/prefix"
+                    ],
+                    "name": "prefix",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/s"
+                ],
+                "message": "prefix is null",
+                "name": "branch starts with prefix ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/branch"
+                ],
+                "name": "branch",
+                "outcome": "unusable",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/things/0/prefix"
+                ],
+                "name": "prefix",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "prefix is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a count whose whose reads a list with a null item before contains ignoring case",
     "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "count of prs whose labels contains \"bug\" ignoring case is 1"}}}},
     "cases": [

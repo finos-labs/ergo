@@ -233,6 +233,8 @@ known_differences := {
 	"for / item 2 of, and a field of two steps, sorted by alphabetically ignoring case / fail as ambiguous when the item at the position has the same name as another once prepared",
 	"for / the ignoring words in the wrong order after sorted by and alphabetically / are written wrong, naming the right order, with for: in front",
 	"ignoring / a count whose whose reads a list with a null item before contains ignoring case / fails as null on the item whose list holds null, though the other item is counted",
+	"ignoring / a field that isn't text beside a value on the right read from a path that is missing or null, ignoring case / fail as absent with the missing value as the only problem, whatever the field holds",
+	"ignoring / a field that isn't text beside a value on the right read from a path that is missing or null, ignoring case / fail as null with the null value as the only problem, whatever the field holds",
 	"ignoring / a followed by with a piece from the params, ignoring case, with the params {\"sep\": \"/\"} / fails as value when the field doesn't start with the pieces joined, shown as they are written and in the params",
 	"ignoring / a followed by with a piece from the params, ignoring case, with the params {\"sep\": \"/\"} / prepares the piece from the params like any other piece",
 	"ignoring / contains and the contains of phrases ignoring the words, with a field, a root or a followed by on the right, and a field of two steps on the left, with the params {\"need\": [\"BUG\", \"Wip\"], \"bad\": [\"x\", null]} / fail as absent on a missing list, and after it say the null item of the list from the params",

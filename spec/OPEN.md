@@ -1130,6 +1130,8 @@ Every rule needs a case, apart from the ones listed here. `report.engine` gives 
 - check `"branch does not start with prefix ignoring case"`
 - check `"branch ends with \"2.1\" ignoring case"`
 - check `"branch ends with \"2.1\" ignoring case and surrounding spaces"`
+- check `"branch ends with prefix ignoring case"`
+- check `"branch is alphabetically before other ignoring case"`
 - check `"branch starts with \"RELEASE\" followed by $params.sep ignoring case"`
 - check `"branch starts with cfg.prefix ignoring case"`
 - check `"count of prs whose labels contains \"bug\" ignoring case is 1"`
