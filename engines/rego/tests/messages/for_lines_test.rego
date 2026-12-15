@@ -181,7 +181,8 @@ _sentence_clauses(line, sentences, subj, k, i, params) := cs if {
 	item := check.items[0]
 	names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, item.as, subj[item.path[0]][k], "~~/list/k")
 	c := check.checks[i]
-	cause := ergo._for_cause(c, subj) with input as {"ergo/names": names} with data.ergo_params as params
+	w := ergo._for_walked(c, subj) with input as {"ergo/names": names} with data.ergo_params as params
+	cause := ergo._for_cause(c, subj, w) with input as {"ergo/names": names} with data.ergo_params as params
 	cs := ergo._for_sentence_clauses(check, c, subj, cause) with input as {"ergo/names": names} with data.ergo_params as params
 }
 

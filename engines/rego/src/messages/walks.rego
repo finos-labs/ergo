@@ -185,7 +185,7 @@ _m_line_said(c, subj, cause) := _m_lines_said(_m_lines_sorted(_m_said_lines(said
 } else := {"message": concat("; ", [_m_pieces_text(ps) | some ps in said]), "ergo/clauses": _m_said_lines(said), "ergo/joint": _m_said_joint(said)} if {
 	not _walks(c)
 	said := _message_said(c, subj, cause)
-} else := {"message": _m_joined(_m_line(c, subj, cause)), "ergo/clauses": [], "ergo/joint": "; "}
+} else := {"message": _m_joined(_m_line(c, subj, cause, _for_walked(c, subj)).msg), "ergo/clauses": [], "ergo/joint": "; "}
 
 _m_said_lines(said) := [l | some ps in said; some l in _m_piece_lines(ps)]
 
@@ -1086,12 +1086,6 @@ _m_tally_item("sum_of", e, roots) := [["unusable", _m_isnt(_m_item_name(e.c, roo
 	e.v != null
 	not is_number(e.v)
 }
-
-_m_sentence(c, subj, cause) := [_message(c, subj, cause)] if not _walks(c)
-
-_m_sentence(c, subj, cause) := _m_walk_sentence(c, subj, cause, _walk_row(c, subj)) if _walks(c)
-
-_m_walk_sentence(c, subj, cause, r) := _m_clause_texts(_m_walk_clauses(c, subj, cause, r))
 
 _m_walk_clauses(c, subj, cause, r) := _m_clauses_order(r.root_msgs) if "root_msgs" in object.keys(r)
 

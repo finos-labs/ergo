@@ -843,7 +843,12 @@ _m_walk_leaf(e, leaf, cause, roots) := t if {
 
 else := ""
 
-_m_line(c, subj, cause) := _m_sentence(c, subj, cause)
+_m_line(c, subj, cause, _) := {"msg": [_message(c, subj, cause)]} if not _walks(c)
+
+_m_line(c, subj, cause, walked) := {"msg": _m_clause_texts(cs), "ergo/clauses": cs} if {
+	_walks(c)
+	cs := _m_walk_clauses(c, subj, cause, walked)
+}
 
 _for_sentence_clauses(check, c, subj, cause) := _for_rooted_clauses(check, c, subj, cause, _for_sentence_roots(check, c, subj))
 
