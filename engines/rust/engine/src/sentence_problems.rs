@@ -104,7 +104,9 @@ pub fn sentences(policy: &Value) -> Vec<(String, LineKind)> {
         let index = index.to_string();
         let at = ["tests", "examples", &index];
         found.field(&at, fields, "for", LineKind::ExampleFor);
-        found.field(&at, fields, "when", LineKind::When);
+        if let Some(when) = fields.get("when") {
+            found.add_lines(&[&at[..], &["when"]].concat(), when, LineKind::When);
+        }
     }
     found.sentences
 }

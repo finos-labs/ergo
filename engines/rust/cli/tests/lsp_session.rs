@@ -898,7 +898,7 @@ fn each_line_of_a_when_written_as_a_list_is_underlined_and_completed_as_a_when_l
     );
     let found = underlines(&mut editor, uri, &text);
     let starts: Vec<(u64, u64)> = found.iter().map(|(_, start, _)| *start).collect();
-    assert_eq!(starts, [(6, 17), (12, 14)], "{found:?}");
+    assert_eq!(starts, [(6, 17), (6, 30), (12, 14)], "{found:?}");
     assert!(labels(&mut editor, uri, 6, 31).contains(&"becomes".to_string()));
     assert_eq!(editor.shut_down(), 0);
 }
