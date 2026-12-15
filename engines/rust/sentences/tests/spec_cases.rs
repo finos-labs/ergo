@@ -164,11 +164,6 @@ fn every_check_in_the_cases_reads_as_ergo_rego_reads_it() {
             "{line:?} is not in tests/oracle"
         );
         let reads = parse_check(&line).is_ok();
-        if fails.is_some_and(|(_, want)| {
-            support::ignoring_words_ergo_rego_does_not_read_yet(&line, want, reads)
-        }) {
-            continue;
-        }
         assert_eq!(reads, all || wrong, "{line:?}");
     }
 }
@@ -188,11 +183,6 @@ fn every_for_line_in_the_cases_reads_as_ergo_rego_reads_it() {
             "{line:?} is not in tests/oracle"
         );
         let reads = parse_for(&line).is_ok();
-        if fails.is_some_and(|(_, want)| {
-            support::ignoring_words_ergo_rego_does_not_read_yet(&line, want, reads)
-        }) {
-            continue;
-        }
         assert_eq!(reads, all || wrong, "{line:?}");
     }
 }

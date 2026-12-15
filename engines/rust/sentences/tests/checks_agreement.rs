@@ -46,9 +46,6 @@ fn checks_ergo_rego_reads_have_no_problems_but_the_self_ones_it_finds() {
 #[test]
 fn checks_ergo_rego_rejects_get_its_messages() {
     for (line, want) in oracle::checks::CHECK_ERRORS {
-        if ignoring_words_ergo_rego_does_not_read_yet(line, want, parse_check(line).is_ok()) {
-            continue;
-        }
         assert_eq!(&check_failure(line), want, "{line:?}");
     }
 }
@@ -93,9 +90,6 @@ fn for_lines_ergo_rego_reads_have_only_the_self_problems_it_finds() {
 #[test]
 fn for_lines_ergo_rego_rejects_get_its_messages() {
     for (line, want) in oracle::checks::FOR_ERRORS {
-        if ignoring_words_ergo_rego_does_not_read_yet(line, want, parse_for(line).is_ok()) {
-            continue;
-        }
         assert_eq!(&for_failure(line), want, "{line:?}");
     }
 }

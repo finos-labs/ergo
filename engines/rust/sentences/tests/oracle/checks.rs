@@ -13662,6 +13662,540 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("owner.name is \"Bob\"", "owner.name is \"Bob\"", &[], &[]),
     ("owner.name is \"K\"", "owner.name is \"K\"", &[], &[]),
+    (
+        "ys contains \"a\" ignoring case",
+        "ys contains \"a\" ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "x does not start with \"a\" ignoring case",
+        "x does not start with \"a\" ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "x is alphabetically before \"b\" ignoring case",
+        "x is alphabetically before \"b\" ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "x starts with \"a\" ignoring case",
+        "x starts with \"a\" ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "x contains \"a\" ignoring case",
+        "x contains \"a\" ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "x is alphabetically before \"a\" ignoring case",
+        "x is alphabetically before \"a\" ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "branch does not end with \"2.1\" ignoring case",
+        "branch does not end with \"2.1\" ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "branch does not start with \"release/\" ignoring case and surrounding spaces",
+        "branch does not start with \"release/\" ignoring case and surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "branch ends with \"/2.1 \" ignoring surrounding spaces",
+        "branch ends with \"/2.1 \" ignoring surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "branch ends with $params.n ignoring case",
+        "branch ends with $params.n ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "branch ends with $params.suffix ignoring case and surrounding spaces",
+        "branch ends with $params.suffix ignoring case and surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "branch ends with \"2.1\" ignoring surrounding spaces",
+        "branch ends with \"2.1\" ignoring surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "branch ends with prefix ignoring case",
+        "branch ends with prefix ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "branch is alphabetically before other ignoring case",
+        "branch is alphabetically before other ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "branch starts with \"  \" ignoring surrounding spaces",
+        "branch starts with \"  \" ignoring surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "branch starts with \"Release\" followed by sep ignoring case and surrounding spaces",
+        "branch starts with \"Release\" followed by sep ignoring case and surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "branch starts with \"release \" ignoring surrounding spaces",
+        "branch starts with \"release \" ignoring surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "branch starts with \"release/\" ignoring case",
+        "branch starts with \"release/\" ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "branch starts with \"release/\" ignoring case and surrounding spaces",
+        "branch starts with \"release/\" ignoring case and surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "branch starts with \"release/\" ignoring surrounding spaces",
+        "branch starts with \"release/\" ignoring surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "branch starts with $params.zz ignoring surrounding spaces",
+        "branch starts with $params.zz ignoring surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "branch starts with prefix ignoring case",
+        "branch starts with prefix ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "count of prs whose labels contains some of $params.bad ignoring case is 0",
+        "count of prs whose labels contains some of $params.bad ignoring case is 0",
+        &[],
+        &[],
+    ),
+    (
+        "every prs whose labels contains none of $params.bad ignoring case, if any, exists",
+        "every prs whose labels contains none of $params.bad ignoring case, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "kelvin starts with \"kel\" ignoring case",
+        "kelvin starts with \"kel\" ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "labels contains $input ignoring case",
+        "labels contains $input ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "labels contains \" bug \" ignoring surrounding spaces",
+        "labels contains \" bug \" ignoring surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "labels contains \"B\" followed by rest ignoring case",
+        "labels contains \"B\" followed by rest ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "labels contains \"bug\" ignoring case",
+        "labels contains \"bug\" ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "labels contains \"bug\" ignoring surrounding spaces",
+        "labels contains \"bug\" ignoring surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "labels contains \"k\" ignoring case",
+        "labels contains \"k\" ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "labels contains \"σας\" ignoring case",
+        "labels contains \"σας\" ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "labels contains \"σασ\" ignoring case",
+        "labels contains \"σασ\" ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "labels contains all of \"BUG\", \"wip\" ignoring case and surrounding spaces",
+        "labels contains all of \"BUG\", \"wip\" ignoring case and surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "labels contains all of $params.need ignoring case",
+        "labels contains all of $params.need ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "labels contains all of wl ignoring case",
+        "labels contains all of wl ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "labels contains none of \"WIP\" ignoring case",
+        "labels contains none of \"WIP\" ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "labels contains none of $params.bad ignoring case",
+        "labels contains none of $params.bad ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "labels contains none of wl ignoring case",
+        "labels contains none of wl ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "labels contains some of \"x\", \"WIP \" ignoring surrounding spaces",
+        "labels contains some of \"x\", \"WIP \" ignoring surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "labels contains some of wl ignoring case",
+        "labels contains some of wl ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "labels contains some of wl ignoring surrounding spaces",
+        "labels contains some of wl ignoring surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "labels contains wanted ignoring case",
+        "labels contains wanted ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "labels does not contain \"wip\" ignoring case and surrounding spaces",
+        "labels does not contain \"wip\" ignoring case and surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "labels does not contain all of \"bug\", \"wip\" ignoring case and surrounding spaces",
+        "labels does not contain all of \"bug\", \"wip\" ignoring case and surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "meta.labels contains \"bug\" ignoring case",
+        "meta.labels contains \"bug\" ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "name is alphabetically after \"APPLE\" ignoring case",
+        "name is alphabetically after \"APPLE\" ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "name is alphabetically after $params.low ignoring surrounding spaces",
+        "name is alphabetically after $params.low ignoring surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "name is alphabetically before \"APPLE\" ignoring case",
+        "name is alphabetically before \"APPLE\" ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "name is alphabetically before \"Ab\" ignoring case",
+        "name is alphabetically before \"Ab\" ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "name is alphabetically before \"Banana\" ignoring case",
+        "name is alphabetically before \"Banana\" ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "name is alphabetically before \"b\" ignoring surrounding spaces",
+        "name is alphabetically before \"b\" ignoring surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "name is alphabetically before other ignoring case",
+        "name is alphabetically before other ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "name is alphabetically on or after \"  APPLE \" ignoring case and surrounding spaces",
+        "name is alphabetically on or after \"  APPLE \" ignoring case and surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "name is alphabetically on or after \"apple \" ignoring surrounding spaces",
+        "name is alphabetically on or after \"apple \" ignoring surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "name is alphabetically on or before \"APP\" followed by tail ignoring case",
+        "name is alphabetically on or before \"APP\" followed by tail ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "name is alphabetically on or before \"APPLE\" ignoring case",
+        "name is alphabetically on or before \"APPLE\" ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "name is alphabetically on or before other ignoring case",
+        "name is alphabetically on or before other ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "pr.labels contains \"bug\" ignoring case",
+        "pr.labels contains \"bug\" ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "branch does not end with \"2.1\" ignoring surrounding spaces",
+        "branch does not end with \"2.1\" ignoring surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "branch does not end with \"3.0\" ignoring case and surrounding spaces",
+        "branch does not end with \"3.0\" ignoring case and surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "branch does not end with $params.zz ignoring surrounding spaces",
+        "branch does not end with $params.zz ignoring surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "branch does not start with \"release\" ignoring surrounding spaces",
+        "branch does not start with \"release\" ignoring surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "branch does not start with prefix ignoring case",
+        "branch does not start with prefix ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "branch ends with \"2.1\" ignoring case",
+        "branch ends with \"2.1\" ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "branch ends with \"2.1\" ignoring case and surrounding spaces",
+        "branch ends with \"2.1\" ignoring case and surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "branch starts with \"RELEASE\" followed by $params.sep ignoring case",
+        "branch starts with \"RELEASE\" followed by $params.sep ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "branch starts with cfg.prefix ignoring case",
+        "branch starts with cfg.prefix ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "count of prs whose labels contains \"bug\" ignoring case is 1",
+        "count of prs whose labels contains \"bug\" ignoring case is 1",
+        &[],
+        &[],
+    ),
+    (
+        "every prs.title starts with \"fix\" ignoring case",
+        "every prs.title starts with \"fix\" ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "labels contains $input.cfg.want ignoring case",
+        "labels contains $input.cfg.want ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "labels contains all of \"Bug\", \"WIP\" ignoring surrounding spaces",
+        "labels contains all of \"Bug\", \"WIP\" ignoring surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "labels contains none of \"bug \" ignoring surrounding spaces",
+        "labels contains none of \"bug \" ignoring surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "labels contains none of $params.missing ignoring case",
+        "labels contains none of $params.missing ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "labels contains some of \"bug\", \"x\" ignoring case",
+        "labels contains some of \"bug\", \"x\" ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "labels contains some of \"bug\", \"x\" ignoring case and surrounding spaces",
+        "labels contains some of \"bug\", \"x\" ignoring case and surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "labels does not contain \"B\" followed by rest ignoring case",
+        "labels does not contain \"B\" followed by rest ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "labels does not contain all of \"Bug\", \"wip\" ignoring surrounding spaces",
+        "labels does not contain all of \"Bug\", \"wip\" ignoring surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "labels does not contain all of wl ignoring case",
+        "labels does not contain all of wl ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "labels does not contain wanted ignoring case",
+        "labels does not contain wanted ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "meta.labels contains all of \"a\", \"b\" ignoring case",
+        "meta.labels contains all of \"a\", \"b\" ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "name is alphabetically after \"  LIME\" ignoring case and surrounding spaces",
+        "name is alphabetically after \"  LIME\" ignoring case and surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "name is alphabetically after $params.high ignoring case",
+        "name is alphabetically after $params.high ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "name is alphabetically before \"Mango\" ignoring surrounding spaces",
+        "name is alphabetically before \"Mango\" ignoring surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "name is alphabetically before \"NUT\" ignoring case and surrounding spaces",
+        "name is alphabetically before \"NUT\" ignoring case and surrounding spaces",
+        &[],
+        &[],
+    ),
+    (
+        "name is alphabetically before meta.other ignoring case",
+        "name is alphabetically before meta.other ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "name is alphabetically on or after \" MANGO \" ignoring case",
+        "name is alphabetically on or after \" MANGO \" ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "word starts with \"σας\" ignoring case",
+        "word starts with \"σας\" ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "word starts with \"σασ\" ignoring case",
+        "word starts with \"σασ\" ignoring case",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -13734,15 +14268,6 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     ("x\u{a0}is 1", &["doesn't parse"]),
     ("x is (1)", &["doesn't parse"]),
     ("x is {}", &["doesn't parse"]),
-    ("ys contains \"a\" ignoring case", &["doesn't parse"]),
-    (
-        "x does not start with \"a\" ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "x is alphabetically before \"b\" ignoring case",
-        &["doesn't parse"],
-    ),
     (
         "\"$s\" equals \"s\" and .true is equals \"s\"",
         &["doesn't parse"],
@@ -14820,12 +15345,6 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
         "every region.items whose a is 1 is 2",
         &["\"a\" is a word of the grammar: write \".a\""],
     ),
-    ("x starts with \"a\" ignoring case", &["doesn't parse"]),
-    ("x contains \"a\" ignoring case", &["doesn't parse"]),
-    (
-        "x is alphabetically before \"a\" ignoring case",
-        &["doesn't parse"],
-    ),
     ("x is \"a\" ignoring spaces", &["doesn't parse"]),
     (
         "ignoring is \"a\"",
@@ -14858,337 +15377,6 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     ),
     ("every stages.usd plus 1 is at least 2", &["doesn't parse"]),
     ("some stages.usd plus 1 is at least 2", &["doesn't parse"]),
-    (
-        "branch does not end with \"2.1\" ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "branch does not start with \"release/\" ignoring case and surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "branch ends with \"/2.1 \" ignoring surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "branch ends with $params.n ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "branch ends with $params.suffix ignoring case and surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "branch ends with \"2.1\" ignoring surrounding spaces",
-        &["doesn't parse"],
-    ),
-    ("branch ends with prefix ignoring case", &["doesn't parse"]),
-    (
-        "branch is alphabetically before other ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "branch starts with \"  \" ignoring surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "branch starts with \"Release\" followed by sep ignoring case and surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "branch starts with \"a\" ignoring surrounding spaces and case",
-        &["doesn't parse"],
-    ),
-    (
-        "branch starts with \"release \" ignoring surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "branch starts with \"release/\" ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "branch starts with \"release/\" ignoring case and surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "branch starts with \"release/\" ignoring surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "branch starts with $params.zz ignoring surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "branch starts with prefix ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "count of prs whose labels contains some of $params.bad ignoring case is 0",
-        &["doesn't parse"],
-    ),
-    (
-        "every prs whose labels contains none of $params.bad ignoring case, if any, exists",
-        &["doesn't parse"],
-    ),
-    (
-        "kelvin starts with \"kel\" ignoring case",
-        &["doesn't parse"],
-    ),
-    ("labels contains $input ignoring case", &["doesn't parse"]),
-    (
-        "labels contains \" bug \" ignoring surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "labels contains \"B\" followed by rest ignoring case",
-        &["doesn't parse"],
-    ),
-    ("labels contains \"bug\" ignoring case", &["doesn't parse"]),
-    ("labels contains 5 ignoring case", &["doesn't parse"]),
-    (
-        "labels contains \"bug\" ignoring surrounding spaces",
-        &["doesn't parse"],
-    ),
-    ("labels contains \"k\" ignoring case", &["doesn't parse"]),
-    ("labels contains \"σας\" ignoring case", &["doesn't parse"]),
-    ("labels contains \"σασ\" ignoring case", &["doesn't parse"]),
-    (
-        "labels contains all of \"BUG\", \"wip\" ignoring case and surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "labels contains all of $params.need ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "labels contains all of meta.wanted ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "labels contains all of wl ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "labels contains none of \"WIP\" ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "labels contains none of $input.m named by k ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "labels contains none of $params.bad ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "labels contains none of wl ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "labels contains some of \"x\", \"WIP \" ignoring surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "labels contains some of wl ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "labels contains some of wl ignoring surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "labels contains some of xs[0] ignoring case",
-        &["doesn't parse"],
-    ),
-    ("labels contains wanted ignoring case", &["doesn't parse"]),
-    (
-        "labels does not contain \"wip\" ignoring case and surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "labels does not contain all of \"bug\", \"wip\" ignoring case and surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "labels does not contain all of $input.cfg.labels ignoring surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "meta.labels contains \"bug\" ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "name is alphabetically after \"APPLE\" ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "name is alphabetically after $params.low ignoring surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "name is alphabetically before \"APPLE\" ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "name is alphabetically before \"Ab\" ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "name is alphabetically before \"Banana\" ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "name is alphabetically before \"b\" ignoring surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "name is alphabetically before other ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "name is alphabetically on or after \"  APPLE \" ignoring case and surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "name is alphabetically on or after \"apple \" ignoring surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "name is alphabetically on or before \"APP\" followed by tail ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "name is alphabetically on or before \"APPLE\" ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "name is alphabetically on or before other ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "pr.labels contains \"bug\" ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "branch does not end with \"2.1\" ignoring surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "branch does not end with \"3.0\" ignoring case and surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "branch does not end with $params.zz ignoring surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "branch does not start with \"release\" ignoring surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "branch does not start with prefix ignoring case",
-        &["doesn't parse"],
-    ),
-    ("branch ends with \"2.1\" ignoring case", &["doesn't parse"]),
-    (
-        "branch ends with \"2.1\" ignoring case and surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "branch starts with \"RELEASE\" followed by $params.sep ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "branch starts with cfg.prefix ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "count of prs whose labels contains \"bug\" ignoring case is 1",
-        &["doesn't parse"],
-    ),
-    (
-        "every prs.labels contains \"bug\" ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "every prs.title starts with \"fix\" ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "labels contains $input.cfg.want ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "labels contains all of \"Bug\", \"WIP\" ignoring surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "labels contains none of \"bug \" ignoring surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "labels contains none of $params.missing ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "labels contains some of \"bug\", \"x\" ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "labels contains some of \"bug\", \"x\" ignoring case and surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "labels does not contain \"B\" followed by rest ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "labels does not contain all of \"Bug\", \"wip\" ignoring surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "labels does not contain all of wl ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "labels does not contain wanted ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "meta.labels contains all of \"a\", \"b\" ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "name is alphabetically after \"  LIME\" ignoring case and surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "name is alphabetically after $params.high ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "name is alphabetically before \"Mango\" ignoring surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "name is alphabetically before \"NUT\" ignoring case and surrounding spaces",
-        &["doesn't parse"],
-    ),
-    (
-        "name is alphabetically before meta.other ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "name is alphabetically on or after \" MANGO \" ignoring case",
-        &["doesn't parse"],
-    ),
-    (
-        "some prs.labels contains \"bug\" ignoring case",
-        &["doesn't parse"],
-    ),
-    ("word starts with \"σας\" ignoring case", &["doesn't parse"]),
-    ("word starts with \"σασ\" ignoring case", &["doesn't parse"]),
 ];
 
 pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
@@ -16544,6 +16732,44 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "score is at least 5 ignoring case",
         &["\"is at least\" can't take \"ignoring case\""],
+    ),
+    (
+        "branch starts with \"a\" ignoring surrounding spaces and case",
+        &[
+            "\"ignoring surrounding spaces and case\" is written \"ignoring case and surrounding spaces\"",
+        ],
+    ),
+    (
+        "labels contains 5 ignoring case",
+        &["\"ignoring case\" takes text"],
+    ),
+    (
+        "labels contains all of meta.wanted ignoring case",
+        &["\"contains all of\" can't take \"ignoring case\" yet"],
+    ),
+    (
+        "labels contains none of $input.m named by k ignoring case",
+        &["\"contains none of\" can't take \"ignoring case\" yet"],
+    ),
+    (
+        "labels contains some of xs[0] ignoring case",
+        &["\"contains some of\" can't take \"ignoring case\" yet"],
+    ),
+    (
+        "labels does not contain all of $input.cfg.labels ignoring surrounding spaces",
+        &["\"does not contain all of\" can't take \"ignoring surrounding spaces\" yet"],
+    ),
+    (
+        "every prs.labels contains \"bug\" ignoring case",
+        &[
+            "\"contains\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
+        ],
+    ),
+    (
+        "some prs.labels contains \"bug\" ignoring case",
+        &[
+            "\"contains\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
+        ],
     ),
 ];
 
@@ -19280,6 +19506,48 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("every gs as h", "every gs as h", &[], &[]),
     ("every prs as pr", "every prs as pr", &[], &[]),
+    (
+        "first of members sorted by name alphabetically ignoring case as member",
+        "first of members sorted by name alphabetically ignoring case as member",
+        &[],
+        &[],
+    ),
+    (
+        "first of owners sorted by name alphabetically ignoring case and surrounding spaces as owner",
+        "first of owners sorted by name alphabetically ignoring case and surrounding spaces as owner",
+        &[],
+        &[],
+    ),
+    (
+        "first of owners sorted by name alphabetically ignoring case as owner",
+        "first of owners sorted by name alphabetically ignoring case as owner",
+        &[],
+        &[],
+    ),
+    (
+        "first of owners sorted by name alphabetically ignoring surrounding spaces as owner",
+        "first of owners sorted by name alphabetically ignoring surrounding spaces as owner",
+        &[],
+        &[],
+    ),
+    (
+        "last of owners sorted by name alphabetically ignoring case as owner",
+        "last of owners sorted by name alphabetically ignoring case as owner",
+        &[],
+        &[],
+    ),
+    (
+        "first of owners sorted by meta.name alphabetically ignoring case as o",
+        "first of owners sorted by meta.name alphabetically ignoring case as o",
+        &[],
+        &[],
+    ),
+    (
+        "item 2 of owners sorted by name alphabetically ignoring case as owner",
+        "item 2 of owners sorted by name alphabetically ignoring case as owner",
+        &[],
+        &[],
+    ),
 ];
 
 pub const FOR_ERRORS: &[(&str, &[&str])] = &[
@@ -19725,50 +19993,6 @@ pub const FOR_ERRORS: &[(&str, &[&str])] = &[
         "every items sorted by it as i",
         &["\"sorted by\" goes after a position, like \"last of\", not after \"every\" or \"some\""],
     ),
-    (
-        "first of deploys sorted by created_at ignoring case as d",
-        &["doesn't parse"],
-    ),
-    (
-        "first of members sorted by name alphabetically ignoring case as member",
-        &["doesn't parse"],
-    ),
-    (
-        "first of owners sorted by name alphabetically ignoring case and surrounding spaces as owner",
-        &["doesn't parse"],
-    ),
-    (
-        "first of owners sorted by name alphabetically ignoring case as owner",
-        &["doesn't parse"],
-    ),
-    (
-        "first of owners sorted by name alphabetically ignoring surrounding spaces as owner",
-        &["doesn't parse"],
-    ),
-    (
-        "item 2 of deploys sorted by .name ignoring surrounding spaces as d",
-        &["doesn't parse"],
-    ),
-    (
-        "last of deploys sorted by meta.created ignoring case and surrounding spaces as d",
-        &["doesn't parse"],
-    ),
-    (
-        "last of owners sorted by name alphabetically ignoring case as owner",
-        &["doesn't parse"],
-    ),
-    (
-        "first of owners sorted by meta.name alphabetically ignoring case as o",
-        &["doesn't parse"],
-    ),
-    (
-        "first of owners sorted by name alphabetically ignoring surrounding spaces and case as owner",
-        &["doesn't parse"],
-    ),
-    (
-        "item 2 of owners sorted by name alphabetically ignoring case as owner",
-        &["doesn't parse"],
-    ),
 ];
 
 pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
@@ -19967,6 +20191,30 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "some item 3 of zz, if any, as it, some \"q r\".y as j",
         &["\"if any\" can't go with \"some\""],
+    ),
+    (
+        "first of deploys sorted by created_at ignoring case as d",
+        &[
+            "\"sorted by\" can't take \"ignoring case\": to put text in order, write \"sorted by created_at alphabetically ignoring case\"",
+        ],
+    ),
+    (
+        "item 2 of deploys sorted by .name ignoring surrounding spaces as d",
+        &[
+            "\"sorted by\" can't take \"ignoring surrounding spaces\": to put text in order, write \"sorted by .name alphabetically ignoring surrounding spaces\"",
+        ],
+    ),
+    (
+        "last of deploys sorted by meta.created ignoring case and surrounding spaces as d",
+        &[
+            "\"sorted by\" can't take \"ignoring case and surrounding spaces\": to put text in order, write \"sorted by meta.created alphabetically ignoring case and surrounding spaces\"",
+        ],
+    ),
+    (
+        "first of owners sorted by name alphabetically ignoring surrounding spaces and case as owner",
+        &[
+            "\"ignoring surrounding spaces and case\" is written \"ignoring case and surrounding spaces\"",
+        ],
     ),
 ];
 
