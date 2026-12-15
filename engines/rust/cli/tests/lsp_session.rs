@@ -653,3 +653,161 @@ fn help_lists_lsp_as_experimental_and_lsp_help_prints_it() {
         "{output:?}"
     );
 }
+
+type Underline = (String, (u64, u64), (u64, u64));
+
+fn underlines(editor: &mut Editor, uri: &str, text: &str) -> Vec<Underline> {
+    editor.open(uri, text);
+    editor
+        .diagnostics(uri)
+        .iter()
+        .map(|found| {
+            let end = &found["range"]["end"];
+            (
+                found["message"].as_str().unwrap().to_string(),
+                start_of(found),
+                (
+                    end["line"].as_u64().unwrap(),
+                    end["character"].as_u64().unwrap(),
+                ),
+            )
+        })
+        .collect()
+}
+
+fn with_checks(checks: &str) -> String {
+    format!("ergo_spec: {SPEC}\nrequirements:\n  r:\n    checks:\n{checks}")
+}
+
+fn said(message: &str, start: (u64, u64), end: (u64, u64)) -> Underline {
+    (message.to_string(), start, end)
+}
+
+#[test]
+fn a_sentence_the_parser_rejects_is_underlined_on_the_word_it_stopped_at_with_the_words_it_expected()
+ {
+    let mut editor = Editor::started();
+    let text =
+        format!("ergo_spec: {SPEC}\nrequirements:\n  r:\n    checks: {{age: it.age is at lest}}\n");
+    assert_eq!(
+        underline(&mut editor, "file:///work/age.ergo.yaml", &text),
+        said("doesn't parse: expected least, most", (3, 31), (3, 35))
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn two_sentences_the_parser_rejects_get_one_underline_each() {
+    let mut editor = Editor::started();
+    let text = with_checks("      age: it.age is at lest\n      name: 'it.name is \"thé'\n");
+    assert_eq!(
+        underlines(&mut editor, "file:///work/two.ergo.yaml", &text),
+        [
+            said("doesn't parse: expected least, most", (4, 24), (4, 28)),
+            said("unclosed quote at column 12", (5, 24), (5, 28)),
+        ]
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+const AFTER_THE_TEA: &str = "doesn't parse: expected and, followed, ignoring, within";
+
+#[test]
+fn a_sentence_in_a_literal_block_is_underlined_where_it_is_written_after_an_accent_and_an_emoji() {
+    let mut editor = Editor::started();
+    let text = with_checks("      label: |\n        it.label is \"thé 🍵\" lest\n");
+    assert_eq!(
+        underlines(&mut editor, "file:///work/literal.ergo.yaml", &text),
+        [said(AFTER_THE_TEA, (5, 29), (5, 33))]
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_sentence_folded_over_two_lines_is_underlined_on_the_line_of_the_word() {
+    let mut editor = Editor::started();
+    let text = with_checks("      label: >-\n        it.label is \"thé 🍵\"\n        lest\n");
+    assert_eq!(
+        underlines(&mut editor, "file:///work/folded.ergo.yaml", &text),
+        [said(AFTER_THE_TEA, (6, 8), (6, 12))]
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_sentence_in_quotes_is_underlined_where_it_is_written_after_escapes_an_accent_and_an_emoji() {
+    let mut editor = Editor::started();
+    let text = with_checks(
+        "      a: \"it.label is \\\"thé 🍵\\\" lest\"\n      b: 'it.label is ''thé 🍵'' lest'\n",
+    );
+    assert_eq!(
+        underlines(&mut editor, "file:///work/quoted.ergo.yaml", &text),
+        [
+            said(AFTER_THE_TEA, (4, 33), (4, 37)),
+            said(AFTER_THE_TEA, (5, 33), (5, 37)),
+        ]
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_sentence_in_json_is_underlined_where_it_is_written_after_escapes_an_accent_and_an_emoji() {
+    let mut editor = Editor::started();
+    let text = format!(
+        "{{\n  \"ergo_spec\": \"{SPEC}\",\n  \"requirements\": {{\"r\": {{\"checks\": {{\n    \"label\": \"it.label is \\\"th\\u00e9 🍵\\\" lest\"\n  }}}}}}\n}}\n"
+    );
+    assert_eq!(
+        underlines(&mut editor, "file:///work/label.ergo.json", &text),
+        [said(AFTER_THE_TEA, (3, 42), (3, 46))]
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_sentence_that_gets_fixed_has_its_underline_cleared() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/fixed.ergo.yaml";
+    let text = with_checks("      age: it.age is at lest 18\n");
+    assert_eq!(underlines(&mut editor, uri, &text).len(), 1);
+    editor.change(uri, 2, &text.replace("lest", "least"));
+    assert_eq!(editor.diagnostics(uri), Vec::<Value>::new());
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn every_kind_of_sentence_is_underlined_where_the_parser_stopped() {
+    let mut editor = Editor::started();
+    let text = format!(
+        "ergo_spec: {SPEC}\nsubjects:\n  d:\n    from: every deployments whos x is 1\n    identified_by: id\n    has:\n      t: tests whos x is 1\nrequirements:\n  r:\n    subject: d\n    checks:\n      c:\n        for: every xs whos y is 1 as x\n        assert:\n          - x is at lest 1\n        any_of:\n          o: x is at mots 2\ntests:\n  examples:\n    - for: evry deployments as e\n      when: e.x becoms 1\n"
+    );
+    let found = underlines(&mut editor, "file:///work/kinds.ergo.yaml", &text);
+    let starts: Vec<(u64, u64)> = found.iter().map(|(_, start, _)| *start).collect();
+    assert_eq!(
+        starts,
+        [
+            (14, 20),
+            (12, 22),
+            (16, 21),
+            (3, 28),
+            (6, 15),
+            (19, 11),
+            (20, 16)
+        ],
+        "{found:?}"
+    );
+    assert!(found.iter().all(|(message, _, _)| !message.is_empty()));
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_valid_sentence_of_every_kind_gets_no_underline() {
+    let mut editor = Editor::started();
+    let text = format!(
+        "ergo_spec: {SPEC}\nsubjects:\n  d:\n    from: every deployments\n    identified_by: id\nrequirements:\n  r:\n    subject: d\n    checks:\n      c:\n        for: every approvals as a\n        assert:\n          - a.by is a non-empty string\n      e: |\n        it.label is \"thé 🍵\"\n"
+    );
+    assert_eq!(
+        underlines(&mut editor, "file:///work/valid.ergo.yaml", &text),
+        []
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
