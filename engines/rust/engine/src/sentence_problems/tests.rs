@@ -144,6 +144,28 @@ fn a_subject_identified_by_one_of_its_forms_reads_but_a_part_identified_by_one_d
 }
 
 #[test]
+fn each_text_line_of_a_when_written_as_a_list_is_read_as_a_when_line() {
+    let policy = json!({"tests": {"examples": [
+        {"when": ["x becomz 1", 2, "y becomes 3"]}
+    ]}});
+    let when = |place: &str| (place.to_string(), s::LineKind::When);
+    assert_eq!(
+        sentences(&policy),
+        [
+            when("/tests/examples/0/when/0"),
+            when("/tests/examples/0/when/2")
+        ]
+    );
+    assert_eq!(
+        places(&of(&policy)),
+        [(
+            "/tests/examples/0/when/0".to_string(),
+            "doesn't parse".to_string()
+        )]
+    );
+}
+
+#[test]
 fn a_value_that_is_not_text_is_not_a_sentence_problem() {
     let policy = json!({
         "subjects": {"s": {"from": 1, "has": {"p": null}}},

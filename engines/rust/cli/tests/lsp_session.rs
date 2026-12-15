@@ -889,6 +889,20 @@ fn a_part_offers_no_word_a_path_can_not_take() {
     assert_eq!(editor.shut_down(), 0);
 }
 
+#[test]
+fn each_line_of_a_when_written_as_a_list_is_underlined_and_completed_as_a_when_line() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/when.ergo.yaml";
+    let text = format!(
+        "ergo_spec: {SPEC}\ntests:\n  examples:\n    - name: a\n      input: {{}}\n      outcome: [compliant]\n      when: [d.x becomz 2, d.y ]\n    - name: b\n      input: {{}}\n      outcome: [compliant]\n      when:\n        - d.x becomes 2\n        - d.y becomz 3\n"
+    );
+    let found = underlines(&mut editor, uri, &text);
+    let starts: Vec<(u64, u64)> = found.iter().map(|(_, start, _)| *start).collect();
+    assert_eq!(starts, [(6, 17), (12, 14)], "{found:?}");
+    assert!(labels(&mut editor, uri, 6, 31).contains(&"becomes".to_string()));
+    assert_eq!(editor.shut_down(), 0);
+}
+
 fn completion(editor: &mut Editor, uri: &str, line: u64, character: u64) -> Vec<Value> {
     let reply = editor.call(
         "textDocument/completion",
