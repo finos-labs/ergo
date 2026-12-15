@@ -12,6 +12,20 @@ test_a_for_line_reads_its_items if {
 	ergo._s_for_line_text(ergo._for_line(`every commits, if any, as commit`)) == "every commits, if any, as commit"
 }
 
+test_a_for_line_reads_the_ignoring_words_after_sorted_by_and_alphabetically if {
+	ergo._for_line(`first of owners sorted by name alphabetically ignoring case as owner`) == {"items": [{"pick": {"position": "first", "steps": ["owners"]}, "sorted_by": {"steps": ["name"]}, "alphabetically": true, "ignoring": "case", "as": "owner"}]}
+	ergo._for_line(`last of owners sorted by meta.name alphabetically ignoring case  and  surrounding spaces as o`).items[0].ignoring == "case and surrounding spaces"
+	ergo._s_for_line_text(ergo._for_line(`item 2 of owners sorted by .name alphabetically ignoring surrounding spaces as o`)) == "item 2 of owners sorted by name alphabetically ignoring surrounding spaces as o"
+	not "ignoring" in object.keys(ergo._for_line(`first of owners sorted by name alphabetically as owner`).items[0])
+}
+
+test_the_ignoring_words_after_sorted_by_without_alphabetically_are_written_wrong_and_say_what_to_write if {
+	ergo._for_line(`first of deploys sorted by created_at ignoring case as d`) == {"problems": [`"sorted by" can't take "ignoring case": to put text in order, write "sorted by created_at alphabetically ignoring case"`]}
+	ergo._for_line(`last of deploys sorted by meta.created ignoring case and surrounding spaces as d`) == {"problems": [`"sorted by" can't take "ignoring case and surrounding spaces": to put text in order, write "sorted by meta.created alphabetically ignoring case and surrounding spaces"`]}
+	ergo._for_line(`item 2 of deploys sorted by .name ignoring surrounding spaces as d`) == {"problems": [`"sorted by" can't take "ignoring surrounding spaces": to put text in order, write "sorted by .name alphabetically ignoring surrounding spaces"`]}
+	ergo._for_line(`first of owners sorted by name alphabetically ignoring surrounding spaces and case as owner`) == {"problems": [`"ignoring surrounding spaces and case" is written "ignoring case and surrounding spaces"`]}
+}
+
 test_a_from_line_reads_its_path_keys_and_whose if {
 	ergo._from_line(`artifact.attestations named by each of $params.names whose status is "COMPLETE"`) == {
 		"path": {"steps": ["artifact", "attestations"]},
