@@ -120,6 +120,20 @@ test_a_list_before_contains_ignoring_case_names_each_item_that_isnt_text_in_list
 	}
 }
 
+test_contains_a_field_ignoring_case_says_only_the_side_that_cant_be_used if {
+	one := {"op": "compare", "left": ["labels"], "cmp": "includes", "right": ["w"], "ignoring": "case"}
+	ergo._message(one, {"labels": ["Bug"], "w": 3}, "unusable") == "w is 3, which isn't text"
+	ergo._message(one, {"labels": ["Bug"], "w": ["bug"]}, "unusable") == `w is ["bug"], which isn't text`
+	ergo._message(one, {"labels": ["a", 3], "w": "A"}, "unusable") == "item 2 of labels is 3, which isn't text"
+	ergo._message(one, {"labels": "a", "w": "A"}, "unusable") == `labels is "a", which isn't a list`
+	ergo._message(one, {"labels": ["a", null], "w": "A"}, "null") == "item 2 of labels is null"
+	all := {"op": "compare", "left": ["labels"], "cmp": "includes_all", "right": ["wl"], "ignoring": "case"}
+	ergo._message(all, {"labels": ["X"], "wl": ["x", 3]}, "unusable") == "item 2 of wl is 3, which isn't text"
+	ergo._message(all, {"labels": ["X"], "wl": ["x", null]}, "null") == "item 2 of wl is null"
+	ergo._message(all, {"labels": ["X"], "wl": 5}, "unusable") == "wl is 5, which isn't a list"
+	ergo._message(all, {"labels": ["X", 4], "wl": ["x", null]}, "unusable") == "item 2 of labels is 4, which isn't text, and item 2 of wl is null"
+}
+
 test_a_list_walked_from_the_input_after_is_in_ignoring_case_names_each_item_it_cant_use_as_the_walk_names_it if {
 	ref := {"op": "in", "path": ["x"], "values": {"ref": ["$$input[]", "cs", "name"]}, "ignoring": "case"}
 	ergo._message(ref, {"x": "a"}, "unusable") == "item 1 of $input.cs: name is null; item 3 of $input.cs: name is true, which isn't text" with data.ergo_document as {"cs": [{"name": null}, {"name": "a"}, {"name": true}]}
