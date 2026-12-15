@@ -6,6 +6,24 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of es whose field named by x.k is \"z\" is 0",
+        "count of es whose field named by x.k is \"z\" is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of runs whose field named by x.k is \"z\" is 1",
+        "count of runs whose field named by x.k is \"z\" is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of runs whose v equals field named by x.k is 1",
+        "count of runs whose v equals field named by x.k is 1",
+        &[],
+        &[],
+    ),
+    (
         "count of status of tests is 3",
         "count of tests.status is 3",
         &[],
@@ -116,6 +134,12 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every tests.v that equals $params.m named by pr.key, if any, exists",
         "every tests.v that equals $params.m named by pr.key, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "field named by x.k is \"z\"",
+        "field named by x.k is \"z\"",
         &[],
         &[],
     ),
@@ -14678,7 +14702,12 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
-    ("every field named by $params.l is true", "every field named by $params.l is true", &[], &[]),
+    (
+        "every field named by $params.l is true",
+        "every field named by $params.l is true",
+        &[],
+        &[],
+    ),
     (
         "every field named by $params.l, if any, is true",
         "every field named by $params.l, if any, is true",
@@ -17275,6 +17304,7 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
 ];
 
 pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
+    ("every envs as x", "every envs as x", &[], &[]),
     ("every es as x", "every es as x", &[], &[]),
     ("every es, if any, as x", "every es, if any, as x", &[], &[]),
     ("every xs, if any, as x", "every xs, if any, as x", &[], &[]),
@@ -20160,7 +20190,12 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
-    ("every field named by $params.l as x", "every field named by $params.l as x", &[], &[]),
+    (
+        "every field named by $params.l as x",
+        "every field named by $params.l as x",
+        &[],
+        &[],
+    ),
     (
         "every xs as x, every es whose field named by x is \"z\", if any, as e",
         "every xs as x, every es whose field named by x is \"z\", if any, as e",
