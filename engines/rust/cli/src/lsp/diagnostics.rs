@@ -6,6 +6,7 @@ use ergo_policy_cli::files::read_text;
 use ergo_policy_engine::sentence_problems;
 use serde_json::Value;
 use std::collections::HashMap;
+use std::{panic, thread};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Diagnostic {
@@ -21,9 +22,13 @@ pub fn of_text(format: Format, text: &str) -> Vec<Diagnostic> {
             message: unreadable.problem,
         }],
         Ok(policy) => {
-            let said = sentence_problems(&policy);
+            let (said, problems) = thread::scope(|scope| {
+                let said = scope.spawn(|| sentence_problems(&policy));
+                let problems = structure::of(&policy);
+                (said.join().unwrap_or_else(|e| panic::resume_unwind(e)), problems)
+            });
             let said = said.as_array().map_or(&[][..], Vec::as_slice);
-            let unsaid = unsaid(structure::of(&policy), said);
+            let unsaid = unsaid(problems, said);
             if unsaid.is_empty() && said.is_empty() {
                 return Vec::new();
             }
