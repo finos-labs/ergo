@@ -728,6 +728,15 @@ test_the_second_list_is_worked_out_ahead_only_for_a_check_with_a_sentence_that_r
 	}
 }
 
+test_a_sort_key_alphabetically_ignoring_the_words_is_the_prepared_text_so_names_the_same_once_prepared_tie if {
+	item := {"pick": {"at": 1, "from_last": false, "by": ["name"], "alphabetically": true, "ignoring": "case and surrounding spaces"}}
+	ergo._for_sort_key(item, {"i": [0], "iv": {"name": " Adam "}, "r": []}, {}) == ["text", "adam"]
+	items := [{"i": [0], "iv": {"name": "bob"}, "r": []}, {"i": [1], "iv": {"name": " Adam"}, "r": []}, {"i": [2], "iv": {"name": "adam "}, "r": []}]
+	ergo._for_order(item, items, {}) == [1, 2, 0]
+	ergo._for_sort_key({"pick": object.remove(item.pick, ["ignoring"])}, {"i": [0], "iv": {"name": " Adam "}, "r": []}, {}) == ["text", " Adam "]
+	not ergo._for_sort_key(item, {"i": [0], "iv": {"name": 3}, "r": []}, {})
+}
+
 test_a_for_sentence_takes_the_lines_worked_out_for_the_parent_instead_of_working_them_out_again_for_each_subject if {
 	check := _shared_check
 	names := ergo._bound({"pull request": _shared_pr, "$at": {"names": {"pull request": "/pull_requests/0"}}}, "approver", {"timestamp": 1}, "/pull_requests/0/approvers/0")

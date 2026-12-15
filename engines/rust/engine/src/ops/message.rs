@@ -948,6 +948,12 @@ pub fn pieces(check: &Check, ctx: &Ctx, verdict: &Verdict) -> Vec<Piece> {
     if !parts.is_empty() {
         return vec![Piece::Said(parts.join("; "))];
     }
+    if let Check::Contains(contains) = check
+        && matches!(verdict.cause, Cause::Absent | Cause::Null | Cause::Unusable)
+        && let Some(said) = lists::contains_text_problems(contains, ctx)
+    {
+        return said_all(said).collect();
+    }
     let clauses: Vec<Piece> = match verdict.cause {
         Cause::Value => {
             let mut said: Vec<String> = sources(check, ctx, verdict)
@@ -1884,9 +1890,8 @@ fn root_kind_text(check: &Check, root: &Path, ctx: &Ctx) -> Option<String> {
         });
         return root_kind_text(&compare, root, ctx);
     }
-    if let Check::In(within) = check
-        && within.ignoring.is_some()
-        && &within.path == root
+    if (matches!(check, Check::In(within) if within.ignoring.is_some() && &within.path == root))
+        || lists::one_text_pieces(check).contains(&root)
     {
         let read = path::read(root, ctx);
         let value = read.value.filter(|_| read.outcome == Outcome::Found)?;
@@ -1897,6 +1902,14 @@ fn root_kind_text(check: &Check, root: &Path, ctx: &Ctx) -> Option<String> {
         Check::CompareTime(c) => [&c.left, &c.right],
         _ => return None,
     };
+    if sides
+        .iter()
+        .any(|side| matches!(side, Side::Join(_) if side.paths().contains(&root)))
+    {
+        let read = path::read(root, ctx);
+        let value = read.value.filter(|_| read.outcome == Outcome::Found)?;
+        return (!value.is_string()).then(|| isnt(&name::name(root), value, "text"));
+    }
     if !sides
         .iter()
         .any(|side| matches!(side, super::compare::Side::Path(path) if path == root))

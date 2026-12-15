@@ -12,6 +12,20 @@ test_a_for_line_reads_its_items if {
 	ergo._s_for_line_text(ergo._for_line(`every commits, if any, as commit`)) == "every commits, if any, as commit"
 }
 
+test_a_for_line_reads_the_ignoring_words_after_sorted_by_and_alphabetically if {
+	ergo._for_line(`first of owners sorted by name alphabetically ignoring case as owner`) == {"items": [{"pick": {"position": "first", "steps": ["owners"]}, "sorted_by": {"steps": ["name"]}, "alphabetically": true, "ignoring": "case", "as": "owner"}]}
+	ergo._for_line(`last of owners sorted by meta.name alphabetically ignoring case  and  surrounding spaces as o`).items[0].ignoring == "case and surrounding spaces"
+	ergo._s_for_line_text(ergo._for_line(`item 2 of owners sorted by .name alphabetically ignoring surrounding spaces as o`)) == "item 2 of owners sorted by name alphabetically ignoring surrounding spaces as o"
+	not "ignoring" in object.keys(ergo._for_line(`first of owners sorted by name alphabetically as owner`).items[0])
+}
+
+test_the_ignoring_words_after_sorted_by_without_alphabetically_are_written_wrong_and_say_what_to_write if {
+	ergo._for_line(`first of deploys sorted by created_at ignoring case as d`) == {"problems": [`"sorted by" can't take "ignoring case": to put text in order, write "sorted by created_at alphabetically ignoring case"`]}
+	ergo._for_line(`last of deploys sorted by meta.created ignoring case and surrounding spaces as d`) == {"problems": [`"sorted by" can't take "ignoring case and surrounding spaces": to put text in order, write "sorted by meta.created alphabetically ignoring case and surrounding spaces"`]}
+	ergo._for_line(`item 2 of deploys sorted by .name ignoring surrounding spaces as d`) == {"problems": [`"sorted by" can't take "ignoring surrounding spaces": to put text in order, write "sorted by .name alphabetically ignoring surrounding spaces"`]}
+	ergo._for_line(`first of owners sorted by name alphabetically ignoring surrounding spaces and case as owner`) == {"problems": [`"ignoring surrounding spaces and case" is written "ignoring case and surrounding spaces"`]}
+}
+
 test_a_from_line_reads_its_path_keys_and_whose if {
 	ergo._from_line(`artifact.attestations named by each of $params.names whose status is "COMPLETE"`) == {
 		"path": {"steps": ["artifact", "attestations"]},
@@ -230,14 +244,18 @@ test_a_list_read_from_a_field_keeps_the_ignoring_words_in_its_model if {
 	ergo._s_plain_model(_read(`x is not one of ys ignoring surrounding spaces`).assertions[0]) == {"op": "compare", "left": ["x"], "cmp": "not_in", "right": ["ys"], "ignoring": "surrounding spaces"}
 }
 
-test_ignoring_words_dont_read_after_contains_or_starts_with_yet if {
-	every line in [
-		`x contains "a" ignoring case`,
-		`x is alphabetically before "a" ignoring case`,
-		`x is "a" ignoring`,
-	] {
-		_read(line) == {"problems": ["doesn't parse"]}
-	}
+test_ignoring_words_read_after_each_phrase_that_compares_or_orders_text if {
+	_read(`x contains "a" ignoring case`).assertions[0].phrase == {"op": "contains", "value": "a", "ignoring": "case"}
+	_read(`x does not contain y ignoring surrounding spaces`).assertions[0].phrase == {"op": "does not contain", "terms": [{"steps": ["y"]}], "ignoring": "surrounding spaces"}
+	_read(`x contains all of "a", "b" ignoring case`).assertions[0].phrase == {"op": "contains all of", "values": ["a", "b"], "ignoring": "case"}
+	_read(`x does not contain all of $params.l ignoring case`).assertions[0].phrase == {"op": "does not contain all of", "path": {"start": "params", "steps": ["l"]}, "ignoring": "case"}
+	_read(`x contains none of "a" ignoring case`).assertions[0].phrase == {"op": "contains none of", "values": ["a"], "ignoring": "case"}
+	_read(`x contains some of "a" ignoring case`).assertions[0].phrase == {"op": "contains some of", "values": ["a"], "ignoring": "case"}
+	_read(`x starts with "a" followed by y ignoring case and surrounding spaces`).assertions[0].phrase == {"op": "starts with", "join": [{"value": "a"}, {"terms": [{"steps": ["y"]}]}], "ignoring": "case and surrounding spaces"}
+	_read(`x does not end with "a" ignoring case`).assertions[0].phrase == {"op": "does not end with", "value": "a", "ignoring": "case"}
+	_read(`x is alphabetically on or before "a" ignoring case`).assertions[0].phrase == {"op": "is alphabetically on or before", "value": "a", "ignoring": "case"}
+	_printed(`x  does not start with  "a"  ignoring  case`) == `x does not start with "a" ignoring case`
+	_read(`x is "a" ignoring`) == {"problems": ["doesn't parse"]}
 }
 
 test_ignoring_is_a_word_of_the_grammar if {

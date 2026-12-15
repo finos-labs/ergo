@@ -418,6 +418,9 @@ _root_kind(subj, c, p) := _text_list_kind(_root_value(subj, p)) if {
 	not _text_list_root(c, p)
 	_side_root(c, p)
 	not is_string(_root_value(subj, p))
+} else := "text" if {
+	_join_root(c, p)
+	not is_string(_root_value(subj, p))
 } else := _m_right_kind(cmp, v) if {
 	some f in _list_argument_keys
 	object.get(c, f, null) == {"ref": p}
@@ -567,7 +570,7 @@ _text_leaf_broken(_, c) if {
 
 _text_list_root(c, p) if {
 	c.ignoring
-	c.op in _membership_ops
+	c.op in _text_list_ops
 	c.values == {"ref": p}
 	not _ref_walks(p)
 }
@@ -575,7 +578,7 @@ _text_list_root(c, p) if {
 _text_list_root(c, p) if {
 	c.ignoring
 	_list_cmp(c)
-	c.cmp in _membership_ops
+	c.cmp in _text_list_cmps
 	_rpath(c.right) == p
 }
 
@@ -583,7 +586,7 @@ _text_walked_root(x, p) if _text_walked_ref(x, p)
 
 _text_walked_paths(c) := {p |
 	c.ignoring
-	some p in array.concat([c.values.ref | _is_ref(object.get(c, "values", null))], [_rpath(c.right) | c.op == "compare"; c.cmp in _membership_ops; _rpath(c.right)])
+	some p in array.concat([c.values.ref | _is_ref(object.get(c, "values", null))], [_rpath(c.right) | c.op == "compare"; c.cmp in _text_list_cmps; _rpath(c.right)])
 	_walk_outside(p)
 	_walking_root(c, p)
 	_text_walked_root(c, p)
@@ -598,6 +601,18 @@ _side_root(c, p) if c.left == p
 _side_root(c, p) if {
 	c.op in _membership_ops
 	c.path == p
+}
+
+_side_root(c, p) if {
+	c.op in _single_contain_ops
+	c.value == {"ref": p}
+}
+
+_join_root(c, p) if {
+	some f in _compare_sides
+	side := object.get(c, f, null)
+	is_object(side)
+	p in object.get(side, "join", [])
 }
 
 _root_value(subj, p) := _ref_read(p) if {
@@ -755,9 +770,18 @@ else := _for_rooted_term(t)
 
 _for_rooted_term(p) := _rooted_side(p) if is_array(p)
 
+else := object.union(p, {"join": [_for_rooted_piece(t) | some t in p.join]}) if {
+	is_object(p)
+	is_array(object.get(p, "join", null))
+}
+
 else := object.union(object.remove(p, ["whose"]), {f: _rooted_side(p[f]) | some f in _tally_forms; is_array(object.get(p, f, null))}) if is_object(p)
 
 else := p
+
+_for_rooted_piece(t) := _rooted_side(t) if is_array(t)
+
+else := t
 
 _for_root_keys(x) := sort({k |
 	walk(x, [at, p])

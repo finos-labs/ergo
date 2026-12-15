@@ -103742,12 +103742,13 @@
     },
     "cases": [
       {
-        "description": "the check fails with the piece's cause, and the row and the check's $refs list the piece",
+        "description": "the check fails with the piece's cause, said once before any item, and the row and the check's $refs list the piece",
         "rules": [
           "for.inputs",
           "compare.join",
           "value.refs",
-          "value.ref"
+          "value.ref",
+          "problems.where_said"
         ],
         "input": {
           "things": [
@@ -103887,44 +103888,7 @@
             "failures": [
               {
                 "cause": "unusable",
-                "failures": [
-                  {
-                    "cause": "unusable",
-                    "failures": [],
-                    "inputs": [
-                      {
-                        "locations": [
-                          "/things/0/ts/0/tags"
-                        ],
-                        "name": "i.tags",
-                        "outcome": "usable",
-                        "value": [
-                          "ab"
-                        ]
-                      },
-                      {
-                        "locations": [
-                          "/things/0/ts/0/v"
-                        ],
-                        "name": "i.v",
-                        "outcome": "usable",
-                        "value": "a"
-                      }
-                    ],
-                    "kind": "item",
-                    "locations": [
-                      "/things/0/ts/0"
-                    ],
-                    "message": "$params.w is 3, which isn't text",
-                    "name": "item 1 of ts",
-                    "value": {
-                      "tags": [
-                        "ab"
-                      ],
-                      "v": "a"
-                    }
-                  }
-                ],
+                "failures": [],
                 "inputs": [
                   {
                     "locations": [
@@ -103939,7 +103903,7 @@
                 "locations": [
                   "$policy:/requirements/s/checks/number/assert"
                 ],
-                "message": "",
+                "message": "$params.w is 3, which isn't text",
                 "name": "i.tags contains i.v followed by $params.w"
               }
             ],
@@ -103968,7 +103932,7 @@
                 ]
               }
             ],
-            "message": "item 1 of ts: $params.w is 3, which isn't text",
+            "message": "$params.w is 3, which isn't text",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -123529,5 +123493,2442 @@
         }
       }
     }
+  },
+  {
+    "description": "first of and last of sorted by a field alphabetically, ignoring case, surrounding spaces or both",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"team": {"from": "teams", "identified_by": "id"}}, "requirements": {"s": {"subject": "team", "checks": {"fb": {"for": "first of owners sorted by name alphabetically ignoring case and surrounding spaces as owner", "assert": "owner.name is \"adam\""}, "fc": {"for": "first of owners sorted by name alphabetically ignoring case as owner", "assert": "owner.name is \" Zoe\""}, "fs": {"for": "first of owners sorted by name alphabetically ignoring surrounding spaces as owner", "assert": "owner.name is \"Bob \""}, "lc": {"for": "last of owners sorted by name alphabetically ignoring case as owner", "assert": "owner.name is \"Zoe\""}}}}},
+    "cases": [
+      {
+        "description": "fails as ambiguous when the first two names are the same once prepared, with no fallback to the list's order, and last of picks the other name",
+        "rules": ["for.pick", "for.pick.sorted_by", "sentence.for.pick", "text.ignoring", "text.ignoring.prepared", "sentence.phrase.ignoring", "for.pick.failures", "text.case"],
+        "input": {"teams": [{"id": "t1", "owners": [{"name": "Zoe"}, {"name": "adam"}, {"name": "Adam"}]}]},
+        "results": [
+          {
+            "cause": "ambiguous",
+            "check": "fb",
+            "failures": [
+              {
+                "cause": "ambiguous",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/1/name"
+                    ],
+                    "name": "owners[1].name",
+                    "outcome": "usable",
+                    "value": "adam"
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "message": "item 2 and item 3 of owners tie on name",
+                "name": "item 2 of owners",
+                "value": {
+                  "name": "adam"
+                }
+              },
+              {
+                "cause": "ambiguous",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/2/name"
+                    ],
+                    "name": "owners[2].name",
+                    "outcome": "usable",
+                    "value": "Adam"
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/2"
+                ],
+                "message": "item 2 and item 3 of owners tie on name",
+                "name": "item 3 of owners",
+                "value": {
+                  "name": "Adam"
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0",
+                  "/teams/0/owners/1",
+                  "/teams/0/owners/2"
+                ],
+                "name": "owners[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "Zoe"
+                  },
+                  {
+                    "name": "adam"
+                  },
+                  {
+                    "name": "Adam"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 and item 3 of owners tie on name",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "ambiguous",
+            "check": "fc",
+            "failures": [
+              {
+                "cause": "ambiguous",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/1/name"
+                    ],
+                    "name": "owners[1].name",
+                    "outcome": "usable",
+                    "value": "adam"
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "message": "item 2 and item 3 of owners tie on name",
+                "name": "item 2 of owners",
+                "value": {
+                  "name": "adam"
+                }
+              },
+              {
+                "cause": "ambiguous",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/2/name"
+                    ],
+                    "name": "owners[2].name",
+                    "outcome": "usable",
+                    "value": "Adam"
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/2"
+                ],
+                "message": "item 2 and item 3 of owners tie on name",
+                "name": "item 3 of owners",
+                "value": {
+                  "name": "Adam"
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0",
+                  "/teams/0/owners/1",
+                  "/teams/0/owners/2"
+                ],
+                "name": "owners[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "Zoe"
+                  },
+                  {
+                    "name": "adam"
+                  },
+                  {
+                    "name": "Adam"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 and item 3 of owners tie on name",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "fs",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/teams/0/owners/2/name"
+                        ],
+                        "name": "owner.name",
+                        "outcome": "usable",
+                        "value": "Adam"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/teams/0/owners/2"
+                    ],
+                    "message": "owner.name is \"Adam\"",
+                    "name": "item 3 of owners",
+                    "value": {
+                      "name": "Adam"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/fs/assert"
+                ],
+                "message": "",
+                "name": "owner.name is \"Bob \""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/2"
+                ],
+                "name": "item 3 of owners",
+                "outcome": "usable",
+                "value": {
+                  "name": "Adam"
+                }
+              }
+            ],
+            "message": "item 3 of owners: owner.name is \"Adam\"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "lc",
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0"
+                ],
+                "name": "item 1 of owners",
+                "value": {
+                  "name": "Zoe"
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          }
+        ]
+      },
+      {
+        "description": "orders the names once prepared, so each form of the words picks another owner",
+        "rules": ["for.pick", "for.pick.sorted_by", "sentence.for.pick", "text.ignoring", "text.ignoring.prepared", "sentence.phrase.ignoring", "text.case", "text.surrounding_spaces"],
+        "input": {"teams": [{"id": "t1", "owners": [{"name": " Zoe"}, {"name": "adam"}, {"name": "Bob "}]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "fb",
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "name": "item 2 of owners",
+                "value": {
+                  "name": "adam"
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "fc",
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0"
+                ],
+                "name": "item 1 of owners",
+                "value": {
+                  "name": " Zoe"
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "fs",
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/2"
+                ],
+                "name": "item 3 of owners",
+                "value": {
+                  "name": "Bob "
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "lc",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/teams/0/owners/2/name"
+                        ],
+                        "name": "owner.name",
+                        "outcome": "usable",
+                        "value": "Bob "
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/teams/0/owners/2"
+                    ],
+                    "message": "owner.name is \"Bob \"",
+                    "name": "item 3 of owners",
+                    "value": {
+                      "name": "Bob "
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/lc/assert"
+                ],
+                "message": "",
+                "name": "owner.name is \"Zoe\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/2"
+                ],
+                "name": "item 3 of owners",
+                "outcome": "usable",
+                "value": {
+                  "name": "Bob "
+                }
+              }
+            ],
+            "message": "item 3 of owners: owner.name is \"Bob \"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as null on an owner whose name is null",
+        "rules": ["for.pick", "for.pick.sorted_by", "sentence.for.pick", "text.ignoring", "text.ignoring.prepared", "sentence.phrase.ignoring", "text.not_text"],
+        "input": {"teams": [{"id": "t1", "owners": [{"name": "adam"}, {"name": null}]}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "fb",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/1/name"
+                    ],
+                    "name": "owners[1].name",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "message": "name is null",
+                "name": "item 2 of owners",
+                "value": {
+                  "name": null
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0",
+                  "/teams/0/owners/1"
+                ],
+                "name": "owners[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "adam"
+                  },
+                  {
+                    "name": null
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of owners: name is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "fc",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/1/name"
+                    ],
+                    "name": "owners[1].name",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "message": "name is null",
+                "name": "item 2 of owners",
+                "value": {
+                  "name": null
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0",
+                  "/teams/0/owners/1"
+                ],
+                "name": "owners[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "adam"
+                  },
+                  {
+                    "name": null
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of owners: name is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "fs",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/1/name"
+                    ],
+                    "name": "owners[1].name",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "message": "name is null",
+                "name": "item 2 of owners",
+                "value": {
+                  "name": null
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0",
+                  "/teams/0/owners/1"
+                ],
+                "name": "owners[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "adam"
+                  },
+                  {
+                    "name": null
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of owners: name is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "lc",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/1/name"
+                    ],
+                    "name": "owners[1].name",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "message": "name is null",
+                "name": "item 2 of owners",
+                "value": {
+                  "name": null
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0",
+                  "/teams/0/owners/1"
+                ],
+                "name": "owners[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "adam"
+                  },
+                  {
+                    "name": null
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of owners: name is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable on an owner whose name is a number",
+        "rules": ["for.pick", "for.pick.sorted_by", "sentence.for.pick", "text.ignoring", "text.ignoring.prepared", "sentence.phrase.ignoring", "text.not_text"],
+        "input": {"teams": [{"id": "t1", "owners": [{"name": "adam"}, {"name": 7}]}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "fb",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/1/name"
+                    ],
+                    "name": "owners[1].name",
+                    "outcome": "unusable",
+                    "value": 7
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "message": "name is 7, which isn't text",
+                "name": "item 2 of owners",
+                "value": {
+                  "name": 7
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0",
+                  "/teams/0/owners/1"
+                ],
+                "name": "owners[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "adam"
+                  },
+                  {
+                    "name": 7
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of owners: name is 7, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "fc",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/1/name"
+                    ],
+                    "name": "owners[1].name",
+                    "outcome": "unusable",
+                    "value": 7
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "message": "name is 7, which isn't text",
+                "name": "item 2 of owners",
+                "value": {
+                  "name": 7
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0",
+                  "/teams/0/owners/1"
+                ],
+                "name": "owners[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "adam"
+                  },
+                  {
+                    "name": 7
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of owners: name is 7, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "fs",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/1/name"
+                    ],
+                    "name": "owners[1].name",
+                    "outcome": "unusable",
+                    "value": 7
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "message": "name is 7, which isn't text",
+                "name": "item 2 of owners",
+                "value": {
+                  "name": 7
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0",
+                  "/teams/0/owners/1"
+                ],
+                "name": "owners[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "adam"
+                  },
+                  {
+                    "name": 7
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of owners: name is 7, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "lc",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/1/name"
+                    ],
+                    "name": "owners[1].name",
+                    "outcome": "unusable",
+                    "value": 7
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "message": "name is 7, which isn't text",
+                "name": "item 2 of owners",
+                "value": {
+                  "name": 7
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0",
+                  "/teams/0/owners/1"
+                ],
+                "name": "owners[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "adam"
+                  },
+                  {
+                    "name": 7
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of owners: name is 7, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent on an owner with no name",
+        "rules": ["for.pick", "for.pick.sorted_by", "sentence.for.pick", "text.ignoring", "text.ignoring.prepared", "sentence.phrase.ignoring", "text.not_text"],
+        "input": {"teams": [{"id": "t1", "owners": [{"name": "adam"}, {}]}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "fb",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/1"
+                    ],
+                    "name": "owners[1].name",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "message": "name is missing",
+                "name": "item 2 of owners",
+                "value": {}
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0",
+                  "/teams/0/owners/1"
+                ],
+                "name": "owners[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "adam"
+                  },
+                  {}
+                ]
+              }
+            ],
+            "message": "item 2 of owners: name is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "fc",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/1"
+                    ],
+                    "name": "owners[1].name",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "message": "name is missing",
+                "name": "item 2 of owners",
+                "value": {}
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0",
+                  "/teams/0/owners/1"
+                ],
+                "name": "owners[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "adam"
+                  },
+                  {}
+                ]
+              }
+            ],
+            "message": "item 2 of owners: name is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "fs",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/1"
+                    ],
+                    "name": "owners[1].name",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "message": "name is missing",
+                "name": "item 2 of owners",
+                "value": {}
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0",
+                  "/teams/0/owners/1"
+                ],
+                "name": "owners[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "adam"
+                  },
+                  {}
+                ]
+              }
+            ],
+            "message": "item 2 of owners: name is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "lc",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/1"
+                    ],
+                    "name": "owners[1].name",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "message": "name is missing",
+                "name": "item 2 of owners",
+                "value": {}
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0",
+                  "/teams/0/owners/1"
+                ],
+                "name": "owners[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "adam"
+                  },
+                  {}
+                ]
+              }
+            ],
+            "message": "item 2 of owners: name is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as ambiguous when two names are the same only once their spaces are dropped, and orders them apart with case alone",
+        "rules": ["for.pick", "for.pick.sorted_by", "sentence.for.pick", "text.ignoring", "text.ignoring.prepared", "sentence.phrase.ignoring", "for.pick.failures", "text.surrounding_spaces"],
+        "input": {"teams": [{"id": "t1", "owners": [{"name": "adam "}, {"name": "adam"}, {"name": "bob"}]}]},
+        "results": [
+          {
+            "cause": "ambiguous",
+            "check": "fb",
+            "failures": [
+              {
+                "cause": "ambiguous",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/0/name"
+                    ],
+                    "name": "owners[0].name",
+                    "outcome": "usable",
+                    "value": "adam "
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/0"
+                ],
+                "message": "item 1 and item 2 of owners tie on name",
+                "name": "item 1 of owners",
+                "value": {
+                  "name": "adam "
+                }
+              },
+              {
+                "cause": "ambiguous",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/1/name"
+                    ],
+                    "name": "owners[1].name",
+                    "outcome": "usable",
+                    "value": "adam"
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "message": "item 1 and item 2 of owners tie on name",
+                "name": "item 2 of owners",
+                "value": {
+                  "name": "adam"
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0",
+                  "/teams/0/owners/1",
+                  "/teams/0/owners/2"
+                ],
+                "name": "owners[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "adam "
+                  },
+                  {
+                    "name": "adam"
+                  },
+                  {
+                    "name": "bob"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 and item 2 of owners tie on name",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "fc",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/teams/0/owners/1/name"
+                        ],
+                        "name": "owner.name",
+                        "outcome": "usable",
+                        "value": "adam"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/teams/0/owners/1"
+                    ],
+                    "message": "owner.name is \"adam\"",
+                    "name": "item 2 of owners",
+                    "value": {
+                      "name": "adam"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/fc/assert"
+                ],
+                "message": "",
+                "name": "owner.name is \" Zoe\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "name": "item 2 of owners",
+                "outcome": "usable",
+                "value": {
+                  "name": "adam"
+                }
+              }
+            ],
+            "message": "item 2 of owners: owner.name is \"adam\"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "ambiguous",
+            "check": "fs",
+            "failures": [
+              {
+                "cause": "ambiguous",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/0/name"
+                    ],
+                    "name": "owners[0].name",
+                    "outcome": "usable",
+                    "value": "adam "
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/0"
+                ],
+                "message": "item 1 and item 2 of owners tie on name",
+                "name": "item 1 of owners",
+                "value": {
+                  "name": "adam "
+                }
+              },
+              {
+                "cause": "ambiguous",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/1/name"
+                    ],
+                    "name": "owners[1].name",
+                    "outcome": "usable",
+                    "value": "adam"
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "message": "item 1 and item 2 of owners tie on name",
+                "name": "item 2 of owners",
+                "value": {
+                  "name": "adam"
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0",
+                  "/teams/0/owners/1",
+                  "/teams/0/owners/2"
+                ],
+                "name": "owners[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "adam "
+                  },
+                  {
+                    "name": "adam"
+                  },
+                  {
+                    "name": "bob"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 and item 2 of owners tie on name",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "lc",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/teams/0/owners/2/name"
+                        ],
+                        "name": "owner.name",
+                        "outcome": "usable",
+                        "value": "bob"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/teams/0/owners/2"
+                    ],
+                    "message": "owner.name is \"bob\"",
+                    "name": "item 3 of owners",
+                    "value": {
+                      "name": "bob"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/lc/assert"
+                ],
+                "message": "",
+                "name": "owner.name is \"Zoe\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/2"
+                ],
+                "name": "item 3 of owners",
+                "outcome": "usable",
+                "value": {
+                  "name": "bob"
+                }
+              }
+            ],
+            "message": "item 3 of owners: owner.name is \"bob\"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as ambiguous with last of when the last two names are the same once prepared, and first of picks the other name",
+        "rules": ["for.pick", "for.pick.sorted_by", "sentence.for.pick", "text.ignoring", "text.ignoring.prepared", "sentence.phrase.ignoring", "for.pick.failures", "text.case"],
+        "input": {"teams": [{"id": "t1", "owners": [{"name": "Zoe"}, {"name": "zoe"}, {"name": "adam"}]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "fb",
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/2"
+                ],
+                "name": "item 3 of owners",
+                "value": {
+                  "name": "adam"
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "fc",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/teams/0/owners/2/name"
+                        ],
+                        "name": "owner.name",
+                        "outcome": "usable",
+                        "value": "adam"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/teams/0/owners/2"
+                    ],
+                    "message": "owner.name is \"adam\"",
+                    "name": "item 3 of owners",
+                    "value": {
+                      "name": "adam"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/fc/assert"
+                ],
+                "message": "",
+                "name": "owner.name is \" Zoe\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/2"
+                ],
+                "name": "item 3 of owners",
+                "outcome": "usable",
+                "value": {
+                  "name": "adam"
+                }
+              }
+            ],
+            "message": "item 3 of owners: owner.name is \"adam\"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "fs",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/teams/0/owners/0/name"
+                        ],
+                        "name": "owner.name",
+                        "outcome": "usable",
+                        "value": "Zoe"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/teams/0/owners/0"
+                    ],
+                    "message": "owner.name is \"Zoe\"",
+                    "name": "item 1 of owners",
+                    "value": {
+                      "name": "Zoe"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/fs/assert"
+                ],
+                "message": "",
+                "name": "owner.name is \"Bob \""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0"
+                ],
+                "name": "item 1 of owners",
+                "outcome": "usable",
+                "value": {
+                  "name": "Zoe"
+                }
+              }
+            ],
+            "message": "item 1 of owners: owner.name is \"Zoe\"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "ambiguous",
+            "check": "lc",
+            "failures": [
+              {
+                "cause": "ambiguous",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/0/name"
+                    ],
+                    "name": "owners[0].name",
+                    "outcome": "usable",
+                    "value": "Zoe"
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/0"
+                ],
+                "message": "item 1 and item 2 of owners tie on name",
+                "name": "item 1 of owners",
+                "value": {
+                  "name": "Zoe"
+                }
+              },
+              {
+                "cause": "ambiguous",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/1/name"
+                    ],
+                    "name": "owners[1].name",
+                    "outcome": "usable",
+                    "value": "zoe"
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "message": "item 1 and item 2 of owners tie on name",
+                "name": "item 2 of owners",
+                "value": {
+                  "name": "zoe"
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0",
+                  "/teams/0/owners/1",
+                  "/teams/0/owners/2"
+                ],
+                "name": "owners[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "Zoe"
+                  },
+                  {
+                    "name": "zoe"
+                  },
+                  {
+                    "name": "adam"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 and item 2 of owners tie on name",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as not_an_object on an owner that isn't an object",
+        "rules": ["for.pick", "for.pick.sorted_by", "sentence.for.pick", "text.ignoring", "text.ignoring.prepared", "sentence.phrase.ignoring"],
+        "input": {"teams": [{"id": "t1", "owners": [{"name": "adam"}, 5]}]},
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "fb",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/1"
+                    ],
+                    "name": "owners[1].name",
+                    "outcome": "not_an_object",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "message": "item 2 of owners is 5, which isn't an object",
+                "name": "item 2 of owners",
+                "value": 5
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0",
+                  "/teams/0/owners/1"
+                ],
+                "name": "owners[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "adam"
+                  },
+                  5
+                ]
+              }
+            ],
+            "message": "item 2 of owners is 5, which isn't an object",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "not_an_object",
+            "check": "fc",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/1"
+                    ],
+                    "name": "owners[1].name",
+                    "outcome": "not_an_object",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "message": "item 2 of owners is 5, which isn't an object",
+                "name": "item 2 of owners",
+                "value": 5
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0",
+                  "/teams/0/owners/1"
+                ],
+                "name": "owners[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "adam"
+                  },
+                  5
+                ]
+              }
+            ],
+            "message": "item 2 of owners is 5, which isn't an object",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "not_an_object",
+            "check": "fs",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/1"
+                    ],
+                    "name": "owners[1].name",
+                    "outcome": "not_an_object",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "message": "item 2 of owners is 5, which isn't an object",
+                "name": "item 2 of owners",
+                "value": 5
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0",
+                  "/teams/0/owners/1"
+                ],
+                "name": "owners[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "adam"
+                  },
+                  5
+                ]
+              }
+            ],
+            "message": "item 2 of owners is 5, which isn't an object",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "not_an_object",
+            "check": "lc",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/1"
+                    ],
+                    "name": "owners[1].name",
+                    "outcome": "not_an_object",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "message": "item 2 of owners is 5, which isn't an object",
+                "name": "item 2 of owners",
+                "value": 5
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0",
+                  "/teams/0/owners/1"
+                ],
+                "name": "owners[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "adam"
+                  },
+                  5
+                ]
+              }
+            ],
+            "message": "item 2 of owners is 5, which isn't an object",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the ignoring words after sorted by without alphabetically",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": {"for": "first of deploys sorted by created_at ignoring case as d", "assert": "d exists"}, "m": {"for": "last of deploys sorted by meta.created ignoring case and surrounding spaces as d", "assert": "d exists"}, "s": {"for": "item 2 of deploys sorted by .name ignoring surrounding spaces as d", "assert": "d exists"}}}}},
+    "cases": [
+      {
+        "description": "are written wrong, and the problem says to write alphabetically before the words, with the field as written",
+        "rules": ["sentence.for.pick.ignoring", "sentence.phrase.ignoring", "written_wrong.what_to_write", "sentence.for.line"],
+        "input": {"things": [{"id": "t1", "deploys": []}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 3
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "for: \"sorted by\" can't take \"ignoring case\": to put text in order, write \"sorted by created_at alphabetically ignoring case\""
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.m",
+                "value": [
+                  "for: \"sorted by\" can't take \"ignoring case and surrounding spaces\": to put text in order, write \"sorted by meta.created alphabetically ignoring case and surrounding spaces\""
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.s",
+                "value": [
+                  "for: \"sorted by\" can't take \"ignoring surrounding spaces\": to put text in order, write \"sorted by .name alphabetically ignoring surrounding spaces\""
+                ]
+              }
+            ],
+            "message": "checks.c: for: \"sorted by\" can't take \"ignoring case\": to put text in order, write \"sorted by created_at alphabetically ignoring case\"; checks.m: for: \"sorted by\" can't take \"ignoring case and surrounding spaces\": to put text in order, write \"sorted by meta.created alphabetically ignoring case and surrounding spaces\"; checks.s: for: \"sorted by\" can't take \"ignoring surrounding spaces\": to put text in order, write \"sorted by .name alphabetically ignoring surrounding spaces\"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "item 2 of, and a field of two steps, sorted by alphabetically ignoring case",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"team": {"from": "teams", "identified_by": "id"}}, "requirements": {"s": {"subject": "team", "checks": {"i2": {"for": "item 2 of owners sorted by name alphabetically ignoring case as owner", "assert": "owner.name is \"Bob\""}, "mn": {"for": "first of owners sorted by meta.name alphabetically ignoring case as o", "assert": "o.meta.name is \"adam\""}}}}},
+    "cases": [
+      {
+        "description": "count the position in the order of the prepared names, and read a field of two steps after sorted by",
+        "rules": ["for.pick", "for.pick.sorted_by", "sentence.for.pick", "text.ignoring.prepared", "text.ignoring.walks", "text.case"],
+        "input": {"teams": [{"id": "t1", "owners": [{"name": "carl", "meta": {"name": "Zoe"}}, {"name": "adam", "meta": {"name": "adam"}}, {"name": "Bob", "meta": {"name": "Bob"}}]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "i2",
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/2"
+                ],
+                "name": "item 3 of owners",
+                "value": {
+                  "meta": {
+                    "name": "Bob"
+                  },
+                  "name": "Bob"
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "mn",
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "name": "item 2 of owners",
+                "value": {
+                  "meta": {
+                    "name": "adam"
+                  },
+                  "name": "adam"
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fail as ambiguous when the item at the position has the same name as another once prepared",
+        "rules": ["for.pick", "for.pick.sorted_by", "for.pick.failures", "text.ignoring.prepared", "text.case"],
+        "input": {"teams": [{"id": "t1", "owners": [{"name": "Bob", "meta": {"name": "Zed"}}, {"name": "bob", "meta": {"name": "yan"}}, {"name": "adam", "meta": {"name": "adam"}}]}]},
+        "results": [
+          {
+            "cause": "ambiguous",
+            "check": "i2",
+            "failures": [
+              {
+                "cause": "ambiguous",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/0/name"
+                    ],
+                    "name": "owners[0].name",
+                    "outcome": "usable",
+                    "value": "Bob"
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/0"
+                ],
+                "message": "item 1 and item 2 of owners tie on name",
+                "name": "item 1 of owners",
+                "value": {
+                  "meta": {
+                    "name": "Zed"
+                  },
+                  "name": "Bob"
+                }
+              },
+              {
+                "cause": "ambiguous",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/1/name"
+                    ],
+                    "name": "owners[1].name",
+                    "outcome": "usable",
+                    "value": "bob"
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "message": "item 1 and item 2 of owners tie on name",
+                "name": "item 2 of owners",
+                "value": {
+                  "meta": {
+                    "name": "yan"
+                  },
+                  "name": "bob"
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0",
+                  "/teams/0/owners/1",
+                  "/teams/0/owners/2"
+                ],
+                "name": "owners[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "meta": {
+                      "name": "Zed"
+                    },
+                    "name": "Bob"
+                  },
+                  {
+                    "meta": {
+                      "name": "yan"
+                    },
+                    "name": "bob"
+                  },
+                  {
+                    "meta": {
+                      "name": "adam"
+                    },
+                    "name": "adam"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 and item 2 of owners tie on name",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "mn",
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/2"
+                ],
+                "name": "item 3 of owners",
+                "value": {
+                  "meta": {
+                    "name": "adam"
+                  },
+                  "name": "adam"
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "first of sorted by a field alphabetically ignoring case, with a capital sigma at the end of a word and the Kelvin sign",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"team": {"from": "teams", "identified_by": "id"}}, "requirements": {"s": {"subject": "team", "checks": {"ks": {"for": "first of owners sorted by name alphabetically ignoring case as owner", "assert": "owner.name is \"\u212a\""}, "sg": {"for": "first of members sorted by name alphabetically ignoring case as member", "assert": "member.name is \"\u03c3\u03b1\u03c2\""}}}}},
+    "cases": [
+      {
+        "description": "order the names once lowercased one code point at a time, so the Kelvin sign comes before l, and a final sigma before a capital sigma",
+        "rules": ["for.pick.sorted_by", "text.ignoring.prepared", "text.case"],
+        "input": {"teams": [{"id": "t1", "members": [{"name": "\u03a3\u0391\u03a3"}, {"name": "\u03c3\u03b1\u03c2"}], "owners": [{"name": "l"}, {"name": "\u212a"}]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "ks",
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "name": "item 2 of owners",
+                "value": {
+                  "name": "\u212a"
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "sg",
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/members/1"
+                ],
+                "name": "item 2 of members",
+                "value": {
+                  "name": "\u03c3\u03b1\u03c2"
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "first of sorted by a field of two steps alphabetically ignoring case, with the first step missing or null on an item",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"team": {"from": "teams", "identified_by": "id"}}, "requirements": {"s": {"subject": "team", "checks": {"mn": {"for": "first of owners sorted by meta.name alphabetically ignoring case as o", "assert": "o.meta.name is \"adam\""}}}}},
+    "cases": [
+      {
+        "description": "fails as absent on the item with no meta",
+        "rules": ["for.pick.sorted_by", "text.not_text", "path.absent"],
+        "input": {"teams": [{"id": "t1", "owners": [{"meta": {"name": "adam"}}, {}]}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "mn",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/1"
+                    ],
+                    "name": "owners[1].meta.name",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "message": "meta.name is missing",
+                "name": "item 2 of owners",
+                "value": {}
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0",
+                  "/teams/0/owners/1"
+                ],
+                "name": "owners[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "meta": {
+                      "name": "adam"
+                    }
+                  },
+                  {}
+                ]
+              }
+            ],
+            "message": "item 2 of owners: meta.name is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as null on the item whose meta is null",
+        "rules": ["for.pick.sorted_by", "text.not_text", "path.null"],
+        "input": {"teams": [{"id": "t1", "owners": [{"meta": {"name": "adam"}}, {"meta": null}]}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "mn",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/1/meta"
+                    ],
+                    "name": "owners[1].meta.name",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "message": "meta is null",
+                "name": "item 2 of owners",
+                "value": {
+                  "meta": null
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0",
+                  "/teams/0/owners/1"
+                ],
+                "name": "owners[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "meta": {
+                      "name": "adam"
+                    }
+                  },
+                  {
+                    "meta": null
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of owners: meta is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the ignoring words in the wrong order after sorted by and alphabetically",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": {"for": "first of owners sorted by name alphabetically ignoring surrounding spaces and case as owner", "assert": "owner exists"}}}}},
+    "cases": [
+      {
+        "description": "are written wrong, naming the right order, with for: in front",
+        "rules": ["sentence.phrase.ignoring", "sentence.for.line"],
+        "input": {"things": [{"id": "t1", "owners": []}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "for: \"ignoring surrounding spaces and case\" is written \"ignoring case and surrounding spaces\""
+                ]
+              }
+            ],
+            "message": "checks.c: for: \"ignoring surrounding spaces and case\" is written \"ignoring case and surrounding spaces\"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a piece of followed by from outside the item that isn't text, on a for line over an empty list it tolerates",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "a": {
+              "for": "every prs, if any, as p",
+              "assert": "p.f starts with \"a\" followed by $params.r"
+            },
+            "b": {
+              "for": "every prs, if any, as p",
+              "assert": "p.f is \"a\" followed by r"
+            },
+            "c": {
+              "for": "every prs, if any, as p",
+              "assert": "p.f contains \"a\" followed by $params.r"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "r": 3
+    },
+    "cases": [
+      {
+        "description": "fails as unusable on the piece, whatever the list holds",
+        "rules": [
+          "compare.join",
+          "for.roots",
+          "walk.flaws.root"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "prs": [],
+              "r": 3
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "a",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/r"
+                    ],
+                    "name": "$params.r",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/a/assert"
+                ],
+                "message": "$params.r is 3, which isn't text",
+                "name": "p.f starts with \"a\" followed by $params.r"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/r"
+                ],
+                "name": "$params.r",
+                "outcome": "unusable",
+                "value": 3
+              },
+              {
+                "locations": [],
+                "name": "prs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.r is 3, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "b",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/r"
+                    ],
+                    "name": "r",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/b/assert"
+                ],
+                "message": "r is 3, which isn't text",
+                "name": "p.f is \"a\" followed by r"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "prs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/r"
+                ],
+                "name": "r",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "r is 3, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/r"
+                    ],
+                    "name": "$params.r",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert"
+                ],
+                "message": "$params.r is 3, which isn't text",
+                "name": "p.f contains \"a\" followed by $params.r"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/r"
+                ],
+                "name": "$params.r",
+                "outcome": "unusable",
+                "value": 3
+              },
+              {
+                "locations": [],
+                "name": "prs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.r is 3, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

@@ -1212,7 +1212,7 @@ _text_list_names(check) := ({n |
 	walk(check, [_, x])
 	is_object(x)
 	x.ignoring
-	n := _text_list_name(x)
+	some n in _text_lists_of(x)
 } | {n |
 	walk(check, [_, x])
 	is_object(x)
@@ -1222,19 +1222,31 @@ _text_list_names(check) := ({n |
 	walk(check, [_, x])
 	is_object(x)
 	x.ignoring
-	_alias_start(x.right)
-	n := _text_list_name(x)
+	some f in ["left", "right", "path"]
+	_alias_start(object.get(x, f, null))
+	some n in _text_lists_of(x)
 }
 
-_text_list_name(x) := _ref_label(x.values.ref) if {
-	x.op in _membership_ops
-	_is_ref(x.values)
-}
+_text_lists_of(x) := {_ref_label(x.values.ref) | _is_ref(x.values)} if x.op in _membership_ops
 
-_text_list_name(x) := _input_name(_as_subject_part(x.right)) if {
+else := {_input_name(_as_subject_part(x.path)) | is_array(x.path)} | {_ref_label(x.values.ref) | _is_ref(x.values)} if x.op in _contain_ops
+
+else := {_input_name(_as_subject_part(side)) |
+	some side in [x.left, x.right]
+	is_array(side)
+	_text_list_side(x, side)
+} if {
 	x.op == "compare"
-	x.cmp in _membership_ops
-	is_array(x.right)
+}
+
+_text_list_side(x, side) if {
+	side == x.right
+	x.cmp in (_membership_ops | _all_cmps)
+}
+
+_text_list_side(x, side) if {
+	side == x.left
+	x.cmp in _list_left_cmps
 }
 
 _text_part_list_name(x) := n if {
@@ -1649,7 +1661,7 @@ _tally_item_reads(e, cause, side, w, text, subj) := [{"name": _input_name(array.
 	rs != []
 }
 
-else := [{"name": _input_name(array.concat(e.i, p)), "value": _tally_read_value(e.iv, p), "locations": [_item_read_at(w, e, p)], "outcome": _tally_read_outcome(e.iv, p, _tally_said_cause(cause, ps, p, text))} |
+else := [{"name": _input_name(array.concat(e.i, p)), "value": _tally_read_value(e.iv, p), "locations": [_item_read_at(w, e, p)], "outcome": _tally_path_outcome(side, e.iv, p, _tally_said_cause(cause, ps, p, text))} |
 	some p in ps
 	not _tally_path_skipped(e, p, side)
 ] if {
@@ -1723,6 +1735,15 @@ _tally_read_outcome(v, p, cause) := _outcome_word(s) if {
 	s := _read_state(v, p)
 	s != "value"
 } else := _tally_value_outcome(cause)
+
+_tally_path_outcome(side, v, p, cause) := "unusable" if {
+	some c in object.get(side, "whose", [])
+	c.ignoring
+	_text_list_path(c) == p
+	x := _found(v, p)
+	is_array(x)
+	_text_items_state(x)
+} else := _tally_read_outcome(v, p, cause)
 
 _tally_path_skipped(e, p, side) if {
 	some c in object.get(side, "whose", [])

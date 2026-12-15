@@ -898,6 +898,52 @@ fn sorted_by_reads_a_field_of_each_item() {
 }
 
 #[test]
+fn sorted_by_alphabetically_takes_ignoring_words() {
+    for line in [
+        "first of owners sorted by name alphabetically ignoring case as owner",
+        "last of owners sorted by meta.name alphabetically ignoring surrounding spaces as o",
+        "item 2 of owners sorted by name alphabetically ignoring case and surrounding spaces as o",
+    ] {
+        assert_eq!(for_problems(&for_line(line), &[]), none(), "{line}");
+    }
+}
+
+#[test]
+fn ignoring_words_after_sorted_by_without_alphabetically_say_to_write_alphabetically() {
+    for (line, problem) in [
+        (
+            "first of deploys sorted by created_at ignoring case as d",
+            "\"sorted by\" can't take \"ignoring case\": to put text in order, write \"sorted by created_at alphabetically ignoring case\"",
+        ),
+        (
+            "last of deploys sorted by meta.created ignoring case and surrounding spaces as d",
+            "\"sorted by\" can't take \"ignoring case and surrounding spaces\": to put text in order, write \"sorted by meta.created alphabetically ignoring case and surrounding spaces\"",
+        ),
+        (
+            "item 2 of deploys sorted by .name ignoring surrounding spaces as d",
+            "\"sorted by\" can't take \"ignoring surrounding spaces\": to put text in order, write \"sorted by .name alphabetically ignoring surrounding spaces\"",
+        ),
+    ] {
+        assert_eq!(for_problems(&for_line(line), &[]), one(problem), "{line}");
+    }
+}
+
+#[test]
+fn ignoring_words_in_the_wrong_order_after_sorted_by_are_written_wrong() {
+    assert_eq!(
+        for_problems(
+            &for_line(
+                "first of owners sorted by name alphabetically ignoring surrounding spaces and case as owner"
+            ),
+            &[]
+        ),
+        one(
+            "\"ignoring surrounding spaces and case\" is written \"ignoring case and surrounding spaces\""
+        )
+    );
+}
+
+#[test]
 fn sorted_by_does_not_read_an_alias_without_a_dot() {
     assert_eq!(
         for_problems(&for_line("last of items sorted by l as l"), &[]),
@@ -1300,6 +1346,97 @@ fn ignoring_words_take_text() {
     assert_eq!(
         problems("x is y ignoring case and y is 1 ignoring surrounding spaces"),
         one("\"ignoring surrounding spaces\" takes text")
+    );
+}
+
+#[test]
+fn the_phrases_that_compare_or_order_text_take_ignoring_words() {
+    for line in [
+        "x contains \"a\" ignoring case",
+        "x does not contain y ignoring surrounding spaces",
+        "x contains \"a\" followed by $params.p ignoring case",
+        "x contains all of \"a\", \"b\" ignoring case",
+        "x contains none of $params.l ignoring case",
+        "x contains some of ys ignoring case and surrounding spaces",
+        "x does not contain all of $input.l ignoring case",
+        "x starts with \"a\" ignoring case",
+        "x ends with y ignoring surrounding spaces",
+        "x does not start with \"a\" followed by y ignoring case",
+        "x does not end with $params.s ignoring case",
+        "x is alphabetically before \"a\" ignoring case",
+        "x is alphabetically after y ignoring case",
+        "x is alphabetically on or before $params.low ignoring case",
+        "x is alphabetically on or after \"a\" ignoring surrounding spaces",
+        "every xs.v starts with \"a\" ignoring case",
+        "count of xs whose v contains \"a\" ignoring case is 1",
+    ] {
+        assert_eq!(problems(line), none(), "{line}");
+    }
+}
+
+#[test]
+fn ignoring_words_read_a_path_that_is_never_walked_whatever_its_steps() {
+    for line in [
+        "meta.labels contains \"bug\" ignoring case",
+        "x contains $input.cfg.label ignoring case",
+        "m.b starts with c.d ignoring case",
+        "x[0] ends with $params.a.b ignoring case",
+        "m.b is alphabetically before c.d ignoring case",
+        "x contains \"a\" followed by c.d ignoring case",
+    ] {
+        assert_eq!(problems(line), none(), "{line}");
+    }
+}
+
+#[test]
+fn ignoring_words_after_a_contains_of_phrase_read_a_list_of_one_step_at_most_for_now() {
+    for (line, problem) in [
+        (
+            "labels contains all of meta.wanted ignoring case",
+            "\"contains all of\" can't take \"ignoring case\" yet",
+        ),
+        (
+            "labels contains none of $input.m named by k ignoring case",
+            "\"contains none of\" can't take \"ignoring case\" yet",
+        ),
+        (
+            "labels contains some of xs[0] ignoring case",
+            "\"contains some of\" can't take \"ignoring case\" yet",
+        ),
+        (
+            "labels does not contain all of $input.cfg.labels ignoring surrounding spaces",
+            "\"does not contain all of\" can't take \"ignoring surrounding spaces\" yet",
+        ),
+    ] {
+        assert_eq!(problems(line), one(problem), "{line}");
+    }
+    assert_eq!(
+        problems("labels contains all of $params.need ignoring case"),
+        none()
+    );
+}
+
+#[test]
+fn ignoring_words_after_the_text_phrases_take_text() {
+    for line in [
+        "labels contains 5 ignoring case",
+        "x starts with 1 ignoring case",
+        "x does not end with true ignoring case",
+        "x is alphabetically before 3 ignoring case",
+        "x contains all of \"a\", 1 ignoring case",
+        "x does not contain all of \"a\", null ignoring case",
+    ] {
+        assert!(
+            problems(line).contains(&"\"ignoring case\" takes text".to_string()),
+            "{line}: {:?}",
+            problems(line)
+        );
+    }
+    assert_eq!(
+        problems("x starts with \"a\" ignoring surrounding spaces and case"),
+        one(
+            "\"ignoring surrounding spaces and case\" is written \"ignoring case and surrounding spaces\""
+        )
     );
 }
 

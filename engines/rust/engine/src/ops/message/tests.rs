@@ -343,6 +343,38 @@ fn root_clauses_say_a_root_before_is_in_ignoring_case_that_isnt_text() {
 }
 
 #[test]
+fn root_clauses_say_a_ref_after_contains_ignoring_case_that_isnt_text() {
+    let subject = json!({"id": "t", "prs": []});
+    let input = json!({"r": 3});
+    let params = json!({"r": 3});
+    for (sentence, name) in [
+        (
+            "every prs whose f does not contain $params.r ignoring case, if any, exists",
+            "$params.r",
+        ),
+        (
+            "every prs whose f contains $input.r ignoring case, if any, exists",
+            "$input.r",
+        ),
+    ] {
+        assert_eq!(
+            root_clauses_of(sentence, &subject, &input, Some(&params)),
+            vec![(name.to_string(), format!("{name} is 3, which isn't text"))],
+            "{sentence}"
+        );
+    }
+    assert_eq!(
+        root_clauses_of(
+            "every prs whose f contains $params.r, if any, exists",
+            &subject,
+            &input,
+            Some(&params),
+        ),
+        vec![]
+    );
+}
+
+#[test]
 fn walked_root_clauses_say_a_walked_root_that_holds_values_of_more_than_one_kind() {
     let super::Check::Walk(walk) = lowered("every items whose v is in $params.os.name exists")
     else {

@@ -378,7 +378,7 @@ _m_ref_list_fault(check) := [[check.values, k]] if {
 	_is_ref(check.values)
 	not _ref_walks(check.values.ref)
 	_ref_state(check.values.ref) == "value"
-	k := _text_list_kind(_ref_shown(check.values.ref))
+	k := _m_text_right_kind(_m_ref_cmp(check.op, "values"), _ref_shown(check.values.ref))
 } else := [[check[f], _m_right_kind(cmp, v)]] if {
 	not check.ignoring
 	some f in _list_argument_keys
@@ -402,7 +402,11 @@ _m_fault(subj, check) := [f | some g in array.concat(_m_fault_groups_early(subj,
 
 _m_fault_groups_early(subj, check) := [_m_fault_1(subj, check), _m_fault_2(subj, check), _m_fault_3(subj, check), _m_fault_4(subj, check), _m_fault_5(subj, check), _m_fault_6(subj, check)]
 
-_m_fault_groups_late(subj, check) := [_m_fault_7(subj, check), _m_fault_8(subj, check), _m_fault_9(subj, check), _m_fault_10(subj, check), _m_fault_11(subj, check), _m_ref_list_fault(check)]
+_m_fault_groups_late(subj, check) := [_m_fault_7(subj, check), _m_fault_8(subj, check), _m_fault_9(subj, check), _m_fault_10(subj, check), _m_fault_11(subj, check), _m_ref_list_fault(check), _m_text_value_fault(check)]
+
+_m_text_value_fault(check) := [[check.value, "text"]] if _unfit_text_value(check)
+
+else := []
 
 _m_fault_1(subj, check) := [[check.path, "a number"]] if {
 	check.op in _range_ops
@@ -424,8 +428,15 @@ _m_fault_4(subj, check) := [[check.path, "a list"]] if {
 	not is_array(_found(subj, check.path))
 } else := []
 
-_m_fault_5(subj, check) := [[check.path, _m_list_of(_leaf_wants(check))]] if {
+_m_fault_5(subj, check) := [[check.path, _text_items_kind]] if {
 	check.op in _contain_ops
+	check.ignoring
+	v := _found(subj, check.path)
+	is_array(v)
+	_text_items_state(v) == "unusable"
+} else := [[check.path, _m_list_of(_leaf_wants(check))]] if {
+	check.op in _contain_ops
+	not check.ignoring
 	v := _found(subj, check.path)
 	is_array(v)
 	not _items_fit(v, _leaf_wants(check))
@@ -468,7 +479,7 @@ _m_list_right(subj, check) := [[check.right, k]] if {
 	not _rwalking(subj, check.right)
 	_lstate(check, subj) == "value"
 	not _lfailed(check, subj)
-	k := _text_list_kind(_lvalue(check, subj))
+	k := _m_text_right_kind(check.cmp, _lvalue(check, subj))
 } else := [[check.right, _m_right_kind(check.cmp, r)]] if {
 	not check.ignoring
 	_lstate(check, subj) == "value"
@@ -476,6 +487,23 @@ _m_list_right(subj, check) := [[check.right, k]] if {
 	r := _lvalue(check, subj)
 	not _list_right_usable(check.cmp, r)
 } else := []
+
+_m_text_right_kind(cmp, r) := "text" if {
+	cmp in _single_contain_ops
+	not is_string(r)
+}
+
+_m_text_right_kind(cmp, r) := _text_list_kind(r) if cmp in _membership_ops
+
+_m_text_right_kind(cmp, r) := "a list with at least one value" if {
+	cmp in _all_cmps
+	r == []
+}
+
+_m_text_right_kind(cmp, r) := _text_list_kind(r) if {
+	cmp in _all_cmps
+	r != []
+}
 
 _m_right_kind(_, r) := "a list" if not is_array(r)
 
@@ -495,8 +523,13 @@ _m_right_kind(cmp, r) := "a list of one kind of value" if {
 	cmp in (_membership_ops | _all_cmps)
 }
 
-_m_list_left(subj, check) := [[check.left, "text"]] if {
+_m_list_left(subj, check) := [[check.left, k]] if {
 	check.ignoring
+	check.cmp in _list_left_cmps
+	k := _text_list_kind(_found(subj, check.left))
+} else := [[check.left, "text"]] if {
+	check.ignoring
+	not check.cmp in _list_left_cmps
 	v := _found(subj, check.left)
 	not is_string(v)
 } else := [] if {
@@ -587,7 +620,18 @@ _m_parts_fault(subj, side) := [[p, "text"] | some p in side.join; v := _found(su
 
 _m_side_kind(_, check, _) := "a number" if "within" in object.keys(check)
 
-_m_side_kind(_, check, _) := "text" if check.ignoring
+_m_side_kind(_, check, side) := "text" if {
+	check.ignoring
+	not _m_text_list_left(check, side)
+}
+
+_m_side_kind(subj, check, side) := _text_list_kind(_m_side_value(subj, side)) if _m_text_list_left(check, side)
+
+_m_text_list_left(check, side) if {
+	check.ignoring
+	check.cmp in _single_contain_ops
+	side == check.left
+}
 
 _m_side_kind(_, check, _) := "text" if {
 	not "within" in object.keys(check)
@@ -601,6 +645,7 @@ _m_side_kind(_, check, _) := "a number" if {
 }
 
 _m_side_kind(subj, check, side) := _m_contain_kind(_m_side_value(subj, side)) if {
+	not check.ignoring
 	check.cmp in _single_contain_ops
 	side == check.left
 }

@@ -22,6 +22,7 @@ pub enum Spot {
 pub struct Sorted {
     pub path: Path,
     pub alphabetically: bool,
+    pub ignoring: Option<super::compare::Ignoring>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -368,6 +369,7 @@ pub fn lower_for(
                         Ok(path) => Some(Sorted {
                             path,
                             alphabetically: sorted.alphabetically,
+                            ignoring: sorted.ignoring.map(super::compare::Ignoring::of),
                         }),
                         Err(found) => {
                             problems.extend(found);
@@ -640,10 +642,15 @@ fn compare_keys(a: &Key, b: &Key) -> Ordering {
     }
 }
 
-fn sort_key(value: &Value, alphabetically: bool) -> Option<Key> {
+fn sort_key(
+    value: &Value,
+    alphabetically: bool,
+    ignoring: Option<super::compare::Ignoring>,
+) -> Option<Key> {
     if alphabetically {
-        return match value {
-            Value::String(text) => Some(Key::Text(text.clone())),
+        return match (value, ignoring) {
+            (Value::String(text), Some(ignoring)) => Some(Key::Text(ignoring.prepare(text))),
+            (Value::String(text), None) => Some(Key::Text(text.clone())),
             _ => None,
         };
     }
@@ -981,7 +988,7 @@ impl For {
             let mut keys: Vec<(Live, Key, Value, Option<Location>)> = Vec::new();
             for (found, result, location, text) in checks {
                 match result {
-                    Ok(value) => match sort_key(&value, sorted.alphabetically) {
+                    Ok(value) => match sort_key(&value, sorted.alphabetically, sorted.ignoring) {
                         Some(key) => keys.push((found, key, value, location)),
                         None => failed.push(sort_failure(
                             &found,
@@ -4133,6 +4140,9 @@ fn rooted_path(path: &Path) -> Path {
 fn rooted_side(side: &super::compare::Side) -> super::compare::Side {
     match side {
         super::compare::Side::Path(path) => super::compare::Side::Path(rooted_path(path)),
+        super::compare::Side::Join(pieces) => {
+            super::compare::Side::Join(pieces.iter().map(rooted_side).collect())
+        }
         other => other.clone(),
     }
 }
@@ -4142,6 +4152,7 @@ fn rooted_right(right: &super::lists::Right) -> super::lists::Right {
     match right {
         Right::Ref(path) => Right::Ref(rooted_path(path)),
         Right::Field(path) => Right::Field(rooted_path(path)),
+        Right::Join(pieces) => Right::Join(pieces.iter().map(rooted_right).collect()),
         other => other.clone(),
     }
 }

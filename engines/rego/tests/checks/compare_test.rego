@@ -333,3 +333,8 @@ test_a_walked_part_list_after_is_in_ignoring_case_that_misses_an_item_still_judg
 	ys := {"v": 3}
 	ergo._list_flaw(object.union(leaf, {"right": ["ys"]}), ys) == {"absent"} with input as {"ergo/names": {"ergo/subject": ys}}
 }
+
+test_an_empty_list_after_contains_all_of_ignoring_case_is_unusable if {
+	ergo._text_right_state("includes_all", []) == "unusable"
+	ergo._list_flaw({"op": "compare", "left": ["labels"], "cmp": "not_includes_all", "right": ["wl"], "ignoring": "case"}, {"labels": ["a"], "wl": []}) == {"unusable"}
+}

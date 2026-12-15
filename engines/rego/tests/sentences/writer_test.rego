@@ -33,3 +33,10 @@ test_a_near_miss_of_a_form_names_the_three_forms if {
 		ergo._s_id_read(text) == {"problems": [`identified_by is a path, like "id" or "build.number", or "its location", "its position" or "its value"`]}
 	}
 }
+
+test_a_named_by_ref_prints_as_written_whatever_name_it_starts_with if {
+	ergo._s_ref_text({"start": "params", "steps": ["k"]}) == "$params.k"
+	ergo._s_ref_text({"start": "$Z", "steps": ["y"]}) == "$Z.y"
+	ergo._s_ref_text({"start": "$G", "steps": []}) == "$G"
+	ergo._for_line(`last of xs sorted by m[$G][sha] named by $Z.y ignoring case as c`).problems[0] == `"sorted by" can't take "ignoring case": to put text in order, write "sorted by m named by $G named by sha named by $Z.y alphabetically ignoring case"`
+}

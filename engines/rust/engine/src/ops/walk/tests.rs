@@ -624,6 +624,95 @@ fn an_item_whose_focus_isnt_an_object_says_so_whatever_the_key() {
 }
 
 #[test]
+fn a_root_after_a_phrase_that_orders_text_or_after_contains_hides_the_items_the_clause_cant_read() {
+    let unread = [json!({}), json!({"r": null})];
+    let unread_or_number = [json!({}), json!({"r": 3})];
+    for (sentence, roots) in [
+        (
+            "every items whose f starts with $params.r ignoring case, if any, exists",
+            &unread_or_number[..],
+        ),
+        (
+            "every items whose f starts with $params.r, if any, exists",
+            &unread_or_number[..],
+        ),
+        (
+            "every items whose f is alphabetically before $params.r ignoring case, if any, exists",
+            &unread_or_number[..],
+        ),
+        (
+            "every items whose f does not contain $params.r ignoring case, if any, exists",
+            &[json!({}), json!({"r": null}), json!({"r": 3})][..],
+        ),
+        (
+            "every items whose f contains $params.r, if any, exists",
+            &unread[..],
+        ),
+    ] {
+        for params in roots {
+            assert_eq!(
+                own_said(
+                    sentence,
+                    json!([{"f": 3}, {}, {"f": ["Ab"]}]),
+                    params.clone(),
+                    json!({}),
+                ),
+                [None, None, None],
+                "{sentence} {params}"
+            );
+        }
+    }
+    assert_eq!(
+        own_said(
+            "every items whose f is $params.r ignoring case, if any, exists",
+            json!([{"f": 3}]),
+            json!({}),
+            json!({}),
+        ),
+        [Some((
+            Cause::Unusable,
+            "item 1 of items: f is 3, which isn't text".to_string()
+        ))]
+    );
+}
+
+#[test]
+fn a_null_root_after_a_phrase_that_orders_text_leaves_an_item_without_the_field_failing_as_absent()
+{
+    for sentence in [
+        "every items whose f starts with $params.r, if any, exists",
+        "every items whose f starts with $params.r ignoring case, if any, exists",
+        "every items whose f ends with $params.r ignoring case, if any, exists",
+        "every items whose f does not start with $params.r ignoring case, if any, exists",
+        "every items whose f is alphabetically before $params.r ignoring case, if any, exists",
+    ] {
+        assert_eq!(
+            own_said(
+                sentence,
+                json!([{"f": 3}, {}, {"f": ["Ab"]}]),
+                json!({"r": null}),
+                json!({}),
+            ),
+            [
+                None,
+                Some((Cause::Absent, "item 2 of items: f is missing".to_string())),
+                None
+            ],
+            "{sentence}"
+        );
+    }
+    assert_eq!(
+        own_said(
+            "every items whose f contains $params.r, if any, exists",
+            json!([{}]),
+            json!({"r": null}),
+            json!({}),
+        ),
+        [None]
+    );
+}
+
+#[test]
 fn an_item_whose_value_before_the_key_is_an_object_says_nothing() {
     assert_eq!(
         own_said(
@@ -1533,15 +1622,22 @@ fn a_walk_item_beside_a_key_it_cant_read_holds_the_value_before_the_key_with_the
 fn a_walk_row_says_a_root_its_items_cant_read_before_them() {
     assert_eq!(
         said_row(
-            "every es whose v contains $params.x is an object",
+            "every es whose v is in $params.x is an object",
             json!({"es": [{}, {"v": []}, {"v": 3}]}),
             json!({}),
         ),
         (
-            Cause::Unusable,
-            "$params.x is missing; item 1 of es: v is missing; item 3 of es: v is 3, which isn't a list"
-                .to_string()
+            Cause::Absent,
+            "$params.x is missing; item 1 of es: v is missing".to_string()
         )
+    );
+    assert_eq!(
+        said_row(
+            "every es whose v contains $params.x is an object",
+            json!({"es": [{}, {"v": []}, {"v": 3}]}),
+            json!({}),
+        ),
+        (Cause::Absent, "$params.x is missing".to_string())
     );
 }
 
@@ -3108,4 +3204,49 @@ fn a_field_that_starts_at_a_for_alias_reads_a_named_by_key_from_each_kept_item()
         },
     );
     assert_eq!(run(&walk, &context).verdict.cause, Cause::Satisfied);
+}
+
+#[test]
+fn an_items_list_with_an_item_that_isnt_text_after_contains_ignoring_case_is_unusable_in_a_whose() {
+    assert_eq!(
+        records(
+            "every es whose labels contains \"bug\" ignoring case exists",
+            json!([{"labels": ["bug"]}, {"labels": ["x", null]}]),
+            json!({})
+        ),
+        [(json!("es[1].labels"), json!(["x", null]), json!("unusable"))]
+    );
+    assert!(
+        !records(
+            "every es whose labels contains \"bug\" exists",
+            json!([{"labels": ["bug"]}, {"labels": ["x", null]}]),
+            json!({})
+        )
+        .iter()
+        .any(|(_, _, outcome)| outcome == "unusable")
+    );
+}
+
+#[test]
+fn a_list_after_a_contains_of_phrase_ignoring_case_with_an_item_that_isnt_text_is_said_on_an_empty_list_too()
+ {
+    for sentence in [
+        "every xs whose labels contains none of $params.bad ignoring case, if any, exists",
+        "every xs whose labels contains some of $params.bad ignoring case, if any, exists",
+        "every xs whose labels contains all of $params.bad ignoring case, if any, exists",
+        "every xs whose labels does not contain all of $params.bad ignoring case, if any, exists",
+    ] {
+        let out = row_of(sentence, json!({"xs": []}), json!({"bad": ["x", null]}));
+        assert_eq!(
+            (out.verdict.cause, out.message.as_deref()),
+            (Cause::Null, Some("item 2 of $params.bad is null")),
+            "{sentence}"
+        );
+    }
+    let out = row_of(
+        "every xs whose labels contains none of $params.bad, if any, exists",
+        json!({"xs": []}),
+        json!({"bad": ["x", null]}),
+    );
+    assert_eq!(out.verdict.cause, Cause::Satisfied);
 }

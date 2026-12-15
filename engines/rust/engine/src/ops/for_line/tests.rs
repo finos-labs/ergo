@@ -2395,6 +2395,131 @@ fn a_sentence_gives_only_the_roots_it_reads() {
 }
 
 #[test]
+fn a_field_of_the_subject_after_contains_ignoring_case_that_isnt_text_is_a_root_said_whatever_the_list_holds()
+ {
+    for assertion in [
+        "p.f contains r ignoring case",
+        "p.f does not contain r ignoring case",
+    ] {
+        for prs in [json!([]), json!([{"f": "a"}])] {
+            assert_eq!(
+                for_roots(
+                    "every prs, if any, as p",
+                    &[assertion],
+                    json!({"prs": prs, "r": 3}),
+                    json!({}),
+                ),
+                "r is 3, which isn't text",
+                "{assertion} {prs}"
+            );
+        }
+        assert_eq!(
+            for_roots(
+                "every prs, if any, as p",
+                &[assertion],
+                json!({"prs": [], "r": "a"}),
+                json!({}),
+            ),
+            "",
+            "{assertion}"
+        );
+    }
+    assert_eq!(
+        for_roots(
+            "every prs, if any, as p",
+            &["p.f contains r"],
+            json!({"prs": [], "r": 3}),
+            json!({}),
+        ),
+        ""
+    );
+}
+
+#[test]
+fn a_root_after_contains_ignoring_case_that_isnt_text_beside_a_list_that_cant_be_read_fails_as_the_worst_of_both()
+ {
+    for assertion in [
+        "p.f contains r ignoring case",
+        "p.f does not contain r ignoring case",
+    ] {
+        for prs in [None, Some(Value::Null), Some(json!(4))] {
+            let mut subject = json!({"r": 3});
+            if let Some(prs) = &prs {
+                subject["prs"] = prs.clone();
+            }
+            let row = row("every prs as p", json!([assertion]), subject);
+            assert_eq!(row["cause"], json!("unusable"), "{assertion} {prs:?}");
+            assert!(
+                row["message"]
+                    .as_str()
+                    .is_some_and(|said| said.starts_with("r is 3, which isn't text; prs is ")),
+                "{assertion} {prs:?} {}",
+                row["message"]
+            );
+        }
+    }
+}
+
+#[test]
+fn a_ref_after_contains_ignoring_case_or_a_piece_of_followed_by_that_isnt_text_is_a_root_said_whatever_the_list_holds()
+ {
+    for (assertion, said) in [
+        (
+            "p.f contains $params.r ignoring case",
+            "$params.r is 3, which isn't text",
+        ),
+        (
+            "p.f does not contain $params.r ignoring case",
+            "$params.r is 3, which isn't text",
+        ),
+        (
+            "p.f contains \"a\" followed by $params.r ignoring case",
+            "$params.r is 3, which isn't text",
+        ),
+        (
+            "p.f does not contain \"a\" followed by r ignoring case",
+            "r is 3, which isn't text",
+        ),
+        (
+            "p.f starts with \"a\" followed by $params.r ignoring case",
+            "$params.r is 3, which isn't text",
+        ),
+        (
+            "p.f starts with \"a\" followed by $params.r",
+            "$params.r is 3, which isn't text",
+        ),
+        ("p.f is \"a\" followed by r", "r is 3, which isn't text"),
+        (
+            "p.f contains \"a\" followed by $params.r",
+            "$params.r is 3, which isn't text",
+        ),
+    ] {
+        for prs in [json!([]), json!([{"f": "a"}])] {
+            assert_eq!(
+                for_roots(
+                    "every prs, if any, as p",
+                    &[assertion],
+                    json!({"prs": prs, "r": 3}),
+                    json!({"r": 3}),
+                ),
+                said,
+                "{assertion} {prs}"
+            );
+        }
+        assert_eq!(
+            for_roots(
+                "every prs, if any, as p",
+                &[assertion],
+                json!({"prs": [], "r": "a"}),
+                json!({"r": "a"}),
+            ),
+            "",
+            "{assertion}"
+        );
+    }
+}
+
+#[test]
 fn root_clauses_say_each_sentences_roots_in_turn() {
     assert_eq!(
         for_roots(
@@ -6841,4 +6966,70 @@ fn a_tally_of_a_field_of_a_list_whose_whose_reads_the_alias_shows_the_whole_list
             "{sentence}"
         );
     }
+}
+
+#[test]
+fn a_sort_key_with_the_ignoring_words_is_the_prepared_text() {
+    let case = Some(super::super::compare::Ignoring {
+        case: true,
+        spaces: false,
+    });
+    let both = Some(super::super::compare::Ignoring {
+        case: true,
+        spaces: true,
+    });
+    let key = |value: Value, ignoring| match super::sort_key(&value, true, ignoring) {
+        Some(super::Key::Text(text)) => text,
+        _ => panic!("the key isn't text"),
+    };
+    assert_eq!(key(json!(" Zoe"), case), " zoe");
+    assert_eq!(key(json!(" Zoe "), both), "zoe");
+    assert_eq!(key(json!("\u{212a}"), case), "k");
+    assert_eq!(
+        key(json!("\u{3a3}\u{391}\u{3a3}"), case),
+        "\u{3c3}\u{3b1}\u{3c3}"
+    );
+    assert!(super::sort_key(&json!(7), true, case).is_none());
+}
+
+#[test]
+fn a_pick_sorted_alphabetically_with_the_ignoring_words_orders_the_prepared_names_and_ties_on_the_same_one()
+ {
+    let subject = json!({"xs": [{"n": "Zoe"}, {"n": "adam"}, {"n": "Bob"}]});
+    for (line, wanted) in [
+        (
+            "first of xs sorted by n alphabetically ignoring case as x",
+            "adam",
+        ),
+        (
+            "last of xs sorted by n alphabetically ignoring case as x",
+            "Zoe",
+        ),
+        (
+            "item 2 of xs sorted by n alphabetically ignoring case as x",
+            "Bob",
+        ),
+    ] {
+        assert_eq!(
+            cause(line, json!(format!("x.n is \"{wanted}\"")), subject.clone()),
+            "satisfied",
+            "{line}"
+        );
+    }
+    assert_eq!(
+        cause(
+            "first of xs sorted by n alphabetically ignoring case as x",
+            json!("x exists"),
+            json!({"xs": [{"n": "Zoe"}, {"n": "adam"}, {"n": "Adam"}]})
+        ),
+        "ambiguous"
+    );
+    assert_eq!(
+        cause(
+            "first of xs sorted by n alphabetically ignoring surrounding spaces as x",
+            json!("x exists"),
+            json!({"xs": [{"n": "adam "}, {"n": "adam"}, {"n": "bob"}]})
+        ),
+        "ambiguous"
+    );
 }

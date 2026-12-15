@@ -7,15 +7,22 @@ _messaged(raw, _, _, _) := raw if raw.passed == true
 _messaged(raw, check, req, subj) := _keyed_rooted(object.union(raw, said), check, subj) if {
 	raw.passed == false
 	not "message" in object.keys(raw)
-	not _m_marked_cause(raw.cause)
+	not _m_marked_row(raw.cause, check)
 	said := _row_said(_labelled_for(check, req, subj), subj, raw)
 }
 
 _messaged(raw, check, req, subj) := _keyed_rooted(object.union(object.union(raw, _row_said(c, subj, raw)), _m_marks(c, subj, raw)), check, subj) if {
 	raw.passed == false
 	not "message" in object.keys(raw)
-	_m_marked_cause(raw.cause)
+	_m_marked_row(raw.cause, check)
 	c := _labelled_for(check, req, subj)
+}
+
+_m_marked_row(cause, _) if _m_marked_cause(cause)
+
+_m_marked_row(cause, check) if {
+	check.ignoring
+	cause in _no_value_states
 }
 
 _m_marked_cause("unusable")
@@ -45,7 +52,41 @@ _m_unusable_names_of(check, subj, "unusable") := _m_unusable_names(_m_with_sides
 
 else := set()
 
-_m_unusable_names_of(_, _, cause) := set() if cause != "unusable"
+_m_unusable_names_of(check, subj, cause) := _m_text_unfit_names(check, subj) if cause != "unusable"
+
+_m_text_unfit_names(check, subj) := {s.name |
+	some side in _m_sides(check)
+	s := _m_shown(subj, side)
+	s.state == "value"
+	not is_string(s.value)
+} if {
+	check.ignoring
+	check.op == "compare"
+	check.cmp in (_equality_cmps | _text_cmps)
+} else := {s.name |
+	some side in _m_text_left_lists(check)
+	s := _m_shown(subj, side)
+	s.state == "value"
+	not is_array(s.value)
+} if {
+	check.ignoring
+} else := {_root_label(p) |
+	some p in _root_reads(check.check)
+	v := _root_value(subj, p)
+	not is_string(v)
+} if {
+	check.op in _walk_ops
+	check.check.ignoring
+	check.check.op == "compare"
+	check.check.cmp in (_equality_cmps | _text_cmps)
+} else := set()
+
+_m_walk_marked(o, check, subj) := object.union(o, {"inputs": _m_marked(o.inputs, names)}) if {
+	check.check.ignoring
+	check.op in _walk_ops
+	names := _m_text_unfit_names(check, subj)
+	count(names) > 0
+} else := o
 
 _m_all_of_marks(check, subj, raw) := _m_parts_marks(raw, "failed_assertions", [_m_unusable_names_of(check.checks[fa.at], subj, fa.cause) | some fa in raw.failed_assertions]) if {
 	some fa in raw.failed_assertions
@@ -135,7 +176,7 @@ _or_blank(null) := ""
 
 _or_blank(t) := t if t != null
 
-_messaged(raw, check, _, subj) := _for_once_said(_keyed_rooted(_for_said(raw), check, subj), check) if {
+_messaged(raw, check, _, subj) := _for_once_said(_keyed_rooted(_m_walk_marked(_for_said(raw), check, subj), check, subj), check) if {
 	raw.passed == false
 	"message" in object.keys(raw)
 }
@@ -1002,7 +1043,7 @@ _m_cond_message(c, item, cause) := concat("; ", array.concat(_m_null_before_key(
 	cs != []
 } else := concat(", and ", cs) if {
 	cause in _no_value_states
-	cs := _once(array.concat([_m_state_clause(s) | some s in _m_sources(item, c); s.state == cause], _m_item_tallies(item, c, cause)))
+	cs := _once(array.concat(array.concat([_m_state_clause(s) | some s in _m_sources(item, c); s.state == cause], _m_item_tallies(item, c, cause)), [x.text | some x in _m_text_list_said(item, c, cause)]))
 	cs != []
 } else := concat(", and ", cs) if {
 	cause == "unusable"

@@ -101,6 +101,10 @@ pub struct SideRead {
 }
 
 pub fn read_side(side: &Side, ctx: &Ctx) -> SideRead {
+    read_side_as(side, ctx, None)
+}
+
+pub fn read_side_as(side: &Side, ctx: &Ctx, ignoring: Option<Ignoring>) -> SideRead {
     match side {
         Side::Path(path) => {
             let read = read_path(path, ctx);
@@ -110,7 +114,7 @@ pub fn read_side(side: &Side, ctx: &Ctx) -> SideRead {
                 inputs: read.inputs,
             }
         }
-        Side::Join(pieces) => read_join(pieces, ctx),
+        Side::Join(pieces) => read_join(pieces, ctx, ignoring),
         Side::Value(Value::Null) => SideRead {
             outcome: Outcome::Null,
             value: None,
@@ -124,7 +128,7 @@ pub fn read_side(side: &Side, ctx: &Ctx) -> SideRead {
     }
 }
 
-fn read_join(pieces: &[Side], ctx: &Ctx) -> SideRead {
+fn read_join(pieces: &[Side], ctx: &Ctx, ignoring: Option<Ignoring>) -> SideRead {
     let reads: Vec<SideRead> = pieces.iter().map(|piece| read_side(piece, ctx)).collect();
     let inputs = reads
         .iter()
@@ -133,7 +137,10 @@ fn read_join(pieces: &[Side], ctx: &Ctx) -> SideRead {
     let mut text = String::new();
     for read in &reads {
         match (read.outcome, &read.value) {
-            (Outcome::Found, Some(Value::String(piece))) => text.push_str(piece),
+            (Outcome::Found, Some(Value::String(piece))) => match ignoring {
+                Some(ignoring) => text.push_str(&ignoring.prepare(piece)),
+                None => text.push_str(piece),
+            },
             (Outcome::Found, _) => {
                 return SideRead {
                     outcome: Outcome::Found,
@@ -196,7 +203,9 @@ impl Compare {
 }
 
 pub fn run(check: &Compare, ctx: &Ctx) -> Verdict {
-    let (l, r, inputs) = read_sides(&check.left, &check.right, ctx);
+    let l = read_side(&check.left, ctx);
+    let r = read_side_as(&check.right, ctx, check.ignoring);
+    let inputs = l.inputs.iter().chain(r.inputs.iter()).cloned().collect();
     let joined_cause = match &check.right {
         Side::Join(_) => r
             .outcome
@@ -217,9 +226,11 @@ pub fn run(check: &Compare, ctx: &Ctx) -> Verdict {
 fn compared(check: &Compare, l: &Value, r: &Value) -> Cause {
     if let Some(ignoring) = check.ignoring {
         return match (l, r) {
-            (Value::String(a), Value::String(b)) => {
-                verdict((ignoring.prepare(a) == ignoring.prepare(b)) != (check.cmp == Cmp::Ne))
-            }
+            (Value::String(a), Value::String(b)) => verdict(text_holds(
+                check.cmp,
+                &ignoring.prepare(a),
+                &ignoring.prepare(b),
+            )),
             _ => Cause::Unusable,
         };
     }
@@ -249,18 +260,25 @@ fn compared(check: &Compare, l: &Value, r: &Value) -> Cause {
         | Cmp::AlphabeticallyAfter
         | Cmp::AlphabeticallyOnOrBefore
         | Cmp::AlphabeticallyOnOrAfter => match (l, r) {
-            (Value::String(a), Value::String(b)) => verdict(match check.cmp {
-                Cmp::StartsWith => a.starts_with(b.as_str()),
-                Cmp::EndsWith => a.ends_with(b.as_str()),
-                Cmp::NotStartsWith => !a.starts_with(b.as_str()),
-                Cmp::NotEndsWith => !a.ends_with(b.as_str()),
-                Cmp::AlphabeticallyBefore => a < b,
-                Cmp::AlphabeticallyAfter => a > b,
-                Cmp::AlphabeticallyOnOrBefore => a <= b,
-                _ => a >= b,
-            }),
+            (Value::String(a), Value::String(b)) => verdict(text_holds(check.cmp, a, b)),
             _ => Cause::Unusable,
         },
+    }
+}
+
+fn text_holds(cmp: Cmp, a: &str, b: &str) -> bool {
+    match cmp {
+        Cmp::Eq => a == b,
+        Cmp::Ne => a != b,
+        Cmp::StartsWith => a.starts_with(b),
+        Cmp::EndsWith => a.ends_with(b),
+        Cmp::NotStartsWith => !a.starts_with(b),
+        Cmp::NotEndsWith => !a.ends_with(b),
+        Cmp::AlphabeticallyBefore => a < b,
+        Cmp::AlphabeticallyAfter => a > b,
+        Cmp::AlphabeticallyOnOrBefore => a <= b,
+        Cmp::AlphabeticallyOnOrAfter => a >= b,
+        Cmp::Gt | Cmp::Gte | Cmp::Lt | Cmp::Lte => false,
     }
 }
 
@@ -430,6 +448,35 @@ fn operand_side(operand: &tree::Operand, scope: &Scope) -> Option<Result<Side, V
     }
 }
 
+fn text_phrase(phrase: &tree::Phrase) -> Option<(&tree::Operand, Cmp)> {
+    Some(match phrase {
+        tree::Phrase::Is {
+            not,
+            operand,
+            within: None,
+            ..
+        } => (operand, if *not { Cmp::Ne } else { Cmp::Eq }),
+        tree::Phrase::StartsWith(operand) => (operand, Cmp::StartsWith),
+        tree::Phrase::EndsWith(operand) => (operand, Cmp::EndsWith),
+        tree::Phrase::NotStartsWith(operand) => (operand, Cmp::NotStartsWith),
+        tree::Phrase::NotEndsWith(operand) => (operand, Cmp::NotEndsWith),
+        tree::Phrase::Alphabetically {
+            after,
+            or_equal,
+            operand,
+        } => (
+            operand,
+            match (*after, *or_equal) {
+                (false, false) => Cmp::AlphabeticallyBefore,
+                (true, false) => Cmp::AlphabeticallyAfter,
+                (false, true) => Cmp::AlphabeticallyOnOrBefore,
+                (true, true) => Cmp::AlphabeticallyOnOrAfter,
+            },
+        ),
+        _ => return None,
+    })
+}
+
 pub fn lower_phrase(
     path: &tree::Path,
     phrase: &tree::Phrase,
@@ -458,20 +505,10 @@ pub fn lower_phrase(
         tree::Phrase::Ignoring {
             phrase: inner,
             ignoring,
-        } => match &**inner {
-            tree::Phrase::Is {
-                not,
-                operand,
-                within: None,
-                ..
-            } => compare(
-                operand,
-                if *not { Cmp::Ne } else { Cmp::Eq },
-                None,
-                Some(Ignoring::of(*ignoring)),
-            ),
-            _ => None,
-        },
+        } => {
+            let (operand, cmp) = text_phrase(inner)?;
+            compare(operand, cmp, None, Some(Ignoring::of(*ignoring)))
+        }
         tree::Phrase::Is {
             not,
             operand,
@@ -494,25 +531,14 @@ pub fn lower_phrase(
             None,
             None,
         ),
-        tree::Phrase::StartsWith(operand) => compare(operand, Cmp::StartsWith, None, None),
-        tree::Phrase::EndsWith(operand) => compare(operand, Cmp::EndsWith, None, None),
-        tree::Phrase::NotStartsWith(operand) => compare(operand, Cmp::NotStartsWith, None, None),
-        tree::Phrase::NotEndsWith(operand) => compare(operand, Cmp::NotEndsWith, None, None),
-        tree::Phrase::Alphabetically {
-            after,
-            or_equal,
-            operand,
-        } => compare(
-            operand,
-            match (*after, *or_equal) {
-                (false, false) => Cmp::AlphabeticallyBefore,
-                (true, false) => Cmp::AlphabeticallyAfter,
-                (false, true) => Cmp::AlphabeticallyOnOrBefore,
-                (true, true) => Cmp::AlphabeticallyOnOrAfter,
-            },
-            None,
-            None,
-        ),
+        tree::Phrase::StartsWith(_)
+        | tree::Phrase::EndsWith(_)
+        | tree::Phrase::NotStartsWith(_)
+        | tree::Phrase::NotEndsWith(_)
+        | tree::Phrase::Alphabetically { .. } => {
+            let (operand, cmp) = text_phrase(phrase)?;
+            compare(operand, cmp, None, None)
+        }
         tree::Phrase::Between { not, min, max, .. } => Some(
             joined(
                 scope.left_path(path),

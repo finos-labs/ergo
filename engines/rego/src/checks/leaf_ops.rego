@@ -62,6 +62,7 @@ _leaf_op_passed("outside_range", check, subj) if {
 }
 
 _leaf_op_passed("includes_some", check, subj) if {
+	not check.ignoring
 	v := _value_at(subj, check.path)
 	is_array(v)
 	wants := _wants(check.values)
@@ -72,6 +73,7 @@ _leaf_op_passed("includes_some", check, subj) if {
 }
 
 _leaf_op_passed("not_includes_all", check, subj) if {
+	not check.ignoring
 	v := _value_at(subj, check.path)
 	is_array(v)
 	wants := _wants(check.values)
@@ -82,6 +84,7 @@ _leaf_op_passed("not_includes_all", check, subj) if {
 }
 
 _leaf_op_passed("excludes", check, subj) if {
+	not check.ignoring
 	v := _value_at(subj, check.path)
 	is_array(v)
 	want := _arg(check.value)
@@ -90,6 +93,7 @@ _leaf_op_passed("excludes", check, subj) if {
 }
 
 _leaf_op_passed("includes", check, subj) if {
+	not check.ignoring
 	v := _value_at(subj, check.path)
 	is_array(v)
 	want := _arg(check.value)
@@ -98,6 +102,7 @@ _leaf_op_passed("includes", check, subj) if {
 }
 
 _leaf_op_passed("excludes", check, subj) if {
+	not check.ignoring
 	v := _value_at(subj, check.path)
 	is_array(v)
 	wants := _wants(check.values)
@@ -109,6 +114,7 @@ _leaf_op_passed("excludes", check, subj) if {
 }
 
 _leaf_op_passed("includes", check, subj) if {
+	not check.ignoring
 	v := _value_at(subj, check.path)
 	is_array(v)
 	wants := _wants(check.values)
@@ -124,6 +130,24 @@ _leaf_op_passed(op, check, subj) if {
 	op in _membership_ops
 	_text_compared(op, _value_at(subj, check.path), _wants(check.values), check.ignoring)
 }
+
+_leaf_op_passed(op, check, subj) if {
+	check.ignoring
+	op in _contain_ops
+	_text_compared(_contain_cmp(check), _value_at(subj, check.path), _contain_wants(check), check.ignoring)
+}
+
+_contain_cmp(check) := check.op if "value" in object.keys(check)
+
+else := "includes_all" if check.op == "includes"
+
+else := "excludes_all" if check.op == "excludes"
+
+else := check.op
+
+_contain_wants(check) := _arg(check.value) if "value" in object.keys(check)
+
+else := _wants(check.values)
 
 _leaf_op_passed("in", check, subj) if {
 	not check.ignoring
@@ -305,9 +329,20 @@ _right_value(subj, check) := _lvalue(check, subj) if {
 
 _right_value(subj, check) := _simple_value(subj, check.right) if not _list_cmp(check)
 
-_compared(check, l, r, _) if {
+_compared(check, l, r, subj) if {
 	check.ignoring
-	_text_compared(check.cmp, l, r, check.ignoring)
+	_text_compared(check.cmp, l, _text_right(check, r, subj), check.ignoring)
+}
+
+_text_right(check, r, subj) := v if {
+	_side_form(check.right) == "join"
+	[v] := _prepared_join(subj, check.right, check.ignoring)
+} else := r
+
+_prepared_join(subj, side, ignoring) := [concat("", [_prepared(v, ignoring) | some v in pieces])] if {
+	pieces := [v | some piece in side.join; v := _simple_value(subj, piece)]
+	count(pieces) == count(side.join)
+	_texts(pieces)
 }
 
 _compared(check, l, r, subj) if {
@@ -435,7 +470,21 @@ _orderable(c, v) if {
 	c in _text_cmps
 }
 
-_unusable_states(leaf, x) := {"unusable" | _unusable(leaf, x)}
+_unusable_states(leaf, x) := {"unusable" | _unusable(leaf, x)} | _text_item_states(leaf, x)
+
+_text_item_states(leaf, x) := {st} if {
+	leaf.ignoring
+	v := _found(x, _text_list_path(leaf))
+	is_array(v)
+	st := _text_items_state(v)
+} else := set()
+
+_text_list_path(leaf) := leaf.path if leaf.op in _contain_ops
+
+else := leaf.left if {
+	leaf.op == "compare"
+	leaf.cmp in _list_left_cmps
+}
 
 _unusable(leaf, x) if {
 	leaf.ignoring
@@ -446,7 +495,7 @@ _unusable(leaf, x) if {
 _unusable(leaf, x) if {
 	leaf.ignoring
 	leaf.op == "compare"
-	leaf.cmp in {"eq", "ne"}
+	leaf.cmp in (_equality_cmps | _text_cmps)
 	l := _simple_found(x, leaf.left)
 	r := _simple_found(x, leaf.right)
 	not _texts([l, r])
@@ -472,9 +521,20 @@ _unusable(leaf, x) if {
 
 _unusable(leaf, x) if {
 	leaf.op in _contain_ops
+	not leaf.ignoring
 	v := _found(x, leaf.path)
 	is_array(v)
 	not _items_fit(v, _leaf_wants(leaf))
+}
+
+_unusable(leaf, _) if _unfit_text_value(leaf)
+
+_unfit_text_value(leaf) if {
+	leaf.op in _single_contain_ops
+	leaf.ignoring
+	v := _arg(leaf.value)
+	v != null
+	not is_string(v)
 }
 
 _leaf_wants(leaf) := [_arg(leaf.value)] if "value" in object.keys(leaf)
@@ -566,6 +626,7 @@ _unusable(leaf, x) if {
 _unusable(leaf, x) if {
 	_list_cmp(leaf)
 	leaf.cmp in _single_contain_ops
+	not leaf.ignoring
 	l := _found(x, leaf.left)
 	r := _found(x, leaf.right)
 	is_array(l)
@@ -575,6 +636,7 @@ _unusable(leaf, x) if {
 _unusable(leaf, x) if {
 	_list_cmp(leaf)
 	leaf.cmp in _all_cmps
+	not leaf.ignoring
 	l := _found(x, leaf.left)
 	r := _rfound(x, leaf.right)
 	is_array(l)

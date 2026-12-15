@@ -20,7 +20,11 @@ _s_for_item_text(item) := concat("", [_s_quantified_text(item), " as ", item.as]
 
 _s_for_item_text(item) := concat("", [_s_distinct_text(item), _s_path_text(item.pick, "left"), _s_where_text(item), _s_sorted_by_text(item), " as ", item.as]) if "pick" in object.keys(item)
 
-_s_sorted_by_text(item) := concat("", [" sorted by ", _s_path_text(item.sorted_by, "left"), _s_alphabetically_text(item)]) if "sorted_by" in object.keys(item)
+_s_sort_ignoring_text(item) := concat("", [" ignoring ", item.ignoring]) if "ignoring" in object.keys(item)
+
+else := ""
+
+_s_sorted_by_text(item) := concat("", [" sorted by ", _s_path_text(item.sorted_by, "left"), _s_alphabetically_text(item), _s_sort_ignoring_text(item)]) if "sorted_by" in object.keys(item)
 
 else := ""
 
@@ -198,7 +202,11 @@ _s_step_text(s) := concat("", ["[", _json_text(s.index), "]"]) if {
 	"index" in object.keys(s)
 }
 
-_s_ref_text(r) := concat("", ["$", r.start, ".", _s_key_text(r.steps[0])]) if "start" in object.keys(r)
+_s_ref_text(r) := concat("", [_s_ref_start(r.start), concat("", [concat("", [".", _s_key_text(k)]) | some k in r.steps])]) if "start" in object.keys(r)
+
+_s_ref_start(start) := start if startswith(start, "$")
+
+else := concat("", ["$", start])
 
 _s_ref_text(r) := r.steps[0] if not "start" in object.keys(r)
 
