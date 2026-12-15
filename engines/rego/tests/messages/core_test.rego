@@ -116,8 +116,8 @@ test_a_row_with_a_value_after_contains_ignoring_case_that_cant_be_read_says_only
 	ref := {"op": "excludes", "path": ["labels"], "values": {"ref": ["$$params[]", "bad"]}, "ignoring": "case", "ergo/row": true}
 	ergo._message(ref, {"labels": ["a", null]}, "absent") == "$params.bad is missing" with data.ergo_params as {}
 	ergo._message(ref, {"labels": ["a", null]}, "null") == "item 2 of labels is null" with data.ergo_params as {"bad": ["x"]}
-	all := {"op": "compare", "left": ["labels"], "cmp": "includes_all", "right": ["wl"], "ignoring": "case", "ergo/row": true}
-	ergo._message(all, {"wl": ["x", null]}, "absent") == "labels is missing, and item 2 of wl is null"
+	every_cmp := {"op": "compare", "left": ["labels"], "cmp": "includes_all", "right": ["wl"], "ignoring": "case", "ergo/row": true}
+	ergo._message(every_cmp, {"wl": ["x", null]}, "absent") == "labels is missing, and item 2 of wl is null"
 }
 
 test_a_list_before_contains_ignoring_case_names_each_item_that_isnt_text_in_list_order if {
@@ -140,11 +140,11 @@ test_contains_a_field_ignoring_case_says_only_the_side_that_cant_be_used if {
 	ergo._message(one, {"labels": ["a", 3], "w": "A"}, "unusable") == "item 2 of labels is 3, which isn't text"
 	ergo._message(one, {"labels": "a", "w": "A"}, "unusable") == `labels is "a", which isn't a list`
 	ergo._message(one, {"labels": ["a", null], "w": "A"}, "null") == "item 2 of labels is null"
-	all := {"op": "compare", "left": ["labels"], "cmp": "includes_all", "right": ["wl"], "ignoring": "case"}
-	ergo._message(all, {"labels": ["X"], "wl": ["x", 3]}, "unusable") == "item 2 of wl is 3, which isn't text"
-	ergo._message(all, {"labels": ["X"], "wl": ["x", null]}, "null") == "item 2 of wl is null"
-	ergo._message(all, {"labels": ["X"], "wl": 5}, "unusable") == "wl is 5, which isn't a list"
-	ergo._message(all, {"labels": ["X", 4], "wl": ["x", null]}, "unusable") == "item 2 of labels is 4, which isn't text, and item 2 of wl is null"
+	every_cmp := {"op": "compare", "left": ["labels"], "cmp": "includes_all", "right": ["wl"], "ignoring": "case"}
+	ergo._message(every_cmp, {"labels": ["X"], "wl": ["x", 3]}, "unusable") == "item 2 of wl is 3, which isn't text"
+	ergo._message(every_cmp, {"labels": ["X"], "wl": ["x", null]}, "null") == "item 2 of wl is null"
+	ergo._message(every_cmp, {"labels": ["X"], "wl": 5}, "unusable") == "wl is 5, which isn't a list"
+	ergo._message(every_cmp, {"labels": ["X", 4], "wl": ["x", null]}, "unusable") == "item 2 of labels is 4, which isn't text, and item 2 of wl is null"
 }
 
 test_contains_a_followed_by_ignoring_case_says_only_the_side_that_cant_be_used if {

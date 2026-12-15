@@ -213,13 +213,13 @@ test_contains_a_field_ignoring_the_words_fails_on_the_worst_of_the_list_before_i
 	ergo._leaf_cause(one, {"labels": ["a", null], "w": "A"}) == "null"
 	ergo._leaf_cause(one, {"w": "A"}) == "absent"
 	ergo._leaf_cause(one, {"labels": ["a"]}) == "absent"
-	all := {"op": "compare", "left": ["labels"], "cmp": "includes_all", "right": ["wl"], "ignoring": "case"}
-	ergo._leaf_cause(all, {"labels": ["X"], "wl": ["x"]}) == "satisfied"
-	ergo._leaf_cause(all, {"labels": ["X"], "wl": ["x", 3]}) == "unusable"
-	ergo._leaf_cause(all, {"labels": ["X"], "wl": ["x", null]}) == "null"
-	ergo._leaf_cause(all, {"labels": ["X"], "wl": 5}) == "unusable"
-	ergo._leaf_cause(all, {"labels": ["X", null], "wl": ["x", 3]}) == "unusable"
-	ergo._leaf_cause(object.union(all, {"cmp": "not_includes_all"}), {"labels": ["Bug"], "wl": ["x", null]}) == "null"
+	every_cmp := {"op": "compare", "left": ["labels"], "cmp": "includes_all", "right": ["wl"], "ignoring": "case"}
+	ergo._leaf_cause(every_cmp, {"labels": ["X"], "wl": ["x"]}) == "satisfied"
+	ergo._leaf_cause(every_cmp, {"labels": ["X"], "wl": ["x", 3]}) == "unusable"
+	ergo._leaf_cause(every_cmp, {"labels": ["X"], "wl": ["x", null]}) == "null"
+	ergo._leaf_cause(every_cmp, {"labels": ["X"], "wl": 5}) == "unusable"
+	ergo._leaf_cause(every_cmp, {"labels": ["X", null], "wl": ["x", 3]}) == "unusable"
+	ergo._leaf_cause(object.union(every_cmp, {"cmp": "not_includes_all"}), {"labels": ["Bug"], "wl": ["x", null]}) == "null"
 }
 
 test_a_followed_by_ignoring_the_words_prepares_each_piece_on_its_own if {
