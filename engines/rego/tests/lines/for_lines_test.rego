@@ -870,6 +870,20 @@ test_a_for_sentence_that_walks_keeps_the_clauses_of_its_one_walk_in_its_line if 
 	not "ergo/clauses" in object.keys(ergo._for_check_lines(_shared_check, {"author": "dev0"}, ergo._bound({"$at": {"names": {}}}, "approver", {"username": "dev0"}, "/a/0"), {}, 1, _shared_check.checks[1])[0])
 }
 
+test_a_walking_for_sentence_marked_once_still_builds_its_line_from_its_walk if {
+	check := ergo._s_written_check({"for": "every ys as y", "assert": ["every xs.v is at most y.n"]})
+	c := object.union(check.checks[0], {"$once": true})
+	once_check := object.union(check, {"checks": [c]})
+	subj := {"xs": [{"v": 1}, {"v": 5}], "ys": [{"n": 2}]}
+	names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "y", {"n": 2}, "/ys/0")
+	r := ergo._walk_row(c, subj) with input as {"ergo/names": names}
+	r.cause != "satisfied"
+	got := ergo._for_check_lines(once_check, subj, names, {}, 0, c)
+	got != []
+	got[0].cause == r.cause
+	got == ergo._for_check_lines(check, subj, names, {}, 0, check.checks[0])
+}
+
 _shared_pr := {"commits": [{"timestamp": 2}], "approvers": [{"timestamp": 1}]}
 
 _shared_check := {
