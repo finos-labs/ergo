@@ -88,10 +88,12 @@ operand           = value / field / joined
 joined            = (value / field) 1*(WS "followed" WS "by" WS (value / right-path))
 
 ; Phrases. compare-phrase is the subset a derived value can take.
-; ignoring reads after every phrase and after sorted-by. syntax.md writes it
-; wrong after a phrase that text.ignoring in semantics.md doesn't list, after sorted-by
-; without "alphabetically", and after a list read from a path of more than
-; one step, for now.
+; ignoring reads after every phrase and after sorted-by, in either order.
+; syntax.md writes it wrong after a phrase that text.ignoring in
+; semantics.md doesn't list, after sorted-by without "alphabetically", after
+; a list read from a path of more than one step, for now, beside a written
+; value that isn't text, a count of, a sum of or a plus, and as
+; "ignoring surrounding spaces and case".
 phrase            = (one-of-phrase / exists-phrase / empty-phrase / type-phrase / date-time-phrase
                   / matches-phrase / time-phrase / contains-phrase / contains-all-phrase
                   / starts-phrase / alphabetical-phrase) [WS ignoring]
