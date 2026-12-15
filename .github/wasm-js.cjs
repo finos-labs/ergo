@@ -33,6 +33,54 @@ const parseTime = (v) => {
   return JSON.rawJSON(String(BigInt(Date.parse(time + zone)) / 1000n * 1000000000n + BigInt(fraction.padEnd(9, "0").slice(0, 9))));
 };
 
+const dataEnd = (wasm) => {
+  const leb = (pos) => {
+    let result = 0;
+    let shift = 0;
+    let byte;
+    do {
+      byte = wasm[pos++];
+      result += (byte & 0x7f) * 2 ** shift;
+      shift += 7;
+    } while (byte & 0x80);
+    return [result, pos];
+  };
+  let end = 0;
+  let pos = 8;
+  while (pos < wasm.length) {
+    const id = wasm[pos++];
+    let size;
+    [size, pos] = leb(pos);
+    const sectionEnd = pos + size;
+    if (id === 11) {
+      let count;
+      let p;
+      [count, p] = leb(pos);
+      for (let i = 0; i < count; i++) {
+        let flags;
+        [flags, p] = leb(p);
+        let offset = 0;
+        if (flags === 0 || flags === 2) {
+          if (flags === 2) [, p] = leb(p);
+          if (wasm[p++] !== 0x41) throw new Error("a data segment's offset isn't a constant");
+          [offset, p] = leb(p);
+          p++;
+        }
+        let length;
+        [length, p] = leb(p);
+        p += length;
+        end = Math.max(end, offset + length);
+      }
+    }
+    pos = sectionEnd;
+  }
+  return end;
+};
+
+const PAGE = 65536;
+const testSlack = 4 * 1024 * 1024;
+const userDataLimit = 1048576;
+
 const load = (dir, memory) => loadPolicy(fs.readFileSync(path.join(dir, "policy.wasm")), memory, { "time.parse_rfc3339_ns": parseTime });
 
 const builtinsOf = (policy) => {
@@ -42,7 +90,16 @@ const builtinsOf = (policy) => {
   return Object.keys(JSON.parse(Buffer.from(memory.slice(start, memory.indexOf(0, start))).toString()));
 };
 
-Promise.all([budgetsOnly ? null : load(runtimeDir, { initial: 36 }), load(ergoDir, { initial: 16 })]).then(async ([policy, ergo]) => {
+const testDataEnd = budgetsOnly ? 0 : dataEnd(fs.readFileSync(path.join(runtimeDir, "policy.wasm")));
+const testPages = Math.ceil((testDataEnd + testSlack) / PAGE);
+const userDataEnd = dataEnd(fs.readFileSync(path.join(ergoDir, "policy.wasm")));
+console.log((budgetsOnly ? "" : `The test module's data ends at ${testDataEnd} bytes and gets ${testPages} pages of memory. `) + `The module with the four entrypoints for users has data that ends at ${userDataEnd} bytes (limit ${userDataLimit}).`);
+if (userDataEnd > userDataLimit) {
+  console.error(`The data of the module with ergo.report, ergo.violations, ergo.as_sentences and ergo.compile ends at ${userDataEnd} bytes, over the ${userDataLimit} bytes (1 MiB) that OPA.md tells users to give it with { initial: 16 }. Shrink the data, or change OPA.md and this limit together.`);
+  process.exit(1);
+}
+
+Promise.all([budgetsOnly ? null : load(runtimeDir, { initial: testPages }), load(ergoDir, { initial: 16 })]).then(async ([policy, ergo]) => {
   const outside = builtinsOf(ergo).filter((b) => b !== "time.parse_rfc3339_ns");
   if (outside.length > 0) {
     console.error(`ergo uses built-ins that OPA's Wasm build runs outside the module: ${outside.join(", ")}`);

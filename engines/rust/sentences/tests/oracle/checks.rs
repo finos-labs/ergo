@@ -4593,6 +4593,30 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("pull.v is 1", "pull.v is 1", &[], &[]),
     ("r.v is at least t.x", "r.v is at least t.x", &[], &[]),
+    (
+        "r.name does not equal author",
+        "r.name does not equal author",
+        &[],
+        &[],
+    ),
+    (
+        "every pr.commits.ts is less than r.ts",
+        "every pr.commits.ts is less than r.ts",
+        &[],
+        &[],
+    ),
+    (
+        "r.ts is more than pr.opened",
+        "r.ts is more than pr.opened",
+        &[],
+        &[],
+    ),
+    (
+        "pr.opened is less than pr.merged",
+        "pr.opened is less than pr.merged",
+        &[],
+        &[],
+    ),
     ("rev.count is 2", "rev.count is 2", &[], &[]),
     ("review.count is 2", "review.count is 2", &[], &[]),
     ("s.y is a string", "s.y is a string", &[], &[]),
@@ -17576,6 +17600,7 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     ("every rs as r", "every rs as r", &[], &[]),
+    ("some pr.approvers as r", "some pr.approvers as r", &[], &[]),
     ("every groups as g", "every groups as g", &[], &[]),
     (
         "every shas named by $params.k as sha",

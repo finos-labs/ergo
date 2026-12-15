@@ -10418,6 +10418,812 @@
     ]
   },
   {
+    "description": "a for line on child subjects whose sentences read only the parent and the alias, besides one that reads the subject",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        },
+        "commit": {
+          "from": "every pr.commits",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "commit",
+          "checks": {
+            "c": {
+              "for": "some pr.approvers as r",
+              "assert": [
+                "r.name does not equal author",
+                "every pr.commits.ts is less than r.ts",
+                "r.ts is more than pr.opened",
+                "pr.opened is less than pr.merged"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "each commit tries every approver, so it passes on one who isn't its author and came after every commit of the pull request and after it was opened, with one, two or three commits in a pull request",
+        "rules": [
+          "for.try",
+          "for.roots",
+          "subjects.chain"
+        ],
+        "input": {
+          "prs": [
+            {
+              "id": "p1",
+              "opened": 4,
+              "merged": 9,
+              "commits": [
+                {
+                  "id": "c1",
+                  "author": "ana",
+                  "ts": 1
+                },
+                {
+                  "id": "c2",
+                  "author": "bob",
+                  "ts": 2
+                },
+                {
+                  "id": "c3",
+                  "author": "cy",
+                  "ts": 3
+                }
+              ],
+              "approvers": [
+                {
+                  "name": "ana",
+                  "ts": 5
+                },
+                {
+                  "name": "bob",
+                  "ts": 4
+                }
+              ]
+            },
+            {
+              "id": "p2",
+              "opened": 0,
+              "merged": 9,
+              "commits": [
+                {
+                  "id": "c4",
+                  "author": "dee",
+                  "ts": 1
+                }
+              ],
+              "approvers": [
+                {
+                  "name": "dee",
+                  "ts": 2
+                }
+              ]
+            },
+            {
+              "id": "p3",
+              "opened": 5,
+              "merged": 9,
+              "commits": [
+                {
+                  "id": "c5",
+                  "author": "eve",
+                  "ts": 1
+                },
+                {
+                  "id": "c6",
+                  "author": "fay",
+                  "ts": 2
+                }
+              ],
+              "approvers": [
+                {
+                  "name": "eve",
+                  "ts": 3
+                }
+              ]
+            }
+          ]
+        },
+        "requirements": {
+          "s": {
+            "status": "not_met",
+            "subjects": {
+              "matching": 6,
+              "total": 6
+            }
+          }
+        },
+        "compliant": false,
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/prs/0/approvers/0/name"
+                        ],
+                        "name": "r.name",
+                        "outcome": "usable",
+                        "value": "ana"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/prs/0/approvers/0"
+                    ],
+                    "message": "r.name is \"ana\", and author is \"ana\"",
+                    "name": "item 1 of pr.approvers",
+                    "value": {
+                      "name": "ana",
+                      "ts": 5
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/commits/0/author"
+                    ],
+                    "name": "author",
+                    "outcome": "usable",
+                    "value": "ana"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert/0"
+                ],
+                "message": "",
+                "name": "r.name does not equal author"
+              },
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/prs/0/approvers/1/ts"
+                        ],
+                        "name": "r.ts",
+                        "outcome": "usable",
+                        "value": 4
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/prs/0/approvers/1"
+                    ],
+                    "message": "r.ts is 4, and pr.opened is 4",
+                    "name": "item 2 of pr.approvers",
+                    "value": {
+                      "name": "bob",
+                      "ts": 4
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/opened"
+                    ],
+                    "name": "pr.opened",
+                    "outcome": "usable",
+                    "value": 4
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert/2"
+                ],
+                "message": "",
+                "name": "r.ts is more than pr.opened"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/commits/0/author"
+                ],
+                "name": "author",
+                "outcome": "usable",
+                "value": "ana"
+              },
+              {
+                "locations": [
+                  "/prs/0/approvers/0",
+                  "/prs/0/approvers/1"
+                ],
+                "name": "pr.approvers[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "ana",
+                    "ts": 5
+                  },
+                  {
+                    "name": "bob",
+                    "ts": 4
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/0/commits/0/ts",
+                  "/prs/0/commits/1/ts",
+                  "/prs/0/commits/2/ts"
+                ],
+                "name": "pr.commits[].ts",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/0/merged"
+                ],
+                "name": "pr.merged",
+                "outcome": "usable",
+                "value": 9
+              },
+              {
+                "locations": [
+                  "/prs/0/opened"
+                ],
+                "name": "pr.opened",
+                "outcome": "usable",
+                "value": 4
+              }
+            ],
+            "message": "item 1 of pr.approvers: r.name is \"ana\", and author is \"ana\"; item 2 of pr.approvers: r.ts is 4, and pr.opened is 4",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "c1",
+              "in": {
+                "pr": "p1"
+              },
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/commits/1/author"
+                ],
+                "name": "author",
+                "value": "bob"
+              },
+              {
+                "locations": [
+                  "/prs/0/approvers/0",
+                  "/prs/0/approvers/1"
+                ],
+                "name": "pr.approvers[]",
+                "value": [
+                  {
+                    "name": "ana",
+                    "ts": 5
+                  },
+                  {
+                    "name": "bob",
+                    "ts": 4
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/0/commits/0/ts",
+                  "/prs/0/commits/1/ts",
+                  "/prs/0/commits/2/ts"
+                ],
+                "name": "pr.commits[].ts",
+                "value": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/0/merged"
+                ],
+                "name": "pr.merged",
+                "value": 9
+              },
+              {
+                "locations": [
+                  "/prs/0/opened"
+                ],
+                "name": "pr.opened",
+                "value": 4
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "c2",
+              "in": {
+                "pr": "p1"
+              },
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/commits/2/author"
+                ],
+                "name": "author",
+                "value": "cy"
+              },
+              {
+                "locations": [
+                  "/prs/0/approvers/0",
+                  "/prs/0/approvers/1"
+                ],
+                "name": "pr.approvers[]",
+                "value": [
+                  {
+                    "name": "ana",
+                    "ts": 5
+                  },
+                  {
+                    "name": "bob",
+                    "ts": 4
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/0/commits/0/ts",
+                  "/prs/0/commits/1/ts",
+                  "/prs/0/commits/2/ts"
+                ],
+                "name": "pr.commits[].ts",
+                "value": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/0/merged"
+                ],
+                "name": "pr.merged",
+                "value": 9
+              },
+              {
+                "locations": [
+                  "/prs/0/opened"
+                ],
+                "name": "pr.opened",
+                "value": 4
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "c3",
+              "in": {
+                "pr": "p1"
+              },
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/prs/1/approvers/0/name"
+                        ],
+                        "name": "r.name",
+                        "outcome": "usable",
+                        "value": "dee"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/prs/1/approvers/0"
+                    ],
+                    "message": "r.name is \"dee\", and author is \"dee\"",
+                    "name": "item 1 of pr.approvers",
+                    "value": {
+                      "name": "dee",
+                      "ts": 2
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/1/commits/0/author"
+                    ],
+                    "name": "author",
+                    "outcome": "usable",
+                    "value": "dee"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert/0"
+                ],
+                "message": "",
+                "name": "r.name does not equal author"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/1/commits/0/author"
+                ],
+                "name": "author",
+                "outcome": "usable",
+                "value": "dee"
+              },
+              {
+                "locations": [
+                  "/prs/1/approvers/0"
+                ],
+                "name": "pr.approvers[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "dee",
+                    "ts": 2
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/1/commits/0/ts"
+                ],
+                "name": "pr.commits[].ts",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/1/merged"
+                ],
+                "name": "pr.merged",
+                "outcome": "usable",
+                "value": 9
+              },
+              {
+                "locations": [
+                  "/prs/1/opened"
+                ],
+                "name": "pr.opened",
+                "outcome": "usable",
+                "value": 0
+              }
+            ],
+            "message": "item 1 of pr.approvers: r.name is \"dee\", and author is \"dee\"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "c4",
+              "in": {
+                "pr": "p2"
+              },
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/prs/2/approvers/0/name"
+                        ],
+                        "name": "r.name",
+                        "outcome": "usable",
+                        "value": "eve"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/prs/2/approvers/0"
+                    ],
+                    "message": "r.name is \"eve\", and author is \"eve\"",
+                    "name": "item 1 of pr.approvers",
+                    "value": {
+                      "name": "eve",
+                      "ts": 3
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/2/commits/0/author"
+                    ],
+                    "name": "author",
+                    "outcome": "usable",
+                    "value": "eve"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert/0"
+                ],
+                "message": "",
+                "name": "r.name does not equal author"
+              },
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/prs/2/approvers/0/ts"
+                        ],
+                        "name": "r.ts",
+                        "outcome": "usable",
+                        "value": 3
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/prs/2/approvers/0"
+                    ],
+                    "message": "r.ts is 3, and pr.opened is 5",
+                    "name": "item 1 of pr.approvers",
+                    "value": {
+                      "name": "eve",
+                      "ts": 3
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/2/opened"
+                    ],
+                    "name": "pr.opened",
+                    "outcome": "usable",
+                    "value": 5
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert/2"
+                ],
+                "message": "",
+                "name": "r.ts is more than pr.opened"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/2/commits/0/author"
+                ],
+                "name": "author",
+                "outcome": "usable",
+                "value": "eve"
+              },
+              {
+                "locations": [
+                  "/prs/2/approvers/0"
+                ],
+                "name": "pr.approvers[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "eve",
+                    "ts": 3
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/2/commits/0/ts",
+                  "/prs/2/commits/1/ts"
+                ],
+                "name": "pr.commits[].ts",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/2/merged"
+                ],
+                "name": "pr.merged",
+                "outcome": "usable",
+                "value": 9
+              },
+              {
+                "locations": [
+                  "/prs/2/opened"
+                ],
+                "name": "pr.opened",
+                "outcome": "usable",
+                "value": 5
+              }
+            ],
+            "message": "item 1 of pr.approvers: r.name is \"eve\", and author is \"eve\", and r.ts is 3, and pr.opened is 5",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "c5",
+              "in": {
+                "pr": "p3"
+              },
+              "type": "commit"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/prs/2/approvers/0/ts"
+                        ],
+                        "name": "r.ts",
+                        "outcome": "usable",
+                        "value": 3
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/prs/2/approvers/0"
+                    ],
+                    "message": "r.ts is 3, and pr.opened is 5",
+                    "name": "item 1 of pr.approvers",
+                    "value": {
+                      "name": "eve",
+                      "ts": 3
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/2/opened"
+                    ],
+                    "name": "pr.opened",
+                    "outcome": "usable",
+                    "value": 5
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert/2"
+                ],
+                "message": "",
+                "name": "r.ts is more than pr.opened"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/2/commits/1/author"
+                ],
+                "name": "author",
+                "outcome": "usable",
+                "value": "fay"
+              },
+              {
+                "locations": [
+                  "/prs/2/approvers/0"
+                ],
+                "name": "pr.approvers[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "name": "eve",
+                    "ts": 3
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/2/commits/0/ts",
+                  "/prs/2/commits/1/ts"
+                ],
+                "name": "pr.commits[].ts",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/2/merged"
+                ],
+                "name": "pr.merged",
+                "outcome": "usable",
+                "value": 9
+              },
+              {
+                "locations": [
+                  "/prs/2/opened"
+                ],
+                "name": "pr.opened",
+                "outcome": "usable",
+                "value": 5
+              }
+            ],
+            "message": "item 1 of pr.approvers: r.ts is 3, and pr.opened is 5",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "c6",
+              "in": {
+                "pr": "p3"
+              },
+              "type": "commit"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a walk that starts at a for alias holding null",
     "policy": {
       "ergo_spec": "{{spec}}",
