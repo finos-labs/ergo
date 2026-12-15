@@ -1214,9 +1214,10 @@ _for_check_lines(check, subj, names, known, i, c) := ls if {
 
 _for_walk_line(_, _, _, _, r) := [] if r.cause == "satisfied"
 
-_for_walk_line(check, i, c, subj, r) := [object.union({"assertion": check.assertions[i], "cause": r.cause, "inputs": _for_line_inputs(check, c, o.read), "msg": [_m_aliased(x) | some x in m]}, object.remove(o, ["read"]))] if {
+_for_walk_line(check, i, c, subj, r) := [object.union({"assertion": check.assertions[i], "cause": r.cause, "inputs": _for_line_inputs(check, c, o.read), "msg": [_m_aliased(x) | some x in m], "ergo/clauses": cs}, object.remove(o, ["read"]))] if {
 	r.cause != "satisfied"
-	m := _m_walk_sentence(c, subj, r.cause, r)
+	cs := _m_walk_clauses(c, subj, r.cause, r)
+	m := _m_clause_texts(cs)
 	o := _m_own_msg(check, c, m, [_with_key_fields(subj, c, r.inputs), subj, r.cause])
 }
 

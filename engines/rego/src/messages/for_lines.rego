@@ -1068,9 +1068,14 @@ _for_item_sentences(check, f, names, roots) := _for_in_list_order([y | some i, x
 		_for_reads_an_alias(check, c)
 		some l in f.failed_assertions
 		l.assertion == check.assertions[i]
-		some x in _for_rooted_clauses(check, c, object.get(names, "ergo/subject", null), l.cause, roots[i]) with input as {"ergo/names": names}
+		some x in _for_line_clauses(check, c, object.get(names, "ergo/subject", null), l, roots[i]) with input as {"ergo/names": names}
 	])
 }
+
+_for_line_clauses(check, c, subj, l, roots) := [x | some x in l["ergo/clauses"]; not _for_said_by_root(x, roots)] if {
+	"ergo/clauses" in object.keys(l)
+	not _m_params_unread(c)
+} else := _for_rooted_clauses(check, c, subj, l.cause, roots)
 
 _for_whole_list(x) := object.union(x, {"kind": "list"}) if {
 	x.kind == "item"
