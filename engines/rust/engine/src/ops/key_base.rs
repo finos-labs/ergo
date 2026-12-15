@@ -18,6 +18,20 @@ pub struct KeyBase {
     pub key_cause: Cause,
 }
 
+fn keys_before(steps: &[Step]) -> Option<Vec<String>> {
+    steps
+        .iter()
+        .map(|step| match step {
+            Step::Key(k) => Some(k.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
+fn some_keys_before(steps: &[Step]) -> Option<Vec<String>> {
+    keys_before(steps).filter(|keys| !keys.is_empty())
+}
+
 pub(super) fn key_flaw(key: &Path, ctx: &Ctx) -> Option<(Outcome, String, Input)> {
     let read = path::read(key, ctx);
     let named = name::name(key);
@@ -186,18 +200,9 @@ pub fn of_path(path: &Path, tally: bool, ctx: &Ctx) -> Option<KeyBase> {
         return None;
     };
     let (key_outcome, text, key_input) = key_flaw(key, ctx)?;
-    let keys: Vec<String> = path.steps[..at]
-        .iter()
-        .map_while(|step| match step {
-            Step::Key(k) => Some(k.clone()),
-            _ => None,
-        })
-        .collect();
-    let base = (!keys.is_empty()
-        && keys.len() == at
-        && matches!(path.start, path::Start::Subject | path::Start::Own))
-    .then(|| base_flaw(&path.start, &keys, tally, ctx))
-    .flatten();
+    let base = some_keys_before(&path.steps[..at])
+        .filter(|_| matches!(path.start, path::Start::Subject | path::Start::Own))
+        .and_then(|keys| base_flaw(&path.start, &keys, tally, ctx));
     Some(KeyBase {
         path: name::name(path),
         key: text,
@@ -243,14 +248,8 @@ pub fn base_of(path: &Path, item_keys: bool, ctx: &Ctx) -> Option<(String, Strin
         }
         _ => {}
     }
-    let keys: Vec<String> = path.steps[..at]
-        .iter()
-        .map_while(|step| match step {
-            Step::Key(k) => Some(k.clone()),
-            _ => None,
-        })
-        .collect();
-    if keys.len() != at || keys.is_empty() && !matches!(path.start, path::Start::Part(_)) {
+    let keys = keys_before(&path.steps[..at])?;
+    if keys.is_empty() && !matches!(path.start, path::Start::Part(_)) {
         return None;
     }
     if let Some((text, cause, input)) = base_flaw(&path.start, &keys, false, ctx) {
@@ -580,15 +579,8 @@ pub fn for_list(path: &Path, if_any: bool, ctx: &Ctx) -> Option<ForKey> {
         return None;
     };
     let (_, key_text, key) = key_flaw(key, ctx)?;
-    let keys: Vec<String> = path.steps[..at]
-        .iter()
-        .map_while(|step| match step {
-            Step::Key(k) => Some(k.clone()),
-            _ => None,
-        })
-        .collect();
     let mut base = None;
-    if !keys.is_empty() && keys.len() == at {
+    if let Some(keys) = some_keys_before(&path.steps[..at]) {
         base = base_flaw(&path.start, &keys, true, ctx);
         if base.is_none() && !if_any {
             let before = Path {
@@ -637,16 +629,7 @@ pub fn alias_base(path: &Path, ctx: &Ctx) -> Option<(String, String, Cause)> {
         return None;
     };
     let (_, key_text, _) = key_flaw(key, ctx)?;
-    let keys: Vec<String> = path.steps[..at]
-        .iter()
-        .map_while(|step| match step {
-            Step::Key(k) => Some(k.clone()),
-            _ => None,
-        })
-        .collect();
-    if keys.is_empty() || keys.len() != at {
-        return None;
-    }
+    let keys = some_keys_before(&path.steps[..at])?;
     let (start, _, _) = path::start_of(&path.start, ctx).ok()?;
     if start.is_null() {
         let named = name::name(&Path {
@@ -705,16 +688,7 @@ pub fn from_base(path: &Path, ctx: &Ctx) -> Option<(String, Cause)> {
         .steps
         .iter()
         .position(|step| matches!(step, Step::Ref(key) if key_flaw(key, ctx).is_some()))?;
-    let keys: Vec<String> = path.steps[..at]
-        .iter()
-        .map_while(|step| match step {
-            Step::Key(k) => Some(k.clone()),
-            _ => None,
-        })
-        .collect();
-    if keys.is_empty() || keys.len() != at {
-        return None;
-    }
+    let keys = some_keys_before(&path.steps[..at])?;
     base_flaw(&path.start, &keys, true, ctx).map(|(text, cause, _)| (text, cause))
 }
 
