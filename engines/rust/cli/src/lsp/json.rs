@@ -5,10 +5,8 @@ use std::ops::Range;
 const SPACE: &[char] = &[' ', '\t', '\n', '\r'];
 
 pub fn top_key(text: &str, key: &str) -> Option<Range<usize>> {
-    let members: BTreeMap<String, &RawValue> = serde_json::from_str(text).ok()?;
-    let value = members.get(key)?.get();
-    let start = value.as_ptr() as usize - text.as_ptr() as usize;
-    let name = text[..start]
+    let value = value_at(text, &[key])?;
+    let name = text[..value.start]
         .trim_end_matches(SPACE)
         .strip_suffix(':')?
         .trim_end_matches(SPACE)
@@ -26,10 +24,10 @@ pub fn top_key(text: &str, key: &str) -> Option<Range<usize>> {
         }
         end = quote;
     };
-    if value.starts_with(['{', '[']) {
+    if text[value.clone()].starts_with(['{', '[']) {
         Some(opening..name.len() + 1)
     } else {
-        Some(opening..start + value.len())
+        Some(opening..value.end)
     }
 }
 
