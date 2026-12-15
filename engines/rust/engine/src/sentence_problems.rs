@@ -69,6 +69,10 @@ impl Found {
     }
 }
 
+pub fn sentences(_policy: &Value) -> Vec<(String, s::LineKind)> {
+    Vec::new()
+}
+
 pub fn of(policy: &Value) -> Value {
     let mut found = Found {
         problems: Vec::new(),

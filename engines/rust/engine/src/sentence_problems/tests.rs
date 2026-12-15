@@ -151,3 +151,29 @@ fn a_name_with_a_slash_or_a_tilde_is_escaped_in_the_place() {
         json!("/requirements/a~1b/checks/c~0d")
     );
 }
+
+#[test]
+fn every_sentence_of_a_policy_is_listed_with_its_place_and_how_it_is_read() {
+    let mut policy = every_place();
+    policy["requirements"]["r"]["checks"]["c"] = json!({"assert": [true]});
+    let check = |place: &str| (place.to_string(), s::LineKind::Check);
+    let from = |place: &str| (place.to_string(), s::LineKind::From);
+    assert_eq!(
+        sentences(&policy),
+        [
+            check("/requirements/r/checks/a/any_of/one"),
+            check("/requirements/r/checks/a/any_of/two/0"),
+            check("/requirements/r/checks/a/any_of/two/1"),
+            check("/requirements/r/checks/b/assert/0"),
+            check("/requirements/r/checks/b/assert/1"),
+            ("/requirements/r/checks/b/for".to_string(), s::LineKind::For),
+            from("/subjects/s/from"),
+            from("/subjects/s/has/p"),
+            from("/subjects/s/has/q/from"),
+            from("/subjects/s/has/q/identified_by"),
+            from("/subjects/s/identified_by"),
+            ("/tests/examples/0/for".to_string(), s::LineKind::ExampleFor),
+            ("/tests/examples/0/when".to_string(), s::LineKind::When),
+        ]
+    );
+}
