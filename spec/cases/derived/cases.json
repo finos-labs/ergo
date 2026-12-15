@@ -38358,7 +38358,8 @@
           "message.items",
           "sentence.derived.count",
           "tally.whose",
-          "walk.every"
+          "walk.every",
+          "problems.all_said"
         ],
         "input": {
           "things": [
@@ -38610,7 +38611,7 @@
                 "locations": [
                   "$policy:/requirements/s/checks/every"
                 ],
-                "message": "",
+                "message": "$input.m is null",
                 "name": "every xs.v whose tags contains $input.m named by key exists"
               }
             ],
@@ -38638,7 +38639,7 @@
                 ]
               }
             ],
-            "message": "item 1 of xs: v is 1, which isn't an object; item 2 of xs: v is null, which isn't an object; item 3 of xs: v is missing",
+            "message": "$input.m is null; item 1 of xs: v is 1, which isn't an object; item 2 of xs: v is null, which isn't an object; item 3 of xs: v is missing",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -38735,7 +38736,7 @@
                 "locations": [
                   "$policy:/requirements/s/checks/some"
                 ],
-                "message": "",
+                "message": "$input.m is null",
                 "name": "some xs.v whose tags contains $input.m named by key exists"
               }
             ],
@@ -38763,7 +38764,7 @@
                 ]
               }
             ],
-            "message": "item 1 of xs: v is 1, which isn't an object; item 2 of xs: v is null, which isn't an object; item 3 of xs: v is missing",
+            "message": "$input.m is null; item 1 of xs: v is 1, which isn't an object; item 2 of xs: v is null, which isn't an object; item 3 of xs: v is missing",
             "passed": false,
             "requirement": "s",
             "subject": {
