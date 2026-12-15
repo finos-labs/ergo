@@ -370,8 +370,14 @@ _list_flaw(leaf, x) := {st} | _text_list_states(leaf.path, x) if {
 	leaf.op in _contain_ops
 	leaf.ignoring
 	_is_ref(leaf.values)
-	st := _text_ref_state(leaf.values.ref)
+	st := _text_wanted_state(leaf.values.ref)
 }
+
+_text_wanted_state(r) := "unusable" if {
+	not _ref_walks(r)
+	_ref_state(r) == "value"
+	_ref_read(r) == []
+} else := _text_ref_state(r)
 
 _text_side_states(p, x) := {st | st := _read_state(x, p); st != "value"} | {"unusable" |
 	v := _found(x, p)
