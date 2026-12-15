@@ -1212,7 +1212,7 @@ _text_list_names(check) := ({n |
 	walk(check, [_, x])
 	is_object(x)
 	x.ignoring
-	n := _text_list_name(x)
+	some n in _text_lists_of(x)
 } | {n |
 	walk(check, [_, x])
 	is_object(x)
@@ -1223,18 +1223,27 @@ _text_list_names(check) := ({n |
 	is_object(x)
 	x.ignoring
 	_alias_start(x.right)
-	n := _text_list_name(x)
+	some n in _text_lists_of(x)
 }
 
-_text_list_name(x) := _ref_label(x.values.ref) if {
-	x.op in _membership_ops
-	_is_ref(x.values)
+_text_lists_of(x) := {_ref_label(x.values.ref) | _is_ref(x.values)} if x.op in _membership_ops
+
+else := {_input_name(_as_subject_part(x.path)) | is_array(x.path)} | {_ref_label(x.values.ref) | _is_ref(x.values)} if x.op in _contain_ops
+
+else := {_input_name(_as_subject_part(side)) |
+	some side in [x.left, x.right]
+	is_array(side)
+	_text_list_side(x, side)
+} if x.op == "compare"
+
+_text_list_side(x, side) if {
+	side == x.right
+	x.cmp in _membership_ops | _all_cmps
 }
 
-_text_list_name(x) := _input_name(_as_subject_part(x.right)) if {
-	x.op == "compare"
-	x.cmp in _membership_ops
-	is_array(x.right)
+_text_list_side(x, side) if {
+	side == x.left
+	x.cmp in _list_left_cmps
 }
 
 _text_part_list_name(x) := n if {
