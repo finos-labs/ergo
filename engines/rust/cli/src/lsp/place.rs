@@ -43,6 +43,10 @@ pub fn byte_of_line_column(text: &str, line: usize, column: usize) -> usize {
     floor(text, (start + column.saturating_sub(1)).min(end))
 }
 
+pub fn char_range(text: &str, start: usize, end: usize) -> Range {
+    range(text, byte_of_char(text, start), byte_of_char(text, end))
+}
+
 pub fn rest_of_line(text: &str, start: usize) -> Range {
     range(text, start, line_end(text, start))
 }

@@ -80,13 +80,11 @@ pub fn top_key(text: &str, key: &str) -> Option<(usize, usize)> {
 }
 
 fn closing_quote(text: &str, start: usize, end: usize, quote: char) -> usize {
-    text.chars()
-        .skip(start)
-        .take(end - start)
-        .collect::<Vec<_>>()
-        .iter()
-        .rposition(|c| *c == quote)
-        .map_or(end, |at| start + at + 1)
+    (start..end)
+        .zip(text.chars().skip(start))
+        .filter(|(_, c)| *c == quote)
+        .last()
+        .map_or(end, |(at, _)| at + 1)
 }
 
 #[cfg(test)]

@@ -37,14 +37,10 @@ fn stop(format: Format, text: &str) -> Option<usize> {
 fn wrong_spec(text: &str, policy: &Value) -> Option<Diagnostic> {
     let message = ergo_spec_problem(policy)?;
     policy.get("ergo_spec")?;
-    let range = match yaml::top_key(text, "ergo_spec") {
-        Some((start, end)) => place::range(
-            text,
-            place::byte_of_char(text, start),
-            place::byte_of_char(text, end),
-        ),
-        None => place::rest_of_line(text, 0),
-    };
+    let range = yaml::top_key(text, "ergo_spec").map_or_else(
+        || place::rest_of_line(text, 0),
+        |(start, end)| place::char_range(text, start, end),
+    );
     Some(Diagnostic { range, message })
 }
 
