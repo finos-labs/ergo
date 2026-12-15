@@ -2436,6 +2436,68 @@ fn a_field_of_the_subject_after_contains_ignoring_case_that_isnt_text_is_a_root_
 }
 
 #[test]
+fn a_ref_after_contains_ignoring_case_or_a_piece_of_followed_by_that_isnt_text_is_a_root_said_whatever_the_list_holds()
+ {
+    for (assertion, said) in [
+        (
+            "p.f contains $params.r ignoring case",
+            "$params.r is 3, which isn't text",
+        ),
+        (
+            "p.f does not contain $params.r ignoring case",
+            "$params.r is 3, which isn't text",
+        ),
+        (
+            "p.f contains \"a\" followed by $params.r ignoring case",
+            "$params.r is 3, which isn't text",
+        ),
+        (
+            "p.f does not contain \"a\" followed by r ignoring case",
+            "r is 3, which isn't text",
+        ),
+        (
+            "p.f starts with \"a\" followed by $params.r ignoring case",
+            "$params.r is 3, which isn't text",
+        ),
+        (
+            "p.f starts with \"a\" followed by $params.r",
+            "$params.r is 3, which isn't text",
+        ),
+        (
+            "p.f is \"a\" followed by r",
+            "r is 3, which isn't text",
+        ),
+        (
+            "p.f contains \"a\" followed by $params.r",
+            "$params.r is 3, which isn't text",
+        ),
+    ] {
+        for prs in [json!([]), json!([{"f": "a"}])] {
+            assert_eq!(
+                for_roots(
+                    "every prs, if any, as p",
+                    &[assertion],
+                    json!({"prs": prs, "r": 3}),
+                    json!({"r": 3}),
+                ),
+                said,
+                "{assertion} {prs}"
+            );
+        }
+        assert_eq!(
+            for_roots(
+                "every prs, if any, as p",
+                &[assertion],
+                json!({"prs": [], "r": "a"}),
+                json!({"r": "a"}),
+            ),
+            "",
+            "{assertion}"
+        );
+    }
+}
+
+#[test]
 fn root_clauses_say_each_sentences_roots_in_turn() {
     assert_eq!(
         for_roots(
