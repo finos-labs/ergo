@@ -839,6 +839,35 @@ test_the_parent_works_out_once_a_for_sentence_that_reads_neither_the_subject_nor
 	shared.lines[1][[false, []]] != []
 }
 
+test_a_for_sentence_that_walks_builds_its_line_from_the_one_walk_it_is_given if {
+	check := ergo._s_written_check({"for": "every ys as y", "assert": ["every xs.v is at most y.n"]})
+	c := check.checks[0]
+	failed := {"xs": [{"v": 1}, {"v": 5}], "ys": [{"n": 2}]}
+	held := {"xs": [{"v": 1}], "ys": [{"n": 2}]}
+	at_failed := ergo._bound({"ergo/subject": failed, "$at": {"names": {}}}, "y", {"n": 2}, "/ys/0")
+	at_held := ergo._bound({"ergo/subject": held, "$at": {"names": {}}}, "y", {"n": 2}, "/ys/0")
+	r := ergo._walk_row(c, failed) with input as {"ergo/names": at_failed}
+	ergo._for_check_lines(check, held, at_held, {}, 0, c) == []
+	[line] := ergo._for_walk_line(check, 0, c, held, r) with input as {"ergo/names": at_held}
+	line.cause == r.cause
+	line.assertion == "every xs.v is at most y.n"
+	[[i.name, i.value] | some i in line.inputs] == [[x.name, x.value] | some x in r.inputs]
+	[5] in [i.value | some i in line.inputs]
+	line.msg == ergo._m_walk_sentence(c, held, r.cause, r) with input as {"ergo/names": at_held}
+	ergo._for_walk_line(check, 0, c, failed, object.union(r, {"cause": "satisfied"})) == [] with input as {"ergo/names": at_failed}
+}
+
+test_a_for_sentence_that_walks_takes_its_line_from_one_walk_of_its_binding if {
+	check := ergo._s_written_check({"for": "every ys as y", "assert": ["every xs.v is at most y.n"]})
+	c := check.checks[0]
+	every subj in [{"xs": [{"v": 1}, {"v": 5}], "ys": [{"n": 2}]}, {"xs": [{"v": "s"}], "ys": [{"n": 2}]}, {"xs": [], "ys": [{"n": 2}]}, {"ys": [{"n": 2}]}] {
+		names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "y", {"n": 2}, "/ys/0")
+		r := ergo._walk_row(c, subj) with input as {"ergo/names": names}
+		r.cause != "satisfied"
+		ergo._for_check_lines(check, subj, names, {}, 0, c) == ergo._for_walk_line(check, 0, c, subj, r) with input as {"ergo/names": names}
+	}
+}
+
 _shared_pr := {"commits": [{"timestamp": 2}], "approvers": [{"timestamp": 1}]}
 
 _shared_check := {
