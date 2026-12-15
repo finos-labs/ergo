@@ -25873,5 +25873,436 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a field before contains that can't be used, beside a value after the phrase that can't be read, ignoring case",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "a": "labels contains want ignoring case",
+            "b": "labels contains all of $params.need ignoring case",
+            "c": "labels contains \"B\" followed by rest ignoring case"
+          }
+        }
+      }
+    },
+    "params": {},
+    "cases": [
+      {
+        "description": "lists the field that isn't a list as unusable, though the value that is missing decides the row",
+        "rules": [
+          "row.parts.outcome",
+          "contains.value",
+          "text.not_text"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "labels": "bug"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "a",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "unusable",
+                    "value": "bug"
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "want",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/a"
+                ],
+                "message": "want is missing",
+                "name": "labels contains want ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "unusable",
+                "value": "bug"
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "want",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "want is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "b",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "unusable",
+                    "value": "bug"
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.need",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/b"
+                ],
+                "message": "$params.need is missing",
+                "name": "labels contains all of $params.need ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "unusable",
+                "value": "bug"
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.need",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.need is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "unusable",
+                    "value": "bug"
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "rest",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "rest is missing",
+                "name": "labels contains \"B\" followed by rest ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "unusable",
+                "value": "bug"
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "rest",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "rest is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "lists the field that isn't a list as unusable, though the value that is null decides the row",
+        "rules": [
+          "row.parts.outcome",
+          "contains.value",
+          "text.not_text"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "labels": {
+                "a": "bug"
+              },
+              "want": null,
+              "rest": null
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "a",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "unusable",
+                    "value": {
+                      "a": "bug"
+                    }
+                  },
+                  {
+                    "locations": [
+                      "/things/0/want"
+                    ],
+                    "name": "want",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/a"
+                ],
+                "message": "want is null",
+                "name": "labels contains want ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "unusable",
+                "value": {
+                  "a": "bug"
+                }
+              },
+              {
+                "locations": [
+                  "/things/0/want"
+                ],
+                "name": "want",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "want is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "b",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "unusable",
+                    "value": {
+                      "a": "bug"
+                    }
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.need",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/b"
+                ],
+                "message": "$params.need is missing",
+                "name": "labels contains all of $params.need ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "unusable",
+                "value": {
+                  "a": "bug"
+                }
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.need",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.need is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/labels"
+                    ],
+                    "name": "labels",
+                    "outcome": "unusable",
+                    "value": {
+                      "a": "bug"
+                    }
+                  },
+                  {
+                    "locations": [
+                      "/things/0/rest"
+                    ],
+                    "name": "rest",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "rest is null",
+                "name": "labels contains \"B\" followed by rest ignoring case"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/labels"
+                ],
+                "name": "labels",
+                "outcome": "unusable",
+                "value": {
+                  "a": "bug"
+                }
+              },
+              {
+                "locations": [
+                  "/things/0/rest"
+                ],
+                "name": "rest",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "rest is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
