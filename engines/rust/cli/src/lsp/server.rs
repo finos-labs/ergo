@@ -1,10 +1,12 @@
+use super::completion;
 use super::diagnostics;
 use super::format;
 use super::protocol::{
-    self, Document, INVALID_REQUEST, METHOD_NOT_FOUND, PARSE_ERROR, SERVER_NOT_INITIALIZED, error,
-    is_id, result,
+    self, Document, INVALID_PARAMS, INVALID_REQUEST, METHOD_NOT_FOUND, PARSE_ERROR,
+    SERVER_NOT_INITIALIZED, error, is_id, result,
 };
 use serde_json::Value;
+use std::collections::HashMap;
 
 #[derive(Debug, Default, PartialEq)]
 pub struct Step {
@@ -24,6 +26,7 @@ enum State {
 #[derive(Debug, Default)]
 pub struct Server {
     state: State,
+    documents: HashMap<String, String>,
 }
 
 impl Server {
@@ -46,7 +49,9 @@ impl Server {
         let id = object.get("id");
         let method = object.get("method").and_then(Value::as_str);
         match (id, method) {
-            (Some(id), Some(method)) if is_id(id) => self.request(id.clone(), method),
+            (Some(id), Some(method)) if is_id(id) => {
+                self.request(id.clone(), method, object.get("params"))
+            }
             (Some(_), Some(_)) => reply(error(
                 Value::Null,
                 INVALID_REQUEST,
@@ -68,7 +73,7 @@ impl Server {
         if self.state == State::ShutDown { 0 } else { 1 }
     }
 
-    fn request(&mut self, id: Value, method: &str) -> Step {
+    fn request(&mut self, id: Value, method: &str, params: Option<&Value>) -> Step {
         match (self.state, method) {
             (State::Waiting, "initialize") => {
                 self.state = State::Running;
@@ -89,6 +94,7 @@ impl Server {
                 self.state = State::ShutDown;
                 reply(result(id, Value::Null))
             }
+            (State::Running, "textDocument/completion") => self.complete(id, params),
             (State::Running, _) => reply(error(
                 id,
                 METHOD_NOT_FOUND,
@@ -112,12 +118,45 @@ impl Server {
             return Step::default();
         }
         match protocol::document(method, params) {
-            Some(document) => publish(&document).map_or_else(Step::default, reply),
+            Some(document) => {
+                self.keep(&document);
+                publish(&document).map_or_else(Step::default, reply)
+            }
             None => Step {
                 logs: vec![format!("ergo lsp: can't read the params of {method}")],
                 ..Step::default()
             },
         }
+    }
+}
+
+impl Server {
+    fn keep(&mut self, document: &Document) {
+        if format::of_uri(document.uri).is_none() {
+            return;
+        }
+        match document.text {
+            Some(text) => self
+                .documents
+                .insert(document.uri.to_string(), text.to_string()),
+            None => self.documents.remove(document.uri),
+        };
+    }
+
+    fn complete(&self, id: Value, params: Option<&Value>) -> Step {
+        let Some((uri, cursor)) = protocol::cursor(params) else {
+            return reply(error(
+                id,
+                INVALID_PARAMS,
+                "can't read the params of textDocument/completion",
+            ));
+        };
+        let found = format::of_uri(uri)
+            .zip(self.documents.get(uri))
+            .map_or_else(Vec::new, |(format, text)| {
+                completion::at(format, text, cursor)
+            });
+        reply(result(id, protocol::items(&found)))
     }
 }
 
