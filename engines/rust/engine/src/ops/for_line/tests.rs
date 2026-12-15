@@ -6842,3 +6842,69 @@ fn a_tally_of_a_field_of_a_list_whose_whose_reads_the_alias_shows_the_whole_list
         );
     }
 }
+
+#[test]
+fn a_sort_key_with_the_ignoring_words_is_the_prepared_text() {
+    let case = Some(super::super::compare::Ignoring {
+        case: true,
+        spaces: false,
+    });
+    let both = Some(super::super::compare::Ignoring {
+        case: true,
+        spaces: true,
+    });
+    let key = |value: Value, ignoring| match super::sort_key(&value, true, ignoring) {
+        Some(super::Key::Text(text)) => text,
+        _ => panic!("the key isn't text"),
+    };
+    assert_eq!(key(json!(" Zoe"), case), " zoe");
+    assert_eq!(key(json!(" Zoe "), both), "zoe");
+    assert_eq!(key(json!("\u{212a}"), case), "k");
+    assert_eq!(
+        key(json!("\u{3a3}\u{391}\u{3a3}"), case),
+        "\u{3c3}\u{3b1}\u{3c3}"
+    );
+    assert!(super::sort_key(&json!(7), true, case).is_none());
+}
+
+#[test]
+fn a_pick_sorted_alphabetically_with_the_ignoring_words_orders_the_prepared_names_and_ties_on_the_same_one()
+ {
+    let subject = json!({"xs": [{"n": "Zoe"}, {"n": "adam"}, {"n": "Bob"}]});
+    for (line, wanted) in [
+        (
+            "first of xs sorted by n alphabetically ignoring case as x",
+            "adam",
+        ),
+        (
+            "last of xs sorted by n alphabetically ignoring case as x",
+            "Zoe",
+        ),
+        (
+            "item 2 of xs sorted by n alphabetically ignoring case as x",
+            "Bob",
+        ),
+    ] {
+        assert_eq!(
+            cause(line, json!(format!("x.n is \"{wanted}\"")), subject.clone()),
+            "satisfied",
+            "{line}"
+        );
+    }
+    assert_eq!(
+        cause(
+            "first of xs sorted by n alphabetically ignoring case as x",
+            json!("x exists"),
+            json!({"xs": [{"n": "Zoe"}, {"n": "adam"}, {"n": "Adam"}]})
+        ),
+        "ambiguous"
+    );
+    assert_eq!(
+        cause(
+            "first of xs sorted by n alphabetically ignoring surrounding spaces as x",
+            json!("x exists"),
+            json!({"xs": [{"n": "adam "}, {"n": "adam"}, {"n": "bob"}]})
+        ),
+        "ambiguous"
+    );
+}
