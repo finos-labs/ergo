@@ -34,18 +34,16 @@ pub fn serve(input: &mut impl BufRead, output: &mut impl Write, log: &mut impl W
         let body = match frame::read(input) {
             Ok(Frame::Body(body)) => body,
             Ok(Frame::NoLength) => {
-                let _ = writeln!(
+                write_log(
                     log,
-                    "ergo lsp: skipped a message without a Content-Length header"
+                    "ergo lsp: skipped a message without a Content-Length header",
                 );
                 continue;
             }
             Ok(Frame::End) | Err(_) => return server.code_at_end(),
         };
         let step = server.handle(&body);
-        for line in &step.logs {
-            let _ = writeln!(log, "{line}");
-        }
+        step.logs.iter().for_each(|line| write_log(log, line));
         for reply in &step.replies {
             if frame::write(output, reply).is_err() {
                 return server.code_at_end();
@@ -55,6 +53,10 @@ pub fn serve(input: &mut impl BufRead, output: &mut impl Write, log: &mut impl W
             return code;
         }
     }
+}
+
+fn write_log(log: &mut impl Write, line: &str) {
+    let _ = writeln!(log, "{line}");
 }
 
 #[cfg(test)]
