@@ -673,7 +673,7 @@ impl For {
     fn candidates<'a>(&self, depth: usize, ctx: &Ctx<'a>) -> Cands<'a> {
         let item = &self.items[depth];
         let outer = outer_ctx(ctx);
-        let (if_any, empty_ok) = match &item.how {
+        let (if_any, positioned) = match &item.how {
             How::Every { if_any } | How::Some { if_any } => (*if_any, false),
             How::Pick { .. } => (false, true),
         };
@@ -682,8 +682,8 @@ impl For {
             &outer,
             Options {
                 if_any,
-                empty_adds_nothing: empty_ok,
-                positioned: empty_ok,
+                empty_adds_nothing: positioned,
+                positioned,
             },
         );
         if let Some(outcome) = walked.unreadable {
