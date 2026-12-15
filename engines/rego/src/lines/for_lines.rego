@@ -1209,7 +1209,6 @@ _for_check_lines(check, subj, names, known, i, c) := ls if {
 	o := _m_own_msg(check, c, said.msg, [read, subj, cause]) with input as {"ergo/names": names}
 ] if {
 	_walks(c)
-	not _derived_once(c)
 } else := [object.union({"assertion": check.assertions[i], "cause": cause, "inputs": _for_line_inputs(check, c, o.read), "msg": [_m_aliased(x) | some x in m]}, object.remove(o, ["read"])) |
 	cause := _for_cause(c, subj, {}) with input as {"ergo/names": names}
 	cause != "satisfied"
