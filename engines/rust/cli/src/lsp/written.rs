@@ -1,22 +1,80 @@
 use super::format::Format;
+use super::json;
+use super::place::byte_of_char;
+use super::scalar;
+use ergo_policy_engine::yaml;
+use std::ops::Range;
 
-pub struct Scalars;
+pub struct Scalars<'a> {
+    format: Format,
+    text: &'a str,
+    yaml: Option<yaml::Scalars>,
+}
 
-impl Scalars {
-    pub fn read(_format: Format, _text: &str) -> Scalars {
-        Scalars
+impl<'a> Scalars<'a> {
+    pub fn read(format: Format, text: &'a str) -> Scalars<'a> {
+        let yaml = match format {
+            Format::Yaml => yaml::scalars(text),
+            Format::Json => None,
+        };
+        Scalars { format, text, yaml }
     }
 
-    pub fn sentence(&self, _place: &str, _sentence: &str) -> Sentence {
-        Sentence
+    fn span(&self, keys: &[&str]) -> Option<Range<usize>> {
+        match self.format {
+            Format::Yaml => {
+                let span = self.yaml.as_ref()?.at(keys)?;
+                Some(byte_of_char(self.text, span.start)..byte_of_char(self.text, span.end))
+            }
+            Format::Json => json::value_at(self.text, keys),
+        }
+    }
+
+    pub fn sentence(&self, place: &str, sentence: &str) -> Sentence {
+        let keys: Vec<String> = place
+            .split('/')
+            .skip(1)
+            .map(|key| key.replace("~1", "/").replace("~0", "~"))
+            .collect();
+        let keys: Vec<&str> = keys.iter().map(String::as_str).collect();
+        let Some(span) = self.span(&keys) else {
+            return Sentence::first(self.text, 0);
+        };
+        match scalar::decoded(&self.text[span.clone()]) {
+            Some((decoded, at)) if decoded.trim() == sentence.trim() => {
+                let lead = decoded.chars().count() - decoded.trim_start().chars().count();
+                Sentence {
+                    at: at[lead..].iter().map(|at| span.start + at).collect(),
+                    ..Sentence::first(self.text, span.start)
+                }
+            }
+            _ => Sentence::first(self.text, span.start),
+        }
     }
 }
 
-pub struct Sentence;
+pub struct Sentence {
+    at: Vec<usize>,
+    first: (usize, usize),
+}
 
 impl Sentence {
-    pub fn bytes(&self, _from: usize, _to: usize) -> (usize, usize) {
-        (0, 0)
+    fn first(text: &str, start: usize) -> Sentence {
+        let end = text[start..]
+            .chars()
+            .next()
+            .map_or(start, |c| start + c.len_utf8());
+        Sentence {
+            at: Vec::new(),
+            first: (start, end),
+        }
+    }
+
+    pub fn bytes(&self, from: usize, to: usize) -> (usize, usize) {
+        match (self.at.get(from), self.at.get(to)) {
+            (Some(&start), Some(&end)) if start <= end => (start, end),
+            _ => self.first,
+        }
     }
 }
 
