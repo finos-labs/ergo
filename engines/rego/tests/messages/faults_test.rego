@@ -89,3 +89,8 @@ test_the_input_and_the_params_said_beside_each_other_are_clauses if {
 	ergo._m_params_beside_input(c) == [input_clause, params_clause] with data.ergo_params as 3 with data.ergo_document as [1]
 	ergo._m_params_break(["$$params", "m"]) == ["$params is 3, which isn't an object"] with data.ergo_params as 3
 }
+
+test_an_empty_list_after_contains_all_of_ignoring_case_isnt_a_list_with_at_least_one_value if {
+	ergo._m_text_right_kind("excludes_all", []) == "a list with at least one value"
+	ergo._message({"op": "compare", "left": ["labels"], "cmp": "includes_all", "right": ["wl"], "ignoring": "case"}, {"labels": ["a"], "wl": []}, "unusable") == "wl is [], which isn't a list with at least one value"
+}

@@ -40,4 +40,3 @@ test_a_named_by_ref_prints_as_written_whatever_name_it_starts_with if {
 	ergo._s_ref_text({"start": "$G", "steps": []}) == "$G"
 	ergo._for_line(`last of xs sorted by m[$G][sha] named by $Z.y ignoring case as c`).problems[0] == `"sorted by" can't take "ignoring case": to put text in order, write "sorted by m named by $G named by sha named by $Z.y alphabetically ignoring case"`
 }
-
