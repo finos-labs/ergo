@@ -1277,29 +1277,36 @@ ergo: the ergo.rego at ergo.rego refuses the policy file old.yaml: policy ergo_s
 
 `ergo lsp` is a language server: your editor starts it and talks to it over standard input and output, as the [Language Server Protocol](https://microsoft.github.io/language-server-protocol/) says. It reads files named `*.ergo.yaml`, `*.ergo.yml` and `*.ergo.json`, and nothing else. Today it underlines two things, in the words `ergo` uses:
 
-- YAML or JSON that doesn't parse, from where the parser stopped, with the message `ergo report` prints after the file's name, like `isn't valid YAML: while parsing a block mapping, did not find expected key at byte 43 line 4 column 2`.
-- An `ergo_spec` that isn't the spec version this `ergo` follows, on its line, with the engine's problem, like `unsupported version v0.8, expected v0.10`.
+- YAML or JSON that `ergo` can't read, from the place the message names, with the message `ergo report` prints after the file's name, like `isn't valid YAML: while parsing a block mapping, did not find expected key at byte 43 line 4 column 2`.
+- An `ergo_spec` that isn't the spec version this `ergo` follows, on its line or on the merge key that brings it in, with the engine's problem, like `unsupported version v0.8, expected v0.10`. A missing `ergo_spec`, an empty file and a list at the top get no underline yet, but `ergo report` fails them.
 
-It is experimental, so what it does may change. Sentences, keys and completion come later.
+Sentences, keys and completion come later.
 
 A server follows one spec version, the one of the `ergo` it is part of. When the editor connects, the server says which: `serverInfo` holds the name `ergo` and its version, and `capabilities.experimental.ergo` holds `spec`, the spec version, and `version`. So start the `ergo` your CI runs. When two projects follow different spec versions, set the command for each project.
 
 In Neovim 0.11, add this to your config:
 
 ```lua
+vim.o.exrc = true
 vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
   pattern = { "*.ergo.yaml", "*.ergo.yml", "*.ergo.json" },
   callback = function(args)
     vim.lsp.start({
       name = "ergo",
-      cmd = { "ergo", "lsp" },
+      cmd = vim.g.ergo_lsp_cmd or { "ergo", "lsp" },
       root_dir = vim.fs.root(args.buf, { ".git" }),
     }, { bufnr = args.buf })
   end,
 })
 ```
 
-For one project, put the same lines in a `.nvim.lua` at its root, with the path of its `ergo` in place of `"ergo"`, and turn on `exrc` (see `:help exrc`).
+It starts the `ergo` on your `PATH`. For a project with its own `ergo`, put one line in a `.nvim.lua` at the root of the project, with the path of that `ergo`, and open Neovim there. Neovim asks once whether to trust the file (see `:help exrc`).
+
+```lua
+vim.g.ergo_lsp_cmd = { "/path/to/project/bin/ergo", "lsp" }
+```
+
+Don't copy the whole config into `.nvim.lua`: Neovim then reuses the server your config started first, so the project's `ergo` never starts.
 
 Any other editor with LSP support works the same way: give it `ergo lsp` as the command of the server for those three file patterns.
 
