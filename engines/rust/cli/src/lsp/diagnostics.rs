@@ -57,6 +57,10 @@ fn stretch(sentence: &str, column: Option<u64>) -> (usize, usize) {
         return (0, chars.len());
     };
     let start = column.saturating_sub(1).min(chars.len());
+    if start == chars.len() {
+        let last = chars.iter().rposition(|c| *c == ' ').map_or(0, |at| at + 1);
+        return (last, chars.len());
+    }
     let end = match chars.get(start) {
         Some(&quote) if quote == '"' || quote == '\'' => closing(&chars, start, quote),
         _ => chars[start..]
