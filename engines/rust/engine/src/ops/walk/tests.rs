@@ -806,10 +806,16 @@ fn whose_roots_said(sentence: &str, params: Value) -> Vec<(Cause, String)> {
     let subject = json!({"items": []});
     let input = json!({});
     let context = ctx(&subject, &input, Some(&params));
-    whose_roots(&walk_check, &outer(&context), false)
-        .into_iter()
-        .map(|root| (root.cause, root.text))
-        .collect()
+    let outer = outer(&context);
+    whose_roots(
+        &walk_check,
+        &outer,
+        false,
+        &keyed_whose_roots(&walk_check, &outer),
+    )
+    .into_iter()
+    .map(|root| (root.cause, root.text))
+    .collect()
 }
 
 #[test]
@@ -879,7 +885,9 @@ fn a_part_read_through_the_items_own_key_on_the_value_side_of_a_whose_is_read_be
                 subject["c"] = part.clone();
             }
             let context = ctx(&subject, &input, Some(&params));
-            let roots = whose_roots(&walk_check, &outer(&context), false);
+            let outer = outer(&context);
+            let keyed = keyed_whose_roots(&walk_check, &outer);
+            let roots = whose_roots(&walk_check, &outer, false, &keyed);
             let got: Vec<(Cause, &str)> =
                 roots.iter().map(|r| (r.cause, r.text.as_str())).collect();
             assert_eq!(got, said, "{sentence} {part:?}");
@@ -3246,7 +3254,8 @@ fn a_root_read_through_the_items_key_is_read_before_any_item_when_the_list_is_em
         (json!({"m": {}}), vec![]),
     ] {
         let context = ctx(&subject, &input, Some(&params));
-        let roots = whose_roots(&walk, &outer(&context), false);
+        let outer = outer(&context);
+        let roots = whose_roots(&walk, &outer, false, &keyed_whose_roots(&walk, &outer));
         let got: Vec<(Cause, &str)> = roots.iter().map(|r| (r.cause, r.text.as_str())).collect();
         assert_eq!(got, said, "{params}");
     }

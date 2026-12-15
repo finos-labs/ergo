@@ -2059,7 +2059,8 @@ fn read_row(walk: &Walk, ctx: &Ctx) -> Run {
         }
         _ => walked,
     };
-    let outside = with_keyed_root_states(walk, &outer, outside_inputs(walk, &outer));
+    let keyed = keyed_whose_roots(walk, &outer);
+    let outside = with_keyed_root_states(&keyed, outside_inputs(walk, &outer));
     if let Some(outcome) = walked.unreadable {
         let mut inputs = vec![Input {
             name: walked.name.clone(),
@@ -2122,7 +2123,7 @@ fn read_row(walk: &Walk, ctx: &Ctx) -> Run {
             .map(|f| walked_clause(&walked, f))
             .collect();
         let mut roots = key_root;
-        once(&mut roots, whose_roots(walk, &outer, true));
+        once(&mut roots, whose_roots(walk, &outer, true, &keyed));
         once(&mut roots, message::root_clauses(&[&walk.leaf()], &outer));
         let (cause, mut parts) = row_clauses(roots, list, items);
         and_walked_roots(walk, &outer, &mut parts);
@@ -2166,7 +2167,7 @@ fn read_row(walk: &Walk, ctx: &Ctx) -> Run {
     let roots = if settled == Cause::Satisfied && walk.quantifier == Quantifier::Some {
         Vec::new()
     } else {
-        let mut roots = whose_roots(walk, &outer, settled != Cause::Satisfied);
+        let mut roots = whose_roots(walk, &outer, settled != Cause::Satisfied, &keyed);
         let flawed = walk.check.flawed(&outer) && roots.is_empty();
         let text_beside_list = said
             .iter()
@@ -2282,13 +2283,13 @@ fn read_row(walk: &Walk, ctx: &Ctx) -> Run {
     }
 }
 
-fn whose_roots(walk: &Walk, outer: &Ctx, failing: bool) -> Vec<Clause> {
+fn whose_roots(walk: &Walk, outer: &Ctx, failing: bool, keyed: &[Clause]) -> Vec<Clause> {
     let whose: Vec<&Check> = walk.whose.iter().collect();
     let mut roots = message::side_root_clauses(&whose, outer);
     if failing {
         once(&mut roots, message::root_clauses(&whose, outer));
     }
-    once(&mut roots, keyed_whose_roots(walk, outer));
+    once(&mut roots, keyed.to_vec());
     roots
 }
 
@@ -2301,8 +2302,8 @@ fn keyed_whose_roots(walk: &Walk, outer: &Ctx) -> Vec<Clause> {
         .collect()
 }
 
-fn with_keyed_root_states(walk: &Walk, outer: &Ctx, mut inputs: Vec<Input>) -> Vec<Input> {
-    for root in keyed_whose_roots(walk, outer) {
+fn with_keyed_root_states(keyed: &[Clause], mut inputs: Vec<Input>) -> Vec<Input> {
+    for root in keyed {
         for input in inputs.iter_mut().filter(|input| input.name == root.name) {
             if let Some(state) = super::key_base::worse_state(input.state, root.cause) {
                 input.state = state;
