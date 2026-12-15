@@ -202,7 +202,11 @@ _s_step_text(s) := concat("", ["[", _json_text(s.index), "]"]) if {
 	"index" in object.keys(s)
 }
 
-_s_ref_text(r) := concat("", ["$", r.start, ".", _s_key_text(r.steps[0])]) if "start" in object.keys(r)
+_s_ref_text(r) := concat("", [_s_ref_start(r.start), concat("", [concat("", [".", _s_key_text(k)]) | some k in r.steps])]) if "start" in object.keys(r)
+
+_s_ref_start(start) := start if startswith(start, "$")
+
+else := concat("", ["$", start])
 
 _s_ref_text(r) := r.steps[0] if not "start" in object.keys(r)
 
