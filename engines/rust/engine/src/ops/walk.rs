@@ -2059,7 +2059,7 @@ fn read_row(walk: &Walk, ctx: &Ctx) -> Run {
         }
         _ => walked,
     };
-    let outside = outside_inputs(walk, &outer);
+    let outside = with_keyed_root_states(walk, &outer, outside_inputs(walk, &outer));
     if let Some(outcome) = walked.unreadable {
         let mut inputs = vec![Input {
             name: walked.name.clone(),
@@ -2288,14 +2288,28 @@ fn whose_roots(walk: &Walk, outer: &Ctx, failing: bool) -> Vec<Clause> {
     if failing {
         once(&mut roots, message::root_clauses(&whose, outer));
     }
-    let keyed = whose
+    once(&mut roots, keyed_whose_roots(walk, outer));
+    roots
+}
+
+fn keyed_whose_roots(walk: &Walk, outer: &Ctx) -> Vec<Clause> {
+    walk.whose
         .iter()
-        .flat_map(|check| super::lists::read_paths(check))
+        .flat_map(super::lists::read_paths)
         .filter_map(|path| super::key_base::base_of(path, true, outer))
         .map(|(name, text, cause)| Clause::root(&name, cause, text))
-        .collect();
-    once(&mut roots, keyed);
-    roots
+        .collect()
+}
+
+fn with_keyed_root_states(walk: &Walk, outer: &Ctx, mut inputs: Vec<Input>) -> Vec<Input> {
+    for root in keyed_whose_roots(walk, outer) {
+        for input in inputs.iter_mut().filter(|input| input.name == root.name) {
+            if let Some(state) = super::key_base::worse_state(input.state, root.cause) {
+                input.state = state;
+            }
+        }
+    }
+    inputs
 }
 
 fn and_walked_roots(walk: &Walk, outer: &Ctx, parts: &mut Vec<Clause>) {
