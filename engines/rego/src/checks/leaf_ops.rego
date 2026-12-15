@@ -527,7 +527,9 @@ _unusable(leaf, x) if {
 	not _items_fit(v, _leaf_wants(leaf))
 }
 
-_unusable(leaf, _) if {
+_unusable(leaf, _) if _unfit_text_value(leaf)
+
+_unfit_text_value(leaf) if {
 	leaf.op in _single_contain_ops
 	leaf.ignoring
 	v := _arg(leaf.value)

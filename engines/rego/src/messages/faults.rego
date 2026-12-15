@@ -402,7 +402,11 @@ _m_fault(subj, check) := [f | some g in array.concat(_m_fault_groups_early(subj,
 
 _m_fault_groups_early(subj, check) := [_m_fault_1(subj, check), _m_fault_2(subj, check), _m_fault_3(subj, check), _m_fault_4(subj, check), _m_fault_5(subj, check), _m_fault_6(subj, check)]
 
-_m_fault_groups_late(subj, check) := [_m_fault_7(subj, check), _m_fault_8(subj, check), _m_fault_9(subj, check), _m_fault_10(subj, check), _m_fault_11(subj, check), _m_ref_list_fault(check)]
+_m_fault_groups_late(subj, check) := [_m_fault_7(subj, check), _m_fault_8(subj, check), _m_fault_9(subj, check), _m_fault_10(subj, check), _m_fault_11(subj, check), _m_ref_list_fault(check), _m_text_value_fault(check)]
+
+_m_text_value_fault(check) := [[check.value, "text"]] if _unfit_text_value(check)
+
+else := []
 
 _m_fault_1(subj, check) := [[check.path, "a number"]] if {
 	check.op in _range_ops
