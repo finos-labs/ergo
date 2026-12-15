@@ -98,6 +98,11 @@ impl Scalars {
             _ => None,
         }
     }
+
+    /// Where the last key of `keys` is written as a key of its mapping, in characters from the start of the text given to [scalars]: from its first character, a quote included, to its last. The keys before it lead to its mapping as in [Scalars::at]. It gives none when `keys` is empty or leads nowhere, when the last one is an item of a list, and for a key a merge key brings in or an alias written as a key. The last of a repeated key counts. For `"r:\n  c: x is 1\n"` and `["r", "c"]` it is `5..6`.
+    pub fn key(&self, _keys: &[&str]) -> Option<Range<usize>> {
+        None
+    }
 }
 
 fn places(root: &Rc<Tree>, padded: &Padded) -> Vec<Place> {

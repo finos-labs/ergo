@@ -265,3 +265,43 @@ fn there_is_no_scalar_at_a_mapping_a_missing_key_or_in_yaml_that_does_not_read()
     assert_eq!(scalar("c: [1]\n", &["c", "x"]), None);
     assert!(scalars("c: [\n").is_none());
 }
+
+fn key(text: &str, keys: &[&str]) -> Option<std::ops::Range<usize>> {
+    scalars(text)?.key(keys)
+}
+
+#[test]
+fn a_key_spans_where_it_is_written_counted_in_characters_at_any_depth() {
+    let text = "d: 🍵\nr:\n  c: x is 1\n  'q k': {a: 1}\n";
+    assert_eq!(key(text, &["d"]), Some(0..1));
+    assert_eq!(key(text, &["r"]), Some(5..6));
+    assert_eq!(key(text, &["r", "c"]), Some(10..11));
+    assert_eq!(key(text, &["r", "q k"]), Some(22..27));
+    assert_eq!(key(text, &["r", "q k", "a"]), Some(30..31));
+}
+
+#[test]
+fn a_key_in_a_flow_mapping_or_a_list_spans_where_it_is_written() {
+    assert_eq!(key("c: {d: 1, 'e': 2}\n", &["c", "d"]), Some(4..5));
+    assert_eq!(key("c: {d: 1, 'e': 2}\n", &["c", "e"]), Some(10..13));
+    assert_eq!(key("l:\n  - a: 1\n", &["l", "0", "a"]), Some(7..8));
+}
+
+#[test]
+fn a_key_written_twice_is_the_last_one_as_parse_reads_it() {
+    assert_eq!(key("c: a\nc: bb\n", &["c"]), Some(5..6));
+}
+
+#[test]
+fn a_key_after_a_quoted_value_indented_again_is_counted_in_the_text_as_written() {
+    assert_eq!(key("x: \"a\nb\"\nc: dd\n", &["c"]), Some(9..10));
+}
+
+#[test]
+fn there_is_no_key_for_an_item_a_missing_key_a_merged_key_or_an_alias_key() {
+    assert_eq!(key("l: [1]\n", &["l", "0"]), None);
+    assert_eq!(key("c: 1\n", &["e"]), None);
+    assert_eq!(key("c: 1\n", &[]), None);
+    assert_eq!(key("base: &b {c: 1}\nr:\n  <<: *b\n", &["r", "c"]), None);
+    assert_eq!(key("a: &k x\nm:\n  *k : 1\n", &["m", "x"]), None);
+}
