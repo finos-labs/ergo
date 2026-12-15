@@ -182,10 +182,20 @@ _m_says_all(check) if object.get(check, "ergo/line", false) == true
 
 _m_text_side_said(subj, check) := [_m_state_piece(s)] if {
 	check.ignoring
-	_list_flawed(check, subj)
+	_m_text_side_flawed(subj, check)
 	s := _m_shown(subj, _m_text_side(check))
 	s.state in _no_value_states
 } else := []
+
+_m_text_side_flawed(subj, check) if _list_flawed(check, subj)
+
+_m_text_side_flawed(_, check) if _unfit_text_value(check)
+
+_m_text_side_flawed(subj, check) if {
+	check.cmp in _single_contain_ops
+	_side_form(check.right) == "join"
+	count(_m_parts_fault(subj, check.right)) > 0
+}
 
 _m_text_side(check) := check.left if check.op == "compare"
 
