@@ -229,6 +229,10 @@ impl Parser {
         self.c.get(i).copied()
     }
 
+    pub(crate) fn text(&self, from: usize, to: usize) -> String {
+        self.c[from..to].iter().collect()
+    }
+
     pub(crate) fn word_start(&self, end: usize) -> usize {
         match end.checked_sub(1) {
             Some(last) if self.at(last).is_some_and(is_key_char) => (0..=last)
@@ -301,7 +305,7 @@ impl Parser {
         while self.at(j).is_some_and(is_key_char) {
             j += 1;
         }
-        Some((self.c[i..j].iter().collect(), j))
+        Some((self.text(i, j), j))
     }
 
     fn hex4(&self, i: usize) -> Option<u32> {
@@ -440,7 +444,7 @@ impl Parser {
                 j = end;
             }
         }
-        Some((self.c[i..j].iter().collect(), j))
+        Some((self.text(i, j), j))
     }
 
     fn value(&self, i: usize) -> Reads<Value> {
@@ -517,7 +521,7 @@ impl Parser {
         {
             end += 1;
         }
-        Some((self.c[i..end].iter().collect(), end))
+        Some((self.text(i, end), end))
     }
 
     fn reference(&self, i: usize) -> Option<(Reference, usize)> {
@@ -563,7 +567,7 @@ impl Parser {
                         .map(|end| (Step::BracketKey(key), Place::new(j, k), end));
                 }
                 let k = self.int(j)?;
-                let digits: String = self.c[j..k].iter().collect();
+                let digits = self.text(j, k);
                 self.lit(k, "]")
                     .map(|end| (Step::Index(digits), Place::new(j, k), end))
             }
@@ -670,7 +674,7 @@ impl Parser {
             && matches!(self.at(j), Some('1'..='9'))
         {
             let k = self.digits(j);
-            let number: String = self.c[j..k].iter().collect();
+            let number = self.text(j, k);
             if let Some(end) = self
                 .ws(k)
                 .and_then(|m| self.lead(m, "from"))

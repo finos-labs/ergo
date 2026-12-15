@@ -46,7 +46,7 @@ pub struct Suggestions {
 pub fn suggest(kind: LineKind, before: &str) -> Suggestions {
     let line = Parser::probe(before);
     let start = line.word_start(line.len());
-    let head: String = before.chars().take(start).collect();
+    let head = line.text(0, start);
     let mut found = Suggestions {
         start,
         ..Suggestions::default()
@@ -57,7 +57,7 @@ pub fn suggest(kind: LineKind, before: &str) -> Suggestions {
     let Some(next) = next_words(kind, trim(&head)) else {
         return found;
     };
-    let typed: String = before.chars().skip(start).collect();
+    let typed = line.text(start, line.len());
     for word in next {
         if word.contains(' ') {
             found.kinds.push(word);
