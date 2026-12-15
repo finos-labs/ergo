@@ -89,39 +89,23 @@ test_a_failing_for_row_is_read_again_only_when_one_of_its_own_assertions_has_the
 	not ergo._walk_read_again({"passed": false, "inputs": []}, if_any) with input as {"ergo/names": {"ergo/subject": subj}}
 }
 
-_passed_over_empty := {"passed": true, "inputs": [{"value": []}]}
-
-_before_limit := {"op": "compare", "cmp": "lt", "left": [], "right": ["$$input[]", "limit"]}
-
-_every_before_limit := {"op": "every", "path": ["xs", "v"], "check": _before_limit, "whose": [], "if_any": false}
-
-_for_before_approval := {"op": "for", "items": [{"as": "a", "if_any": false, "path": ["approvers"], "q": "some", "whose": []}], "checks": [{"op": "every", "path": ["commits", "ts"], "check": {"op": "compare", "cmp": "lt", "left": [], "right": ["$a", "ts"]}, "whose": [], "if_any": false}]}
-
-test_a_passed_row_is_not_read_again_when_no_part_of_its_check_reads_a_list_or_ignores_case_because_the_walked_roots_change_only_those if {
-	not ergo._walk_read_again(_passed_over_empty, _every_before_limit)
-	not ergo._walk_read_again({"passed": true, "inputs": []}, _for_before_approval)
-}
-
-test_a_passed_row_over_an_empty_list_is_read_again_when_a_part_of_its_check_ignores_case if {
-	ergo._walk_read_again(_passed_over_empty, object.union(_every_before_limit, {"check": object.union(_before_limit, {"cmp": "eq", "ignoring": "case"})}))
-}
-
-test_a_passed_row_over_an_empty_list_is_read_again_when_a_part_of_its_check_compares_with_a_list if {
+test_a_passed_row_is_read_again_only_when_its_check_reads_a_list_or_ignores_case if {
+	raw := {"passed": true, "inputs": [{"value": []}]}
+	before := {"op": "compare", "cmp": "lt", "left": [], "right": ["$$input[]", "limit"]}
+	every_before := {"op": "every", "path": ["xs", "v"], "check": before, "whose": [], "if_any": false}
+	every_ts := {"op": "every", "path": ["commits", "ts"], "check": {"op": "compare", "cmp": "lt", "left": [], "right": ["$a", "ts"]}, "whose": [], "if_any": false}
+	approver := {"as": "a", "if_any": false, "path": ["approvers"], "q": "some", "whose": []}
+	not ergo._walk_read_again(raw, every_before)
+	not ergo._walk_read_again({"passed": true, "inputs": []}, {"op": "for", "items": [approver], "checks": [every_ts]})
+	ergo._walk_read_again(raw, object.union(every_before, {"check": object.union(before, {"cmp": "eq", "ignoring": "case"})}))
 	every cmp in ["in", "not_in", "includes", "excludes", "matches_any", "not_matches_any", "includes_all", "excludes_all", "includes_some", "not_includes_all"] {
-		ergo._walk_read_again(_passed_over_empty, object.union(_every_before_limit, {"check": object.union(_before_limit, {"cmp": cmp})}))
+		ergo._walk_read_again(raw, object.union(every_before, {"check": object.union(before, {"cmp": cmp})}))
 	}
-}
-
-test_a_passed_row_over_an_empty_list_is_read_again_when_a_part_of_its_check_is_a_list_phrase if {
-	every op in ["in", "not_in", "includes", "excludes", "matches_any", "not_matches_any", "includes_some", "not_includes_all"] {
-		ergo._walk_read_again(_passed_over_empty, object.union(_every_before_limit, {"check": {"op": op, "path": [], "values": {"ref": ["$$input[]", "ok"]}}}))
+	every op in ergo._list_phrase_ops | ergo._single_contain_ops {
+		ergo._walk_read_again(raw, object.union(every_before, {"check": {"op": op, "path": [], "values": {"ref": ["$$input[]", "ok"]}}}))
 	}
-}
-
-test_a_passed_for_row_is_read_again_when_a_whose_deep_in_it_reads_a_list if {
 	whose := {"op": "compare", "cmp": "in", "left": ["id"], "right": ["$$input[]", "ids"]}
-	item := object.union(_for_before_approval.items[0], {"whose": [whose]})
-	ergo._walk_read_again({"passed": true, "inputs": []}, object.union(_for_before_approval, {"items": [item]}))
+	ergo._walk_read_again({"passed": true, "inputs": []}, {"op": "for", "items": [object.union(approver, {"whose": [whose]})], "checks": [every_ts]})
 }
 
 test_a_from_line_whose_reads_an_empty_input_list_on_the_right_of_an_empty_walked_list_as_a_check_does if {
@@ -260,8 +244,4 @@ test_a_name_mentions_a_part_by_its_exact_text_at_any_place_it_appears if {
 	not ergo._mentions("xd yd", ["d"])
 	ergo._mentions("nothing here", ["x", "here"])
 	not ergo._mentions("d", ["dd"])
-}
-
-test_every_list_phrase_op_is_in_the_ops_that_keep_the_second_walk_read if {
-	count((ergo._list_phrase_ops | ergo._single_contain_ops) - ergo._list_cmps) == 0
 }
