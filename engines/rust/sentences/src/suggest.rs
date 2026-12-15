@@ -76,7 +76,7 @@ pub fn suggest(kind: LineKind, before: &str) -> Suggestions {
 /// use ergo_policy_sentences::{LineKind, parse_from, stop_as};
 ///
 /// let errors = stop_as(LineKind::Id, "its x", parse_from("its x").unwrap_err());
-/// assert_eq!(errors[0].expected, ["location", "position", "value"]);
+/// assert_eq!(errors[0].expected, ["location", "named", "position", "value"]);
 /// ```
 pub fn stop_as(
     kind: LineKind,
