@@ -214,3 +214,51 @@ fn a_yaml_that_does_not_parse_gets_only_the_parser_underline() {
         "{found:?}"
     );
 }
+
+#[test]
+fn a_sentence_that_does_not_parse_is_underlined_on_the_word_it_stopped_at_with_the_words_it_expected()
+ {
+    let text = "requirements:\n  r:\n    checks: {age: it.age is at lest}\n";
+    assert_eq!(
+        of_text(Format::Yaml, text),
+        one((2, 31), (2, 35), "doesn't parse: expected least, most")
+    );
+}
+
+#[test]
+fn a_sentence_that_stops_at_its_end_is_underlined_on_its_last_word() {
+    let text = "requirements:\n  r:\n    checks: {age: '  it.age is at least  '}\n";
+    assert_eq!(
+        of_text(Format::Yaml, text),
+        one(
+            (2, 34),
+            (2, 39),
+            "doesn't parse: expected a number, a path, a string, count, days, false, first, hours, item, last, minutes, null, seconds, sum, true, weeks"
+        )
+    );
+}
+
+#[test]
+fn a_sentence_problem_with_a_column_is_underlined_from_its_quote_to_the_end_of_that_string() {
+    let text = "requirements:\n  r:\n    checks: {name: 'it.name is \"thé'}\n";
+    assert_eq!(
+        of_text(Format::Yaml, text),
+        one((2, 31), (2, 35), "unclosed quote at column 12")
+    );
+}
+
+#[test]
+fn a_sentence_problem_without_a_column_is_underlined_on_the_whole_sentence() {
+    let text = "{\"tests\": {\"examples\": [{\"for\": \" evry xs as x \"}]}}";
+    let found = of_text(Format::Json, text);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(found[0].range, range((0, 34), (0, 46)));
+}
+
+#[test]
+fn a_sentence_problem_comes_after_the_ergo_spec_problem() {
+    let text = "ergo_spec: v0.8\nrequirements:\n  r:\n    checks: {age: it.age is at lest}\n";
+    let found = of_text(Format::Yaml, text);
+    let lines: Vec<u32> = found.iter().map(|found| found.range.start.line).collect();
+    assert_eq!(lines, [0, 3]);
+}

@@ -1,6 +1,7 @@
 use crate::error::SyntaxError;
 use crate::parse::{self, Parser};
 use crate::rules;
+use crate::suggest::LineKind;
 use crate::tree::*;
 
 mod changes;
@@ -22,15 +23,31 @@ pub(crate) fn errors(text: &str, kind: Kind) -> Vec<SyntaxError> {
         Kind::Check | Kind::Path => messages(text, kind),
     };
     with_stop(found, || {
-        let parser = Parser::probe(text);
-        match kind {
-            Kind::Check => parser.read_check().map(|_| ()),
-            Kind::For => parser.read_for(2).map(|_| ()),
-            Kind::From => parser.whole(parser.read_from_line(0)).map(|_| ()),
-            Kind::Path => parser.whole(parser.path(0, Side::Left)).map(|_| ()),
-        };
-        Some(parser.stop())
+        Some(match kind {
+            Kind::Check => stop(LineKind::Check, text),
+            Kind::For => stop(LineKind::For, text),
+            Kind::From => stop(LineKind::From, text),
+            Kind::Path => {
+                let parser = Parser::probe(text);
+                parser.whole(parser.path(0, Side::Left));
+                parser.stop()
+            }
+        })
     })
+}
+
+pub(crate) fn stop(kind: LineKind, text: &str) -> parse::Stop {
+    let parser = Parser::probe(text);
+    match kind {
+        LineKind::Check => drop(parser.read_check()),
+        LineKind::For => drop(parser.read_for(2)),
+        LineKind::From => drop(parser.whole(parser.read_from_line(0))),
+        LineKind::Id => drop(parser.read_id()),
+        LineKind::Path => drop(parser.whole(parser.path(0, Side::Left))),
+        LineKind::When => drop(parser.read_when()),
+        LineKind::ExampleFor => drop(parser.read_example_for(2)),
+    }
+    parser.stop()
 }
 
 pub(crate) const DOES_NOT_PARSE: &str = "doesn't parse";
@@ -39,7 +56,13 @@ pub(crate) fn with_stop(
     found: Vec<String>,
     stop: impl FnOnce() -> Option<parse::Stop>,
 ) -> Vec<SyntaxError> {
-    let mut errors: Vec<SyntaxError> = found.into_iter().map(SyntaxError::new).collect();
+    set_stop(found.into_iter().map(SyntaxError::new).collect(), stop)
+}
+
+pub(crate) fn set_stop(
+    mut errors: Vec<SyntaxError>,
+    stop: impl FnOnce() -> Option<parse::Stop>,
+) -> Vec<SyntaxError> {
     if let Some(error) = errors
         .iter_mut()
         .find(|error| error.message == DOES_NOT_PARSE)

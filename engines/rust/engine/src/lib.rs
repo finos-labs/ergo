@@ -148,6 +148,28 @@ pub fn sentence_problems(policy: &Value) -> Value {
     sentence_problems::of(policy)
 }
 
+/// Each sentence of `policy` that [`sentence_problems`] reads, in its order: the JSON pointer of the sentence in the policy, and how it is read. Only text is a sentence, so a place whose value is a number, a list or a mapping isn't listed.
+///
+/// ```
+/// use ergo_policy_engine::sentences;
+/// use ergo_policy_sentences::LineKind;
+/// use serde_json::json;
+///
+/// let policy = json!({"requirements": {"r": {"checks": {
+///     "c": {"for": "every approvals as a", "assert": ["a.by exists"]}
+/// }}}});
+/// assert_eq!(
+///     sentences(&policy),
+///     [
+///         ("/requirements/r/checks/c/assert/0".to_string(), LineKind::Check),
+///         ("/requirements/r/checks/c/for".to_string(), LineKind::For),
+///     ]
+/// );
+/// ```
+pub fn sentences(policy: &Value) -> Vec<(String, ergo_policy_sentences::LineKind)> {
+    sentence_problems::sentences(policy)
+}
+
 /// The subjects whose ids a row of `subject` carries under `in`, parent first.
 ///
 /// Only the policy's `subjects` are read. With `file` read from

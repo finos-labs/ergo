@@ -1,3 +1,4 @@
+use super::completion::Item;
 use super::diagnostics::Diagnostic;
 use super::place::{Position, Range};
 use ergo_policy_engine::SPEC;
@@ -6,6 +7,7 @@ use serde_json::{Value, json};
 pub const PARSE_ERROR: i64 = -32700;
 pub const INVALID_REQUEST: i64 = -32600;
 pub const METHOD_NOT_FOUND: i64 = -32601;
+pub const INVALID_PARAMS: i64 = -32602;
 pub const SERVER_NOT_INITIALIZED: i64 = -32002;
 
 pub struct Document<'a> {
@@ -31,6 +33,7 @@ pub fn initialize_result() -> Value {
     json!({
         "capabilities": {
             "textDocumentSync": {"openClose": true, "change": 1},
+            "completionProvider": {"triggerCharacters": [" "]},
             "experimental": {"ergo": {"spec": SPEC, "version": version}}
         },
         "serverInfo": {"name": "ergo", "version": version}
@@ -57,6 +60,35 @@ pub fn document<'a>(method: &str, params: Option<&'a Value>) -> Option<Document<
         _ => (None, None),
     };
     Some(Document { uri, version, text })
+}
+
+pub fn cursor(params: Option<&Value>) -> Option<(&str, Position)> {
+    let params = params?;
+    let uri = params.get("textDocument")?.get("uri")?.as_str()?;
+    let position = params.get("position")?;
+    let number = |name: &str| u32::try_from(position.get(name)?.as_u64()?).ok();
+    Some((
+        uri,
+        Position {
+            line: number("line")?,
+            character: number("character")?,
+        },
+    ))
+}
+
+pub fn items(found: &[Item]) -> Value {
+    Value::Array(
+        found
+            .iter()
+            .map(|item| {
+                json!({
+                    "label": item.word,
+                    "kind": 14,
+                    "textEdit": {"range": range(item.range), "newText": item.word}
+                })
+            })
+            .collect(),
+    )
 }
 
 pub fn published(uri: &str, version: Option<&Value>, found: &[Diagnostic]) -> Value {

@@ -120,6 +120,52 @@ fn a_policy_whose_sentences_all_read_lists_nothing() {
 }
 
 #[test]
+fn a_subject_identified_by_one_of_its_forms_reads_but_a_part_identified_by_one_does_not() {
+    let subject = |id: &str| json!({"from": "every xs", "identified_by": id});
+    let policy = json!({
+        "subjects": {
+            "a": subject("its position"),
+            "b": subject("its   location"),
+            "c": subject(" its value "),
+            "d": {
+                "from": "every xs",
+                "identified_by": "id",
+                "has": {"p": {"from": "ys", "identified_by": "its position"}}
+            }
+        }
+    });
+    assert_eq!(
+        places(&of(&policy)),
+        [(
+            "/subjects/d/has/p/identified_by".to_string(),
+            "doesn't parse".to_string()
+        )]
+    );
+}
+
+#[test]
+fn each_text_line_of_a_when_written_as_a_list_is_read_as_a_when_line() {
+    let policy = json!({"tests": {"examples": [
+        {"when": ["x becomz 1", 2, "y becomes 3"]}
+    ]}});
+    let when = |place: &str| (place.to_string(), s::LineKind::When);
+    assert_eq!(
+        sentences(&policy),
+        [
+            when("/tests/examples/0/when/0"),
+            when("/tests/examples/0/when/2")
+        ]
+    );
+    assert_eq!(
+        places(&of(&policy)),
+        [(
+            "/tests/examples/0/when/0".to_string(),
+            "doesn't parse".to_string()
+        )]
+    );
+}
+
+#[test]
 fn a_value_that_is_not_text_is_not_a_sentence_problem() {
     let policy = json!({
         "subjects": {"s": {"from": 1, "has": {"p": null}}},
@@ -149,5 +195,70 @@ fn a_name_with_a_slash_or_a_tilde_is_escaped_in_the_place() {
     assert_eq!(
         of(&policy)[0]["place"],
         json!("/requirements/a~1b/checks/c~0d")
+    );
+}
+
+#[test]
+fn every_sentence_of_a_policy_is_listed_with_its_place_and_how_it_is_read() {
+    let mut policy = every_place();
+    policy["requirements"]["r"]["checks"]["c"] = json!({"assert": [true]});
+    let check = |place: &str| (place.to_string(), s::LineKind::Check);
+    let from = |place: &str| (place.to_string(), s::LineKind::From);
+    let path = |place: &str| (place.to_string(), s::LineKind::Path);
+    assert_eq!(
+        sentences(&policy),
+        [
+            check("/requirements/r/checks/a/any_of/one"),
+            check("/requirements/r/checks/a/any_of/two/0"),
+            check("/requirements/r/checks/a/any_of/two/1"),
+            check("/requirements/r/checks/b/assert/0"),
+            check("/requirements/r/checks/b/assert/1"),
+            ("/requirements/r/checks/b/for".to_string(), s::LineKind::For),
+            from("/subjects/s/from"),
+            path("/subjects/s/has/p"),
+            path("/subjects/s/has/q/from"),
+            path("/subjects/s/has/q/identified_by"),
+            ("/subjects/s/identified_by".to_string(), s::LineKind::Id),
+            ("/tests/examples/0/for".to_string(), s::LineKind::ExampleFor),
+            ("/tests/examples/0/when".to_string(), s::LineKind::When),
+        ]
+    );
+}
+
+fn expected_at(policy: &Value) -> Vec<String> {
+    let problems = of(policy);
+    problems[0]["expected"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|word| word.as_str().unwrap().to_string())
+        .collect()
+}
+
+#[test]
+fn a_part_identified_by_its_position_names_the_words_a_path_takes_where_it_stops() {
+    let policy = json!({"subjects": {"s": {
+        "from": "every xs",
+        "identified_by": "id",
+        "has": {"p": {"from": "ys", "identified_by": "its position"}}
+    }}});
+    assert_eq!(expected_at(&policy), ["named"]);
+}
+
+#[test]
+fn a_subject_identified_by_named_by_k_names_the_words_an_id_takes_where_it_stops() {
+    let policy = json!({"subjects": {"s": {"from": "every xs", "identified_by": "named by k"}}});
+    assert_eq!(
+        expected_at(&policy),
+        ["a path", "first", "item", "its", "last"]
+    );
+}
+
+#[test]
+fn a_subject_identified_by_its_x_names_what_an_id_takes_after_its() {
+    let policy = json!({"subjects": {"s": {"from": "every xs", "identified_by": "its x"}}});
+    assert_eq!(
+        expected_at(&policy),
+        ["location", "named", "position", "value"]
     );
 }

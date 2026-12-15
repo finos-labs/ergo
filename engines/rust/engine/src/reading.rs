@@ -781,7 +781,7 @@ fn plain_text(steps: &[Step]) -> String {
     }
 }
 
-fn id_form(text: &str) -> Option<(Id, String)> {
+pub(crate) fn id_form(text: &str) -> Option<(Id, String)> {
     let rest = text.trim().strip_prefix("its")?;
     let word = rest.trim_start_matches(' ');
     if word.len() == rest.len() {

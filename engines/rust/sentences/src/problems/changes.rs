@@ -11,18 +11,12 @@ fn quotes(c: &[char]) -> Option<Vec<String>> {
 }
 
 pub(crate) fn when_errors(text: &str) -> Vec<SyntaxError> {
-    with_stop(when_messages(text), || {
-        let parser = Parser::probe(text);
-        parser.read_when();
-        Some(parser.stop())
-    })
+    with_stop(when_messages(text), || Some(stop(LineKind::When, text)))
 }
 
 pub(crate) fn example_for_errors(text: &str) -> Vec<SyntaxError> {
     with_stop(example_for_messages(text), || {
-        let parser = Parser::probe(text);
-        parser.read_example_for(2);
-        Some(parser.stop())
+        Some(stop(LineKind::ExampleFor, text))
     })
 }
 

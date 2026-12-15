@@ -1,10 +1,13 @@
+mod completion;
 mod diagnostics;
 mod format;
 mod frame;
 mod json;
 mod place;
 mod protocol;
+mod scalar;
 mod server;
+mod written;
 
 use frame::Frame;
 use server::Server;
