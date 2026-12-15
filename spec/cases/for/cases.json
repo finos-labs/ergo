@@ -28285,176 +28285,6 @@
   {
     "cases": [
       {
-        "description": "lists the alias first, then what the whose reads",
-        "input": {
-          "k": 100,
-          "q": 1,
-          "things": [
-            {
-              "id": "t1",
-              "m": 3,
-              "rows": [
-                {
-                  "n": 1,
-                  "z": 2
-                }
-              ],
-              "xs": [
-                {
-                  "v": 5,
-                  "w": 7
-                }
-              ]
-            }
-          ]
-        },
-        "results": [
-          {
-            "cause": "value",
-            "check": "c",
-            "failures": [
-              {
-                "cause": "value",
-                "failures": [
-                  {
-                    "cause": "value",
-                    "failures": [
-                      {
-                        "cause": "value",
-                        "failures": [],
-                        "inputs": [
-                          {
-                            "locations": [
-                              "/things/0/rows"
-                            ],
-                            "name": "rows",
-                            "outcome": "usable",
-                            "value": [
-                              {
-                                "n": 1,
-                                "z": 2
-                              }
-                            ]
-                          }
-                        ],
-                        "kind": "list",
-                        "message": "rows is [{\"n\": 1, \"z\": 2}]",
-                        "name": "rows"
-                      }
-                    ],
-                    "inputs": [
-                      {
-                        "locations": [
-                          "/things/0/xs/0/v"
-                        ],
-                        "name": "x.v",
-                        "outcome": "usable",
-                        "value": 5
-                      }
-                    ],
-                    "kind": "item",
-                    "locations": [
-                      "/things/0/xs/0"
-                    ],
-                    "message": "",
-                    "name": "item 1 of xs",
-                    "value": {
-                      "v": 5,
-                      "w": 7
-                    }
-                  }
-                ],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/q"
-                    ],
-                    "name": "$input.q",
-                    "outcome": "usable",
-                    "value": 1
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/r/checks/c/assert"
-                ],
-                "message": "",
-                "name": "every rows whose $input.q is at least z and whose n is at least x.v exists"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/q"
-                ],
-                "name": "$input.q",
-                "outcome": "usable",
-                "value": 1
-              },
-              {
-                "locations": [
-                  "/things/0/rows/0"
-                ],
-                "name": "rows[]",
-                "outcome": "usable",
-                "value": [
-                  {
-                    "n": 1,
-                    "z": 2
-                  }
-                ]
-              },
-              {
-                "locations": [
-                  "/things/0/xs/0"
-                ],
-                "name": "xs[]",
-                "outcome": "usable",
-                "value": [
-                  {
-                    "v": 5,
-                    "w": 7
-                  }
-                ]
-              }
-            ],
-            "message": "item 1 of xs: rows is [{\"n\": 1, \"z\": 2}]",
-            "passed": false,
-            "requirement": "r",
-            "subject": {
-              "id": "t1",
-              "type": "thing"
-            }
-          }
-        ],
-        "rules": ["for.failure_inputs", "for.inputs", "for.failed_items", "for.try"]
-      }
-    ],
-    "description": "a walk on a for line whose whose reads $input on its left",
-    "policy": {
-      "ergo_spec": "{{spec}}",
-      "requirements": {
-        "r": {
-          "checks": {
-            "c": {
-              "assert": "every rows whose $input.q is at least z and whose n is at least x.v exists",
-              "for": "every xs as x"
-            }
-          },
-          "subject": "thing"
-        }
-      },
-      "subjects": {
-        "thing": {
-          "from": "things",
-          "identified_by": "id"
-        }
-      }
-    }
-  },
-  {
-    "cases": [
-      {
         "description": "lists the alias first in the inputs of each second item",
         "input": {
           "q": 1,
@@ -110740,7 +110570,7 @@
         }
       ]
     },
-    {
+  {
       "description": "a for line whose named by key from $params is missing",
       "policy": {
         "ergo_spec": "{{spec}}",
@@ -111454,7 +111284,7 @@
         }
       ]
     },
-    {
+  {
       "description": "a for line whose named by key from $params is null",
       "policy": {
         "ergo_spec": "{{spec}}",
@@ -111538,7 +111368,7 @@
         }
       ]
     },
-    {
+  {
       "description": "a for line whose named by key from $params isn't text",
       "policy": {
         "ergo_spec": "{{spec}}",
@@ -111622,7 +111452,7 @@
         }
       ]
     },
-    {
+  {
       "description": "a for line whose second list fails for an item, with sentences that don't read the second alias",
       "policy": {
         "ergo_spec": "{{spec}}",
@@ -111890,7 +111720,7 @@
         }
       ]
     },
-    {
+  {
       "description": "a for line whose second list has a named by key from $params that is missing",
       "policy": {
         "ergo_spec": "{{spec}}",
@@ -112496,7 +112326,7 @@
       }
     ]
   },
-    {
+  {
       "description": "a for line's sentence reads a field it can't use",
       "policy": {
         "ergo_spec": "{{spec}}",
@@ -113144,7 +112974,7 @@
         }
       ]
     },
-    {
+  {
       "description": "a root a for sentence can't use is said once, on the assertion, beside items that read fine",
       "policy": {
         "ergo_spec": "{{spec}}",

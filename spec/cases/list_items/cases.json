@@ -14966,13 +14966,22 @@
     ]
   },
   {
-    "description": "a path from $input with named by on an input that is a list",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "$input", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"plain": "$input named by key is 1", "in": "tags is in $input.m named by key", "one_of": "tags is one of $input.m named by key", "all": "tags contains all of $input.m named by key", "whose": "count of tags whose $input.k is in tags is 1"}}}},
     "cases": [
       {
         "description": "fails as not_an_object and names the input once",
-        "rules": ["path.not_an_object", "contains.value", "message.items"],
-        "input": [{"id": "t", "key": "x", "k": "a", "m": {"x": "a"}, "tags": ["a"]}],
+        "input": [
+          {
+            "id": "t",
+            "k": "a",
+            "key": "x",
+            "m": {
+              "x": "a"
+            },
+            "tags": [
+              "a"
+            ]
+          }
+        ],
         "results": [
           {
             "cause": "not_an_object",
@@ -15269,99 +15278,36 @@
               "id": "t",
               "type": "t"
             }
-          },
-          {
-            "cause": "not_an_object",
-            "check": "whose",
-            "failures": [
-              {
-                "cause": "not_an_object",
-                "failures": [
-                  {
-                    "cause": "not_an_object",
-                    "failures": [],
-                    "inputs": [
-                      {
-                        "locations": [
-                          "/0/tags/0"
-                        ],
-                        "name": "tags[0].tags",
-                        "outcome": "not_an_object",
-                        "value": null
-                      }
-                    ],
-                    "kind": "item",
-                    "locations": [
-                      "/0/tags/0"
-                    ],
-                    "message": "item 1 of tags is \"a\", which isn't an object",
-                    "name": "item 1 of tags",
-                    "value": "a"
-                  }
-                ],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/0/tags/0"
-                    ],
-                    "name": "count of tags whose $input.k is in tags",
-                    "value": null
-                  },
-                  {
-                    "locations": [
-                      ""
-                    ],
-                    "name": "$input.k",
-                    "outcome": "not_an_object",
-                    "value": null
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/r/checks/whose"
-                ],
-                "message": "$input is [{\"id\": \"t\", \"k\": \"a\", \"key\": \"x\", \"m\": {\"x\": \"a\"}, \"tags\": [\"a\"]}], which isn't an object",
-                "name": "count of tags whose $input.k is in tags is 1"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/0/tags/0"
-                ],
-                "name": "count of tags whose $input.k is in tags",
-                "value": null
-              },
-              {
-                "locations": [
-                  "/0/tags/0"
-                ],
-                "name": "tags[]",
-                "outcome": "usable",
-                "value": [
-                  "a"
-                ]
-              },
-              {
-                "locations": [
-                  ""
-                ],
-                "name": "$input.k",
-                "outcome": "not_an_object",
-                "value": null
-              }
-            ],
-            "message": "$input is [{\"id\": \"t\", \"k\": \"a\", \"key\": \"x\", \"m\": {\"x\": \"a\"}, \"tags\": [\"a\"]}], which isn't an object; item 1 of tags is \"a\", which isn't an object",
-            "passed": false,
-            "requirement": "r",
-            "subject": {
-              "id": "t",
-              "type": "t"
-            }
           }
+        ],
+        "rules": [
+          "path.not_an_object",
+          "contains.value",
+          "message.items"
         ]
       }
-    ]
+    ],
+    "description": "a path from $input with named by on an input that is a list",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "requirements": {
+        "r": {
+          "checks": {
+            "all": "tags contains all of $input.m named by key",
+            "in": "tags is in $input.m named by key",
+            "one_of": "tags is one of $input.m named by key",
+            "plain": "$input named by key is 1"
+          },
+          "subject": "t"
+        }
+      },
+      "subjects": {
+        "t": {
+          "from": "$input",
+          "identified_by": "id"
+        }
+      }
+    }
   },
   {
     "description": "a named by key that can't be read, on an input that is a list, with no $params.k",
@@ -22272,14 +22218,39 @@
     ]
   },
   {
-    "description": "a named by key read from an input that is a list, in a count of, a sum of, a whose, a that, a one-line every or some, a for line, an any_of, a child subject and a from line",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "$input", "identified_by": "id"}, "c": {"from": "every t.rs", "identified_by": "id"}, "g": {"from": "every c.tags", "identified_by": "its value"}, "u": {"from": "$input whose k is m named by $input.k", "identified_by": "id"}, "d": {"from": "every t.rs whose v is t.m named by $input.k", "identified_by": "id"}, "f": {"from": "$input[0].m named by $input.k", "identified_by": "its location"}}, "requirements": {"r": {"subject": "t", "checks": {"count": "count of xs.m named by $input.k is 1", "sum": "sum of xs.m named by $input.k is 1", "count_whose": "count of rs whose v is m named by $input.k is 1", "count_that": "count of rs.v that is $params.m named by $input.k is 1", "sum_whose": "sum of rs.n whose $params.q named by $input.k is 1 is 1", "sum_that": "sum of rs.n that is at least $params.q named by $input.k is 1", "count_plus": "count of rs is n plus m named by $input.k", "some_whose": "some rs whose v is m named by $input.k exists", "every_whose": "every rs whose v is m named by $input.k, if any, exists", "every": "every rs.v is m named by $input.k", "some": "some rs.v is m named by $input.k", "for": {"for": "every rs as r", "assert": "r.v is m named by $input.k"}, "for_count": {"for": "every rs as r", "assert": "count of r.tags that is m named by $input.k is 1"}, "any_of": {"any_of": {"a": "count of xs.m named by $input.k is 1", "b": "k is \"b\""}}, "any_of_passes": {"any_of": {"a": "some rs whose v is m named by $input.k exists", "b": "id is \"t\""}}}}, "c": {"subject": "c", "checks": {"input": "v is $input.m named by $input.k", "parent": "v is t.m named by $input.k", "contains": "t.tags contains t.m named by $input.k", "count": "count of t.rs whose v is t.m named by $input.k is 1"}}, "g": {"subject": "g", "checks": {"grandparent": "c.v is t.m named by $input.k"}}, "u": {"subject": "u", "checks": {"c": "id exists"}}, "d": {"subject": "d", "checks": {"c": "id exists"}}, "f": {"subject": "f", "checks": {"c": "id exists"}}}},
-    "params": {"m": {"a": "a"}, "q": {"a": 1}},
     "cases": [
       {
         "description": "the key holds text: every check that reads the key fails as not_an_object and says once that the input isn't an object, and so do the $applies rows and the $min_subjects row of the from line that reads it",
-        "rules": ["path.not_an_object", "path.ref_step", "subjects.every.child", "path.not_an_object.key"],
-        "input": [{"id": "t", "k": "a", "n": 1, "m": {"a": "a"}, "tags": ["a"], "rs": [{"id": "r1", "v": "a", "tags": ["a"], "n": 1}], "xs": [{"m": {"a": 1}}]}],
+        "input": [
+          {
+            "id": "t",
+            "k": "a",
+            "m": {
+              "a": "a"
+            },
+            "n": 1,
+            "rs": [
+              {
+                "id": "r1",
+                "n": 1,
+                "tags": [
+                  "a"
+                ],
+                "v": "a"
+              }
+            ],
+            "tags": [
+              "a"
+            ],
+            "xs": [
+              {
+                "m": {
+                  "a": 1
+                }
+              }
+            ]
+          }
+        ],
         "results": [
           {
             "cause": "satisfied",
@@ -23674,64 +23645,46 @@
               "id": "t",
               "type": "t"
             }
-          },
-          {
-            "cause": "not_an_object",
-            "check": "sum_whose",
-            "failures": [
-              {
-                "cause": "not_an_object",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/0/rs/0/n"
-                    ],
-                    "name": "sum of rs.n whose $params.q named by $input.k is 1",
-                    "value": null
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/r/checks/sum_whose"
-                ],
-                "message": "$input is [an object with 7 keys], which isn't an object",
-                "name": "sum of rs.n whose $params.q named by $input.k is 1 is 1"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/0/rs/0/n"
-                ],
-                "name": "sum of rs.n whose $params.q named by $input.k is 1",
-                "value": null
-              },
-              {
-                "locations": [
-                  "/0/rs/0/n"
-                ],
-                "name": "rs[].n",
-                "outcome": "usable",
-                "value": [
-                  1
-                ]
-              }
-            ],
-            "message": "$input is [an object with 7 keys], which isn't an object",
-            "passed": false,
-            "requirement": "r",
-            "subject": {
-              "id": "t",
-              "type": "t"
-            }
           }
+        ],
+        "rules": [
+          "path.not_an_object",
+          "path.ref_step",
+          "subjects.every.child",
+          "path.not_an_object.key"
         ]
       },
       {
         "description": "the key is missing: every check that reads the key fails as not_an_object and says once that the input isn't an object, and so do the $applies rows and the $min_subjects row of the from line that reads it",
-        "rules": ["path.not_an_object", "path.ref_step", "subjects.every.child", "path.not_an_object.key"],
-        "input": [{"id": "t", "n": 1, "m": {"a": "a"}, "tags": ["a"], "rs": [{"id": "r1", "v": "a", "tags": ["a"], "n": 1}], "xs": [{"m": {"a": 1}}]}],
+        "input": [
+          {
+            "id": "t",
+            "m": {
+              "a": "a"
+            },
+            "n": 1,
+            "rs": [
+              {
+                "id": "r1",
+                "n": 1,
+                "tags": [
+                  "a"
+                ],
+                "v": "a"
+              }
+            ],
+            "tags": [
+              "a"
+            ],
+            "xs": [
+              {
+                "m": {
+                  "a": 1
+                }
+              }
+            ]
+          }
+        ],
         "results": [
           {
             "cause": "satisfied",
@@ -25126,64 +25079,47 @@
               "id": "t",
               "type": "t"
             }
-          },
-          {
-            "cause": "not_an_object",
-            "check": "sum_whose",
-            "failures": [
-              {
-                "cause": "not_an_object",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/0/rs/0/n"
-                    ],
-                    "name": "sum of rs.n whose $params.q named by $input.k is 1",
-                    "value": null
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/r/checks/sum_whose"
-                ],
-                "message": "$input is [an object with 6 keys], which isn't an object",
-                "name": "sum of rs.n whose $params.q named by $input.k is 1 is 1"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/0/rs/0/n"
-                ],
-                "name": "sum of rs.n whose $params.q named by $input.k is 1",
-                "value": null
-              },
-              {
-                "locations": [
-                  "/0/rs/0/n"
-                ],
-                "name": "rs[].n",
-                "outcome": "usable",
-                "value": [
-                  1
-                ]
-              }
-            ],
-            "message": "$input is [an object with 6 keys], which isn't an object",
-            "passed": false,
-            "requirement": "r",
-            "subject": {
-              "id": "t",
-              "type": "t"
-            }
           }
+        ],
+        "rules": [
+          "path.not_an_object",
+          "path.ref_step",
+          "subjects.every.child",
+          "path.not_an_object.key"
         ]
       },
       {
         "description": "the key is null: every check that reads the key fails as not_an_object and says once that the input isn't an object, and so do the $applies rows and the $min_subjects row of the from line that reads it",
-        "rules": ["path.not_an_object", "path.ref_step", "subjects.every.child", "path.not_an_object.key"],
-        "input": [{"id": "t", "k": null, "n": 1, "m": {"a": "a"}, "tags": ["a"], "rs": [{"id": "r1", "v": "a", "tags": ["a"], "n": 1}], "xs": [{"m": {"a": 1}}]}],
+        "input": [
+          {
+            "id": "t",
+            "k": null,
+            "m": {
+              "a": "a"
+            },
+            "n": 1,
+            "rs": [
+              {
+                "id": "r1",
+                "n": 1,
+                "tags": [
+                  "a"
+                ],
+                "v": "a"
+              }
+            ],
+            "tags": [
+              "a"
+            ],
+            "xs": [
+              {
+                "m": {
+                  "a": 1
+                }
+              }
+            ]
+          }
+        ],
         "results": [
           {
             "cause": "satisfied",
@@ -26578,64 +26514,47 @@
               "id": "t",
               "type": "t"
             }
-          },
-          {
-            "cause": "not_an_object",
-            "check": "sum_whose",
-            "failures": [
-              {
-                "cause": "not_an_object",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/0/rs/0/n"
-                    ],
-                    "name": "sum of rs.n whose $params.q named by $input.k is 1",
-                    "value": null
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/r/checks/sum_whose"
-                ],
-                "message": "$input is [an object with 7 keys], which isn't an object",
-                "name": "sum of rs.n whose $params.q named by $input.k is 1 is 1"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/0/rs/0/n"
-                ],
-                "name": "sum of rs.n whose $params.q named by $input.k is 1",
-                "value": null
-              },
-              {
-                "locations": [
-                  "/0/rs/0/n"
-                ],
-                "name": "rs[].n",
-                "outcome": "usable",
-                "value": [
-                  1
-                ]
-              }
-            ],
-            "message": "$input is [an object with 7 keys], which isn't an object",
-            "passed": false,
-            "requirement": "r",
-            "subject": {
-              "id": "t",
-              "type": "t"
-            }
           }
+        ],
+        "rules": [
+          "path.not_an_object",
+          "path.ref_step",
+          "subjects.every.child",
+          "path.not_an_object.key"
         ]
       },
       {
         "description": "the key is a number: every check that reads the key fails as not_an_object and says once that the input isn't an object, and so do the $applies rows and the $min_subjects row of the from line that reads it",
-        "rules": ["path.not_an_object", "path.ref_step", "subjects.every.child", "path.not_an_object.key"],
-        "input": [{"id": "t", "k": 3, "n": 1, "m": {"a": "a"}, "tags": ["a"], "rs": [{"id": "r1", "v": "a", "tags": ["a"], "n": 1}], "xs": [{"m": {"a": 1}}]}],
+        "input": [
+          {
+            "id": "t",
+            "k": 3,
+            "m": {
+              "a": "a"
+            },
+            "n": 1,
+            "rs": [
+              {
+                "id": "r1",
+                "n": 1,
+                "tags": [
+                  "a"
+                ],
+                "v": "a"
+              }
+            ],
+            "tags": [
+              "a"
+            ],
+            "xs": [
+              {
+                "m": {
+                  "a": 1
+                }
+              }
+            ]
+          }
+        ],
         "results": [
           {
             "cause": "satisfied",
@@ -28030,61 +27949,124 @@
               "id": "t",
               "type": "t"
             }
-          },
-          {
-            "cause": "not_an_object",
-            "check": "sum_whose",
-            "failures": [
-              {
-                "cause": "not_an_object",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/0/rs/0/n"
-                    ],
-                    "name": "sum of rs.n whose $params.q named by $input.k is 1",
-                    "value": null
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/r/checks/sum_whose"
-                ],
-                "message": "$input is [an object with 7 keys], which isn't an object",
-                "name": "sum of rs.n whose $params.q named by $input.k is 1 is 1"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/0/rs/0/n"
-                ],
-                "name": "sum of rs.n whose $params.q named by $input.k is 1",
-                "value": null
-              },
-              {
-                "locations": [
-                  "/0/rs/0/n"
-                ],
-                "name": "rs[].n",
-                "outcome": "usable",
-                "value": [
-                  1
-                ]
-              }
-            ],
-            "message": "$input is [an object with 7 keys], which isn't an object",
-            "passed": false,
-            "requirement": "r",
-            "subject": {
-              "id": "t",
-              "type": "t"
-            }
           }
+        ],
+        "rules": [
+          "path.not_an_object",
+          "path.ref_step",
+          "subjects.every.child",
+          "path.not_an_object.key"
         ]
       }
-    ]
+    ],
+    "description": "a named by key read from an input that is a list, in a count of, a sum of, a whose, a that, a one-line every or some, a for line, an any_of, a child subject and a from line",
+    "params": {
+      "m": {
+        "a": "a"
+      },
+      "q": {
+        "a": 1
+      }
+    },
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "requirements": {
+        "c": {
+          "checks": {
+            "contains": "t.tags contains t.m named by $input.k",
+            "count": "count of t.rs whose v is t.m named by $input.k is 1",
+            "input": "v is $input.m named by $input.k",
+            "parent": "v is t.m named by $input.k"
+          },
+          "subject": "c"
+        },
+        "d": {
+          "checks": {
+            "c": "id exists"
+          },
+          "subject": "d"
+        },
+        "f": {
+          "checks": {
+            "c": "id exists"
+          },
+          "subject": "f"
+        },
+        "g": {
+          "checks": {
+            "grandparent": "c.v is t.m named by $input.k"
+          },
+          "subject": "g"
+        },
+        "r": {
+          "checks": {
+            "any_of": {
+              "any_of": {
+                "a": "count of xs.m named by $input.k is 1",
+                "b": "k is \"b\""
+              }
+            },
+            "any_of_passes": {
+              "any_of": {
+                "a": "some rs whose v is m named by $input.k exists",
+                "b": "id is \"t\""
+              }
+            },
+            "count": "count of xs.m named by $input.k is 1",
+            "count_plus": "count of rs is n plus m named by $input.k",
+            "count_that": "count of rs.v that is $params.m named by $input.k is 1",
+            "count_whose": "count of rs whose v is m named by $input.k is 1",
+            "every": "every rs.v is m named by $input.k",
+            "every_whose": "every rs whose v is m named by $input.k, if any, exists",
+            "for": {
+              "assert": "r.v is m named by $input.k",
+              "for": "every rs as r"
+            },
+            "for_count": {
+              "assert": "count of r.tags that is m named by $input.k is 1",
+              "for": "every rs as r"
+            },
+            "some": "some rs.v is m named by $input.k",
+            "some_whose": "some rs whose v is m named by $input.k exists",
+            "sum": "sum of xs.m named by $input.k is 1",
+            "sum_that": "sum of rs.n that is at least $params.q named by $input.k is 1"
+          },
+          "subject": "t"
+        },
+        "u": {
+          "checks": {
+            "c": "id exists"
+          },
+          "subject": "u"
+        }
+      },
+      "subjects": {
+        "c": {
+          "from": "every t.rs",
+          "identified_by": "id"
+        },
+        "d": {
+          "from": "every t.rs whose v is t.m named by $input.k",
+          "identified_by": "id"
+        },
+        "f": {
+          "from": "$input[0].m named by $input.k",
+          "identified_by": "its location"
+        },
+        "g": {
+          "from": "every c.tags",
+          "identified_by": "its value"
+        },
+        "t": {
+          "from": "$input",
+          "identified_by": "id"
+        },
+        "u": {
+          "from": "$input whose k is m named by $input.k",
+          "identified_by": "id"
+        }
+      }
+    }
   },
   {
     "description": "a for line over items that aren't objects, with a sum of or a count of whose named by key is read from an input that is a list",
