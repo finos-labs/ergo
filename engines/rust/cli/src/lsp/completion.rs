@@ -10,6 +10,14 @@ use serde_json::Value;
 pub struct Item {
     pub word: String,
     pub range: Range,
+    pub kind: Kind,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    Word,
+    Key,
+    Value,
 }
 
 pub fn at(format: Format, text: &str, cursor: Position) -> Vec<Item> {
@@ -48,6 +56,7 @@ pub fn at(format: Format, text: &str, cursor: Position) -> Vec<Item> {
         .map(|word| Item {
             word,
             range: lines.range(start, byte),
+            kind: Kind::Word,
         })
         .collect()
 }
