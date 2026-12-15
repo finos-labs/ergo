@@ -230,14 +230,18 @@ test_a_list_read_from_a_field_keeps_the_ignoring_words_in_its_model if {
 	ergo._s_plain_model(_read(`x is not one of ys ignoring surrounding spaces`).assertions[0]) == {"op": "compare", "left": ["x"], "cmp": "not_in", "right": ["ys"], "ignoring": "surrounding spaces"}
 }
 
-test_ignoring_words_dont_read_after_contains_or_starts_with_yet if {
-	every line in [
-		`x contains "a" ignoring case`,
-		`x is alphabetically before "a" ignoring case`,
-		`x is "a" ignoring`,
-	] {
-		_read(line) == {"problems": ["doesn't parse"]}
-	}
+test_ignoring_words_read_after_each_phrase_that_compares_or_orders_text if {
+	_read(`x contains "a" ignoring case`).assertions[0].phrase == {"op": "contains", "value": "a", "ignoring": "case"}
+	_read(`x does not contain y ignoring surrounding spaces`).assertions[0].phrase == {"op": "does not contain", "terms": [{"steps": ["y"]}], "ignoring": "surrounding spaces"}
+	_read(`x contains all of "a", "b" ignoring case`).assertions[0].phrase == {"op": "contains all of", "values": ["a", "b"], "ignoring": "case"}
+	_read(`x does not contain all of $params.l ignoring case`).assertions[0].phrase == {"op": "does not contain all of", "path": {"start": "params", "steps": ["l"]}, "ignoring": "case"}
+	_read(`x contains none of "a" ignoring case`).assertions[0].phrase == {"op": "contains none of", "values": ["a"], "ignoring": "case"}
+	_read(`x contains some of "a" ignoring case`).assertions[0].phrase == {"op": "contains some of", "values": ["a"], "ignoring": "case"}
+	_read(`x starts with "a" followed by y ignoring case and surrounding spaces`).assertions[0].phrase == {"op": "starts with", "join": [{"value": "a"}, {"terms": [{"steps": ["y"]}]}], "ignoring": "case and surrounding spaces"}
+	_read(`x does not end with "a" ignoring case`).assertions[0].phrase == {"op": "does not end with", "value": "a", "ignoring": "case"}
+	_read(`x is alphabetically on or before "a" ignoring case`).assertions[0].phrase == {"op": "is alphabetically on or before", "value": "a", "ignoring": "case"}
+	_printed(`x  does not start with  "a"  ignoring  case`) == `x does not start with "a" ignoring case`
+	_read(`x is "a" ignoring`) == {"problems": ["doesn't parse"]}
 }
 
 test_ignoring_is_a_word_of_the_grammar if {
