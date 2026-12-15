@@ -7,6 +7,7 @@ mod place;
 mod protocol;
 mod scalar;
 mod server;
+mod structure;
 mod written;
 
 use frame::Frame;
