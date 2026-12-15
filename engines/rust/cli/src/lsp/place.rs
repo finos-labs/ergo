@@ -87,5 +87,37 @@ pub fn range(text: &str, start: usize, end: usize) -> Range {
     }
 }
 
+pub struct Lines<'a> {
+    text: &'a str,
+}
+
+impl<'a> Lines<'a> {
+    pub fn new(text: &'a str) -> Lines<'a> {
+        Lines { text }
+    }
+
+    pub fn text(&self) -> &'a str {
+        self.text
+    }
+
+    pub fn position(&self, _byte: usize) -> Position {
+        Position {
+            line: 0,
+            character: 0,
+        }
+    }
+
+    pub fn byte_of_char(&self, _index: usize) -> usize {
+        0
+    }
+
+    pub fn range(&self, start: usize, end: usize) -> Range {
+        Range {
+            start: self.position(start),
+            end: self.position(end),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests;

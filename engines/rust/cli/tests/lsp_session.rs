@@ -562,6 +562,46 @@ fn a_very_big_file_gets_the_words_of_its_last_sentence() {
     assert_eq!(editor.shut_down(), 0);
 }
 
+fn many_broken(uri: &str, text: &str) -> Duration {
+    let mut editor = Editor::started();
+    let started = Instant::now();
+    editor.open(uri, text);
+    let found = editor.diagnostics(uri);
+    let took = started.elapsed();
+    assert_eq!(found.len(), 13_000);
+    assert_eq!(
+        found[12_999]["message"],
+        "doesn't parse: expected least, most"
+    );
+    assert_eq!(editor.shut_down(), 0);
+    took
+}
+
+#[test]
+fn a_big_yaml_file_with_many_broken_sentences_gets_its_underlines_in_time() {
+    let mut text = with_checks("");
+    for n in 0..13_000 {
+        text.push_str(&format!(
+            "      c{n:05}: \"it.name is \\\"thé 🍵\\\" and it.age is at lest {n}\"\n"
+        ));
+    }
+    let took = many_broken("file:///work/many.ergo.yaml", &text);
+    assert!(took < Duration::from_secs(10), "{took:?}");
+}
+
+#[test]
+fn a_big_json_file_with_many_broken_sentences_gets_its_underlines_in_time() {
+    let checks: Vec<String> = (0..13_000)
+        .map(|n| format!("\"c{n:05}\": \"it.name is \\\"thé 🍵\\\" and it.age is at lest {n}\""))
+        .collect();
+    let text = format!(
+        "{{\"ergo_spec\": \"{SPEC}\", \"requirements\": {{\"r\": {{\"checks\": {{{}}}}}}}}}",
+        checks.join(", ")
+    );
+    let took = many_broken("file:///work/many.ergo.json", &text);
+    assert!(took < Duration::from_secs(10), "{took:?}");
+}
+
 #[test]
 fn a_request_before_initialize_gets_server_not_initialized() {
     let mut editor = Editor::start();
