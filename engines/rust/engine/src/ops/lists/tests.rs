@@ -1984,3 +1984,20 @@ fn a_value_the_ignoring_words_prepare_is_unfit_when_it_isnt_text_whatever_the_ot
         json!({"labels": ["a", null], "wanted": "a"})
     ));
 }
+
+#[test]
+fn contains_ignoring_says_an_empty_list_on_the_right_of_a_contains_of_phrase_as_without_the_words()
+{
+    for sentence in [
+        "labels contains some of wl ignoring case",
+        "labels contains all of wl ignoring case",
+    ] {
+        assert_eq!(
+            text_problems_of(sentence, json!({"labels": ["X"], "wl": []}), None),
+            Some(vec![
+                "wl is [], which isn't a list with at least one value".to_string()
+            ]),
+            "{sentence}"
+        );
+    }
+}
