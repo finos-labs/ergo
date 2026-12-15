@@ -84,6 +84,11 @@ pub fn load(what: &str, path: &str) -> Result<Value, Failure> {
 }
 
 fn parse_text(name: &str, text: &str, is_yaml: bool) -> Result<Value, Failure> {
+    read_text(text, is_yaml).map_err(|problem| Failure::File(format!("{name} {problem}")))
+}
+
+/// Reads `text` as YAML when `is_yaml` says so and as JSON otherwise. When it can't, it gives the problem as `ergo` says it after the file's name, like `isn't valid YAML: did not find expected key at byte 43 line 4 column 2`: what is wrong, then the first line of the parser's message.
+pub fn read_text(text: &str, is_yaml: bool) -> Result<Value, String> {
     let parsed = if is_yaml {
         yaml::parse(text).map_err(|e| match e {
             yaml::Error::Invalid(m) => ("isn't valid YAML", m),
@@ -94,9 +99,6 @@ fn parse_text(name: &str, text: &str, is_yaml: bool) -> Result<Value, Failure> {
         serde_json::from_str(text).map_err(|e| ("isn't valid JSON", e.to_string()))
     };
     parsed.map_err(|(problem, message)| {
-        Failure::File(format!(
-            "{name} {problem}: {}",
-            message.lines().next().unwrap_or("")
-        ))
+        format!("{problem}: {}", message.lines().next().unwrap_or(""))
     })
 }
