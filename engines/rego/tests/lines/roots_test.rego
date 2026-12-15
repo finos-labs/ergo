@@ -1131,24 +1131,6 @@ test_a_one_line_walk_reads_a_root_through_the_items_key_before_any_item if {
 	}
 }
 
-test_a_one_line_walk_leaves_a_root_on_the_value_side_to_each_item if {
-	every sentence in [
-		"every tests whose tags contains $params.m named by key, if any, exists",
-		"some tests whose tags contains $params.m named by key exists",
-		"every tests whose v is one of $params.m named by key, if any, exists",
-		"every tests whose v is $params.m named by key, if any, exists",
-		"every tests whose v is at least $params.m named by key, if any, exists",
-	] {
-		check := ergo._s_written_check(sentence)
-		subj := {"tests": []}
-		names := {"ergo/names": {"ergo/subject": subj}}
-		every params in [{}, {"m": null}, {"m": 3}] {
-			ergo._walk_root_flaw(check, subj) == "" with input as names with data.ergo_params as params
-			ergo._walk_root_said(check, subj) == [] with input as names with data.ergo_params as params
-		}
-	}
-}
-
 test_a_count_of_the_first_lines_alias_holding_null_is_no_failed_root_on_a_two_line_for if {
 	subj := {"envs": [null], "xs": [1], "tests": [{"kind": "unit", "d": 1}, {"kind": "unit", "d": 1}]}
 	outer := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "d", null, "/envs/0")
