@@ -1672,47 +1672,62 @@ enum Wants {
     FilledTextList,
 }
 
-fn text_side_problems(path: &Path, wants: Wants, ctx: &Ctx) -> Option<Vec<String>> {
+struct SideSaid {
+    root: Option<(Cause, String, String)>,
+    items: Vec<String>,
+}
+
+fn text_side_said(path: &Path, wants: Wants, ctx: &Ctx) -> Option<SideSaid> {
     let read = read_path(path, ctx);
     let first = read.inputs.first()?;
+    let root = |cause, text| {
+        Some(SideSaid {
+            root: Some((cause, first.name.clone(), text)),
+            items: Vec::new(),
+        })
+    };
+    let items = |items| Some(SideSaid { root: None, items });
     match (read.outcome, read.value.as_ref(), wants) {
-        (Outcome::Found, Some(Value::String(_)), Wants::Text) => Some(Vec::new()),
-        (Outcome::Found, Some(Value::Array(items)), Wants::TextList)
-        | (Outcome::Found, Some(Value::Array(items)), Wants::FilledTextList)
-            if !items.is_empty() =>
+        (Outcome::Found, Some(Value::String(_)), Wants::Text) => items(Vec::new()),
+        (Outcome::Found, Some(Value::Array(found)), Wants::TextList)
+        | (Outcome::Found, Some(Value::Array(found)), Wants::FilledTextList)
+            if !found.is_empty() =>
         {
-            Some(
-                text_item_faults(&first.name, items)
+            items(
+                text_item_faults(&first.name, found)
                     .into_iter()
                     .map(|(_, text)| text)
                     .collect(),
             )
         }
-        (Outcome::Found, Some(Value::Array(_)), Wants::TextList) => Some(Vec::new()),
-        (Outcome::Found, Some(value), Wants::Text) => {
-            Some(vec![super::message::isnt(&first.name, value, "text")])
-        }
-        (Outcome::Found, Some(value @ Value::Array(_)), Wants::FilledTextList) => {
-            Some(vec![super::message::isnt(
-                &first.name,
-                value,
-                "a list with at least one value",
-            )])
-        }
-        (Outcome::Found, Some(value), Wants::TextList | Wants::FilledTextList) => {
-            Some(vec![super::message::isnt(&first.name, value, "a list")])
-        }
-        (Outcome::Absent | Outcome::Null, _, _) => Some(vec![format!(
-            "{} is {}",
-            first.stopped_at(),
-            if read.outcome == Outcome::Absent {
-                "missing"
-            } else {
-                "null"
-            }
-        )]),
+        (Outcome::Found, Some(Value::Array(_)), Wants::TextList) => items(Vec::new()),
+        (Outcome::Found, Some(value), Wants::Text) => root(
+            Cause::Unusable,
+            super::message::isnt(&first.name, value, "text"),
+        ),
+        (Outcome::Found, Some(value @ Value::Array(_)), Wants::FilledTextList) => root(
+            Cause::Unusable,
+            super::message::isnt(&first.name, value, "a list with at least one value"),
+        ),
+        (Outcome::Found, Some(value), Wants::TextList | Wants::FilledTextList) => root(
+            Cause::Unusable,
+            super::message::isnt(&first.name, value, "a list"),
+        ),
+        (Outcome::Absent, _, _) => root(Cause::Absent, format!("{} is missing", first.stopped_at())),
+        (Outcome::Null, _, _) => root(Cause::Null, format!("{} is null", first.stopped_at())),
         _ => None,
     }
+}
+
+fn text_side_problems(path: &Path, wants: Wants, ctx: &Ctx) -> Option<Vec<String>> {
+    let said = text_side_said(path, wants, ctx)?;
+    Some(
+        said.root
+            .into_iter()
+            .map(|(_, _, text)| text)
+            .chain(said.items)
+            .collect(),
+    )
 }
 
 fn right_pieces(right: &Right) -> Vec<&Path> {
@@ -1733,30 +1748,53 @@ pub(super) fn contains_text_problems(check: &Contains, ctx: &Ctx) -> Option<Vec<
     {
         return None;
     }
-    if let Some(unread) = rights.iter().find_map(|path| {
-        let read = read_path(path, ctx);
-        matches!(read.outcome, Outcome::Absent | Outcome::Null)
-            .then(|| text_side_problems(path, Wants::Text, ctx))
-            .flatten()
-    }) {
-        return Some(unread);
-    }
-    let mut groups = vec![text_side_problems(&check.path, Wants::TextList, ctx)?];
-    let mut right_said = Vec::new();
-    for path in rights {
-        let wants = if all {
+    let unread = rights.iter().any(|path| {
+        matches!(
+            read_path(path, ctx).outcome,
+            Outcome::Absent | Outcome::Null
+        )
+    });
+    let wants = || {
+        if all {
             Wants::FilledTextList
         } else {
             Wants::Text
-        };
-        right_said.extend(text_side_problems(path, wants, ctx)?);
+        }
+    };
+    let field = text_side_said(&check.path, Wants::TextList, ctx);
+    let mut sides = Vec::new();
+    match field {
+        Some(field) => sides.push(field),
+        None if unread => {}
+        None => return None,
     }
-    groups.push(right_said);
-    let said: Vec<String> = groups
-        .into_iter()
-        .filter(|group| !group.is_empty())
-        .map(super::message::joined)
-        .collect();
+    for path in rights {
+        match text_side_said(path, wants(), ctx) {
+            Some(side) => sides.push(side),
+            None if unread => {}
+            None => return None,
+        }
+    }
+    let mut roots = Vec::new();
+    let mut items = Vec::new();
+    for side in sides {
+        match side.root {
+            Some(root) if !unread || matches!(root.0, Cause::Absent | Cause::Null) => {
+                roots.push(root)
+            }
+            _ => {}
+        }
+        if !unread && !side.items.is_empty() {
+            items.push(super::message::joined(side.items));
+        }
+    }
+    roots.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+    let mut said: Vec<String> = Vec::new();
+    for text in roots.into_iter().map(|(_, _, text)| text).chain(items) {
+        if !said.contains(&text) {
+            said.push(text);
+        }
+    }
     (!said.is_empty()).then_some(said)
 }
 
