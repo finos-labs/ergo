@@ -63,3 +63,63 @@ fn a_sentence_whose_place_is_not_written_goes_on_the_first_character_of_the_file
     assert_eq!(bytes(Format::Yaml, text, "/c", "x is 1", 3, 5), "é");
     assert_eq!(bytes(Format::Json, "{}", "/c", "x is 1", 3, 5), "{");
 }
+
+fn head(format: Format, text: &str, place: &str, sentence: &str, cursor: &str) -> Option<String> {
+    let cursor = text.find(cursor).unwrap();
+    Scalars::read(format, text)
+        .sentence(place, sentence)
+        .head(text, sentence, cursor)
+}
+
+#[test]
+fn the_head_of_a_sentence_is_what_it_says_before_the_cursor() {
+    let text = "c:  x is at  \nd: 1\n";
+    let before = |cursor: &str| head(Format::Yaml, text, "/c", "x is at", cursor);
+    assert_eq!(before("t  \n").as_deref(), Some("x is a"));
+    assert_eq!(before("  \nd").as_deref(), Some("x is at"));
+    assert_eq!(before(" \nd").as_deref(), Some("x is at "));
+    assert_eq!(before("\nd").as_deref(), Some("x is at  "));
+}
+
+#[test]
+fn there_is_no_head_before_a_sentence_after_its_closing_quote_or_on_another_line() {
+    let text = "c: 'x is at ' \nd: 1\n";
+    let before = |cursor: &str| head(Format::Yaml, text, "/c", "x is at ", cursor);
+    assert_eq!(before("' \n").as_deref(), Some("x is at "));
+    assert_eq!(before(" \nd"), None);
+    assert_eq!(before("'x"), None);
+    assert_eq!(before("d:"), None);
+}
+
+#[test]
+fn the_head_of_a_folded_sentence_folds_the_line_break_into_a_space() {
+    let text = "c: >-\n  x is\n  at\n";
+    assert_eq!(
+        head(Format::Yaml, text, "/c", "x is at", "at").as_deref(),
+        Some("x is ")
+    );
+}
+
+#[test]
+fn the_head_of_a_json_sentence_reads_its_escapes() {
+    let text = r#"{"c": "x is at "}"#;
+    assert_eq!(
+        head(Format::Json, text, "/c", "x is at ", "\"}").as_deref(),
+        Some("x is at ")
+    );
+}
+
+#[test]
+fn a_sentence_that_can_not_be_placed_has_no_head() {
+    let text = "c: x is at\n";
+    assert_eq!(head(Format::Yaml, text, "/c", "other", "at"), None);
+}
+
+#[test]
+fn a_character_of_a_sentence_is_at_the_byte_where_it_is_written() {
+    let text = "c: 'é is ''x'''\n";
+    let found = Scalars::read(Format::Yaml, text).sentence("/c", "é is 'x'");
+    assert_eq!(found.byte(5), Some(10));
+    assert_eq!(found.byte(8), Some(15));
+    assert_eq!(found.byte(9), None);
+}

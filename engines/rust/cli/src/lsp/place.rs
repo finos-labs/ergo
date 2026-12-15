@@ -27,6 +27,10 @@ pub fn position(text: &str, byte: usize) -> Position {
     }
 }
 
+pub fn byte_of(_text: &str, _position: Position) -> usize {
+    0
+}
+
 pub fn byte_of_char(text: &str, index: usize) -> usize {
     text.char_indices()
         .nth(index)

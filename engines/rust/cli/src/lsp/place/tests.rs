@@ -1,4 +1,4 @@
-use super::{Position, byte_of_char, line_end, position};
+use super::{Position, byte_of, byte_of_char, line_end, position};
 
 fn at(line: u32, character: u32) -> Position {
     Position { line, character }
@@ -47,4 +47,19 @@ fn the_end_of_a_line_is_before_its_line_break() {
     assert_eq!(line_end(text, 0), 2);
     assert_eq!(line_end(text, 5), 6);
     assert_eq!(line_end(text, text.len()), text.len());
+}
+
+#[test]
+fn a_position_from_the_editor_is_the_byte_it_counts_to_in_utf16_code_units() {
+    let text = "a\r\nb: thé 🍵 x\nz";
+    assert_eq!(&text[byte_of(text, at(1, 10))..], "x\nz");
+    assert_eq!(byte_of(text, at(2, 0)), text.len() - 1);
+}
+
+#[test]
+fn a_position_past_the_end_of_its_line_or_inside_an_emoji_stays_on_its_line() {
+    let text = "ab🍵\ncd";
+    assert_eq!(byte_of(text, at(0, 3)), 2);
+    assert_eq!(byte_of(text, at(0, 99)), 6);
+    assert_eq!(byte_of(text, at(9, 0)), text.len());
 }

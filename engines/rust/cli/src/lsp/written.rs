@@ -70,6 +70,14 @@ impl Sentence {
         }
     }
 
+    pub fn head(&self, _text: &str, _sentence: &str, _cursor: usize) -> Option<String> {
+        None
+    }
+
+    pub fn byte(&self, _index: usize) -> Option<usize> {
+        None
+    }
+
     pub fn bytes(&self, from: usize, to: usize) -> (usize, usize) {
         match (self.at.get(from), self.at.get(to)) {
             (Some(&start), Some(&end)) if start <= end => (start, end),
