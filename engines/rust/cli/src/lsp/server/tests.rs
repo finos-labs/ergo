@@ -231,6 +231,20 @@ fn closing_a_policy_publishes_no_diagnostics_and_closing_another_file_nothing() 
 }
 
 #[test]
+fn closing_a_policy_publishes_no_version_even_when_the_editor_sends_one() {
+    let mut server = started();
+    let reply = only_reply(notify(
+        &mut server,
+        "textDocument/didClose",
+        json!({"textDocument": {"uri": "file:///a.ergo.yml", "version": 7}}),
+    ));
+    assert_eq!(
+        reply["params"],
+        json!({"uri": "file:///a.ergo.yml", "diagnostics": []})
+    );
+}
+
+#[test]
 fn a_notification_with_params_it_cannot_read_is_logged_and_dropped() {
     let mut server = started();
     let step = notify(
