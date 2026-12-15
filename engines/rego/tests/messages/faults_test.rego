@@ -94,3 +94,12 @@ test_an_empty_list_after_contains_all_of_ignoring_case_isnt_a_list_with_at_least
 	ergo._m_text_right_kind("excludes_all", []) == "a list with at least one value"
 	ergo._message({"op": "compare", "left": ["labels"], "cmp": "includes_all", "right": ["wl"], "ignoring": "case"}, {"labels": ["a"], "wl": []}, "unusable") == "wl is [], which isn't a list with at least one value"
 }
+
+test_an_empty_list_from_a_ref_after_contains_of_ignoring_case_isnt_a_list_with_at_least_one_value if {
+	every op in ["includes", "excludes", "includes_some", "not_includes_all"] {
+		check := {"op": op, "path": ["labels"], "values": {"ref": ["$$params[]", "vs"]}, "ignoring": "case"}
+		ergo._m_ref_list_fault(check) == [[check.values, "a list with at least one value"]] with data.ergo_params as {"vs": []}
+		ergo._message(check, {"labels": ["Bug"]}, "unusable") == "$params.vs is [], which isn't a list with at least one value" with data.ergo_params as {"vs": []}
+	}
+	ergo._m_ref_list_fault({"op": "in", "path": ["x"], "values": {"ref": ["$$params[]", "vs"]}, "ignoring": "case"}) == [] with data.ergo_params as {"vs": []}
+}
