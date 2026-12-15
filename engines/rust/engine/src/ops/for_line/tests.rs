@@ -2488,10 +2488,7 @@ fn a_ref_after_contains_ignoring_case_or_a_piece_of_followed_by_that_isnt_text_i
             "p.f starts with \"a\" followed by $params.r",
             "$params.r is 3, which isn't text",
         ),
-        (
-            "p.f is \"a\" followed by r",
-            "r is 3, which isn't text",
-        ),
+        ("p.f is \"a\" followed by r", "r is 3, which isn't text"),
         (
             "p.f contains \"a\" followed by $params.r",
             "$params.r is 3, which isn't text",
