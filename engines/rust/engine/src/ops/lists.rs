@@ -487,10 +487,16 @@ pub(super) fn named_refs(check: &Check) -> Vec<&Path> {
 }
 
 fn read_right(right: &Right, ctx: &Ctx, walks: bool) -> RightRead {
-    read_right_as(right, ctx, walks, false)
+    read_right_as(right, ctx, walks, None)
 }
 
-fn read_right_as(right: &Right, ctx: &Ctx, walks: bool, text: bool) -> RightRead {
+fn read_right_as(
+    right: &Right,
+    ctx: &Ctx,
+    walks: bool,
+    ignoring: Option<super::compare::Ignoring>,
+) -> RightRead {
+    let text = ignoring.is_some();
     match right {
         Right::Written(value) => RightRead {
             outcome: Outcome::Found,
@@ -530,7 +536,10 @@ fn read_right_as(right: &Right, ctx: &Ctx, walks: bool, text: bool) -> RightRead
             let mut text = String::new();
             for read in &reads {
                 match (read.outcome, &read.value) {
-                    (Outcome::Found, Some(Value::String(piece))) => text.push_str(piece),
+                    (Outcome::Found, Some(Value::String(piece))) => match ignoring {
+                        Some(ignoring) => text.push_str(&ignoring.prepare(piece)),
+                        None => text.push_str(piece),
+                    },
                     (Outcome::Found, _) => {
                         return RightRead {
                             outcome: Outcome::Found,
@@ -576,7 +585,7 @@ fn judged<F>(path: &Path, right: &Right, ctx: &Ctx, walks: bool, decide: F) -> V
 where
     F: FnOnce(&Value, &Outcome, Option<&Value>) -> Cause,
 {
-    judged_as(path, right, ctx, walks, false, decide)
+    judged_as(path, right, ctx, walks, None, text_side_cause, decide)
 }
 
 fn judged_as<F>(
@@ -584,23 +593,21 @@ fn judged_as<F>(
     right: &Right,
     ctx: &Ctx,
     walks: bool,
-    text: bool,
+    ignoring: Option<super::compare::Ignoring>,
+    left_text: fn(&Outcome, Option<&Value>) -> Option<Cause>,
     decide: F,
 ) -> Verdict
 where
     F: FnOnce(&Value, &Outcome, Option<&Value>) -> Cause,
 {
-    let read = read_right_as(right, ctx, walks, text);
+    let read = read_right_as(right, ctx, walks, ignoring);
     let left = read_path(path, ctx);
     let inputs = left.inputs.into_iter().chain(read.inputs).collect();
     let cause = match (read.forced, read.outcome.cause(), &read.value) {
-        (Some(forced), _, _) if text && forced != Cause::Value => Cause::worst(
-            [
-                Some(forced),
-                text_side_cause(&left.outcome, left.value.as_ref()),
-            ]
-            .into_iter()
-            .flatten(),
+        (Some(forced), _, _) if ignoring.is_some() && forced != Cause::Value => Cause::worst(
+            [Some(forced), left_text(&left.outcome, left.value.as_ref())]
+                .into_iter()
+                .flatten(),
         )
         .unwrap_or(forced),
         (Some(cause), _, _) | (None, Some(cause), _) => cause,
@@ -613,6 +620,14 @@ where
 fn text_side_cause(outcome: &Outcome, found: Option<&Value>) -> Option<Cause> {
     match left_cause(outcome, found) {
         Ok(Value::String(_)) => None,
+        Ok(_) => Some(Cause::Unusable),
+        Err(cause) => Some(cause),
+    }
+}
+
+fn text_list_cause(outcome: &Outcome, found: Option<&Value>) -> Option<Cause> {
+    match left_cause(outcome, found) {
+        Ok(Value::Array(items)) => text_items_cause(&items),
         Ok(_) => Some(Cause::Unusable),
         Err(cause) => Some(cause),
     }
@@ -723,7 +738,8 @@ pub fn run_in(check: &In, ctx: &Ctx) -> Verdict {
         &check.values,
         ctx,
         true,
-        check.ignoring.is_some(),
+        check.ignoring,
+        text_side_cause,
         |values, outcome, found| {
             let Value::Array(values) = values else {
                 return Cause::Unusable;
@@ -752,11 +768,68 @@ pub fn run_in(check: &In, ctx: &Ctx) -> Verdict {
     )
 }
 
+fn contains_text(
+    check: &Contains,
+    ignoring: super::compare::Ignoring,
+    all: bool,
+    wanted: &Value,
+    outcome: &Outcome,
+    found: Option<&Value>,
+) -> Cause {
+    let wanted_cause = match wanted {
+        Value::Array(values) if all && !values.is_empty() => text_items_cause(values),
+        Value::String(_) if !all => None,
+        _ => Some(Cause::Unusable),
+    };
+    if let Some(cause) = Cause::worst(
+        [wanted_cause, text_list_cause(outcome, found)]
+            .into_iter()
+            .flatten(),
+    ) {
+        return cause;
+    }
+    let Some(Value::Array(items)) = found else {
+        return Cause::Unusable;
+    };
+    let values = match wanted {
+        Value::Array(values) => values.as_slice(),
+        one => std::slice::from_ref(one),
+    };
+    let prepared = |v: &Value| v.as_str().map(|text| ignoring.prepare(text));
+    let items: Vec<Option<String>> = items.iter().map(prepared).collect();
+    let held: Vec<bool> = values
+        .iter()
+        .map(|value| {
+            let value = prepared(value);
+            items.iter().any(|item| *item == value)
+        })
+        .collect();
+    let any = held.iter().any(|h| *h);
+    let every = held.iter().all(|h| *h);
+    verdict(match (&check.wanted, check.not) {
+        (Wanted::Some(_), false) => any,
+        (Wanted::Some(_), true) => !every,
+        (_, true) => !any,
+        (_, false) => every,
+    })
+}
+
 pub fn run_contains(check: &Contains, ctx: &Ctx) -> Verdict {
     let (right, all) = match &check.wanted {
         Wanted::One(right) => (right, false),
         Wanted::All(right) | Wanted::Some(right) => (right, true),
     };
+    if let Some(ignoring) = check.ignoring {
+        return judged_as(
+            &check.path,
+            right,
+            ctx,
+            all,
+            Some(ignoring),
+            text_list_cause,
+            |wanted, outcome, found| contains_text(check, ignoring, all, wanted, outcome, found),
+        );
+    }
     judged(&check.path, right, ctx, all, |wanted, outcome, found| {
         let wanted: Vec<Value> = if all {
             match wanted {
@@ -891,13 +964,15 @@ pub fn lower_phrase(
     scope: &Scope,
 ) -> Option<Result<Check, Vec<String>>> {
     let left = || scope.left_path(path);
-    let contains = |wanted: Result<Wanted, Vec<String>>, not: bool| {
+    let contains = |wanted: Result<Wanted, Vec<String>>,
+                    not: bool,
+                    ignoring: Option<super::compare::Ignoring>| {
         joined(left(), wanted).map(|(path, wanted)| {
             Check::Contains(Contains {
                 path,
                 wanted,
                 not,
-                ignoring: None,
+                ignoring,
             })
         })
     };
@@ -914,34 +989,62 @@ pub fn lower_phrase(
         tree::Phrase::Ignoring {
             phrase: inner,
             ignoring,
-        } => match &**inner {
-            tree::Phrase::OneOf { not, list } => {
-                joined(left(), list_right(list, scope)).map(|(path, values)| {
-                    Check::In(In {
-                        path,
-                        values,
-                        not: *not,
-                        ignoring: Some(super::compare::Ignoring::of(*ignoring)),
+        } => {
+            let ignoring = Some(super::compare::Ignoring::of(*ignoring));
+            match &**inner {
+                tree::Phrase::OneOf { not, list } => {
+                    joined(left(), list_right(list, scope)).map(|(path, values)| {
+                        Check::In(In {
+                            path,
+                            values,
+                            not: *not,
+                            ignoring,
+                        })
                     })
-                })
+                }
+                tree::Phrase::Contains { not, operand } => contains(
+                    operand_right(operand, scope)?.map(Wanted::One),
+                    *not,
+                    ignoring,
+                ),
+                tree::Phrase::ContainsAll(list) => {
+                    contains(list_right(list, scope).map(Wanted::All), false, ignoring)
+                }
+                tree::Phrase::ContainsNone(list) => {
+                    contains(list_right(list, scope).map(Wanted::All), true, ignoring)
+                }
+                tree::Phrase::ContainsSome(list) => {
+                    contains(list_right(list, scope).map(Wanted::Some), false, ignoring)
+                }
+                tree::Phrase::NotContainsAll(list) => {
+                    contains(list_right(list, scope).map(Wanted::Some), true, ignoring)
+                }
+                _ => return None,
             }
-            _ => return None,
-        },
+        }
         tree::Phrase::Contains { not, operand } => {
-            contains(operand_right(operand, scope)?.map(Wanted::One), *not)
+            contains(operand_right(operand, scope)?.map(Wanted::One), *not, None)
         }
-        tree::Phrase::ContainsAll(list) => {
-            contains(one_typed(list_right(list, scope)).map(Wanted::All), false)
-        }
-        tree::Phrase::ContainsNone(list) => {
-            contains(one_typed(list_right(list, scope)).map(Wanted::All), true)
-        }
-        tree::Phrase::ContainsSome(list) => {
-            contains(one_typed(list_right(list, scope)).map(Wanted::Some), false)
-        }
-        tree::Phrase::NotContainsAll(list) => {
-            contains(one_typed(list_right(list, scope)).map(Wanted::Some), true)
-        }
+        tree::Phrase::ContainsAll(list) => contains(
+            one_typed(list_right(list, scope)).map(Wanted::All),
+            false,
+            None,
+        ),
+        tree::Phrase::ContainsNone(list) => contains(
+            one_typed(list_right(list, scope)).map(Wanted::All),
+            true,
+            None,
+        ),
+        tree::Phrase::ContainsSome(list) => contains(
+            one_typed(list_right(list, scope)).map(Wanted::Some),
+            false,
+            None,
+        ),
+        tree::Phrase::NotContainsAll(list) => contains(
+            one_typed(list_right(list, scope)).map(Wanted::Some),
+            true,
+            None,
+        ),
         tree::Phrase::Matches { not, list } => {
             joined(left(), list_right(list, scope)).map(|(path, patterns)| {
                 Check::Matches(Matches {
