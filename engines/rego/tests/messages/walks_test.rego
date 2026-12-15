@@ -726,3 +726,29 @@ test_a_row_ignoring_case_that_fails_as_absent_or_null_marks_the_inputs_it_cant_u
 	not ergo._m_marked_row("absent", object.remove(starts, ["ignoring"]))
 	not ergo._m_marked_row("value", starts)
 }
+
+test_a_list_before_contains_ignoring_case_that_isnt_a_list_beside_a_missing_or_null_value_is_an_unusable_input if {
+	field := {"op": "compare", "left": ["l"], "cmp": "includes", "right": ["x"], "ignoring": "case"}
+	ergo._m_unusable_names_of(field, {"l": "bug"}, "absent") == {"l"}
+	ergo._m_unusable_names_of(field, {"l": 3, "x": null}, "null") == {"l"}
+	ergo._m_unusable_names_of(field, {"l": ["bug"]}, "absent") == set()
+	ergo._m_unusable_names_of(object.remove(field, ["ignoring"]), {"l": "bug"}, "absent") == set()
+	all_of := {"op": "compare", "left": ["l"], "cmp": "includes_all", "right": ["vs"], "ignoring": "case"}
+	ergo._m_unusable_names_of(all_of, {"l": {"a": "bug"}}, "absent") == {"l"}
+	join := object.union(field, {"right": {"join": [{"literal": "B"}, ["x"]], "text": `"B" followed by x`}})
+	ergo._m_unusable_names_of(join, {"l": "bug"}, "absent") == {"l"}
+	refs := {"op": "excludes", "path": ["l"], "values": {"ref": ["$$params[]", "vs"]}, "ignoring": "case"}
+	ergo._m_unusable_names_of(refs, {"l": true}, "absent") == {"l"} with data.ergo_params as {}
+	ref := {"op": "includes", "path": ["l"], "value": {"ref": ["$$params", "x"]}, "ignoring": "case"}
+	ergo._m_unusable_names_of(ref, {"l": 3}, "null") == {"l"} with data.ergo_params as {"x": null}
+}
+
+test_a_root_that_isnt_text_beside_a_list_after_every_that_cant_be_read_ignoring_case_is_an_unusable_input if {
+	c := {"op": "compare", "left": ["x"], "cmp": "alphabetically_before", "right": [`${"alias":"","n":-1,"of":null,"old":true}`, "other"], "ignoring": "case"}
+	walk := {"op": "every", "path": ["prs", "title"], "whose": [], "if_any": false, "check": c}
+	ergo._m_unusable_names_of(walk, {"prs": null, "other": 3}, "null") == {"other"}
+	ergo._m_unusable_names_of(walk, {"other": ["a"]}, "absent") == {"other"}
+	ergo._m_unusable_names_of(walk, {"prs": [3], "other": {"a": 1}}, "not_an_object") == {"other"}
+	ergo._m_unusable_names_of(walk, {"prs": [3], "other": "a"}, "not_an_object") == set()
+	ergo._m_unusable_names_of(object.union(walk, {"check": object.remove(c, ["ignoring"])}), {"prs": null, "other": 3}, "null") == set()
+}
