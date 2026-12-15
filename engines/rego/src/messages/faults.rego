@@ -378,7 +378,7 @@ _m_ref_list_fault(check) := [[check.values, k]] if {
 	_is_ref(check.values)
 	not _ref_walks(check.values.ref)
 	_ref_state(check.values.ref) == "value"
-	k := _text_list_kind(_ref_shown(check.values.ref))
+	k := _m_text_right_kind(_m_ref_cmp(check.op, "values"), _ref_shown(check.values.ref))
 } else := [[check[f], _m_right_kind(cmp, v)]] if {
 	not check.ignoring
 	some f in _list_argument_keys
