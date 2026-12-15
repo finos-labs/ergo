@@ -624,6 +624,59 @@ fn an_item_whose_focus_isnt_an_object_says_so_whatever_the_key() {
 }
 
 #[test]
+fn a_root_after_a_phrase_that_orders_text_or_after_contains_hides_the_items_the_clause_cant_read() {
+    let unread = [json!({}), json!({"r": null})];
+    let unread_or_number = [json!({}), json!({"r": null}), json!({"r": 3})];
+    for (sentence, roots) in [
+        (
+            "every items whose f starts with $params.r ignoring case, if any, exists",
+            &unread_or_number[..],
+        ),
+        (
+            "every items whose f starts with $params.r, if any, exists",
+            &unread_or_number[..],
+        ),
+        (
+            "every items whose f is alphabetically before $params.r ignoring case, if any, exists",
+            &unread_or_number[..],
+        ),
+        (
+            "every items whose f does not contain $params.r ignoring case, if any, exists",
+            &unread_or_number[..],
+        ),
+        (
+            "every items whose f contains $params.r, if any, exists",
+            &unread[..],
+        ),
+    ] {
+        for params in roots {
+            assert_eq!(
+                own_said(
+                    sentence,
+                    json!([{"f": 3}, {}, {"f": ["Ab"]}]),
+                    params.clone(),
+                    json!({}),
+                ),
+                [None, None, None],
+                "{sentence} {params}"
+            );
+        }
+    }
+    assert_eq!(
+        own_said(
+            "every items whose f is $params.r ignoring case, if any, exists",
+            json!([{"f": 3}]),
+            json!({}),
+            json!({}),
+        ),
+        [Some((
+            Cause::Unusable,
+            "item 1 of items: f is 3, which isn't text".to_string()
+        ))]
+    );
+}
+
+#[test]
 fn an_item_whose_value_before_the_key_is_an_object_says_nothing() {
     assert_eq!(
         own_said(
