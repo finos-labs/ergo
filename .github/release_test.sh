@@ -19,7 +19,7 @@ export PATH="$dir/work/bin:$PATH"
 
 readme() {
   printf '%s\n' '```json' '  "engine": {' '    "name": "'"$1"'",' '    "version": "'"$2"'"' '  },' '  "ergo": "v0.1",' '```' > OPA.md
-  printf '%s\n' 'curl -L https://github.com/finos-labs/ergo/releases/download/rust-v'"$4"'/ergo-'"$4"'-macos-arm64.tar.gz | tar xz' 'On Linux, the file is `ergo-'"$4"'-linux-x86_64.tar.gz` or `ergo-'"$4"'-linux-arm64.tar.gz`. On a Mac with an Intel chip, it is `ergo-'"$4"'-macos-x86_64.tar.gz`.' 'The CLI gives {"name": "'"$3"'", "version": "'"$4"'"}.' > CLI.md
+  printf '%s\n' 'curl -L https://github.com/finos-labs/ergo/releases/download/rust-v'"$4"'/ergo-'"$4"'-macos-arm64.tar.gz | tar xz' 'On Linux, the file is `ergo-'"$4"'-linux-x86_64.tar.gz` or `ergo-'"$4"'-linux-arm64.tar.gz`. On a Mac with an Intel chip, it is `ergo-'"$4"'-macos-x86_64.tar.gz`.' 'Or `ergo-'"$4"'-linux-x86_64-musl.tar.gz` or `ergo-'"$4"'-linux-arm64-musl.tar.gz`.' 'The CLI gives {"name": "'"$3"'", "version": "'"$4"'"}.' > CLI.md
   printf '%s\n' 'ergo_spec: v0.1' '  "ergo": "v0.1",' > README.md
   printf '%s\n' 'ergo_spec: v0.1' > REFERENCE.md
 }
@@ -145,6 +145,18 @@ sed -i.bak 's/macos-x86_64/macos-intel/' CLI.md
 git commit --quiet -am "stale macos intel file"
 git push --quiet origin HEAD:main 2> /dev/null
 refuses "CLI.md on main must have the download ergo-0.1.0-macos-x86_64.tar.gz" rust-v0.1.0
+
+setup 0.1.0 0.1.0
+sed -i.bak 's/linux-x86_64-musl/linux-x86_64-static/' CLI.md
+git commit --quiet -am "stale linux musl file"
+git push --quiet origin HEAD:main 2> /dev/null
+refuses "CLI.md on main must have the download ergo-0.1.0-linux-x86_64-musl.tar.gz" rust-v0.1.0
+
+setup 0.1.0 0.1.0
+sed -i.bak 's/linux-arm64-musl/linux-aarch64-musl/' CLI.md
+git commit --quiet -am "stale linux arm musl file"
+git push --quiet origin HEAD:main 2> /dev/null
+refuses "CLI.md on main must have the download ergo-0.1.0-linux-arm64-musl.tar.gz" rust-v0.1.0
 
 setup 0.1.0 0.1.0
 sed -i.bak 's/"ergo": "v0.1"/"ergo": "v0.0"/' OPA.md
