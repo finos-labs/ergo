@@ -2092,11 +2092,12 @@ fn item_record<'c>(
     cause: Cause,
     text: &str,
 ) -> Option<Value> {
-    let (path, value, location) = match read {
+    let (path, value, location, unfit) = match read {
         ItemRead::End(value) => (
             walked.name_of(&item.end_segs, item.unaliased),
             value,
             Some(item.end_location.render()),
+            false,
         ),
         ItemRead::Field(check) => {
             let own = |path: &Path| !walk::reads_outside(path) && path.start != path::Start::Params;
@@ -2118,10 +2119,11 @@ fn item_record<'c>(
                 walked.name_of_steps(steps, item.unaliased),
                 read.value.cloned().unwrap_or(Value::Null),
                 read.location.map(|l| l.render()),
+                super::lists::prepared_path_unfit(check, path, focus),
             )
         }
     };
-    Some(rich_item(
+    let mut entry = rich_item(
         &walked.name_of(&item.item_segs, item.unaliased),
         path,
         cause,
@@ -2129,7 +2131,11 @@ fn item_record<'c>(
         location,
         Some((item.item.value, item.item.location.render())),
         text,
-    ))
+    );
+    if unfit {
+        entry["ergo/outcome"] = serde_json::json!(Cause::Unusable.name());
+    }
+    Some(entry)
 }
 
 /// What a `count of` or `sum of` says about its list, and the list or items
