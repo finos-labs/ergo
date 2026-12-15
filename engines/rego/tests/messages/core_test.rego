@@ -107,6 +107,19 @@ test_a_list_after_is_in_ignoring_case_names_each_item_that_isnt_text_in_list_ord
 	ergo._message(ref, {"x": "a"}, "unusable") == `$params.l is "s", which isn't a list` with data.ergo_params as {"l": "s"}
 }
 
+test_a_row_with_a_value_after_contains_ignoring_case_that_cant_be_read_says_only_that_value_whatever_the_list_holds if {
+	field := {"op": "compare", "left": ["labels"], "cmp": "includes", "right": ["w"], "ignoring": "case", "ergo/row": true}
+	ergo._message(field, {"labels": ["a", null]}, "absent") == "w is missing"
+	ergo._message(field, {"labels": ["a", null], "w": null}, "null") == "w is null"
+	join := object.union(field, {"right": {"join": [{"literal": "B"}, ["rest"]], "text": `"B" followed by rest`}})
+	ergo._message(join, {"labels": ["a", null], "rest": null}, "null") == "rest is null"
+	ref := {"op": "excludes", "path": ["labels"], "values": {"ref": ["$$params[]", "bad"]}, "ignoring": "case", "ergo/row": true}
+	ergo._message(ref, {"labels": ["a", null]}, "absent") == "$params.bad is missing" with data.ergo_params as {}
+	ergo._message(ref, {"labels": ["a", null]}, "null") == "item 2 of labels is null" with data.ergo_params as {"bad": ["x"]}
+	all := {"op": "compare", "left": ["labels"], "cmp": "includes_all", "right": ["wl"], "ignoring": "case", "ergo/row": true}
+	ergo._message(all, {"wl": ["x", null]}, "absent") == "labels is missing, and item 2 of wl is null"
+}
+
 test_a_list_before_contains_ignoring_case_names_each_item_that_isnt_text_in_list_order if {
 	every check in [
 		{"op": "includes", "path": ["labels"], "value": "bug", "ignoring": "case"},
