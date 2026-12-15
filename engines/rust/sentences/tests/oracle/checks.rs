@@ -14311,6 +14311,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "some prs whose f ends with $params.r ignoring case exists",
+        "some prs whose f ends with $params.r ignoring case exists",
+        &[],
+        &[],
+    ),
+    (
+        "count of prs whose f is alphabetically before $params.r ignoring case is 0",
+        "count of prs whose f is alphabetically before $params.r ignoring case is 0",
+        &[],
+        &[],
+    ),
+    (
         "p.f contains \"a\" followed by $params.r",
         "p.f contains \"a\" followed by $params.r",
         &[],
