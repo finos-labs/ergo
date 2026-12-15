@@ -7,6 +7,7 @@ fn read(kind: LineKind, text: &str) -> Result<(), Vec<s::SyntaxError>> {
     match kind {
         LineKind::Check => s::parse_check(text).map(|_| ()),
         LineKind::For => s::parse_for(text).map(|_| ()),
+        LineKind::Id if crate::reading::id_form(text).is_some() => Ok(()),
         LineKind::From | LineKind::Id | LineKind::Path => s::parse_from(text).map(|_| ()),
         LineKind::When => s::parse_when(text).map(|_| ()),
         LineKind::ExampleFor => s::parse_example_for(text).map(|_| ()),
@@ -87,13 +88,13 @@ pub fn sentences(policy: &Value) -> Vec<(String, LineKind)> {
             let at = ["subjects", subject, "has", part];
             match written {
                 Value::Object(fields) => {
-                    found.field(&at, fields, "from", LineKind::From);
-                    found.field(&at, fields, "identified_by", LineKind::From);
+                    found.field(&at, fields, "from", LineKind::Path);
+                    found.field(&at, fields, "identified_by", LineKind::Path);
                 }
-                other => found.add(&at, other, LineKind::From),
+                other => found.add(&at, other, LineKind::Path),
             }
         }
-        found.field(&at, fields, "identified_by", LineKind::From);
+        found.field(&at, fields, "identified_by", LineKind::Id);
     }
     let examples = policy["tests"]["examples"].as_array().into_iter().flatten();
     for (index, example) in examples.enumerate() {

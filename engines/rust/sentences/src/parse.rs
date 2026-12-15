@@ -1470,6 +1470,17 @@ impl Parser {
         out
     }
 
+    pub(crate) fn read_id(&self) -> Option<()> {
+        let mut reads: Reads<()> = Vec::new();
+        if let Some(j) = self.lead(0, "its") {
+            for form in ["location", "position", "value"] {
+                reads.extend(self.lit(j, form).map(|end| ((), end)));
+            }
+        }
+        reads.extend(self.path(0, Side::Left).into_iter().map(|(_, end)| ((), end)));
+        self.whole(reads)
+    }
+
     pub(crate) fn is_whole_string(&self) -> bool {
         let end = match self.at(0) {
             Some('"') => self.dq(0).map(|(_, j)| j),
