@@ -1126,6 +1126,19 @@ fn each_structure_problem_the_engine_gives_is_underlined_on_the_key_it_names() {
 }
 
 #[test]
+fn a_requirement_field_named_subjects_is_underlined_in_the_requirement_and_not_at_the_top() {
+    let mut editor = Editor::started();
+    let text = format!(
+        "ergo_spec: {SPEC}\nsubjects:\n  deployment:\n    from: deployments\n    identified_by: id\nrequirements:\n  approved:\n    subject: deployment\n    subjects: 1\n    checks:\n      has_approver: approver is a non-empty string\n"
+    );
+    assert_eq!(
+        underlines(&mut editor, "file:///work/subjects.ergo.yaml", &text),
+        [said("unknown field", (8, 4), (8, 15))]
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
 fn a_part_or_an_id_the_engine_refuses_is_underlined_on_its_key_once_for_every_requirement() {
     let mut editor = Editor::started();
     let text = format!(

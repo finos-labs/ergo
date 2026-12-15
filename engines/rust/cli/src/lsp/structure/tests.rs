@@ -24,6 +24,21 @@ fn a_name_that_starts_with_subjects_is_read_from_the_top_of_the_policy() {
 }
 
 #[test]
+fn a_field_named_subjects_that_the_requirement_has_is_read_under_the_requirement() {
+    let policy = json!({"subjects": {}, "requirements": {"r": {"subjects": 1}}});
+    assert_eq!(
+        read("subjects", "r", &policy),
+        owned(&["requirements", "r", "subjects"])
+    );
+}
+
+#[test]
+fn a_name_subjects_that_the_requirement_does_not_have_is_read_from_the_top_of_the_policy() {
+    let policy = json!({"subjects": 1, "requirements": {"r": {"subject": "d"}}});
+    assert_eq!(read("subjects", "r", &policy), owned(&["subjects"]));
+}
+
+#[test]
 fn a_name_of_a_field_or_a_check_of_the_requirement_is_read_under_the_requirement() {
     let policy = json!({"requirements": {"r": {}}});
     assert_eq!(
