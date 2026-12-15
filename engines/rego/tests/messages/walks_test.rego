@@ -703,3 +703,9 @@ test_a_count_says_nothing_about_an_item_an_exists_condition_leaves_out if {
 		ergo._m_tally_items({"xs": [{"v": null}, {}]}, side) == [] with data.ergo_params as {}
 	}
 }
+
+test_an_item_whose_list_before_contains_ignoring_case_holds_a_null_says_that_item_of_the_list if {
+	c := {"op": "includes", "path": ["labels"], "value": "bug", "ignoring": "case"}
+	ergo._m_cond_message(c, {"labels": ["x", null]}, "null") == "item 2 of labels is null"
+	ergo._m_cond_message(c, {"labels": ["x", 3, null]}, "unusable") == "item 2 of labels is 3, which isn't text; item 3 of labels is null"
+}
