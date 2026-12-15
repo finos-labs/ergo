@@ -12,7 +12,7 @@ Install the `ergo` CLI from crates.io. You need Rust, which [rustup](https://rus
 cargo install --locked ergo-policy-cli
 ```
 
-Or download it, without Rust, for Linux (x86_64) or macOS (arm64) from the [latest release of the CLI](https://github.com/finos-labs/ergo/releases?q=rust&expanded=true), unpack it and put `ergo` on your `PATH`:
+Or download it, without Rust, for Linux (x86_64 or arm64) or macOS (arm64 or Intel x86_64) from the [latest release of the CLI](https://github.com/finos-labs/ergo/releases?q=rust&expanded=true), unpack it and put `ergo` on your `PATH`:
 
 ```sh
 curl -L https://github.com/finos-labs/ergo/releases/download/rust-v0.7.0/ergo-0.7.0-macos-arm64.tar.gz | tar xz
@@ -22,7 +22,7 @@ ergo --version
 
 Make sure `~/.local/bin` is on your `PATH`. If `which ergo` doesn't print `~/.local/bin/ergo`, another `ergo` comes first on your `PATH`, and that one runs.
 
-On Linux, the file is `ergo-0.7.0-linux-x86_64.tar.gz`.
+On Linux, the file is `ergo-0.7.0-linux-x86_64.tar.gz` or `ergo-0.7.0-linux-arm64.tar.gz`. On a Mac with an Intel chip, it is `ergo-0.7.0-macos-x86_64.tar.gz`.
 
 To build it from this repo with Docker instead, see [`engines/rust/README.md`](engines/rust/README.md#building-the-cli).
 
