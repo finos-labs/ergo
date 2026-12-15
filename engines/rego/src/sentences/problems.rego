@@ -49,7 +49,14 @@ _s_takes_ignoring(node) if {
 	not "within" in object.keys(node)
 }
 
-_s_takes_ignoring(node) if node.op in {"is one of", "is not one of"}
+_s_takes_ignoring(node) if node.op in _s_text_phrase_ops
+
+_s_text_phrase_ops := {
+	"is one of", "is not one of",
+	"contains", "does not contain", "contains all of", "contains none of", "contains some of", "does not contain all of",
+	"starts with", "ends with", "does not start with", "does not end with",
+	"is alphabetically before", "is alphabetically after", "is alphabetically on or before", "is alphabetically on or after",
+}
 
 _s_ignoring_list_op := {"is one of": "is in", "is not one of": "is not in"}
 

@@ -604,14 +604,7 @@ _s_phrase_of(text, pat) := object.union(bare, {"ignoring": concat(" ", [w | some
 	contains(text, " ignoring ")
 	m := regex.find_all_string_submatch_n(pat.ignoring, text, 1)[0]
 	bare := _s_bare_phrase_of(m[1], pat)
-	not bare.op in _s_text_phrase_ops
 } else := _s_bare_phrase_of(text, pat)
-
-_s_text_phrase_ops := {
-	"contains", "does not contain", "contains all of", "contains none of", "contains some of", "does not contain all of",
-	"starts with", "ends with", "does not start with", "does not end with",
-	"is alphabetically before", "is alphabetically after", "is alphabetically on or before", "is alphabetically on or after",
-}
 
 _s_bare_phrase_of(text, pat) := object.union({"op": _s_op_of(pat.phrases[hit[0]], text, hit[1])}, _s_args_of(pat.phrases[hit[0]][3], hit[1], pat)) if {
 	hits := [[i, m[1]] |
