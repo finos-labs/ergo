@@ -10,51 +10,70 @@ pub enum Frame {
     End,
 }
 
+enum Line {
+    Header(Vec<u8>),
+    Blank,
+    End,
+}
+
+#[derive(Clone, Copy)]
+enum Length {
+    Missing,
+    Given(usize),
+    Wrong,
+}
+
 pub fn read(reader: &mut impl BufRead) -> io::Result<Frame> {
-    let mut length = None;
-    let mut wrong = false;
+    let mut length = Length::Missing;
     loop {
-        let mut line = Vec::new();
-        let count = reader
-            .by_ref()
-            .take(LINE_LIMIT)
-            .read_until(b'\n', &mut line)?;
-        if count == 0 {
-            return Ok(Frame::End);
-        }
-        let ended = line.ends_with(b"\n");
-        if !ended && (count as u64) < LINE_LIMIT {
-            return Ok(Frame::End);
-        }
-        let text = line
-            .strip_suffix(b"\n")
-            .map(|l| l.strip_suffix(b"\r").unwrap_or(l))
-            .unwrap_or(&line);
-        if ended && text.is_empty() {
-            break;
-        }
-        let Some((name, value)) = std::str::from_utf8(text)
-            .ok()
-            .and_then(|t| t.split_once(':'))
-        else {
-            continue;
-        };
-        if name.trim().eq_ignore_ascii_case("content-length") {
-            match value.trim().parse::<usize>() {
-                Ok(n) => length = Some(n),
-                Err(_) => wrong = true,
-            }
+        match line(reader)? {
+            Line::End => return Ok(Frame::End),
+            Line::Blank => break,
+            Line::Header(header) => match (length, content_length(&header)) {
+                (Length::Wrong, _) | (_, None) => {}
+                (_, Some(Ok(n))) => length = Length::Given(n),
+                (_, Some(Err(()))) => length = Length::Wrong,
+            },
         }
     }
-    let Some(length) = length.filter(|_| !wrong) else {
+    let Length::Given(length) = length else {
         return Ok(Frame::NoLength);
     };
     let mut body = Vec::new();
     reader.take(length as u64).read_to_end(&mut body)?;
-    if body.len() < length {
-        return Ok(Frame::End);
-    }
-    Ok(Frame::Body(body))
+    Ok(if body.len() < length {
+        Frame::End
+    } else {
+        Frame::Body(body)
+    })
+}
+
+fn line(reader: &mut impl BufRead) -> io::Result<Line> {
+    let mut line = Vec::new();
+    let count = reader
+        .by_ref()
+        .take(LINE_LIMIT)
+        .read_until(b'\n', &mut line)?;
+    let Some(text) = line.strip_suffix(b"\n") else {
+        return Ok(if (count as u64) < LINE_LIMIT {
+            Line::End
+        } else {
+            Line::Header(line)
+        });
+    };
+    let text = text.strip_suffix(b"\r").unwrap_or(text);
+    Ok(if text.is_empty() {
+        Line::Blank
+    } else {
+        Line::Header(text.to_vec())
+    })
+}
+
+fn content_length(header: &[u8]) -> Option<Result<usize, ()>> {
+    let (name, value) = std::str::from_utf8(header).ok()?.split_once(':')?;
+    name.trim()
+        .eq_ignore_ascii_case("content-length")
+        .then(|| value.trim().parse().map_err(|_| ()))
 }
 
 pub fn write(writer: &mut impl Write, message: &Value) -> io::Result<()> {
