@@ -27,8 +27,28 @@ pub fn position(text: &str, byte: usize) -> Position {
     }
 }
 
-pub fn byte_of(_text: &str, _position: Position) -> usize {
-    0
+pub fn byte_of(text: &str, position: Position) -> usize {
+    let mut start = 0;
+    for _ in 0..position.line {
+        let Some(at) = text[start..].find(['\r', '\n']) else {
+            return text.len();
+        };
+        let ends = start + at;
+        start = if text[ends..].starts_with("\r\n") {
+            ends + 2
+        } else {
+            ends + 1
+        };
+    }
+    let end = line_end(text, start);
+    let mut units = 0;
+    for (at, c) in text[start..end].char_indices() {
+        units += c.len_utf16() as u32;
+        if units > position.character {
+            return start + at;
+        }
+    }
+    end
 }
 
 pub fn byte_of_char(text: &str, index: usize) -> usize {

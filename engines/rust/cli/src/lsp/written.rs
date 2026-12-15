@@ -43,8 +43,12 @@ impl<'a> Scalars<'a> {
         match scalar::decoded(&self.text[span.clone()]) {
             Some((decoded, at)) if decoded.trim() == sentence.trim() => {
                 let lead = decoded.chars().count() - decoded.trim_start().chars().count();
+                let count = decoded.trim().chars().count();
                 Sentence {
-                    at: at[lead..].iter().map(|at| span.start + at).collect(),
+                    at: at[lead..=lead + count]
+                        .iter()
+                        .map(|at| span.start + at)
+                        .collect(),
                     ..Sentence::first(self.text, span.start)
                 }
             }
@@ -70,12 +74,25 @@ impl Sentence {
         }
     }
 
-    pub fn head(&self, _text: &str, _sentence: &str, _cursor: usize) -> Option<String> {
-        None
+    pub fn head(&self, text: &str, sentence: &str, cursor: usize) -> Option<String> {
+        let (&first, &end) = (self.at.first()?, self.at.last()?);
+        if cursor < first {
+            return None;
+        }
+        let words = sentence.trim().chars();
+        if cursor <= end {
+            let before = self.at.iter().take_while(|at| **at < cursor).count();
+            return Some(words.take(before).collect());
+        }
+        let after = text.get(end..cursor)?;
+        after
+            .chars()
+            .all(|c| c == ' ' || c == '\t')
+            .then(|| words.collect::<String>() + after)
     }
 
-    pub fn byte(&self, _index: usize) -> Option<usize> {
-        None
+    pub fn byte(&self, index: usize) -> Option<usize> {
+        self.at.get(index).copied()
     }
 
     pub fn bytes(&self, from: usize, to: usize) -> (usize, usize) {
