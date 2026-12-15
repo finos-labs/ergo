@@ -328,13 +328,36 @@ _list_flaw(leaf, x) := {"unusable"} if {
 	not _list_right_usable(leaf.cmp, _lvalue(leaf, x))
 }
 
-_list_flaw(leaf, x) := {st} | _text_side_states(leaf.left, x) if {
+_list_flaw(leaf, x) := {st} | _text_left_states(leaf, x) if {
 	_list_cmp(leaf)
 	leaf.ignoring
 	_lstate(leaf, x) == "value"
 	not _lfailed(leaf, x)
-	st := _list_text_state(_lvalue(leaf, x))
+	st := _text_right_state(leaf.cmp, _lvalue(leaf, x))
 }
+
+_text_right_state(cmp, r) := "unusable" if {
+	cmp in _single_contain_ops
+	not is_string(r)
+}
+
+_text_right_state(cmp, r) := _list_text_state(r) if cmp in _membership_ops
+
+_text_right_state(cmp, r) := "unusable" if {
+	cmp in _all_cmps
+	r == []
+}
+
+_text_right_state(cmp, r) := _list_text_state(r) if {
+	cmp in _all_cmps
+	r != []
+}
+
+_text_left_states(leaf, x) := _text_list_states(leaf.left, x) if leaf.cmp in _list_left_cmps
+
+else := _text_side_states(leaf.left, x)
+
+_text_list_states(p, x) := {st | st := _read_state(x, p); st != "value"} | {st | st := _list_text_state(_found(x, p))}
 
 _list_flaw(leaf, x) := {st} | _text_side_states(leaf.path, x) if {
 	leaf.op in _membership_ops

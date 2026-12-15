@@ -475,7 +475,7 @@ _m_list_right(subj, check) := [[check.right, k]] if {
 	not _rwalking(subj, check.right)
 	_lstate(check, subj) == "value"
 	not _lfailed(check, subj)
-	k := _text_list_kind(_lvalue(check, subj))
+	k := _m_text_right_kind(check.cmp, _lvalue(check, subj))
 } else := [[check.right, _m_right_kind(check.cmp, r)]] if {
 	not check.ignoring
 	_lstate(check, subj) == "value"
@@ -483,6 +483,23 @@ _m_list_right(subj, check) := [[check.right, k]] if {
 	r := _lvalue(check, subj)
 	not _list_right_usable(check.cmp, r)
 } else := []
+
+_m_text_right_kind(cmp, r) := "text" if {
+	cmp in _single_contain_ops
+	not is_string(r)
+}
+
+_m_text_right_kind(cmp, r) := _text_list_kind(r) if cmp in _membership_ops
+
+_m_text_right_kind(cmp, r) := "a list with at least one value" if {
+	cmp in _all_cmps
+	r == []
+}
+
+_m_text_right_kind(cmp, r) := _text_list_kind(r) if {
+	cmp in _all_cmps
+	r != []
+}
 
 _m_right_kind(_, r) := "a list" if not is_array(r)
 
@@ -502,8 +519,13 @@ _m_right_kind(cmp, r) := "a list of one kind of value" if {
 	cmp in (_membership_ops | _all_cmps)
 }
 
-_m_list_left(subj, check) := [[check.left, "text"]] if {
+_m_list_left(subj, check) := [[check.left, k]] if {
 	check.ignoring
+	check.cmp in _list_left_cmps
+	k := _text_list_kind(_found(subj, check.left))
+} else := [[check.left, "text"]] if {
+	check.ignoring
+	not check.cmp in _list_left_cmps
 	v := _found(subj, check.left)
 	not is_string(v)
 } else := [] if {

@@ -605,6 +605,7 @@ _unusable(leaf, x) if {
 _unusable(leaf, x) if {
 	_list_cmp(leaf)
 	leaf.cmp in _single_contain_ops
+	not leaf.ignoring
 	l := _found(x, leaf.left)
 	r := _found(x, leaf.right)
 	is_array(l)
@@ -614,6 +615,7 @@ _unusable(leaf, x) if {
 _unusable(leaf, x) if {
 	_list_cmp(leaf)
 	leaf.cmp in _all_cmps
+	not leaf.ignoring
 	l := _found(x, leaf.left)
 	r := _rfound(x, leaf.right)
 	is_array(l)
