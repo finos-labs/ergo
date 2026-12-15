@@ -74,6 +74,8 @@ _reads_input_one(check) if {
 
 _reads_input_one(check) if _reads_input_key(check)
 
+_reads_input_one(check) if _for_input_held(check.items[0])
+
 _reads_input_one(check) if {
 	_one_right(check)
 	is_array(check.right)

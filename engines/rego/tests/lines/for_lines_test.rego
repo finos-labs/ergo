@@ -905,3 +905,29 @@ _shared_check := {
 		{"op": "compare", "cmp": "ne", "left": ["$approver", "username"], "right": ["author"]},
 	],
 }
+
+_positioned_cause(item, subj, document) := r.cause if {
+	check := {"op": "for", "items": [item], "checks": [{"op": "present", "path": ["$n"]}], "assertions": ["n exists"]}
+	r := ergo._for_row_raw(check, subj) with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+		with data.ergo_document as document
+}
+
+test_a_for_item_with_a_position_does_not_walk_an_input_or_a_part_that_holds_a_list if {
+	part := "${\"alias\":\"pl\",\"n\":1,\"of\":null,\"old\":false}"
+	subj := {"id": "t", "c": [{"v": 1}]}
+	every pick in [{"at": 1, "from_last": true}, {"at": 1, "from_last": false}] {
+		_positioned_cause({"as": "n", "if_any": false, "path": [part, "c", "v"], "pick": pick, "q": "every", "whose": []}, subj, {}) == "unusable"
+		_positioned_cause({"as": "n", "if_any": false, "path": ["$$input", "xs"], "pick": pick, "q": "every", "whose": []}, {"xs": [1]}, [{"xs": [1]}]) == "not_an_object"
+	}
+	_positioned_cause({"as": "n", "if_any": false, "path": [part, "c", "v"], "q": "every", "whose": []}, subj, {}) == "satisfied"
+	_positioned_cause({"as": "n", "if_any": false, "path": ["$$input", "xs"], "q": "every", "whose": []}, {"xs": [1]}, [{"xs": [1]}]) == "satisfied"
+}
+
+test_a_later_for_item_with_a_position_does_not_walk_an_input_that_is_a_list if {
+	item := {"as": "n", "if_any": false, "path": ["$$input", "ys"], "pick": {"at": 1, "from_last": true}, "q": "every", "whose": []}
+	subj := {"id": "a", "ys": [1]}
+	w := ergo._for_walk(item, subj, {"ergo/subject": subj}) with input as {"ergo/names": {"ergo/subject": subj}}
+		with data.ergo_document as [subj]
+	w.items == []
+	[[f.cause, f.msg, f.value] | some f in w.fails] == [["not_an_object", "an object", [subj]]]
+}

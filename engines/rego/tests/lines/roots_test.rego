@@ -1131,24 +1131,6 @@ test_a_one_line_walk_reads_a_root_through_the_items_key_before_any_item if {
 	}
 }
 
-test_a_one_line_walk_leaves_a_root_on_the_value_side_to_each_item if {
-	every sentence in [
-		"every tests whose tags contains $params.m named by key, if any, exists",
-		"some tests whose tags contains $params.m named by key exists",
-		"every tests whose v is one of $params.m named by key, if any, exists",
-		"every tests whose v is $params.m named by key, if any, exists",
-		"every tests whose v is at least $params.m named by key, if any, exists",
-	] {
-		check := ergo._s_written_check(sentence)
-		subj := {"tests": []}
-		names := {"ergo/names": {"ergo/subject": subj}}
-		every params in [{}, {"m": null}, {"m": 3}] {
-			ergo._walk_root_flaw(check, subj) == "" with input as names with data.ergo_params as params
-			ergo._walk_root_said(check, subj) == [] with input as names with data.ergo_params as params
-		}
-	}
-}
-
 test_a_count_of_the_first_lines_alias_holding_null_is_no_failed_root_on_a_two_line_for if {
 	subj := {"envs": [null], "xs": [1], "tests": [{"kind": "unit", "d": 1}, {"kind": "unit", "d": 1}]}
 	outer := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "d", null, "/envs/0")
@@ -1277,5 +1259,52 @@ test_a_sentence_whose_that_keeps_an_earlier_alias_it_cant_read_says_only_the_ali
 		names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "d", alias, "/envs/0")
 		ergo._second_root(subj, c) == root with input as {"ergo/names": names}
 		ergo._second_root_texts(subj, c, root) == texts with input as {"ergo/names": names}
+	}
+}
+
+test_a_root_read_through_the_items_own_key_on_the_value_side_of_a_whose_is_read_before_any_item if {
+	every sentence in [
+		"every tests whose v is in $params.m named by key, if any, exists",
+		"every tests whose tags contains $params.m named by key, if any, exists",
+		"every tests whose v is $params.m named by key, if any, exists",
+		"every tests whose v is at least $params.m named by key, if any, exists",
+		"some tests whose v is one of $params.m named by key exists",
+	] {
+		check := ergo._s_written_check({"assert": sentence})
+		ergo._for_keyed_roots_said(check, {"tests": []}) == [["absent", "$params.m is missing"]] with data.ergo_params as {}
+		ergo._for_keyed_roots_said(check, {"tests": []}) == [["null", "$params.m is null"]] with data.ergo_params as {"m": null}
+		ergo._for_keyed_roots_said(check, {"tests": []}) == [["unusable", "$params.m is 3, which isn't an object"]] with data.ergo_params as {"m": 3}
+	}
+}
+
+test_a_root_read_through_the_items_key_is_said_beside_the_list_when_the_list_fails_too if {
+	every row in [
+		[{"tests": []}, "tests is []"],
+		[{"tests": null}, "tests is null"],
+		[{}, "tests is missing"],
+	] {
+		[subj, list] := row
+		every sentence in [
+			"some tests whose v is in $params.m named by key exists",
+			"every tests whose v is in $params.m named by key exists",
+			"some tests whose $params.m named by key is 1 exists",
+		] {
+			check := ergo._s_written_check(sentence)
+			r := ergo._walk_row(check, subj) with input as {"ergo/names": {"ergo/subject": subj}} with data.ergo_params as {"m": null}
+			[x.text | some x in r.root_msgs] == ["$params.m is null", list]
+		}
+	}
+}
+
+test_a_root_that_isnt_an_object_read_through_the_items_key_gives_its_cause_beside_an_item_with_no_key if {
+	subj := {"tests": [{"v": 1}]}
+	every sentence in [
+		"some tests whose v is in $params.m named by key exists",
+		"every tests whose v is $params.m named by key exists",
+		"every tests whose $params.m named by key is 1 exists",
+	] {
+		check := ergo._s_written_check(sentence)
+		r := ergo._walk_row(check, subj) with input as {"ergo/names": {"ergo/subject": subj}} with data.ergo_params as {"m": 3}
+		r.cause == "unusable"
 	}
 }

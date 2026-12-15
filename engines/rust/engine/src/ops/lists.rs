@@ -1221,6 +1221,14 @@ pub fn right_inputs(check: &super::Check, ctx: &Ctx) -> Vec<Input> {
     }
 }
 
+/// Every path `check` reads: its own paths and the paths on the right of
+/// a phrase that takes a list.
+pub fn read_paths(check: &super::Check) -> Vec<&Path> {
+    let mut paths = check.paths();
+    paths.extend(right_paths(check));
+    paths
+}
+
 pub fn right_paths(check: &super::Check) -> Vec<&Path> {
     let mut out = Vec::new();
     match check {

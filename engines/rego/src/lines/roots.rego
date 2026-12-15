@@ -919,9 +919,7 @@ _for_keyed_roots_said(check, subj) := [[f.cause, f.text] | some f in _keyed_root
 
 else := []
 
-_keyed_whose_conds(check) := array.concat(_for_line_whose_conds(check), [_keyed_walk_cond(c) | check.op in _walk_ops; some c in object.get(check, "whose", [])])
-
-_keyed_walk_cond(c) := object.remove(c, ["right"])
+_keyed_whose_conds(check) := array.concat(_for_line_whose_conds(check), [c | check.op in _walk_ops; some c in object.get(check, "whose", [])])
 
 _keyed_root_faults(subj, whose) := _once([x[2] | some x in sort([[i, f.text, f] |
 	some c in whose
@@ -1086,7 +1084,6 @@ _rooted_row(check, subj, r) := object.union(object.remove(a, ["other_roots"]), {
 	check.op != "for"
 	_walk_list_fails(r)
 	not _empty_beside_text_leaf(check, subj, r)
-	not _walk_keyed(check)
 	flaw := _walk_root_flaw(check, subj)
 	flaw != ""
 	ms := _walk_root_clauses(check, subj)

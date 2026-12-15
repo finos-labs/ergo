@@ -33253,7 +33253,8 @@
           "problems.item_order",
           "tally.whose",
           "sentence.derived.count",
-          "walk.every"
+          "walk.every",
+          "walk.flaws.root"
         ],
         "input": {
           "things": [
@@ -33325,23 +33326,48 @@
             }
           },
           {
-            "cause": "satisfied",
+            "cause": "null",
             "check": "every",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/m"
+                    ],
+                    "name": "$input.m",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/every"
+                ],
+                "message": "$input.m is null",
+                "name": "every xs whose tags contains $input.m named by key, if any, exists"
+              }
+            ],
             "inputs": [
               {
                 "locations": [
                   "/m"
                 ],
                 "name": "$input.m",
+                "outcome": "null",
                 "value": null
               },
               {
                 "locations": [],
                 "name": "xs[]",
+                "outcome": "usable",
                 "value": []
               }
             ],
-            "passed": true,
+            "message": "$input.m is null",
+            "passed": false,
             "requirement": "s",
             "subject": {
               "id": "t",
@@ -38332,7 +38358,8 @@
           "message.items",
           "sentence.derived.count",
           "tally.whose",
-          "walk.every"
+          "walk.every",
+          "problems.all_said"
         ],
         "input": {
           "things": [
@@ -38584,7 +38611,7 @@
                 "locations": [
                   "$policy:/requirements/s/checks/every"
                 ],
-                "message": "",
+                "message": "$input.m is null",
                 "name": "every xs.v whose tags contains $input.m named by key exists"
               }
             ],
@@ -38612,7 +38639,7 @@
                 ]
               }
             ],
-            "message": "item 1 of xs: v is 1, which isn't an object; item 2 of xs: v is null, which isn't an object; item 3 of xs: v is missing",
+            "message": "$input.m is null; item 1 of xs: v is 1, which isn't an object; item 2 of xs: v is null, which isn't an object; item 3 of xs: v is missing",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -38709,7 +38736,7 @@
                 "locations": [
                   "$policy:/requirements/s/checks/some"
                 ],
-                "message": "",
+                "message": "$input.m is null",
                 "name": "some xs.v whose tags contains $input.m named by key exists"
               }
             ],
@@ -38737,7 +38764,7 @@
                 ]
               }
             ],
-            "message": "item 1 of xs: v is 1, which isn't an object; item 2 of xs: v is null, which isn't an object; item 3 of xs: v is missing",
+            "message": "$input.m is null; item 1 of xs: v is 1, which isn't an object; item 2 of xs: v is null, which isn't an object; item 3 of xs: v is missing",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -41560,7 +41587,7 @@
                       "/m"
                     ],
                     "name": "$input.m",
-                    "outcome": "usable",
+                    "outcome": "unusable",
                     "value": 3
                   }
                 ],
@@ -41578,7 +41605,7 @@
                   "/m"
                 ],
                 "name": "$input.m",
-                "outcome": "usable",
+                "outcome": "unusable",
                 "value": 3
               },
               {
@@ -41678,7 +41705,7 @@
                       "/m"
                     ],
                     "name": "$input.m",
-                    "outcome": "usable",
+                    "outcome": "unusable",
                     "value": 3
                   }
                 ],
@@ -41696,7 +41723,7 @@
                   "/m"
                 ],
                 "name": "$input.m",
-                "outcome": "usable",
+                "outcome": "unusable",
                 "value": 3
               },
               {
@@ -41737,7 +41764,7 @@
                       "/m"
                     ],
                     "name": "$input.m",
-                    "outcome": "usable",
+                    "outcome": "unusable",
                     "value": 3
                   }
                 ],
@@ -41755,7 +41782,7 @@
                   "/m"
                 ],
                 "name": "$input.m",
-                "outcome": "usable",
+                "outcome": "unusable",
                 "value": 3
               },
               {
@@ -41796,7 +41823,7 @@
                       "/m"
                     ],
                     "name": "$input.m",
-                    "outcome": "usable",
+                    "outcome": "unusable",
                     "value": 3
                   }
                 ],
@@ -41814,7 +41841,7 @@
                   "/m"
                 ],
                 "name": "$input.m",
-                "outcome": "usable",
+                "outcome": "unusable",
                 "value": 3
               },
               {
@@ -41855,7 +41882,7 @@
                       "/m"
                     ],
                     "name": "$input.m",
-                    "outcome": "usable",
+                    "outcome": "unusable",
                     "value": 3
                   }
                 ],
@@ -41873,7 +41900,7 @@
                   "/m"
                 ],
                 "name": "$input.m",
-                "outcome": "usable",
+                "outcome": "unusable",
                 "value": 3
               },
               {
@@ -41947,7 +41974,7 @@
                       "/m"
                     ],
                     "name": "$input.m",
-                    "outcome": "usable",
+                    "outcome": "unusable",
                     "value": []
                   }
                 ],
@@ -41965,7 +41992,7 @@
                   "/m"
                 ],
                 "name": "$input.m",
-                "outcome": "usable",
+                "outcome": "unusable",
                 "value": []
               },
               {
@@ -42006,7 +42033,7 @@
                       "/d/m"
                     ],
                     "name": "$input.d.m",
-                    "outcome": "usable",
+                    "outcome": "unusable",
                     "value": []
                   }
                 ],
@@ -42024,7 +42051,7 @@
                   "/d/m"
                 ],
                 "name": "$input.d.m",
-                "outcome": "usable",
+                "outcome": "unusable",
                 "value": []
               },
               {
@@ -42065,7 +42092,7 @@
                       "/m"
                     ],
                     "name": "$input.m",
-                    "outcome": "usable",
+                    "outcome": "unusable",
                     "value": []
                   }
                 ],
@@ -42083,7 +42110,7 @@
                   "/m"
                 ],
                 "name": "$input.m",
-                "outcome": "usable",
+                "outcome": "unusable",
                 "value": []
               },
               {
@@ -42124,7 +42151,7 @@
                       "/m"
                     ],
                     "name": "$input.m",
-                    "outcome": "usable",
+                    "outcome": "unusable",
                     "value": []
                   }
                 ],
@@ -42142,7 +42169,7 @@
                   "/m"
                 ],
                 "name": "$input.m",
-                "outcome": "usable",
+                "outcome": "unusable",
                 "value": []
               },
               {
@@ -42183,7 +42210,7 @@
                       "/m"
                     ],
                     "name": "$input.m",
-                    "outcome": "usable",
+                    "outcome": "unusable",
                     "value": []
                   }
                 ],
@@ -42201,7 +42228,7 @@
                   "/m"
                 ],
                 "name": "$input.m",
-                "outcome": "usable",
+                "outcome": "unusable",
                 "value": []
               },
               {
@@ -42242,7 +42269,7 @@
                       "/m"
                     ],
                     "name": "$input.m",
-                    "outcome": "usable",
+                    "outcome": "unusable",
                     "value": []
                   }
                 ],
@@ -42260,7 +42287,7 @@
                   "/m"
                 ],
                 "name": "$input.m",
-                "outcome": "usable",
+                "outcome": "unusable",
                 "value": []
               },
               {

@@ -1244,7 +1244,7 @@ fn params_paths<'a>(check: &'a Check, out: &mut Vec<&'a Path>) {
             }
         }
     }
-    for path in check.paths().into_iter().chain(lists::right_paths(check)) {
+    for path in lists::read_paths(check) {
         with_steps(path, out);
     }
     match check {

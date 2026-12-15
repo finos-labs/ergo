@@ -48,9 +48,7 @@ _list_start(path, subj) if {
 	is_array(_start_of(subj, path))
 }
 
-_walk_rooted(check, subj, r) := _rooted_row(check, subj, r) if _walk_keyed(check)
-
-else := _worse_root(check, subj, _rooted_row(check, subj, r))
+_walk_rooted(check, subj, r) := _worse_root(check, subj, _rooted_row(check, subj, r))
 
 _walk_flawed(check) if _param_broken(check, set())
 

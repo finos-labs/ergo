@@ -114,7 +114,17 @@ _for_row_raw(check, subj) := object.union(r, {"cause": _for_shape_cause(r), "nat
 	not _off_subject(item.path)
 	not _for_list_item(item, subj)
 	not is_object(subj)
+} else := {"cause": "not_an_object", "inputs": [], "failed": []} if {
+	_for_input_held(check.items[0])
 } else := _for_rooted(check, subj, _for_outer(check, subj, _for_names))
+
+_for_input_held(item) if {
+	"pick" in object.keys(item)
+	item.path[0] == "$$input"
+	count(item.path) > 1
+	not is_number(item.path[1])
+	is_array(data.ergo_document)
+}
 
 _for_flawed_cause(r) := "ambiguous" if {
 	_params_not_an_object
@@ -608,10 +618,25 @@ _for_only_shared(f, t) if {
 	t.inner == []
 }
 
-_for_walk(item, subj, names) := _for_picked(item, w, names) if {
+_for_walk(item, subj, names) := _for_held(item, keys, w, names) if {
 	keys := _walk_keys(item, subj) with input as {"ergo/names": names}
 	w := _walk(_walk_start(item, subj), keys, _for_empty_ok(item)) with input as {"ergo/names": names}
 } else := object.union({"items": [], "fails": _for_null_fails(item, subj, names), "walked": set(), "trail": [], "unread": _for_unread(subj, item.path, names)}, _unread_at(subj, item, names))
+
+_for_held(item, keys, w, names) := {"items": [], "fails": [{"path": e.c, "item": e.c, "cause": cause, "value": e.v, "at": _walk_at(w, e), "msg": "an object"}], "walked": set(), "trail": [], "input": [_walk_name(item.path, set()), [], [], cause]} if {
+	"pick" in object.keys(item)
+	[n, cause] := _for_held_at(item.path)
+	not is_number(keys[n])
+	e := w.trail[n]
+	e.c == array.slice(item.path, 0, n + 1)
+	is_array(e.v)
+} else := _for_picked(item, w, names)
+
+_for_held_at(path) := [_part_of(path).n, "unusable"] if {
+	_part_start(path)
+} else := [0, "not_an_object"] if {
+	path[0] == "$$input"
+}
 
 _for_unread(subj, path, names) := _key_state(object.get(_fb(subj, path[i]), _fk(path[i]), _absent)) if {
 	is_object(subj)

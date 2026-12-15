@@ -38,7 +38,6 @@ derived / a count whose whose reads a root with a named by key from the item, pr
 derived / a count, a sum or an add whose sides can't be read in different ways, with a named by key from $input.k / the key is a number
 derived / a count, a sum or an add whose sides can't be read in different ways, with a named by key from $input.k / the key is missing
 derived / a count, a sum or an add whose sides can't be read in different ways, with a named by key from $input.k / the key is null
-derived / a count, some or every over a list reached through a list, whose whose reads a root with a named by key from the item, names each item as before / names each item whose field isn't an object when the root is null
 derived / a plus in the that of a sum is the right side of the condition / adds only the values that are $params.m plus $params.k, and passes when they add up to 2
 derived / a plus in the whose of a count is the right side of the condition / reads m plus k on each item, adds nothing to the count, and passes when one item's n is its m plus its k
 derived / a sum of a params list in the whose of a count is read / reads the sum of $params.l once, counts the items whose n is that sum, and passes when one is
@@ -324,8 +323,6 @@ list_items / two names read from outside the item in a whose, each with items th
 list_items / two names read from outside the item in a whose, one with an item without the name, are each named once, worst cause first and then by name / an item of the part has no name too
 list_items / two names read from outside the item in a whose, one with an item without the name, are each named once, worst cause first and then by name / the part holds more than one kind of value
 list_starts / a check that reads a key from a subject that is a list with named by fails as a whole / the key can't be read from the list, so nothing is walked
-list_starts / a for item with a position doesn't walk a part that is a list / the key read in the part fails as unusable and names the part, as a plain check does
-list_starts / a for item with a position doesn't walk an input that is a list / the key read in the input fails as not_an_object and names the input, as on a subject that is a list
 list_starts / a name in a whose is read from the row, so a bad list of the same name on the subject isn't blamed / a row whose field is null fails as null, naming the row's field and not the subject's
 list_starts / a name in a whose is read from the row, so a bad list of the same name on the subject isn't blamed / a row with no field of that name fails as absent, naming the row's field and not the subject's
 list_starts / a name that walks a subject that is a list, read on the right of a list phrase, is listed as a plain check lists it / an item that is a list isn't read into, is listed as null, at the item, and fails as unusable
@@ -417,6 +414,7 @@ sentences / a field step whose field can't be read / a field that isn't text fai
 sentences / a for alias inside an item's scope / an alias on the right is the alias, the left of a whose and a dotted name are the field, and the report prints the dot where it matters
 sentences / a for alias on the right of a whose, with items that have a field of the same name / reads the alias on the right, in every, some, count of and sum of, and the item's field on the left and after a dot
 sentences / a for alias that holds anything but a string, after named by / fails as null when it holds null and as unusable otherwise, in an assertion, in a second item and in a one-line every or some, a number never read as a position, and the failed item shows what it held
+sentences / a for alias's field read through the item's own key in the whose of a one-line every under the for line reads the key from each item, not from the subject / passes when each test's key names a list in y.m that holds its v, though the subject has no key
 sentences / a for line item that reads a null before a named by field / fails as null whatever the field holds, and failed_items names the null, as the item does without the field, whether it reads the first alias or not
 sentences / a for line over items that aren't objects, with a named by field / fails as not_an_object on the item, whether the field it reads is good, null, missing or a number, and names a field it can't read first
 sentences / a for line that walks a path with a named by field / fails as the field says when it's missing, null or not a string, and lists the field
@@ -447,8 +445,6 @@ sentences / a named by key from the subject after any path, inside a relative cl
 sentences / a named by key on the right of every, after a part, a parent, an alias, $params or $input / fails as unusable once when the subject's key isn't text
 sentences / a named by on the right of every that can't be read / names the key that is null, as the plain check does, when m is null too
 sentences / a root from $params read through a named by key from $params and then the item's key is read once, before any item, so a root it doesn't have fails the check on an empty list too / fails as absent naming the root when the params have no m and tests is empty
-sentences / a root from $params read through the item's own key on the value side of a whose, in a one-line every with if any, is read before any item, so it fails as unusable on an empty list when it is not an object / fails as unusable naming $params.m when tests is empty
-sentences / a root from $params read through the item's own key on the value side of a whose, in a one-line every with if any, is read before any item, so it fails on an empty list when it is missing / fails as absent naming $params.m when tests is empty
 sentences / a root name on the right of some in a from line's condition, read up front / fails the candidate once, with no item named, even when its list is empty
 sentences / a root read through the item's own key, in a one-line every with if any, is read once, before any item, so it fails on an empty list when it is missing, null or not an object / fails as absent naming $params.m and $input.m when neither is there and tests is empty
 sentences / a root read through the item's own key, in a one-line every with if any, is read once, before any item, so it fails on an empty list when it is missing, null or not an object / fails as null naming $input.m when it is null and tests is empty

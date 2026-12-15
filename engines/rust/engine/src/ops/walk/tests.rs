@@ -149,10 +149,12 @@ fn an_empty_list_fails_as_value_unless_if_any_or_a_tally_skips_it() {
         Options {
             if_any: true,
             empty_adds_nothing: false,
+            positioned: false,
         },
         Options {
             if_any: false,
             empty_adds_nothing: true,
+            positioned: false,
         },
     ] {
         let (items, failures, _) = walked(subject.clone(), &["xs", "a"], options);
@@ -795,6 +797,134 @@ fn an_item_says_its_own_value_beside_a_count_of_a_root_it_cant_read() {
             Some((Cause::Null, "item 3 of items: n is null".to_string())),
         ]
     );
+}
+
+fn whose_roots_said(sentence: &str, params: Value) -> Vec<(Cause, String)> {
+    let Check::Walk(walk_check) = lowered(sentence) else {
+        panic!("{sentence} is not every or some");
+    };
+    let subject = json!({"items": []});
+    let input = json!({});
+    let context = ctx(&subject, &input, Some(&params));
+    let outer = outer(&context);
+    whose_roots(
+        &walk_check,
+        &outer,
+        false,
+        &keyed_whose_roots(&walk_check, &outer),
+    )
+    .into_iter()
+    .map(|root| (root.cause, root.text))
+    .collect()
+}
+
+#[test]
+fn a_root_read_through_the_items_own_key_on_the_value_side_of_a_whose_is_read_before_any_item() {
+    for sentence in [
+        "every items whose v is in $params.m named by key, if any, exists",
+        "every items whose tags contains $params.m named by key, if any, exists",
+        "every items whose v is $params.m named by key, if any, exists",
+        "every items whose v is at least $params.m named by key, if any, exists",
+        "every items whose v is one of $params.m named by key, if any, exists",
+    ] {
+        for (params, said) in [
+            (json!({}), (Cause::Absent, "$params.m is missing")),
+            (json!({"m": null}), (Cause::Null, "$params.m is null")),
+            (
+                json!({"m": 3}),
+                (Cause::Unusable, "$params.m is 3, which isn't an object"),
+            ),
+        ] {
+            assert_eq!(
+                whose_roots_said(sentence, params.clone()),
+                [(said.0, said.1.to_string())],
+                "{sentence} {params}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_part_read_through_the_items_own_key_on_the_value_side_of_a_whose_is_read_before_any_item() {
+    let scope = crate::lower::Scope::new().with_part(
+        "pm",
+        crate::lower::PartDef {
+            steps: vec![key("c")],
+            id: None,
+        },
+    );
+    let input = json!({});
+    let params = json!({});
+    for sentence in [
+        "every items whose v is in pm named by key, if any, exists",
+        "every items whose tags contains pm named by key, if any, exists",
+        "every items whose v is pm named by key, if any, exists",
+        "every items whose v is one of pm named by key, if any, exists",
+    ] {
+        let tree = ergo_policy_sentences::parse_check(sentence).unwrap();
+        let Check::Walk(walk_check) =
+            crate::lower::lower_assertion(&tree.assertions[0], &scope).unwrap()
+        else {
+            panic!("{sentence} is not every or some");
+        };
+        for (part, said) in [
+            (None, vec![(Cause::Absent, "pm is missing")]),
+            (Some(json!(null)), vec![(Cause::Null, "pm is null")]),
+            (
+                Some(json!(3)),
+                vec![(Cause::Unusable, "pm is 3, which isn't an object")],
+            ),
+            (
+                Some(json!([1])),
+                vec![(Cause::Unusable, "pm is [1], which isn't an object")],
+            ),
+            (Some(json!({"a": [1]})), vec![]),
+        ] {
+            let mut subject = json!({"items": []});
+            if let Some(part) = &part {
+                subject["c"] = part.clone();
+            }
+            let context = ctx(&subject, &input, Some(&params));
+            let outer = outer(&context);
+            let keyed = keyed_whose_roots(&walk_check, &outer);
+            let roots = whose_roots(&walk_check, &outer, false, &keyed);
+            let got: Vec<(Cause, &str)> =
+                roots.iter().map(|r| (r.cause, r.text.as_str())).collect();
+            assert_eq!(got, said, "{sentence} {part:?}");
+        }
+    }
+}
+
+#[test]
+fn a_root_read_through_the_items_own_key_that_isnt_an_object_has_the_outcome_unusable() {
+    let params = json!({});
+    for sentence in [
+        "every items whose v is in $input.m named by key, if any, exists",
+        "every items whose tags contains $input.m named by key, if any, exists",
+        "some items whose v is $input.m named by key exists",
+    ] {
+        let Check::Walk(walk_check) = lowered(sentence) else {
+            panic!("{sentence} is not every or some");
+        };
+        for items in [json!([]), json!([{"v": 1, "tags": [1], "key": "a"}])] {
+            for (m, outcome) in [
+                (json!(3), Outcome::Unusable),
+                (json!([]), Outcome::Unusable),
+                (json!({"a": [1]}), Outcome::Found),
+            ] {
+                let subject = json!({ "items": items });
+                let input = json!({ "m": m });
+                let out = run(&walk_check, &ctx(&subject, &input, Some(&params)));
+                let root = out
+                    .verdict
+                    .inputs
+                    .iter()
+                    .find(|input| input.name == "$input.m")
+                    .expect("no entry for $input.m");
+                assert_eq!(root.state, outcome, "{sentence} {items} {m}");
+            }
+        }
+    }
 }
 
 fn judged(sentence: &str, items: Value, params: Value) -> Vec<Option<(Cause, String)>> {
@@ -3124,31 +3254,10 @@ fn a_root_read_through_the_items_key_is_read_before_any_item_when_the_list_is_em
         (json!({"m": {}}), vec![]),
     ] {
         let context = ctx(&subject, &input, Some(&params));
-        let roots = whose_roots(&walk, &outer(&context), false);
+        let outer = outer(&context);
+        let roots = whose_roots(&walk, &outer, false, &keyed_whose_roots(&walk, &outer));
         let got: Vec<(Cause, &str)> = roots.iter().map(|r| (r.cause, r.text.as_str())).collect();
         assert_eq!(got, said, "{params}");
-    }
-}
-
-#[test]
-fn a_root_on_the_value_side_of_a_whose_is_left_to_each_item_when_the_list_is_empty() {
-    for sentence in [
-        "every items whose v is $params.m named by key, if any, exists",
-        "every items whose v is at least $params.m named by key, if any, exists",
-        "every items whose v is one of $params.m named by key, if any, exists",
-        "every items whose tags contains $params.m named by key, if any, exists",
-    ] {
-        let Check::Walk(walk) = lowered(sentence) else {
-            panic!("not a walk");
-        };
-        let subject = json!({"items": []});
-        let input = json!({});
-        for params in [json!({}), json!({"m": null}), json!({"m": 3})] {
-            let context = ctx(&subject, &input, Some(&params));
-            let roots = whose_roots(&walk, &outer(&context), false);
-            let got: Vec<&str> = roots.iter().map(|r| r.text.as_str()).collect();
-            assert!(got.is_empty(), "{sentence} {params} {got:?}");
-        }
     }
 }
 

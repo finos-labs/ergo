@@ -55,6 +55,14 @@ pub struct For {
 }
 
 impl For {
+    /// The path of the first item when it has a position and reads a key in
+    /// an input that is a list, which it doesn't walk.
+    pub fn input_held(&self, ctx: &Ctx) -> Option<&Path> {
+        let first = self.items.first()?;
+        (matches!(first.how, How::Pick { .. }) && super::lists::input_one_path(&first.path, ctx))
+            .then_some(&first.path)
+    }
+
     pub fn refs(&self) -> Vec<Path> {
         let mut refs = Vec::new();
         for item in &self.items {
@@ -665,7 +673,7 @@ impl For {
     fn candidates<'a>(&self, depth: usize, ctx: &Ctx<'a>) -> Cands<'a> {
         let item = &self.items[depth];
         let outer = outer_ctx(ctx);
-        let (if_any, empty_ok) = match &item.how {
+        let (if_any, positioned) = match &item.how {
             How::Every { if_any } | How::Some { if_any } => (*if_any, false),
             How::Pick { .. } => (false, true),
         };
@@ -674,7 +682,8 @@ impl For {
             &outer,
             Options {
                 if_any,
-                empty_adds_nothing: empty_ok,
+                empty_adds_nothing: positioned,
+                positioned,
             },
         );
         if let Some(outcome) = walked.unreadable {
@@ -1871,6 +1880,7 @@ impl For {
             Options {
                 if_any,
                 empty_adds_nothing: false,
+                positioned: false,
             },
         );
         Input {
@@ -2172,6 +2182,14 @@ impl For {
             if let Some((text, cause, input)) = found.base {
                 clauses.push(Clause::list(&input.name, cause, text));
             }
+        }
+        if let Some(path) = self.input_held(&outer) {
+            let text = super::message::isnt("$input", outer.input, "an object");
+            clauses.push(Clause::list(
+                &crate::name::name(path),
+                Cause::NotAnObject,
+                text,
+            ));
         }
         let mut clauses: Vec<Clause> = clauses
             .into_iter()
@@ -2580,7 +2598,10 @@ impl For {
                 Start::Part(part) => part.base == Start::Subject && part.steps.is_empty(),
                 _ => false,
             };
-        if whole_subject || walk::path_needs_an_object_subject(&first.path, ctx) {
+        if whole_subject
+            || self.input_held(ctx).is_some()
+            || walk::path_needs_an_object_subject(&first.path, ctx)
+        {
             return Run {
                 verdict: Verdict {
                     cause: Cause::NotAnObject,
