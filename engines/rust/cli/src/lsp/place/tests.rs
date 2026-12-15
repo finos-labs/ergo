@@ -46,7 +46,7 @@ fn a_line_and_byte_column_from_the_json_parser_is_found_after_an_emoji() {
     let text = "{\"d\": \"thé 🍵\", x}\n";
     let byte = byte_of_line_column(text, 1, 20);
     assert_eq!(&text[byte..byte + 1], "x");
-    assert_eq!(position(text, byte), at(0, 17));
+    assert_eq!(position(text, byte), at(0, 16));
 }
 
 #[test]

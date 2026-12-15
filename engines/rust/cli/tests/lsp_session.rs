@@ -319,7 +319,7 @@ fn json_that_does_not_parse_gets_one_underline_where_the_parser_stopped() {
         found[0]["message"],
         "isn't valid JSON: key must be a string at line 1 column 20"
     );
-    assert_eq!(start_of(&found[0]), (0, 17));
+    assert_eq!(start_of(&found[0]), (0, 16));
     assert_eq!(editor.shut_down(), 0);
 }
 
