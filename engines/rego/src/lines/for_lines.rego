@@ -1049,6 +1049,7 @@ _for_parent_known_of(check, subj, names, n, lines) := {
 } if {
 	n > 2
 	_for_parent_reads_again(check, lines)
+	_walk_roots_may_matter(check)
 	again := _for_parent_lines(check, subj, names, true)
 	again_inputs := _for_parent_inputs(check, subj, names, true)
 } else := {"lines": lines, "inputs": _for_parent_inputs(check, subj, names, false)}
