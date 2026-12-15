@@ -1275,12 +1275,13 @@ ergo: the ergo.rego at ergo.rego refuses the policy file old.yaml: policy ergo_s
 
 ## Use Ergo in your editor (experimental)
 
-`ergo lsp` is a language server: your editor starts it and talks to it over standard input and output, as the [Language Server Protocol](https://microsoft.github.io/language-server-protocol/) says. It reads files named `*.ergo.yaml`, `*.ergo.yml` and `*.ergo.json`, and nothing else. Today it underlines two things, in the words `ergo` uses:
+`ergo lsp` is a language server: your editor starts it and talks to it over standard input and output, as the [Language Server Protocol](https://microsoft.github.io/language-server-protocol/) says. It reads files named `*.ergo.yaml`, `*.ergo.yml` and `*.ergo.json`, and nothing else. Today it underlines three things, in the words `ergo` uses:
 
 - YAML or JSON that `ergo` can't read, from the place the message names, with the message `ergo report` prints after the file's name, like `isn't valid YAML: while parsing a block mapping, did not find expected key at byte 43 line 4 column 2`.
 - An `ergo_spec` that isn't the spec version this `ergo` follows, on its line or on the merge key that brings it in, with the engine's problem, like `unsupported version v0.8, expected v0.10`. A missing `ergo_spec`, an empty file and a list at the top get no underline yet, but `ergo report` fails them.
+- A sentence the sentence parser can't read: a check, a `for` or `from` line, an `identified_by`, a part under `has`, or an example's `for` or `when` line. The underline goes on the word where the reading stopped, with the parser's message and the words it expected there, like `doesn't parse: expected least, most` under `lest` in `age: it.age is at lest`. A message with no column, like `two quantifiers in one sentence: put them on a for line`, goes on the whole sentence. It works the same in a quoted value, in a block written with `|` or `>`, and in JSON.
 
-Sentences, keys and completion come later.
+With the cursor in a sentence, completion offers the words the parser expected where the text before the cursor stops: after `it.age is at ` it offers `least` and `most`, and after `it.age is at le` only `least`. It offers no field names, because the server has no input, and nothing outside a sentence. Underlines and completion for the keys of a policy come later.
 
 A server follows one spec version, the one of the `ergo` it is part of. When the editor connects, the server says which: `serverInfo` holds the name `ergo` and its version, and `capabilities.experimental.ergo` holds `spec`, the spec version, and `version`. So start the `ergo` your CI runs. When two projects follow different spec versions, set the command for each project.
 
@@ -1291,14 +1292,19 @@ vim.o.exrc = true
 vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
   pattern = { "*.ergo.yaml", "*.ergo.yml", "*.ergo.json" },
   callback = function(args)
-    vim.lsp.start({
+    local id = vim.lsp.start({
       name = "ergo",
       cmd = vim.g.ergo_lsp_cmd or { "ergo", "lsp" },
       root_dir = vim.fs.root(args.buf, { ".git" }),
     }, { bufnr = args.buf })
+    if id then
+      vim.lsp.completion.enable(true, id, args.buf, { autotrigger = true })
+    end
   end,
 })
 ```
+
+The `vim.lsp.completion.enable` line shows the words as you type. Without it, Neovim offers them when you press Ctrl-x Ctrl-o.
 
 It starts the `ergo` on your `PATH`. For a project with its own `ergo`, put one line in a `.nvim.lua` at the root of the project, with the path of that `ergo`, and open Neovim there. Neovim asks once whether to trust the file (see `:help exrc`).
 
