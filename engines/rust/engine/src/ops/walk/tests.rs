@@ -626,7 +626,7 @@ fn an_item_whose_focus_isnt_an_object_says_so_whatever_the_key() {
 #[test]
 fn a_root_after_a_phrase_that_orders_text_or_after_contains_hides_the_items_the_clause_cant_read() {
     let unread = [json!({}), json!({"r": null})];
-    let unread_or_number = [json!({}), json!({"r": null}), json!({"r": 3})];
+    let unread_or_number = [json!({}), json!({"r": 3})];
     for (sentence, roots) in [
         (
             "every items whose f starts with $params.r ignoring case, if any, exists",
@@ -642,7 +642,7 @@ fn a_root_after_a_phrase_that_orders_text_or_after_contains_hides_the_items_the_
         ),
         (
             "every items whose f does not contain $params.r ignoring case, if any, exists",
-            &unread_or_number[..],
+            &[json!({}), json!({"r": null}), json!({"r": 3})][..],
         ),
         (
             "every items whose f contains $params.r, if any, exists",
@@ -673,6 +673,42 @@ fn a_root_after_a_phrase_that_orders_text_or_after_contains_hides_the_items_the_
             Cause::Unusable,
             "item 1 of items: f is 3, which isn't text".to_string()
         ))]
+    );
+}
+
+#[test]
+fn a_null_root_after_a_phrase_that_orders_text_leaves_an_item_without_the_field_failing_as_absent()
+{
+    for sentence in [
+        "every items whose f starts with $params.r, if any, exists",
+        "every items whose f starts with $params.r ignoring case, if any, exists",
+        "every items whose f ends with $params.r ignoring case, if any, exists",
+        "every items whose f does not start with $params.r ignoring case, if any, exists",
+        "every items whose f is alphabetically before $params.r ignoring case, if any, exists",
+    ] {
+        assert_eq!(
+            own_said(
+                sentence,
+                json!([{"f": 3}, {}, {"f": ["Ab"]}]),
+                json!({"r": null}),
+                json!({}),
+            ),
+            [
+                None,
+                Some((Cause::Absent, "item 2 of items: f is missing".to_string())),
+                None
+            ],
+            "{sentence}"
+        );
+    }
+    assert_eq!(
+        own_said(
+            "every items whose f contains $params.r, if any, exists",
+            json!([{}]),
+            json!({"r": null}),
+            json!({}),
+        ),
+        [None]
     );
 }
 
