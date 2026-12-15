@@ -78,34 +78,43 @@ pub struct Scalars {
 enum Place {
     Leaf(Range<usize>),
     List(Vec<usize>),
-    Map(HashMap<String, usize>),
+    Map(HashMap<String, (usize, Option<Range<usize>>)>),
 }
 
 impl Scalars {
-    /// Where the scalar at `keys` is written, in characters from the start of the text given to [scalars]: from its first character, a quote or the `|` or `>` of a block, to the end of its closing quote or its last character. A key of a mapping is its name, and an item of a list its position from 0. A scalar an alias or a merge key brings in is where it is written first. It gives none when `keys` leads nowhere or to a list or a mapping. For `"r:\n  c: x is 1\n"` and `["r", "c"]` it is `8..14`.
-    pub fn at(&self, keys: &[&str]) -> Option<Range<usize>> {
+    fn place(&self, keys: &[&str]) -> Option<&Place> {
         let mut place = self.places.first()?;
         for key in keys {
             let below = match place {
-                Place::Map(entries) => entries.get(*key)?,
-                Place::List(items) => items.get(key.parse::<usize>().ok()?)?,
+                Place::Map(entries) => entries.get(*key)?.0,
+                Place::List(items) => *items.get(key.parse::<usize>().ok()?)?,
                 Place::Leaf(_) => return None,
             };
-            place = self.places.get(*below)?;
+            place = self.places.get(below)?;
         }
-        match place {
+        Some(place)
+    }
+
+    /// Where the scalar at `keys` is written, in characters from the start of the text given to [scalars]: from its first character, a quote or the `|` or `>` of a block, to the end of its closing quote or its last character. A key of a mapping is its name, and an item of a list its position from 0. A scalar an alias or a merge key brings in is where it is written first. It gives none when `keys` leads nowhere or to a list or a mapping. For `"r:\n  c: x is 1\n"` and `["r", "c"]` it is `8..14`.
+    pub fn at(&self, keys: &[&str]) -> Option<Range<usize>> {
+        match self.place(keys)? {
             Place::Leaf(span) => Some(span.clone()),
             _ => None,
         }
     }
 
     /// Where the last key of `keys` is written as a key of its mapping, in characters from the start of the text given to [scalars]: from its first character, a quote included, to its last. The keys before it lead to its mapping as in [Scalars::at]. It gives none when `keys` is empty or leads nowhere, when the last one is an item of a list, and for a key a merge key brings in or an alias written as a key. The last of a repeated key counts. For `"r:\n  c: x is 1\n"` and `["r", "c"]` it is `5..6`.
-    pub fn key(&self, _keys: &[&str]) -> Option<Range<usize>> {
-        None
+    pub fn key(&self, keys: &[&str]) -> Option<Range<usize>> {
+        let (last, mapping) = keys.split_last()?;
+        match self.place(mapping)? {
+            Place::Map(entries) => entries.get(*last)?.1.clone(),
+            _ => None,
+        }
     }
 }
 
 fn places(root: &Rc<Tree>, padded: &Padded) -> Vec<Place> {
+    let written = |span: &Range<usize>| as_written(padded, span.start)..as_written(padded, span.end);
     let mut places = vec![Place::List(Vec::new())];
     let mut todo: Vec<(usize, &Rc<Tree>)> = vec![(0, root)];
     while let Some((at, tree)) = todo.pop() {
@@ -115,15 +124,13 @@ fn places(root: &Rc<Tree>, padded: &Padded) -> Vec<Place> {
             places.len() - 1
         };
         let place = match &**tree {
-            Tree::Leaf(_, span) => {
-                Place::Leaf(as_written(padded, span.start)..as_written(padded, span.end))
-            }
+            Tree::Leaf(_, span) => Place::Leaf(written(span)),
             Tree::List(items) => Place::List(items.iter().map(&mut below).collect()),
             Tree::Map(entries) => {
                 let mut named = HashMap::new();
-                for (name, tree) in entries {
+                for (name, tree, key) in entries {
                     if !named.contains_key(name) {
-                        named.insert(name.clone(), below(tree));
+                        named.insert(name.clone(), (below(tree), key.as_ref().map(written)));
                     }
                 }
                 Place::Map(named)
@@ -399,10 +406,12 @@ fn spanned<'a>(events: &mut Events<'a>) -> Result<(Event<'a>, Span), Stop> {
     }
 }
 
+type Entry = (String, Rc<Tree>, Option<Range<usize>>);
+
 enum Tree {
     Leaf(Value, Range<usize>),
     List(Vec<Rc<Tree>>),
-    Map(Vec<(String, Rc<Tree>)>),
+    Map(Vec<Entry>),
 }
 
 struct Node {
@@ -428,7 +437,8 @@ enum Slot {
 
 #[derive(Default)]
 struct Entries {
-    written: Vec<(String, Rc<Tree>)>,
+    written: Vec<Entry>,
+    key: Option<Range<usize>>,
     names: HashSet<String>,
     merged: Vec<Rc<Tree>>,
     alias_keys: HashSet<String>,
@@ -752,7 +762,7 @@ impl Reader {
 }
 
 fn merges_key(tree: &Tree, key: &str) -> bool {
-    let has = |tree: &Tree| matches!(tree, Tree::Map(entries) if entries.iter().any(|(name, _)| name == key));
+    let has = |tree: &Tree| matches!(tree, Tree::Map(entries) if entries.iter().any(|(name, _, _)| name == key));
     match tree {
         Tree::List(items) => items.iter().any(|item| has(item)),
         _ => has(tree),
@@ -823,12 +833,20 @@ fn place(collection: &mut Collection, node: Node) -> Result<(), Error> {
                         "the same alias is a key twice in one mapping".to_string(),
                     ));
                 }
+                entries.key = match (&node.alias, &node.value) {
+                    (None, Ok(leaf)) => match &**leaf {
+                        Tree::Leaf(_, span) => Some(span.clone()),
+                        _ => None,
+                    },
+                    _ => None,
+                };
                 entries.slot = Slot::Value(node.key?);
             }
             Slot::Value(name) => {
                 let value = node.value?;
                 entries.names.insert(name.clone());
-                entries.written.push((name, value));
+                let key = entries.key.take();
+                entries.written.push((name, value, key));
             }
             Slot::Merge => {
                 let source: Rc<Tree> = node.value?;
@@ -858,24 +876,27 @@ fn merge(into: &mut Vec<Rc<Tree>>, source: &Rc<Tree>, alias: bool) -> Result<(),
 }
 
 impl Entries {
-    fn build(self) -> Vec<(String, Rc<Tree>)> {
+    fn build(self) -> Vec<Entry> {
         let mut at: HashMap<String, usize> = HashMap::new();
-        let mut out: Vec<(String, Rc<Tree>)> = Vec::with_capacity(self.written.len());
-        for (name, value) in self.written {
+        let mut out: Vec<Entry> = Vec::with_capacity(self.written.len());
+        for (name, value, key) in self.written {
             match at.get(&name) {
-                Some(&i) => out[i].1 = value,
+                Some(&i) => {
+                    out[i].1 = value;
+                    out[i].2 = key;
+                }
                 None => {
                     at.insert(name.clone(), out.len());
-                    out.push((name, value));
+                    out.push((name, value, key));
                 }
             }
         }
         for source in &self.merged {
             if let Tree::Map(entries) = &**source {
-                for (name, value) in entries {
+                for (name, value, _) in entries {
                     if !at.contains_key(name) {
                         at.insert(name.clone(), out.len());
-                        out.push((name.clone(), Rc::clone(value)));
+                        out.push((name.clone(), Rc::clone(value), None));
                     }
                 }
             }
@@ -888,7 +909,7 @@ fn json(root: &Tree) -> Value {
     enum Step<'a> {
         Enter(&'a Tree),
         List(usize),
-        Map(&'a [(String, Rc<Tree>)]),
+        Map(&'a [Entry]),
     }
     let mut steps = vec![Step::Enter(root)];
     let mut values = Vec::new();
@@ -901,7 +922,7 @@ fn json(root: &Tree) -> Value {
             }
             Step::Enter(Tree::Map(entries)) => {
                 steps.push(Step::Map(entries));
-                steps.extend(entries.iter().rev().map(|(_, item)| Step::Enter(item)));
+                steps.extend(entries.iter().rev().map(|(_, item, _)| Step::Enter(item)));
             }
             Step::List(count) => {
                 let items = values.split_off(values.len() - count);
@@ -911,7 +932,7 @@ fn json(root: &Tree) -> Value {
                 let items = values.split_off(values.len() - entries.len());
                 let map: Map<String, Value> = entries
                     .iter()
-                    .map(|(name, _)| name.clone())
+                    .map(|(name, _, _)| name.clone())
                     .zip(items)
                     .collect();
                 values.push(Value::Object(map));
