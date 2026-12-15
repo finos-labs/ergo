@@ -616,7 +616,18 @@ _m_parts_fault(subj, side) := [[p, "text"] | some p in side.join; v := _found(su
 
 _m_side_kind(_, check, _) := "a number" if "within" in object.keys(check)
 
-_m_side_kind(_, check, _) := "text" if check.ignoring
+_m_side_kind(_, check, side) := "text" if {
+	check.ignoring
+	not _m_text_list_left(check, side)
+}
+
+_m_side_kind(subj, check, side) := _text_list_kind(_m_side_value(subj, side)) if _m_text_list_left(check, side)
+
+_m_text_list_left(check, side) if {
+	check.ignoring
+	check.cmp in _single_contain_ops
+	side == check.left
+}
 
 _m_side_kind(_, check, _) := "text" if {
 	not "within" in object.keys(check)
@@ -630,6 +641,7 @@ _m_side_kind(_, check, _) := "a number" if {
 }
 
 _m_side_kind(subj, check, side) := _m_contain_kind(_m_side_value(subj, side)) if {
+	not check.ignoring
 	check.cmp in _single_contain_ops
 	side == check.left
 }
