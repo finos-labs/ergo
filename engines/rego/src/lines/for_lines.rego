@@ -1200,13 +1200,22 @@ _for_check_lines(check, subj, names, known, i, c) := ls if {
 } else := ls if {
 	parent := data.ergo_for_parent[check].lines[i]
 	ls := parent[[_walk_roots_on, _for_bound_reads(check, c, names)]]
-} else := [object.union(object.union({"assertion": check.assertions[i], "cause": cause, "inputs": _for_line_inputs(check, c, o.read), "msg": [_m_aliased(x) | some x in said.msg]}, object.remove(said, ["msg"])), object.remove(o, ["read"])) |
-	w := _for_walked(c, subj) with input as {"ergo/names": names}
+} else := [object.union({"assertion": check.assertions[i], "cause": cause, "inputs": _for_line_inputs(check, c, o.read), "msg": [_m_aliased(x) | some x in said.msg], "ergo/clauses": said["ergo/clauses"]}, object.remove(o, ["read"])) |
+	w := _walk_row(c, subj) with input as {"ergo/names": names}
 	cause := _for_cause(c, subj, w) with input as {"ergo/names": names}
 	cause != "satisfied"
 	read := _for_read(c, subj, w) with input as {"ergo/names": names}
 	said := _m_line(c, subj, cause, w) with input as {"ergo/names": names}
 	o := _m_own_msg(check, c, said.msg, [read, subj, cause]) with input as {"ergo/names": names}
+] if {
+	_walks(c)
+	not _derived_once(c)
+} else := [object.union({"assertion": check.assertions[i], "cause": cause, "inputs": _for_line_inputs(check, c, o.read), "msg": [_m_aliased(x) | some x in m]}, object.remove(o, ["read"])) |
+	cause := _for_cause(c, subj, {}) with input as {"ergo/names": names}
+	cause != "satisfied"
+	read := _for_read(c, subj, {}) with input as {"ergo/names": names}
+	m := _m_line(c, subj, cause, {}).msg with input as {"ergo/names": names}
+	o := _m_own_msg(check, c, m, [read, subj, cause]) with input as {"ergo/names": names}
 ]
 
 _for_walked(c, subj) := _walk_row(c, subj) if _walks(c)
