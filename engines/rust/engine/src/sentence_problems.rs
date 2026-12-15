@@ -52,6 +52,18 @@ impl Found {
             self.add(&[keys, &[name]].concat(), value, kind);
         }
     }
+
+    fn field_lines(
+        &mut self,
+        keys: &[&str],
+        fields: &Map<String, Value>,
+        name: &str,
+        kind: LineKind,
+    ) {
+        if let Some(value) = fields.get(name) {
+            self.add_lines(&[keys, &[name]].concat(), value, kind);
+        }
+    }
 }
 
 pub fn sentences(policy: &Value) -> Vec<(String, LineKind)> {
@@ -65,9 +77,7 @@ pub fn sentences(policy: &Value) -> Vec<(String, LineKind)> {
                 found.add(&at, written, LineKind::Check);
                 continue;
             };
-            if let Some(lines) = fields.get("assert") {
-                found.add_lines(&[&at[..], &["assert"]].concat(), lines, LineKind::Check);
-            }
+            found.field_lines(&at, fields, "assert", LineKind::Check);
             found.field(&at, fields, "for", LineKind::For);
             for (option, lines) in sorted(&written["any_of"]) {
                 found.add_lines(
@@ -104,9 +114,7 @@ pub fn sentences(policy: &Value) -> Vec<(String, LineKind)> {
         let index = index.to_string();
         let at = ["tests", "examples", &index];
         found.field(&at, fields, "for", LineKind::ExampleFor);
-        if let Some(when) = fields.get("when") {
-            found.add_lines(&[&at[..], &["when"]].concat(), when, LineKind::When);
-        }
+        found.field_lines(&at, fields, "when", LineKind::When);
     }
     found.sentences
 }
