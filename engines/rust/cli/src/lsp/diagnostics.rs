@@ -1,9 +1,9 @@
 use super::format::Format;
-use super::json;
 use super::place::{Lines, Range};
+use super::structure::{self, Problem};
 use super::written::Scalars;
 use ergo_policy_cli::files::read_text;
-use ergo_policy_engine::{ergo_spec_problem, sentence_problems, yaml};
+use ergo_policy_engine::sentence_problems;
 use serde_json::Value;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -19,20 +19,67 @@ pub fn of_text(format: Format, text: &str) -> Vec<Diagnostic> {
             range: lines.rest_of_line(lines.byte_of_char(unreadable.at.unwrap_or(0))),
             message: unreadable.problem,
         }],
-        Ok(policy) => wrong_spec(format, &lines, &policy)
-            .into_iter()
-            .chain(sentences(format, &lines, &policy))
-            .collect(),
+        Ok(policy) => {
+            let said = sentence_problems(&policy);
+            let said = said.as_array().map_or(&[][..], Vec::as_slice);
+            let unsaid = unsaid(structure::of(&policy), said);
+            if unsaid.is_empty() && said.is_empty() {
+                return Vec::new();
+            }
+            let scalars = Scalars::read(format, &lines);
+            unsaid
+                .iter()
+                .map(|problem| placed(&lines, &scalars, problem))
+                .chain(sentences(&lines, &scalars, &policy, said))
+                .collect()
+        }
     }
 }
 
-fn sentences(format: Format, lines: &Lines, policy: &Value) -> Vec<Diagnostic> {
-    let problems = sentence_problems(policy);
-    let problems = problems.as_array().map_or(&[][..], Vec::as_slice);
-    if problems.is_empty() {
-        return Vec::new();
+fn unsaid(problems: Vec<Problem>, said: &[Value]) -> Vec<Problem> {
+    let mut left = problems;
+    for sentence in said {
+        let place = sentence["place"].as_str().unwrap_or_default();
+        let message = sentence["message"].as_str().unwrap_or_default();
+        let same = left.iter().position(|problem| {
+            problem.keys.as_ref().is_some_and(|keys| {
+                let pointer: String = keys
+                    .iter()
+                    .map(|key| format!("/{}", key.replace('~', "~0").replace('/', "~1")))
+                    .collect();
+                place == pointer || place.starts_with(&format!("{pointer}/"))
+            }) && problem.text.ends_with(message)
+        });
+        if let Some(at) = same {
+            left.remove(at);
+        }
     }
-    let scalars = Scalars::read(format, lines);
+    left
+}
+
+fn placed(lines: &Lines, scalars: &Scalars, problem: &Problem) -> Diagnostic {
+    let keys = problem.keys.as_deref().unwrap_or_default();
+    let found = (1..=keys.len())
+        .rev()
+        .find_map(|count| Some((count, scalars.key(&keys[..count])?)));
+    let named = format!("{}: {}", problem.name, problem.text);
+    match found {
+        Some((count, (start, end))) => Diagnostic {
+            range: lines.range(start, end),
+            message: if count == keys.len() {
+                problem.text.clone()
+            } else {
+                named
+            },
+        },
+        None => Diagnostic {
+            range: lines.rest_of_line(0),
+            message: named,
+        },
+    }
+}
+
+fn sentences(lines: &Lines, scalars: &Scalars, policy: &Value, problems: &[Value]) -> Vec<Diagnostic> {
     problems
         .iter()
         .map(|problem| {
@@ -97,24 +144,6 @@ fn said(problem: &Value) -> String {
     } else {
         format!("{message}: expected {}", expected.join(", "))
     }
-}
-
-fn wrong_spec(format: Format, lines: &Lines, policy: &Value) -> Option<Diagnostic> {
-    let message = ergo_spec_problem(policy)?;
-    policy.get("ergo_spec")?;
-    let text = lines.text();
-    let range = match format {
-        Format::Yaml => {
-            yaml::top_key(text, "ergo_spec").map(|span| lines.char_range(span.start, span.end))
-        }
-        Format::Json => {
-            json::top_key(text, "ergo_spec").map(|span| lines.range(span.start, span.end))
-        }
-    };
-    Some(Diagnostic {
-        range: range.unwrap_or_else(|| lines.rest_of_line(0)),
-        message,
-    })
 }
 
 #[cfg(test)]
