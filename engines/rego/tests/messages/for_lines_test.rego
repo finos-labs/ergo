@@ -643,6 +643,14 @@ test_a_for_rows_list_is_not_said_when_a_root_failed_beside_a_sentence_that_reads
 	ergo._for_list_texts(check, {"xs": [{"v": 1}]}, object.union(unfreed, {"free_lines": [], "unfreed": unfreed})) == []
 }
 
+test_the_texts_of_a_for_row_carry_a_free_line_without_its_internal_keys if {
+	check := ergo._s_written_check({"for": "every xs as m", "assert": "count of xs whose v is in $input.z is 0"})
+	free := {"assertion": check.assertions[0], "cause": "value", "inputs": [], "msg": ["z is 1"], "own_msg": ["z is 1"], "ergo/clauses": [{"text": "z is 1"}]}
+	r := {"cause": "value", "failed": [], "root_msgs": [], "free_lines": [free]}
+	texts := ergo._for_said_texts(check, {"xs": [{"v": 1}]}, r, [], [], {}, set(), {})
+	texts.free == [{"assertion": check.assertions[0], "cause": "value", "inputs": []}]
+}
+
 test_the_list_a_line_picks_nothing_from_comes_after_a_sentence_that_reads_no_alias if {
 	_row_tree_text("every xs whose v is 1 as x", ["x.v is 1", "z is 1"], {"xs": [{"v": 3}], "z": 3}, {}) == `z is 3; xs is [{"v": 3}]`
 	_row_tree_text("first of xs sorted by v as x", ["x.v is 1", "z is 1"], {"xs": [], "z": 3}, {}) == "z is 3; xs is []"
