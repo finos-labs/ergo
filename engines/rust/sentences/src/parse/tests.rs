@@ -434,3 +434,16 @@ fn a_field_named_like_a_word_of_the_grammar_stays_in_front_of_the_list_with_no_w
         read(r#"every tests.count is 1"#)
     );
 }
+
+#[test]
+fn the_word_that_ends_at_a_place_starts_after_the_last_break_between_words() {
+    let parser = Parser::probe("x.ab is at le");
+    assert_eq!(parser.word_start(13), 11);
+    assert_eq!(parser.word_start(4), 2);
+    assert_eq!(parser.word_start(2), 2);
+    assert_eq!(parser.word_start(11), 11);
+    assert_eq!(parser.word_start(0), 0);
+    assert_eq!(Parser::probe("th_1-x").word_start(6), 0);
+    assert_eq!(Parser::probe("thé_1").word_start(5), 3);
+    assert_eq!(Parser::probe("\"thé\" 🍵ab").word_start(9), 7);
+}

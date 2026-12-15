@@ -229,6 +229,10 @@ impl Parser {
         self.c.get(i).copied()
     }
 
+    pub(crate) fn word_start(&self, end: usize) -> usize {
+        end
+    }
+
     fn between_words(&self, i: usize) -> bool {
         i == 0 || !(self.at(i - 1).is_some_and(is_key_char) && self.at(i).is_some_and(is_key_char))
     }
