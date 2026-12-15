@@ -272,6 +272,13 @@ test_a_list_after_is_in_ignoring_case_that_holds_an_item_that_isnt_text_is_an_un
 	ergo._with_outcome({"name": "ys", "value": null}) == {"name": "ys", "value": null} with data.ergo_text_lists as {"ys"}
 }
 
+test_a_list_before_contains_ignoring_case_read_on_an_item_of_a_walk_is_an_unusable_input_when_an_item_isnt_text if {
+	ergo._with_outcome({"name": "prs[1].labels", "value": ["x", null]}).outcome == "unusable" with data.ergo_text_lists as {"labels"}
+	ergo._with_outcome({"name": "prs[1].labels", "value": ["x"]}).outcome == "usable" with data.ergo_text_lists as {"labels"}
+	ergo._with_outcome({"name": "prs[1].title", "value": [null]}).outcome == "usable" with data.ergo_text_lists as {"labels"}
+	"pr.labels" in ergo._text_list_names({"op": "includes", "path": ["$pr", "labels"], "value": "bug", "ignoring": "case"})
+}
+
 test_a_walked_part_list_after_is_in_ignoring_case_is_named_with_its_walked_steps_and_is_an_unusable_input_when_an_item_isnt_text if {
 	ergo._with_outcome({"name": "pl[].name", "value": [3]}).outcome == "unusable" with data.ergo_text_lists as {"pl.name"}
 	ergo._with_outcome({"name": "pl[].name", "value": ["a", null]}).outcome == "unusable" with data.ergo_text_lists as {"pl.name"}
