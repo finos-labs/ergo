@@ -2013,3 +2013,36 @@ fn contains_ignoring_never_says_an_empty_list_on_the_left() {
         Some(vec!["wanted is 3, which isn't text".to_string()])
     );
 }
+
+#[test]
+fn contains_of_ignoring_case_fails_as_unusable_first_on_values_that_are_empty_or_not_a_list_as_without_the_words()
+ {
+    let check = |not| Contains {
+        path: x(),
+        wanted: Wanted::All(Right::Ref(key_path(Start::Params, &["bad"]))),
+        not,
+        ignoring: Some(CASE),
+    };
+    for wanted in [json!([]), json!(3), json!("a")] {
+        for outcome in [Outcome::NotAnObject, Outcome::Absent, Outcome::Null] {
+            for not in [false, true] {
+                assert_eq!(
+                    contains_text(&check(not), CASE, true, &wanted, &outcome, None),
+                    Cause::Unusable,
+                    "{wanted} with the field {outcome:?}"
+                );
+            }
+        }
+    }
+    assert_eq!(
+        contains_text(
+            &check(true),
+            CASE,
+            true,
+            &json!(["a", 3]),
+            &Outcome::NotAnObject,
+            None
+        ),
+        Cause::NotAnObject
+    );
+}
