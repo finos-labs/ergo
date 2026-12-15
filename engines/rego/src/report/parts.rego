@@ -464,6 +464,13 @@ _text_list_input(name) if name in data.ergo_text_lists
 _text_list_input(name) if replace(name, "[]", "") in data.ergo_text_lists
 
 _text_list_input(name) if {
+	parts := split(name, "].")
+	count(parts) > 1
+	not endswith(parts[0], "[")
+	concat("].", array.slice(parts, 1, count(parts))) in data.ergo_text_lists
+}
+
+_text_list_input(name) if {
 	parts := split(name, "[].")
 	count(parts) > 1
 	replace(concat("[].", array.slice(parts, 1, count(parts))), "[]", "") in data.ergo_text_lists
@@ -1222,7 +1229,8 @@ _text_list_names(check) := ({n |
 	walk(check, [_, x])
 	is_object(x)
 	x.ignoring
-	_alias_start(x.right)
+	some f in ["left", "right", "path"]
+	_alias_start(object.get(x, f, null))
 	some n in _text_lists_of(x)
 }
 
