@@ -1,3 +1,5 @@
+mod lsp;
+
 use std::io::Write;
 use std::process::ExitCode;
 
