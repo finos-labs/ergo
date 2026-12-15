@@ -229,6 +229,9 @@ known_differences := {
 	"for / first of and last of sorted by a field alphabetically, ignoring case, surrounding spaces or both / fails as ambiguous when two names are the same only once their spaces are dropped, and orders them apart with case alone",
 	"for / first of and last of sorted by a field alphabetically, ignoring case, surrounding spaces or both / fails as ambiguous with last of when the last two names are the same once prepared, and first of picks the other name",
 	"for / first of and last of sorted by a field alphabetically, ignoring case, surrounding spaces or both / fails as not_an_object on an owner that isn't an object",
+	"for / first of sorted by a field alphabetically ignoring case, with a capital sigma at the end of a word and the Kelvin sign / order the names once lowercased one code point at a time, so the Kelvin sign comes before l, and a final sigma before a capital sigma",
+	"for / first of sorted by a field of two steps alphabetically ignoring case, with the first step missing or null on an item / fails as absent on the item with no meta",
+	"for / first of sorted by a field of two steps alphabetically ignoring case, with the first step missing or null on an item / fails as null on the item whose meta is null",
 	"for / item 2 of, and a field of two steps, sorted by alphabetically ignoring case / count the position in the order of the prepared names, and read a field of two steps after sorted by",
 	"for / item 2 of, and a field of two steps, sorted by alphabetically ignoring case / fail as ambiguous when the item at the position has the same name as another once prepared",
 	"for / the ignoring words in the wrong order after sorted by and alphabetically / are written wrong, naming the right order, with for: in front",
@@ -237,6 +240,8 @@ known_differences := {
 	"ignoring / a field that isn't text beside a value on the right read from a path that is missing or null, ignoring case / fail as null with the null value as the only problem, whatever the field holds",
 	"ignoring / a followed by with a piece from the params, ignoring case, with the params {\"sep\": \"/\"} / fails as value when the field doesn't start with the pieces joined, shown as they are written and in the params",
 	"ignoring / a followed by with a piece from the params, ignoring case, with the params {\"sep\": \"/\"} / prepares the piece from the params like any other piece",
+	"ignoring / a list on the right of is alphabetically, and a list on the left of contains with an item that isn't text, ignoring case / fail as unusable on the list on the right, and on the item that isn't text with text on the right",
+	"ignoring / a list on the right of the contains of phrases with an item that is a number, ignoring case / fail as unusable on the number, though another item matches the field",
 	"ignoring / contains and the contains of phrases ignoring the words, with a field, a root or a followed by on the right, and a field of two steps on the left, with the params {\"need\": [\"BUG\", \"Wip\"], \"bad\": [\"x\", null]} / fail as absent on a missing list, and after it say the null item of the list from the params",
 	"ignoring / contains and the contains of phrases ignoring the words, with a field, a root or a followed by on the right, and a field of two steps on the left, with the params {\"need\": [\"BUG\", \"Wip\"], \"bad\": [\"x\", null]} / fail as unusable on a value on the right that is a list, which is one value and isn't text",
 	"ignoring / contains ignoring case after every or some / is written wrong as it is without the words, because the last list is walked too",
@@ -247,6 +252,9 @@ known_differences := {
 	"ignoring / every over a list before starts with ignoring case / fails as null on the item whose title is null",
 	"ignoring / every over a list before starts with ignoring case / fails as value on the item that doesn't, shown as it is in the input",
 	"ignoring / every over a list before starts with ignoring case / passes when each item starts with the value once both are prepared",
+	"ignoring / ignoring case lowercases one code point at a time after contains and starts with / lowercase a capital sigma at the end of a word to the plain small sigma, never the final one, and the Kelvin sign to k",
+	"ignoring / ignoring surrounding spaces after contains, starts with, ends with and is alphabetically, with spaces that aren't plain spaces at either end / drop a no-break space and an ideographic space at either end of the field and of each item",
+	"ignoring / ignoring surrounding spaces after contains, starts with, ends with and is alphabetically, with spaces that aren't plain spaces at either end / start every text with a written value that only holds spaces, which is empty once they are dropped",
 	"ignoring / is alphabetically after a root from the params that is missing or null, ignoring the words, with the params {\"low\": null} / fails as absent on the missing root and as null on the null one",
 	"ignoring / paths of more than one step that no phrase walks, after the ignoring words / are read whatever their steps, and pass once both sides are prepared",
 	"ignoring / the four is alphabetically phrases ignoring case, surrounding spaces or both, with the params {\"low\": \" A\"} / fail as unusable on a field and a piece on the right that are numbers, when the field on the left is text",
@@ -254,6 +262,7 @@ known_differences := {
 	"ignoring / the not forms ignoring the words never pass on a value on the right that is missing, null or not text / fail as null on a null item of a list on the right, though no item of the field matches, and pass with text that matches nothing",
 	"ignoring / the not forms ignoring the words never pass on a value on the right that is missing, null or not text / fail as null on a value, a piece or a list on the right that is null",
 	"ignoring / the not forms ignoring the words never pass on a value on the right that is missing, null or not text / fail as unusable on a value or a piece on the right that is a number, and on a list on the right that is a number",
+	"ignoring / the whole input as the value of contains ignoring case / fails as unusable, because the input is an object, one value that isn't text",
 }
 
 _topic_cases(topic) := json.unmarshal(replace(json.marshal(data.spec.cases[topic]), "{{spec}}", ergo._spec))

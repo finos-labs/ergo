@@ -13651,6 +13651,7 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     ("verified is true", "verified is true", &[], &[]),
+    ("member.name is \"σας\"", "member.name is \"σας\"", &[], &[]),
     ("owner.name is \" Zoe\"", "owner.name is \" Zoe\"", &[], &[]),
     ("owner.name is \"Bob \"", "owner.name is \"Bob \"", &[], &[]),
     (
@@ -13660,6 +13661,7 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     ("owner.name is \"Bob\"", "owner.name is \"Bob\"", &[], &[]),
+    ("owner.name is \"K\"", "owner.name is \"K\"", &[], &[]),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -14876,9 +14878,17 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
         "branch ends with $params.suffix ignoring case and surrounding spaces",
         &["doesn't parse"],
     ),
+    (
+        "branch ends with \"2.1\" ignoring surrounding spaces",
+        &["doesn't parse"],
+    ),
     ("branch ends with prefix ignoring case", &["doesn't parse"]),
     (
         "branch is alphabetically before other ignoring case",
+        &["doesn't parse"],
+    ),
+    (
+        "branch starts with \"  \" ignoring surrounding spaces",
         &["doesn't parse"],
     ),
     (
@@ -14922,6 +14932,11 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
         &["doesn't parse"],
     ),
     (
+        "kelvin starts with \"kel\" ignoring case",
+        &["doesn't parse"],
+    ),
+    ("labels contains $input ignoring case", &["doesn't parse"]),
+    (
         "labels contains \" bug \" ignoring surrounding spaces",
         &["doesn't parse"],
     ),
@@ -14932,6 +14947,13 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     ("labels contains \"bug\" ignoring case", &["doesn't parse"]),
     ("labels contains 5 ignoring case", &["doesn't parse"]),
     (
+        "labels contains \"bug\" ignoring surrounding spaces",
+        &["doesn't parse"],
+    ),
+    ("labels contains \"k\" ignoring case", &["doesn't parse"]),
+    ("labels contains \"σας\" ignoring case", &["doesn't parse"]),
+    ("labels contains \"σασ\" ignoring case", &["doesn't parse"]),
+    (
         "labels contains all of \"BUG\", \"wip\" ignoring case and surrounding spaces",
         &["doesn't parse"],
     ),
@@ -14941,6 +14963,10 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "labels contains all of meta.wanted ignoring case",
+        &["doesn't parse"],
+    ),
+    (
+        "labels contains all of wl ignoring case",
         &["doesn't parse"],
     ),
     (
@@ -14956,7 +14982,15 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
         &["doesn't parse"],
     ),
     (
+        "labels contains none of wl ignoring case",
+        &["doesn't parse"],
+    ),
+    (
         "labels contains some of \"x\", \"WIP \" ignoring surrounding spaces",
+        &["doesn't parse"],
+    ),
+    (
+        "labels contains some of wl ignoring case",
         &["doesn't parse"],
     ),
     (
@@ -15002,6 +15036,14 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "name is alphabetically before \"Banana\" ignoring case",
+        &["doesn't parse"],
+    ),
+    (
+        "name is alphabetically before \"b\" ignoring surrounding spaces",
+        &["doesn't parse"],
+    ),
+    (
+        "name is alphabetically before other ignoring case",
         &["doesn't parse"],
     ),
     (
@@ -15145,6 +15187,8 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
         "some prs.labels contains \"bug\" ignoring case",
         &["doesn't parse"],
     ),
+    ("word starts with \"σας\" ignoring case", &["doesn't parse"]),
+    ("word starts with \"σασ\" ignoring case", &["doesn't parse"]),
 ];
 
 pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
@@ -19683,6 +19727,10 @@ pub const FOR_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "first of deploys sorted by created_at ignoring case as d",
+        &["doesn't parse"],
+    ),
+    (
+        "first of members sorted by name alphabetically ignoring case as member",
         &["doesn't parse"],
     ),
     (

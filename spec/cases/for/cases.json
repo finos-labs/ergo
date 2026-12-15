@@ -124734,6 +124734,189 @@
     ]
   },
   {
+    "description": "first of sorted by a field alphabetically ignoring case, with a capital sigma at the end of a word and the Kelvin sign",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"team": {"from": "teams", "identified_by": "id"}}, "requirements": {"s": {"subject": "team", "checks": {"ks": {"for": "first of owners sorted by name alphabetically ignoring case as owner", "assert": "owner.name is \"\u212a\""}, "sg": {"for": "first of members sorted by name alphabetically ignoring case as member", "assert": "member.name is \"\u03c3\u03b1\u03c2\""}}}}},
+    "cases": [
+      {
+        "description": "order the names once lowercased one code point at a time, so the Kelvin sign comes before l, and a final sigma before a capital sigma",
+        "rules": ["for.pick.sorted_by", "text.ignoring.prepared", "text.case"],
+        "input": {"teams": [{"id": "t1", "members": [{"name": "\u03a3\u0391\u03a3"}, {"name": "\u03c3\u03b1\u03c2"}], "owners": [{"name": "l"}, {"name": "\u212a"}]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "ks",
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "name": "item 2 of owners",
+                "value": {
+                  "name": "\u212a"
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "sg",
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/members/1"
+                ],
+                "name": "item 2 of members",
+                "value": {
+                  "name": "\u03c3\u03b1\u03c2"
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "first of sorted by a field of two steps alphabetically ignoring case, with the first step missing or null on an item",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"team": {"from": "teams", "identified_by": "id"}}, "requirements": {"s": {"subject": "team", "checks": {"mn": {"for": "first of owners sorted by meta.name alphabetically ignoring case as o", "assert": "o.meta.name is \"adam\""}}}}},
+    "cases": [
+      {
+        "description": "fails as absent on the item with no meta",
+        "rules": ["for.pick.sorted_by", "text.not_text", "path.absent"],
+        "input": {"teams": [{"id": "t1", "owners": [{"meta": {"name": "adam"}}, {}]}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "mn",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/1"
+                    ],
+                    "name": "owners[1].meta.name",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "message": "meta.name is missing",
+                "name": "item 2 of owners",
+                "value": {}
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0",
+                  "/teams/0/owners/1"
+                ],
+                "name": "owners[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "meta": {
+                      "name": "adam"
+                    }
+                  },
+                  {}
+                ]
+              }
+            ],
+            "message": "item 2 of owners: meta.name is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as null on the item whose meta is null",
+        "rules": ["for.pick.sorted_by", "text.not_text", "path.null"],
+        "input": {"teams": [{"id": "t1", "owners": [{"meta": {"name": "adam"}}, {"meta": null}]}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "mn",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/teams/0/owners/1/meta"
+                    ],
+                    "name": "owners[1].meta.name",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/teams/0/owners/1"
+                ],
+                "message": "meta is null",
+                "name": "item 2 of owners",
+                "value": {
+                  "meta": null
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/teams/0/owners/0",
+                  "/teams/0/owners/1"
+                ],
+                "name": "owners[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "meta": {
+                      "name": "adam"
+                    }
+                  },
+                  {
+                    "meta": null
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of owners: meta is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "team"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "the ignoring words in the wrong order after sorted by and alphabetically",
     "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": {"for": "first of owners sorted by name alphabetically ignoring surrounding spaces and case as owner", "assert": "owner exists"}}}}},
     "cases": [
