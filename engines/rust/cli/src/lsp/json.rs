@@ -33,8 +33,22 @@ pub fn top_key(text: &str, key: &str) -> Option<Range<usize>> {
     }
 }
 
-pub fn value_at(_text: &str, _keys: &[&str]) -> Option<Range<usize>> {
-    None
+pub fn value_at(text: &str, keys: &[&str]) -> Option<Range<usize>> {
+    let mut value: &RawValue = serde_json::from_str(text).ok()?;
+    for key in keys {
+        let written = value.get();
+        value = if written.starts_with('{') {
+            let members: BTreeMap<String, &RawValue> = serde_json::from_str(written).ok()?;
+            *members.get(*key)?
+        } else if written.starts_with('[') {
+            let items: Vec<&RawValue> = serde_json::from_str(written).ok()?;
+            *items.get(key.parse::<usize>().ok()?)?
+        } else {
+            return None;
+        };
+    }
+    let start = value.get().as_ptr() as usize - text.as_ptr() as usize;
+    Some(start..start + value.get().len())
 }
 
 #[cfg(test)]
