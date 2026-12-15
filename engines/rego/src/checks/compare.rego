@@ -366,6 +366,13 @@ _list_flaw(leaf, x) := {st} | _text_side_states(leaf.path, x) if {
 	st := _text_ref_state(leaf.values.ref)
 }
 
+_list_flaw(leaf, x) := {st} | _text_list_states(leaf.path, x) if {
+	leaf.op in _contain_ops
+	leaf.ignoring
+	_is_ref(leaf.values)
+	st := _text_ref_state(leaf.values.ref)
+}
+
 _text_side_states(p, x) := {st | st := _read_state(x, p); st != "value"} | {"unusable" |
 	v := _found(x, p)
 	not is_string(v)
