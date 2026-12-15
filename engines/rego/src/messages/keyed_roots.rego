@@ -17,11 +17,6 @@ _keyed_said(o, k, fault, subj) := object.union(object.union(o, {"cause": _worst_
 	causes := {fault.cause} | {c | some x in items; some c in x.causes}
 	said := [x.text | some x in items; x.text != ""]
 	failed := [_keyed_failed(f, items) | some f in object.get(o, "failed_items", [])]
-} else := object.union(o, {"cause": _worst_of({fault.cause, o.cause}), "message": _m_joined([fault.text, o.message]), "ergo/own": array.concat([fault.text], object.get(o, "ergo/own", [o.message]))}) if {
-	object.get(k, "count", false) == false
-	is_string(object.get(o, "message", null))
-	w := _walk(_walk_start({"path": k.path}, subj), _walk_keys({"path": k.path}, subj), true)
-	not _keyed_list_read(w)
 } else := o
 
 _keyed_failed(f, items) := object.union(f, {"cause": _worst_of(cs[0])}) if {

@@ -1084,7 +1084,6 @@ _rooted_row(check, subj, r) := object.union(object.remove(a, ["other_roots"]), {
 	check.op != "for"
 	_walk_list_fails(r)
 	not _empty_beside_text_leaf(check, subj, r)
-	not _walk_keyed(check)
 	flaw := _walk_root_flaw(check, subj)
 	flaw != ""
 	ms := _walk_root_clauses(check, subj)
