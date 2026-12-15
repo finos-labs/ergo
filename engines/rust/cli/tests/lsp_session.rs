@@ -244,7 +244,7 @@ fn start_of(diagnostic: &Value) -> (u64, u64) {
     )
 }
 
-const BROKEN_YAML: &str = "ergo_spec: v0.10-dev\nrequirements:\n  a: 1\n b: 2\n";
+const BROKEN_YAML: &str = "ergo_spec: v9.99-dev\nrequirements:\n  a: 1\n b: 2\n";
 const BROKEN_YAML_MESSAGE: &str = "isn't valid YAML: while parsing a block mapping, did not find expected key at byte 43 line 4 column 2";
 
 #[test]

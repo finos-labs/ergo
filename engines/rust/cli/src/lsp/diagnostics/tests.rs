@@ -31,7 +31,7 @@ fn yaml_that_reads_and_follows_the_spec_has_no_diagnostic() {
 
 #[test]
 fn yaml_that_does_not_parse_is_underlined_from_where_the_parser_stopped_to_the_end_of_that_line() {
-    let text = "ergo_spec: v0.10-dev\nrequirements:\n  a: 1\n b: 2\n";
+    let text = "ergo_spec: v9.99-dev\nrequirements:\n  a: 1\n b: 2\n";
     assert_eq!(
         of_text(Format::Yaml, text),
         one(

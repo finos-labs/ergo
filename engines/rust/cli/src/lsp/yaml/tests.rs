@@ -3,7 +3,7 @@ use super::{stop, top_key};
 #[test]
 fn the_stop_is_the_character_where_the_yaml_parser_stopped() {
     assert_eq!(
-        stop("ergo_spec: v0.10-dev\nrequirements:\n  a: 1\n b: 2\n"),
+        stop("ergo_spec: v9.99-dev\nrequirements:\n  a: 1\n b: 2\n"),
         Some(43)
     );
 }
