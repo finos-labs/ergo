@@ -709,3 +709,11 @@ test_an_item_whose_list_before_contains_ignoring_case_holds_a_null_says_that_ite
 	ergo._m_cond_message(c, {"labels": ["x", null]}, "null") == "item 2 of labels is null"
 	ergo._m_cond_message(c, {"labels": ["x", 3, null]}, "unusable") == "item 2 of labels is 3, which isn't text; item 3 of labels is null"
 }
+
+test_a_field_that_isnt_text_beside_a_missing_or_null_value_ignoring_case_is_an_unusable_input_though_the_check_fails_on_the_other_value if {
+	starts := {"op": "compare", "left": ["branch"], "cmp": "starts_with", "right": ["prefix"], "ignoring": "case"}
+	ergo._m_unusable_names_of(starts, {"branch": 3}, "absent") == {"branch"}
+	ergo._m_unusable_names_of(starts, {"branch": 3, "prefix": null}, "null") == {"branch"}
+	ergo._m_unusable_names_of(starts, {"branch": "a"}, "absent") == set()
+	ergo._m_unusable_names_of(object.remove(starts, ["ignoring"]), {"branch": 3}, "absent") == set()
+}
