@@ -527,6 +527,14 @@ _unusable(leaf, x) if {
 	not _items_fit(v, _leaf_wants(leaf))
 }
 
+_unusable(leaf, _) if {
+	leaf.op in _single_contain_ops
+	leaf.ignoring
+	v := _arg(leaf.value)
+	v != null
+	not is_string(v)
+}
+
 _leaf_wants(leaf) := [_arg(leaf.value)] if "value" in object.keys(leaf)
 
 _leaf_wants(leaf) := vals if {
