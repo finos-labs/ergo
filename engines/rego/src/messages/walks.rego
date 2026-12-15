@@ -62,7 +62,7 @@ _m_text_unfit_names(check, subj) := {s.name |
 } if {
 	check.ignoring
 	check.op == "compare"
-	check.cmp in _equality_cmps | _text_cmps
+	check.cmp in (_equality_cmps | _text_cmps)
 } else := set()
 
 _m_all_of_marks(check, subj, raw) := _m_parts_marks(raw, "failed_assertions", [_m_unusable_names_of(check.checks[fa.at], subj, fa.cause) | some fa in raw.failed_assertions]) if {

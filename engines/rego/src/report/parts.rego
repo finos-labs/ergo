@@ -1235,11 +1235,13 @@ else := {_input_name(_as_subject_part(side)) |
 	some side in [x.left, x.right]
 	is_array(side)
 	_text_list_side(x, side)
-} if x.op == "compare"
+} if {
+	x.op == "compare"
+}
 
 _text_list_side(x, side) if {
 	side == x.right
-	x.cmp in _membership_ops | _all_cmps
+	x.cmp in (_membership_ops | _all_cmps)
 }
 
 _text_list_side(x, side) if {

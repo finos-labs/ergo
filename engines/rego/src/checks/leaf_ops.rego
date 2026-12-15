@@ -495,7 +495,7 @@ _unusable(leaf, x) if {
 _unusable(leaf, x) if {
 	leaf.ignoring
 	leaf.op == "compare"
-	leaf.cmp in _equality_cmps | _text_cmps
+	leaf.cmp in (_equality_cmps | _text_cmps)
 	l := _simple_found(x, leaf.left)
 	r := _simple_found(x, leaf.right)
 	not _texts([l, r])

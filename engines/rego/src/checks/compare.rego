@@ -418,7 +418,7 @@ _cased(text, ignoring) := lower(text) if contains(ignoring, "case")
 else := text
 
 _text_cmp(cmp, a, b) if {
-	cmp in _equality_cmps | _text_cmps
+	cmp in (_equality_cmps | _text_cmps)
 	_cmp(cmp, a, b, {}, {})
 }
 
@@ -433,7 +433,7 @@ _texts(vs) if {
 }
 
 _text_compared(cmp, l, r, ignoring) if {
-	cmp in _equality_cmps | _text_cmps
+	cmp in (_equality_cmps | _text_cmps)
 	_texts([l, r])
 	_text_cmp(cmp, _prepared(l, ignoring), _prepared(r, ignoring))
 }
