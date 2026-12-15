@@ -2001,3 +2001,15 @@ fn contains_ignoring_says_an_empty_list_on_the_right_of_a_contains_of_phrase_as_
         );
     }
 }
+
+#[test]
+fn contains_ignoring_never_says_an_empty_list_on_the_left() {
+    assert_eq!(
+        text_problems_of(
+            "labels contains wanted ignoring case",
+            json!({"labels": [], "wanted": 3}),
+            None
+        ),
+        Some(vec!["wanted is 3, which isn't text".to_string()])
+    );
+}

@@ -1595,11 +1595,16 @@ fn contains_text_faults(check: &Contains, ctx: &Ctx) -> Vec<(String, String)> {
     let (right, all) = check.wanted.right();
     let whole = super::Check::Contains(check.clone());
     std::iter::once((&check.path, Wants::TextList))
-        .chain(
-            right_pieces(right)
-                .into_iter()
-                .map(|path| (path, if all { Wants::TextList } else { Wants::Text })),
-        )
+        .chain(right_pieces(right).into_iter().map(|path| {
+            (
+                path,
+                if all {
+                    Wants::FilledTextList
+                } else {
+                    Wants::Text
+                },
+            )
+        }))
         .filter_map(|(path, wants)| {
             let name = read_path(path, ctx).inputs.first()?.name.clone();
             prepared_unfit(&whole, &name, ctx)
@@ -1663,6 +1668,7 @@ pub fn contains_faults(check: &Contains, ctx: &Ctx) -> Vec<(String, String)> {
 enum Wants {
     Text,
     TextList,
+    FilledTextList,
 }
 
 fn text_side_problems(path: &Path, wants: Wants, ctx: &Ctx) -> Option<Vec<String>> {
@@ -1670,16 +1676,29 @@ fn text_side_problems(path: &Path, wants: Wants, ctx: &Ctx) -> Option<Vec<String
     let first = read.inputs.first()?;
     match (read.outcome, read.value.as_ref(), wants) {
         (Outcome::Found, Some(Value::String(_)), Wants::Text) => Some(Vec::new()),
-        (Outcome::Found, Some(Value::Array(items)), Wants::TextList) if !items.is_empty() => Some(
-            text_item_faults(&first.name, items)
-                .into_iter()
-                .map(|(_, text)| text)
-                .collect(),
-        ),
+        (Outcome::Found, Some(Value::Array(items)), Wants::TextList)
+        | (Outcome::Found, Some(Value::Array(items)), Wants::FilledTextList)
+            if !items.is_empty() =>
+        {
+            Some(
+                text_item_faults(&first.name, items)
+                    .into_iter()
+                    .map(|(_, text)| text)
+                    .collect(),
+            )
+        }
+        (Outcome::Found, Some(Value::Array(_)), Wants::TextList) => Some(Vec::new()),
         (Outcome::Found, Some(value), Wants::Text) => {
             Some(vec![super::message::isnt(&first.name, value, "text")])
         }
-        (Outcome::Found, Some(value), Wants::TextList) => {
+        (Outcome::Found, Some(value @ Value::Array(_)), Wants::FilledTextList) => {
+            Some(vec![super::message::isnt(
+                &first.name,
+                value,
+                "a list with at least one value",
+            )])
+        }
+        (Outcome::Found, Some(value), Wants::TextList | Wants::FilledTextList) => {
             Some(vec![super::message::isnt(&first.name, value, "a list")])
         }
         (Outcome::Absent | Outcome::Null, _, _) => Some(vec![format!(
@@ -1724,7 +1743,11 @@ pub(super) fn contains_text_problems(check: &Contains, ctx: &Ctx) -> Option<Vec<
     let mut groups = vec![text_side_problems(&check.path, Wants::TextList, ctx)?];
     let mut right_said = Vec::new();
     for path in rights {
-        let wants = if all { Wants::TextList } else { Wants::Text };
+        let wants = if all {
+            Wants::FilledTextList
+        } else {
+            Wants::Text
+        };
         right_said.extend(text_side_problems(path, wants, ctx)?);
     }
     groups.push(right_said);
