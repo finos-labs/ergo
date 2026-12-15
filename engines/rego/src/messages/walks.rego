@@ -45,7 +45,18 @@ _m_unusable_names_of(check, subj, "unusable") := _m_unusable_names(_m_with_sides
 
 else := set()
 
-_m_unusable_names_of(_, _, cause) := set() if cause != "unusable"
+_m_unusable_names_of(check, subj, cause) := _m_text_unfit_names(check, subj) if cause != "unusable"
+
+_m_text_unfit_names(check, subj) := {s.name |
+	some side in _m_sides(check)
+	s := _m_shown(subj, side)
+	s.state == "value"
+	not is_string(s.value)
+} if {
+	check.ignoring
+	check.op == "compare"
+	check.cmp in _equality_cmps | _text_cmps
+} else := set()
 
 _m_all_of_marks(check, subj, raw) := _m_parts_marks(raw, "failed_assertions", [_m_unusable_names_of(check.checks[fa.at], subj, fa.cause) | some fa in raw.failed_assertions]) if {
 	some fa in raw.failed_assertions
