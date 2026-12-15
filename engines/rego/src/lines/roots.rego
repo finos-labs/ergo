@@ -567,7 +567,7 @@ _text_leaf_broken(_, c) if {
 
 _text_list_root(c, p) if {
 	c.ignoring
-	c.op in _membership_ops
+	c.op in _text_list_ops
 	c.values == {"ref": p}
 	not _ref_walks(p)
 }
@@ -575,7 +575,7 @@ _text_list_root(c, p) if {
 _text_list_root(c, p) if {
 	c.ignoring
 	_list_cmp(c)
-	c.cmp in _membership_ops
+	c.cmp in _text_list_cmps
 	_rpath(c.right) == p
 }
 
@@ -583,7 +583,7 @@ _text_walked_root(x, p) if _text_walked_ref(x, p)
 
 _text_walked_paths(c) := {p |
 	c.ignoring
-	some p in array.concat([c.values.ref | _is_ref(object.get(c, "values", null))], [_rpath(c.right) | c.op == "compare"; c.cmp in _membership_ops; _rpath(c.right)])
+	some p in array.concat([c.values.ref | _is_ref(object.get(c, "values", null))], [_rpath(c.right) | c.op == "compare"; c.cmp in _text_list_cmps; _rpath(c.right)])
 	_walk_outside(p)
 	_walking_root(c, p)
 	_text_walked_root(c, p)
