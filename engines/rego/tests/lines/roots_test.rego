@@ -29,6 +29,29 @@ test_a_root_before_is_in_ignoring_case_that_isnt_text_is_a_root_no_item_can_pass
 	ergo._root_state({}, object.remove(listed, ["ignoring"]), p, set()) == "value" with data.ergo_params as {"k": 3, "l": ["a"]}
 }
 
+test_a_ref_after_contains_ignoring_case_or_a_piece_of_followed_by_that_isnt_text_is_a_root_no_item_can_pass if {
+	p := ["$$params", "r"]
+	join := {"join": [{"literal": "a"}, p], "text": "\"a\" followed by $params.r"}
+	every c in [
+		{"op": "includes", "path": ["f"], "value": {"ref": p}, "ignoring": "case"},
+		{"op": "excludes", "path": ["f"], "value": {"ref": p}, "ignoring": "case"},
+		{"op": "compare", "cmp": "includes", "left": ["f"], "right": join, "ignoring": "case"},
+		{"op": "compare", "cmp": "excludes", "left": ["f"], "right": join},
+		{"op": "compare", "cmp": "starts_with", "left": ["f"], "right": join},
+		{"op": "compare", "cmp": "eq", "left": ["f"], "right": join},
+	] {
+		ergo._root_state({}, c, p, set()) == "unusable" with data.ergo_params as {"r": 3}
+		ergo._m_for_root_text({}, c, p, "unusable") == "$params.r is 3, which isn't text" with data.ergo_params as {"r": 3}
+		ergo._root_state({}, c, p, set()) == "value" with data.ergo_params as {"r": "a"}
+	}
+	ergo._root_state({}, {"op": "includes", "path": ["f"], "value": {"ref": p}}, p, set()) == "value" with data.ergo_params as {"r": 3}
+}
+
+test_a_piece_of_followed_by_on_a_for_line_reads_a_field_of_the_subject_as_a_root if {
+	x := {"op": "compare", "cmp": "includes", "left": ["$p", "f"], "right": {"join": [{"literal": "a"}, ["r"], ["$$params", "r"]], "text": "\"a\" followed by r followed by $params.r"}}
+	ergo._for_root_form(x, []).right.join == [{"literal": "a"}, [ergo._root_marker, "r"], ["$$params", "r"]]
+}
+
 test_a_root_a_whose_cant_read_stands_in_for_a_value_so_each_item_is_still_read if {
 	same := {"op": "compare", "cmp": "eq", "left": ["v"], "right": ["$$params", "p"]}
 	ergo._root_stand_in(same) == {"op": "compare", "cmp": "eq", "left": ["v"], "right": ["v"]}
