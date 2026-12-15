@@ -87,28 +87,53 @@ pub fn range(text: &str, start: usize, end: usize) -> Range {
     }
 }
 
-pub struct Lines<'a> {
-    text: &'a str,
+pub struct Lines {
+    chars: Vec<usize>,
+    units: Vec<usize>,
+    starts: Vec<usize>,
 }
 
-impl<'a> Lines<'a> {
-    pub fn new(text: &'a str) -> Lines<'a> {
-        Lines { text }
+fn breaks_after(previous: Option<char>, next: Option<char>) -> bool {
+    previous == Some('\n') || (previous == Some('\r') && next != Some('\n'))
+}
+
+impl Lines {
+    pub fn new(text: &str) -> Lines {
+        let mut lines = Lines {
+            chars: Vec::new(),
+            units: Vec::new(),
+            starts: vec![0],
+        };
+        let mut units = 0;
+        let mut previous = None;
+        for (at, c) in text.char_indices() {
+            if breaks_after(previous, Some(c)) {
+                lines.starts.push(lines.chars.len());
+            }
+            lines.chars.push(at);
+            lines.units.push(units);
+            units += c.len_utf16();
+            previous = Some(c);
+        }
+        if breaks_after(previous, None) {
+            lines.starts.push(lines.chars.len());
+        }
+        lines.chars.push(text.len());
+        lines.units.push(units);
+        lines
     }
 
-    pub fn text(&self) -> &'a str {
-        self.text
-    }
-
-    pub fn position(&self, _byte: usize) -> Position {
+    pub fn position(&self, byte: usize) -> Position {
+        let index = self.chars.partition_point(|&at| at <= byte) - 1;
+        let line = self.starts.partition_point(|&start| start <= index) - 1;
         Position {
-            line: 0,
-            character: 0,
+            line: line as u32,
+            character: (self.units[index] - self.units[self.starts[line]]) as u32,
         }
     }
 
-    pub fn byte_of_char(&self, _index: usize) -> usize {
-        0
+    pub fn byte_of_char(&self, index: usize) -> usize {
+        self.chars[index.min(self.chars.len() - 1)]
     }
 
     pub fn range(&self, start: usize, end: usize) -> Range {

@@ -72,36 +72,68 @@ pub fn top_key(text: &str, key: &str) -> Option<Range<usize>> {
 
 /// Where the scalars of a YAML document are written, from [scalars].
 pub struct Scalars {
-    root: Rc<Tree>,
-    padded: Vec<Vec<(usize, usize)>>,
+    places: Vec<Place>,
+}
+
+enum Place {
+    Leaf(Range<usize>),
+    List(Vec<usize>),
+    Map(HashMap<String, usize>),
 }
 
 impl Scalars {
     /// Where the scalar at `keys` is written, in characters from the start of the text given to [scalars]: from its first character, a quote or the `|` or `>` of a block, to the end of its closing quote or its last character. A key of a mapping is its name, and an item of a list its position from 0. A scalar an alias or a merge key brings in is where it is written first. It gives none when `keys` leads nowhere or to a list or a mapping. For `"r:\n  c: x is 1\n"` and `["r", "c"]` it is `8..14`.
     pub fn at(&self, keys: &[&str]) -> Option<Range<usize>> {
-        let mut tree = &self.root;
+        let mut place = self.places.first()?;
         for key in keys {
-            tree = match &**tree {
-                Tree::Map(entries) => &entries.iter().find(|(name, _)| name == key)?.1,
-                Tree::List(items) => items.get(key.parse::<usize>().ok()?)?,
-                Tree::Leaf(..) => return None,
+            let below = match place {
+                Place::Map(entries) => entries.get(*key)?,
+                Place::List(items) => items.get(key.parse::<usize>().ok()?)?,
+                Place::Leaf(_) => return None,
             };
+            place = self.places.get(*below)?;
         }
-        match &**tree {
-            Tree::Leaf(_, span) => {
-                Some(as_written(&self.padded, span.start)..as_written(&self.padded, span.end))
-            }
+        match place {
+            Place::Leaf(span) => Some(span.clone()),
             _ => None,
         }
     }
+}
+
+fn places(root: &Rc<Tree>, padded: &Padded) -> Vec<Place> {
+    let mut places = vec![Place::List(Vec::new())];
+    let mut todo: Vec<(usize, &Rc<Tree>)> = vec![(0, root)];
+    while let Some((at, tree)) = todo.pop() {
+        let mut below = |tree| {
+            todo.push((places.len(), tree));
+            places.push(Place::List(Vec::new()));
+            places.len() - 1
+        };
+        let place = match &**tree {
+            Tree::Leaf(_, span) => {
+                Place::Leaf(as_written(padded, span.start)..as_written(padded, span.end))
+            }
+            Tree::List(items) => Place::List(items.iter().map(&mut below).collect()),
+            Tree::Map(entries) => {
+                let mut named = HashMap::new();
+                for (name, tree) in entries {
+                    if !named.contains_key(name) {
+                        named.insert(name.clone(), below(tree));
+                    }
+                }
+                Place::Map(named)
+            }
+        };
+        places[at] = place;
+    }
+    places
 }
 
 /// Where each scalar of the first document of `text` is written, as [parse] reads it, or none when [parse] fails.
 pub fn scalars(text: &str) -> Option<Scalars> {
     let (read, padded) = parse_padded(text, None).ok()?;
     Some(Scalars {
-        root: read.root,
-        padded,
+        places: places(&read.root, &padded),
     })
 }
 
@@ -392,6 +424,7 @@ enum Slot {
 #[derive(Default)]
 struct Entries {
     written: Vec<(String, Rc<Tree>)>,
+    names: HashSet<String>,
     merged: Vec<Rc<Tree>>,
     alias_keys: HashSet<String>,
     slot: Slot,
@@ -577,7 +610,9 @@ impl Reader {
         }
         let end = match end {
             Some((span, Some(quote))) => {
-                closing_quote(source, span.start.index(), span.end.index(), quote)
+                let start = span.start.index();
+                let from = self.byte(source, start);
+                closing_quote(source, (from, start), span.end.index(), quote)
             }
             Some((span, None)) => span.end.index(),
             None => self.top_key.end,
@@ -596,7 +631,7 @@ impl Reader {
             return None;
         };
         let name = node.key.as_ref().ok()?;
-        if !matches!(entries.slot, Slot::Key) || !entries.written.iter().any(|(n, _)| n == name) {
+        if !matches!(entries.slot, Slot::Key) || !entries.names.contains(name) {
             return None;
         }
         let mut path: Vec<String> = outer
@@ -654,9 +689,10 @@ impl Reader {
     fn written(&mut self, source: &str, span: &Span, style: ScalarStyle) -> Range<usize> {
         let end = span.end.index();
         let start = self.after_properties(source, span.start.index(), end);
+        let from = self.byte(source, start);
         match style {
-            ScalarStyle::DoubleQuoted => start..closing_quote(source, start, end, '"'),
-            ScalarStyle::SingleQuoted => start..closing_quote(source, start, end, '\''),
+            ScalarStyle::DoubleQuoted => start..closing_quote(source, (from, start), end, '"'),
+            ScalarStyle::SingleQuoted => start..closing_quote(source, (from, start), end, '\''),
             ScalarStyle::Literal | ScalarStyle::Folded => {
                 let from = self.byte(source, start);
                 let to = self.byte(source, end);
@@ -718,8 +754,12 @@ fn merges_key(tree: &Tree, key: &str) -> bool {
     }
 }
 
-fn closing_quote(text: &str, start: usize, end: usize, quote: char) -> usize {
-    let mut chars = text.chars().enumerate().skip(start + 1);
+fn closing_quote(text: &str, (from, start): (usize, usize), end: usize, quote: char) -> usize {
+    let mut chars = text[from..]
+        .chars()
+        .zip(start..)
+        .map(|(c, at)| (at, c))
+        .skip(1);
     while let Some((at, c)) = chars.next() {
         if c == '\\' && quote == '"' {
             chars.next();
@@ -780,7 +820,11 @@ fn place(collection: &mut Collection, node: Node) -> Result<(), Error> {
                 }
                 entries.slot = Slot::Value(node.key?);
             }
-            Slot::Value(name) => entries.written.push((name, node.value?)),
+            Slot::Value(name) => {
+                let value = node.value?;
+                entries.names.insert(name.clone());
+                entries.written.push((name, value));
+            }
             Slot::Merge => {
                 let source: Rc<Tree> = node.value?;
                 merge(&mut entries.merged, &source, node.alias.is_some())?;

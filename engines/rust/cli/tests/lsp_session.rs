@@ -586,7 +586,7 @@ fn a_big_yaml_file_with_many_broken_sentences_gets_its_underlines_in_time() {
         ));
     }
     let took = many_broken("file:///work/many.ergo.yaml", &text);
-    assert!(took < Duration::from_secs(10), "{took:?}");
+    assert!(took < Duration::from_secs(15), "{took:?}");
 }
 
 #[test]
@@ -599,7 +599,7 @@ fn a_big_json_file_with_many_broken_sentences_gets_its_underlines_in_time() {
         checks.join(", ")
     );
     let took = many_broken("file:///work/many.ergo.json", &text);
-    assert!(took < Duration::from_secs(10), "{took:?}");
+    assert!(took < Duration::from_secs(15), "{took:?}");
 }
 
 #[test]

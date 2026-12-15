@@ -43,7 +43,7 @@ fn sentences(format: Format, text: &str, policy: &Value) -> Vec<Diagnostic> {
             let (from, to) = stretch(sentence.trim(), problem["column"].as_u64());
             let (start, end) = scalars.sentence(place, sentence).bytes(from, to);
             Diagnostic {
-                range: place::range(text, start, end),
+                range: scalars.lines().range(start, end),
                 message: said(problem),
             }
         })

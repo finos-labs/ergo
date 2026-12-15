@@ -1,6 +1,6 @@
 use super::format::Format;
 use super::json;
-use super::place::byte_of_char;
+use super::place::Lines;
 use super::scalar;
 use ergo_policy_engine::yaml;
 use std::collections::HashMap;
@@ -13,6 +13,7 @@ enum Index {
 
 pub struct Scalars<'a> {
     text: &'a str,
+    lines: Lines,
     index: Index,
 }
 
@@ -22,7 +23,15 @@ impl<'a> Scalars<'a> {
             Format::Yaml => Index::Yaml(yaml::scalars(text)),
             Format::Json => Index::Json(json::values(text)),
         };
-        Scalars { text, index }
+        Scalars {
+            text,
+            lines: Lines::new(text),
+            index,
+        }
+    }
+
+    pub fn lines(&self) -> &Lines {
+        &self.lines
     }
 
     fn written(&self, place: &str) -> Option<Range<usize>> {
@@ -55,7 +64,7 @@ impl<'a> Scalars<'a> {
         let span = self.written(place)?;
         match self.index {
             Index::Yaml(_) => {
-                Some(byte_of_char(self.text, span.start)..byte_of_char(self.text, span.end))
+                Some(self.lines.byte_of_char(span.start)..self.lines.byte_of_char(span.end))
             }
             Index::Json(_) => Some(span),
         }
