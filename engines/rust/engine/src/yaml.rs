@@ -23,7 +23,21 @@ pub enum Error {
 impl Error {
     /// Where reading stopped, in characters from the start of the text given to [parse], the same place the problem names: the control character, the line of a directive, the value or key JSON can't hold, or where the parser stopped. For `"a: 1\nb: .inf\n"` it is `Some(8)`, where `.inf` starts.
     pub fn at(&self) -> Option<usize> {
-        None
+        match self {
+            Error::Invalid(_, at) | Error::NotJson(_, at) | Error::Refused(_, at) => *at,
+        }
+    }
+
+    fn placed(self, place: impl FnOnce(Option<usize>) -> Option<usize>) -> Error {
+        match self {
+            Error::Invalid(message, at) => Error::Invalid(message, place(at)),
+            Error::NotJson(message, at) => Error::NotJson(message, place(at)),
+            Error::Refused(message, at) => Error::Refused(message, place(at)),
+        }
+    }
+
+    fn at_or(self, start: usize) -> Error {
+        self.placed(|at| at.or(Some(start)))
     }
 }
 
@@ -43,33 +57,59 @@ const MAX_DEPTH: usize = 10_000;
 
 /// Reads the first document of `text` as a JSON value. An empty file is `null`. It fails on a syntax error in any document, on `.inf` and `.nan`, on a core tag that doesn't fit its value, on a key that isn't a scalar, is `null` or is a `!!timestamp`, on the same alias used twice as a key of one mapping, on an alias with no anchor, on more than 10,000 levels of nesting, on more aliases than OPA reads, on control characters, on a directive other than `%YAML` and `%TAG`, and on a `%YAML` version other than 1.1.
 pub fn parse(text: &str) -> Result<Value, Error> {
-    Ok(parse_all(text)?.0)
+    Ok(parse_all(text, None)?.value)
 }
 
 /// Each key written more than once in the same mapping of the first document of `text`, as the path to it from the top: a key of a mapping as it is, an item of a list as `[n]` counting from 0, and the repeated key last. A key a merge key brings in isn't counted. It fails as [parse] does.
 pub fn repeated_keys(text: &str) -> Result<Vec<Vec<String>>, Error> {
-    Ok(parse_all(text)?.1)
+    Ok(parse_all(text, None)?.repeated)
 }
 
 /// Where the top-level `key` of the first document of `text` is written, as [parse] reads it, in characters from the start of `text`: from the key to the end of its value, or only the key when its value is a list or a mapping. The last of a repeated key counts, and a key a merge key brings in is the whole merge key, like `<<: *base`, unless the key is also written. It gives none when [parse] fails, when the document isn't a mapping or when it has no such key. For `"a: 1\nergo_spec: v0.8\n"` and `ergo_spec` it is `5..20`.
-pub fn top_key(_text: &str, _key: &str) -> Option<Range<usize>> {
-    None
+pub fn top_key(text: &str, key: &str) -> Option<Range<usize>> {
+    parse_all(text, Some(key)).ok()?.key
 }
 
-fn parse_all(text: &str) -> Result<(Value, Vec<Vec<String>>), Error> {
+struct Read {
+    value: Value,
+    repeated: Vec<Vec<String>>,
+    key: Option<Range<usize>>,
+}
+
+fn parse_all(text: &str, key: Option<&str>) -> Result<Read, Error> {
     characters(text)?;
     version(text)?;
     let mut text = text.replace('\u{85}', "\n");
+    let mut padded: Vec<Vec<(usize, usize)>> = Vec::new();
     loop {
-        match read(&text) {
-            Ok(read) => return Ok(read),
-            Err(Stop::Error(error)) => return Err(error),
+        match read(&text, key) {
+            Ok(read) => {
+                let key = read
+                    .key
+                    .map(|span| as_written(&padded, span.start)..as_written(&padded, span.end));
+                return Ok(Read { key, ..read });
+            }
+            Err(Stop::Error(error)) => {
+                return Err(error.placed(|at| at.map(|at| as_written(&padded, at))));
+            }
             Err(Stop::Quoted(start, error)) => match indent_quoted(&text, start) {
-                Some(indented) => text = indented,
-                None => return Err(error),
+                Some((indented, pads)) => {
+                    text = indented;
+                    padded.push(pads);
+                }
+                None => return Err(error.placed(|at| at.map(|at| as_written(&padded, at)))),
             },
         }
     }
+}
+
+fn as_written(padded: &[Vec<(usize, usize)>], at: usize) -> usize {
+    padded.iter().rev().fold(at, |at, pads| {
+        at - pads
+            .iter()
+            .map(|&(start, count)| at.saturating_sub(start).min(count))
+            .sum::<usize>()
+    })
 }
 
 enum Stop {
@@ -83,18 +123,33 @@ impl From<Error> for Stop {
     }
 }
 
-fn read(text: &str) -> Result<(Value, Vec<Vec<String>>), Stop> {
+fn read(text: &str, key: Option<&str>) -> Result<Read, Stop> {
     let mut events = Parser::new_from_str(text).keep_tags(true);
     loop {
-        match next(&mut events)? {
+        let (event, span) = spanned(&mut events)?;
+        match event {
             Event::StreamStart | Event::Nothing => {}
-            Event::StreamEnd => return Ok((Value::Null, Vec::new())),
+            Event::StreamEnd => {
+                return Ok(Read {
+                    value: Value::Null,
+                    repeated: Vec::new(),
+                    key: None,
+                });
+            }
             Event::DocumentStart(_) => {
-                let read = Reader::default().document(&mut events, text)?;
+                let reader = Reader {
+                    wanted: key.map(str::to_string),
+                    ..Reader::default()
+                };
+                let read = reader.document(&mut events, text)?;
                 rest(&mut events)?;
                 return Ok(read);
             }
-            _ => return Err(invalid("unexpected content").into()),
+            _ => {
+                return Err(invalid("unexpected content")
+                    .at_or(span.start.index())
+                    .into());
+            }
         }
     }
 }
@@ -102,12 +157,15 @@ fn read(text: &str) -> Result<(Value, Vec<Vec<String>>), Stop> {
 fn rest(events: &mut Events) -> Result<(), Stop> {
     let mut depth = 0;
     loop {
-        match next(events)? {
+        let (event, span) = spanned(events)?;
+        match event {
             Event::StreamEnd => return Ok(()),
             Event::SequenceStart(..) | Event::MappingStart(..) => {
                 depth += 1;
                 if depth > MAX_DEPTH {
-                    return Err(refused("it nests more than 10,000 levels".to_string()).into());
+                    return Err(refused("it nests more than 10,000 levels")
+                        .at_or(span.start.index())
+                        .into());
                 }
             }
             Event::SequenceEnd | Event::MappingEnd => depth -= 1,
@@ -116,7 +174,7 @@ fn rest(events: &mut Events) -> Result<(), Stop> {
     }
 }
 
-fn indent_quoted(text: &str, start: usize) -> Option<String> {
+fn indent_quoted(text: &str, start: usize) -> Option<(String, Vec<(usize, usize)>)> {
     let (at, quote) = text.char_indices().nth(start)?;
     if quote != '"' && quote != '\'' {
         return None;
@@ -129,23 +187,27 @@ fn indent_quoted(text: &str, start: usize) -> Option<String> {
     let padding = " ".repeat(column + 1);
     let mut out = String::with_capacity(text.len() + 64);
     out.push_str(&text[..=at]);
-    let mut padded = false;
+    let mut pads = Vec::new();
+    let mut written = start + 1;
     let mut rest = text[at + 1..].char_indices().peekable();
     while let Some((i, c)) = rest.next() {
         out.push(c);
+        written += 1;
         match c {
             '\\' if quote == '"' => {
                 if let Some((_, escaped)) = rest.next_if(|(_, e)| *e != '\n' && *e != '\r') {
                     out.push(escaped);
+                    written += 1;
                 }
             }
             '\'' if quote == '\'' && rest.peek().is_some_and(|(_, n)| *n == '\'') => {
                 rest.next();
                 out.push('\'');
+                written += 1;
             }
             _ if c == quote => {
                 out.push_str(&text[at + 1 + i + 1..]);
-                return padded.then_some(out);
+                return (!pads.is_empty()).then_some((out, pads));
             }
             '\n' | '\r' if !(c == '\r' && rest.peek().is_some_and(|(_, n)| *n == '\n')) => {
                 let line = &text[at + 1 + i + 1..];
@@ -156,7 +218,8 @@ fn indent_quoted(text: &str, start: usize) -> Option<String> {
                         .is_none_or(|n| " \t\r\n".contains(n));
                 if !marker {
                     out.push_str(&padding);
-                    padded = true;
+                    pads.push((written, padding.len()));
+                    written += padding.len();
                 }
             }
             _ => {}
@@ -173,28 +236,36 @@ fn characters(text: &str) -> Result<(), Error> {
             "line {} holds the control character U+{:04X}, which YAML doesn't allow",
             text[..at].matches('\n').count() + 1,
             c as u32
-        ))),
+        ))
+        .at_or(text[..at].chars().count())),
     }
 }
 
 fn version(text: &str) -> Result<(), Error> {
-    let text = text.trim_start_matches('\u{feff}');
-    directives(text)?;
-    let mut start = 0;
-    for line in text.split_inclusive('\n') {
+    let first = text.len() - text.trim_start_matches('\u{feff}').len();
+    directives(text, first)?;
+    let mut start = first;
+    for line in text[first..].split_inclusive('\n') {
         start += line.len();
         let marker = line
             .strip_prefix("...")
             .is_some_and(|after| after.chars().next().is_none_or(|c| " \t\r\n".contains(c)));
         if marker {
-            directives(&text[start..])?;
+            directives(text, start)?;
         }
     }
     Ok(())
 }
 
-fn directives(text: &str) -> Result<(), Error> {
-    for line in text.lines() {
+fn directives(text: &str, from: usize) -> Result<(), Error> {
+    let mut start = from;
+    for line in text[from..].split_inclusive('\n') {
+        let at = start;
+        start += line.len();
+        let line = line
+            .strip_suffix('\n')
+            .map_or(line, |line| line.strip_suffix('\r').unwrap_or(line));
+        let at_line = |error: Error| error.at_or(text[..at].chars().count());
         let trimmed = line.trim();
         if trimmed.is_empty() || trimmed.starts_with('#') {
             continue;
@@ -208,17 +279,17 @@ fn directives(text: &str) -> Result<(), Error> {
                 let version = words.next().unwrap_or("");
                 let rest = words.next().is_none_or(|word| word.starts_with('#'));
                 if !rest || !one_one(version) {
-                    return Err(refused(format!(
+                    return Err(at_line(refused(format!(
                         "it says %YAML {version}, and only YAML 1.1 is read"
-                    )));
+                    ))));
                 }
             }
             Some("TAG") => {}
             name => {
-                return Err(invalid(format!(
+                return Err(at_line(invalid(format!(
                     "the directive %{} isn't %YAML or %TAG",
                     name.unwrap_or("")
-                )));
+                ))));
             }
         }
     }
@@ -236,17 +307,14 @@ fn one_one(version: &str) -> bool {
         .is_some_and(|(major, minor)| part(major) && part(minor))
 }
 
-fn next<'a>(events: &mut Events<'a>) -> Result<Event<'a>, Stop> {
-    spanned(events).map(|(event, _)| event)
-}
-
 fn spanned<'a>(events: &mut Events<'a>) -> Result<(Event<'a>, Span), Stop> {
     match events.next_event() {
         Some(Ok(pair)) => Ok(pair),
         Some(Err(e)) if e.info() == "invalid indentation in quoted scalar" => {
-            Err(Stop::Quoted(e.marker().index(), invalid(e.to_string())))
+            let at = e.marker().index();
+            Err(Stop::Quoted(at, invalid(e.to_string()).at_or(at)))
         }
-        Some(Err(e)) => Err(invalid(e.to_string()).into()),
+        Some(Err(e)) => Err(invalid(e.to_string()).at_or(e.marker().index()).into()),
         None => Err(invalid("unexpected end of the file").into()),
     }
 }
@@ -305,98 +373,167 @@ struct Reader {
     aliased: u64,
     cursor: (usize, usize),
     repeated: Vec<Vec<String>>,
+    wanted: Option<String>,
+    top_key: Range<usize>,
+    written: Option<Range<usize>>,
+    merged: Option<Range<usize>>,
 }
 
 impl Reader {
-    fn document<'a>(
-        mut self,
-        events: &mut Events<'a>,
-        source: &str,
-    ) -> Result<(Value, Vec<Vec<String>>), Stop> {
+    fn document<'a>(mut self, events: &mut Events<'a>, source: &str) -> Result<Read, Stop> {
         self.decoded = 1;
         loop {
             let (event, span) = spanned(events)?;
-            let node = match event {
-                Event::Scalar(text, style, anchor, tag) => {
-                    if self.expects_key() && merge_key(&text, style, tag.as_deref()) {
-                        self.expect(Slot::Merge);
-                        continue;
-                    }
-                    self.decoded += 1;
-                    let scalar = scalar(&text, style, tag.as_deref())?;
-                    let node = Node {
-                        value: scalar.value(&text).map(|v| Rc::new(Tree::Leaf(v))),
-                        key: scalar.key(&text),
-                        size: 1,
-                        alias: None,
-                    };
-                    self.remember(anchor, &node);
-                    node
-                }
-                Event::Alias(id) => {
-                    let anchor = self
-                        .anchors
-                        .get(&id)
-                        .ok_or_else(|| invalid("an alias has no anchor"))?;
-                    self.decoded += 1 + anchor.size;
-                    self.aliased += anchor.size;
-                    if excessive(self.decoded, self.aliased) {
-                        return Err(refused("it uses too many aliases".to_string()).into());
-                    }
-                    let node = Node {
-                        value: anchor.value.clone(),
-                        key: anchor.key.clone(),
-                        size: 1 + anchor.size,
-                        alias: None,
-                    };
-                    let start = self.byte(source, span.start.index());
-                    let end = self.byte(source, span.end.index());
-                    Node {
-                        alias: Some(source.get(start + 1..end).unwrap_or("").to_string()),
-                        ..node
-                    }
-                }
-                Event::SequenceStart(anchor, _) => {
-                    self.open(Collection::List(Vec::new()), anchor)?;
-                    continue;
-                }
-                Event::MappingStart(anchor, _) => {
-                    self.open(Collection::Map(Entries::default()), anchor)?;
-                    continue;
-                }
-                Event::SequenceEnd | Event::MappingEnd => {
-                    let frame = self
-                        .frames
-                        .pop()
-                        .ok_or_else(|| invalid("unexpected content"))?;
-                    let tree = match frame.collection {
-                        Collection::List(items) => Tree::List(items),
-                        Collection::Map(entries) => Tree::Map(entries.build()),
-                    };
-                    let node = Node {
-                        value: Ok(Rc::new(tree)),
-                        key: Err(not_json("a key is a list or a mapping".to_string())),
-                        size: frame.size,
-                        alias: None,
-                    };
-                    self.remember(frame.anchor, &node);
-                    node
-                }
-                _ => return Err(invalid("unexpected content").into()),
-            };
-            if let Some(path) = self.repeated_key(&node) {
-                self.repeated.push(path);
+            let start = span.start.index();
+            if let Some(read) = self
+                .step(event, span, source)
+                .map_err(|error| error.at_or(start))?
+            {
+                return Ok(read);
             }
-            match self.frames.last_mut() {
-                None => {
-                    let root: Rc<Tree> = node.value?;
-                    return Ok((json(&root), std::mem::take(&mut self.repeated)));
+        }
+    }
+
+    fn step(&mut self, event: Event, span: Span, source: &str) -> Result<Option<Read>, Error> {
+        let top = self.frames.len() == 1 && self.expects_key();
+        if top {
+            self.top_key = span.start.index()..span.end.index();
+        }
+        let (node, end) = match event {
+            Event::Scalar(text, style, anchor, tag) => {
+                if self.expects_key() && merge_key(&text, style, tag.as_deref()) {
+                    self.expect(Slot::Merge);
+                    return Ok(None);
                 }
-                Some(frame) => {
-                    frame.size += node.size;
-                    place(&mut frame.collection, node)?;
-                }
+                self.decoded += 1;
+                let scalar = scalar(&text, style, tag.as_deref())?;
+                let node = Node {
+                    value: scalar.value(&text).map(|v| Rc::new(Tree::Leaf(v))),
+                    key: scalar.key(&text),
+                    size: 1,
+                    alias: None,
+                };
+                self.remember(anchor, &node);
+                let quote = match style {
+                    ScalarStyle::DoubleQuoted => Some('"'),
+                    ScalarStyle::SingleQuoted => Some('\''),
+                    _ => None,
+                };
+                (node, Some((span, quote)))
             }
+            Event::Alias(id) => {
+                let anchor = self
+                    .anchors
+                    .get(&id)
+                    .ok_or_else(|| invalid("an alias has no anchor"))?;
+                self.decoded += 1 + anchor.size;
+                self.aliased += anchor.size;
+                if excessive(self.decoded, self.aliased) {
+                    return Err(refused("it uses too many aliases"));
+                }
+                let node = Node {
+                    value: anchor.value.clone(),
+                    key: anchor.key.clone(),
+                    size: 1 + anchor.size,
+                    alias: None,
+                };
+                let start = self.byte(source, span.start.index());
+                let end = self.byte(source, span.end.index());
+                let node = Node {
+                    alias: Some(source.get(start + 1..end).unwrap_or("").to_string()),
+                    ..node
+                };
+                (node, Some((span, None)))
+            }
+            Event::SequenceStart(anchor, _) => {
+                self.open(Collection::List(Vec::new()), anchor)?;
+                return Ok(None);
+            }
+            Event::MappingStart(anchor, _) => {
+                self.open(Collection::Map(Entries::default()), anchor)?;
+                return Ok(None);
+            }
+            Event::SequenceEnd | Event::MappingEnd => {
+                let frame = self
+                    .frames
+                    .pop()
+                    .ok_or_else(|| invalid("unexpected content"))?;
+                let tree = match frame.collection {
+                    Collection::List(items) => Tree::List(items),
+                    Collection::Map(entries) => Tree::Map(entries.build()),
+                };
+                let node = Node {
+                    value: Ok(Rc::new(tree)),
+                    key: Err(not_json("a key is a list or a mapping")),
+                    size: frame.size,
+                    alias: None,
+                };
+                self.remember(frame.anchor, &node);
+                (node, None)
+            }
+            _ => return Err(invalid("unexpected content")),
+        };
+        if let Some(path) = self.repeated_key(&node) {
+            self.repeated.push(path);
+        }
+        if self.frames.len() == 1 && !top {
+            self.wanted_key(&node, end, source);
+        }
+        match self.frames.last_mut() {
+            None => {
+                let root: Rc<Tree> = node.value?;
+                Ok(Some(Read {
+                    value: json(&root),
+                    repeated: std::mem::take(&mut self.repeated),
+                    key: self.written.take().or(self.merged.take()),
+                }))
+            }
+            Some(frame) => {
+                frame.size += node.size;
+                place(&mut frame.collection, node)?;
+                Ok(None)
+            }
+        }
+    }
+
+    fn wanted_key(&mut self, node: &Node, end: Option<(Span, Option<char>)>, source: &str) {
+        let Some(wanted) = &self.wanted else {
+            return;
+        };
+        let Some(Frame {
+            collection: Collection::Map(entries),
+            ..
+        }) = self.frames.last()
+        else {
+            return;
+        };
+        let merge = matches!(entries.slot, Slot::Merge);
+        let found = match &entries.slot {
+            Slot::Value(name) => name == wanted,
+            Slot::Merge => {
+                self.merged.is_none()
+                    && node
+                        .value
+                        .as_ref()
+                        .is_ok_and(|tree| merges_key(tree, wanted))
+            }
+            Slot::Key => false,
+        };
+        if !found {
+            return;
+        }
+        let end = match end {
+            Some((span, Some(quote))) => {
+                closing_quote(source, span.start.index(), span.end.index(), quote)
+            }
+            Some((span, None)) => span.end.index(),
+            None => self.top_key.end,
+        };
+        let span = self.top_key.start..end;
+        if merge {
+            self.merged = Some(span);
+        } else {
+            self.written = Some(span);
         }
     }
 
@@ -483,6 +620,22 @@ impl Reader {
             self.anchors.insert(anchor, remembered);
         }
     }
+}
+
+fn merges_key(tree: &Tree, key: &str) -> bool {
+    let has = |tree: &Tree| matches!(tree, Tree::Map(entries) if entries.iter().any(|(name, _)| name == key));
+    match tree {
+        Tree::List(items) => items.iter().any(|item| has(item)),
+        _ => has(tree),
+    }
+}
+
+fn closing_quote(text: &str, start: usize, end: usize, quote: char) -> usize {
+    (start..end)
+        .zip(text.chars().skip(start))
+        .filter(|(_, c)| *c == quote)
+        .last()
+        .map_or(end, |(at, _)| at + 1)
 }
 
 fn excessive(decoded: u64, aliased: u64) -> bool {
