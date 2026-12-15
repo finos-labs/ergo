@@ -44,7 +44,14 @@ fn keys(name: &str, requirement: &str, policy: &Value) -> Option<Vec<String>> {
         };
     }
     let read = segments(name)?;
-    let under = read[0] != "subjects" && policy["requirements"].get(requirement).is_some();
+    let written = policy["requirements"].get(requirement);
+    let under = match read.as_slice() {
+        [one] if one == "subjects" => {
+            written.is_some_and(|fields| fields.get("subjects").is_some())
+        }
+        [first, ..] => first != "subjects" && written.is_some(),
+        [] => false,
+    };
     Some(if under {
         [
             vec!["requirements".to_string(), requirement.to_string()],
