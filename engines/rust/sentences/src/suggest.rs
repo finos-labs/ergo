@@ -12,7 +12,7 @@ pub enum LineKind {
     From,
     /// A subject's `identified_by`: `its location`, `its position`, `its value` or a path, as the `identified-by` rule of `spec/sentences.abnf` reads it.
     Id,
-    /// A path, as a part of a subject is written, its `from` and its `identified_by` too, read as [`parse_path`](crate::parse_path) reads it.
+    /// A path, as a part of a subject is written, its `from` and its `identified_by` too. [`suggest`] and [`stop_as`] stop where [`parse_path`](crate::parse_path) stops, so it takes no `its position` form.
     Path,
     /// An example's `when` line, read as [`parse_when`](crate::parse_when) reads it.
     When,
@@ -66,6 +66,25 @@ pub fn suggest(kind: LineKind, before: &str) -> Suggestions {
         }
     }
     found
+}
+
+/// Sets the column, the place and the expected words of the `doesn't parse` error in `errors` to where `line` stops when it is read as `kind` is read, the reading [`suggest`] uses, so an underline and a suggestion for the same line never disagree.
+///
+/// Errors with another message are left as they are.
+///
+/// ```
+/// use ergo_policy_sentences::{LineKind, parse_from, stop_as};
+///
+/// let errors = stop_as(LineKind::Id, "its x", parse_from("its x").unwrap_err());
+/// assert_eq!(errors[0].expected, ["location", "position", "value"]);
+/// ```
+pub fn stop_as(
+    kind: LineKind,
+    line: &str,
+    errors: Vec<crate::SyntaxError>,
+) -> Vec<crate::SyntaxError> {
+    let text = trim(line);
+    crate::problems::set_stop(errors, || Some(stop(kind, text)))
 }
 
 fn next_words(kind: LineKind, text: &str) -> Option<Vec<String>> {

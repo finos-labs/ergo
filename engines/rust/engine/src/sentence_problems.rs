@@ -8,7 +8,10 @@ fn read(kind: LineKind, text: &str) -> Result<(), Vec<s::SyntaxError>> {
         LineKind::Check => s::parse_check(text).map(|_| ()),
         LineKind::For => s::parse_for(text).map(|_| ()),
         LineKind::Id if crate::reading::id_form(text).is_some() => Ok(()),
-        LineKind::From | LineKind::Id | LineKind::Path => s::parse_from(text).map(|_| ()),
+        LineKind::From => s::parse_from(text).map(|_| ()),
+        LineKind::Id | LineKind::Path => s::parse_from(text)
+            .map(|_| ())
+            .map_err(|errors| s::stop_as(kind, text, errors)),
         LineKind::When => s::parse_when(text).map(|_| ()),
         LineKind::ExampleFor => s::parse_example_for(text).map(|_| ()),
     }

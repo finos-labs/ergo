@@ -255,7 +255,7 @@ fn a_subject_identified_by_named_by_k_names_the_words_an_id_takes_where_it_stops
 }
 
 #[test]
-fn a_subject_identified_by_its_x_names_location_position_and_value() {
+fn a_subject_identified_by_its_x_names_what_an_id_takes_after_its() {
     let policy = json!({"subjects": {"s": {"from": "every xs", "identified_by": "its x"}}});
     assert_eq!(
         expected_at(&policy),

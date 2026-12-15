@@ -56,7 +56,13 @@ pub(crate) fn with_stop(
     found: Vec<String>,
     stop: impl FnOnce() -> Option<parse::Stop>,
 ) -> Vec<SyntaxError> {
-    let mut errors: Vec<SyntaxError> = found.into_iter().map(SyntaxError::new).collect();
+    set_stop(found.into_iter().map(SyntaxError::new).collect(), stop)
+}
+
+pub(crate) fn set_stop(
+    mut errors: Vec<SyntaxError>,
+    stop: impl FnOnce() -> Option<parse::Stop>,
+) -> Vec<SyntaxError> {
     if let Some(error) = errors
         .iter_mut()
         .find(|error| error.message == DOES_NOT_PARSE)
