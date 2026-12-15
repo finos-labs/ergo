@@ -1563,6 +1563,10 @@ pub fn contains_faults(check: &Contains, ctx: &Ctx) -> Vec<(String, String)> {
     out
 }
 
+pub(super) fn contains_text_problems(_check: &Contains, _ctx: &Ctx) -> Option<Vec<String>> {
+    None
+}
+
 pub fn matches_faults(check: &Matches, ctx: &Ctx) -> Vec<(String, String)> {
     let mut out = Vec::new();
     if let Some((name, found)) = left_found(&check.path, ctx)

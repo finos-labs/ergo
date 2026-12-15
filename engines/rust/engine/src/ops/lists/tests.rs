@@ -1793,3 +1793,194 @@ fn contains_ignoring_prepares_each_piece_of_a_join_on_its_own() {
         Cause::Unusable
     );
 }
+
+fn text_problems_of(sentence: &str, subject: Value, params: Option<Value>) -> Option<Vec<String>> {
+    let Check::Contains(check) = assertion(sentence) else {
+        panic!("{sentence} isn't a contains");
+    };
+    let input = json!({"things": [subject]});
+    let ctx = Ctx {
+        label: None,
+        item_by_item: false,
+        subject: Located {
+            value: &input["things"][0],
+            location: Location::input_root().key("things").index(0),
+        },
+        input: &input,
+        params: params.as_ref(),
+        aliases: BTreeMap::new(),
+    };
+    contains_text_problems(&check, &ctx)
+}
+
+#[test]
+fn contains_ignoring_names_each_item_that_isnt_text_in_list_order() {
+    assert_eq!(
+        text_problems_of(
+            "labels contains \"bug\" ignoring case",
+            json!({"labels": [null, " BUG", 4]}),
+            None
+        ),
+        Some(vec![
+            "item 1 of labels is null; item 3 of labels is 4, which isn't text".to_string()
+        ])
+    );
+    assert_eq!(
+        text_problems_of(
+            "labels contains all of \"a\" ignoring case",
+            json!({"labels": ["a", true, ["x"], {"a": 1}, 5]}),
+            None
+        ),
+        Some(vec![
+            "item 2 of labels is true, which isn't text; item 3 of labels is [\"x\"], which isn't text; item 4 of labels is {\"a\": 1}, which isn't text; and 1 more"
+                .to_string()
+        ])
+    );
+    assert_eq!(
+        text_problems_of(
+            "labels contains \"bug\" ignoring case",
+            json!({"labels": "bug"}),
+            None
+        ),
+        Some(vec!["labels is \"bug\", which isn't a list".to_string()])
+    );
+    assert_eq!(
+        text_problems_of(
+            "labels contains \"bug\" ignoring case",
+            json!({"labels": ["bug"]}),
+            None
+        ),
+        None
+    );
+}
+
+#[test]
+fn contains_ignoring_says_the_field_and_then_the_items_of_a_list_on_the_right() {
+    assert_eq!(
+        text_problems_of(
+            "labels contains none of $params.bad ignoring case",
+            json!({}),
+            Some(json!({"bad": ["x", null]}))
+        ),
+        Some(vec![
+            "labels is missing".to_string(),
+            "item 2 of $params.bad is null".to_string()
+        ])
+    );
+    assert_eq!(
+        text_problems_of(
+            "labels contains some of wl ignoring case",
+            json!({"labels": ["X"], "wl": ["x", 3]}),
+            None
+        ),
+        Some(vec!["item 2 of wl is 3, which isn't text".to_string()])
+    );
+    assert_eq!(
+        text_problems_of(
+            "labels does not contain all of wl ignoring case",
+            json!({"labels": ["X"], "wl": 5}),
+            None
+        ),
+        Some(vec!["wl is 5, which isn't a list".to_string()])
+    );
+    assert_eq!(
+        text_problems_of(
+            "labels contains wanted ignoring case",
+            json!({"labels": ["a"], "wanted": ["bug"]}),
+            None
+        ),
+        Some(vec!["wanted is [\"bug\"], which isn't text".to_string()])
+    );
+    assert_eq!(
+        text_problems_of(
+            "labels contains \"B\" followed by rest ignoring case",
+            json!({"labels": ["a"], "rest": 3}),
+            None
+        ),
+        Some(vec!["rest is 3, which isn't text".to_string()])
+    );
+}
+
+#[test]
+fn contains_ignoring_says_only_a_value_on_the_right_that_is_missing_or_null() {
+    for (subject, said) in [
+        (json!({"labels": ["a", 3]}), "wanted is missing"),
+        (
+            json!({"labels": ["a", 3], "wanted": null}),
+            "wanted is null",
+        ),
+    ] {
+        assert_eq!(
+            text_problems_of("labels contains wanted ignoring case", subject, None),
+            Some(vec![said.to_string()])
+        );
+    }
+}
+
+fn unfit_in(sentence: &str, name: &str, subject: Value) -> bool {
+    let check = assertion(sentence);
+    let input = json!({"things": [subject]});
+    let ctx = Ctx {
+        label: None,
+        item_by_item: false,
+        subject: Located {
+            value: &input["things"][0],
+            location: Location::input_root().key("things").index(0),
+        },
+        input: &input,
+        params: None,
+        aliases: BTreeMap::new(),
+    };
+    text_unfit(&check, name, &ctx)
+}
+
+#[test]
+fn a_value_the_ignoring_words_prepare_is_unfit_when_it_isnt_text_whatever_the_other_side_holds() {
+    let branch = json!({"branch": 3});
+    for sentence in [
+        "branch starts with prefix ignoring case",
+        "branch is alphabetically before other ignoring case",
+        "branch does not end with \"a\" ignoring case",
+    ] {
+        assert!(unfit_in(sentence, "branch", branch.clone()), "{sentence}");
+        assert!(
+            !unfit_in(sentence, "branch", json!({"branch": "a"})),
+            "{sentence}"
+        );
+    }
+    assert!(unfit_in(
+        "name is alphabetically before other ignoring case",
+        "other",
+        json!({"name": "a", "other": ["a"]})
+    ));
+    assert!(unfit_in(
+        "labels contains wanted ignoring case",
+        "labels",
+        json!({"labels": ["a", 3]})
+    ));
+    assert!(unfit_in(
+        "labels contains wanted ignoring case",
+        "labels",
+        json!({"labels": ["a", null], "wanted": "a"})
+    ));
+    assert!(unfit_in(
+        "labels contains wanted ignoring case",
+        "wanted",
+        json!({"labels": ["a"], "wanted": 3})
+    ));
+    assert!(unfit_in(
+        "labels contains some of wl ignoring case",
+        "wl",
+        json!({"labels": ["a"], "wl": ["x", null]})
+    ));
+    assert!(!unfit_in(
+        "labels contains some of wl ignoring case",
+        "labels",
+        json!({"labels": ["a"], "wl": ["x", null]})
+    ));
+    assert!(!unfit_in(
+        "labels contains wanted",
+        "labels",
+        json!({"labels": ["a", null], "wanted": "a"})
+    ));
+}
