@@ -150,7 +150,7 @@ fn is_key_start(ch: char) -> bool {
     ch.is_ascii_alphabetic() || ch == '_'
 }
 
-fn is_key_char(ch: char) -> bool {
+pub(crate) fn is_key_char(ch: char) -> bool {
     ch.is_ascii_alphanumeric() || ch == '_' || ch == '-'
 }
 
