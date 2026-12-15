@@ -1081,3 +1081,204 @@ fn nothing_is_offered_in_a_file_the_server_does_not_read() {
     );
     assert_eq!(editor.shut_down(), 0);
 }
+
+const PART_IS_A_PATH: &str = "a part is a path: \"whose\" and \"named by each of\" can't go in it";
+
+#[test]
+fn each_structure_problem_the_engine_gives_is_underlined_on_the_key_it_names() {
+    let mut editor = Editor::started();
+    let text = format!(
+        "ergo_spec: {SPEC}\npolicy tset: 1\nsubjects:\n  deployment:\n    from: deployments\n    identified_by: id\n    applies_to: x\nrequirements:\n  approved:\n    subject: deployment\n    checks:\n      has_approver: approver is a non-empty string\n      old:\n        op: eq\n        assert: x exists\n"
+    );
+    assert_eq!(
+        underlines(&mut editor, "file:///work/fields.ergo.yaml", &text),
+        [
+            said("unknown field", (6, 4), (6, 17)),
+            said("unknown field op", (12, 6), (12, 9)),
+            said("unknown field", (1, 0), (1, 14)),
+        ]
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_part_or_an_id_the_engine_refuses_is_underlined_on_its_key_once_for_every_requirement() {
+    let mut editor = Editor::started();
+    let text = format!(
+        "ergo_spec: {SPEC}\nsubjects:\n  x:\n    from: every xs\n    identified_by: x.items named by k\n    has:\n      w: x.items whose k is 1\n      e: every x.items\n      d: distinct x.items\n      m: member of x\n      i: $input.x\n      n: x.items named by k\n      f:\n        from: every x.items\n        identified_by: distinct x.items\n  scans:\n    from: scans named by each of $params.k\n    identified_by: its position\nrequirements:\n  r:\n    subject: x\n    checks:\n      c: it.a exists\n  s:\n    subject: scans\n    checks:\n      c: it.a exists\n  t:\n    subject: x\n    checks:\n      c: it.b exists\n"
+    );
+    let from = format!("from: {PART_IS_A_PATH}");
+    assert_eq!(
+        underlines(&mut editor, "file:///work/parts.ergo.yaml", &text),
+        [
+            said(&from, (8, 6), (8, 25)),
+            said(&from, (7, 6), (7, 22)),
+            said(&from, (12, 6), (12, 7)),
+            said(
+                &format!("identified_by: {PART_IS_A_PATH}"),
+                (12, 6),
+                (12, 7)
+            ),
+            said(
+                "from: a part reads inside its subject, so it can't start at $params or $input",
+                (10, 6),
+                (10, 17)
+            ),
+            said(&from, (9, 6), (9, 20)),
+            said("from: unknown alias k", (11, 6), (11, 27)),
+            said(&from, (6, 6), (6, 29)),
+            said(
+                "identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"",
+                (4, 4),
+                (4, 37)
+            ),
+            said(
+                "not allowed with \"named by each of\": the key is the id",
+                (17, 4),
+                (17, 31)
+            ),
+        ]
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_structure_problem_in_json_is_underlined_on_the_member_it_names() {
+    let mut editor = Editor::started();
+    let text = format!(
+        "{{\n  \"ergo_spec\": \"{SPEC}\",\n  \"policy tset\": 1,\n  \"subjects\": {{\"d\": {{\"from\": \"every ds\", \"identified_by\": \"id\", \"of\": 1}}}},\n  \"requirements\": {{\"r\": {{\"subject\": \"d\", \"checks\": {{\"c\": \"it.a exists\"}}}}}}\n}}\n"
+    );
+    assert_eq!(
+        underlines(&mut editor, "file:///work/fields.ergo.json", &text),
+        [
+            said("unknown field", (3, 64), (3, 71)),
+            said("unknown field", (2, 2), (2, 18)),
+        ]
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_structure_problem_about_a_key_that_is_not_written_is_underlined_on_the_nearest_key_with_its_name()
+ {
+    let mut editor = Editor::started();
+    let text = "subjects:\n  d:\n    from: every ds\n    identified_by: id\nrequirements:\n  r:\n    subject: d\n";
+    assert_eq!(
+        underlines(&mut editor, "file:///work/missing.ergo.yaml", text),
+        [
+            said(
+                "checks: missing: write at least one check, a name and then a sentence",
+                (5, 2),
+                (5, 3)
+            ),
+            said(
+                &format!("policy ergo_spec: missing: write the spec version, like \"{SPEC}\""),
+                (0, 0),
+                (0, 9)
+            ),
+        ]
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_policy_with_no_requirements_is_underlined_on_its_first_line() {
+    let mut editor = Editor::started();
+    let text = format!("ergo_spec: {SPEC}\n");
+    assert_eq!(
+        underlines(&mut editor, "file:///work/empty.ergo.yaml", &text),
+        [said(
+            "requirements: missing: write at least one requirement, with its subject and its checks",
+            (0, 0),
+            (0, 11 + SPEC.len() as u64)
+        )]
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_structure_problem_that_gets_fixed_has_its_underline_cleared() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/fixed-field.ergo.yaml";
+    let text = policy().replace("    identified_by: id\n", "    identified_by: id\n    of: x\n");
+    assert_eq!(
+        underlines(&mut editor, uri, &text),
+        [said("unknown field", (5, 4), (5, 9))]
+    );
+    editor.change(uri, 2, &policy());
+    assert_eq!(editor.diagnostics(uri), Vec::<Value>::new());
+    assert_eq!(editor.shut_down(), 0);
+}
+
+fn complete_policy(lines: &str) -> String {
+    format!(
+        "ergo_spec: {SPEC}\nsubjects:\n  d:\n    from: every ds\n    identified_by: id\nrequirements:\n  r:\n    subject: d\n    checks:\n      c: it.a exists\n{lines}"
+    )
+}
+
+#[test]
+fn the_keys_a_requirement_can_still_take_are_offered_where_a_key_is_typed() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/keys.ergo.yaml";
+    editor.open(uri, &complete_policy("    re"));
+    let items = completion(&mut editor, uri, 10, 6);
+    let labels: Vec<&str> = items
+        .iter()
+        .map(|item| item["label"].as_str().unwrap())
+        .collect();
+    assert_eq!(labels, ["description", "meta", "min_subjects", "require"]);
+    assert_eq!(items[3]["kind"], 10);
+    assert_eq!(
+        items[3]["textEdit"],
+        json!({"range": {"start": {"line": 10, "character": 4}, "end": {"line": 10, "character": 6}}, "newText": "require"})
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn the_keys_of_the_policy_a_subject_and_a_check_are_offered_on_an_empty_line() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/places.ergo.yaml";
+    editor.open(uri, &complete_policy(""));
+    assert_eq!(labels(&mut editor, uri, 10, 0), ["description", "meta", "tests"]);
+    editor.change(
+        uri,
+        2,
+        &complete_policy("").replace("identified_by: id\n", "identified_by: id\n    \n"),
+    );
+    assert_eq!(labels(&mut editor, uri, 5, 4), ["description", "has"]);
+    editor.change(uri, 3, &complete_policy("      e:\n        \n"));
+    assert_eq!(
+        labels(&mut editor, uri, 11, 8),
+        ["any_of", "assert", "description", "for", "meta"]
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn the_values_the_schema_lists_are_offered_after_their_key() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/values.ergo.yaml";
+    editor.open(uri, &complete_policy("    require: \n"));
+    assert_eq!(labels(&mut editor, uri, 10, 13), ["every", "some"]);
+    editor.change(
+        uri,
+        2,
+        &complete_policy("").replace(&format!("ergo_spec: {SPEC}"), "ergo_spec: "),
+    );
+    assert_eq!(labels(&mut editor, uri, 0, 11), [SPEC]);
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn no_key_is_offered_where_the_schema_names_none_or_the_place_of_the_key_can_not_be_told() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/free.ergo.yaml";
+    editor.open(uri, &complete_policy("      \n"));
+    assert_eq!(labels(&mut editor, uri, 10, 6), Vec::<String>::new());
+    editor.change(uri, 2, &complete_policy("    meta:\n      \n"));
+    assert_eq!(labels(&mut editor, uri, 11, 6), Vec::<String>::new());
+    editor.change(uri, 3, &complete_policy("    \nx: [1\n"));
+    assert_eq!(labels(&mut editor, uri, 10, 4), Vec::<String>::new());
+    assert_eq!(editor.shut_down(), 0);
+}
