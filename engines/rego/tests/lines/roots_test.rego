@@ -1295,3 +1295,16 @@ test_a_root_read_through_the_items_key_is_said_beside_the_list_when_the_list_fai
 		}
 	}
 }
+
+test_a_root_that_isnt_an_object_read_through_the_items_key_gives_its_cause_beside_an_item_with_no_key if {
+	subj := {"tests": [{"v": 1}]}
+	every sentence in [
+		"some tests whose v is in $params.m named by key exists",
+		"every tests whose v is $params.m named by key exists",
+		"every tests whose $params.m named by key is 1 exists",
+	] {
+		check := ergo._s_written_check(sentence)
+		r := ergo._walk_row(check, subj) with input as {"ergo/names": {"ergo/subject": subj}} with data.ergo_params as {"m": 3}
+		r.cause == "unusable"
+	}
+}
