@@ -28032,7 +28032,7 @@
         "description": "fails as unusable on the field, whatever the list holds",
         "rules": [
           "text.not_text",
-          "for.flaws",
+          "for.roots",
           "walk.flaws.root"
         ],
         "input": {

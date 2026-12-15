@@ -125767,7 +125767,7 @@
         "description": "fails as unusable on the piece, whatever the list holds",
         "rules": [
           "compare.join",
-          "for.flaws",
+          "for.roots",
           "walk.flaws.root"
         ],
         "input": {
