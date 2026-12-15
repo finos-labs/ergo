@@ -250,7 +250,7 @@ pub fn base_of(path: &Path, item_keys: bool, ctx: &Ctx) -> Option<(String, Strin
             _ => None,
         })
         .collect();
-    if keys.is_empty() || keys.len() != at {
+    if keys.len() != at || keys.is_empty() && !matches!(path.start, path::Start::Part(_)) {
         return None;
     }
     if let Some((text, cause, input)) = base_flaw(&path.start, &keys, false, ctx) {
