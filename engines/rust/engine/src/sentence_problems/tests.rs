@@ -224,3 +224,41 @@ fn every_sentence_of_a_policy_is_listed_with_its_place_and_how_it_is_read() {
         ]
     );
 }
+
+fn expected_at(policy: &Value) -> Vec<String> {
+    let problems = of(policy);
+    problems[0]["expected"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|word| word.as_str().unwrap().to_string())
+        .collect()
+}
+
+#[test]
+fn a_part_identified_by_its_position_names_the_words_a_path_takes_where_it_stops() {
+    let policy = json!({"subjects": {"s": {
+        "from": "every xs",
+        "identified_by": "id",
+        "has": {"p": {"from": "ys", "identified_by": "its position"}}
+    }}});
+    assert_eq!(expected_at(&policy), ["named"]);
+}
+
+#[test]
+fn a_subject_identified_by_named_by_k_names_the_words_an_id_takes_where_it_stops() {
+    let policy = json!({"subjects": {"s": {"from": "every xs", "identified_by": "named by k"}}});
+    assert_eq!(
+        expected_at(&policy),
+        ["a path", "first", "item", "its", "last"]
+    );
+}
+
+#[test]
+fn a_subject_identified_by_its_x_names_location_position_and_value() {
+    let policy = json!({"subjects": {"s": {"from": "every xs", "identified_by": "its x"}}});
+    assert_eq!(
+        expected_at(&policy),
+        ["location", "named", "position", "value"]
+    );
+}
