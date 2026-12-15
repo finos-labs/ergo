@@ -4,19 +4,18 @@ pub enum Format {
     Json,
 }
 
+const SUFFIXES: [(&str, Format); 3] = [
+    (".ergo.yaml", Format::Yaml),
+    (".ergo.yml", Format::Yaml),
+    (".ergo.json", Format::Json),
+];
+
 pub fn of_uri(uri: &str) -> Option<Format> {
-    let path = uri
-        .split(['?', '#'])
-        .next()
-        .unwrap_or("")
-        .to_ascii_lowercase();
-    if path.ends_with(".ergo.yaml") || path.ends_with(".ergo.yml") {
-        Some(Format::Yaml)
-    } else if path.ends_with(".ergo.json") {
-        Some(Format::Json)
-    } else {
-        None
-    }
+    let path = uri.split(['?', '#']).next()?.to_ascii_lowercase();
+    SUFFIXES
+        .iter()
+        .find(|(suffix, _)| path.ends_with(suffix))
+        .map(|(_, format)| *format)
 }
 
 #[cfg(test)]
