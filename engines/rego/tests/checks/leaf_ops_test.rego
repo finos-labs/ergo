@@ -222,6 +222,18 @@ test_contains_a_field_ignoring_the_words_fails_on_the_worst_of_the_list_before_i
 	ergo._leaf_cause(object.union(all, {"cmp": "not_includes_all"}), {"labels": ["Bug"], "wl": ["x", null]}) == "null"
 }
 
+test_a_followed_by_ignoring_the_words_prepares_each_piece_on_its_own if {
+	starts := {"op": "compare", "left": ["branch"], "cmp": "starts_with", "right": {"join": [{"literal": "Release"}, ["sep"]], "text": `"Release" followed by sep`}, "ignoring": "case and surrounding spaces"}
+	subj := {"branch": "release/2.1 ", "sep": " /"}
+	ergo._derived_eval(starts, subj).cause == "satisfied"
+	ergo._derived_eval(object.union(starts, {"ignoring": "case"}), subj).cause == "value"
+	has := {"op": "compare", "left": ["labels"], "cmp": "includes", "right": {"join": [{"literal": "B"}, ["rest"]], "text": `"B" followed by rest`}, "ignoring": "case"}
+	ergo._derived_eval(has, {"labels": ["Bug", "wip"], "rest": "UG"}).cause == "satisfied"
+	ergo._derived_eval(has, {"labels": ["Bug", "wip"], "rest": 4}).cause == "unusable"
+	ergo._derived_eval(has, {"labels": ["bug", null], "rest": "ug"}).cause == "null"
+	ergo._derived_eval(has, {"labels": ["bug", 3], "rest": "ug"}).cause == "unusable"
+}
+
 test_in_ignoring_case_compares_the_prepared_texts if {
 	check := {"op": "in", "path": ["x"], "values": ["in progress", "done"], "ignoring": "case and surrounding spaces"}
 	ergo._leaf_passed(check, {"x": " IN Progress "})
