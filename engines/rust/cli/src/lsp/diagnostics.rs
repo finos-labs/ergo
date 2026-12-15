@@ -5,6 +5,7 @@ use super::written::Scalars;
 use ergo_policy_cli::files::read_text;
 use ergo_policy_engine::sentence_problems;
 use serde_json::Value;
+use std::collections::HashMap;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Diagnostic {
@@ -37,24 +38,39 @@ pub fn of_text(format: Format, text: &str) -> Vec<Diagnostic> {
 }
 
 fn unsaid(problems: Vec<Problem>, said: &[Value]) -> Vec<Problem> {
-    let mut left = problems;
+    let mut at: HashMap<String, Vec<usize>> = HashMap::new();
+    for (index, problem) in problems.iter().enumerate() {
+        if let Some(keys) = &problem.keys {
+            let pointer: String = keys
+                .iter()
+                .map(|key| format!("/{}", key.replace('~', "~0").replace('/', "~1")))
+                .collect();
+            at.entry(pointer).or_default().push(index);
+        }
+    }
+    let mut gone = vec![false; problems.len()];
     for sentence in said {
         let place = sentence["place"].as_str().unwrap_or_default();
         let message = sentence["message"].as_str().unwrap_or_default();
-        let same = left.iter().position(|problem| {
-            problem.keys.as_ref().is_some_and(|keys| {
-                let pointer: String = keys
-                    .iter()
-                    .map(|key| format!("/{}", key.replace('~', "~0").replace('/', "~1")))
-                    .collect();
-                place == pointer || place.starts_with(&format!("{pointer}/"))
-            }) && problem.text.ends_with(message)
-        });
-        if let Some(at) = same {
-            left.remove(at);
+        let covering = place
+            .match_indices('/')
+            .map(|(end, _)| &place[..end])
+            .chain([place])
+            .filter_map(|pointer| at.get(pointer))
+            .flatten();
+        let same = covering
+            .copied()
+            .filter(|&index| !gone[index] && problems[index].text.ends_with(message))
+            .min();
+        if let Some(index) = same {
+            gone[index] = true;
         }
     }
-    left
+    problems
+        .into_iter()
+        .zip(gone)
+        .filter_map(|(problem, gone)| (!gone).then_some(problem))
+        .collect()
 }
 
 fn placed(lines: &Lines, scalars: &Scalars, problem: &Problem) -> Diagnostic {

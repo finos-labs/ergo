@@ -4,10 +4,6 @@ use std::ops::Range;
 
 const SPACE: &[char] = &[' ', '\t', '\n', '\r'];
 
-pub fn top_key(text: &str, name: &str) -> Option<Range<usize>> {
-    key(text, &[name])
-}
-
 pub fn key(text: &str, keys: &[&str]) -> Option<Range<usize>> {
     keys.last()?;
     let value = value_at(text, keys)?;
