@@ -292,6 +292,14 @@ test_the_lists_a_check_compares_ignoring_case_are_named_as_its_inputs_name_them 
 	ergo._text_list_names({"op": "every", "path": ["xs", "v"], "check": root}) == {"ys"}
 }
 
+test_the_lists_on_either_side_of_contains_ignoring_case_are_named_as_its_inputs_name_them if {
+	ergo._text_list_names({"op": "includes", "path": ["labels"], "value": "a", "ignoring": "case"}) == {"labels"}
+	ergo._text_list_names({"op": "includes_some", "path": ["meta", "labels"], "values": {"ref": ["$$params[]", "l"]}, "ignoring": "case"}) == {"meta.labels", "$params.l"}
+	ergo._text_list_names({"op": "compare", "left": ["labels"], "cmp": "includes_all", "right": ["wl"], "ignoring": "case"}) == {"labels", "wl"}
+	ergo._text_list_names({"op": "compare", "left": ["labels"], "cmp": "includes", "right": ["w"], "ignoring": "case"}) == {"labels"}
+	ergo._text_list_names({"op": "includes", "path": ["labels"], "value": "a"}) == set()
+}
+
 test_an_item_record_that_only_repeats_what_the_row_already_says_gives_no_entry if {
 	ergo._tally_unrooted(["null", "item 1 of xs: $input.m is null", {}], {"$input.m is null"}) == null
 	ergo._tally_unrooted(["focus absent", "item 1 of xs: $input.m is null; key is missing", {}], {"$input.m is null"}) == ["focus absent", "item 1 of xs: key is missing", {}]
