@@ -274,6 +274,13 @@ fn text_right(check: &super::Check) -> Option<&Path> {
             ignoring: Some(_),
             ..
         }) => Some(path),
+        super::Check::Contains(Contains {
+            wanted:
+                Wanted::All(Right::Ref(path) | Right::Field(path))
+                | Wanted::Some(Right::Ref(path) | Right::Field(path)),
+            ignoring: Some(_),
+            ..
+        }) => Some(path),
         _ => None,
     }
 }
