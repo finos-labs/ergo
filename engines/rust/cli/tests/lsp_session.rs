@@ -494,3 +494,25 @@ fn ergo_lsp_takes_the_stdio_flag_editors_pass_and_refuses_other_arguments() {
     assert_eq!(output.status.code(), Some(1));
     assert_eq!(output.stdout, b"");
 }
+
+#[test]
+fn help_lists_lsp_as_experimental_and_lsp_help_prints_it() {
+    let usage = ergo_policy_cli::USAGE;
+    for needle in [
+        "\n       ergo lsp\n",
+        "\n  lsp          experimental: a language server for editors, over stdio\n",
+    ] {
+        assert!(usage.contains(needle), "{usage}");
+    }
+    let output = Command::new(env!("CARGO_BIN_EXE_ergo"))
+        .args(["lsp", "--help"])
+        .env("LC_ALL", "en_US.UTF-8")
+        .stdin(Stdio::null())
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(0));
+    assert!(
+        String::from_utf8_lossy(&output.stdout).contains("ergo lsp\n"),
+        "{output:?}"
+    );
+}
