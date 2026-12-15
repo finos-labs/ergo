@@ -1740,6 +1740,17 @@ fn right_pieces(right: &Right) -> Vec<&Path> {
     }
 }
 
+pub(super) fn one_text_pieces(check: &super::Check) -> Vec<&Path> {
+    match check {
+        super::Check::Contains(Contains {
+            wanted: Wanted::One(right),
+            ignoring: Some(_),
+            ..
+        }) => right_pieces(right),
+        _ => Vec::new(),
+    }
+}
+
 pub(super) fn contains_text_problems(check: &Contains, ctx: &Ctx) -> Option<Vec<String>> {
     check.ignoring?;
     let (right, all) = check.wanted.right();

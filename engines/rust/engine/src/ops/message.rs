@@ -1890,9 +1890,8 @@ fn root_kind_text(check: &Check, root: &Path, ctx: &Ctx) -> Option<String> {
         });
         return root_kind_text(&compare, root, ctx);
     }
-    if let Check::In(within) = check
-        && within.ignoring.is_some()
-        && &within.path == root
+    if (matches!(check, Check::In(within) if within.ignoring.is_some() && &within.path == root))
+        || lists::one_text_pieces(check).contains(&root)
     {
         let read = path::read(root, ctx);
         let value = read.value.filter(|_| read.outcome == Outcome::Found)?;
