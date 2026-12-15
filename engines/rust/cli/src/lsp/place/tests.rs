@@ -1,4 +1,4 @@
-use super::{Position, byte_of_char, byte_of_line_column, line_end, position};
+use super::{Position, byte_of_char, line_end, position};
 
 fn at(line: u32, character: u32) -> Position {
     Position { line, character }
@@ -39,31 +39,6 @@ fn a_character_index_from_the_yaml_parser_is_found_after_an_emoji() {
     assert_eq!(&text[byte..byte + 1], "y");
     assert_eq!(position(text, byte), at(0, 10));
     assert_eq!(byte_of_char(text, 1000), text.len());
-}
-
-#[test]
-fn a_line_and_byte_column_from_the_json_parser_is_found_after_an_emoji() {
-    let text = "{\"d\": \"thé 🍵\", x}\n";
-    let byte = byte_of_line_column(text, 1, 20);
-    assert_eq!(&text[byte..byte + 1], "x");
-    assert_eq!(position(text, byte), at(0, 16));
-}
-
-#[test]
-fn a_json_column_on_a_later_line_counts_from_the_start_of_that_line() {
-    let text = "{\"ergo_spec\": \"v\",\n \"a\": [1, x]}\n";
-    let byte = byte_of_line_column(text, 2, 11);
-    assert_eq!(&text[byte..byte + 1], "x");
-    assert_eq!(position(text, byte), at(1, 10));
-}
-
-#[test]
-fn a_json_column_of_zero_is_the_start_of_its_line_and_one_past_the_end_is_clamped() {
-    let text = "{\n";
-    assert_eq!(byte_of_line_column(text, 2, 0), text.len());
-    assert_eq!(byte_of_line_column(text, 1, 0), 0);
-    assert_eq!(byte_of_line_column(text, 1, 99), 1);
-    assert_eq!(byte_of_line_column(text, 9, 1), text.len());
 }
 
 #[test]

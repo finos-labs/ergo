@@ -33,16 +33,6 @@ pub fn byte_of_char(text: &str, index: usize) -> usize {
         .map_or(text.len(), |(byte, _)| byte)
 }
 
-pub fn byte_of_line_column(text: &str, line: usize, column: usize) -> usize {
-    let start: usize = text
-        .split_inclusive('\n')
-        .take(line.saturating_sub(1))
-        .map(str::len)
-        .sum();
-    let end = text[start..].find('\n').map_or(text.len(), |at| start + at);
-    floor(text, (start + column.saturating_sub(1)).min(end))
-}
-
 pub fn char_range(text: &str, start: usize, end: usize) -> Range {
     range(text, byte_of_char(text, start), byte_of_char(text, end))
 }

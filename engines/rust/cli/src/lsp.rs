@@ -5,7 +5,6 @@ mod json;
 mod place;
 mod protocol;
 mod server;
-mod yaml;
 
 use frame::Frame;
 use server::Server;

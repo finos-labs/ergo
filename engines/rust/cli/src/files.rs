@@ -130,3 +130,6 @@ fn char_at(text: &str, line: usize, column: usize) -> usize {
     }
     text[..byte].chars().count()
 }
+
+#[cfg(test)]
+mod tests;
