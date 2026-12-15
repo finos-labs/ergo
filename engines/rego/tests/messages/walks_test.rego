@@ -717,3 +717,12 @@ test_a_field_that_isnt_text_beside_a_missing_or_null_value_ignoring_case_is_an_u
 	ergo._m_unusable_names_of(starts, {"branch": "a"}, "absent") == set()
 	ergo._m_unusable_names_of(object.remove(starts, ["ignoring"]), {"branch": 3}, "absent") == set()
 }
+
+test_a_row_ignoring_case_that_fails_as_absent_or_null_marks_the_inputs_it_cant_use if {
+	starts := {"op": "compare", "left": ["branch"], "cmp": "starts_with", "right": ["prefix"], "ignoring": "case"}
+	ergo._m_marked_row("absent", starts)
+	ergo._m_marked_row("null", starts)
+	ergo._m_marked_row("unusable", object.remove(starts, ["ignoring"]))
+	not ergo._m_marked_row("absent", object.remove(starts, ["ignoring"]))
+	not ergo._m_marked_row("value", starts)
+}
