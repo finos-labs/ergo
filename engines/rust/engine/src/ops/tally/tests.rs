@@ -4153,3 +4153,25 @@ fn a_tally_whose_that_reads_the_alias_shows_no_entry_when_the_that_decides_its_n
         );
     }
 }
+
+#[test]
+fn an_items_list_a_whose_with_contains_ignoring_case_cant_use_is_recorded_as_unusable() {
+    let records = counted_records(
+        "count of items whose labels contains \"bug\" ignoring case is 1",
+        json!([{"labels": ["bug"]}, {"labels": ["x", null]}]),
+        json!({}),
+    );
+    assert_eq!(
+        records,
+        [json!({
+            "path": "items[1].labels",
+            "item": "item 2 of items",
+            "cause": "null",
+            "value": ["x", null],
+            "locations": ["/things/0/items/1/labels"],
+            "ergo/text": "item 2 of items: item 2 of labels is null",
+            "ergo/item": {"value": {"labels": ["x", null]}, "locations": ["/things/0/items/1"]},
+            "ergo/outcome": "unusable",
+        })]
+    );
+}
