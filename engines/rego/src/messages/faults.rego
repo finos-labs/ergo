@@ -424,8 +424,15 @@ _m_fault_4(subj, check) := [[check.path, "a list"]] if {
 	not is_array(_found(subj, check.path))
 } else := []
 
-_m_fault_5(subj, check) := [[check.path, _m_list_of(_leaf_wants(check))]] if {
+_m_fault_5(subj, check) := [[check.path, _text_items_kind]] if {
 	check.op in _contain_ops
+	check.ignoring
+	v := _found(subj, check.path)
+	is_array(v)
+	_text_items_state(v) == "unusable"
+} else := [[check.path, _m_list_of(_leaf_wants(check))]] if {
+	check.op in _contain_ops
+	not check.ignoring
 	v := _found(subj, check.path)
 	is_array(v)
 	not _items_fit(v, _leaf_wants(check))

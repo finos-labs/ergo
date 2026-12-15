@@ -158,13 +158,15 @@ _m_text_item(name, null) := concat("", [name, " is null"])
 
 _m_text_item(name, x) := concat("", [name, " is ", _m_print_at(x, name, null), ", which isn't text"]) if x != null
 
-_m_text_list_said(subj, check, cause) := [_m_clause("list", s.name, _text_items_state(s.value), _m_text_items(s.name, s.value))] if {
+_m_text_list_said(subj, check, cause) := [_m_clause("list", s.name, st, _m_text_items(s.name, s.value)) |
 	check.ignoring
-	s := _m_shown(subj, _m_text_list_side(check))
+	some side in _m_text_list_sides(check)
+	s := _m_shown(subj, side)
 	s.state == "value"
 	is_array(s.value)
-	_m_text_state_said(check, _text_items_state(s.value), cause)
-} else := []
+	st := _text_items_state(s.value)
+	_m_text_state_said(check, st, cause)
+]
 
 _m_text_state_said(_, st, cause) if st == cause
 
@@ -189,12 +191,26 @@ _m_text_side(check) := check.left if check.op == "compare"
 
 else := check.path
 
-_m_text_list_side(check) := check.right if {
+_m_text_list_sides(check) := array.concat(_m_text_left_lists(check), _m_text_right_lists(check))
+
+_m_text_left_lists(check) := [check.path] if check.op in _contain_ops
+
+else := [check.left] if {
+	check.op == "compare"
+	check.cmp in _list_left_cmps
+}
+
+else := []
+
+_m_text_right_lists(check) := [check.right] if {
 	_list_cmp(check)
+	not check.cmp in _single_contain_ops
 	is_array(check.right)
 }
 
-_m_text_list_side(check) := check.values if _is_ref(check.values)
+else := [check.values] if _is_ref(check.values)
+
+else := []
 
 _m_state_word("absent") := "missing"
 
