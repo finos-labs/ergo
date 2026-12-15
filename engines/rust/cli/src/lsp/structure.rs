@@ -9,7 +9,10 @@ pub struct Problem {
 }
 
 pub fn of(policy: &Value) -> Vec<Problem> {
-    let built = report(&json!({}), policy, &json!({}));
+    in_report(&report(&json!({}), policy, &json!({})), policy)
+}
+
+fn in_report(built: &Value, policy: &Value) -> Vec<Problem> {
     let mut found: Vec<Problem> = Vec::new();
     let rows = built["results"].as_array().into_iter().flatten();
     for row in rows.filter(|row| row["check"] == "$well_formed" && row["passed"] == false) {
