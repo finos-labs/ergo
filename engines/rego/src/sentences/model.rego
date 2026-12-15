@@ -635,7 +635,7 @@ _s_plain_model(a) := object.union({"op": "compare", "left": _s_model_path(a.path
 
 _s_plain_model(a) := object.union({"op": "compare", "left": _s_model_path(a.path), "cmp": "ne", "right": _s_side(a.phrase)}, object.filter(a.phrase, {"within", "ignoring"})) if a.phrase.op == "is not"
 
-_s_plain_model(a) := {"op": _s_compare_ops[a.phrase.op][0], "left": _s_model_path(a.path), "cmp": _s_compare_ops[a.phrase.op][1], "right": _s_side(a.phrase)} if a.phrase.op in object.keys(_s_compare_ops)
+_s_plain_model(a) := object.union({"op": _s_compare_ops[a.phrase.op][0], "left": _s_model_path(a.path), "cmp": _s_compare_ops[a.phrase.op][1], "right": _s_side(a.phrase)}, object.filter(a.phrase, {"ignoring"})) if a.phrase.op in object.keys(_s_compare_ops)
 
 _s_plain_model(a) := object.union({"op": "in", "path": _s_model_path(a.path), "values": _s_list(a.phrase)}, object.filter(a.phrase, {"ignoring"})) if {
 	a.phrase.op == "is one of"
@@ -678,17 +678,17 @@ _s_plain_model(a) := {"op": "empty_string_or_list", "path": _s_model_path(a.path
 
 _s_plain_model(a) := {"op": "not_empty_string_or_list", "path": _s_model_path(a.path)} if a.phrase.op == "is not empty"
 
-_s_plain_model(a) := {"op": _s_contains_ops[a.phrase.op], "path": _s_model_path(a.path), "value": _s_one(a.phrase)} if {
+_s_plain_model(a) := object.union({"op": _s_contains_ops[a.phrase.op], "path": _s_model_path(a.path), "value": _s_one(a.phrase)}, object.filter(a.phrase, {"ignoring"})) if {
 	a.phrase.op in _contains_phrases
 	not _s_field_arg(a.phrase)
 }
 
-_s_plain_model(a) := {"op": "compare", "left": _s_model_path(a.path), "cmp": _s_list_cmps[a.phrase.op], "right": _s_side(a.phrase)} if {
+_s_plain_model(a) := object.union({"op": "compare", "left": _s_model_path(a.path), "cmp": _s_list_cmps[a.phrase.op], "right": _s_side(a.phrase)}, object.filter(a.phrase, {"ignoring"})) if {
 	a.phrase.op in _contains_phrases
 	"join" in object.keys(a.phrase)
 }
 
-_s_plain_model(a) := {"op": _s_contains_ops[a.phrase.op], "path": _s_model_path(a.path), "values": _s_list(a.phrase)} if {
+_s_plain_model(a) := object.union({"op": _s_contains_ops[a.phrase.op], "path": _s_model_path(a.path), "values": _s_list(a.phrase)}, object.filter(a.phrase, {"ignoring"})) if {
 	a.phrase.op in {"contains all of", "contains none of", "contains some of", "does not contain all of"}
 	not _s_field_arg(a.phrase)
 }
