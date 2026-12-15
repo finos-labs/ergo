@@ -84,3 +84,18 @@ test_the_date_and_time_phrases_read_into_has_date_time_and_lacks_date_time_with_
 		ergo._s_plain_model({"path": {"steps": ["x"]}, "phrase": pair[0]}) == pair[1]
 	}
 }
+
+test_each_phrase_that_compares_or_orders_text_keeps_the_ignoring_words_in_its_model if {
+	_written_model(`x starts with "a" ignoring case`) == {"op": "compare", "left": ["x"], "cmp": "starts_with", "right": {"literal": "a"}, "ignoring": "case"}
+	_written_model(`x is alphabetically after y ignoring surrounding spaces`) == {"op": "compare", "left": ["x"], "cmp": "alphabetically_after", "right": ["y"], "ignoring": "surrounding spaces"}
+	_written_model(`x contains "a" ignoring case`) == {"op": "includes", "path": ["x"], "value": "a", "ignoring": "case"}
+	_written_model(`x does not contain "a" followed by y ignoring case`).ignoring == "case"
+	_written_model(`x contains y ignoring case`) == {"op": "compare", "left": ["x"], "cmp": "includes", "right": ["y"], "ignoring": "case"}
+	_written_model(`x contains all of "a", "b" ignoring case`) == {"op": "includes", "path": ["x"], "values": ["a", "b"], "ignoring": "case"}
+	_written_model(`x contains some of $params.l ignoring case`).ignoring == "case"
+	_written_model(`x contains none of ys ignoring case`) == {"op": "compare", "left": ["x"], "cmp": "excludes_all", "right": ["ys"], "ignoring": "case"}
+	not "ignoring" in object.keys(_written_model(`x starts with "a"`))
+	not "ignoring" in object.keys(_written_model(`x contains "a"`))
+}
+
+_written_model(text) := object.remove(ergo._s_written_check(text), ["expression"])
