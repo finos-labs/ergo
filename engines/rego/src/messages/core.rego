@@ -160,7 +160,7 @@ _m_text_item(name, x) := concat("", [name, " is ", _m_print_at(x, name, null), "
 
 _m_text_list_said(subj, check, cause) := [_m_clause("list", s.name, st, _m_text_items(s.name, s.value)) |
 	check.ignoring
-	some side in _m_text_list_sides(check)
+	some side in _m_text_list_sides(subj, check)
 	s := _m_shown(subj, side)
 	s.state == "value"
 	is_array(s.value)
@@ -191,7 +191,22 @@ _m_text_side(check) := check.left if check.op == "compare"
 
 else := check.path
 
-_m_text_list_sides(check) := array.concat(_m_text_left_lists(check), _m_text_right_lists(check))
+_m_text_list_sides(subj, check) := _m_text_right_lists(check) if _m_right_unread(subj, check)
+
+else := array.concat(_m_text_left_lists(check), _m_text_right_lists(check))
+
+_m_right_unread(subj, check) if {
+	some side in _m_right_reads(check)
+	_m_shown(subj, side).state in _no_value_states
+}
+
+_m_right_reads(check) := [p | some p in _side_paths(check.right)] if _side_form(check.right) == "join"
+
+else := [check.right] if check.op == "compare"
+
+else := [check.value] if _is_ref(object.get(check, "value", null))
+
+else := [check.values] if _is_ref(object.get(check, "values", null))
 
 _m_text_left_lists(check) := [check.path] if check.op in _contain_ops
 
