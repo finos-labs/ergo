@@ -234,6 +234,18 @@ test_a_followed_by_ignoring_the_words_prepares_each_piece_on_its_own if {
 	ergo._derived_eval(has, {"labels": ["bug", 3], "rest": "ug"}).cause == "unusable"
 }
 
+test_contains_of_a_params_list_ignoring_the_words_fails_on_the_worst_item_of_that_list if {
+	none := {"op": "excludes", "path": ["labels"], "values": {"ref": ["$$params[]", "bad"]}, "ignoring": "case"}
+	subj := {"labels": ["Bug", "wip"]}
+	ergo._leaf_cause(none, subj) == "satisfied" with data.ergo_params as {"bad": ["x"]}
+	ergo._leaf_cause(none, subj) == "null" with data.ergo_params as {"bad": ["x", null]}
+	ergo._leaf_cause(none, subj) == "unusable" with data.ergo_params as {"bad": ["x", null, 3]}
+	ergo._leaf_cause(none, subj) == "unusable" with data.ergo_params as {"bad": "x"}
+	some_of := object.union(none, {"op": "includes_some"})
+	ergo._leaf_cause(some_of, subj) == "null" with data.ergo_params as {"bad": ["bug", null]}
+	ergo._leaf_cause(some_of, {"labels": ["a", 3]}) == "unusable" with data.ergo_params as {"bad": ["a", null]}
+}
+
 test_in_ignoring_case_compares_the_prepared_texts if {
 	check := {"op": "in", "path": ["x"], "values": ["in progress", "done"], "ignoring": "case and surrounding spaces"}
 	ergo._leaf_passed(check, {"x": " IN Progress "})
