@@ -22,7 +22,7 @@ ergo --version
 
 Make sure `~/.local/bin` is on your `PATH`. If `which ergo` doesn't print `~/.local/bin/ergo`, another `ergo` comes first on your `PATH`, and that one runs.
 
-On Linux, the file is `ergo-0.7.0-linux-x86_64.tar.gz`.
+On Linux, the file is `ergo-0.7.0-linux-x86_64.tar.gz`, and it needs glibc 2.35 or later. On an older Linux, like RHEL 9 or Amazon Linux 2023, on Alpine or in a container without glibc, use `ergo-0.7.0-linux-x86_64-musl.tar.gz`, or `ergo-0.7.0-linux-arm64-musl.tar.gz` on arm64. They hold a static binary that needs no library, but it builds a large report more slowly.
 
 To build it from this repo with Docker instead, see [`engines/rust/README.md`](engines/rust/README.md#building-the-cli).
 
