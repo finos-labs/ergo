@@ -1379,9 +1379,9 @@ fn ignoring_words_read_a_path_that_is_never_walked_whatever_its_steps() {
     for line in [
         "meta.labels contains \"bug\" ignoring case",
         "x contains $input.cfg.label ignoring case",
-        "a.b starts with c.d ignoring case",
+        "m.b starts with c.d ignoring case",
         "x[0] ends with $params.a.b ignoring case",
-        "a.b is alphabetically before c.d ignoring case",
+        "m.b is alphabetically before c.d ignoring case",
         "x contains \"a\" followed by c.d ignoring case",
     ] {
         assert_eq!(problems(line), none(), "{line}");

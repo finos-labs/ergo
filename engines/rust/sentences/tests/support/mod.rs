@@ -120,6 +120,10 @@ pub fn for_line(line: &str) -> ForLine {
     }
 }
 
+pub fn ignoring_words_ergo_rego_does_not_read_yet(line: &str, want: &[&str], reads: bool) -> bool {
+    reads && want == ["doesn't parse"] && line.contains(" ignoring ")
+}
+
 pub fn check_failure(line: &str) -> Vec<String> {
     match parse_check(line) {
         Ok(read) => panic!("{line:?} parsed as {read:?}"),

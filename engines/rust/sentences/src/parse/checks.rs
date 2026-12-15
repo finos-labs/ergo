@@ -302,22 +302,32 @@ impl Parser {
                     .collect()
             };
             for (path, k) in paths {
+                let mut ends = Vec::new();
                 if let Some(end) = self.ws(k).and_then(|m| self.lit(m, "alphabetically")) {
+                    ends.push((true, end));
+                }
+                ends.push((false, k));
+                for (alphabetically, end) in ends {
+                    for (ignoring, stop) in self.ws(end).map_or_else(Vec::new, |m| self.ignoring(m))
+                    {
+                        out.push((
+                            Some(SortedBy {
+                                path: path.clone(),
+                                alphabetically,
+                                ignoring: Some(ignoring),
+                            }),
+                            stop,
+                        ));
+                    }
                     out.push((
                         Some(SortedBy {
                             path: path.clone(),
-                            alphabetically: true,
+                            alphabetically,
+                            ignoring: None,
                         }),
                         end,
                     ));
                 }
-                out.push((
-                    Some(SortedBy {
-                        path,
-                        alphabetically: false,
-                    }),
-                    k,
-                ));
             }
         }
         out.push((None, i));

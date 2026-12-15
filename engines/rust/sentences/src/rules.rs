@@ -2,7 +2,9 @@ use crate::numbers::{
     Decimal, above_list_position, out_of_range, too_long, unusable_number, valid_pattern,
     written_time,
 };
-use crate::print::{increment, json_string, number_text, one_line, print_path};
+use crate::print::{
+    increment, json_string, number_text, one_line, print_path, print_path_as_written,
+};
 use crate::tree::*;
 use crate::words::is_word;
 use std::cmp::Ordering;
@@ -412,8 +414,60 @@ fn op_name(phrase: &Phrase) -> &'static str {
 fn takes_ignoring(phrase: &Phrase) -> bool {
     matches!(
         phrase,
-        Phrase::Is { within: None, .. } | Phrase::OneOf { .. }
+        Phrase::Is { within: None, .. }
+            | Phrase::OneOf { .. }
+            | Phrase::Contains { .. }
+            | Phrase::ContainsAll(_)
+            | Phrase::ContainsNone(_)
+            | Phrase::ContainsSome(_)
+            | Phrase::NotContainsAll(_)
+            | Phrase::StartsWith(_)
+            | Phrase::EndsWith(_)
+            | Phrase::NotStartsWith(_)
+            | Phrase::NotEndsWith(_)
+            | Phrase::Alphabetically { .. }
     )
+}
+
+fn walked_list(phrase: &Phrase) -> Option<(&Path, &'static str)> {
+    match phrase {
+        Phrase::OneOf {
+            not,
+            list: List::Path(path),
+        } => Some((path, if *not { "is not in" } else { "is in" })),
+        Phrase::ContainsAll(List::Path(path))
+        | Phrase::ContainsNone(List::Path(path))
+        | Phrase::ContainsSome(List::Path(path))
+        | Phrase::NotContainsAll(List::Path(path)) => Some((path, op_name(phrase))),
+        _ => None,
+    }
+}
+
+fn compared_operand(phrase: &Phrase) -> Option<&Operand> {
+    match phrase {
+        Phrase::Is { operand, .. }
+        | Phrase::Contains { operand, .. }
+        | Phrase::StartsWith(operand)
+        | Phrase::EndsWith(operand)
+        | Phrase::NotStartsWith(operand)
+        | Phrase::NotEndsWith(operand)
+        | Phrase::Alphabetically { operand, .. } => Some(operand),
+        _ => None,
+    }
+}
+
+fn compared_values(phrase: &Phrase) -> Option<&[Value]> {
+    match phrase {
+        Phrase::OneOf {
+            list: List::Values(values, _),
+            ..
+        }
+        | Phrase::ContainsAll(List::Values(values, _))
+        | Phrase::ContainsNone(List::Values(values, _))
+        | Phrase::ContainsSome(List::Values(values, _))
+        | Phrase::NotContainsAll(List::Values(values, _)) => Some(values),
+        _ => None,
+    }
 }
 
 fn comparable(phrase: &Phrase) -> bool {
@@ -715,6 +769,29 @@ impl Walk {
         self.counted = false;
     }
 
+    fn sorted_ignoring(&mut self, sorted: &SortedBy) {
+        let Some(ignoring) = sorted.ignoring else {
+            return;
+        };
+        let words = ignoring.words();
+        if ignoring == Ignoring::SurroundingSpacesAndCase {
+            self.out.insert(format!(
+                "\"{words}\" is written \"{}\"",
+                Ignoring::CaseAndSurroundingSpaces.words()
+            ));
+        }
+        if !sorted.alphabetically {
+            let field = print_path_as_written(&sorted.path, Side::Left, &[]);
+            let field = match &sorted.path.start {
+                Start::Field { dot: true, .. } if !field.starts_with('.') => format!(".{field}"),
+                _ => field,
+            };
+            self.out.insert(format!(
+                "\"sorted by\" can't take \"{words}\": to put text in order, write \"sorted by {field} alphabetically {words}\""
+            ));
+        }
+    }
+
     fn ignoring(&mut self, phrase: &Phrase, ignoring: Ignoring, counted: bool) {
         let words = ignoring.words();
         if ignoring == Ignoring::SurroundingSpacesAndCase {
@@ -723,13 +800,9 @@ impl Walk {
                 Ignoring::CaseAndSurroundingSpaces.words()
             ));
         }
-        if let Phrase::OneOf {
-            not,
-            list: List::Path(path),
-        } = phrase
+        if let Some((path, op)) = walked_list(phrase)
             && written_steps(path) > 1
         {
-            let op = if *not { "is not in" } else { "is in" };
             self.out
                 .insert(format!("\"{op}\" can't take \"{words}\" yet"));
             return;
@@ -751,24 +824,15 @@ impl Walk {
             return;
         }
         let text = |value: &Value| matches!(value, Value::String(_));
-        let takes_text = match phrase {
-            Phrase::Is {
-                operand: Operand::Value(value, _),
-                ..
-            } => text(value),
-            Phrase::OneOf {
-                list: List::Values(values, _),
-                ..
-            } => values.iter().all(text),
+        let takes_text = match (compared_operand(phrase), compared_values(phrase)) {
+            (Some(Operand::Value(value, _)), _) => text(value),
+            (_, Some(values)) => values.iter().all(text),
             _ => true,
         };
         if !takes_text {
             self.out.insert(format!("\"{words}\" takes text"));
         }
-        if let Phrase::Is {
-            operand: Operand::Field(terms),
-            ..
-        } = phrase
+        if let Some(Operand::Field(terms)) = compared_operand(phrase)
             && !matches!(terms.as_slice(), [Term::Path(_)])
         {
             self.out.insert(format!(
@@ -939,6 +1003,7 @@ impl Walk {
                 }
                 if let Some(sorted) = sorted_by {
                     self.path(&sorted.path);
+                    self.sorted_ignoring(sorted);
                     if sorted.path.position.is_some()
                         || matches!(
                             sorted.path.start,

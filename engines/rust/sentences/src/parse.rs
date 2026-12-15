@@ -1153,7 +1153,7 @@ impl Parser {
         self.is_phrases(&mut out, i);
         let mut ignored = Vec::new();
         for (phrase, end) in &out {
-            if let Some(k) = self.ws(*end).filter(|_| ignoring_reads_after(phrase)) {
+            if let Some(k) = self.ws(*end) {
                 for (ignoring, stop) in self.ignoring(k) {
                     ignored.push((
                         Phrase::Ignoring {
@@ -1495,20 +1495,4 @@ impl Parser {
 
 pub(crate) fn trim(line: &str) -> &str {
     line.trim()
-}
-
-fn ignoring_reads_after(phrase: &Phrase) -> bool {
-    !matches!(
-        phrase,
-        Phrase::Contains { .. }
-            | Phrase::ContainsAll(_)
-            | Phrase::ContainsNone(_)
-            | Phrase::ContainsSome(_)
-            | Phrase::NotContainsAll(_)
-            | Phrase::StartsWith(_)
-            | Phrase::EndsWith(_)
-            | Phrase::NotStartsWith(_)
-            | Phrase::NotEndsWith(_)
-            | Phrase::Alphabetically { .. }
-    )
 }
