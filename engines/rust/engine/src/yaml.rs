@@ -70,6 +70,21 @@ pub fn top_key(text: &str, key: &str) -> Option<Range<usize>> {
     parse_all(text, Some(key)).ok()?.key
 }
 
+/// Where the scalars of a YAML document are written, from [scalars].
+pub struct Scalars;
+
+impl Scalars {
+    /// Where the scalar at `keys` is written.
+    pub fn at(&self, _keys: &[&str]) -> Option<Range<usize>> {
+        None
+    }
+}
+
+/// Where each scalar of the first document of `text` is written, as [parse] reads it, or none when [parse] fails.
+pub fn scalars(text: &str) -> Option<Scalars> {
+    parse(text).ok().map(|_| Scalars)
+}
+
 struct Read {
     value: Value,
     repeated: Vec<Vec<String>>,

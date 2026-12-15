@@ -1,4 +1,4 @@
-use super::{Error, parse, repeated_keys, top_key};
+use super::{Error, parse, repeated_keys, scalars, top_key};
 
 fn stop(text: &str) -> Option<usize> {
     parse(text).unwrap_err().at()
@@ -213,4 +213,55 @@ fn a_key_that_is_a_list_or_a_mapping_is_a_not_json_problem_placed_where_it_start
     assert_eq!(at("{[1]: 2}"), Some(1));
     assert_eq!(at("x: \"a\nb\"\n? [1]\n: 2\n"), Some(11));
     assert_eq!(at("a: 1\n? {b: 1}\n: x\n"), Some(7));
+}
+
+fn scalar(text: &str, keys: &[&str]) -> Option<std::ops::Range<usize>> {
+    scalars(text)?.at(keys)
+}
+
+#[test]
+fn a_scalar_spans_where_it_is_written_counted_in_characters() {
+    let text = "d: 🍵\nr:\n  c: x is 1\n  l:\n    - a\n    - b c\n";
+    assert_eq!(scalar(text, &["r", "c"]), Some(13..19));
+    assert_eq!(scalar(text, &["r", "l", "1"]), Some(39..42));
+    assert_eq!(scalar(text, &["d"]), Some(3..4));
+}
+
+#[test]
+fn a_quoted_scalar_spans_its_quotes_when_a_comment_holds_the_same_quote() {
+    assert_eq!(scalar("c: \"x \\\"y\" # \"\n", &["c"]), Some(3..10));
+    assert_eq!(scalar("c: 'x ''y' # '\n", &["c"]), Some(3..10));
+    assert_eq!(scalar("c: \"x\n  y\"\n", &["c"]), Some(3..10));
+}
+
+#[test]
+fn a_block_scalar_spans_from_its_indicator_to_the_end_of_its_last_line() {
+    assert_eq!(scalar("c: |\n  x is 1\nd: 2\n", &["c"]), Some(3..13));
+    assert_eq!(scalar("c: >-\n  x is\n  1\n\nd: 2\n", &["c"]), Some(3..16));
+}
+
+#[test]
+fn a_scalar_an_alias_or_a_merge_key_brings_in_spans_where_it_is_written() {
+    assert_eq!(scalar("x: &a hello\ny: *a\n", &["y"]), Some(6..11));
+    let merged = "base: &b {c: x is 1}\nr:\n  <<: *b\n";
+    assert_eq!(scalar(merged, &["r", "c"]), Some(13..19));
+    assert_eq!(scalar("c: &a !!str x is 1\n", &["c"]), Some(12..18));
+}
+
+#[test]
+fn a_scalar_written_twice_is_the_last_one_as_parse_reads_it() {
+    assert_eq!(scalar("c: a\nc: bb\n", &["c"]), Some(8..10));
+}
+
+#[test]
+fn a_scalar_after_a_quoted_value_indented_again_is_counted_in_the_text_as_written() {
+    assert_eq!(scalar("x: \"a\nb\"\nc: dd\n", &["c"]), Some(12..14));
+}
+
+#[test]
+fn there_is_no_scalar_at_a_mapping_a_missing_key_or_in_yaml_that_does_not_read() {
+    assert_eq!(scalar("c: {d: 1}\n", &["c"]), None);
+    assert_eq!(scalar("c: 1\n", &["e"]), None);
+    assert_eq!(scalar("c: [1]\n", &["c", "x"]), None);
+    assert!(scalars("c: [\n").is_none());
 }
