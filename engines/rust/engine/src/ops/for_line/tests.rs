@@ -7033,3 +7033,60 @@ fn a_pick_sorted_alphabetically_with_the_ignoring_words_orders_the_prepared_name
         "ambiguous"
     );
 }
+
+fn row_from(subject: Value, input: Value, for_line: &str, assertion: &str) -> Value {
+    let policy = json!({
+        "ergo_spec": SPEC,
+        "subjects": {"t": subject},
+        "requirements": {"r": {"subject": "t", "checks": {"c": {"for": for_line, "assert": assertion}}}}
+    });
+    let report = crate::report::keeping_stash(|| crate::report(&input, &policy, &json!({})));
+    report["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["check"] == "c")
+        .unwrap()
+        .clone()
+}
+
+#[test]
+fn a_for_item_with_a_position_does_not_walk_an_input_or_a_part_that_is_a_list() {
+    let part = json!({"from": "things", "identified_by": "id", "has": {"pl": "c"}});
+    let things = json!({"things": [{"id": "t", "c": [{"v": 1}]}]});
+    for line in [
+        "last of pl.v as n",
+        "item 1 of pl.v as n",
+        "item 1 from last of pl.v as n",
+    ] {
+        let found = row_from(part.clone(), things.clone(), line, "n is 1");
+        assert_eq!(found["cause"], "unusable", "{line}");
+        assert_eq!(
+            found["message"], "pl is [{\"v\": 1}], which isn't an object",
+            "{line}"
+        );
+    }
+    assert_eq!(
+        row_from(part, things, "every pl.v as n", "n is 1")["cause"],
+        "satisfied"
+    );
+    let whole = json!({"from": "$input", "identified_by": "id"});
+    let list = json!([{"id": "a", "xs": [{"v": 1}]}]);
+    for line in [
+        "last of $input.xs as n",
+        "item 1 of $input.xs as n",
+        "first of $input.xs sorted by v as n",
+    ] {
+        let found = row_from(whole.clone(), list.clone(), line, "n.v is 1");
+        assert_eq!(found["cause"], "not_an_object", "{line}");
+        assert_eq!(
+            found["message"],
+            "$input is [{\"id\": \"a\", \"xs\": [{\"v\": 1}]}], which isn't an object",
+            "{line}"
+        );
+    }
+    assert_eq!(
+        row_from(whole, list, "every $input.xs as n", "n.v is 1")["cause"],
+        "satisfied"
+    );
+}
