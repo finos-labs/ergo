@@ -1,5 +1,5 @@
 use super::format::Format;
-use super::place::{self, Position, Range};
+use super::place::{Lines, Position, Range};
 use super::written::Scalars;
 use ergo_policy_cli::files::read_text;
 use ergo_policy_engine::sentences;
@@ -16,8 +16,9 @@ pub fn at(format: Format, text: &str, cursor: Position) -> Vec<Item> {
     let Ok(policy) = read_text(text, format == Format::Yaml) else {
         return Vec::new();
     };
-    let byte = place::byte_of(text, cursor);
-    let scalars = Scalars::read(format, text);
+    let lines = Lines::new(text);
+    let scalars = Scalars::read(format, &lines);
+    let byte = lines.byte_of(cursor);
     let unit = scalars.unit(byte);
     let nearest = sentences(&policy)
         .into_iter()
@@ -46,7 +47,7 @@ pub fn at(format: Format, text: &str, cursor: Position) -> Vec<Item> {
         .into_iter()
         .map(|word| Item {
             word,
-            range: place::range(text, start, byte),
+            range: lines.range(start, byte),
         })
         .collect()
 }

@@ -13,25 +13,18 @@ enum Index {
 
 pub struct Scalars<'a> {
     text: &'a str,
-    lines: Lines,
+    lines: &'a Lines<'a>,
     index: Index,
 }
 
 impl<'a> Scalars<'a> {
-    pub fn read(format: Format, text: &'a str) -> Scalars<'a> {
+    pub fn read(format: Format, lines: &'a Lines<'a>) -> Scalars<'a> {
+        let text = lines.text();
         let index = match format {
             Format::Yaml => Index::Yaml(yaml::scalars(text)),
             Format::Json => Index::Json(json::values(text)),
         };
-        Scalars {
-            text,
-            lines: Lines::new(text),
-            index,
-        }
-    }
-
-    pub fn lines(&self) -> &Lines {
-        &self.lines
+        Scalars { text, lines, index }
     }
 
     fn written(&self, place: &str) -> Option<Range<usize>> {
@@ -51,7 +44,7 @@ impl<'a> Scalars<'a> {
 
     pub fn unit(&self, byte: usize) -> usize {
         match self.index {
-            Index::Yaml(_) => self.text.get(..byte).map_or(0, |text| text.chars().count()),
+            Index::Yaml(_) => self.lines.char_of(byte),
             Index::Json(_) => byte,
         }
     }

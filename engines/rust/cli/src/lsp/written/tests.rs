@@ -1,5 +1,6 @@
 use super::Scalars;
 use crate::lsp::format::Format;
+use crate::lsp::place::Lines;
 
 fn bytes(
     format: Format,
@@ -9,7 +10,7 @@ fn bytes(
     from: usize,
     to: usize,
 ) -> String {
-    let (start, end) = Scalars::read(format, text)
+    let (start, end) = Scalars::read(format, &Lines::new(text))
         .sentence(place, sentence)
         .bytes(from, to);
     text[start..end].to_string()
@@ -25,7 +26,7 @@ fn characters_of_a_plain_sentence_are_where_they_are_written() {
 #[test]
 fn characters_of_a_folded_sentence_are_on_the_lines_they_are_written() {
     let text = "c: >-\n  x is\n\n  🍵 1\n";
-    let found = Scalars::read(Format::Yaml, text).sentence("/c", "x is\n🍵 1");
+    let found = Scalars::read(Format::Yaml, &Lines::new(text)).sentence("/c", "x is\n🍵 1");
     let (start, end) = found.bytes(5, 7);
     assert_eq!(&text[start..end], "🍵 ");
     assert_eq!(text[..start].matches('\n').count(), 3);
@@ -66,7 +67,7 @@ fn a_sentence_whose_place_is_not_written_goes_on_the_first_character_of_the_file
 
 fn head(format: Format, text: &str, place: &str, sentence: &str, cursor: &str) -> Option<String> {
     let cursor = text.find(cursor).unwrap();
-    Scalars::read(format, text)
+    Scalars::read(format, &Lines::new(text))
         .sentence(place, sentence)
         .head(text, sentence, cursor)
 }
@@ -118,7 +119,7 @@ fn a_sentence_that_can_not_be_placed_has_no_head() {
 #[test]
 fn a_character_of_a_sentence_is_at_the_byte_where_it_is_written() {
     let text = "c: 'é is ''x'''\n";
-    let found = Scalars::read(Format::Yaml, text).sentence("/c", "é is 'x'");
+    let found = Scalars::read(Format::Yaml, &Lines::new(text)).sentence("/c", "é is 'x'");
     assert_eq!(found.byte(5), Some(10));
     assert_eq!(found.byte(8), Some(15));
     assert_eq!(found.byte(9), None);

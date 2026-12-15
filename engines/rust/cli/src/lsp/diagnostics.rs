@@ -1,6 +1,6 @@
 use super::format::Format;
 use super::json;
-use super::place::{self, Range};
+use super::place::{Lines, Range};
 use super::written::Scalars;
 use ergo_policy_cli::files::read_text;
 use ergo_policy_engine::{ergo_spec_problem, sentence_problems, yaml};
@@ -13,25 +13,26 @@ pub struct Diagnostic {
 }
 
 pub fn of_text(format: Format, text: &str) -> Vec<Diagnostic> {
+    let lines = Lines::new(text);
     match read_text(text, format == Format::Yaml) {
         Err(unreadable) => vec![Diagnostic {
-            range: place::rest_of_line(text, place::byte_of_char(text, unreadable.at.unwrap_or(0))),
+            range: lines.rest_of_line(lines.byte_of_char(unreadable.at.unwrap_or(0))),
             message: unreadable.problem,
         }],
-        Ok(policy) => wrong_spec(format, text, &policy)
+        Ok(policy) => wrong_spec(format, &lines, &policy)
             .into_iter()
-            .chain(sentences(format, text, &policy))
+            .chain(sentences(format, &lines, &policy))
             .collect(),
     }
 }
 
-fn sentences(format: Format, text: &str, policy: &Value) -> Vec<Diagnostic> {
+fn sentences(format: Format, lines: &Lines, policy: &Value) -> Vec<Diagnostic> {
     let problems = sentence_problems(policy);
     let problems = problems.as_array().map_or(&[][..], Vec::as_slice);
     if problems.is_empty() {
         return Vec::new();
     }
-    let scalars = Scalars::read(format, text);
+    let scalars = Scalars::read(format, lines);
     problems
         .iter()
         .map(|problem| {
@@ -43,7 +44,7 @@ fn sentences(format: Format, text: &str, policy: &Value) -> Vec<Diagnostic> {
             let (from, to) = stretch(sentence.trim(), problem["column"].as_u64());
             let (start, end) = scalars.sentence(place, sentence).bytes(from, to);
             Diagnostic {
-                range: scalars.lines().range(start, end),
+                range: lines.range(start, end),
                 message: said(problem),
             }
         })
@@ -94,18 +95,20 @@ fn said(problem: &Value) -> String {
     }
 }
 
-fn wrong_spec(format: Format, text: &str, policy: &Value) -> Option<Diagnostic> {
+fn wrong_spec(format: Format, lines: &Lines, policy: &Value) -> Option<Diagnostic> {
     let message = ergo_spec_problem(policy)?;
     policy.get("ergo_spec")?;
+    let text = lines.text();
     let range = match format {
-        Format::Yaml => yaml::top_key(text, "ergo_spec")
-            .map(|span| place::char_range(text, span.start, span.end)),
+        Format::Yaml => {
+            yaml::top_key(text, "ergo_spec").map(|span| lines.char_range(span.start, span.end))
+        }
         Format::Json => {
-            json::top_key(text, "ergo_spec").map(|span| place::range(text, span.start, span.end))
+            json::top_key(text, "ergo_spec").map(|span| lines.range(span.start, span.end))
         }
     };
     Some(Diagnostic {
-        range: range.unwrap_or_else(|| place::rest_of_line(text, 0)),
+        range: range.unwrap_or_else(|| lines.rest_of_line(0)),
         message,
     })
 }
