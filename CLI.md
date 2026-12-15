@@ -36,7 +36,7 @@ Every `ergo` command exits with 0, 1 or 2 and no other code. 0 means the answer 
 | 1    | With `--fail`: a check failed. Input Ergo can't read, like a missing field, counts as a failed check.                                                                                                                                                           | An example failed, including one whose outcome has a line that can't be read, a check is missing, or a `--vary` change made a finding.                                                      |
 | 2    | The command line is wrong, a file can't be read or parsed, or the output couldn't be written, so it may be cut short. With `--fail`: the policy is written wrong, so a `$well_formed` row failed, or it has no requirements, so no check ran. This wins over 1. | The command line is wrong, a file can't be read or parsed, the policy is written wrong, or its examples are written wrong. With `--engine rego`, `opa` or `ergo.rego` can't be run or read. |
 
-Without `--fail`, `ergo report` and `ergo violations` exit 0 whenever they printed the output. When the command line or a file is wrong, the command says why on one line of stderr.
+Without `--fail`, `ergo report` and `ergo violations` exit 0 whenever they printed the output. When the command line or a file is wrong, the command says why on one line of stderr. [`ergo lsp`](#use-ergo-in-your-editor-experimental) has codes of its own.
 
 ## Run a policy
 
@@ -1272,6 +1272,38 @@ The first line names the engine the reports came from, as their `engine` field g
 ```
 ergo: the ergo.rego at ergo.rego refuses the policy file old.yaml: policy ergo_spec: unsupported version v0.6, expected v0.9
 ```
+
+## Use Ergo in your editor (experimental)
+
+`ergo lsp` is a language server: your editor starts it and talks to it over standard input and output, as the [Language Server Protocol](https://microsoft.github.io/language-server-protocol/) says. It reads files named `*.ergo.yaml`, `*.ergo.yml` and `*.ergo.json`, and nothing else. Today it underlines two things, in the words `ergo` uses:
+
+- YAML or JSON that doesn't parse, from where the parser stopped, with the message `ergo report` prints after the file's name, like `isn't valid YAML: while parsing a block mapping, did not find expected key at byte 43 line 4 column 2`.
+- An `ergo_spec` that isn't the spec version this `ergo` follows, on its line, with the engine's problem, like `unsupported version v0.8, expected v0.10`.
+
+It is experimental, so what it does may change. Sentences, keys and completion come later.
+
+A server follows one spec version, the one of the `ergo` it is part of. When the editor connects, the server says which: `serverInfo` holds the name `ergo` and its version, and `capabilities.experimental.ergo` holds `spec`, the spec version, and `version`. So start the `ergo` your CI runs. When two projects follow different spec versions, set the command for each project.
+
+In Neovim 0.11, add this to your config:
+
+```lua
+vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
+  pattern = { "*.ergo.yaml", "*.ergo.yml", "*.ergo.json" },
+  callback = function(args)
+    vim.lsp.start({
+      name = "ergo",
+      cmd = { "ergo", "lsp" },
+      root_dir = vim.fs.root(args.buf, { ".git" }),
+    }, { bufnr = args.buf })
+  end,
+})
+```
+
+For one project, put the same lines in a `.nvim.lua` at its root, with the path of its `ergo` in place of `"ergo"`, and turn on `exrc` (see `:help exrc`).
+
+Any other editor with LSP support works the same way: give it `ergo lsp` as the command of the server for those three file patterns.
+
+`ergo lsp` exits 0 after the editor asks it to shut down and then to exit, 1 when it stops without that, like when the editor goes away, and 2 when the command line is wrong. It takes no argument but `--stdio`, which some editors pass.
 
 ## Updating
 
