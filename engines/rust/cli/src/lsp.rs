@@ -1,3 +1,4 @@
+mod completion;
 mod diagnostics;
 mod format;
 mod frame;

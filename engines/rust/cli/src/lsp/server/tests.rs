@@ -68,6 +68,7 @@ fn initialize_answers_with_the_spec_version_and_the_version_of_ergo() {
             "result": {
                 "capabilities": {
                     "textDocumentSync": {"openClose": true, "change": 1},
+                    "completionProvider": {"triggerCharacters": [" "]},
                     "experimental": {"ergo": {"spec": SPEC, "version": version}}
                 },
                 "serverInfo": {"name": "ergo", "version": version}
@@ -285,4 +286,84 @@ fn a_response_from_the_editor_is_ignored() {
         server.handle(br#"{"jsonrpc": "2.0", "id": 5, "result": null}"#),
         Step::default()
     );
+}
+
+const AGE: &str = "requirements:\n  r:\n    checks: {age: it.age is at le}\n";
+
+fn complete(server: &mut Server, uri: &str, line: u32, character: u32) -> Value {
+    only_reply(request(
+        server,
+        json!(8),
+        "textDocument/completion",
+        json!({"textDocument": {"uri": uri}, "position": {"line": line, "character": character}}),
+    ))
+}
+
+#[test]
+fn completion_offers_the_words_of_the_sentence_at_the_cursor_of_an_open_policy() {
+    let mut server = started();
+    open(&mut server, "file:///a.ergo.yaml", AGE);
+    let edit = |word: &str| {
+        json!({
+            "label": word,
+            "kind": 14,
+            "textEdit": {
+                "range": {"start": {"line": 2, "character": 31}, "end": {"line": 2, "character": 31}},
+                "newText": word
+            }
+        })
+    };
+    assert_eq!(
+        complete(&mut server, "file:///a.ergo.yaml", 2, 31),
+        json!({"jsonrpc": "2.0", "id": 8, "result": [edit("least"), edit("most")]})
+    );
+}
+
+#[test]
+fn completion_reads_the_last_full_text_of_a_change() {
+    let mut server = started();
+    open(&mut server, "file:///a.ergo.yaml", "requirements: {}\n");
+    notify(
+        &mut server,
+        "textDocument/didChange",
+        json!({"textDocument": {"uri": "file:///a.ergo.yaml", "version": 5}, "contentChanges": [{"text": AGE}]}),
+    );
+    let reply = complete(&mut server, "file:///a.ergo.yaml", 2, 33);
+    assert_eq!(reply["result"][0]["label"], "least", "{reply}");
+}
+
+#[test]
+fn completion_in_a_closed_file_a_file_never_opened_or_a_file_that_is_not_a_policy_offers_nothing() {
+    let mut server = started();
+    open(&mut server, "file:///a.ergo.yaml", AGE);
+    notify(
+        &mut server,
+        "textDocument/didClose",
+        json!({"textDocument": {"uri": "file:///a.ergo.yaml"}}),
+    );
+    open(&mut server, "file:///a.yaml", AGE);
+    for uri in [
+        "file:///a.ergo.yaml",
+        "file:///b.ergo.yaml",
+        "file:///a.yaml",
+    ] {
+        assert_eq!(
+            complete(&mut server, uri, 2, 31)["result"],
+            json!([]),
+            "{uri}"
+        );
+    }
+}
+
+#[test]
+fn completion_with_params_it_cannot_read_is_an_invalid_params_error() {
+    let mut server = started();
+    let reply = only_reply(request(
+        &mut server,
+        json!(3),
+        "textDocument/completion",
+        json!({"textDocument": {"uri": "file:///a.ergo.yaml"}}),
+    ));
+    assert_eq!(reply["id"], 3);
+    assert_eq!(reply["error"]["code"], -32602);
 }
