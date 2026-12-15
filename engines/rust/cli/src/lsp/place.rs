@@ -34,13 +34,11 @@ pub fn byte_of_char(text: &str, index: usize) -> usize {
 }
 
 pub fn byte_of_line_column(text: &str, line: usize, column: usize) -> usize {
-    let mut start = 0;
-    for _ in 1..line {
-        match text[start..].find('\n') {
-            Some(at) => start += at + 1,
-            None => return text.len(),
-        }
-    }
+    let start: usize = text
+        .split_inclusive('\n')
+        .take(line.saturating_sub(1))
+        .map(str::len)
+        .sum();
     let end = text[start..].find('\n').map_or(text.len(), |at| start + at);
     floor(text, (start + column.saturating_sub(1)).min(end))
 }
