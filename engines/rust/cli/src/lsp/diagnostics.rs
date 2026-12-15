@@ -11,16 +11,15 @@ pub struct Diagnostic {
 }
 
 pub fn of_text(format: Format, text: &str) -> Vec<Diagnostic> {
-    match read_text(text, format == Format::Yaml) {
-        Ok(_) => Vec::new(),
-        Err(message) => {
-            let start = stop(format, text).unwrap_or(0);
-            vec![Diagnostic {
-                range: place::range(text, start, place::line_end(text, start)),
-                message,
-            }]
-        }
-    }
+    unreadable(format, text).into_iter().collect()
+}
+
+fn unreadable(format: Format, text: &str) -> Option<Diagnostic> {
+    let message = read_text(text, format == Format::Yaml).err()?;
+    Some(Diagnostic {
+        range: place::rest_of_line(text, stop(format, text).unwrap_or(0)),
+        message,
+    })
 }
 
 fn stop(format: Format, text: &str) -> Option<usize> {
