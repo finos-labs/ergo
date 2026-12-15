@@ -91,9 +91,9 @@ fn parse_text(name: &str, text: &str, is_yaml: bool) -> Result<Value, Failure> {
 pub fn read_text(text: &str, is_yaml: bool) -> Result<Value, String> {
     let parsed = if is_yaml {
         yaml::parse(text).map_err(|e| match e {
-            yaml::Error::Invalid(m) => ("isn't valid YAML", m),
-            yaml::Error::NotJson(m) => ("is valid YAML that JSON can't hold", m),
-            yaml::Error::Refused(m) => ("can't be read", m),
+            yaml::Error::Invalid(m, _) => ("isn't valid YAML", m),
+            yaml::Error::NotJson(m, _) => ("is valid YAML that JSON can't hold", m),
+            yaml::Error::Refused(m, _) => ("can't be read", m),
         })
     } else {
         serde_json::from_str(text).map_err(|e| ("isn't valid JSON", e.to_string()))

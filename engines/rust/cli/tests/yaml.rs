@@ -292,7 +292,7 @@ fn a_timestamp_tag_with_a_time_zone_of_24_hours_or_more_is_an_error_as_in_opa_1_
         assert!(
             matches!(
                 parse(&format!("v: !!timestamp {text}\n")),
-                Err(Error::NotJson(_))
+                Err(Error::NotJson(..))
             ),
             "{text}"
         );
@@ -484,7 +484,7 @@ fn a_later_document_that_is_not_valid_yaml_is_an_error_as_in_opa_1_22() {
         "a: 1\n---\nb: *nope\n",
         "a: 1\n--- |\n  text\n---\nc: *nope\n",
     ] {
-        assert!(matches!(parse(text), Err(Error::Invalid(_))), "{text:?}");
+        assert!(matches!(parse(text), Err(Error::Invalid(..))), "{text:?}");
     }
 }
 
@@ -616,7 +616,7 @@ fn nested(levels: usize) -> String {
 
 fn refused(text: &str, needle: &str) {
     match parse(text) {
-        Err(Error::Refused(message)) => assert!(message.contains(needle), "{message}"),
+        Err(Error::Refused(message, _)) => assert!(message.contains(needle), "{message}"),
         other => panic!("{needle}: {:?}", other.map(|_| ())),
     }
 }
@@ -712,7 +712,7 @@ fn a_core_tag_that_does_not_fit_the_value_is_refused_as_opa_refuses_it() {
         "!!int yes",
     ] {
         match parse(&format!("v: {text}\n")) {
-            Err(Error::Invalid(message)) => assert!(message.contains("!!"), "{text}: {message}"),
+            Err(Error::Invalid(message, _)) => assert!(message.contains("!!"), "{text}: {message}"),
             other => panic!("{text}: {other:?}"),
         }
     }
@@ -772,7 +772,7 @@ fn control_characters_are_refused_as_opa_refuses_them() {
         "a: 1\n---\nb: \u{1}\n",
     ] {
         match parse(text) {
-            Err(Error::Invalid(message)) => {
+            Err(Error::Invalid(message, _)) => {
                 assert!(message.contains("control character"), "{message}")
             }
             other => panic!("{text:?}: {other:?}"),
@@ -810,7 +810,7 @@ fn a_directive_other_than_yaml_and_tag_is_refused_as_opa_refuses_it() {
         "%YAML 1.1\n%FOO\n---\na: 1\n",
         "a: 1\n...\n%FOO bar\n---\nb: 1\n",
     ] {
-        assert!(matches!(parse(text), Err(Error::Invalid(_))), "{text:?}");
+        assert!(matches!(parse(text), Err(Error::Invalid(..))), "{text:?}");
     }
 }
 
@@ -944,7 +944,7 @@ fn a_quoted_scalar_can_go_on_at_the_start_of_a_line_as_in_yaml_1_1() {
 #[test]
 fn a_quoted_scalar_still_stops_at_a_document_marker_or_the_end_of_the_file() {
     for text in ["a: \"x\n---\ny\"\n", "a: \"x\n...\ny\"\n", "a: \"x\ny\n"] {
-        assert!(matches!(parse(text), Err(Error::Invalid(_))), "{text:?}");
+        assert!(matches!(parse(text), Err(Error::Invalid(..))), "{text:?}");
     }
 }
 

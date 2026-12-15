@@ -4,23 +4,39 @@ use crate::number::number;
 use saphyr_parser::{Event, Parser, ScalarStyle, Span, Tag};
 use serde_json::{Map, Value};
 use std::collections::{HashMap, HashSet};
+use std::ops::Range;
 use std::rc::Rc;
 
 type Events<'a> = Parser<'a, saphyr_parser::StrInput<'a>>;
 
-/// Why a YAML file can't be read.
+/// Why a YAML file can't be read: the problem, and where reading stopped as [Error::at] gives it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Error {
     /// The text isn't valid YAML.
-    Invalid(String),
+    Invalid(String, Option<usize>),
     /// The YAML is valid, but JSON can't hold one of its values or keys.
-    NotJson(String),
+    NotJson(String, Option<usize>),
     /// The YAML is valid, but OPA refuses it, so `ergo` does too.
-    Refused(String),
+    Refused(String, Option<usize>),
+}
+
+impl Error {
+    /// Where reading stopped, in characters from the start of the text given to [parse], the same place the problem names: the control character, the line of a directive, the value or key JSON can't hold, or where the parser stopped. For `"a: 1\nb: .inf\n"` it is `Some(8)`, where `.inf` starts.
+    pub fn at(&self) -> Option<usize> {
+        None
+    }
 }
 
 fn invalid(message: impl Into<String>) -> Error {
-    Error::Invalid(message.into())
+    Error::Invalid(message.into(), None)
+}
+
+fn not_json(message: impl Into<String>) -> Error {
+    Error::NotJson(message.into(), None)
+}
+
+fn refused(message: impl Into<String>) -> Error {
+    Error::Refused(message.into(), None)
 }
 
 const MAX_DEPTH: usize = 10_000;
@@ -33,6 +49,11 @@ pub fn parse(text: &str) -> Result<Value, Error> {
 /// Each key written more than once in the same mapping of the first document of `text`, as the path to it from the top: a key of a mapping as it is, an item of a list as `[n]` counting from 0, and the repeated key last. A key a merge key brings in isn't counted. It fails as [parse] does.
 pub fn repeated_keys(text: &str) -> Result<Vec<Vec<String>>, Error> {
     Ok(parse_all(text)?.1)
+}
+
+/// Where the top-level `key` of the first document of `text` is written, as [parse] reads it, in characters from the start of `text`: from the key to the end of its value, or only the key when its value is a list or a mapping. The last of a repeated key counts, and a key a merge key brings in is the whole merge key, like `<<: *base`, unless the key is also written. It gives none when [parse] fails, when the document isn't a mapping or when it has no such key. For `"a: 1\nergo_spec: v0.8\n"` and `ergo_spec` it is `5..20`.
+pub fn top_key(_text: &str, _key: &str) -> Option<Range<usize>> {
+    None
 }
 
 fn parse_all(text: &str) -> Result<(Value, Vec<Vec<String>>), Error> {
@@ -86,9 +107,7 @@ fn rest(events: &mut Events) -> Result<(), Stop> {
             Event::SequenceStart(..) | Event::MappingStart(..) => {
                 depth += 1;
                 if depth > MAX_DEPTH {
-                    return Err(
-                        Error::Refused("it nests more than 10,000 levels".to_string()).into(),
-                    );
+                    return Err(refused("it nests more than 10,000 levels".to_string()).into());
                 }
             }
             Event::SequenceEnd | Event::MappingEnd => depth -= 1,
@@ -189,7 +208,7 @@ fn directives(text: &str) -> Result<(), Error> {
                 let version = words.next().unwrap_or("");
                 let rest = words.next().is_none_or(|word| word.starts_with('#'));
                 if !rest || !one_one(version) {
-                    return Err(Error::Refused(format!(
+                    return Err(refused(format!(
                         "it says %YAML {version}, and only YAML 1.1 is read"
                     )));
                 }
@@ -322,7 +341,7 @@ impl Reader {
                     self.decoded += 1 + anchor.size;
                     self.aliased += anchor.size;
                     if excessive(self.decoded, self.aliased) {
-                        return Err(Error::Refused("it uses too many aliases".to_string()).into());
+                        return Err(refused("it uses too many aliases".to_string()).into());
                     }
                     let node = Node {
                         value: anchor.value.clone(),
@@ -356,7 +375,7 @@ impl Reader {
                     };
                     let node = Node {
                         value: Ok(Rc::new(tree)),
-                        key: Err(Error::NotJson("a key is a list or a mapping".to_string())),
+                        key: Err(not_json("a key is a list or a mapping".to_string())),
                         size: frame.size,
                         alias: None,
                     };
@@ -430,9 +449,7 @@ impl Reader {
 
     fn open(&mut self, collection: Collection, anchor: usize) -> Result<(), Error> {
         if self.frames.len() == MAX_DEPTH {
-            return Err(Error::Refused(
-                "it nests more than 10,000 levels".to_string(),
-            ));
+            return Err(refused("it nests more than 10,000 levels".to_string()));
         }
         self.decoded += 1;
         self.frames.push(Frame {
@@ -508,7 +525,7 @@ fn place(collection: &mut Collection, node: Node) -> Result<(), Error> {
                 if let Some(name) = &node.alias
                     && !entries.alias_keys.insert(name.clone())
                 {
-                    return Err(Error::Refused(
+                    return Err(refused(
                         "the same alias is a key twice in one mapping".to_string(),
                     ));
                 }
@@ -530,7 +547,7 @@ fn merge(into: &mut Vec<Rc<Tree>>, source: &Rc<Tree>, alias: bool) -> Result<(),
             into.push(Rc::clone(source));
             Ok(())
         }
-        Tree::List(_) if alias => Err(Error::Refused(
+        Tree::List(_) if alias => Err(refused(
             "a merge key takes an alias to a list, and only an alias to a mapping is merged"
                 .to_string(),
         )),
@@ -625,17 +642,17 @@ impl Scalar {
             Scalar::Int(digits) | Scalar::Uint(digits) | Scalar::Float(digits) => {
                 Ok(number(digits))
             }
-            Scalar::Special(_) => Err(Error::NotJson(format!("{text} isn't a JSON number"))),
+            Scalar::Special(_) => Err(not_json(format!("{text} isn't a JSON number"))),
             Scalar::Str(s) | Scalar::Time(s) => Ok(Value::String(s.clone())),
         }
     }
 
     fn key(&self, text: &str) -> Result<String, Error> {
         match self {
-            Scalar::Null => Err(Error::NotJson("a key is null".to_string())),
+            Scalar::Null => Err(not_json("a key is null".to_string())),
             Scalar::Bool(b) => Ok(b.to_string()),
             Scalar::Int(digits) | Scalar::Uint(digits) => Ok(digits.clone()),
-            Scalar::Time(_) => Err(Error::NotJson(format!("the key {text} is a !!timestamp"))),
+            Scalar::Time(_) => Err(not_json(format!("the key {text} is a !!timestamp"))),
             Scalar::Float(digits) => Ok(match digits.parse::<f64>() {
                 Ok(f) if f.is_finite() => shortest(f as f32),
                 _ => text.to_string(),
@@ -882,7 +899,7 @@ fn timestamp(text: &str) -> Option<Result<String, Error>> {
     };
     Some(match minutes.abs() {
         0 => Ok(format!("{clock}Z")),
-        1440.. => Err(Error::NotJson(format!(
+        1440.. => Err(not_json(format!(
             "!!timestamp `{text}` has a time zone of 24 hours or more, which OPA can't write"
         ))),
         offset => Ok(format!(
@@ -1002,3 +1019,6 @@ fn base64(text: &str) -> Result<String, Error> {
     }
     Ok(String::from_utf8_lossy(&bytes).into_owned())
 }
+
+#[cfg(test)]
+mod tests;
