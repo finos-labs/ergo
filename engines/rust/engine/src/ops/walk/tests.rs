@@ -3109,3 +3109,24 @@ fn a_field_that_starts_at_a_for_alias_reads_a_named_by_key_from_each_kept_item()
     );
     assert_eq!(run(&walk, &context).verdict.cause, Cause::Satisfied);
 }
+
+#[test]
+fn an_items_list_with_an_item_that_isnt_text_after_contains_ignoring_case_is_unusable_in_a_whose() {
+    assert_eq!(
+        records(
+            "every es whose labels contains \"bug\" ignoring case exists",
+            json!([{"labels": ["bug"]}, {"labels": ["x", null]}]),
+            json!({})
+        ),
+        [(json!("es[1].labels"), json!(["x", null]), json!("unusable"))]
+    );
+    assert_eq!(
+        records(
+            "every es whose labels contains \"bug\" exists",
+            json!([{"labels": ["bug"]}, {"labels": ["x", null]}]),
+            json!({})
+        )[0]
+        .2,
+        Value::Null
+    );
+}
