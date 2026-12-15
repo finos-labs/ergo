@@ -85,7 +85,7 @@ check_rust() {
   done
   grep -qxF "## $version" "$files/engines/rust/CHANGELOG.md" || fail "engines/rust/CHANGELOG.md on main has no \"## $version\" heading"
   page_shows CLI.md "{\"name\": \"ergo-rust\", \"version\": \"$version\"}" || fail "CLI.md on main must show the CLI's engine as {\"name\": \"ergo-rust\", \"version\": \"$version\"}. Change it in a pull request first."
-  for file in "releases/download/rust-v$version/ergo-$version-macos-arm64.tar.gz" "ergo-$version-linux-x86_64.tar.gz"; do
+  for file in "releases/download/rust-v$version/ergo-$version-macos-arm64.tar.gz" "ergo-$version-linux-x86_64.tar.gz" "ergo-$version-linux-x86_64-musl.tar.gz" "ergo-$version-linux-arm64-musl.tar.gz"; do
     grep -qF "$file" "$files/CLI.md" || fail "CLI.md on main must have the download $file. Change it in a pull request first."
   done
   notes=$(awk -v h="## $version" '$0 == h { on = 1; next } /^## / { on = 0 } on' "$files/engines/rust/CHANGELOG.md")
