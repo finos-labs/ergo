@@ -186,6 +186,24 @@ test_contains_ignoring_the_words_never_passes_on_an_item_or_a_value_that_isnt_te
 	}
 }
 
+test_contains_ignoring_the_words_fails_on_the_worst_item_of_the_list_that_isnt_text if {
+	every check in [
+		{"op": "includes", "path": ["labels"], "value": "bug", "ignoring": "case"},
+		{"op": "excludes", "path": ["labels"], "value": "wip", "ignoring": "case"},
+		{"op": "includes", "path": ["labels"], "values": ["bug"], "ignoring": "case"},
+		{"op": "includes_some", "path": ["labels"], "values": ["bug"], "ignoring": "case"},
+	] {
+		ergo._leaf_cause(check, {"labels": ["bug", null]}) == "null"
+		ergo._leaf_cause(check, {"labels": ["bug", 3]}) == "unusable"
+		ergo._leaf_cause(check, {"labels": [null, "bug", 4]}) == "unusable"
+		ergo._leaf_cause(check, {"labels": "bug"}) == "unusable"
+		ergo._leaf_cause(check, {}) == "absent"
+		ergo._leaf_cause(check, {"labels": null}) == "null"
+	}
+	ergo._leaf_cause({"op": "includes", "path": ["labels"], "value": "bug", "ignoring": "case"}, {"labels": []}) == "value"
+	ergo._leaf_cause({"op": "excludes", "path": ["labels"], "value": "bug", "ignoring": "case"}, {"labels": []}) == "satisfied"
+}
+
 test_in_ignoring_case_compares_the_prepared_texts if {
 	check := {"op": "in", "path": ["x"], "values": ["in progress", "done"], "ignoring": "case and surrounding spaces"}
 	ergo._leaf_passed(check, {"x": " IN Progress "})
