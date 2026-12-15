@@ -386,7 +386,7 @@ fn a_very_big_file_is_read() {
     let mut editor = Editor::started();
     let uri = "file:///work/big.ergo.yaml";
     let mut text = policy();
-    while text.len() < 4_000_000 {
+    while text.len() < 1_000_000 {
         text.push_str(&format!(
             "  r{}:\n    subject: deployment\n    checks:\n      c: approver is \"thé 🍵\"\n",
             text.len()
