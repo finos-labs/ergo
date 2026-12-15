@@ -101,6 +101,21 @@ test_a_side_of_is_ignoring_case_read_from_a_ref_needs_text_whatever_the_comparis
 	ergo._ref_side_kind({"op": "compare", "cmp": "ne", "left": ["x"], "right": {"ref": ["$$params", "v"]}, "ignoring": "surrounding spaces"}) == "text"
 }
 
+test_a_ref_after_contains_ignoring_case_that_isnt_text_or_holds_an_item_that_isnt_text_has_the_outcome_unusable_in_refs if {
+	r := ["$$params", "x"]
+	one := {"op": "includes", "path": ["l"], "value": {"ref": r}, "ignoring": "case"}
+	ergo._ref_use(one, r) == "unusable" with data.ergo_params as {"x": 3}
+	ergo._ref_use(one, r) == "unusable" with data.ergo_params as {"x": ["a"]}
+	ergo._ref_use(one, r) == "usable" with data.ergo_params as {"x": "a"}
+	ergo._ref_use(object.remove(one, ["ignoring"]), r) == "usable" with data.ergo_params as {"x": 3}
+	every op in ["includes", "excludes", "includes_some", "not_includes_all"] {
+		many := {"op": op, "path": ["l"], "values": {"ref": ["$$params[]", "x"]}, "ignoring": "case"}
+		ergo._ref_use(many, ["$$params[]", "x"]) == "unusable" with data.ergo_params as {"x": ["a", 3]}
+		ergo._ref_use(many, ["$$params[]", "x"]) == "unusable" with data.ergo_params as {"x": [null]}
+		ergo._ref_use(many, ["$$params[]", "x"]) == "usable" with data.ergo_params as {"x": ["a"]}
+	}
+}
+
 test_a_list_after_is_in_ignoring_case_that_holds_an_item_that_isnt_text_has_the_outcome_unusable_in_refs if {
 	r := ["$$params[]", "l"]
 	c := {"op": "in", "path": ["x"], "values": {"ref": r}, "ignoring": "case"}
