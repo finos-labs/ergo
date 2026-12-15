@@ -1276,3 +1276,22 @@ test_a_root_read_through_the_items_own_key_on_the_value_side_of_a_whose_is_read_
 		ergo._for_keyed_roots_said(check, {"tests": []}) == [["unusable", "$params.m is 3, which isn't an object"]] with data.ergo_params as {"m": 3}
 	}
 }
+
+test_a_root_read_through_the_items_key_is_said_beside_the_list_when_the_list_fails_too if {
+	every row in [
+		[{"tests": []}, "tests is []"],
+		[{"tests": null}, "tests is null"],
+		[{}, "tests is missing"],
+	] {
+		[subj, list] := row
+		every sentence in [
+			"some tests whose v is in $params.m named by key exists",
+			"every tests whose v is in $params.m named by key exists",
+			"some tests whose $params.m named by key is 1 exists",
+		] {
+			check := ergo._s_written_check(sentence)
+			r := ergo._walk_row(check, subj) with input as {"ergo/names": {"ergo/subject": subj}} with data.ergo_params as {"m": null}
+			[x.text | some x in r.root_msgs] == ["$params.m is null", list]
+		}
+	}
+}

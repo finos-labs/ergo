@@ -25,3 +25,11 @@ test_keyed_list_takes_only_a_one_step_list if {
 	ergo._keyed_clause(["xs"], whose) == whose[0]
 	not ergo._keyed_clause(["xs", "v"], whose)
 }
+
+test_a_keyed_root_the_walk_already_says_is_not_said_again_when_the_list_cant_be_read if {
+	check := ergo._s_written_check({"assert": "some xs whose tags contains $input.m named by key exists"})
+	every subj in [{}, {"xs": null}, {"xs": []}] {
+		o := {"passed": false, "cause": "null", "message": "$input.m is null; xs is null"}
+		ergo._keyed_rooted(o, check, subj) == o with data.ergo_document as {"m": null}
+	}
+}
