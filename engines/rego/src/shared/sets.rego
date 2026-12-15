@@ -128,7 +128,7 @@ _row_extra_keys := ["root_msgs", "other_roots", "natural", "unfreed"]
 
 _failed_internal_keys := ["msg", "said", "raw", "bare", "hoisted", "whose_of", "ergo/why_roots"]
 
-_line_internal_keys := ["msg", "own_msg"]
+_line_internal_keys := ["msg", "own_msg", "ergo/clauses"]
 
 _reserved_names := {"params", "input"}
 

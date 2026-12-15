@@ -613,7 +613,8 @@ test_an_alias_root_a_count_whose_cant_use_is_unusable_on_the_item_and_one_it_can
 		subj := {"envs": [row[1]], "tests": [{"n": 1}]}
 		check := ergo._s_written_check({"for": "every envs as d", "assert": row[0]})
 		names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "d", row[1], "/envs/0")
-		read := ergo._for_read(check.checks[0], subj) with input as {"ergo/names": names}
+		w := ergo._for_walked(check.checks[0], subj) with input as {"ergo/names": names}
+		read := ergo._for_read(check.checks[0], subj, w) with input as {"ergo/names": names}
 		[ergo._with_outcome(i).outcome | some i in read; endswith(i.name, "d.min")] == [row[2]]
 	}
 }
@@ -837,6 +838,50 @@ test_the_parent_works_out_once_a_for_sentence_that_reads_neither_the_subject_nor
 	object.keys(shared.lines[1]) == {[false, []]}
 	shared.lines[1][[false, []]] == ergo._for_check_lines(check, subj, names, {}, 1, plain) with input as {"ergo/names": names} with data.ergo_parent as {"pull request": pr}
 	shared.lines[1][[false, []]] != []
+}
+
+test_a_for_sentence_that_walks_takes_its_cause_inputs_and_message_from_the_one_walk_it_is_given if {
+	check := ergo._s_written_check({"for": "every ys as y", "assert": ["every xs.v is at most y.n"]})
+	c := check.checks[0]
+	failed := {"xs": [{"v": 1}, {"v": 5}], "ys": [{"n": 2}]}
+	held := {"xs": [{"v": 1}], "ys": [{"n": 2}]}
+	at_failed := ergo._bound({"ergo/subject": failed, "$at": {"names": {}}}, "y", {"n": 2}, "/ys/0")
+	at_held := ergo._bound({"ergo/subject": held, "$at": {"names": {}}}, "y", {"n": 2}, "/ys/0")
+	r := ergo._walk_row(c, failed) with input as {"ergo/names": at_failed}
+	ergo._for_check_lines(check, held, at_held, {}, 0, c) == []
+	ergo._for_cause(c, held, r) == "value" with input as {"ergo/names": at_held}
+	ergo._for_read(c, held, r) == [{"locations": ["/ys/0/n"], "name": "\u0002y.n", "value": 2}, {"locations": ["~~/xs/0/v", "~~/xs/1/v"], "name": "xs[].v", "value": [1, 5]}] with input as {"ergo/names": at_held}
+	said := ergo._m_line(c, held, "value", r) with input as {"ergo/names": at_held}
+	said.msg == ["item 2 of xs: v is 5, and \u0002y.n is 2"]
+	said["ergo/clauses"] == ergo._m_walk_clauses(c, held, "value", r) with input as {"ergo/names": at_held}
+}
+
+test_a_for_sentence_that_walks_keeps_the_clauses_of_its_one_walk_in_its_line if {
+	check := ergo._s_written_check({"for": "every ys as y", "assert": ["every xs.v is at most y.n"]})
+	c := check.checks[0]
+	every subj in [{"xs": [{"v": 1}, {"v": 5}], "ys": [{"n": 2}]}, {"xs": [{"v": "s"}], "ys": [{"n": 2}]}, {"xs": [], "ys": [{"n": 2}]}, {"ys": [{"n": 2}]}] {
+		names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "y", {"n": 2}, "/ys/0")
+		r := ergo._walk_row(c, subj) with input as {"ergo/names": names}
+		[line] := ergo._for_check_lines(check, subj, names, {}, 0, c)
+		line.cause == r.cause
+		line["ergo/clauses"] == ergo._m_walk_clauses(c, subj, r.cause, r) with input as {"ergo/names": names}
+		line.msg == [ergo._m_aliased(t) | some t in ergo._m_clause_texts(line["ergo/clauses"])]
+	}
+	not "ergo/clauses" in object.keys(ergo._for_check_lines(_shared_check, {"author": "dev0"}, ergo._bound({"$at": {"names": {}}}, "approver", {"username": "dev0"}, "/a/0"), {}, 1, _shared_check.checks[1])[0])
+}
+
+test_a_walking_for_sentence_marked_once_still_builds_its_line_from_its_walk if {
+	check := ergo._s_written_check({"for": "every ys as y", "assert": ["every xs.v is at most y.n"]})
+	c := object.union(check.checks[0], {"$once": true})
+	once_check := object.union(check, {"checks": [c]})
+	subj := {"xs": [{"v": 1}, {"v": 5}], "ys": [{"n": 2}]}
+	names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "y", {"n": 2}, "/ys/0")
+	r := ergo._walk_row(c, subj) with input as {"ergo/names": names}
+	r.cause != "satisfied"
+	got := ergo._for_check_lines(once_check, subj, names, {}, 0, c)
+	got != []
+	got[0].cause == r.cause
+	got == ergo._for_check_lines(check, subj, names, {}, 0, check.checks[0])
 }
 
 _shared_pr := {"commits": [{"timestamp": 2}], "approvers": [{"timestamp": 1}]}

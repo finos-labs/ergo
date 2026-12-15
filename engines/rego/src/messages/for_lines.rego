@@ -843,7 +843,12 @@ _m_walk_leaf(e, leaf, cause, roots) := t if {
 
 else := ""
 
-_m_line(c, subj, cause) := _m_sentence(c, subj, cause)
+_m_line(c, subj, cause, _) := {"msg": [_message(c, subj, cause)]} if not _walks(c)
+
+_m_line(c, subj, cause, walked) := {"msg": _m_clause_texts(cs), "ergo/clauses": cs} if {
+	_walks(c)
+	cs := _m_walk_clauses(c, subj, cause, walked)
+}
 
 _for_sentence_clauses(check, c, subj, cause) := _for_rooted_clauses(check, c, subj, cause, _for_sentence_roots(check, c, subj))
 
@@ -1068,9 +1073,14 @@ _for_item_sentences(check, f, names, roots) := _for_in_list_order([y | some i, x
 		_for_reads_an_alias(check, c)
 		some l in f.failed_assertions
 		l.assertion == check.assertions[i]
-		some x in _for_rooted_clauses(check, c, object.get(names, "ergo/subject", null), l.cause, roots[i]) with input as {"ergo/names": names}
+		some x in _for_line_clauses(check, c, object.get(names, "ergo/subject", null), l, roots[i]) with input as {"ergo/names": names}
 	])
 }
+
+_for_line_clauses(check, c, subj, l, roots) := [x | some x in l["ergo/clauses"]; not _for_said_by_root(x, roots)] if {
+	"ergo/clauses" in object.keys(l)
+	not _m_params_unread(c)
+} else := _for_rooted_clauses(check, c, subj, l.cause, roots)
 
 _for_whole_list(x) := object.union(x, {"kind": "list"}) if {
 	x.kind == "item"
@@ -1623,7 +1633,7 @@ _for_said_texts(check, subj, r, once, line, ssaid, said, causes) := {
 	"said": [concat("; ", array.concat(_for_flaw_said(check, i, flaw), _for_grouped(check, owned[i]))) | some i, _ in check.assertions],
 	"said_causes": [_for_texts_cause(causes, array.concat(_for_flaw_said(check, i, flaw), owned[i])) | some i, _ in check.assertions],
 	"walk": array.concat(array.concat([["list", _for_list_label(check, m), m, _for_texts_cause(causes, [m])] | flaw == []; some m in line], [["list", _for_list_label(check, ""), concat("; ", _for_grouped(check, unowned)), _for_texts_cause(causes, unowned)] | unowned != []]), seconds),
-	"free": [object.remove(l, ["msg", "own_msg"]) | some l in object.get(r, "free_lines", [])],
+	"free": [object.remove(l, _line_internal_keys) | some l in object.get(r, "free_lines", [])],
 	"flawed": flaw != [],
 } if {
 	flaw := _for_flaw_line(check, line)
