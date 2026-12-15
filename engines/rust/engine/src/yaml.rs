@@ -362,6 +362,7 @@ enum Collection {
 struct Frame {
     collection: Collection,
     anchor: usize,
+    start: usize,
     size: u64,
 }
 
@@ -446,11 +447,11 @@ impl Reader {
                 (node, Some((span, None)))
             }
             Event::SequenceStart(anchor, _) => {
-                self.open(Collection::List(Vec::new()), anchor)?;
+                self.open(Collection::List(Vec::new()), anchor, span.start.index())?;
                 return Ok(None);
             }
             Event::MappingStart(anchor, _) => {
-                self.open(Collection::Map(Entries::default()), anchor)?;
+                self.open(Collection::Map(Entries::default()), anchor, span.start.index())?;
                 return Ok(None);
             }
             Event::SequenceEnd | Event::MappingEnd => {
@@ -464,7 +465,10 @@ impl Reader {
                 };
                 let node = Node {
                     value: Ok(Rc::new(tree)),
-                    key: Err(not_json("a key is a list or a mapping")),
+                    key: Err(Error::NotJson(
+                        "a key is a list or a mapping".to_string(),
+                        Some(frame.start),
+                    )),
                     size: frame.size,
                     alias: None,
                 };
@@ -584,7 +588,7 @@ impl Reader {
         }
     }
 
-    fn open(&mut self, collection: Collection, anchor: usize) -> Result<(), Error> {
+    fn open(&mut self, collection: Collection, anchor: usize, start: usize) -> Result<(), Error> {
         if self.frames.len() == MAX_DEPTH {
             return Err(refused("it nests more than 10,000 levels".to_string()));
         }
@@ -592,6 +596,7 @@ impl Reader {
         self.frames.push(Frame {
             collection,
             anchor,
+            start,
             size: 1,
         });
         Ok(())
@@ -631,11 +636,19 @@ fn merges_key(tree: &Tree, key: &str) -> bool {
 }
 
 fn closing_quote(text: &str, start: usize, end: usize, quote: char) -> usize {
-    (start..end)
-        .zip(text.chars().skip(start))
-        .filter(|(_, c)| *c == quote)
-        .last()
-        .map_or(end, |(at, _)| at + 1)
+    let mut chars = text.chars().enumerate().skip(start + 1);
+    while let Some((at, c)) = chars.next() {
+        if c == '\\' && quote == '"' {
+            chars.next();
+        } else if c == quote {
+            if quote == '\'' && chars.clone().next().is_some_and(|(_, n)| n == quote) {
+                chars.next();
+            } else {
+                return at + 1;
+            }
+        }
+    }
+    end
 }
 
 fn excessive(decoded: u64, aliased: u64) -> bool {

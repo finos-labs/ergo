@@ -182,7 +182,7 @@ fn a_quoted_top_key_ends_at_its_closing_quote_when_a_comment_holds_the_same_quot
     );
     assert_eq!(
         top_key("ergo_spec: \"v0.\n8\" # \"\n", "ergo_spec"),
-        Some(0..20)
+        Some(0..18)
     );
 }
 

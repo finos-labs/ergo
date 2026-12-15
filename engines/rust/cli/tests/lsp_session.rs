@@ -454,7 +454,7 @@ fn a_key_that_is_a_list_is_underlined_where_it_starts() {
         (
             "is valid YAML that JSON can't hold: a key is a list or a mapping".to_string(),
             (0, 2),
-            (0, 2)
+            (0, 8)
         )
     );
     assert_eq!(editor.shut_down(), 0);
