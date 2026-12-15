@@ -765,6 +765,7 @@ pub enum ForItem {
 ///
 /// ```text
 /// sorted by created alphabetically
+/// sorted by name alphabetically ignoring case
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
@@ -773,6 +774,12 @@ pub struct SortedBy {
     pub path: Path,
     /// True when `alphabetically` is written.
     pub alphabetically: bool,
+    /// The `ignoring` words written after the field or after `alphabetically`, if any.
+    #[cfg_attr(
+        feature = "serde",
+        serde(default, skip_serializing_if = "Option::is_none")
+    )]
+    pub ignoring: Option<Ignoring>,
 }
 
 /// The `from-line` rule: where a subject's items come from.

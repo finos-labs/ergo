@@ -108878,5 +108878,111 @@
         }
       }
     }
+  },
+  {
+    "description": "the ignoring words on the phrases that compare or order text, and on the phrases that refuse them",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"before": "opened is before \"2024-01-01T00:00:00Z\" ignoring surrounding spaces", "least": "score is at least 5 ignoring case", "matches": "branch matches \"^a\" ignoring case", "none": "labels contains none of $input.m named by k ignoring case", "order": "branch starts with \"a\" ignoring surrounding spaces and case", "some": "labels contains some of xs[0] ignoring case", "text": "labels contains 5 ignoring case", "within": "score equals limit within 1 ignoring case", "yet": "labels contains all of meta.wanted ignoring case", "yetn": "labels does not contain all of $input.cfg.labels ignoring surrounding spaces"}}}},
+    "cases": [
+      {
+        "description": "are written wrong after a phrase that compares numbers, times or patterns, after within, after a value that isn't text, in the wrong order and after a list of more than one step, with the problems unchanged and no hint of what to write",
+        "rules": ["text.ignoring", "sentence.phrase.ignoring", "sentence.phrase.ignoring.phrases", "sentence.phrase.ignoring.steps", "sentence.phrase.ignoring.sides", "text.ignoring.walks", "written_wrong.what_to_write"],
+        "input": {"things": [{"id": "t1"}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 10
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.before",
+                "value": [
+                  "\"is before\" can't take \"ignoring surrounding spaces\""
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.least",
+                "value": [
+                  "\"is at least\" can't take \"ignoring case\""
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.matches",
+                "value": [
+                  "\"matches\" can't take \"ignoring case\""
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.none",
+                "value": [
+                  "\"contains none of\" can't take \"ignoring case\" yet"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.order",
+                "value": [
+                  "\"ignoring surrounding spaces and case\" is written \"ignoring case and surrounding spaces\""
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.some",
+                "value": [
+                  "\"contains some of\" can't take \"ignoring case\" yet"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.text",
+                "value": [
+                  "\"ignoring case\" takes text"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.within",
+                "value": [
+                  "\"within\" can't take \"ignoring case\""
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.yet",
+                "value": [
+                  "\"contains all of\" can't take \"ignoring case\" yet"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.yetn",
+                "value": [
+                  "\"does not contain all of\" can't take \"ignoring surrounding spaces\" yet"
+                ]
+              }
+            ],
+            "message": "checks.before: \"is before\" can't take \"ignoring surrounding spaces\"; checks.least: \"is at least\" can't take \"ignoring case\"; checks.matches: \"matches\" can't take \"ignoring case\"; checks.none: \"contains none of\" can't take \"ignoring case\" yet; checks.order: \"ignoring surrounding spaces and case\" is written \"ignoring case and surrounding spaces\"; checks.some: \"contains some of\" can't take \"ignoring case\" yet; checks.text: \"ignoring case\" takes text; checks.within: \"within\" can't take \"ignoring case\"; checks.yet: \"contains all of\" can't take \"ignoring case\" yet; checks.yetn: \"does not contain all of\" can't take \"ignoring surrounding spaces\" yet",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

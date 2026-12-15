@@ -112,6 +112,149 @@ test_is_ignoring_case_fails_as_unusable_on_a_value_that_isnt_text_on_either_side
 	}
 }
 
+test_starts_with_ends_with_and_is_alphabetically_ignoring_the_words_compare_the_prepared_texts if {
+	every row in [
+		["starts_with", "  Release/2.1", "release/", "case and surrounding spaces", true],
+		["starts_with", "  Release/2.1", "release/", "case", false],
+		["starts_with", "release/2.1", "release ", "surrounding spaces", true],
+		["ends_with", "Release/2.1 ", "/2.1", "surrounding spaces", true],
+		["not_starts_with", "Release", "rel", "case", false],
+		["not_ends_with", "Release", "SE", "case", false],
+		["alphabetically_before", "apple", "Banana", "case", true],
+		["alphabetically_before", "apple", "APPLE", "case", false],
+		["alphabetically_lte", "apple", "APPLE", "case", true],
+		["alphabetically_gte", " b", "A", "surrounding spaces", true],
+		["alphabetically_after", "_x", "Ab", "case", false],
+	] {
+		check := {"op": "compare", "left": ["x"], "cmp": row[0], "right": {"literal": row[2]}, "ignoring": row[3]}
+		ergo._leaf_passed(check, {"x": row[1]}) == row[4]
+	}
+}
+
+test_starts_with_and_is_alphabetically_ignoring_the_words_fail_as_unusable_on_a_value_that_isnt_text_on_either_side if {
+	every cmp in ["starts_with", "not_ends_with", "alphabetically_before", "alphabetically_gte"] {
+		check := {"op": "compare", "left": ["x"], "cmp": cmp, "right": ["y"], "ignoring": "case"}
+		every subj in [{"x": 3, "y": "3"}, {"x": "3", "y": 3}, {"x": ["a"], "y": "a"}, {"x": "a", "y": {"a": 1}}] {
+			not ergo._leaf_passed(check, subj)
+			ergo._unusable_states(check, subj) == {"unusable"}
+		}
+	}
+}
+
+test_contains_and_the_contains_of_phrases_ignoring_the_words_compare_each_prepared_item_with_each_prepared_value if {
+	labels := {"labels": ["Bug", "  WIP"]}
+	every row in [
+		[{"op": "includes", "value": "bug", "ignoring": "case"}, true],
+		[{"op": "includes", "value": " bug ", "ignoring": "surrounding spaces"}, false],
+		[{"op": "excludes", "value": "wip", "ignoring": "case and surrounding spaces"}, false],
+		[{"op": "excludes", "value": "wip", "ignoring": "case"}, true],
+		[{"op": "includes", "values": ["BUG", "wip"], "ignoring": "case and surrounding spaces"}, true],
+		[{"op": "includes", "values": ["BUG", "wip"], "ignoring": "case"}, false],
+		[{"op": "excludes", "values": ["WIP"], "ignoring": "case"}, true],
+		[{"op": "includes_some", "values": ["x", "WIP "], "ignoring": "surrounding spaces"}, true],
+		[{"op": "not_includes_all", "values": ["bug", "wip"], "ignoring": "case and surrounding spaces"}, false],
+	] {
+		ergo._leaf_passed(object.union({"path": ["labels"]}, row[0]), labels) == row[1]
+	}
+	every row in [
+		["includes", "BUG", true],
+		["excludes", "bug", false],
+		["includes_all", ["bug", " wip"], true],
+		["excludes_all", ["x"], true],
+		["includes_some", ["x", "WIP"], true],
+		["not_includes_all", ["bug", "wip"], false],
+	] {
+		check := {"op": "compare", "left": ["labels"], "cmp": row[0], "right": ["w"], "ignoring": "case and surrounding spaces"}
+		ergo._leaf_passed(check, {"labels": ["Bug", "  WIP"], "w": row[1]}) == row[2]
+	}
+}
+
+test_contains_ignoring_the_words_never_passes_on_an_item_or_a_value_that_isnt_text if {
+	every check in [
+		{"op": "includes", "path": ["labels"], "value": "bug", "ignoring": "case"},
+		{"op": "excludes", "path": ["labels"], "value": "wip", "ignoring": "case"},
+		{"op": "excludes", "path": ["labels"], "values": ["wip"], "ignoring": "case"},
+		{"op": "not_includes_all", "path": ["labels"], "values": ["wip"], "ignoring": "case"},
+	] {
+		every labels in [["bug", null], ["bug", 3], "bug"] {
+			not ergo._leaf_passed(check, {"labels": labels})
+		}
+	}
+	every row in [["excludes", 3], ["excludes", ["x"]], ["not_includes_all", ["x", null]], ["excludes_all", []], ["excludes_all", "x"]] {
+		check := {"op": "compare", "left": ["labels"], "cmp": row[0], "right": ["w"], "ignoring": "case"}
+		not ergo._leaf_passed(check, {"labels": ["bug"], "w": row[1]})
+	}
+}
+
+test_contains_ignoring_the_words_fails_on_the_worst_item_of_the_list_that_isnt_text if {
+	every check in [
+		{"op": "includes", "path": ["labels"], "value": "bug", "ignoring": "case"},
+		{"op": "excludes", "path": ["labels"], "value": "wip", "ignoring": "case"},
+		{"op": "includes", "path": ["labels"], "values": ["bug"], "ignoring": "case"},
+		{"op": "includes_some", "path": ["labels"], "values": ["bug"], "ignoring": "case"},
+	] {
+		ergo._leaf_cause(check, {"labels": ["bug", null]}) == "null"
+		ergo._leaf_cause(check, {"labels": ["bug", 3]}) == "unusable"
+		ergo._leaf_cause(check, {"labels": [null, "bug", 4]}) == "unusable"
+		ergo._leaf_cause(check, {"labels": "bug"}) == "unusable"
+		ergo._leaf_cause(check, {}) == "absent"
+		ergo._leaf_cause(check, {"labels": null}) == "null"
+	}
+	ergo._leaf_cause({"op": "includes", "path": ["labels"], "value": "bug", "ignoring": "case"}, {"labels": []}) == "value"
+	ergo._leaf_cause({"op": "excludes", "path": ["labels"], "value": "bug", "ignoring": "case"}, {"labels": []}) == "satisfied"
+}
+
+test_contains_a_field_ignoring_the_words_fails_on_the_worst_of_the_list_before_it_and_the_value_after_it if {
+	one := {"op": "compare", "left": ["labels"], "cmp": "includes", "right": ["w"], "ignoring": "case"}
+	ergo._leaf_cause(one, {"labels": ["Bug"], "w": "bug"}) == "satisfied"
+	ergo._leaf_cause(one, {"labels": ["Bug"], "w": 3}) == "unusable"
+	ergo._leaf_cause(one, {"labels": ["Bug"], "w": ["bug"]}) == "unusable"
+	ergo._leaf_cause(one, {"labels": ["a", 3], "w": "A"}) == "unusable"
+	ergo._leaf_cause(one, {"labels": ["a", null], "w": "A"}) == "null"
+	ergo._leaf_cause(one, {"w": "A"}) == "absent"
+	ergo._leaf_cause(one, {"labels": ["a"]}) == "absent"
+	every_cmp := {"op": "compare", "left": ["labels"], "cmp": "includes_all", "right": ["wl"], "ignoring": "case"}
+	ergo._leaf_cause(every_cmp, {"labels": ["X"], "wl": ["x"]}) == "satisfied"
+	ergo._leaf_cause(every_cmp, {"labels": ["X"], "wl": ["x", 3]}) == "unusable"
+	ergo._leaf_cause(every_cmp, {"labels": ["X"], "wl": ["x", null]}) == "null"
+	ergo._leaf_cause(every_cmp, {"labels": ["X"], "wl": 5}) == "unusable"
+	ergo._leaf_cause(every_cmp, {"labels": ["X", null], "wl": ["x", 3]}) == "unusable"
+	ergo._leaf_cause(object.union(every_cmp, {"cmp": "not_includes_all"}), {"labels": ["Bug"], "wl": ["x", null]}) == "null"
+}
+
+test_a_followed_by_ignoring_the_words_prepares_each_piece_on_its_own if {
+	starts := {"op": "compare", "left": ["branch"], "cmp": "starts_with", "right": {"join": [{"literal": "Release"}, ["sep"]], "text": `"Release" followed by sep`}, "ignoring": "case and surrounding spaces"}
+	subj := {"branch": "release/2.1 ", "sep": " /"}
+	ergo._derived_eval(starts, subj).cause == "satisfied"
+	ergo._derived_eval(object.union(starts, {"ignoring": "case"}), subj).cause == "value"
+	has := {"op": "compare", "left": ["labels"], "cmp": "includes", "right": {"join": [{"literal": "B"}, ["rest"]], "text": `"B" followed by rest`}, "ignoring": "case"}
+	ergo._derived_eval(has, {"labels": ["Bug", "wip"], "rest": "UG"}).cause == "satisfied"
+	ergo._derived_eval(has, {"labels": ["Bug", "wip"], "rest": 4}).cause == "unusable"
+	ergo._derived_eval(has, {"labels": ["bug", null], "rest": "ug"}).cause == "null"
+	ergo._derived_eval(has, {"labels": ["bug", 3], "rest": "ug"}).cause == "unusable"
+}
+
+test_contains_of_a_params_list_ignoring_the_words_fails_on_the_worst_item_of_that_list if {
+	none := {"op": "excludes", "path": ["labels"], "values": {"ref": ["$$params[]", "bad"]}, "ignoring": "case"}
+	subj := {"labels": ["Bug", "wip"]}
+	ergo._leaf_cause(none, subj) == "satisfied" with data.ergo_params as {"bad": ["x"]}
+	ergo._leaf_cause(none, subj) == "null" with data.ergo_params as {"bad": ["x", null]}
+	ergo._leaf_cause(none, subj) == "unusable" with data.ergo_params as {"bad": ["x", null, 3]}
+	ergo._leaf_cause(none, subj) == "unusable" with data.ergo_params as {"bad": "x"}
+	some_of := object.union(none, {"op": "includes_some"})
+	ergo._leaf_cause(some_of, subj) == "null" with data.ergo_params as {"bad": ["bug", null]}
+	ergo._leaf_cause(some_of, {"labels": ["a", 3]}) == "unusable" with data.ergo_params as {"bad": ["a", null]}
+}
+
+test_contains_a_ref_ignoring_the_words_fails_as_unusable_when_the_ref_isnt_text if {
+	one := {"op": "includes", "path": ["labels"], "value": {"ref": ["$$params", "w"]}, "ignoring": "case"}
+	ergo._leaf_cause(one, {"labels": ["Bug"]}) == "satisfied" with data.ergo_params as {"w": "bug"}
+	ergo._leaf_cause(one, {"labels": ["Bug"]}) == "unusable" with data.ergo_params as {"w": {"a": 1}}
+	ergo._leaf_cause(one, {"labels": ["Bug"]}) == "unusable" with data.ergo_params as {"w": ["bug"]}
+	ergo._leaf_cause(object.union(one, {"op": "excludes"}), {"labels": ["Bug"]}) == "unusable" with data.ergo_params as {"w": 3}
+	ergo._worst_read({"labels": ["Bug"]}, one) == "null" with data.ergo_params as {"w": null}
+}
+
 test_in_ignoring_case_compares_the_prepared_texts if {
 	check := {"op": "in", "path": ["x"], "values": ["in progress", "done"], "ignoring": "case and surrounding spaces"}
 	ergo._leaf_passed(check, {"x": " IN Progress "})

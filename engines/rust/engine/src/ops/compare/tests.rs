@@ -715,3 +715,127 @@ fn is_ignoring_case_fails_as_absent_or_null_on_either_side_and_never_passes_then
         assert_eq!(cause(json!({"a": "a", "b": null}), &fields), Cause::Null);
     }
 }
+
+#[test]
+fn the_text_phrases_read_into_their_cmp_with_the_ignoring_words() {
+    for (sentence, cmp) in [
+        ("x starts with \"a\" ignoring case", Cmp::StartsWith),
+        ("x ends with y ignoring case", Cmp::EndsWith),
+        (
+            "x does not start with \"a\" ignoring case",
+            Cmp::NotStartsWith,
+        ),
+        ("x does not end with \"a\" ignoring case", Cmp::NotEndsWith),
+        (
+            "x is alphabetically before \"a\" ignoring case",
+            Cmp::AlphabeticallyBefore,
+        ),
+        (
+            "x is alphabetically after \"a\" ignoring case",
+            Cmp::AlphabeticallyAfter,
+        ),
+        (
+            "x is alphabetically on or before \"a\" ignoring case",
+            Cmp::AlphabeticallyOnOrBefore,
+        ),
+        (
+            "x is alphabetically on or after \"a\" ignoring case",
+            Cmp::AlphabeticallyOnOrAfter,
+        ),
+    ] {
+        match lowered_check(sentence) {
+            Check::Compare(c) => {
+                assert_eq!(c.cmp, cmp, "{sentence}");
+                assert_eq!(
+                    c.ignoring,
+                    Some(Ignoring {
+                        case: true,
+                        spaces: false
+                    }),
+                    "{sentence}"
+                );
+            }
+            other => panic!("{sentence}: {other:?}"),
+        }
+    }
+}
+
+#[test]
+fn starts_with_and_ends_with_compare_both_sides_once_prepared() {
+    let case = ignoring(Cmp::StartsWith, Side::Value(json!("release/")), CASE);
+    let both = ignoring(Cmp::StartsWith, Side::Value(json!("release/")), BOTH);
+    assert_eq!(cause(json!({"a": "  Release/2.1"}), &case), Cause::Value);
+    assert_eq!(
+        cause(json!({"a": "  Release/2.1"}), &both),
+        Cause::Satisfied
+    );
+    let spaces = ignoring(Cmp::StartsWith, Side::Value(json!("release ")), SPACES);
+    assert_eq!(
+        cause(json!({"a": "release/2.1"}), &spaces),
+        Cause::Satisfied
+    );
+    let ends = ignoring(Cmp::NotEndsWith, Side::Value(json!("2.1")), SPACES);
+    assert_eq!(cause(json!({"a": "v2.1  "}), &ends), Cause::Value);
+    let ends = ignoring(Cmp::NotEndsWith, Side::Value(json!("2.1")), CASE);
+    assert_eq!(cause(json!({"a": "v2.1  "}), &ends), Cause::Satisfied);
+}
+
+#[test]
+fn the_alphabetical_phrases_order_the_prepared_text_by_code_point() {
+    let before = ignoring(Cmp::AlphabeticallyBefore, Side::Value(json!("APPLE")), CASE);
+    let on_or_before = ignoring(
+        Cmp::AlphabeticallyOnOrBefore,
+        Side::Value(json!("APPLE")),
+        CASE,
+    );
+    let banana = ignoring(
+        Cmp::AlphabeticallyBefore,
+        Side::Value(json!("Banana")),
+        CASE,
+    );
+    let ab = ignoring(Cmp::AlphabeticallyBefore, Side::Value(json!("Ab")), CASE);
+    assert_eq!(cause(json!({"a": "apple"}), &before), Cause::Value);
+    assert_eq!(
+        cause(json!({"a": "apple"}), &on_or_before),
+        Cause::Satisfied
+    );
+    assert_eq!(cause(json!({"a": "apple"}), &banana), Cause::Satisfied);
+    assert_eq!(cause(json!({"a": "_x"}), &ab), Cause::Satisfied);
+}
+
+#[test]
+fn each_piece_of_a_join_is_prepared_on_its_own() {
+    let starts = ignoring(
+        Cmp::StartsWith,
+        joined(vec![Side::Value(json!("Release ")), field("b")]),
+        BOTH,
+    );
+    assert_eq!(
+        cause(json!({"a": "release/2.1", "b": " /"}), &starts),
+        Cause::Satisfied
+    );
+    let plain = check(
+        Cmp::StartsWith,
+        joined(vec![Side::Value(json!("release ")), field("b")]),
+    );
+    assert_eq!(
+        cause(json!({"a": "release/2.1", "b": " /"}), &plain),
+        Cause::Value
+    );
+}
+
+#[test]
+fn the_text_phrases_with_the_ignoring_words_fail_on_a_side_that_isnt_text() {
+    for cmp in [
+        Cmp::StartsWith,
+        Cmp::NotEndsWith,
+        Cmp::AlphabeticallyOnOrAfter,
+    ] {
+        let words = ignoring(cmp, field("b"), CASE);
+        assert_eq!(cause(json!({"a": 3, "b": "x"}), &words), Cause::Unusable);
+        assert_eq!(cause(json!({"a": "x", "b": 3}), &words), Cause::Unusable);
+        assert_eq!(cause(json!({"b": "x"}), &words), Cause::Absent);
+        assert_eq!(cause(json!({"a": null, "b": "x"}), &words), Cause::Null);
+        assert_eq!(cause(json!({"a": "x", "b": null}), &words), Cause::Null);
+    }
+}

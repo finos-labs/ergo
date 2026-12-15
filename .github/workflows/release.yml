@@ -347,6 +347,12 @@ jobs:
             name: linux-x86_64
           - runner: ubuntu-22.04-arm
             name: linux-arm64
+          - runner: ubuntu-22.04
+            name: linux-x86_64-musl
+            target: x86_64-unknown-linux-musl
+          - runner: ubuntu-22.04-arm
+            name: linux-arm64-musl
+            target: aarch64-unknown-linux-musl
           - runner: macos-latest
             name: macos-arm64
           - runner: macos-15-intel
@@ -358,6 +364,8 @@ jobs:
     runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
+    env:
+      ERGO_BIN: engines/rust/target/${{ matrix.target && format('{0}/', matrix.target) || '' }}release/ergo${{ matrix.exe }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -371,18 +379,31 @@ jobs:
       - name: Install the Rust version in rust-toolchain.toml
         working-directory: engines/rust
         run: rustup toolchain install
+      - name: Add the target
+        if: matrix.target
+        working-directory: engines/rust
+        run: rustup target add ${{ matrix.target }}
       - name: Build ergo
         working-directory: engines/rust
-        run: cargo build --locked --release -p ergo-policy-cli
+        run: cargo build --locked --release ${{ matrix.target && format('--target {0}', matrix.target) || '' }} -p ergo-policy-cli
+      - name: Check that ergo is static and needs no library
+        if: endsWith(matrix.target, '-musl')
+        shell: bash
+        run: |
+          file "$ERGO_BIN"
+          if readelf -l "$ERGO_BIN" | grep -q 'program interpreter' || readelf -d "$ERGO_BIN" | grep -q NEEDED; then
+            echo "$ERGO_BIN is linked to a shared library, and must be static"
+            exit 1
+          fi
       - name: Check that ergo runs and says this version
         shell: bash
         run: |
-          "engines/rust/target/release/ergo${{ matrix.exe }}" --version | bash workflow-scripts/.github/release-version-check.sh "${TAG#rust-v}"
+          "$ERGO_BIN" --version | bash workflow-scripts/.github/release-version-check.sh "${TAG#rust-v}"
       - name: Pack ergo
         shell: bash
         run: |
           mkdir "$RUNNER_TEMP/pack" "$RUNNER_TEMP/stage"
-          cp "engines/rust/target/release/ergo${{ matrix.exe }}" LICENSE NOTICE "$RUNNER_TEMP/stage/"
+          cp "$ERGO_BIN" LICENSE NOTICE "$RUNNER_TEMP/stage/"
           name="ergo-${TAG#rust-v}-${{ matrix.name }}"
           cd "$RUNNER_TEMP/stage"
           if [ "${{ matrix.archive }}" = zip ]; then

@@ -272,6 +272,16 @@ test_a_list_after_is_in_ignoring_case_that_holds_an_item_that_isnt_text_is_an_un
 	ergo._with_outcome({"name": "ys", "value": null}) == {"name": "ys", "value": null} with data.ergo_text_lists as {"ys"}
 }
 
+test_a_list_before_contains_ignoring_case_read_on_an_item_of_a_count_is_an_unusable_input_when_an_item_isnt_text if {
+	side := {"count_of": ["prs"], "whose": [{"op": "includes", "path": ["labels"], "value": "bug", "ignoring": "case"}]}
+	ergo._tally_path_outcome(side, {"labels": ["x", null]}, ["labels"], "null") == "unusable"
+	ergo._tally_path_outcome(side, {"labels": ["x"]}, ["labels"], "value") == "usable"
+	ergo._tally_path_outcome(side, {"labels": "x"}, ["labels"], "unusable") == "unusable"
+	ergo._tally_path_outcome(side, {"title": [null]}, ["title"], "null") == "usable"
+	ergo._tally_path_outcome(object.union(side, {"whose": [{"op": "includes", "path": ["labels"], "value": "bug"}]}), {"labels": ["x", null]}, ["labels"], "null") == "usable"
+	"pr.labels" in ergo._text_list_names({"op": "includes", "path": ["$pr", "labels"], "value": "bug", "ignoring": "case"})
+}
+
 test_a_walked_part_list_after_is_in_ignoring_case_is_named_with_its_walked_steps_and_is_an_unusable_input_when_an_item_isnt_text if {
 	ergo._with_outcome({"name": "pl[].name", "value": [3]}).outcome == "unusable" with data.ergo_text_lists as {"pl.name"}
 	ergo._with_outcome({"name": "pl[].name", "value": ["a", null]}).outcome == "unusable" with data.ergo_text_lists as {"pl.name"}
@@ -290,6 +300,14 @@ test_the_lists_a_check_compares_ignoring_case_are_named_as_its_inputs_name_them 
 	ergo._text_list_names({"op": "compare", "cmp": "eq", "left": {"count_of": ["xs"], "whose": [parent]}, "right": {"literal": 0}}) == {"thing.ys"}
 	root := {"op": "compare", "left": ["x"], "cmp": "not_in", "right": [`${"alias":"","n":-1,"of":null,"old":true}`, "ys"], "ignoring": "case"}
 	ergo._text_list_names({"op": "every", "path": ["xs", "v"], "check": root}) == {"ys"}
+}
+
+test_the_lists_on_either_side_of_contains_ignoring_case_are_named_as_its_inputs_name_them if {
+	ergo._text_list_names({"op": "includes", "path": ["labels"], "value": "a", "ignoring": "case"}) == {"labels"}
+	ergo._text_list_names({"op": "includes_some", "path": ["meta", "labels"], "values": {"ref": ["$$params[]", "l"]}, "ignoring": "case"}) == {"meta.labels", "$params.l"}
+	ergo._text_list_names({"op": "compare", "left": ["labels"], "cmp": "includes_all", "right": ["wl"], "ignoring": "case"}) == {"labels", "wl"}
+	ergo._text_list_names({"op": "compare", "left": ["labels"], "cmp": "includes", "right": ["w"], "ignoring": "case"}) == {"labels"}
+	ergo._text_list_names({"op": "includes", "path": ["labels"], "value": "a"}) == set()
 }
 
 test_an_item_record_that_only_repeats_what_the_row_already_says_gives_no_entry if {

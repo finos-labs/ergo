@@ -64,7 +64,8 @@ fn a_pick_item_has_a_position_a_path_whose_and_sorted_by() {
             }],
             sorted_by: Some(SortedBy {
                 path: key("created"),
-                alphabetically: true
+                alphabetically: true,
+                ignoring: None
             }),
             alias: "l".into(),
             alias_place: Place::default(),
@@ -88,6 +89,34 @@ fn a_pick_item_has_a_position_a_path_whose_and_sorted_by() {
             ..
         }
     ));
+}
+
+#[test]
+fn sorted_by_keeps_the_ignoring_words_after_alphabetically_or_after_the_field() {
+    assert!(matches!(
+        &for_line("first of owners sorted by name alphabetically ignoring case as o").items[0],
+        ForItem::Pick {
+            sorted_by: Some(SortedBy {
+                alphabetically: true,
+                ignoring: Some(Ignoring::Case),
+                ..
+            }),
+            ..
+        }
+    ));
+    assert!(matches!(
+        &for_line("first of owners sorted by name ignoring surrounding spaces as o").items[0],
+        ForItem::Pick {
+            sorted_by: Some(SortedBy {
+                alphabetically: false,
+                ignoring: Some(Ignoring::SurroundingSpaces),
+                ..
+            }),
+            ..
+        }
+    ));
+    assert!(parse_for("first of owners sorted by name ignoring case alphabetically as o").is_err());
+    assert!(parse_for("first of owners sorted by name alphabetically as o ignoring case").is_err());
 }
 
 #[test]

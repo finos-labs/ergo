@@ -760,13 +760,16 @@ fn for_item_text(item: &ForItem, names: &[&str], sorted_names: &[&str]) -> Strin
             placed.position = Some(position.clone());
             let sorted = match sorted_by {
                 Some(sorted) => format!(
-                    " sorted by {}{}",
+                    " sorted by {}{}{}",
                     path_text_with(&sorted.path, Side::Left, sorted_names, false, false),
                     if sorted.alphabetically {
                         " alphabetically"
                     } else {
                         ""
-                    }
+                    },
+                    sorted
+                        .ignoring
+                        .map_or_else(String::new, |ignoring| format!(" {}", ignoring.words()))
                 ),
                 None => String::new(),
             };

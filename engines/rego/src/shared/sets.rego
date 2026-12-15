@@ -128,7 +128,7 @@ _row_extra_keys := ["root_msgs", "other_roots", "natural", "unfreed"]
 
 _failed_internal_keys := ["msg", "said", "raw", "bare", "hoisted", "whose_of", "ergo/why_roots"]
 
-_line_internal_keys := ["msg", "own_msg"]
+_line_internal_keys := ["msg", "own_msg", "ergo/clauses"]
 
 _reserved_names := {"params", "input"}
 
@@ -137,3 +137,7 @@ _reserved_name_markers := {"$params", "$input"}
 _reserved_ref_roots := {"$$params", "$$input"}
 
 _input_and_params_walk_roots := {"$$input", "$$input[]", "$$params", "$$params[]"}
+
+_text_list_ops := _membership_ops | _contain_ops
+
+_text_list_cmps := _membership_ops | _all_cmps

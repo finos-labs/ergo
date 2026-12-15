@@ -328,13 +328,36 @@ _list_flaw(leaf, x) := {"unusable"} if {
 	not _list_right_usable(leaf.cmp, _lvalue(leaf, x))
 }
 
-_list_flaw(leaf, x) := {st} | _text_side_states(leaf.left, x) if {
+_list_flaw(leaf, x) := {st} | _text_left_states(leaf, x) if {
 	_list_cmp(leaf)
 	leaf.ignoring
 	_lstate(leaf, x) == "value"
 	not _lfailed(leaf, x)
-	st := _list_text_state(_lvalue(leaf, x))
+	st := _text_right_state(leaf.cmp, _lvalue(leaf, x))
 }
+
+_text_right_state(cmp, r) := "unusable" if {
+	cmp in _single_contain_ops
+	not is_string(r)
+}
+
+_text_right_state(cmp, r) := _list_text_state(r) if cmp in _membership_ops
+
+_text_right_state(cmp, r) := "unusable" if {
+	cmp in _all_cmps
+	r == []
+}
+
+_text_right_state(cmp, r) := _list_text_state(r) if {
+	cmp in _all_cmps
+	r != []
+}
+
+_text_left_states(leaf, x) := _text_list_states(leaf.left, x) if leaf.cmp in _list_left_cmps
+
+else := _text_side_states(leaf.left, x)
+
+_text_list_states(p, x) := {st | st := _read_state(x, p); st != "value"} | {st | st := _list_text_state(_found(x, p))}
 
 _list_flaw(leaf, x) := {st} | _text_side_states(leaf.path, x) if {
 	leaf.op in _membership_ops
@@ -342,6 +365,19 @@ _list_flaw(leaf, x) := {st} | _text_side_states(leaf.path, x) if {
 	_is_ref(leaf.values)
 	st := _text_ref_state(leaf.values.ref)
 }
+
+_list_flaw(leaf, x) := {st} | _text_list_states(leaf.path, x) if {
+	leaf.op in _contain_ops
+	leaf.ignoring
+	_is_ref(leaf.values)
+	st := _text_wanted_state(leaf.values.ref)
+}
+
+_text_wanted_state(r) := "unusable" if {
+	not _ref_walks(r)
+	_ref_state(r) == "value"
+	_ref_read(r) == []
+} else := _text_ref_state(r)
 
 _text_side_states(p, x) := {st | st := _read_state(x, p); st != "value"} | {"unusable" |
 	v := _found(x, p)
@@ -387,9 +423,10 @@ _cased(text, ignoring) := lower(text) if contains(ignoring, "case")
 
 else := text
 
-_text_cmp("eq", a, b) if a == b
-
-_text_cmp("ne", a, b) if a != b
+_text_cmp(cmp, a, b) if {
+	cmp in (_equality_cmps | _text_cmps)
+	_cmp(cmp, a, b, {}, {})
+}
 
 _text_cmp("in", a, b) if a in b
 
@@ -402,7 +439,7 @@ _texts(vs) if {
 }
 
 _text_compared(cmp, l, r, ignoring) if {
-	cmp in {"eq", "ne"}
+	cmp in (_equality_cmps | _text_cmps)
 	_texts([l, r])
 	_text_cmp(cmp, _prepared(l, ignoring), _prepared(r, ignoring))
 }
@@ -414,3 +451,24 @@ _text_compared(cmp, l, r, ignoring) if {
 	_texts(r)
 	_text_cmp(cmp, _prepared(l, ignoring), {_prepared(v, ignoring) | some v in r})
 }
+
+_text_compared(cmp, l, r, ignoring) if {
+	cmp in _single_contain_ops
+	_text_list(l)
+	is_string(r)
+	_cmp(cmp, _prepared_texts(l, ignoring), _prepared(r, ignoring), {}, {})
+}
+
+_text_compared(cmp, l, r, ignoring) if {
+	cmp in _all_cmps
+	_text_list(l)
+	_text_list(r)
+	_cmp(cmp, _prepared_texts(l, ignoring), _prepared_texts(r, ignoring), {}, {})
+}
+
+_text_list(v) if {
+	is_array(v)
+	_texts(v)
+}
+
+_prepared_texts(vs, ignoring) := [_prepared(v, ignoring) | some v in vs]

@@ -543,7 +543,7 @@ _used_ref_state(check, r) := "not_an_object" if {
 
 _text_walked_ref(check, r) if {
 	check.ignoring
-	check.op in _membership_ops
+	check.op in _text_list_ops
 	check.values == {"ref": r}
 	_ref_walks(r)
 }
@@ -551,7 +551,7 @@ _text_walked_ref(check, r) if {
 _text_walked_ref(check, r) if {
 	check.ignoring
 	check.op == "compare"
-	check.cmp in _membership_ops
+	check.cmp in _text_list_cmps
 	p := _rpath(check.right)
 	_part_start(p)
 	_part_start(r)

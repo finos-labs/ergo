@@ -692,12 +692,16 @@ _for_list_input(item, w) := [_walk_name(item.path, w.walked), [], [], s] if {
 
 else := [_walk_name(item.path, w.walked), [_walk_value(e.v, e, w) | some e in w.items], _walk_locations(w)]
 
-_for_sort_key(item, x, names) := _for_sortable_exact(_for_sortable(v, object.get(item.pick, "alphabetically", false)), [json.marshal(v) | is_number(v)]) if {
+_for_sort_key(item, x, names) := _for_sortable_exact(_for_sortable(_for_prepared_key(item.pick, v), object.get(item.pick, "alphabetically", false)), [json.marshal(v) | is_number(v)]) if {
 	"by" in object.keys(item.pick)
 	e := _focus_entry(x)
 	is_object(e.iv)
 	v := _resolved(e.iv, item.pick.by) with input as {"ergo/names": names}
 }
+
+_for_prepared_key(pick, v) := _prepared(v, pick.ignoring) if is_string(v)
+
+else := v
 
 _for_sortable_exact(k, []) := k
 
@@ -1200,23 +1204,38 @@ _for_check_lines(check, subj, names, known, i, c) := ls if {
 } else := ls if {
 	parent := data.ergo_for_parent[check].lines[i]
 	ls := parent[[_walk_roots_on, _for_bound_reads(check, c, names)]]
-} else := [object.union({"assertion": check.assertions[i], "cause": cause, "inputs": _for_line_inputs(check, c, o.read), "msg": [_m_aliased(x) | some x in m]}, object.remove(o, ["read"])) |
-	cause := _for_cause(c, subj) with input as {"ergo/names": names}
+} else := [object.union({"assertion": check.assertions[i], "cause": cause, "inputs": _for_line_inputs(check, c, o.read), "msg": [_m_aliased(x) | some x in said.msg], "ergo/clauses": said["ergo/clauses"]}, object.remove(o, ["read"])) |
+	w := _walk_row(c, subj) with input as {"ergo/names": names}
+	cause := _for_cause(c, subj, w) with input as {"ergo/names": names}
 	cause != "satisfied"
-	read := _for_read(c, subj) with input as {"ergo/names": names}
-	m := _m_line(c, subj, cause) with input as {"ergo/names": names}
+	read := _for_read(c, subj, w) with input as {"ergo/names": names}
+	said := _m_line(c, subj, cause, w) with input as {"ergo/names": names}
+	o := _m_own_msg(check, c, said.msg, [read, subj, cause]) with input as {"ergo/names": names}
+] if {
+	_walks(c)
+} else := [object.union({"assertion": check.assertions[i], "cause": cause, "inputs": _for_line_inputs(check, c, o.read), "msg": [_m_aliased(x) | some x in m]}, object.remove(o, ["read"])) |
+	cause := _for_cause(c, subj, {}) with input as {"ergo/names": names}
+	cause != "satisfied"
+	read := _for_read(c, subj, {}) with input as {"ergo/names": names}
+	m := _m_line(c, subj, cause, {}).msg with input as {"ergo/names": names}
 	o := _m_own_msg(check, c, m, [read, subj, cause]) with input as {"ergo/names": names}
 ]
 
-_for_cause(c, subj) := e.cause if {
+_for_walked(c, subj) := _walk_row(c, subj) if _walks(c)
+
+_for_walked(c, _) := {} if not _walks(c)
+
+_for_cause(c, subj, walked) := e.cause if {
 	_derived_once(c)
 	e := _derived_eval(c, subj)
 } else := _assertion_cause(c, subj, "unusable") if {
 	not _walks(c)
 	_node_param_broken(c)
-} else := _assertion_cause(c, subj, "")
+} else := walked.cause if _walks(c)
 
-_for_read(c, subj) := _with_key_fields(subj, c, [object.union(i, {"ergo/outcome": "unusable" | i.name in unfit; i.value != null}) | some i in e.inputs]) if {
+else := _assertion_cause(c, subj, "")
+
+_for_read(c, subj, walked) := _with_key_fields(subj, c, [object.union(i, {"ergo/outcome": "unusable" | i.name in unfit; i.value != null}) | some i in e.inputs]) if {
 	_derived_once(c)
 	e := _derived_eval(c, subj)
 	unfit := {_input_name(p) |
@@ -1227,7 +1246,9 @@ _for_read(c, subj) := _with_key_fields(subj, c, [object.union(i, {"ergo/outcome"
 		_alias_start(p)
 		_root_kind(subj, w, p)
 	}
-} else := _with_key_fields(subj, c, _assertion_inputs(subj, c))
+} else := _with_key_fields(subj, c, walked.inputs) if _walks(c)
+
+else := _with_key_fields(subj, c, _assertion_inputs(subj, c))
 
 _for_merge_lines(_, "satisfied", _) := []
 
