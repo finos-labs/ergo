@@ -25,7 +25,10 @@ pub fn of_text(format: Format, text: &str) -> Vec<Diagnostic> {
             let (said, problems) = thread::scope(|scope| {
                 let said = scope.spawn(|| sentence_problems(&policy));
                 let problems = structure::of(&policy);
-                (said.join().unwrap_or_else(|e| panic::resume_unwind(e)), problems)
+                (
+                    said.join().unwrap_or_else(|e| panic::resume_unwind(e)),
+                    problems,
+                )
             });
             let said = said.as_array().map_or(&[][..], Vec::as_slice);
             let unsaid = unsaid(problems, said);
@@ -100,7 +103,12 @@ fn placed(lines: &Lines, scalars: &Scalars, problem: &Problem) -> Diagnostic {
     }
 }
 
-fn sentences(lines: &Lines, scalars: &Scalars, policy: &Value, problems: &[Value]) -> Vec<Diagnostic> {
+fn sentences(
+    lines: &Lines,
+    scalars: &Scalars,
+    policy: &Value,
+    problems: &[Value],
+) -> Vec<Diagnostic> {
     problems
         .iter()
         .map(|problem| {

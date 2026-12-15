@@ -360,7 +360,12 @@ fn an_ergo_spec_after_a_quoted_value_the_engine_indents_again_is_underlined_wher
     let text = format!("x: \"a\nb\"\nergo_spec: v0.8\n{BODY}");
     let message = format!("unsupported version v0.8, expected {SPEC}");
     assert_eq!(
-        underline_saying(&mut editor, "file:///work/quoted.ergo.yaml", &text, &message),
+        underline_saying(
+            &mut editor,
+            "file:///work/quoted.ergo.yaml",
+            &text,
+            &message
+        ),
         (message, (2, 0), (2, 15))
     );
     assert_eq!(editor.shut_down(), 0);
@@ -372,7 +377,12 @@ fn an_ergo_spec_after_a_json_key_with_an_escaped_emoji_is_underlined_on_its_memb
     let text = format!(r#"{{"\ud83c\udf75": 1, "ergo_spec": "v0.8", {JSON_BODY}}}"#);
     let message = format!("unsupported version v0.8, expected {SPEC}");
     assert_eq!(
-        underline_saying(&mut editor, "file:///work/escaped.ergo.json", &text, &message),
+        underline_saying(
+            &mut editor,
+            "file:///work/escaped.ergo.json",
+            &text,
+            &message
+        ),
         (message, (0, 20), (0, 39))
     );
     assert_eq!(editor.shut_down(), 0);
@@ -733,7 +743,8 @@ fn with_checks(checks: &str) -> String {
     format!("ergo_spec: {SPEC}\nrequirements:\n  r:\n    checks:\n{checks}{SUBJECT}")
 }
 
-const SUBJECT: &str = "    subject: d\nsubjects:\n  d:\n    from: every ds\n    identified_by: id\n";
+const SUBJECT: &str =
+    "    subject: d\nsubjects:\n  d:\n    from: every ds\n    identified_by: id\n";
 
 const REQUIREMENT: &str = "requirements: {r: {subject: d, checks: {c: it.a exists}}}\n";
 
@@ -763,8 +774,9 @@ fn said(message: &str, start: (u64, u64), end: (u64, u64)) -> Underline {
 fn a_sentence_the_parser_rejects_is_underlined_on_the_word_it_stopped_at_with_the_words_it_expected()
  {
     let mut editor = Editor::started();
-    let text =
-        format!("ergo_spec: {SPEC}\nrequirements:\n  r:\n    checks: {{age: it.age is at lest}}\n{SUBJECT}");
+    let text = format!(
+        "ergo_spec: {SPEC}\nrequirements:\n  r:\n    checks: {{age: it.age is at lest}}\n{SUBJECT}"
+    );
     assert_eq!(
         underline(&mut editor, "file:///work/age.ergo.yaml", &text),
         said("doesn't parse: expected least, most", (3, 31), (3, 35))
@@ -1212,7 +1224,10 @@ fn a_policy_with_no_requirements_is_underlined_on_its_first_line() {
 fn a_structure_problem_that_gets_fixed_has_its_underline_cleared() {
     let mut editor = Editor::started();
     let uri = "file:///work/fixed-field.ergo.yaml";
-    let text = policy().replace("    identified_by: id\n", "    identified_by: id\n    of: x\n");
+    let text = policy().replace(
+        "    identified_by: id\n",
+        "    identified_by: id\n    of: x\n",
+    );
     assert_eq!(
         underlines(&mut editor, uri, &text),
         [said("unknown field", (5, 4), (5, 9))]
@@ -1252,7 +1267,10 @@ fn the_keys_of_the_policy_a_subject_and_a_check_are_offered_on_an_empty_line() {
     let mut editor = Editor::started();
     let uri = "file:///work/places.ergo.yaml";
     editor.open(uri, &complete_policy(""));
-    assert_eq!(labels(&mut editor, uri, 10, 0), ["description", "meta", "tests"]);
+    assert_eq!(
+        labels(&mut editor, uri, 10, 0),
+        ["description", "meta", "tests"]
+    );
     editor.change(
         uri,
         2,

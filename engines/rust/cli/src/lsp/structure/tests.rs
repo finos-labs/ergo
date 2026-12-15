@@ -48,12 +48,18 @@ fn a_name_that_starts_with_policy_and_a_space_is_a_field_at_the_top() {
         owned(&["policy tset"])
     );
     assert_eq!(read("policy $schema", "r", &policy), owned(&["$schema"]));
-    assert_eq!(read("policy ergo_spec", "r", &policy), owned(&["ergo_spec"]));
+    assert_eq!(
+        read("policy ergo_spec", "r", &policy),
+        owned(&["ergo_spec"])
+    );
 }
 
 #[test]
 fn a_name_on_the_row_of_a_requirement_the_policy_does_not_have_is_read_from_the_top() {
-    assert_eq!(read("requirements", "$policy", &json!({})), owned(&["requirements"]));
+    assert_eq!(
+        read("requirements", "$policy", &json!({})),
+        owned(&["requirements"])
+    );
     assert_eq!(read("policy", "$policy", &json!([])), owned(&["policy"]));
 }
 
@@ -89,7 +95,11 @@ fn each_problem_of_the_failed_well_formed_rows_is_listed_once_with_where_it_is()
     assert_eq!(
         of(&policy),
         [
-            problem(&["requirements", "r", "require"], "require", "neither every nor some"),
+            problem(
+                &["requirements", "r", "require"],
+                "require",
+                "neither every nor some"
+            ),
             problem(&["subjects", "d", "of"], "subjects.d.of", "unknown field"),
             problem(&["x"], "policy x", "unknown field"),
         ]

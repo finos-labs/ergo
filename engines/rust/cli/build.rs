@@ -12,7 +12,8 @@ fn policy_schema() {
         crate_dir.join("policy-schema.json")
     };
     println!("cargo:rerun-if-changed={}", source.display());
-    let copy = PathBuf::from(env::var("OUT_DIR").expect("cargo sets it")).join("policy-schema.json");
+    let copy =
+        PathBuf::from(env::var("OUT_DIR").expect("cargo sets it")).join("policy-schema.json");
     fs::copy(&source, copy).expect("the policy schema can be read");
 }
 

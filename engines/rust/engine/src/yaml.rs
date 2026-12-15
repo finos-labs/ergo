@@ -114,7 +114,8 @@ impl Scalars {
 }
 
 fn places(root: &Rc<Tree>, padded: &Padded) -> Vec<Place> {
-    let written = |span: &Range<usize>| as_written(padded, span.start)..as_written(padded, span.end);
+    let written =
+        |span: &Range<usize>| as_written(padded, span.start)..as_written(padded, span.end);
     let mut places = vec![Place::List(Vec::new())];
     let mut todo: Vec<(usize, &Rc<Tree>)> = vec![(0, root)];
     while let Some((at, tree)) = todo.pop() {

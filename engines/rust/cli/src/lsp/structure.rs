@@ -23,7 +23,9 @@ pub fn of(policy: &Value) -> Vec<Problem> {
                 let problem = Problem {
                     keys: keys(name, requirement, policy),
                     name: name.to_string(),
-                    text: text.as_str().map_or_else(|| text.to_string(), str::to_string),
+                    text: text
+                        .as_str()
+                        .map_or_else(|| text.to_string(), str::to_string),
                 };
                 if !found.contains(&problem) {
                     found.push(problem);
@@ -44,7 +46,11 @@ fn keys(name: &str, requirement: &str, policy: &Value) -> Option<Vec<String>> {
     let read = segments(name)?;
     let under = read[0] != "subjects" && policy["requirements"].get(requirement).is_some();
     Some(if under {
-        [vec!["requirements".to_string(), requirement.to_string()], read].concat()
+        [
+            vec!["requirements".to_string(), requirement.to_string()],
+            read,
+        ]
+        .concat()
     } else {
         read
     })

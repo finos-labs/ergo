@@ -89,7 +89,10 @@ fn there_are_no_keys_where_the_schema_names_none() {
     );
     assert_eq!(keys(&path(&["meta"])), Vec::<String>::new());
     assert_eq!(keys(&path(&["nope"])), Vec::<String>::new());
-    assert_eq!(keys(&path(&["tests", "examples", "x"])), Vec::<String>::new());
+    assert_eq!(
+        keys(&path(&["tests", "examples", "x"])),
+        Vec::<String>::new()
+    );
 }
 
 #[test]

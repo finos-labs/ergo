@@ -36,10 +36,7 @@ fn read() -> Value {
 fn at<'a>(schema: &'a Value, path: &[String]) -> Vec<&'a Value> {
     let mut nodes = expanded(schema, schema);
     for key in path {
-        let below: Vec<&Value> = nodes
-            .iter()
-            .filter_map(|node| step(node, key))
-            .collect();
+        let below: Vec<&Value> = nodes.iter().filter_map(|node| step(node, key)).collect();
         nodes = below
             .into_iter()
             .flat_map(|node| expanded(schema, node))
@@ -49,7 +46,10 @@ fn at<'a>(schema: &'a Value, path: &[String]) -> Vec<&'a Value> {
 }
 
 fn step<'a>(node: &'a Value, key: &str) -> Option<&'a Value> {
-    if let Some(named) = node.get("properties").and_then(|properties| properties.get(key)) {
+    if let Some(named) = node
+        .get("properties")
+        .and_then(|properties| properties.get(key))
+    {
         return Some(named);
     }
     if key.parse::<usize>().is_ok()
@@ -57,7 +57,8 @@ fn step<'a>(node: &'a Value, key: &str) -> Option<&'a Value> {
     {
         return Some(items);
     }
-    node.get("additionalProperties").filter(|other| other.is_object())
+    node.get("additionalProperties")
+        .filter(|other| other.is_object())
 }
 
 fn expanded<'a>(schema: &'a Value, node: &'a Value) -> Vec<&'a Value> {

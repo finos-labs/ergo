@@ -32,7 +32,7 @@ pub fn at(format: Format, text: &str, cursor: Position) -> Vec<Item> {
     let ends_word = text[byte..]
         .chars()
         .next()
-        .is_none_or(|c| !(c.is_alphanumeric() || matches!(c, '_' | '-' | '.' | '$')));
+        .is_none_or(|c| !slot::in_word(c));
     let slot = slot::at(text, byte).filter(|_| ends_word);
     let (listed, start, kind) = match slot {
         Some(Slot::Key {

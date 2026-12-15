@@ -77,20 +77,29 @@ fn a_key_spans_from_where_it_is_written_to_the_end_of_its_value_when_that_is_a_s
     let yaml = "d: 🍵\nr:\n  c: x is 1\n  m: {a: 1}\n";
     assert_eq!(key(Format::Yaml, yaml, &["d"]).as_deref(), Some("d: 🍵"));
     assert_eq!(key(Format::Yaml, yaml, &["r"]).as_deref(), Some("r"));
-    assert_eq!(key(Format::Yaml, yaml, &["r", "c"]).as_deref(), Some("c: x is 1"));
+    assert_eq!(
+        key(Format::Yaml, yaml, &["r", "c"]).as_deref(),
+        Some("c: x is 1")
+    );
     assert_eq!(key(Format::Yaml, yaml, &["r", "m"]).as_deref(), Some("m"));
     let json = "{\"d\": \"🍵\", \"r\": {\"c\": \"x is 1\", \"m\": {\"a\": 1}}}";
     assert_eq!(
         key(Format::Json, json, &["r", "c"]).as_deref(),
         Some("\"c\": \"x is 1\"")
     );
-    assert_eq!(key(Format::Json, json, &["r", "m"]).as_deref(), Some("\"m\""));
+    assert_eq!(
+        key(Format::Json, json, &["r", "m"]).as_deref(),
+        Some("\"m\"")
+    );
 }
 
 #[test]
 fn a_top_level_key_a_merge_key_brings_in_is_that_merge_key() {
     let text = "requirements: {}\nbase: &b\n  ergo_spec: v0.8\n<<: *b\n";
-    assert_eq!(key(Format::Yaml, text, &["ergo_spec"]).as_deref(), Some("<<: *b"));
+    assert_eq!(
+        key(Format::Yaml, text, &["ergo_spec"]).as_deref(),
+        Some("<<: *b")
+    );
 }
 
 #[test]

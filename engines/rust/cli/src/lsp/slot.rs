@@ -17,6 +17,10 @@ pub enum Slot {
 
 const MARK: char = '\u{E000}';
 
+pub fn in_word(c: char) -> bool {
+    c.is_alphanumeric() || matches!(c, '_' | '-' | '.' | '$')
+}
+
 pub fn at(text: &str, cursor: usize) -> Option<Slot> {
     let line_start = text.get(..cursor)?.rfind('\n').map_or(0, |at| at + 1);
     let end = line_end(text, cursor);
@@ -27,13 +31,17 @@ pub fn at(text: &str, cursor: usize) -> Option<Slot> {
         head = rest;
     }
     let typing_key = !head.contains(": ") && !head.trim_end().ends_with(':');
-    let colon = if typing_key && !after.contains(':') { ":" } else { "" };
+    let colon = if typing_key && !after.contains(':') {
+        ":"
+    } else {
+        ""
+    };
     let probe = format!("{}{MARK}{after}{colon}{}", &text[..cursor], &text[end..]);
     let policy = read_text(&probe, true).ok()?;
     let word = before
         .chars()
         .rev()
-        .take_while(|c| c.is_alphanumeric() || matches!(c, '_' | '-' | '.' | '$'))
+        .take_while(|c| in_word(*c))
         .map(char::len_utf8)
         .sum::<usize>();
     let start = cursor - word;
