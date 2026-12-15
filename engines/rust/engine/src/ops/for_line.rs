@@ -4140,6 +4140,9 @@ fn rooted_path(path: &Path) -> Path {
 fn rooted_side(side: &super::compare::Side) -> super::compare::Side {
     match side {
         super::compare::Side::Path(path) => super::compare::Side::Path(rooted_path(path)),
+        super::compare::Side::Join(pieces) => {
+            super::compare::Side::Join(pieces.iter().map(rooted_side).collect())
+        }
         other => other.clone(),
     }
 }
@@ -4149,6 +4152,7 @@ fn rooted_right(right: &super::lists::Right) -> super::lists::Right {
     match right {
         Right::Ref(path) => Right::Ref(rooted_path(path)),
         Right::Field(path) => Right::Field(rooted_path(path)),
+        Right::Join(pieces) => Right::Join(pieces.iter().map(rooted_right).collect()),
         other => other.clone(),
     }
 }

@@ -1744,9 +1744,9 @@ pub(super) fn one_text_pieces(check: &super::Check) -> Vec<&Path> {
     match check {
         super::Check::Contains(Contains {
             wanted: Wanted::One(right),
-            ignoring: Some(_),
+            ignoring,
             ..
-        }) => right_pieces(right),
+        }) if ignoring.is_some() || matches!(right, Right::Join(_)) => right_pieces(right),
         _ => Vec::new(),
     }
 }

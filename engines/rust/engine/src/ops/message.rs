@@ -1902,6 +1902,14 @@ fn root_kind_text(check: &Check, root: &Path, ctx: &Ctx) -> Option<String> {
         Check::CompareTime(c) => [&c.left, &c.right],
         _ => return None,
     };
+    if sides
+        .iter()
+        .any(|side| matches!(side, Side::Join(_) if side.paths().contains(&root)))
+    {
+        let read = path::read(root, ctx);
+        let value = read.value.filter(|_| read.outcome == Outcome::Found)?;
+        return (!value.is_string()).then(|| isnt(&name::name(root), value, "text"));
+    }
     if !sides
         .iter()
         .any(|side| matches!(side, super::compare::Side::Path(path) if path == root))
