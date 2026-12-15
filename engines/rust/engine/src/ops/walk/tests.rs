@@ -887,6 +887,38 @@ fn a_part_read_through_the_items_own_key_on_the_value_side_of_a_whose_is_read_be
     }
 }
 
+#[test]
+fn a_root_read_through_the_items_own_key_that_isnt_an_object_has_the_outcome_unusable() {
+    let params = json!({});
+    for sentence in [
+        "every items whose v is in $input.m named by key, if any, exists",
+        "every items whose tags contains $input.m named by key, if any, exists",
+        "some items whose v is $input.m named by key exists",
+    ] {
+        let Check::Walk(walk_check) = lowered(sentence) else {
+            panic!("{sentence} is not every or some");
+        };
+        for items in [json!([]), json!([{"v": 1, "tags": [1], "key": "a"}])] {
+            for (m, outcome) in [
+                (json!(3), Outcome::Unusable),
+                (json!([]), Outcome::Unusable),
+                (json!({"a": [1]}), Outcome::Found),
+            ] {
+                let subject = json!({ "items": items });
+                let input = json!({ "m": m });
+                let out = run(&walk_check, &ctx(&subject, &input, Some(&params)));
+                let root = out
+                    .verdict
+                    .inputs
+                    .iter()
+                    .find(|input| input.name == "$input.m")
+                    .expect("no entry for $input.m");
+                assert_eq!(root.state, outcome, "{sentence} {items} {m}");
+            }
+        }
+    }
+}
+
 fn judged(sentence: &str, items: Value, params: Value) -> Vec<Option<(Cause, String)>> {
     let Check::Walk(walk_check) = lowered(sentence) else {
         panic!("{sentence} is not every or some");
