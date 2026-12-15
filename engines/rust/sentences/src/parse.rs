@@ -1477,7 +1477,11 @@ impl Parser {
                 reads.extend(self.lit(j, form).map(|end| ((), end)));
             }
         }
-        reads.extend(self.path(0, Side::Left).into_iter().map(|(_, end)| ((), end)));
+        reads.extend(
+            self.path(0, Side::Left)
+                .into_iter()
+                .map(|(_, end)| ((), end)),
+        );
         self.whole(reads)
     }
 
