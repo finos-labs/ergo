@@ -1242,11 +1242,25 @@ pub(super) fn item_own(
             .into_iter()
             .chain(listed_refs(check))
             .any(blocked);
-    let alone = (!hidden)
-        .then(|| stood_in(check, &focus, blocked))
-        .flatten()
+    let before_root = |cause: Cause| {
+        matches!(check, Check::Compare(_))
+            && matches!(cause, Cause::Absent | Cause::Null)
+            && check
+                .paths()
+                .into_iter()
+                .chain(listed_refs(check))
+                .filter(|path| blocked(path))
+                .all(|path| {
+                    path::read(path, &focus)
+                        .outcome
+                        .cause()
+                        .is_some_and(|root| cause < root)
+                })
+    };
+    let alone = stood_in(check, &focus, blocked)
         .map(|alone| (run_check(&alone, &focus), alone))
-        .filter(|(verdict, _)| verdict.cause.is_failure());
+        .filter(|(verdict, _)| verdict.cause.is_failure())
+        .filter(|(verdict, _)| !hidden || before_root(verdict.cause));
     let on_item = |path: &Path| {
         matches!(path.start, Start::Subject | Start::Own)
             && matches!(path.steps.first(), Some(Step::Key(_)))
