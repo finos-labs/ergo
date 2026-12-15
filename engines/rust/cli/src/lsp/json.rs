@@ -32,3 +32,10 @@ pub fn top_key(text: &str, key: &str) -> Option<Range<usize>> {
         Some(opening..start + value.len())
     }
 }
+
+pub fn value_at(_text: &str, _keys: &[&str]) -> Option<Range<usize>> {
+    None
+}
+
+#[cfg(test)]
+mod tests;
