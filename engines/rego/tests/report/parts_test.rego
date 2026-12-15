@@ -272,10 +272,13 @@ test_a_list_after_is_in_ignoring_case_that_holds_an_item_that_isnt_text_is_an_un
 	ergo._with_outcome({"name": "ys", "value": null}) == {"name": "ys", "value": null} with data.ergo_text_lists as {"ys"}
 }
 
-test_a_list_before_contains_ignoring_case_read_on_an_item_of_a_walk_is_an_unusable_input_when_an_item_isnt_text if {
-	ergo._with_outcome({"name": "prs[1].labels", "value": ["x", null]}).outcome == "unusable" with data.ergo_text_lists as {"labels"}
-	ergo._with_outcome({"name": "prs[1].labels", "value": ["x"]}).outcome == "usable" with data.ergo_text_lists as {"labels"}
-	ergo._with_outcome({"name": "prs[1].title", "value": [null]}).outcome == "usable" with data.ergo_text_lists as {"labels"}
+test_a_list_before_contains_ignoring_case_read_on_an_item_of_a_count_is_an_unusable_input_when_an_item_isnt_text if {
+	side := {"count_of": ["prs"], "whose": [{"op": "includes", "path": ["labels"], "value": "bug", "ignoring": "case"}]}
+	ergo._tally_path_outcome(side, {"labels": ["x", null]}, ["labels"], "null") == "unusable"
+	ergo._tally_path_outcome(side, {"labels": ["x"]}, ["labels"], "value") == "usable"
+	ergo._tally_path_outcome(side, {"labels": "x"}, ["labels"], "unusable") == "unusable"
+	ergo._tally_path_outcome(side, {"title": [null]}, ["title"], "null") == "usable"
+	ergo._tally_path_outcome(object.union(side, {"whose": [{"op": "includes", "path": ["labels"], "value": "bug"}]}), {"labels": ["x", null]}, ["labels"], "null") == "usable"
 	"pr.labels" in ergo._text_list_names({"op": "includes", "path": ["$pr", "labels"], "value": "bug", "ignoring": "case"})
 }
 

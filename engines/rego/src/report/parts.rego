@@ -464,13 +464,6 @@ _text_list_input(name) if name in data.ergo_text_lists
 _text_list_input(name) if replace(name, "[]", "") in data.ergo_text_lists
 
 _text_list_input(name) if {
-	parts := split(name, "].")
-	count(parts) > 1
-	not endswith(parts[0], "[")
-	concat("].", array.slice(parts, 1, count(parts))) in data.ergo_text_lists
-}
-
-_text_list_input(name) if {
 	parts := split(name, "[].")
 	count(parts) > 1
 	replace(concat("[].", array.slice(parts, 1, count(parts))), "[]", "") in data.ergo_text_lists
@@ -1666,7 +1659,7 @@ _tally_item_reads(e, cause, side, w, text, subj) := [{"name": _input_name(array.
 	rs != []
 }
 
-else := [{"name": _input_name(array.concat(e.i, p)), "value": _tally_read_value(e.iv, p), "locations": [_item_read_at(w, e, p)], "outcome": _tally_read_outcome(e.iv, p, _tally_said_cause(cause, ps, p, text))} |
+else := [{"name": _input_name(array.concat(e.i, p)), "value": _tally_read_value(e.iv, p), "locations": [_item_read_at(w, e, p)], "outcome": _tally_path_outcome(side, e.iv, p, _tally_said_cause(cause, ps, p, text))} |
 	some p in ps
 	not _tally_path_skipped(e, p, side)
 ] if {
@@ -1740,6 +1733,15 @@ _tally_read_outcome(v, p, cause) := _outcome_word(s) if {
 	s := _read_state(v, p)
 	s != "value"
 } else := _tally_value_outcome(cause)
+
+_tally_path_outcome(side, v, p, cause) := "unusable" if {
+	some c in object.get(side, "whose", [])
+	c.ignoring
+	_text_list_path(c) == p
+	x := _found(v, p)
+	is_array(x)
+	_text_items_state(x)
+} else := _tally_read_outcome(v, p, cause)
 
 _tally_path_skipped(e, p, side) if {
 	some c in object.get(side, "whose", [])
