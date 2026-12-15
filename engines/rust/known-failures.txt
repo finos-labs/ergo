@@ -13,9 +13,6 @@ contains / a followed by that reads a piece from $params / the row lists the pie
 contains / excludes values read through a ref that holds values of mixed types / fails as unusable, whatever the list holds
 derived / a count in the whose of an every / fails as value when whose leaves no item
 derived / a count whose whose compares the item's value with a null root read through a key the item holds takes the worst cause of the root and of what each item can't read on its own / the part before the key is null and an item has its own value but no key, so the row fails as absent
-derived / a count whose whose compares the item's value with a root read through a key the item holds says the root once, first, and then each item whose own value it can't read / the root is missing and the items have the key but their own value is missing or null
-derived / a count whose whose compares the item's value with a root read through a key the item holds says the root once, first, and then each item whose own value it can't read / the root is null and the items have the key but their own value is missing or null
-derived / a count whose whose compares the item's value with a root read through a key the item holds says the root once, first, and then each item whose own value it can't read / the root isn't an object and the items have the key but their own value is missing or null
 derived / a count whose whose reads a field of the parent with a named by key from the item, a null root next to the key / names the null field of the parent and then the missing key inside the item
 derived / a count whose whose reads a field of the subject with a named by key from the item, a null root next to the key / names the null field of the subject and then the missing key inside the item
 derived / a count whose whose reads a named by key from $input.k that is missing / the key is missing
@@ -55,6 +52,45 @@ distinct / distinct with a list read through an alias or a part / the list is ou
 distinct / distinct with a list that is the subject / the subject's name reads the subject, outside the item, so it reads
 distinct / every distinct with conditions / copies a condition can't decide fail one $applies row with every copy's location
 distinct / locations read through the subject and read from the input / a read through the subject lists every copy, and a path from the input lists only the location it names
+field_named_by / a field called field is written with a dot, and then named by reads a key of it / fails as value when that key holds another value, and the name keeps the dot
+field_named_by / a field called field is written with a dot, and then named by reads a key of it / reads the key f holds inside the subject's field called field
+field_named_by / a field named by a bare key reads the subject's field the key names / fails as value when the field that which names holds another value
+field_named_by / a field named by a bare key reads the subject's field the key names / passes when the subject's which names a field that holds the value
+field_named_by / a field named by a key of the input reads the subject's field the key names / fails as value when the field that $input.which names holds another value
+field_named_by / a field named by a key of the input reads the subject's field the key names / passes when $input.which names a field that holds the value
+field_named_by / a field named by a param at the top of a check reads the subject's field the param holds, and passes when it is the value / reads the subject with a field called field in it, which stays unread
+field_named_by / a field named by a param passes when the field the param holds is the value, whatever the others hold / reads the subject with a field called field in it, which stays unread
+field_named_by / a field named by a param reads another field when the param holds another name, and fails as value when that field differs / reads the subject with a field called field in it, which stays unread
+field_named_by / a field named by a param that holds a path with a dot names one key, so a nested field isn't found and it fails as absent / reads the subject with a field called field in it, which stays unread
+field_named_by / a field named by a param that is missing fails as absent and names the param / reads the subject with a field called field in it, which stays unread
+field_named_by / a field named by a param that is null fails as null and names the param / reads the subject with a field called field in it, which stays unread
+field_named_by / a field named by a param that isn't text fails as unusable and names the param / reads the subject with a field called field in it, which stays unread
+field_named_by / a field named by a param that names a field the subject doesn't have fails as absent / reads the subject with a field called field in it, which stays unread
+field_named_by / a field named by a param whose field is null fails as null / reads the subject with a field called field in it, which stays unread
+field_named_by / a for line reads the subject's list the param names / passes when every item is ok
+field_named_by / a key from the params that is a number fails the count with its cause, before any item, on an empty list too / fails as unusable and names the param
+field_named_by / a key from the params that is missing fails a count with the field on its right, before any item, on an empty list too / fails as absent and names the param
+field_named_by / a key from the params that is missing fails the count with its cause, before any item, on an empty list too / fails as absent and names the param
+field_named_by / a key from the params that is null fails a count with the field on its right, before any item, on an empty list too / fails as null and names the param
+field_named_by / a key from the params that is null fails the count with its cause, before any item, on an empty list too / fails as null and names the param
+field_named_by / a key that is the whole subject or a part is written wrong after field named by, as after any named by / is written wrong with the problem of the key
+field_named_by / a lookup in the params with a key on the left of a whose is written wrong, whatever the key is / is written wrong and says to put the name on the right
+field_named_by / a name from the params on the left of the whose of a for line is written wrong, and says so after for: / is written wrong and says to put the name on the right
+field_named_by / a name from the params on the left of the whose of a from line is written wrong / is written wrong and says to put the name on the right
+field_named_by / a name from the params or the input on the left of a whose is written wrong, in a count, an every and a some / is written wrong and says to put the name on the right
+field_named_by / a quoted key after named by is written wrong, on a field and on a path alike / is written wrong and says to name the key with a name or with brackets
+field_named_by / an item without the field the param names can't be decided, so the count fails as absent and says the item / fails as absent and names the second item
+field_named_by / count of reads the subject's list the param names / passes when the list holds two items
+field_named_by / count of reads the subject's list the param names, and fails as value when the count differs / fails as value when the list holds one item
+field_named_by / every reads the subject's list the param names / passes when every item is 1
+field_named_by / the left of a whose is a field of the item, and field named by reads the one the param names / counts no item when conclusion holds no failure, and passes
+field_named_by / the left of a whose is a field of the item, and field named by reads the one the param names / counts one item when conclusion holds a failure, and fails as value
+field_named_by / the left of a whose reads another field of the item when the param names another / counts no item, because no status is a failure
+field_named_by / the left of a whose with a bare key reads the item's own field as the key / counts the item whose which names a field that holds a failure
+field_named_by / the left of a whose with a key of the input reads the key once and the item's field / counts the item whose conclusion is a failure when $input.which is conclusion
+field_named_by / the left of a whose with the subject's name as the key reads the subject's field as the key / counts the item whose conclusion is a failure when the subject's which is conclusion
+field_named_by / the right of a whose reads the item's field the param names / counts the item whose conclusion equals its status, and passes
+field_named_by / the right of a whose reads the item's field the param names / counts the two items whose conclusion equals their status, and fails as value
 field_of / a count of a field with a that at least the alias, in a line that has a second alias with if any over an empty list, says the undecided test / xs is empty, the alias is 5 and e is 7, which the that keeps, and x isn't read, so the check passes
 field_of / a count of a field with a that at least the alias, in a line that has a second alias with if any over an empty list, says the undecided test / xs is empty, the alias is 5 and e is text, which the that can't compare with a number, so the check fails as unusable
 field_of / a count of a field with a that null counts the fields that are null, plainly / both tests have a null e, which passes is null, so the count is 2 and the check passes
@@ -213,7 +249,6 @@ for / a some walk on a for line whose whose reads $input / lists the alias first
 for / a sum of a key of the params, with params as a list / fails as unusable and names the params and what they are
 for / a walk on a for line whose assertion reads $input and whose whose reads the alias / lists the alias first, then $input
 for / a walk on a for line whose whose reads $input after the item's alias / lists the alias first, then what the whose reads
-for / a walk on a for line whose whose reads $input on its left / lists the alias first, then what the whose reads
 for / a walk over the second item of a for line whose whose reads $input / lists the alias first in the inputs of each second item
 for / a whose on the second for item that reads $params text after is in says the root once, with no item of its list / fails as unusable with the root once
 for / a whose on the second for item that reads $params text after is in says the root once, with no item of its list / fails as unusable with the root once and then the item that can't be read on its own
@@ -402,7 +437,6 @@ parts / a param on the right side of a whose with plus / reads the param, and no
 parts / the same check written with an alias and with the path it stands for / gives the same rows when the part is missing, null or a string
 requirements / a child subject of the whole input when it is a list / reads the child under each item, though the items aren't all of one type
 row_parts / a count of and a sum of on a for line name the items they can't read under the item of the for line / items named through the alias, an inner list that is missing, a sentence that doesn't read the alias, and a second list
-row_parts / a count whose reads a null root through a key the item holds says the root once on the assertion and each item that can't give the key as an entry / the root is null, one item has no key and one has a null key
 row_parts / a count whose reads a null root through a key the item holds, and a field after the key, says the root once on the assertion and each item that can't give the key as an entry / the root is null, one item has no key and one has a null key
 row_parts / a list walked by a sentence on a for line with two lists sits under the item of the second list, named with its alias / an inner item that is missing a field, an inner list that is null, and an inner item that isn't an object
 row_parts / an every or a some that asks whether a field exists gives a missing field the outcome absent, as every other check does / a some with no item that has the field, beside an item that isn't an object
@@ -446,9 +480,6 @@ sentences / a named by key on the right of every, after a part, a parent, an ali
 sentences / a named by on the right of every that can't be read / names the key that is null, as the plain check does, when m is null too
 sentences / a root from $params read through a named by key from $params and then the item's key is read once, before any item, so a root it doesn't have fails the check on an empty list too / fails as absent naming the root when the params have no m and tests is empty
 sentences / a root name on the right of some in a from line's condition, read up front / fails the candidate once, with no item named, even when its list is empty
-sentences / a root read through the item's own key, in a one-line every with if any, is read once, before any item, so it fails on an empty list when it is missing, null or not an object / fails as absent naming $params.m and $input.m when neither is there and tests is empty
-sentences / a root read through the item's own key, in a one-line every with if any, is read once, before any item, so it fails on an empty list when it is missing, null or not an object / fails as null naming $input.m when it is null and tests is empty
-sentences / a root read through the item's own key, in a one-line every with if any, is read once, before any item, so it fails on an empty list when it is missing, null or not an object / fails as unusable naming $input.m when it is 3 and tests is empty
 sentences / a root read through the key of an earlier line's alias that is not text fails the check, once, before any item, even when the later line has no item / fails as unusable on an empty xs with if any when y is 3
 sentences / a sum of whose that or whose reads a named by key against the focus / is written wrong naming the key, and a key from the subject or a count of is fine
 sentences / a that of a count of that reads an earlier line's alias as the key, and the later line's alias only on the right of the comparison, can't decide an item, so it fails even when the later line has no item / fails on an empty xs with if any when item 2 of zw is not an object

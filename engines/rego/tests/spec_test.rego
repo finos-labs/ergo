@@ -13,6 +13,45 @@ known_differences := {
 	"derived / a plus in the that of a sum is the right side of the condition / adds only the values that are $params.m plus $params.k, and passes when they add up to 2",
 	"derived / a plus in the whose of a count is the right side of the condition / reads m plus k on each item, adds nothing to the count, and passes when one item's n is its m plus its k",
 	"derived / a sum of a params list in the whose of a count is read / reads the sum of $params.l once, counts the items whose n is that sum, and passes when one is",
+	"field_named_by / a field called field is written with a dot, and then named by reads a key of it / fails as value when that key holds another value, and the name keeps the dot",
+	"field_named_by / a field called field is written with a dot, and then named by reads a key of it / reads the key f holds inside the subject's field called field",
+	"field_named_by / a field named by a bare key reads the subject's field the key names / fails as value when the field that which names holds another value",
+	"field_named_by / a field named by a bare key reads the subject's field the key names / passes when the subject's which names a field that holds the value",
+	"field_named_by / a field named by a key of the input reads the subject's field the key names / fails as value when the field that $input.which names holds another value",
+	"field_named_by / a field named by a key of the input reads the subject's field the key names / passes when $input.which names a field that holds the value",
+	"field_named_by / a field named by a param at the top of a check reads the subject's field the param holds, and passes when it is the value / reads the subject with a field called field in it, which stays unread",
+	"field_named_by / a field named by a param passes when the field the param holds is the value, whatever the others hold / reads the subject with a field called field in it, which stays unread",
+	"field_named_by / a field named by a param reads another field when the param holds another name, and fails as value when that field differs / reads the subject with a field called field in it, which stays unread",
+	"field_named_by / a field named by a param that holds a path with a dot names one key, so a nested field isn't found and it fails as absent / reads the subject with a field called field in it, which stays unread",
+	"field_named_by / a field named by a param that is missing fails as absent and names the param / reads the subject with a field called field in it, which stays unread",
+	"field_named_by / a field named by a param that is null fails as null and names the param / reads the subject with a field called field in it, which stays unread",
+	"field_named_by / a field named by a param that isn't text fails as unusable and names the param / reads the subject with a field called field in it, which stays unread",
+	"field_named_by / a field named by a param that names a field the subject doesn't have fails as absent / reads the subject with a field called field in it, which stays unread",
+	"field_named_by / a field named by a param whose field is null fails as null / reads the subject with a field called field in it, which stays unread",
+	"field_named_by / a for line reads the subject's list the param names / passes when every item is ok",
+	"field_named_by / a key from the params that is a number fails the count with its cause, before any item, on an empty list too / fails as unusable and names the param",
+	"field_named_by / a key from the params that is missing fails a count with the field on its right, before any item, on an empty list too / fails as absent and names the param",
+	"field_named_by / a key from the params that is missing fails the count with its cause, before any item, on an empty list too / fails as absent and names the param",
+	"field_named_by / a key from the params that is null fails a count with the field on its right, before any item, on an empty list too / fails as null and names the param",
+	"field_named_by / a key from the params that is null fails the count with its cause, before any item, on an empty list too / fails as null and names the param",
+	"field_named_by / a key that is the whole subject or a part is written wrong after field named by, as after any named by / is written wrong with the problem of the key",
+	"field_named_by / a lookup in the params with a key on the left of a whose is written wrong, whatever the key is / is written wrong and says to put the name on the right",
+	"field_named_by / a name from the params on the left of the whose of a for line is written wrong, and says so after for: / is written wrong and says to put the name on the right",
+	"field_named_by / a name from the params on the left of the whose of a from line is written wrong / is written wrong and says to put the name on the right",
+	"field_named_by / a name from the params or the input on the left of a whose is written wrong, in a count, an every and a some / is written wrong and says to put the name on the right",
+	"field_named_by / a quoted key after named by is written wrong, on a field and on a path alike / is written wrong and says to name the key with a name or with brackets",
+	"field_named_by / an item without the field the param names can't be decided, so the count fails as absent and says the item / fails as absent and names the second item",
+	"field_named_by / count of reads the subject's list the param names / passes when the list holds two items",
+	"field_named_by / count of reads the subject's list the param names, and fails as value when the count differs / fails as value when the list holds one item",
+	"field_named_by / every reads the subject's list the param names / passes when every item is 1",
+	"field_named_by / the left of a whose is a field of the item, and field named by reads the one the param names / counts no item when conclusion holds no failure, and passes",
+	"field_named_by / the left of a whose is a field of the item, and field named by reads the one the param names / counts one item when conclusion holds a failure, and fails as value",
+	"field_named_by / the left of a whose reads another field of the item when the param names another / counts no item, because no status is a failure",
+	"field_named_by / the left of a whose with a bare key reads the item's own field as the key / counts the item whose which names a field that holds a failure",
+	"field_named_by / the left of a whose with a key of the input reads the key once and the item's field / counts the item whose conclusion is a failure when $input.which is conclusion",
+	"field_named_by / the left of a whose with the subject's name as the key reads the subject's field as the key / counts the item whose conclusion is a failure when the subject's which is conclusion",
+	"field_named_by / the right of a whose reads the item's field the param names / counts the item whose conclusion equals its status, and passes",
+	"field_named_by / the right of a whose reads the item's field the param names / counts the two items whose conclusion equals their status, and fails as value",
 	"field_of / a sum of a field in front of a list with a whose, named like a for alias, adds up the alias, which shadows a field with the same name, is 2 / the alias is 5 on each of the two unit tests, so the sum is 10, not the 2 the tests' own d add up to, and the check fails",
 	"field_of / a count of a field in front of a list with a whose, named like a for alias, reads the field the alias stands for on each kept item, so a missing one fails it / the alias holds no n, so d.n is missing for each of the two unit tests and the count fails as absent, though the tests' own d are there",
 	"field_of / a field read through the item's named by key in front of a list with whose, named like a for alias, is the alias, which shadows a field with the same name / the alias read through the unit test's key is 1, and the unit test's own field isn't, and the row shows the line's list and the walked list only",
@@ -34,16 +73,12 @@ known_differences := {
 	"members / every member of on a for line whose whose reads a named by key from $params that isn't text, beside a member that fails on its own field / says the key once, before any member, and then the member that has its own problem",
 	"messages / nothing hides a problem / the roots come first and then each item, and the row takes the worst cause",
 	"parts / a part's alias on the right of a whose, with a part that is missing, null or not a list / fails closed for each thing, and never reads the items' own field instead",
-	"row_parts / a count whose reads a null root through a key the item holds says the root once on the assertion and each item that can't give the key as an entry / the root is null, one item has no key and one has a null key",
 	"row_parts / a count whose reads a null root through a key the item holds, and a field after the key, says the root once on the assertion and each item that can't give the key as an entry / the root is null, one item has no key and one has a null key",
 	"sentences / a for alias on the right of a whose, with an alias that is null, text or an object / fails closed for each thing, and never reads the items' own field instead",
 	"sentences / a named by key from the subject after a parent or an alias, inside a relative clause / fails as absent once when the subject has no k",
 	"sentences / a root from $input or the subject itself read through a named by key from the subject, in a count of or a sum of over items, is said once on the assertion, and each item the clause can't read is said after it / puts the root on the assertion and gives an item entry only to the item the clause can't read",
 	"sentences / a root from $params read through a named by key from $params and then the item's key is read once, before any item, so a root it doesn't have fails the check on an empty list too / fails as absent naming the root when the params have no m and tests is empty",
 	"sentences / a root from $params read through two named by keys from the subject and then the item's key fails the check on an empty list too, when the first one finds a value that isn't an object / fails as unusable naming the value the first key finds when it is 3 and tests is empty",
-	"sentences / a root read through the item's own key, in a one-line every with if any, is read once, before any item, so it fails on an empty list when it is missing, null or not an object / fails as absent naming $params.m and $input.m when neither is there and tests is empty",
-	"sentences / a root read through the item's own key, in a one-line every with if any, is read once, before any item, so it fails on an empty list when it is missing, null or not an object / fails as null naming $input.m when it is null and tests is empty",
-	"sentences / a root read through the item's own key, in a one-line every with if any, is read once, before any item, so it fails on an empty list when it is missing, null or not an object / fails as unusable naming $input.m when it is 3 and tests is empty",
 	"sentences / a root read through the key of an earlier line's alias that is not text fails the check, once, before any item, even when the later line has no item / fails as unusable on an empty xs with if any when y is 3",
 	"sentences / a that of a count of that reads an earlier line's alias as the key, and the later line's alias only on the right of the comparison, can't decide an item, so it fails even when the later line has no item / fails on an empty xs with if any when item 2 of zw is not an object",
 	"sentences / two named by keys from the subject, one after the other, are both read from the subject and never from the item / fails as absent when the param has no field named by the subject's j, even when the item's own pr names one",
@@ -217,7 +252,7 @@ _case_names(topic) := {concat(" / ", [topic, group.description, c.description]) 
 
 test_every_known_difference_names_a_case if known_differences - union({_case_names(topic) | some topic, _ in data.spec.cases}) == set()
 
-_tested_topics := {"any_of", "compare", "compare_time", "contains", "date_time", "deep_walks", "derived", "distinct", "equals", "field_of", "for", "ids", "ignoring", "in", "list_items", "list_starts", "members", "messages", "missing", "non_empty_string", "parts", "patterns", "present", "range", "requirements", "row_parts", "sentences", "subject_name", "subjects", "that", "walks"}
+_tested_topics := {"any_of", "compare", "compare_time", "contains", "date_time", "deep_walks", "derived", "distinct", "equals", "field_named_by", "field_of", "for", "ids", "ignoring", "in", "list_items", "list_starts", "members", "messages", "missing", "non_empty_string", "parts", "patterns", "present", "range", "requirements", "row_parts", "sentences", "subject_name", "subjects", "that", "walks"}
 
 test_every_folder_of_cases_has_a_test_of_its_own if {t | some t, _ in data.spec.cases} == _tested_topics
 
@@ -374,6 +409,11 @@ test_the_field_of_cases_pass_compiled_part_6_of_6 if _differences_compiled("fiel
 
 test_the_field_of_parts_hold_every_field_of_case if {
 	sum([count(g.cases) | some i in numbers.range(0, 5); some g in _case_part("field_of", i, 6)]) == sum([count(g.cases) | some g in _topic_cases("field_of")])
+}
+
+test_the_field_named_by_cases_pass if {
+	_topic_failures("field_named_by") == _known_in("field_named_by")
+	_compiled_differences("field_named_by") == set()
 }
 
 test_the_in_cases_pass_part_1_of_4 if _part_passes("in", 0, 4)
