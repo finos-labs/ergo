@@ -188,10 +188,7 @@ fn a_quoted_top_key_ends_at_its_closing_quote_when_a_comment_holds_the_same_quot
 
 #[test]
 fn a_quoted_top_key_skips_escaped_quotes_before_its_closing_quote() {
-    assert_eq!(
-        top_key("ergo_spec: 'v''0' # '\n", "ergo_spec"),
-        Some(0..17)
-    );
+    assert_eq!(top_key("ergo_spec: 'v''0' # '\n", "ergo_spec"), Some(0..17));
     assert_eq!(
         top_key("ergo_spec: \"v\\\"0\" # \"\n", "ergo_spec"),
         Some(0..17)

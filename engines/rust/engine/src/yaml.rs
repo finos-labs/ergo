@@ -451,7 +451,11 @@ impl Reader {
                 return Ok(None);
             }
             Event::MappingStart(anchor, _) => {
-                self.open(Collection::Map(Entries::default()), anchor, span.start.index())?;
+                self.open(
+                    Collection::Map(Entries::default()),
+                    anchor,
+                    span.start.index(),
+                )?;
                 return Ok(None);
             }
             Event::SequenceEnd | Event::MappingEnd => {
