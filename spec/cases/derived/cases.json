@@ -33253,7 +33253,8 @@
           "problems.item_order",
           "tally.whose",
           "sentence.derived.count",
-          "walk.every"
+          "walk.every",
+          "walk.flaws.root"
         ],
         "input": {
           "things": [
@@ -33325,23 +33326,48 @@
             }
           },
           {
-            "cause": "satisfied",
+            "cause": "null",
             "check": "every",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/m"
+                    ],
+                    "name": "$input.m",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/every"
+                ],
+                "message": "$input.m is null",
+                "name": "every xs whose tags contains $input.m named by key, if any, exists"
+              }
+            ],
             "inputs": [
               {
                 "locations": [
                   "/m"
                 ],
                 "name": "$input.m",
+                "outcome": "null",
                 "value": null
               },
               {
                 "locations": [],
                 "name": "xs[]",
+                "outcome": "usable",
                 "value": []
               }
             ],
-            "passed": true,
+            "message": "$input.m is null",
+            "passed": false,
             "requirement": "s",
             "subject": {
               "id": "t",

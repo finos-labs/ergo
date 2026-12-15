@@ -14370,6 +14370,49 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "every tests whose v is $params.m named by key, if any, exists",
+        "every tests whose v equals $params.m named by key, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "every tests whose v is at least $params.m named by key, if any, exists",
+        "every tests whose v is at least $params.m named by key, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "every tests whose v is in $params.m named by key exists",
+        "every tests whose v is in $params.m named by key exists",
+        &[],
+        &[],
+    ),
+    (
+        "every tests whose v is one of $params.m named by key, if any, exists",
+        "every tests whose v is in $params.m named by key, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "every tests whose v is pr.m named by key, if any, exists",
+        "every tests whose v equals pr.m named by key, if any, exists",
+        &[],
+        &[],
+    ),
+    ("n.id is \"a\"", "n.id is \"a\"", &[], &[]),
+    (
+        "some tests whose tags contains $params.m named by key exists",
+        "some tests whose tags contains $params.m named by key exists",
+        &[],
+        &[],
+    ),
+    (
+        "some tests whose v is in $params.m named by key exists",
+        "some tests whose v is in $params.m named by key exists",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -19730,6 +19773,43 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    ("every $input.xs as n", "every $input.xs as n", &[], &[]),
+    ("every pl.v as n", "every pl.v as n", &[], &[]),
+    ("first of $input as n", "first of $input as n", &[], &[]),
+    (
+        "first of $input.xs sorted by v as n",
+        "first of $input.xs sorted by v as n",
+        &[],
+        &[],
+    ),
+    (
+        "first of $input[0].xs as n",
+        "first of $input[0].xs as n",
+        &[],
+        &[],
+    ),
+    ("first of pl as n", "first of pl as n", &[], &[]),
+    (
+        "item 1 from last of $input.xs as n",
+        "item 1 from last of $input.xs as n",
+        &[],
+        &[],
+    ),
+    (
+        "item 1 from last of pl.v as n",
+        "item 1 from last of pl.v as n",
+        &[],
+        &[],
+    ),
+    (
+        "item 1 of $input.xs as n",
+        "item 1 of $input.xs as n",
+        &[],
+        &[],
+    ),
+    ("item 1 of pl.v as n", "item 1 of pl.v as n", &[], &[]),
+    ("last of $input.xs as n", "last of $input.xs as n", &[], &[]),
+    ("last of pl.v as n", "last of pl.v as n", &[], &[]),
 ];
 
 pub const FOR_ERRORS: &[(&str, &[&str])] = &[
