@@ -882,7 +882,7 @@ fn contains_text(
         .iter()
         .map(|value| {
             let value = prepared(value);
-            items.iter().any(|item| *item == value)
+            items.contains(&value)
         })
         .collect();
     let any = held.iter().any(|h| *h);
