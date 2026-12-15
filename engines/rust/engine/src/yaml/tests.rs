@@ -169,3 +169,51 @@ fn a_top_key_a_merge_key_brings_in_is_that_merge_key_unless_it_is_written() {
         Some(24..30)
     );
 }
+
+#[test]
+fn a_quoted_top_key_ends_at_its_closing_quote_when_a_comment_holds_the_same_quote() {
+    assert_eq!(
+        top_key("ergo_spec: \"v0.8\" # \"x\"\n", "ergo_spec"),
+        Some(0..17)
+    );
+    assert_eq!(
+        top_key("ergo_spec: 'v0.8' # it's\n", "ergo_spec"),
+        Some(0..17)
+    );
+    assert_eq!(
+        top_key("ergo_spec: \"v0.\n8\" # \"\n", "ergo_spec"),
+        Some(0..20)
+    );
+}
+
+#[test]
+fn a_quoted_top_key_skips_escaped_quotes_before_its_closing_quote() {
+    assert_eq!(
+        top_key("ergo_spec: 'v''0' # '\n", "ergo_spec"),
+        Some(0..17)
+    );
+    assert_eq!(
+        top_key("ergo_spec: \"v\\\"0\" # \"\n", "ergo_spec"),
+        Some(0..17)
+    );
+}
+
+#[test]
+fn a_plain_top_key_ends_at_its_value_when_a_comment_holds_a_quote() {
+    assert_eq!(
+        top_key("ergo_spec: v0.8 # \"x\"\n", "ergo_spec"),
+        Some(0..15)
+    );
+}
+
+#[test]
+fn a_key_that_is_a_list_or_a_mapping_is_a_not_json_problem_placed_where_it_starts() {
+    let at = |text: &str| match parse(text) {
+        Err(Error::NotJson(_, at)) => at,
+        other => panic!("{other:?}"),
+    };
+    assert_eq!(at("? [1, 2]\n: x\n"), Some(2));
+    assert_eq!(at("{[1]: 2}"), Some(1));
+    assert_eq!(at("x: \"a\nb\"\n? [1]\n: 2\n"), Some(11));
+    assert_eq!(at("a: 1\n? {b: 1}\n: x\n"), Some(7));
+}

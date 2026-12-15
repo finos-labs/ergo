@@ -431,6 +431,36 @@ fn a_value_json_can_not_hold_is_underlined_where_it_is_written() {
 }
 
 #[test]
+fn a_quoted_ergo_spec_is_underlined_up_to_its_closing_quote_when_a_comment_holds_a_quote() {
+    let mut editor = Editor::started();
+    let text = "ergo_spec: \"v0.8\" # \"x\"\nrequirements: {}\n";
+    assert_eq!(
+        underline(&mut editor, "file:///work/comment.ergo.yaml", text),
+        (
+            format!("unsupported version v0.8, expected {SPEC}"),
+            (0, 0),
+            (0, 17)
+        )
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_key_that_is_a_list_is_underlined_where_it_starts() {
+    let mut editor = Editor::started();
+    let text = "? [1, 2]\n: x\n";
+    assert_eq!(
+        underline(&mut editor, "file:///work/list-key.ergo.yaml", text),
+        (
+            "is valid YAML that JSON can't hold: a key is a list or a mapping".to_string(),
+            (0, 2),
+            (0, 2)
+        )
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
 fn a_file_that_goes_from_broken_to_valid_and_back_gets_its_underlines_cleared_and_back() {
     let mut editor = Editor::started();
     let uri = "file:///work/edit.ergo.yaml";
