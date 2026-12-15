@@ -1002,7 +1002,7 @@ _m_cond_message(c, item, cause) := concat("; ", array.concat(_m_null_before_key(
 	cs != []
 } else := concat(", and ", cs) if {
 	cause in _no_value_states
-	cs := _once(array.concat([_m_state_clause(s) | some s in _m_sources(item, c); s.state == cause], _m_item_tallies(item, c, cause)))
+	cs := _once(array.concat(array.concat([_m_state_clause(s) | some s in _m_sources(item, c); s.state == cause], _m_item_tallies(item, c, cause)), [x.text | some x in _m_text_list_said(item, c, cause)]))
 	cs != []
 } else := concat(", and ", cs) if {
 	cause == "unusable"
