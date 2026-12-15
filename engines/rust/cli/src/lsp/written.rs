@@ -3,41 +3,66 @@ use super::json;
 use super::place::byte_of_char;
 use super::scalar;
 use ergo_policy_engine::yaml;
+use std::collections::HashMap;
 use std::ops::Range;
 
+enum Index {
+    Yaml(Option<yaml::Scalars>),
+    Json(HashMap<String, Range<usize>>),
+}
+
 pub struct Scalars<'a> {
-    format: Format,
     text: &'a str,
-    yaml: Option<yaml::Scalars>,
+    index: Index,
 }
 
 impl<'a> Scalars<'a> {
     pub fn read(format: Format, text: &'a str) -> Scalars<'a> {
-        let yaml = match format {
-            Format::Yaml => yaml::scalars(text),
-            Format::Json => None,
+        let index = match format {
+            Format::Yaml => Index::Yaml(yaml::scalars(text)),
+            Format::Json => Index::Json(json::values(text)),
         };
-        Scalars { format, text, yaml }
+        Scalars { text, index }
     }
 
-    fn span(&self, keys: &[&str]) -> Option<Range<usize>> {
-        match self.format {
-            Format::Yaml => {
-                let span = self.yaml.as_ref()?.at(keys)?;
+    fn written(&self, place: &str) -> Option<Range<usize>> {
+        match &self.index {
+            Index::Yaml(scalars) => {
+                let keys: Vec<String> = place
+                    .split('/')
+                    .skip(1)
+                    .map(|key| key.replace("~1", "/").replace("~0", "~"))
+                    .collect();
+                let keys: Vec<&str> = keys.iter().map(String::as_str).collect();
+                scalars.as_ref()?.at(&keys)
+            }
+            Index::Json(values) => values.get(place).cloned(),
+        }
+    }
+
+    pub fn unit(&self, byte: usize) -> usize {
+        match self.index {
+            Index::Yaml(_) => self.text.get(..byte).map_or(0, |text| text.chars().count()),
+            Index::Json(_) => byte,
+        }
+    }
+
+    pub fn start(&self, place: &str) -> Option<usize> {
+        self.written(place).map(|span| span.start)
+    }
+
+    fn span(&self, place: &str) -> Option<Range<usize>> {
+        let span = self.written(place)?;
+        match self.index {
+            Index::Yaml(_) => {
                 Some(byte_of_char(self.text, span.start)..byte_of_char(self.text, span.end))
             }
-            Format::Json => json::value_at(self.text, keys),
+            Index::Json(_) => Some(span),
         }
     }
 
     pub fn sentence(&self, place: &str, sentence: &str) -> Sentence {
-        let keys: Vec<String> = place
-            .split('/')
-            .skip(1)
-            .map(|key| key.replace("~1", "/").replace("~0", "~"))
-            .collect();
-        let keys: Vec<&str> = keys.iter().map(String::as_str).collect();
-        let Some(span) = self.span(&keys) else {
+        let Some(span) = self.span(place) else {
             return Sentence::first(self.text, 0);
         };
         match scalar::decoded(&self.text[span.clone()]) {

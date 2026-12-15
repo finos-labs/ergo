@@ -1,5 +1,5 @@
 use serde_json::value::RawValue;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::ops::Range;
 
 const SPACE: &[char] = &[' ', '\t', '\n', '\r'];
@@ -47,6 +47,34 @@ pub fn value_at(text: &str, keys: &[&str]) -> Option<Range<usize>> {
     }
     let start = value.get().as_ptr() as usize - text.as_ptr() as usize;
     Some(start..start + value.get().len())
+}
+
+pub fn values(text: &str) -> HashMap<String, Range<usize>> {
+    let mut found = HashMap::new();
+    if let Ok(root) = serde_json::from_str::<&RawValue>(text) {
+        walk(text, root, String::new(), &mut found);
+    }
+    found
+}
+
+fn walk(text: &str, value: &RawValue, at: String, found: &mut HashMap<String, Range<usize>>) {
+    let written = value.get();
+    if written.starts_with('{') {
+        let members: BTreeMap<String, &RawValue> =
+            serde_json::from_str(written).unwrap_or_default();
+        for (name, member) in members {
+            let name = name.replace('~', "~0").replace('/', "~1");
+            walk(text, member, format!("{at}/{name}"), found);
+        }
+    } else if written.starts_with('[') {
+        let items: Vec<&RawValue> = serde_json::from_str(written).unwrap_or_default();
+        for (index, item) in items.into_iter().enumerate() {
+            walk(text, item, format!("{at}/{index}"), found);
+        }
+    } else {
+        let start = written.as_ptr() as usize - text.as_ptr() as usize;
+        found.insert(at, start..start + written.len());
+    }
 }
 
 #[cfg(test)]

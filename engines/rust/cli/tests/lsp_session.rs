@@ -538,6 +538,31 @@ fn a_very_big_file_is_read() {
 }
 
 #[test]
+fn a_very_big_file_gets_the_words_of_its_last_sentence() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/big-words.ergo.yaml";
+    let mut text = policy();
+    while text.len() < 1_000_000 {
+        text.push_str(&format!(
+            "  r{}:\n    subject: deployment\n    checks:\n      c: approver is \"thé 🍵\"\n",
+            text.len()
+        ));
+    }
+    text.push_str("  zz:\n    subject: deployment\n    checks:\n      c: approver is at \n");
+    editor.open(uri, &text);
+    assert_eq!(editor.diagnostics(uri).len(), 1);
+    let line = text.lines().count() as u64 - 1;
+    let started = Instant::now();
+    assert_eq!(labels(&mut editor, uri, line, 24), ["least", "most"]);
+    assert!(
+        started.elapsed() < Duration::from_secs(10),
+        "{:?}",
+        started.elapsed()
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
 fn a_request_before_initialize_gets_server_not_initialized() {
     let mut editor = Editor::start();
     let reply = editor.call(
