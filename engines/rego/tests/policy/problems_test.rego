@@ -13,6 +13,17 @@ test_a_list_after_the_words_that_holds_text_and_other_values_names_each_item_and
 	ergo._node_param_broken(object.remove(words, ["ignoring"])) with data.ergo_document as {"cs": [{"name": "a"}, {"name": 3}]}
 }
 
+test_the_contains_ops_take_the_ignoring_words if {
+	every node in [
+		{"op": "includes", "path": ["x"], "value": "a", "ignoring": "case"},
+		{"op": "excludes", "path": ["x"], "values": ["a"], "ignoring": "case"},
+		{"op": "includes_some", "path": ["x"], "values": ["a"], "ignoring": "surrounding spaces"},
+		{"op": "not_includes_all", "path": ["x"], "values": ["a"], "ignoring": "case and surrounding spaces"},
+	] {
+		ergo._unknown_fields_problem(node, false) == set()
+	}
+}
+
 test_a_walk_with_a_field_in_front_of_its_list_has_no_unknown_field if {
 	node := ergo._s_model(ergo._sentence(`every status of tests whose kind is "unit" is "passed"`).assertions[0])
 	ergo._unknown_fields_problem(node, true) == set()
