@@ -31,6 +31,10 @@ pub fn top_key(text: &str, key: &str) -> Option<Range<usize>> {
     }
 }
 
+pub fn key(_text: &str, _keys: &[&str]) -> Option<Range<usize>> {
+    None
+}
+
 pub fn value_at(text: &str, keys: &[&str]) -> Option<Range<usize>> {
     let mut value: &RawValue = serde_json::from_str(text).ok()?;
     for key in keys {

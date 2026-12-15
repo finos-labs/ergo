@@ -49,6 +49,10 @@ impl<'a> Scalars<'a> {
         }
     }
 
+    pub fn key(&self, _keys: &[String]) -> Option<(usize, usize)> {
+        None
+    }
+
     pub fn start(&self, place: &str) -> Option<usize> {
         self.written(place).map(|span| span.start)
     }

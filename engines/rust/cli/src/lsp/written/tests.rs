@@ -65,6 +65,43 @@ fn a_sentence_whose_place_is_not_written_goes_on_the_first_character_of_the_file
     assert_eq!(bytes(Format::Json, "{}", "/c", "x is 1", 3, 5), "{");
 }
 
+fn key(format: Format, text: &str, keys: &[&str]) -> Option<String> {
+    let keys: Vec<String> = keys.iter().map(|key| key.to_string()).collect();
+    Scalars::read(format, &Lines::new(text))
+        .key(&keys)
+        .map(|(start, end)| text[start..end].to_string())
+}
+
+#[test]
+fn a_key_spans_from_where_it_is_written_to_the_end_of_its_value_when_that_is_a_scalar() {
+    let yaml = "d: 🍵\nr:\n  c: x is 1\n  m: {a: 1}\n";
+    assert_eq!(key(Format::Yaml, yaml, &["d"]).as_deref(), Some("d: 🍵"));
+    assert_eq!(key(Format::Yaml, yaml, &["r"]).as_deref(), Some("r"));
+    assert_eq!(key(Format::Yaml, yaml, &["r", "c"]).as_deref(), Some("c: x is 1"));
+    assert_eq!(key(Format::Yaml, yaml, &["r", "m"]).as_deref(), Some("m"));
+    let json = "{\"d\": \"🍵\", \"r\": {\"c\": \"x is 1\", \"m\": {\"a\": 1}}}";
+    assert_eq!(
+        key(Format::Json, json, &["r", "c"]).as_deref(),
+        Some("\"c\": \"x is 1\"")
+    );
+    assert_eq!(key(Format::Json, json, &["r", "m"]).as_deref(), Some("\"m\""));
+}
+
+#[test]
+fn a_top_level_key_a_merge_key_brings_in_is_that_merge_key() {
+    let text = "requirements: {}\nbase: &b\n  ergo_spec: v0.8\n<<: *b\n";
+    assert_eq!(key(Format::Yaml, text, &["ergo_spec"]).as_deref(), Some("<<: *b"));
+}
+
+#[test]
+fn there_is_no_key_where_the_keys_lead_nowhere() {
+    assert_eq!(key(Format::Yaml, "c: 1\n", &["e"]), None);
+    assert_eq!(key(Format::Yaml, "c: 1\n", &["c", "d"]), None);
+    assert_eq!(key(Format::Yaml, "c: 1\n", &[]), None);
+    assert_eq!(key(Format::Json, "{\"c\": 1}", &["e"]), None);
+    assert_eq!(key(Format::Json, "{\"c\": 1}", &[]), None);
+}
+
 fn head(format: Format, text: &str, place: &str, sentence: &str, cursor: &str) -> Option<String> {
     let cursor = text.find(cursor).unwrap();
     Scalars::read(format, &Lines::new(text))
