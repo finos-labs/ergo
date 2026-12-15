@@ -337,6 +337,20 @@ pub(crate) fn text_fault(check: &super::Check, path: &Path, ctx: &Ctx) -> Option
 }
 
 fn prepared_unfit(check: &super::Check, name: &str, ctx: &Ctx) -> bool {
+    prepared_unfit_where(check, ctx, |_, inputs| {
+        inputs.first().is_some_and(|input| input.name == name)
+    })
+}
+
+pub(super) fn prepared_path_unfit(check: &super::Check, path: &Path, ctx: &Ctx) -> bool {
+    prepared_unfit_where(check, ctx, |side, _| side == path)
+}
+
+fn prepared_unfit_where(
+    check: &super::Check,
+    ctx: &Ctx,
+    picks: impl Fn(&Path, &[Input]) -> bool,
+) -> bool {
     let (texts, lists, nonempty): (Vec<&Path>, Vec<&Path>, Vec<&Path>) = match check {
         super::Check::Compare(compare) if compare.ignoring.is_some() => (
             compare
@@ -358,8 +372,7 @@ fn prepared_unfit(check: &super::Check, name: &str, ctx: &Ctx) -> bool {
     };
     let found = |path: &Path| {
         let read = read_path(path, ctx);
-        let named = read.inputs.first().is_some_and(|input| input.name == name);
-        (read.outcome == Outcome::Found && named)
+        (read.outcome == Outcome::Found && picks(path, &read.inputs))
             .then_some(read.value)
             .flatten()
     };

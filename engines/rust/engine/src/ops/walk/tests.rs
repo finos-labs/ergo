@@ -3120,13 +3120,13 @@ fn an_items_list_with_an_item_that_isnt_text_after_contains_ignoring_case_is_unu
         ),
         [(json!("es[1].labels"), json!(["x", null]), json!("unusable"))]
     );
-    assert_eq!(
-        records(
+    assert!(
+        !records(
             "every es whose labels contains \"bug\" exists",
             json!([{"labels": ["bug"]}, {"labels": ["x", null]}]),
             json!({})
-        )[0]
-        .2,
-        Value::Null
+        )
+        .iter()
+        .any(|(_, _, outcome)| outcome == "unusable")
     );
 }

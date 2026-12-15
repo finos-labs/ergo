@@ -1595,7 +1595,14 @@ fn judge(walk: &Walk, walked: &Walked, ctx: &Ctx, split: bool) -> Vec<Judged> {
                 let (steps, read, outcome) = match named {
                     Some((path, read)) => match before_key(path, at) {
                         Some((before, read, outcome)) => (before.steps, Some(read), Some(outcome)),
-                        None => (path.steps.clone(), Some(read), None),
+                        None => {
+                            let unfit = super::lists::prepared_path_unfit(check, path, at);
+                            (
+                                path.steps.clone(),
+                                Some(read),
+                                unfit.then_some(Cause::Unusable),
+                            )
+                        }
                     },
                     None => (Vec::new(), None, None),
                 };
