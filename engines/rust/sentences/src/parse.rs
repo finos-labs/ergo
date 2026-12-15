@@ -230,7 +230,13 @@ impl Parser {
     }
 
     pub(crate) fn word_start(&self, end: usize) -> usize {
-        end
+        match end.checked_sub(1) {
+            Some(last) if self.at(last).is_some_and(is_key_char) => (0..=last)
+                .rev()
+                .find(|&at| self.between_words(at))
+                .unwrap_or(0),
+            _ => end,
+        }
     }
 
     fn between_words(&self, i: usize) -> bool {

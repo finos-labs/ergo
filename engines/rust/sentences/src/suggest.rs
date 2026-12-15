@@ -1,4 +1,4 @@
-use crate::parse::{is_key_char, trim};
+use crate::parse::{Parser, trim};
 use crate::problems::stop;
 
 /// How a line is read: as a check sentence, a `for` line, a `from` line, a subject's `identified_by`, the path of a part, an example's `when` line or an example's `for` line.
@@ -44,31 +44,31 @@ pub struct Suggestions {
 /// assert!(suggest(LineKind::Check, "approvals iz at ").words.is_empty());
 /// ```
 pub fn suggest(kind: LineKind, before: &str) -> Suggestions {
-    let chars: Vec<char> = before.chars().collect();
-    let typed = chars.iter().rev().take_while(|c| is_key_char(**c)).count();
-    let start = chars.len() - typed;
-    let partial: String = chars[start..].iter().collect();
-    let head: String = chars[..start].iter().collect();
-    let none = Suggestions {
+    let line = Parser::probe(before);
+    let start = line.word_start(line.len());
+    let head: String = before.chars().take(start).collect();
+    let mut found = Suggestions {
         start,
         ..Suggestions::default()
     };
-    if !head.trim().is_empty() && !head.ends_with(' ') {
-        return none;
+    if !(head.ends_with(' ') || head.trim().is_empty()) {
+        return found;
     }
-    let text = trim(&head);
+    let Some(next) = next_words(kind, trim(&head)) else {
+        return found;
+    };
+    let typed: String = before.chars().skip(start).collect();
+    for word in next {
+        if word.contains(' ') {
+            found.kinds.push(word);
+        } else if word.len() > typed.len() && word.starts_with(&typed) {
+            found.words.push(word);
+        }
+    }
+    found
+}
+
+fn next_words(kind: LineKind, text: &str) -> Option<Vec<String>> {
     let stop = stop(kind, text);
-    if stop.column != text.chars().count() + 1 {
-        return none;
-    }
-    let (kinds, mut words): (Vec<String>, Vec<String>) = stop
-        .expected
-        .into_iter()
-        .partition(|word| word.contains(' '));
-    words.retain(|word| word.starts_with(&partial) && *word != partial);
-    Suggestions {
-        start,
-        words,
-        kinds,
-    }
+    (stop.column == text.chars().count() + 1).then_some(stop.expected)
 }
