@@ -838,6 +838,55 @@ fn a_root_read_through_the_items_own_key_on_the_value_side_of_a_whose_is_read_be
     }
 }
 
+#[test]
+fn a_part_read_through_the_items_own_key_on_the_value_side_of_a_whose_is_read_before_any_item() {
+    let scope = crate::lower::Scope::new().with_part(
+        "pm",
+        crate::lower::PartDef {
+            steps: vec![key("c")],
+            id: None,
+        },
+    );
+    let input = json!({});
+    let params = json!({});
+    for sentence in [
+        "every items whose v is in pm named by key, if any, exists",
+        "every items whose tags contains pm named by key, if any, exists",
+        "every items whose v is pm named by key, if any, exists",
+        "every items whose v is one of pm named by key, if any, exists",
+    ] {
+        let tree = ergo_policy_sentences::parse_check(sentence).unwrap();
+        let Check::Walk(walk_check) =
+            crate::lower::lower_assertion(&tree.assertions[0], &scope).unwrap()
+        else {
+            panic!("{sentence} is not every or some");
+        };
+        for (part, said) in [
+            (None, vec![(Cause::Absent, "pm is missing")]),
+            (Some(json!(null)), vec![(Cause::Null, "pm is null")]),
+            (
+                Some(json!(3)),
+                vec![(Cause::Unusable, "pm is 3, which isn't an object")],
+            ),
+            (
+                Some(json!([1])),
+                vec![(Cause::Unusable, "pm is [1], which isn't an object")],
+            ),
+            (Some(json!({"a": [1]})), vec![]),
+        ] {
+            let mut subject = json!({"items": []});
+            if let Some(part) = &part {
+                subject["c"] = part.clone();
+            }
+            let context = ctx(&subject, &input, Some(&params));
+            let roots = whose_roots(&walk_check, &outer(&context), false);
+            let got: Vec<(Cause, &str)> =
+                roots.iter().map(|r| (r.cause, r.text.as_str())).collect();
+            assert_eq!(got, said, "{sentence} {part:?}");
+        }
+    }
+}
+
 fn judged(sentence: &str, items: Value, params: Value) -> Vec<Option<(Cause, String)>> {
     let Check::Walk(walk_check) = lowered(sentence) else {
         panic!("{sentence} is not every or some");
