@@ -860,6 +860,7 @@ fn contains_text(
     let wanted_cause = match wanted {
         Value::Array(values) if all && !values.is_empty() => text_items_cause(values),
         Value::String(_) if !all => None,
+        _ if all => return Cause::Unusable,
         _ => Some(Cause::Unusable),
     };
     if let Some(cause) = Cause::worst(
