@@ -91,9 +91,9 @@ const builtinsOf = (policy) => {
 };
 
 const testDataEnd = budgetsOnly ? 0 : dataEnd(fs.readFileSync(path.join(runtimeDir, "policy.wasm")));
-const testPages = Math.max(36, Math.ceil((testDataEnd + testSlack) / PAGE));
+const testPages = Math.ceil((testDataEnd + testSlack) / PAGE);
 const userDataEnd = dataEnd(fs.readFileSync(path.join(ergoDir, "policy.wasm")));
-console.log(`The test module's data ends at ${testDataEnd} bytes and gets ${testPages} pages of memory. The module with the four entrypoints for users has data that ends at ${userDataEnd} bytes (limit ${userDataLimit}).`);
+console.log((budgetsOnly ? "" : `The test module's data ends at ${testDataEnd} bytes and gets ${testPages} pages of memory. `) + `The module with the four entrypoints for users has data that ends at ${userDataEnd} bytes (limit ${userDataLimit}).`);
 if (userDataEnd > userDataLimit) {
   console.error(`The data of the module with ergo.report, ergo.violations, ergo.as_sentences and ergo.compile ends at ${userDataEnd} bytes, over the ${userDataLimit} bytes (1 MiB) that OPA.md tells users to give it with { initial: 16 }. Shrink the data, or change OPA.md and this limit together.`);
   process.exit(1);
