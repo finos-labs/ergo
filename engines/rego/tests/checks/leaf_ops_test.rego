@@ -141,6 +141,51 @@ test_starts_with_and_is_alphabetically_ignoring_the_words_fail_as_unusable_on_a_
 	}
 }
 
+test_contains_and_the_contains_of_phrases_ignoring_the_words_compare_each_prepared_item_with_each_prepared_value if {
+	labels := {"labels": ["Bug", "  WIP"]}
+	every row in [
+		[{"op": "includes", "value": "bug", "ignoring": "case"}, true],
+		[{"op": "includes", "value": " bug ", "ignoring": "surrounding spaces"}, false],
+		[{"op": "excludes", "value": "wip", "ignoring": "case and surrounding spaces"}, false],
+		[{"op": "excludes", "value": "wip", "ignoring": "case"}, true],
+		[{"op": "includes", "values": ["BUG", "wip"], "ignoring": "case and surrounding spaces"}, true],
+		[{"op": "includes", "values": ["BUG", "wip"], "ignoring": "case"}, false],
+		[{"op": "excludes", "values": ["WIP"], "ignoring": "case"}, true],
+		[{"op": "includes_some", "values": ["x", "WIP "], "ignoring": "surrounding spaces"}, true],
+		[{"op": "not_includes_all", "values": ["bug", "wip"], "ignoring": "case and surrounding spaces"}, false],
+	] {
+		ergo._leaf_passed(object.union({"path": ["labels"]}, row[0]), labels) == row[1]
+	}
+	every row in [
+		["includes", "BUG", true],
+		["excludes", "bug", false],
+		["includes_all", ["bug", " wip"], true],
+		["excludes_all", ["x"], true],
+		["includes_some", ["x", "WIP"], true],
+		["not_includes_all", ["bug", "wip"], false],
+	] {
+		check := {"op": "compare", "left": ["labels"], "cmp": row[0], "right": ["w"], "ignoring": "case and surrounding spaces"}
+		ergo._leaf_passed(check, {"labels": ["Bug", "  WIP"], "w": row[1]}) == row[2]
+	}
+}
+
+test_contains_ignoring_the_words_never_passes_on_an_item_or_a_value_that_isnt_text if {
+	every check in [
+		{"op": "includes", "path": ["labels"], "value": "bug", "ignoring": "case"},
+		{"op": "excludes", "path": ["labels"], "value": "wip", "ignoring": "case"},
+		{"op": "excludes", "path": ["labels"], "values": ["wip"], "ignoring": "case"},
+		{"op": "not_includes_all", "path": ["labels"], "values": ["wip"], "ignoring": "case"},
+	] {
+		every labels in [["bug", null], ["bug", 3], "bug"] {
+			not ergo._leaf_passed(check, {"labels": labels})
+		}
+	}
+	every row in [["excludes", 3], ["excludes", ["x"]], ["not_includes_all", ["x", null]], ["excludes_all", []], ["excludes_all", "x"]] {
+		check := {"op": "compare", "left": ["labels"], "cmp": row[0], "right": ["w"], "ignoring": "case"}
+		not ergo._leaf_passed(check, {"labels": ["bug"], "w": row[1]})
+	}
+}
+
 test_in_ignoring_case_compares_the_prepared_texts if {
 	check := {"op": "in", "path": ["x"], "values": ["in progress", "done"], "ignoring": "case and surrounding spaces"}
 	ergo._leaf_passed(check, {"x": " IN Progress "})
