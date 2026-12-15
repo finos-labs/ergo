@@ -745,19 +745,19 @@ test_a_list_before_contains_ignoring_case_that_isnt_a_list_beside_a_missing_or_n
 
 test_a_root_that_isnt_text_beside_a_list_after_every_that_cant_be_read_ignoring_case_is_an_unusable_input if {
 	c := {"op": "compare", "left": ["x"], "cmp": "alphabetically_before", "right": [`${"alias":"","n":-1,"of":null,"old":true}`, "other"], "ignoring": "case"}
-	walk := {"op": "every", "path": ["prs", "title"], "whose": [], "if_any": false, "check": c}
-	ergo._m_unusable_names_of(walk, {"prs": null, "other": 3}, "null") == {"other"}
-	ergo._m_unusable_names_of(walk, {"other": ["a"]}, "absent") == {"other"}
-	ergo._m_unusable_names_of(walk, {"prs": [3], "other": {"a": 1}}, "not_an_object") == {"other"}
-	ergo._m_unusable_names_of(walk, {"prs": [3], "other": "a"}, "not_an_object") == set()
-	ergo._m_unusable_names_of(object.union(object.remove(walk, ["check"]), {"check": object.remove(c, ["ignoring"])}), {"prs": null, "other": 3}, "null") == set()
+	w := {"op": "every", "path": ["prs", "title"], "whose": [], "if_any": false, "check": c}
+	ergo._m_unusable_names_of(w, {"prs": null, "other": 3}, "null") == {"other"}
+	ergo._m_unusable_names_of(w, {"other": ["a"]}, "absent") == {"other"}
+	ergo._m_unusable_names_of(w, {"prs": [3], "other": {"a": 1}}, "not_an_object") == {"other"}
+	ergo._m_unusable_names_of(w, {"prs": [3], "other": "a"}, "not_an_object") == set()
+	ergo._m_unusable_names_of(object.union(object.remove(w, ["check"]), {"check": object.remove(c, ["ignoring"])}), {"prs": null, "other": 3}, "null") == set()
 }
 
 test_a_walk_row_marks_a_root_that_isnt_text_ignoring_case_as_unusable_beside_a_list_that_cant_be_read if {
 	c := {"op": "compare", "left": ["x"], "cmp": "alphabetically_before", "right": [`${"alias":"","n":-1,"of":null,"old":true}`, "other"], "ignoring": "case"}
-	walk := {"op": "every", "path": ["prs", "title"], "whose": [], "if_any": false, "check": c}
+	w := {"op": "every", "path": ["prs", "title"], "whose": [], "if_any": false, "check": c}
 	row := {"message": "prs is null", "inputs": [{"name": "other", "value": 3}, {"name": "prs.title", "value": []}]}
-	ergo._m_walk_marked(row, walk, {"prs": null, "other": 3}).inputs == [{"name": "other", "value": 3, "ergo/outcome": "unusable"}, {"name": "prs.title", "value": []}]
-	ergo._m_walk_marked(row, walk, {"prs": null, "other": "a"}) == row
+	ergo._m_walk_marked(row, w, {"prs": null, "other": 3}).inputs == [{"name": "other", "value": 3, "ergo/outcome": "unusable"}, {"name": "prs.title", "value": []}]
+	ergo._m_walk_marked(row, w, {"prs": null, "other": "a"}) == row
 	ergo._m_walk_marked(row, c, {"prs": null, "other": 3}) == row
 }
