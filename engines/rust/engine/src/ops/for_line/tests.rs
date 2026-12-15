@@ -2395,6 +2395,47 @@ fn a_sentence_gives_only_the_roots_it_reads() {
 }
 
 #[test]
+fn a_field_of_the_subject_after_contains_ignoring_case_that_isnt_text_is_a_root_said_whatever_the_list_holds()
+ {
+    for assertion in [
+        "p.f contains r ignoring case",
+        "p.f does not contain r ignoring case",
+    ] {
+        for prs in [json!([]), json!([{"f": "a"}])] {
+            assert_eq!(
+                for_roots(
+                    "every prs, if any, as p",
+                    &[assertion],
+                    json!({"prs": prs, "r": 3}),
+                    json!({}),
+                ),
+                "r is 3, which isn't text",
+                "{assertion} {prs}"
+            );
+        }
+        assert_eq!(
+            for_roots(
+                "every prs, if any, as p",
+                &[assertion],
+                json!({"prs": [], "r": "a"}),
+                json!({}),
+            ),
+            "",
+            "{assertion}"
+        );
+    }
+    assert_eq!(
+        for_roots(
+            "every prs, if any, as p",
+            &["p.f contains r"],
+            json!({"prs": [], "r": 3}),
+            json!({}),
+        ),
+        ""
+    );
+}
+
+#[test]
 fn root_clauses_say_each_sentences_roots_in_turn() {
     assert_eq!(
         for_roots(
