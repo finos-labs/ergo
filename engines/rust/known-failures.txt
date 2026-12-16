@@ -424,8 +424,6 @@ messages / a for item with a whose that reads a part over items that aren't all 
 messages / a for line over two lists, with a sentence that walks a list of the subject / names each item of the subject's list once, with no item of the for line in front, because the sentence doesn't read the for line's items
 messages / a for line whose sentence compares with a param that isn't a list / names the param, then the list that is missing
 messages / a grandparent's part read in a whose on a plain check, next to a list that can't be read / names a part of the wrong type before a list that is text
-messages / a key read from a field after a null / decides when the null is just before it, and isn't read when the null is further back
-messages / a key read from a field after a null / names the null step, then the key that can't be read
 messages / a param after the phrase, a root in a whose and the list beside them that can't be read are all said, roots first / with the list empty, said only where it fails on its own
 messages / a param after the phrase, a root in a whose and the list beside them that can't be read are all said, roots first / with the list missing
 messages / a param after the phrase, a root in a whose and the list beside them that can't be read are all said, roots first / with the list null
@@ -435,7 +433,6 @@ messages / a parent's part read in a whose inside an any_of option, next to a li
 messages / a parent's part read in a whose on a plain check, next to a list that can't be read / names a part of the wrong type before a list that is text
 messages / a parent's part read in a whose, on an empty list / fails when the part is of the wrong type
 messages / a part that is a list, read in a whose beside a list that can't be read, is said first and then the list, and the row takes the part's cause when it is the worst / a list that is empty
-messages / a position and a key after a null / names the null step, then a key that is missing, null or not text, and none when it is text
 messages / a root and the list it is read beside that both can't be read are both said, roots first, with the worst cause / a root of the wrong type and a list that is missing fail as unusable
 messages / a root and the list it is read beside that both can't be read are both said, roots first, with the worst cause / a root that is missing and a list that is null fail as absent
 messages / a root and the list it is read beside that both can't be read are both said, roots first, with the worst cause / a root that is null and a list that is text fail as unusable
@@ -460,7 +457,6 @@ messages / an item of $input read on the right is a root, sorted with the others
 messages / both sides of a comparison that can't be read / names the missing side and the null one
 messages / contains with text on the left and a key of a number in the input on the right / fails as unusable and names the left side first, then the input
 messages / does not exist on a for alias read by a position and a key from a field fails when the key can't be read / the field is a number and the alias is an empty list
-messages / does not exist on a path whose key from a field can't be read fails, whether or not the path before it is there / the field is a list and x is null
 messages / nothing hides a problem / the roots come first and then the list's own problem
 messages / the order of the roots a count of names / puts a root of the wrong type first, then the missing or null $params and $input roots sorted by name
 messages / the order of the roots a count of names when $params holds null / names a root of the wrong type first, then each null $params root sorted by name
@@ -500,14 +496,12 @@ row_parts / an every or a some that asks whether a field exists gives a missing 
 sentences / a count of or sum of whose whose or that reads the line's alias, with or without a named by key, depends on the item, so it is judged with each item of the line, and on an empty list with if any it has nothing to check / passes on an empty xs with if any though the item of tests has no v, and fails with xs is [] and no item of tests without if any
 sentences / a count of, a sum of and a plus read with named by a field / lists the field right after the list or the path it names, before the other side, on either side, and fails as the field says
 sentences / a field missing on the focus while its item has it / reads the focus, so the field is missing and the item's own field is never read
-sentences / a field step whose field can't be read / a field that isn't text fails as unusable
 sentences / a for alias inside an item's scope / an alias on the right is the alias, the left of a whose and a dotted name are the field, and the report prints the dot where it matters
 sentences / a for alias on the right of a whose, with items that have a field of the same name / reads the alias on the right, in every, some, count of and sum of, and the item's field on the left and after a dot
 sentences / a for alias that holds anything but a string, after named by / fails as null when it holds null and as unusable otherwise, in an assertion, in a second item and in a one-line every or some, a number never read as a position, and the failed item shows what it held
 sentences / a for alias's field read through the item's own key in the whose of a one-line every under the for line reads the key from each item, not from the subject / passes when each test's key names a list in y.m that holds its v, though the subject has no key
 sentences / a for line item that reads a null before a named by field / fails as null whatever the field holds, and failed_items names the null, as the item does without the field, whether it reads the first alias or not
 sentences / a for line over items that aren't objects, with a named by field / fails as not_an_object on the item, whether the field it reads is good, null, missing or a number, and names a field it can't read first
-sentences / a for line that walks a path with a named by field / fails as the field says when it's missing, null or not a string, and lists the field
 sentences / a for line whose check reads a path with named by a field of the subject / lists the whole path and the field among the row's inputs, sorted by name, and after the path in each failed assertion
 sentences / a key from $input that isn't a string, after named by / a boolean key fails as unusable
 sentences / a key from $input that isn't a string, after named by / a key of 0 fails as unusable and never reads a list position
@@ -541,13 +535,11 @@ sentences / an any_of of sentences that read a part / reads the part by its alia
 sentences / an any_of of sentences with a param that isn't a list / fails as unusable even when another option passes
 sentences / an elapsed time is not a value within a number / fails as unusable, absent or null like the elapsed time does
 sentences / an elapsed time is not between two numbers / fails as unusable on times of two kinds or on text that isn't a time
-sentences / an elapsed time read with named by a field / lists the field right after the path it names, whichever end of the time it is
 sentences / does not start with and does not end with / fail as unusable on numbers, even two of them
 sentences / every and some walk a list read with named by a field / lists the field right after the walked list
 sentences / followed by after the phrases that take text / fail as absent or null
 sentences / followed by with a piece that can't be read after contains / name the piece, and the left side only when it isn't a list of text
 sentences / list positions with more than 15 digits / aren't numbers in the policy, so they're written correctly in from, a sentence and a for line
-sentences / named by a field / the subject's field picks the key, in a one-line every too, inside a whose the item's does, and a for name hides a field with the same name
 sentences / naming the items of a for line whose path goes past the list / names the item of the list, then the rest of the path after a colon, and the item itself when it is the focus
 sentences / starts with and ends with / fails as unusable on numbers, even two of them
 sentences / the examples the rules for where a name resolves were decided on / a focus that is missing fails as absent, and one that is null as not_an_object, naming the item and the value
