@@ -929,6 +929,21 @@ fn ignoring_words_after_sorted_by_without_alphabetically_say_to_write_alphabetic
 }
 
 #[test]
+fn the_key_of_a_sort_field_that_sorted_by_says_to_write_has_its_position_in_words() {
+    assert_eq!(
+        for_problems(
+            &for_line(
+                "first of deploys sorted by .x named by first of $params.k ignoring case as d"
+            ),
+            &[]
+        ),
+        one(
+            "\"sorted by\" can't take \"ignoring case\": to put text in order, write \"sorted by .x named by item 1 of $params.k alphabetically ignoring case\""
+        )
+    );
+}
+
+#[test]
 fn ignoring_words_in_the_wrong_order_after_sorted_by_are_written_wrong() {
     assert_eq!(
         for_problems(
