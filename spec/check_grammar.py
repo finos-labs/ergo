@@ -41,6 +41,8 @@ NON_SYNTAX = [
         r'^"ignoring [^"]*" can\'t take a "count of", a "sum of" or a "plus"$',
         r'^"ignoring [^"]*" can\'t follow a "count of", a "sum of" or a "plus"$',
         r'^"ignoring surrounding spaces and case" is written "ignoring case and surrounding spaces"$',
+        r'^named by .*: a key can\'t hold another "named by": name the first lookup ',
+        r": nothing can follow \[.*\], which looks up a key: name the lookup as a part or on a for line$",
     ]
 ]
 

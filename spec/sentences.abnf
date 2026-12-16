@@ -136,7 +136,10 @@ value             = string / number / "true" / "false" / "null"
 ; item 3 of items, item 2 from last of items, first of items, last of
 ; items. items[2] is the same item as item 3 of items. A position after
 ; "named by" picks from the key, so x named by item 1 of $params.k reads
-; the key at $params.k[0].
+; the key at $params.k[0]. The key of a "named by" is everything written
+; after it, so the steps after its reference are the key's. syntax.md writes
+; wrong a key that holds another "named by" or a reference in brackets, and
+; a step after a reference in brackets.
 path              = plain-path / position WS "of" WS plain-path
 plain-path        = start *step
 right-path        = plain-right / position WS "of" WS plain-right
@@ -146,7 +149,7 @@ positive          = %x31-39 *DIGIT
 start             = dollar-name / first-key
 first-key         = bare-key / "." key / quoted-key
 step              = "." key / WS "named" WS "by" WS [position WS "of" WS] reference
-                  / "[" reference "]" / "[" quoted-key "]" / "[" int "]"
+                  / "[" reference *("." key) "]" / "[" quoted-key "]" / "[" int "]"
 key               = bare-key / quoted-key
 reference         = dollar-name "." key / other-name / alias
 dollar-name       = "$" (ALPHA / "_") *name-char
