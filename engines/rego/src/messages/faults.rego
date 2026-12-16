@@ -183,7 +183,8 @@ _m_key_fault(subj, step) := _m_key_fault_piece(subj, step).text
 
 _m_key_fault_piece(_, step) := _m_clause("root", _ref_name(step.ref), "unusable", breaks[count(breaks) - 1].text) if {
 	_is_ref(step)
-	_ref_state(step.ref) in {"unusable", "not_an_object"}
+	count(step.ref) > 2
+	_ref_state(step.ref) == "unusable"
 	breaks := _m_ref_break_pieces(step.ref)
 	count(breaks) > 0
 }
