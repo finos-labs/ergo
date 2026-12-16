@@ -60,7 +60,7 @@ impl<'a> Scalars<'a> {
                         let key = scalars.key(&names)?;
                         let end = scalars
                             .at(&names)
-                            .filter(|value| value.start >= key.end)
+                            .filter(|value| self.after_a_colon(key.end, value.start))
                             .map_or(key.end, |value| value.end);
                         key.start..end
                     }
@@ -72,6 +72,12 @@ impl<'a> Scalars<'a> {
             }
             Index::Json(_) => json::key(self.text, &names).map(|span| (span.start, span.end)),
         }
+    }
+
+    fn after_a_colon(&self, key_end: usize, value_start: usize) -> bool {
+        value_start >= key_end
+            && self.text[self.lines.byte_of_char(key_end)..self.lines.byte_of_char(value_start)]
+                .contains(':')
     }
 
     pub fn start(&self, place: &str) -> Option<usize> {
