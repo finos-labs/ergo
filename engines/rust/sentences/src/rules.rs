@@ -539,7 +539,11 @@ impl Walk {
             }
             _ => {}
         }
-        let last = path.steps.len().saturating_sub(1);
+        let last = path
+            .steps
+            .iter()
+            .rposition(|step| !matches!(step, Step::Index(_)))
+            .unwrap_or(0);
         for (at, step) in path.steps.iter().enumerate() {
             let tail = if at == last { tail } else { "" };
             match step {
