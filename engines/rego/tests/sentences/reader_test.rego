@@ -371,6 +371,10 @@ test_a_position_in_words_in_a_key_reads_as_the_position_in_brackets_at_its_end i
 	_read("x named by last of $params.k is 1").assertions[0].path == {"steps": ["x", {"named_by": {"position": "last", "start": "params", "steps": ["k"]}}]}
 }
 
+test_a_step_after_a_reference_in_brackets_on_a_for_line_names_the_list_without_the_item_it_picks if {
+	ergo._for_line(`last of xs[$params.k][k] as l`) == {"problems": ["xs[$params.k][k]: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line"]}
+}
+
 test_a_position_in_brackets_after_a_reference_in_brackets_is_written_wrong if {
 	_read(`zz[$params.k][0] is 1`) == {"problems": ["zz[$params.k][0]: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line"]}
 }
