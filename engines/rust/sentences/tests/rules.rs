@@ -1613,6 +1613,18 @@ fn a_key_that_holds_another_named_by_still_says_every_unknown_name_in_it_and_the
 }
 
 #[test]
+fn the_path_of_a_from_line_that_a_step_after_a_reference_in_brackets_is_said_in_ends_with_its_lookup()
+ {
+    assert_eq!(
+        from_problems(&from("sha[$params.b].and named by $params.k named by each of $params.l")),
+        vec![
+            format!("named by $params.k named by each of $params.l{NESTED_FROM}"),
+            "sha[$params.b].and named by $params.k: nothing can follow [$params.b], which looks up a key: name the lookup as a part or on a for line".to_string(),
+        ]
+    );
+}
+
+#[test]
 fn a_reference_in_brackets_before_named_by_each_of_is_a_key_that_holds_another_named_by() {
     assert_eq!(
         from_problems(&from("y[env] named by each of $params.l")),
