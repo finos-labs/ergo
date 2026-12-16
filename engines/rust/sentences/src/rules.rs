@@ -1241,11 +1241,19 @@ pub(crate) const PICK_PLACE: &str =
 
 pub(crate) const THAT_OF: &str = "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line";
 
+fn path_holds_of(path: &Path) -> bool {
+    path.position.is_some()
+        || path.steps.iter().any(|step| match step {
+            Step::NamedBy(key) | Step::Brackets(key) => path_holds_of(key),
+            _ => false,
+        })
+}
+
 fn term_holds_of(term: &Term) -> bool {
     match term {
-        Term::Path(path) => path.position.is_some(),
+        Term::Path(path) => path_holds_of(path),
         Term::Derived(_) => true,
-        Term::Elapsed(elapsed) => elapsed.from.position.is_some() || elapsed.to.position.is_some(),
+        Term::Elapsed(elapsed) => path_holds_of(&elapsed.from) || path_holds_of(&elapsed.to),
         Term::Number(..) => false,
     }
 }
@@ -1271,7 +1279,7 @@ pub(crate) fn holds_of(phrase: &Phrase) -> bool {
         | Phrase::Alphabetically { operand, .. } => operand_holds_of(operand),
         _ => false,
     };
-    operand || phrase_list_path(phrase).is_some_and(|path| path.position.is_some())
+    operand || phrase_list_path(phrase).is_some_and(path_holds_of)
 }
 
 fn term_paths(term: &Term) -> Vec<&Path> {
