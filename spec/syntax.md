@@ -420,11 +420,11 @@ Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
 **Examples**
 
-| Check                           | Input                                                                        | Result                                                   |
-|---------------------------------|------------------------------------------------------------------------------|----------------------------------------------------------|
-| `obj named by $params.k is 1`   | `{"things": [{"id": "t1", "obj": {"b": 2}}]}`<br>params: `{"k": "b"}`        | value, obj named by $params.k is 2, and $params.k is "b" |
-| `obj named by $params.k.v is 1` | `{"things": [{"id": "t1", "obj": {"b": {"v": 1}}}]}`<br>params: `{"k": "b"}` | satisfied                                                |
-| `obj named by $params.k is 1`   | `{"things": [{"id": "t1", "obj": {"b": 1}}]}`<br>params: `{"k": ["b"]}`      | unusable, $params.k is ["b"], which isn't text           |
+| Check                           | Input                                                                                | Result                                                   |
+|---------------------------------|--------------------------------------------------------------------------------------|----------------------------------------------------------|
+| `obj named by $params.k is 1`   | `{"things": [{"id": "t1", "obj": {"b": 2}}]}`<br>params: `{"k": "b"}`                | value, obj named by $params.k is 2, and $params.k is "b" |
+| `obj named by $params.k.v is 1` | `{"things": [{"id": "t1", "obj": {"b": 1, "v": 2}}]}`<br>params: `{"k": {"v": "b"}}` | satisfied                                                |
+| `obj named by $params.k is 1`   | `{"things": [{"id": "t1", "obj": {"b": 1}}]}`<br>params: `{"k": ["b"]}`              | unusable, $params.k is ["b"], which isn't text           |
 
 <!-- end examples -->
 
