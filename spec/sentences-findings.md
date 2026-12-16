@@ -35,7 +35,7 @@ The tokenizer was updated for item 1 of this pass, and for items 1, 3, 5, 8, 9, 
 | `is "prod"`: text, or a quoted key                                                    | 84    | a quoted string on the right side is text                            |
 | `is not empty`: a phrase, or `is not` and a field called `empty`                      | 59    | grammar words are never a field on the right side                    |
 | `is true`: a value, or a field called `true`                                          | 50    | the same two rules                                                   |
-| `named by $params.artifact_name.attestations_statuses`: where does the reference end? | 24    | the reference after `named by` is `$params` or `$input` plus one key |
+| `named by $params.artifact_name.attestations_statuses`: where does the reference end? | 24    | the key is everything after `named by`, up to the next word of the grammar |
 
 Some lines have two causes. The grammar-word row went down by 6 and the `true` row up by 4, because the six pr-reviewer filters no longer say `is a list and ... is not empty`.
 

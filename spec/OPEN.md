@@ -582,6 +582,7 @@ Every rule needs a case, apart from the ones listed here. `report.engine` gives 
 - `vary.finding`
 - `vary.acknowledged`
 - `vary.shown`
+- `subjects.sentence.keys.order`
 
 ## Sentences the ABNF and ergo.rego read differently
 

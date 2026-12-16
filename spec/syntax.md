@@ -407,7 +407,7 @@ Follows from:
 
 <!-- end examples -->
 
-**[sentence.path.dynamic]** `<path> named by <key>` MUST read the key that the path `<key>` holds, and `<key>` is everything written after `named by`, up to the phrase. It is `$params` or `$input` and the keys after it, or a bare path read where a bare first key would be read: an alias from a `for` line, else a field of the subject, and inside a relative clause a field of the focus, or the subject's name and the keys after it ([sentence.path.subject.step](#paths)). The key is read as any path is, so one that is missing, `null` or not text fails the check as [path.ref_step](semantics.md#reading-a-path) says.
+**[sentence.path.dynamic]** `<path> named by <key>` MUST read the key that the path `<key>` holds, and `<key>` is everything written after `named by`, up to the next word of the grammar ([sentence.words](#words-a-field-cant-be-called)), like `is`, `whose` or `and`. A `named by` there is [sentence.path.dynamic.nested](#paths). It is `$params` or `$input` and the keys after it, or a bare path read where a bare first key would be read: an alias from a `for` line, else a field of the subject, and inside a relative clause a field of the focus, or the subject's name and the keys after it ([sentence.path.subject.step](#paths)). The key is read as any path is, so one that is missing, `null` or not text fails the check as [path.ref_step](semantics.md#reading-a-path) says.
 
 Follows from:
 
@@ -428,11 +428,11 @@ Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
 <!-- end examples -->
 
-**[sentence.path.dynamic.end]** A lookup MUST end its path, so no step follows it: the words after the key's first name belong to the key. `obj named by $params.k.v` reads the key that `$params.k.v` holds, never a field `v` of what `obj named by $params.k` finds, so it fails as `unusable` when `$params.k` is text, because a key can't be read into text. To read a field of what a lookup finds, name the lookup as a part, then read the field of the part.
+**[sentence.path.dynamic.end]** A lookup MUST end its path, so no step follows it: the words after the key's first name belong to the key. `obj named by $params.k.v` reads the key that `$params.k.v` holds, never a field `v` of what `obj named by $params.k` finds, so it fails as `unusable` when `$params.k` is text, because a field can't be read from text, as [path.field_step](semantics.md#reading-a-path) says. To read a field of what a lookup finds, name the lookup as a part or on a `for` line, then read the field of that.
 
-**[sentence.path.dynamic.nested]** A key MUST NOT hold another `named by`. A sentence, a `for` line or a `from` line with `named by <key> named by <key>` in one path MUST be written wrong with `named by <key>: a key can't hold another "named by": name the first lookup on a for line, like "for: … named by … as x"`, `<key>` as written after the first `named by`, up to the phrase.
+**[sentence.path.dynamic.nested]** A key MUST NOT hold another `named by`. A path with a second `named by`, one with `named by each of` included, MUST be written wrong, with `<key>` as everything written after the first `named by`, up to where the path ends, the other `named by` included, and one problem for the path. A check or a `for` line MUST give `named by <key>: a key can't hold another "named by": name the first lookup on a for line, like "for: … named by … as x"`, and a `from` line, which has no `for` line, `named by <key>: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name` ([sentence.subject.chain](#subjects)).
 
-**[sentence.path.brackets]** Brackets are the other spelling of a position and of `named by`. A written number in brackets MUST pick a position, counting from 0, and a written string MUST pick a key. A reference in brackets MUST read a key as `named by` does, so it has to hold a string, and a number it holds MUST NOT pick a position. A step after a reference in brackets, like `obj[$params.k].v`, MUST be written wrong with `<path>: a step can't follow a key in brackets: name the lookup as a part or on a for line`, `<path>` as written, because a lookup ends its path ([sentence.path.dynamic.end](#paths)). A step after a written position or key, like `xs[1].k` and `r["k"].x`, MUST stay. A row's `inputs` MUST print a path with brackets in the word form, apart from a position a key follows, and a message SHOULD do the same. A position above 9007199254740991, the largest whole number a 64-bit float holds exactly, MUST be written wrong, in brackets or after `item`, with `<number> can't be a list position`.
+**[sentence.path.brackets]** Brackets are the other spelling of a position and of `named by`. A written number in brackets MUST pick a position, counting from 0, and a written string MUST pick a key. A reference in brackets MUST read a key as `named by` does, so it has to hold a string, and a number it holds MUST NOT pick a position. A step after a reference in brackets, like `obj[$params.k].v`, MUST be written wrong with `<path>: nothing can follow [<reference>], which looks up a key: name the lookup as a part or on a for line`, `<path>` and `<reference>` as written, because a lookup ends its path ([sentence.path.dynamic.end](#paths)). A step after a written position or key, like `xs[1].k` and `r["k"].x`, MUST stay. A row's `inputs` MUST print a path with brackets in the word form, apart from a position a key follows, and a message SHOULD do the same. A position above 9007199254740991, the largest whole number a 64-bit float holds exactly, MUST be written wrong, in brackets or after `item`, with `<number> can't be a list position`.
 
 Follows from:
 
@@ -671,7 +671,7 @@ Follows from:
 - [walk.inputs](semantics.md#every-and-some), [tally.inputs](semantics.md#counts-and-sums-in-sentences): the entries in `inputs` of that check row.
 - [sentence.every.empty](#every-some-and-whose), [sentence.every.if_any](#every-some-and-whose): an `every` over an empty list gives `value`, so the subject is out of scope, unless it has `, if any,`.
 
-**[sentence.subject.chain]** A `from` line whose path starts at another subject's name and goes on MUST make a child subject of that subject, as [subjects.chain](semantics.md#requirements) says, like `from: artifact.attestations_statuses named by $params.pr_attestation_name.pull_requests` with `artifact` a subject of the same policy. [sentences-findings.md](sentences-findings.md) lists the chains of the corpus.
+**[sentence.subject.chain]** A `from` line whose path starts at another subject's name and goes on MUST make a child subject of that subject, as [subjects.chain](semantics.md#requirements) says, like `every artifact.pull_requests` with `artifact` a subject of the same policy, and `artifact` itself `from: attestations_statuses named by $params.pr_attestation_name`. [sentences-findings.md](sentences-findings.md) lists the chains of the corpus.
 
 Follows from:
 
@@ -1875,7 +1875,7 @@ Each check's definition in the report has an `expression` that says what it chec
 - `$unique_ids`: `Every <type> has a unique id` and `count(missing(ids(<from>))) + count(repeated(ids(<from>))) == 0`.
 - `$applies`: `The <type> is in scope`, and the `from` line's filters in the order written, joined with ` and `.
 
-When `from` starts at the input with a `named by` step, `<from>` is as written, whatever steps follow, like `every $input named by $params.k.x`, and `item 1 of $input named by $params.k` for `$input named by $params.k[0]`. For a subject that goes on into another subject, `<from>` is its `from` as written, starting with that subject's name, like `artifact.pull_requests`, or `artifact.pr_attestation.pull_requests` from a part of it.
+When `from` starts at the input with a `named by` step, `<from>` is as written, whatever steps follow, like `every $input named by $params.k.x`, and `item 1 of $input named by $params.k` for `first of $input named by $params.k`. For a subject that goes on into another subject, `<from>` is its `from` as written, starting with that subject's name, like `artifact.pull_requests`, or `artifact.pr_attestation.pull_requests` from a part of it.
 
 Follows from:
 
