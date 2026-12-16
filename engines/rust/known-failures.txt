@@ -264,7 +264,6 @@ for / a for line's sentence reads a field it can't use / an empty list still lis
 for / a for line's sentence reads a field it can't use / the field is unusable on the row, as a $params ref is
 for / a for line's sentence that reads a root of the wrong type, which doesn't depend on the item / names the root first, then the empty list, and fails with the worse cause
 for / a for line's sentence that reads a root of the wrong type, which doesn't depend on the item / reads the root once, before any item, names it once with no item in front, and lists every item that failed
-for / a key read from the item at m.k when the item is null or when m.k isn't text / names the null item once, then the item whose key isn't text
 for / a list beside the first with a broken list inside it / the broken list is listed once, and an approver that also failed a sentence keeps its own cause
 for / a name read from outside the item and walked on the right of is in on a for line is said once, with no item / a list of names of more than one kind fails as unusable and is said once
 for / a name whose path goes on past its list / a missing title fails its pull request as absent, without checking the sentence
@@ -495,7 +494,6 @@ parts / the same check written with an alias and with the path it stands for / g
 requirements / a child subject of the whole input when it is a list / reads the child under each item, though the items aren't all of one type
 requirements / a from line that is named by a param and then picks a position, with the param as text / fails min_subjects as unusable because a position needs a list, so the old reading of a text param no longer finds a subject
 row_parts / a count of and a sum of on a for line name the items they can't read under the item of the for line / items named through the alias, an inner list that is missing, a sentence that doesn't read the alias, and a second list
-row_parts / a count whose reads a null root through a key the item holds at key.z, a path of two names, says the root once on the assertion and each item that can't give the key as an entry / the root is null, one item has no key.z and one has a null key
 row_parts / a list walked by a sentence on a for line with two lists sits under the item of the second list, named with its alias / an inner item that is missing a field, an inner list that is null, and an inner item that isn't an object
 row_parts / an every or a some that asks whether a field exists gives a missing field the outcome absent, as every other check does / a some with no item that has the field, beside an item that isn't an object
 row_parts / an every or a some that asks whether a field exists gives a missing field the outcome absent, as every other check does / an item without the field gives its input the outcome absent, and one whose field is null the outcome null

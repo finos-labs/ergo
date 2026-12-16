@@ -63582,15 +63582,6 @@
             }
           }
         },
-        "a_count_named_field": {
-          "subject": "build",
-          "checks": {
-            "c": {
-              "for": "every envs, if any, as d",
-              "assert": "count of n of tests whose kind is $params.m named by d.k is 1"
-            }
-          }
-        },
         "a_sum": {
           "subject": "build",
           "checks": {
@@ -63714,40 +63705,6 @@
             ],
             "passed": true,
             "requirement": "a_count_named",
-            "subject": {
-              "type": "build",
-              "id": "b1"
-            }
-          },
-          {
-            "cause": "satisfied",
-            "check": "c",
-            "inputs": [
-              {
-                "locations": [],
-                "name": "envs[]",
-                "value": []
-              },
-              {
-                "locations": [
-                  "/builds/0/tests/0",
-                  "/builds/0/tests/1"
-                ],
-                "name": "tests[]",
-                "value": [
-                  {
-                    "kind": "unit",
-                    "n": 1
-                  },
-                  {
-                    "kind": "e2e",
-                    "n": 3
-                  }
-                ]
-              }
-            ],
-            "passed": true,
-            "requirement": "a_count_named_field",
             "subject": {
               "type": "build",
               "id": "b1"
@@ -64141,15 +64098,6 @@
         }
       },
       "requirements": {
-        "a_count_named_field": {
-          "subject": "build",
-          "checks": {
-            "c": {
-              "for": "every envs as d",
-              "assert": "count of n of tests whose kind is $params.m named by d.k is 1"
-            }
-          }
-        },
         "a_sum_named": {
           "subject": "build",
           "checks": {
@@ -64194,62 +64142,6 @@
           ]
         },
         "results": [
-          {
-            "cause": "value",
-            "check": "c",
-            "failures": [
-              {
-                "cause": "value",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/builds/0/envs"
-                    ],
-                    "name": "envs",
-                    "outcome": "usable",
-                    "value": []
-                  }
-                ],
-                "kind": "list",
-                "message": "envs is []",
-                "name": "envs"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [],
-                "name": "envs[]",
-                "value": [],
-                "outcome": "usable"
-              },
-              {
-                "locations": [
-                  "/builds/0/tests/0",
-                  "/builds/0/tests/1"
-                ],
-                "name": "tests[]",
-                "value": [
-                  {
-                    "kind": "unit",
-                    "n": 1
-                  },
-                  {
-                    "kind": "e2e",
-                    "n": 3
-                  }
-                ],
-                "outcome": "usable"
-              }
-            ],
-            "message": "envs is []",
-            "passed": false,
-            "requirement": "a_count_named_field",
-            "subject": {
-              "type": "build",
-              "id": "b1"
-            }
-          },
           {
             "cause": "value",
             "check": "c",

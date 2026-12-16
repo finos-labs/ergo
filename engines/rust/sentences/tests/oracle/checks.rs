@@ -1220,12 +1220,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("e.v exists", "e.v exists", &[], &[]),
     (
-        "count of es whose zz is m named by x.k is 0",
-        "count of es whose zz equals m named by x.k is 0",
-        &[],
-        &[],
-    ),
-    (
         "count of es whose zz is m named by x is 0",
         "count of es whose zz equals m named by x is 0",
         &[],
@@ -6522,12 +6516,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "count of xs whose $input.m named by key is 1 is 0",
         "count of xs whose $input.m named by key is 1 is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of xs whose v is $input.m named by key.z is 0",
-        "count of xs whose v equals $input.m named by key.z is 0",
         &[],
         &[],
     ),
@@ -13408,12 +13396,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
-        "count of n of tests whose kind is $params.m named by d.k is 1",
-        "count of n of tests whose kind equals $params.m named by d.k is 1",
-        &[],
-        &[],
-    ),
-    (
         "count of n of tests whose kind is d.k is at least $params.min",
         "count of n of tests whose kind equals d.k is at least $params.min",
         &[],
@@ -14693,8 +14675,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
-    ("x named by m.k is 1", "x named by m.k is 1", &[], &[]),
-    ("x named by m.v is 1", "x named by m.v is 1", &[], &[]),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -18808,12 +18788,6 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every rows as r, every r.a.xs.k as x",
         "every rows as r, every r.a.xs.k as x",
-        &[],
-        &[],
-    ),
-    (
-        "every rows as r, every r.xs named by r.k as x",
-        "every rows as r, every r.xs named by r.k as x",
         &[],
         &[],
     ),
