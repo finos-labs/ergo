@@ -7335,7 +7335,8 @@
         "rules": [
           "subjects.sentence",
           "subjects.from",
-          "value.ref"
+          "value.ref",
+          "subjects.sentence.keys.list"
         ],
         "input": {
           "scans": {
@@ -7375,7 +7376,8 @@
         "rules": [
           "subjects.sentence",
           "subjects.from",
-          "value.ref"
+          "value.ref",
+          "subjects.sentence.keys.list"
         ],
         "input": {
           "scans": null
@@ -7445,7 +7447,8 @@
         "rules": [
           "subjects.sentence",
           "subjects.from",
-          "value.ref"
+          "value.ref",
+          "subjects.sentence.keys.list"
         ],
         "input": {
           "scans": {}
@@ -7505,7 +7508,8 @@
         "rules": [
           "subjects.sentence",
           "subjects.from",
-          "value.ref"
+          "value.ref",
+          "subjects.sentence.keys.list"
         ],
         "input": {
           "scans": {
@@ -8902,7 +8906,7 @@
     ]
   },
   {
-    "description": "a from line with a ref step that can't be used before named by each of",
+    "description": "a from line with a ref step that can't be used before named by each of, is written wrong, because a key can't hold another named by",
     "policy": {
       "ergo_spec": "{{spec}}",
       "requirements": {
@@ -8927,8 +8931,12 @@
     },
     "cases": [
       {
-        "description": "fails min_subjects as unusable, so a check that passes on a missing field can't meet the requirement",
-        "rules": ["subjects.sentence", "path.ref_step"],
+        "description": "is written wrong and says so under the subject's from, whatever the input holds",
+        "rules": [
+          "sentence.path.dynamic.nested",
+          "sentence.subject.chain",
+          "subjects.from"
+        ],
         "input": {
           "scans": {
             "prod": {
@@ -8938,49 +8946,31 @@
             }
           }
         },
-        "status": {
-          "s": "not_met"
-        },
-        "compliant": false,
         "results": [
           {
-            "cause": "unusable",
-            "check": "$min_subjects",
-            "failures": [],
+            "cause": "value",
+            "check": "$well_formed",
             "inputs": [
               {
                 "locations": [],
-                "name": "in-scope scan count",
-                "value": 0
+                "name": "count(checks)",
+                "value": 1
               },
               {
-                "locations": [
-                  "$params:/env"
-                ],
-                "name": "$params.env",
-                "outcome": "unusable",
-                "value": 5
-              }
-            ],
-            "message": "$params.env is 5, which isn't text",
-            "passed": false,
-            "requirement": "s",
-            "subject": {
-              "id": null,
-              "type": "scan"
-            }
-          },
-          {
-            "cause": "satisfied",
-            "check": "$unique_ids",
-            "inputs": [
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
               {
                 "locations": [],
-                "name": "repeated scan ids",
-                "value": []
+                "name": "subjects.scan.from",
+                "value": [
+                  "named by $params.env named by each of $params.required: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
               }
             ],
-            "passed": true,
+            "message": "subjects.scan.from: named by $params.env named by each of $params.required: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+            "passed": false,
             "requirement": "s",
             "subject": {
               "id": null,
@@ -8992,7 +8982,7 @@
     ]
   },
   {
-    "description": "a from line with a ref step before named by each of, when the object it leads to can't be read",
+    "description": "a from line with a ref step before named by each of, when the object it leads to can't be read, is written wrong, because a key can't hold another named by",
     "policy": {
       "ergo_spec": "{{spec}}",
       "requirements": {
@@ -9017,327 +9007,45 @@
     },
     "cases": [
       {
-        "description": "fails min_subjects as null when the object is null, and still makes a subject of each key",
+        "description": "is written wrong and says so under the subject's from, whatever the input holds",
         "rules": [
-          "subjects.sentence",
-          "path.null"
+          "sentence.path.dynamic.nested",
+          "sentence.subject.chain",
+          "subjects.from"
         ],
         "input": {
           "scans": {
             "prod": null
           }
         },
-        "status": {
-          "s": "not_met"
-        },
-        "compliant": false,
         "results": [
           {
-            "cause": "null",
-            "check": "$min_subjects",
-            "failures": [],
-            "inputs": [
-              {
-                "locations": [
-                  "/scans/prod"
-                ],
-                "name": "in-scope scan count",
-                "value": 1
-              },
-              {
-                "locations": [
-                  "/scans/prod"
-                ],
-                "name": "scans named by $params.env",
-                "outcome": "null",
-                "value": null
-              }
-            ],
-            "message": "scans.prod is null",
-            "passed": false,
-            "requirement": "s",
-            "subject": {
-              "id": null,
-              "type": "scan"
-            }
-          },
-          {
-            "cause": "satisfied",
-            "check": "$unique_ids",
+            "cause": "value",
+            "check": "$well_formed",
             "inputs": [
               {
                 "locations": [],
-                "name": "repeated scan ids",
-                "value": []
-              }
-            ],
-            "passed": true,
-            "requirement": "s",
-            "subject": {
-              "id": null,
-              "type": "scan"
-            }
-          },
-          {
-            "cause": "satisfied",
-            "check": "c",
-            "inputs": [
-              {
-                "locations": [
-                  "/scans/prod"
-                ],
-                "name": "x",
-                "value": null
-              }
-            ],
-            "passed": true,
-            "requirement": "s",
-            "subject": {
-              "id": "sast",
-              "type": "scan"
-            }
-          }
-        ]
-      },
-      {
-        "description": "fails min_subjects as unusable when the object is a list",
-        "rules": [
-          "subjects.sentence"
-        ],
-        "input": {
-          "scans": {
-            "prod": [
-              1
-            ]
-          }
-        },
-        "status": {
-          "s": "not_met"
-        },
-        "compliant": false,
-        "results": [
-          {
-            "cause": "unusable",
-            "check": "$min_subjects",
-            "failures": [],
-            "inputs": [
-              {
-                "locations": [
-                  "/scans/prod"
-                ],
-                "name": "in-scope scan count",
+                "name": "count(checks)",
                 "value": 1
               },
               {
-                "locations": [
-                  "/scans/prod"
-                ],
-                "name": "scans named by $params.env",
-                "outcome": "unusable",
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.scan.from",
                 "value": [
-                  1
+                  "named by $params.env named by each of $params.required: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
                 ]
               }
             ],
-            "message": "scans.prod is a list, but named by each of reads the keys of one object: make each item a subject and read the keys in it",
+            "message": "subjects.scan.from: named by $params.env named by each of $params.required: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
             "passed": false,
             "requirement": "s",
             "subject": {
               "id": null,
-              "type": "scan"
-            }
-          },
-          {
-            "cause": "satisfied",
-            "check": "$unique_ids",
-            "inputs": [
-              {
-                "locations": [],
-                "name": "repeated scan ids",
-                "value": []
-              }
-            ],
-            "passed": true,
-            "requirement": "s",
-            "subject": {
-              "id": null,
-              "type": "scan"
-            }
-          },
-          {
-            "cause": "satisfied",
-            "check": "c",
-            "inputs": [
-              {
-                "locations": [
-                  "/scans/prod"
-                ],
-                "name": "x",
-                "value": null
-              }
-            ],
-            "passed": true,
-            "requirement": "s",
-            "subject": {
-              "id": "sast",
-              "type": "scan"
-            }
-          }
-        ]
-      },
-      {
-        "description": "fails min_subjects as absent when the object is missing",
-        "rules": [
-          "subjects.sentence",
-          "path.absent"
-        ],
-        "input": {
-          "scans": {}
-        },
-        "status": {
-          "s": "not_met"
-        },
-        "compliant": false,
-        "results": [
-          {
-            "cause": "absent",
-            "check": "$min_subjects",
-            "failures": [],
-            "inputs": [
-              {
-                "locations": [
-                  "/scans"
-                ],
-                "name": "in-scope scan count",
-                "value": 1
-              },
-              {
-                "locations": [
-                  "/scans"
-                ],
-                "name": "scans named by $params.env",
-                "outcome": "absent",
-                "value": null
-              }
-            ],
-            "message": "scans.prod is missing",
-            "passed": false,
-            "requirement": "s",
-            "subject": {
-              "id": null,
-              "type": "scan"
-            }
-          },
-          {
-            "cause": "satisfied",
-            "check": "$unique_ids",
-            "inputs": [
-              {
-                "locations": [],
-                "name": "repeated scan ids",
-                "value": []
-              }
-            ],
-            "passed": true,
-            "requirement": "s",
-            "subject": {
-              "id": null,
-              "type": "scan"
-            }
-          },
-          {
-            "cause": "satisfied",
-            "check": "c",
-            "inputs": [
-              {
-                "locations": [
-                  "/scans"
-                ],
-                "name": "x",
-                "value": null
-              }
-            ],
-            "passed": true,
-            "requirement": "s",
-            "subject": {
-              "id": "sast",
-              "type": "scan"
-            }
-          }
-        ]
-      },
-      {
-        "description": "is met when the object is there",
-        "rules": [
-          "subjects.sentence",
-          "path.ref_step"
-        ],
-        "input": {
-          "scans": {
-            "prod": {
-              "sast": {
-                "name": "sast"
-              }
-            }
-          }
-        },
-        "status": {
-          "s": "met"
-        },
-        "compliant": true,
-        "results": [
-          {
-            "cause": "satisfied",
-            "check": "$min_subjects",
-            "inputs": [
-              {
-                "locations": [
-                  "/scans/prod/sast"
-                ],
-                "name": "in-scope scan count",
-                "value": 1
-              }
-            ],
-            "passed": true,
-            "requirement": "s",
-            "subject": {
-              "id": null,
-              "type": "scan"
-            }
-          },
-          {
-            "cause": "satisfied",
-            "check": "$unique_ids",
-            "inputs": [
-              {
-                "locations": [],
-                "name": "repeated scan ids",
-                "value": []
-              }
-            ],
-            "passed": true,
-            "requirement": "s",
-            "subject": {
-              "id": null,
-              "type": "scan"
-            }
-          },
-          {
-            "cause": "satisfied",
-            "check": "c",
-            "inputs": [
-              {
-                "locations": [
-                  "/scans/prod/sast"
-                ],
-                "name": "x",
-                "value": null
-              }
-            ],
-            "passed": true,
-            "requirement": "s",
-            "subject": {
-              "id": "sast",
               "type": "scan"
             }
           }
@@ -19899,7 +19607,7 @@
     ]
   },
   {
-    "description": "a from line that reads a key named by a param before naming each subject",
+    "description": "a from line that reads a key named by a param before naming each subject, is written wrong, because a key can't hold another named by",
     "policy": {
       "ergo_spec": "{{spec}}",
       "subjects": {
@@ -19925,8 +19633,12 @@
     },
     "cases": [
       {
-        "description": "is written correctly and gives one subject per listed key under the key the param names",
-        "rules": ["sentence.path.dynamic", "sentence.path.keys", "subjects.sentence"],
+        "description": "is written wrong and says so under the subject's from, whatever the input holds",
+        "rules": [
+          "sentence.path.dynamic.nested",
+          "sentence.subject.chain",
+          "subjects.from"
+        ],
         "input": {
           "settings": {
             "security": {
@@ -19944,18 +19656,9 @@
             }
           }
         },
-        "requirements": {
-          "s": {
-            "status": "not_met",
-            "subjects": {
-              "matching": 2,
-              "total": 2
-            }
-          }
-        },
         "results": [
           {
-            "cause": "satisfied",
+            "cause": "value",
             "check": "$well_formed",
             "inputs": [
               {
@@ -19967,111 +19670,20 @@
                 "locations": [],
                 "name": "require",
                 "value": "every"
-              }
-            ],
-            "passed": true,
-            "requirement": "s",
-            "subject": {
-              "id": null,
-              "type": "setting"
-            }
-          },
-          {
-            "cause": "satisfied",
-            "check": "$min_subjects",
-            "inputs": [
-              {
-                "locations": [
-                  "/settings/security/mfa",
-                  "/settings/security/sso"
-                ],
-                "name": "in-scope setting count",
-                "value": 2
-              }
-            ],
-            "passed": true,
-            "requirement": "s",
-            "subject": {
-              "id": null,
-              "type": "setting"
-            }
-          },
-          {
-            "cause": "satisfied",
-            "check": "$unique_ids",
-            "inputs": [
+              },
               {
                 "locations": [],
-                "name": "repeated setting ids",
-                "value": []
+                "name": "subjects.setting.from",
+                "value": [
+                  "named by $params.group named by each of $params.names: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
               }
             ],
-            "passed": true,
-            "requirement": "s",
-            "subject": {
-              "id": null,
-              "type": "setting"
-            }
-          },
-          {
-            "cause": "satisfied",
-            "check": "c",
-            "inputs": [
-              {
-                "locations": [
-                  "/settings/security/mfa/enabled"
-                ],
-                "name": "enabled",
-                "value": true
-              }
-            ],
-            "passed": true,
-            "requirement": "s",
-            "subject": {
-              "id": "mfa",
-              "type": "setting"
-            }
-          },
-          {
-            "cause": "value",
-            "check": "c",
-            "failures": [
-              {
-                "cause": "value",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/settings/security/sso/enabled"
-                    ],
-                    "name": "enabled",
-                    "outcome": "usable",
-                    "value": false
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/s/checks/c"
-                ],
-                "message": "enabled is false",
-                "name": "enabled is true"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/settings/security/sso/enabled"
-                ],
-                "name": "enabled",
-                "outcome": "usable",
-                "value": false
-              }
-            ],
-            "message": "enabled is false",
+            "message": "subjects.setting.from: named by $params.group named by each of $params.names: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": "sso",
+              "id": null,
               "type": "setting"
             }
           }
@@ -32685,7 +32297,7 @@
     ]
   },
   {
-    "description": "a from line with named by each of, when a ref before the list can't be read",
+    "description": "a from line with named by each of, when a ref before the list can't be read, is written wrong, because a key can't hold another named by",
     "policy": {
       "ergo_spec": "{{spec}}",
       "requirements": {
@@ -32908,13 +32520,11 @@
     },
     "cases": [
       {
-        "description": "the path is read before the list, so a ref in it that is missing, null or not a string decides the cause, absent, null or unusable, even with min_subjects 0 and whatever the list holds, and only a string ref leaves the cause to the list: a missing list gives absent, a null one null, a number unusable, and a list of strings makes each key a subject",
+        "description": "is written wrong and says so under the subject's from, whatever the input holds",
         "rules": [
-          "subjects.sentence",
-          "path.ref_step",
-          "value.ref",
-          "subjects.sentence.keys.list",
-          "subjects.sentence.keys.order"
+          "sentence.path.dynamic.nested",
+          "sentence.subject.chain",
+          "subjects.from"
         ],
         "input": {
           "scans": {
@@ -32925,49 +32535,30 @@
             }
           }
         },
-        "status": {
-          "missing env, list keys": "not_met",
-          "missing env, missing keys": "not_met",
-          "missing env, null keys": "not_met",
-          "missing env, number keys": "not_met",
-          "null env, list keys": "not_met",
-          "null env, missing keys": "not_met",
-          "null env, null keys": "not_met",
-          "null env, number keys": "not_met",
-          "number env, list keys": "not_met",
-          "number env, missing keys": "not_met",
-          "number env, null keys": "not_met",
-          "number env, number keys": "not_met",
-          "object env, list keys": "not_met",
-          "object env, missing keys": "not_met",
-          "object env, null keys": "not_met",
-          "object env, number keys": "not_met",
-          "string env, list keys": "not_met",
-          "string env, missing keys": "not_met",
-          "string env, null keys": "not_met",
-          "string env, number keys": "not_met"
-        },
         "results": [
           {
-            "cause": "absent",
-            "check": "$min_subjects",
-            "failures": [],
+            "cause": "value",
+            "check": "$well_formed",
             "inputs": [
               {
                 "locations": [],
-                "name": "in-scope missing env, list keys count",
-                "value": 0
+                "name": "count(checks)",
+                "value": 1
               },
               {
-                "locations": [
-                  "$params:"
-                ],
-                "name": "$params.em",
-                "outcome": "absent",
-                "value": null
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.\"missing env, list keys\".from",
+                "value": [
+                  "named by $params.em named by each of $params.kl: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
               }
             ],
-            "message": "$params.em is missing",
+            "message": "subjects.\"missing env, list keys\".from: named by $params.em named by each of $params.kl: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
             "passed": false,
             "requirement": "missing env, list keys",
             "subject": {
@@ -32976,25 +32567,28 @@
             }
           },
           {
-            "cause": "absent",
-            "check": "$min_subjects",
-            "failures": [],
+            "cause": "value",
+            "check": "$well_formed",
             "inputs": [
               {
                 "locations": [],
-                "name": "in-scope missing env, missing keys count",
-                "value": 0
+                "name": "count(checks)",
+                "value": 1
               },
               {
-                "locations": [
-                  "$params:"
-                ],
-                "name": "$params.em",
-                "outcome": "absent",
-                "value": null
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.\"missing env, missing keys\".from",
+                "value": [
+                  "named by $params.em named by each of $params.km: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
               }
             ],
-            "message": "$params.em is missing; $params.km is missing",
+            "message": "subjects.\"missing env, missing keys\".from: named by $params.em named by each of $params.km: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
             "passed": false,
             "requirement": "missing env, missing keys",
             "subject": {
@@ -33003,25 +32597,28 @@
             }
           },
           {
-            "cause": "absent",
-            "check": "$min_subjects",
-            "failures": [],
+            "cause": "value",
+            "check": "$well_formed",
             "inputs": [
               {
                 "locations": [],
-                "name": "in-scope missing env, null keys count",
-                "value": 0
+                "name": "count(checks)",
+                "value": 1
               },
               {
-                "locations": [
-                  "$params:"
-                ],
-                "name": "$params.em",
-                "outcome": "absent",
-                "value": null
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.\"missing env, null keys\".from",
+                "value": [
+                  "named by $params.em named by each of $params.kz: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
               }
             ],
-            "message": "$params.em is missing",
+            "message": "subjects.\"missing env, null keys\".from: named by $params.em named by each of $params.kz: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
             "passed": false,
             "requirement": "missing env, null keys",
             "subject": {
@@ -33030,25 +32627,28 @@
             }
           },
           {
-            "cause": "absent",
-            "check": "$min_subjects",
-            "failures": [],
+            "cause": "value",
+            "check": "$well_formed",
             "inputs": [
               {
                 "locations": [],
-                "name": "in-scope missing env, number keys count",
-                "value": 0
+                "name": "count(checks)",
+                "value": 1
               },
               {
-                "locations": [
-                  "$params:"
-                ],
-                "name": "$params.em",
-                "outcome": "absent",
-                "value": null
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.\"missing env, number keys\".from",
+                "value": [
+                  "named by $params.em named by each of $params.kn: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
               }
             ],
-            "message": "$params.em is missing",
+            "message": "subjects.\"missing env, number keys\".from: named by $params.em named by each of $params.kn: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
             "passed": false,
             "requirement": "missing env, number keys",
             "subject": {
@@ -33057,25 +32657,28 @@
             }
           },
           {
-            "cause": "null",
-            "check": "$min_subjects",
-            "failures": [],
+            "cause": "value",
+            "check": "$well_formed",
             "inputs": [
               {
                 "locations": [],
-                "name": "in-scope null env, list keys count",
-                "value": 0
+                "name": "count(checks)",
+                "value": 1
               },
               {
-                "locations": [
-                  "$params:/ez"
-                ],
-                "name": "$params.ez",
-                "outcome": "null",
-                "value": null
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.\"null env, list keys\".from",
+                "value": [
+                  "named by $params.ez named by each of $params.kl: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
               }
             ],
-            "message": "$params.ez is null",
+            "message": "subjects.\"null env, list keys\".from: named by $params.ez named by each of $params.kl: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
             "passed": false,
             "requirement": "null env, list keys",
             "subject": {
@@ -33084,25 +32687,28 @@
             }
           },
           {
-            "cause": "null",
-            "check": "$min_subjects",
-            "failures": [],
+            "cause": "value",
+            "check": "$well_formed",
             "inputs": [
               {
                 "locations": [],
-                "name": "in-scope null env, missing keys count",
-                "value": 0
+                "name": "count(checks)",
+                "value": 1
               },
               {
-                "locations": [
-                  "$params:/ez"
-                ],
-                "name": "$params.ez",
-                "outcome": "null",
-                "value": null
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.\"null env, missing keys\".from",
+                "value": [
+                  "named by $params.ez named by each of $params.km: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
               }
             ],
-            "message": "$params.ez is null",
+            "message": "subjects.\"null env, missing keys\".from: named by $params.ez named by each of $params.km: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
             "passed": false,
             "requirement": "null env, missing keys",
             "subject": {
@@ -33111,25 +32717,28 @@
             }
           },
           {
-            "cause": "null",
-            "check": "$min_subjects",
-            "failures": [],
+            "cause": "value",
+            "check": "$well_formed",
             "inputs": [
               {
                 "locations": [],
-                "name": "in-scope null env, null keys count",
-                "value": 0
+                "name": "count(checks)",
+                "value": 1
               },
               {
-                "locations": [
-                  "$params:/ez"
-                ],
-                "name": "$params.ez",
-                "outcome": "null",
-                "value": null
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.\"null env, null keys\".from",
+                "value": [
+                  "named by $params.ez named by each of $params.kz: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
               }
             ],
-            "message": "$params.ez is null; $params.kz is null",
+            "message": "subjects.\"null env, null keys\".from: named by $params.ez named by each of $params.kz: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
             "passed": false,
             "requirement": "null env, null keys",
             "subject": {
@@ -33138,25 +32747,28 @@
             }
           },
           {
-            "cause": "null",
-            "check": "$min_subjects",
-            "failures": [],
+            "cause": "value",
+            "check": "$well_formed",
             "inputs": [
               {
                 "locations": [],
-                "name": "in-scope null env, number keys count",
-                "value": 0
+                "name": "count(checks)",
+                "value": 1
               },
               {
-                "locations": [
-                  "$params:/ez"
-                ],
-                "name": "$params.ez",
-                "outcome": "null",
-                "value": null
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.\"null env, number keys\".from",
+                "value": [
+                  "named by $params.ez named by each of $params.kn: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
               }
             ],
-            "message": "$params.ez is null",
+            "message": "subjects.\"null env, number keys\".from: named by $params.ez named by each of $params.kn: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
             "passed": false,
             "requirement": "null env, number keys",
             "subject": {
@@ -33165,25 +32777,28 @@
             }
           },
           {
-            "cause": "unusable",
-            "check": "$min_subjects",
-            "failures": [],
+            "cause": "value",
+            "check": "$well_formed",
             "inputs": [
               {
                 "locations": [],
-                "name": "in-scope number env, list keys count",
-                "value": 0
+                "name": "count(checks)",
+                "value": 1
               },
               {
-                "locations": [
-                  "$params:/en"
-                ],
-                "name": "$params.en",
-                "outcome": "unusable",
-                "value": 1
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.\"number env, list keys\".from",
+                "value": [
+                  "named by $params.en named by each of $params.kl: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
               }
             ],
-            "message": "$params.en is 1, which isn't text",
+            "message": "subjects.\"number env, list keys\".from: named by $params.en named by each of $params.kl: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
             "passed": false,
             "requirement": "number env, list keys",
             "subject": {
@@ -33192,25 +32807,28 @@
             }
           },
           {
-            "cause": "unusable",
-            "check": "$min_subjects",
-            "failures": [],
+            "cause": "value",
+            "check": "$well_formed",
             "inputs": [
               {
                 "locations": [],
-                "name": "in-scope number env, missing keys count",
-                "value": 0
+                "name": "count(checks)",
+                "value": 1
               },
               {
-                "locations": [
-                  "$params:/en"
-                ],
-                "name": "$params.en",
-                "outcome": "unusable",
-                "value": 1
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.\"number env, missing keys\".from",
+                "value": [
+                  "named by $params.en named by each of $params.km: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
               }
             ],
-            "message": "$params.en is 1, which isn't text",
+            "message": "subjects.\"number env, missing keys\".from: named by $params.en named by each of $params.km: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
             "passed": false,
             "requirement": "number env, missing keys",
             "subject": {
@@ -33219,25 +32837,28 @@
             }
           },
           {
-            "cause": "unusable",
-            "check": "$min_subjects",
-            "failures": [],
+            "cause": "value",
+            "check": "$well_formed",
             "inputs": [
               {
                 "locations": [],
-                "name": "in-scope number env, null keys count",
-                "value": 0
+                "name": "count(checks)",
+                "value": 1
               },
               {
-                "locations": [
-                  "$params:/en"
-                ],
-                "name": "$params.en",
-                "outcome": "unusable",
-                "value": 1
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.\"number env, null keys\".from",
+                "value": [
+                  "named by $params.en named by each of $params.kz: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
               }
             ],
-            "message": "$params.en is 1, which isn't text",
+            "message": "subjects.\"number env, null keys\".from: named by $params.en named by each of $params.kz: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
             "passed": false,
             "requirement": "number env, null keys",
             "subject": {
@@ -33246,25 +32867,28 @@
             }
           },
           {
-            "cause": "unusable",
-            "check": "$min_subjects",
-            "failures": [],
+            "cause": "value",
+            "check": "$well_formed",
             "inputs": [
               {
                 "locations": [],
-                "name": "in-scope number env, number keys count",
-                "value": 0
+                "name": "count(checks)",
+                "value": 1
               },
               {
-                "locations": [
-                  "$params:/en"
-                ],
-                "name": "$params.en",
-                "outcome": "unusable",
-                "value": 1
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.\"number env, number keys\".from",
+                "value": [
+                  "named by $params.en named by each of $params.kn: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
               }
             ],
-            "message": "$params.en is 1, which isn't text; $params.kn is 1, which isn't a list of text",
+            "message": "subjects.\"number env, number keys\".from: named by $params.en named by each of $params.kn: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
             "passed": false,
             "requirement": "number env, number keys",
             "subject": {
@@ -33273,27 +32897,28 @@
             }
           },
           {
-            "cause": "unusable",
-            "check": "$min_subjects",
-            "failures": [],
+            "cause": "value",
+            "check": "$well_formed",
             "inputs": [
               {
                 "locations": [],
-                "name": "in-scope object env, list keys count",
-                "value": 0
+                "name": "count(checks)",
+                "value": 1
               },
               {
-                "locations": [
-                  "$params:/eo"
-                ],
-                "name": "$params.eo",
-                "outcome": "unusable",
-                "value": {
-                  "x": 1
-                }
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.\"object env, list keys\".from",
+                "value": [
+                  "named by $params.eo named by each of $params.kl: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
               }
             ],
-            "message": "$params.eo is {\"x\": 1}, which isn't text",
+            "message": "subjects.\"object env, list keys\".from: named by $params.eo named by each of $params.kl: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
             "passed": false,
             "requirement": "object env, list keys",
             "subject": {
@@ -33302,27 +32927,28 @@
             }
           },
           {
-            "cause": "unusable",
-            "check": "$min_subjects",
-            "failures": [],
+            "cause": "value",
+            "check": "$well_formed",
             "inputs": [
               {
                 "locations": [],
-                "name": "in-scope object env, missing keys count",
-                "value": 0
+                "name": "count(checks)",
+                "value": 1
               },
               {
-                "locations": [
-                  "$params:/eo"
-                ],
-                "name": "$params.eo",
-                "outcome": "unusable",
-                "value": {
-                  "x": 1
-                }
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.\"object env, missing keys\".from",
+                "value": [
+                  "named by $params.eo named by each of $params.km: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
               }
             ],
-            "message": "$params.eo is {\"x\": 1}, which isn't text",
+            "message": "subjects.\"object env, missing keys\".from: named by $params.eo named by each of $params.km: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
             "passed": false,
             "requirement": "object env, missing keys",
             "subject": {
@@ -33331,27 +32957,28 @@
             }
           },
           {
-            "cause": "unusable",
-            "check": "$min_subjects",
-            "failures": [],
+            "cause": "value",
+            "check": "$well_formed",
             "inputs": [
               {
                 "locations": [],
-                "name": "in-scope object env, null keys count",
-                "value": 0
+                "name": "count(checks)",
+                "value": 1
               },
               {
-                "locations": [
-                  "$params:/eo"
-                ],
-                "name": "$params.eo",
-                "outcome": "unusable",
-                "value": {
-                  "x": 1
-                }
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.\"object env, null keys\".from",
+                "value": [
+                  "named by $params.eo named by each of $params.kz: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
               }
             ],
-            "message": "$params.eo is {\"x\": 1}, which isn't text",
+            "message": "subjects.\"object env, null keys\".from: named by $params.eo named by each of $params.kz: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
             "passed": false,
             "requirement": "object env, null keys",
             "subject": {
@@ -33360,27 +32987,28 @@
             }
           },
           {
-            "cause": "unusable",
-            "check": "$min_subjects",
-            "failures": [],
+            "cause": "value",
+            "check": "$well_formed",
             "inputs": [
               {
                 "locations": [],
-                "name": "in-scope object env, number keys count",
-                "value": 0
+                "name": "count(checks)",
+                "value": 1
               },
               {
-                "locations": [
-                  "$params:/eo"
-                ],
-                "name": "$params.eo",
-                "outcome": "unusable",
-                "value": {
-                  "x": 1
-                }
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.\"object env, number keys\".from",
+                "value": [
+                  "named by $params.eo named by each of $params.kn: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
               }
             ],
-            "message": "$params.eo is {\"x\": 1}, which isn't text; $params.kn is 1, which isn't a list of text",
+            "message": "subjects.\"object env, number keys\".from: named by $params.eo named by each of $params.kn: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
             "passed": false,
             "requirement": "object env, number keys",
             "subject": {
@@ -33389,27 +33017,28 @@
             }
           },
           {
-            "cause": "absent",
-            "check": "$min_subjects",
-            "failures": [],
+            "cause": "value",
+            "check": "$well_formed",
             "inputs": [
               {
-                "locations": [
-                  "/scans"
-                ],
-                "name": "in-scope string env, list keys count",
+                "locations": [],
+                "name": "count(checks)",
                 "value": 1
               },
               {
-                "locations": [
-                  "/scans"
-                ],
-                "name": "scans named by $params.es",
-                "outcome": "absent",
-                "value": null
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.\"string env, list keys\".from",
+                "value": [
+                  "named by $params.es named by each of $params.kl: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
               }
             ],
-            "message": "scans.nope is missing",
+            "message": "subjects.\"string env, list keys\".from: named by $params.es named by each of $params.kl: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
             "passed": false,
             "requirement": "string env, list keys",
             "subject": {
@@ -33418,25 +33047,28 @@
             }
           },
           {
-            "cause": "absent",
-            "check": "$min_subjects",
-            "failures": [],
+            "cause": "value",
+            "check": "$well_formed",
             "inputs": [
               {
                 "locations": [],
-                "name": "in-scope string env, missing keys count",
-                "value": 0
+                "name": "count(checks)",
+                "value": 1
               },
               {
-                "locations": [
-                  "/scans"
-                ],
-                "name": "scans named by $params.es",
-                "outcome": "absent",
-                "value": null
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.\"string env, missing keys\".from",
+                "value": [
+                  "named by $params.es named by each of $params.km: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
               }
             ],
-            "message": "$params.km is missing",
+            "message": "subjects.\"string env, missing keys\".from: named by $params.es named by each of $params.km: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
             "passed": false,
             "requirement": "string env, missing keys",
             "subject": {
@@ -33445,25 +33077,28 @@
             }
           },
           {
-            "cause": "null",
-            "check": "$min_subjects",
-            "failures": [],
+            "cause": "value",
+            "check": "$well_formed",
             "inputs": [
               {
                 "locations": [],
-                "name": "in-scope string env, null keys count",
-                "value": 0
+                "name": "count(checks)",
+                "value": 1
               },
               {
-                "locations": [
-                  "/scans"
-                ],
-                "name": "scans named by $params.es",
-                "outcome": "absent",
-                "value": null
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.\"string env, null keys\".from",
+                "value": [
+                  "named by $params.es named by each of $params.kz: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
               }
             ],
-            "message": "$params.kz is null",
+            "message": "subjects.\"string env, null keys\".from: named by $params.es named by each of $params.kz: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
             "passed": false,
             "requirement": "string env, null keys",
             "subject": {
@@ -33472,73 +33107,33 @@
             }
           },
           {
-            "cause": "unusable",
-            "check": "$min_subjects",
-            "failures": [],
+            "cause": "value",
+            "check": "$well_formed",
             "inputs": [
               {
                 "locations": [],
-                "name": "in-scope string env, number keys count",
-                "value": 0
+                "name": "count(checks)",
+                "value": 1
               },
               {
-                "locations": [
-                  "/scans"
-                ],
-                "name": "scans named by $params.es",
-                "outcome": "absent",
-                "value": null
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.\"string env, number keys\".from",
+                "value": [
+                  "named by $params.es named by each of $params.kn: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
               }
             ],
-            "message": "$params.kn is 1, which isn't a list of text",
+            "message": "subjects.\"string env, number keys\".from: named by $params.es named by each of $params.kn: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
             "passed": false,
             "requirement": "string env, number keys",
             "subject": {
               "id": null,
               "type": "string env, number keys"
-            }
-          },
-          {
-            "cause": "absent",
-            "check": "c",
-            "failures": [
-              {
-                "cause": "absent",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/scans"
-                    ],
-                    "name": "v",
-                    "outcome": "absent",
-                    "value": null
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/string env, list keys/checks/c"
-                ],
-                "message": "v is missing",
-                "name": "v is 1"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/scans"
-                ],
-                "name": "v",
-                "outcome": "absent",
-                "value": null
-              }
-            ],
-            "message": "v is missing",
-            "passed": false,
-            "requirement": "string env, list keys",
-            "subject": {
-              "id": "a",
-              "type": "string env, list keys"
             }
           }
         ]
@@ -36131,7 +35726,7 @@
     ]
   },
   {
-    "description": "a from line that reads the params, things named by $params.env named by each of $params.ks, with params as a number",
+    "description": "a from line that reads the params, things named by $params.env named by each of $params.ks, with params as a number, is written wrong, because a key can't hold another named by",
     "policy": {
       "ergo_spec": "{{spec}}",
       "requirements": {
@@ -36151,8 +35746,12 @@
     "params": 3,
     "cases": [
       {
-        "description": "makes no subjects and fails $min_subjects as unusable, naming the params",
-        "rules": ["path.start", "message.from", "subjects.sentence"],
+        "description": "is written wrong and says so under the subject's from, whatever the input holds",
+        "rules": [
+          "sentence.path.dynamic.nested",
+          "sentence.subject.chain",
+          "subjects.from"
+        ],
         "input": {
           "things": {
             "prod": {
@@ -36164,32 +35763,28 @@
         },
         "results": [
           {
-            "cause": "unusable",
-            "check": "$min_subjects",
-            "failures": [],
+            "cause": "value",
+            "check": "$well_formed",
             "inputs": [
               {
                 "locations": [],
-                "name": "in-scope s count",
-                "value": 0
+                "name": "count(checks)",
+                "value": 1
               },
               {
                 "locations": [],
-                "name": "$params",
-                "value": [
-                  "not an object"
-                ]
+                "name": "require",
+                "value": "every"
               },
               {
-                "locations": [
-                  "$params:"
-                ],
-                "name": "$params.env",
-                "outcome": "unusable",
-                "value": null
+                "locations": [],
+                "name": "subjects.s.from",
+                "value": [
+                  "named by $params.env named by each of $params.ks: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
               }
             ],
-            "message": "$params is 3, which isn't an object",
+            "message": "subjects.s.from: named by $params.env named by each of $params.ks: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
             "passed": false,
             "requirement": "r",
             "subject": {

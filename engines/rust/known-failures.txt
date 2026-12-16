@@ -560,6 +560,8 @@ parts / a param on the right side of a whose with plus / reads the param, and no
 parts / the same check written with an alias and with the path it stands for / gives the same rows when the part is missing, null or a string
 requirements / a child subject of the whole input when it is a list / reads the child under each item, though the items aren't all of one type
 requirements / a from line that is named by a key of a param, a path of two names / reads the key at $params.k.x, which is a, and names the line as written in both expressions
+requirements / a from line that is named by a param and then picks a position, which is a key with a written position / reads the key at the first item of $params.k, so the object under it is the subject
+requirements / a from line that is named by a param and then picks a position, with the param as text / fails min_subjects as unusable because a position needs a list, so the old reading of a text param no longer finds a subject
 requirements / a from line that is named by a param twice, is written wrong, because a key can't hold another named by / is written wrong and says so under the subject's from
 row_parts / a count of and a sum of on a for line name the items they can't read under the item of the for line / items named through the alias, an inner list that is missing, a sentence that doesn't read the alias, and a second list
 row_parts / a count whose reads a null root through a key the item holds at key.z, a path of two names, says the root once on the assertion and each item that can't give the key as an entry / the root is null, one item has no key.z and one has a null key
@@ -672,16 +674,17 @@ subjects / a child subject whose from starts with a position / fails min_subject
 subjects / a child subject whose from starts with a position / fails min_subjects as absent when the parent is null
 subjects / a child subject whose from starts with a position / fails min_subjects as unusable when the parent is a string
 subjects / a from line that is $input[0].y, over a list input / fails min_subjects when the input is an empty list
+subjects / a from line that reads a key named by a param before naming each subject, is written wrong, because a key can't hold another named by / is written wrong and says so under the subject's from, whatever the input holds
 subjects / a from line that reads a whole input that is text / still fails min_subjects as unusable
+subjects / a from line that reads the params, things named by $params.env named by each of $params.ks, with params as a number, is written wrong, because a key can't hold another named by / is written wrong and says so under the subject's from, whatever the input holds
 subjects / a from line that starts at a list input and goes on to named by each of / fails min_subjects as unusable and names the input as the list
 subjects / a from line that starts at a list input read through a position, whose items mix types / names the items from $input
 subjects / a from line with a position whose items mix types / names the items by the path as written
-subjects / a from line with a ref step before named by each of, when the object it leads to can't be read / fails min_subjects as absent when the object is missing
-subjects / a from line with a ref step before named by each of, when the object it leads to can't be read / fails min_subjects as null when the object is null, and still makes a subject of each key
-subjects / a from line with a ref step before named by each of, when the object it leads to can't be read / fails min_subjects as unusable when the object is a list
+subjects / a from line with a ref step before named by each of, when the object it leads to can't be read, is written wrong, because a key can't hold another named by / is written wrong and says so under the subject's from, whatever the input holds
+subjects / a from line with a ref step that can't be used before named by each of, is written wrong, because a key can't hold another named by / is written wrong and says so under the subject's from, whatever the input holds
 subjects / a from line with more than one name that meets a list without every / fails min_subjects as unusable when the list is at the end
 subjects / a from line with named by each of an empty list, over a list / still names the list and points to a child subject
-subjects / a from line with named by each of, when a ref before the list can't be read / the path is read before the list, so a ref in it that is missing, null or not a string decides the cause, absent, null or unusable, even with min_subjects 0 and whatever the list holds, and only a string ref leaves the cause to the list: a missing list gives absent, a null one null, a number unusable, and a list of strings makes each key a subject
+subjects / a from line with named by each of, when a ref before the list can't be read, is written wrong, because a key can't hold another named by / is written wrong and says so under the subject's from, whatever the input holds
 subjects / a from line with named by each of, when the object it names keys of can't be read / fails min_subjects as absent when the object is missing, and still makes a subject of each key, so the requirement can't be met
 subjects / a from line with named by each of, when the object it names keys of can't be read / fails min_subjects as null when the object is null, and still makes a subject of each key
 subjects / a from line with named by each of, when the object it names keys of can't be read / fails min_subjects as unusable when the object is a list, and still makes a subject of each key

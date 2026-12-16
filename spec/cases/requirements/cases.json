@@ -1515,7 +1515,7 @@
     "cases": [
       {
         "description": "is written wrong and says so under the subject's from",
-        "rules": ["sentence.path.dynamic.nested", "subjects.from"],
+        "rules": ["sentence.path.dynamic.nested", "sentence.subject.chain", "subjects.from"],
         "input": {"a": {"b": [{"id": 1}]}},
         "results": [
           {
@@ -1536,11 +1536,11 @@
                 "locations": [],
                 "name": "subjects.s.from",
                 "value": [
-                  "named by $params.k named by $params.j: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\""
+                  "named by $params.k named by $params.j: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
                 ]
               }
             ],
-            "message": "subjects.s.from: named by $params.k named by $params.j: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+            "message": "subjects.s.from: named by $params.k named by $params.j: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -1647,29 +1647,59 @@
     ]
   },
   {
-    "description": "a from line that is named by a param and then picks a position",
-    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "$input named by $params.k[0]", "identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "s exists"}}}},
-    "params": {"k": ["a"]},
+    "description": "a from line that is named by a param and then picks a position, which is a key with a written position",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "s": {
+          "from": "$input named by $params.k[0]",
+          "identified_by": "its location"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "s",
+          "checks": {
+            "c": "s exists"
+          }
+        }
+      }
+    },
+    "params": {
+      "k": [
+        "a"
+      ]
+    },
     "cases": [
       {
-        "description": "names the whole line in both expressions",
-        "rules": ["added.text", "subjects.from"],
-        "input": {"a": [{"id": 1}]},
-        "expressions": {"r": {"$min_subjects": "count(matching(item 1 of $input named by $params.k)) >= 1", "$unique_ids": "count(missing(ids(item 1 of $input named by $params.k))) + count(repeated(ids(item 1 of $input named by $params.k))) == 0"}},
+        "description": "reads the key at the first item of $params.k, so the object under it is the subject",
+        "rules": [
+          "sentence.path.brackets",
+          "sentence.path.dynamic",
+          "subjects.from"
+        ],
+        "input": {
+          "a": {
+            "id": 1
+          }
+        },
+        "expressions": {
+          "r": {
+            "$min_subjects": "count(matching($input named by item 1 of $params.k)) >= 1",
+            "$unique_ids": "count(missing(ids($input named by item 1 of $params.k))) + count(repeated(ids($input named by item 1 of $params.k))) == 0"
+          }
+        },
         "results": [
           {
             "cause": "satisfied",
-            "check": "$well_formed",
+            "check": "$min_subjects",
             "inputs": [
               {
-                "locations": [],
-                "name": "count(checks)",
+                "locations": [
+                  "/a"
+                ],
+                "name": "in-scope s count",
                 "value": 1
-              },
-              {
-                "locations": [],
-                "name": "require",
-                "value": "every"
               }
             ],
             "passed": true,
@@ -1679,6 +1709,67 @@
               "type": "s"
             }
           },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/a"
+                ],
+                "name": "s",
+                "value": {
+                  "id": 1
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "/a",
+              "type": "s"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a from line that is named by a param and then picks a position, with the param as text",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "s": {
+          "from": "$input named by $params.k[0]",
+          "identified_by": "its location"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "s",
+          "checks": {
+            "c": "s exists"
+          }
+        }
+      }
+    },
+    "params": {
+      "k": "a"
+    },
+    "cases": [
+      {
+        "description": "fails min_subjects as unusable because a position needs a list, so the old reading of a text param no longer finds a subject",
+        "rules": [
+          "sentence.path.brackets",
+          "path.unusable",
+          "subjects.from.unreadable"
+        ],
+        "input": {
+          "a": {
+            "id": 1
+          }
+        },
+        "results": [
           {
             "cause": "unusable",
             "check": "$min_subjects",
@@ -1695,13 +1786,78 @@
                 ],
                 "name": "$params.k",
                 "outcome": "unusable",
-                "value": [
-                  "a"
-                ]
+                "value": "a"
               }
             ],
-            "message": "$params.k is [\"a\"], which isn't text",
+            "message": "$params.k is \"a\", which isn't a list",
             "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a from line that picks the first item of what a named by finds",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "s": {
+          "from": "first of $input named by $params.k",
+          "identified_by": "its location"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "s",
+          "checks": {
+            "c": "s exists"
+          }
+        }
+      }
+    },
+    "params": {
+      "k": "a"
+    },
+    "cases": [
+      {
+        "description": "is the old meaning of a position after the key: the key is read first, then the first item of the list it finds is the subject",
+        "rules": [
+          "sentence.path.index",
+          "sentence.path.dynamic",
+          "subjects.from"
+        ],
+        "input": {
+          "a": [
+            {
+              "id": 1
+            }
+          ]
+        },
+        "expressions": {
+          "r": {
+            "$min_subjects": "count(matching(item 1 of $input named by $params.k)) >= 1",
+            "$unique_ids": "count(missing(ids(item 1 of $input named by $params.k))) + count(repeated(ids(item 1 of $input named by $params.k))) == 0"
+          }
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$min_subjects",
+            "inputs": [
+              {
+                "locations": [
+                  "/a/0"
+                ],
+                "name": "in-scope s count",
+                "value": 1
+              }
+            ],
+            "passed": true,
             "requirement": "r",
             "subject": {
               "id": null,
@@ -1710,18 +1866,22 @@
           },
           {
             "cause": "satisfied",
-            "check": "$unique_ids",
+            "check": "c",
             "inputs": [
               {
-                "locations": [],
-                "name": "repeated s ids",
-                "value": []
+                "locations": [
+                  "/a/0"
+                ],
+                "name": "s",
+                "value": {
+                  "id": 1
+                }
               }
             ],
             "passed": true,
             "requirement": "r",
             "subject": {
-              "id": null,
+              "id": "/a/0",
               "type": "s"
             }
           }
