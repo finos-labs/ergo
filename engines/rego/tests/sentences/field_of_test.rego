@@ -160,7 +160,7 @@ test_a_named_by_in_front_of_a_list_with_a_whose_runs if {
 		`some m named by $params.k of tests whose kind is "unit" is 1`,
 		`every m named by $input.k of tests whose kind is "unit", if any, is 1`,
 		`every m[key] of tests whose kind is "unit" is 1`,
-		`every m[$params.k].v of tests whose kind is "unit" is 1`,
+		`every m[$params.k] of tests whose kind is "unit" is 1`,
 		`every m named by key that exists of tests whose kind is "unit", if any, is 1`,
 		`every m that is not n named by $input.k of tests whose kind is "unit" is 1`,
 		`every m that is in $params.ls[$params.k] of tests whose kind is "unit" is 1`,

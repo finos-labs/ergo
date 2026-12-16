@@ -1640,6 +1640,18 @@ fn the_path_of_a_from_line_that_a_step_after_a_reference_in_brackets_is_said_in_
 }
 
 #[test]
+fn a_reference_in_brackets_and_positions_before_named_by_each_of_is_a_key_that_holds_another_named_by()
+ {
+    assert_eq!(
+        from_problems(&from("y[$params.a][0] named by each of $params.l")),
+        vec![
+            format!("named by $params.a named by each of $params.l{NESTED_FROM}"),
+            "y[$params.a][0]: nothing can follow [$params.a], which looks up a key: name the lookup as a part or on a for line".to_string(),
+        ]
+    );
+}
+
+#[test]
 fn a_reference_in_brackets_before_named_by_each_of_is_a_key_that_holds_another_named_by() {
     assert_eq!(
         from_problems(&from("y[env] named by each of $params.l")),
