@@ -711,11 +711,21 @@ _p_named_by_problems(lines, ftext, aliases, subject) := _p_part_key_problems(lin
 
 _p_long_key_problems(lines, ftext, subject) := {_p_long_key_text(ref) |
 	some line in lines
-	is_string(line)
+	_p_may_hold_a_key(line)
 	some ref in _p_long_keys(_sentence(line), subject)
 } | {concat("", ["for: ", _p_long_key_text(ref)]) |
-	is_string(ftext)
+	_p_may_hold_a_key(ftext)
 	some ref in _p_long_keys(_for_line(ftext), subject)
+}
+
+_p_may_hold_a_key(text) if {
+	is_string(text)
+	contains(text, "named ")
+}
+
+_p_may_hold_a_key(text) if {
+	is_string(text)
+	contains(text, "[")
 }
 
 _p_long_keys(tree, subject) := {ref |
