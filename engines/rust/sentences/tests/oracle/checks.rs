@@ -17237,7 +17237,7 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "\"q r\".\"w v\" equals sum of .true and $input.i[$params.k].\"é\" is -2.50",
         &[
-            "$input.i[$params.k].\"é\": a step can't follow a key in brackets: name the lookup as a part or on a for line",
+            "$input.i[$params.k].\"é\": nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line",
         ],
     ),
     (
@@ -17255,7 +17255,7 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "count of k1[$params.k].q equals 'b\\c'",
         &[
-            "k1[$params.k].q: a step can't follow a key in brackets: name the lookup as a part or on a for line",
+            "k1[$params.k].q: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line",
         ],
     ),
     (
@@ -17351,13 +17351,13 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "obj[$params.a.b].v is 1",
         &[
-            "obj[$params.a.b].v: a step can't follow a key in brackets: name the lookup as a part or on a for line",
+            "obj[$params.a.b].v: nothing can follow [$params.a.b], which looks up a key: name the lookup as a part or on a for line",
         ],
     ),
     (
         "obj[$params.k].v is 1",
         &[
-            "obj[$params.k].v: a step can't follow a key in brackets: name the lookup as a part or on a for line",
+            "obj[$params.k].v: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line",
         ],
     ),
     (
@@ -20939,13 +20939,13 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "every \"$s\"[$params.k].\"é\" as pr, item 2 of .\"a.b\"[\"s t\"] sorted by \"$s\".\"w v\".q alphabetically as j",
         &[
-            "\"$s\"[$params.k].\"é\": a step can't follow a key in brackets: name the lookup as a part or on a for line",
+            "\"$s\"[$params.k].\"é\": nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line",
         ],
     ),
     (
         "every .empty[$params.k].q whose k1 is 'b\\c' as j",
         &[
-            ".empty[$params.k].q: a step can't follow a key in brackets: name the lookup as a part or on a for line",
+            ".empty[$params.k].q: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line",
         ],
     ),
     (
@@ -20969,7 +20969,7 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "some zz[$params.k].z as j, some x as i",
         &[
-            "zz[$params.k].z: a step can't follow a key in brackets: name the lookup as a part or on a for line",
+            "zz[$params.k].z: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line",
         ],
     ),
 ];

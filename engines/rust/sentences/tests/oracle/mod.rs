@@ -521,10 +521,6 @@ pub const FROM_OK: &[(&str, &str)] = &[
     (".\"$schema\"", "\"$schema\""),
     (".\"a b\"", "\"a b\""),
     (
-        ".\"a.b\" named by kk.q named by each of zz.y whose last of $input.i is a list and whose .empty equals null",
-        "\"a.b\" named by kk.q named by each of zz.y whose last of $input.i is a list and whose .empty is null",
-    ),
-    (
         ".\"a.b\" whose \"$s\".\"\" is between 2.5 and 3 and whose count of ._x-1 is \"s\" and whose days elapsed from .true to \"$s\" is equal to 'b\\c'",
         "\"a.b\" whose \"$s\".\"\" is between 2.5 and 3 and whose count of _x-1 is \"s\" and whose days elapsed from .true to \"$s\" is 'b\\c'",
     ),
@@ -1100,16 +1096,8 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("rounds whose cov.x is 1", "rounds whose cov.x is 1"),
     ("scan.findings", "scan.findings"),
     (
-        "scans named by $params.env named by each of $params.required",
-        "scans named by $params.env named by each of $params.required",
-    ),
-    (
         "scans named by each of $params.required",
         "scans named by each of $params.required",
-    ),
-    (
-        "settings named by $params.group named by each of $params.names",
-        "settings named by $params.group named by each of $params.names",
     ),
     ("sites", "sites"),
     ("t", "t"),
@@ -1150,10 +1138,6 @@ pub const FROM_OK: &[(&str, &str)] = &[
     (
         "things named by each of $params[0].ks",
         "things named by each of $params[0].ks",
-    ),
-    (
-        "things named by $params.env named by each of $params.ks",
-        "things named by $params.env named by each of $params.ks",
     ),
     ("things named by $params.env", "things named by $params.env"),
     (
@@ -1206,10 +1190,6 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("x named by $params.\"a b\"", "x named by $params.\"a b\""),
     ("x named by $params.aa.b", "x named by $params.aa.b"),
     ("x named by $params.k", "x named by $params.k"),
-    (
-        "x named by $params.k named by each of $params.l",
-        "x named by $params.k named by each of $params.l",
-    ),
     ("x named by each of $input.l", "x named by each of $input.l"),
     (
         "x named by each of $params.k",
@@ -1241,7 +1221,7 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("x named by foo", "x named by foo"),
     ("x named by k", "x named by k"),
     ("x named by k.y", "x named by k.y"),
-    ("x named by k[0]", "item 1 of x named by k"),
+    ("x named by k[0]", "x named by item 1 of k"),
     ("x whose  aa is 1", "x whose aa is 1"),
     (
         "x whose \"$s\" is 5 plus last of .it plus .it.z",
@@ -1812,10 +1792,14 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "every $input named by $params.k",
     ),
     ("every artifacts.releases", "every artifacts.releases"),
+    (
+        "first of $input named by $params.k",
+        "first of $input named by $params.k",
+    ),
     ("k whose n is 2", "k whose n is 2"),
     (
         "$input named by $params.k[0]",
-        "item 1 of $input named by $params.k",
+        "$input named by item 1 of $params.k",
     ),
     (
         "art.items whose every .art.xs is 5",
@@ -1873,86 +1857,6 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("lists[$params.ko]", "lists named by $params.ko"),
     ("lists[$params.kt]", "lists named by $params.kt"),
     ("lists[$params.kx]", "lists named by $params.kx"),
-    (
-        "scans named by $params.em named by each of $params.kl",
-        "scans named by $params.em named by each of $params.kl",
-    ),
-    (
-        "scans named by $params.em named by each of $params.km",
-        "scans named by $params.em named by each of $params.km",
-    ),
-    (
-        "scans named by $params.em named by each of $params.kn",
-        "scans named by $params.em named by each of $params.kn",
-    ),
-    (
-        "scans named by $params.em named by each of $params.kz",
-        "scans named by $params.em named by each of $params.kz",
-    ),
-    (
-        "scans named by $params.en named by each of $params.kl",
-        "scans named by $params.en named by each of $params.kl",
-    ),
-    (
-        "scans named by $params.en named by each of $params.km",
-        "scans named by $params.en named by each of $params.km",
-    ),
-    (
-        "scans named by $params.en named by each of $params.kn",
-        "scans named by $params.en named by each of $params.kn",
-    ),
-    (
-        "scans named by $params.en named by each of $params.kz",
-        "scans named by $params.en named by each of $params.kz",
-    ),
-    (
-        "scans named by $params.eo named by each of $params.kl",
-        "scans named by $params.eo named by each of $params.kl",
-    ),
-    (
-        "scans named by $params.eo named by each of $params.km",
-        "scans named by $params.eo named by each of $params.km",
-    ),
-    (
-        "scans named by $params.eo named by each of $params.kn",
-        "scans named by $params.eo named by each of $params.kn",
-    ),
-    (
-        "scans named by $params.eo named by each of $params.kz",
-        "scans named by $params.eo named by each of $params.kz",
-    ),
-    (
-        "scans named by $params.es named by each of $params.kl",
-        "scans named by $params.es named by each of $params.kl",
-    ),
-    (
-        "scans named by $params.es named by each of $params.km",
-        "scans named by $params.es named by each of $params.km",
-    ),
-    (
-        "scans named by $params.es named by each of $params.kn",
-        "scans named by $params.es named by each of $params.kn",
-    ),
-    (
-        "scans named by $params.es named by each of $params.kz",
-        "scans named by $params.es named by each of $params.kz",
-    ),
-    (
-        "scans named by $params.ez named by each of $params.kl",
-        "scans named by $params.ez named by each of $params.kl",
-    ),
-    (
-        "scans named by $params.ez named by each of $params.km",
-        "scans named by $params.ez named by each of $params.km",
-    ),
-    (
-        "scans named by $params.ez named by each of $params.kn",
-        "scans named by $params.ez named by each of $params.kn",
-    ),
-    (
-        "scans named by $params.ez named by each of $params.kz",
-        "scans named by $params.ez named by each of $params.kz",
-    ),
     ("lists named by $input.kn", "lists named by $input.kn"),
     ("lists named by $input.ko", "lists named by $input.ko"),
     ("lists named by $input.ks", "lists named by $input.ks"),
@@ -3290,6 +3194,156 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         "x named by k named by j",
         &[
             "named by k named by j: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        ".\"a.b\" named by kk.q named by each of zz.y whose last of $input.i is a list and whose .empty equals null",
+        &[
+            "named by kk.q named by each of zz.y: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "scans named by $params.env named by each of $params.required",
+        &[
+            "named by $params.env named by each of $params.required: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "settings named by $params.group named by each of $params.names",
+        &[
+            "named by $params.group named by each of $params.names: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "things named by $params.env named by each of $params.ks",
+        &[
+            "named by $params.env named by each of $params.ks: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "x named by $params.k named by each of $params.l",
+        &[
+            "named by $params.k named by each of $params.l: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "scans named by $params.em named by each of $params.kl",
+        &[
+            "named by $params.em named by each of $params.kl: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "scans named by $params.em named by each of $params.km",
+        &[
+            "named by $params.em named by each of $params.km: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "scans named by $params.em named by each of $params.kn",
+        &[
+            "named by $params.em named by each of $params.kn: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "scans named by $params.em named by each of $params.kz",
+        &[
+            "named by $params.em named by each of $params.kz: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "scans named by $params.en named by each of $params.kl",
+        &[
+            "named by $params.en named by each of $params.kl: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "scans named by $params.en named by each of $params.km",
+        &[
+            "named by $params.en named by each of $params.km: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "scans named by $params.en named by each of $params.kn",
+        &[
+            "named by $params.en named by each of $params.kn: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "scans named by $params.en named by each of $params.kz",
+        &[
+            "named by $params.en named by each of $params.kz: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "scans named by $params.eo named by each of $params.kl",
+        &[
+            "named by $params.eo named by each of $params.kl: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "scans named by $params.eo named by each of $params.km",
+        &[
+            "named by $params.eo named by each of $params.km: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "scans named by $params.eo named by each of $params.kn",
+        &[
+            "named by $params.eo named by each of $params.kn: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "scans named by $params.eo named by each of $params.kz",
+        &[
+            "named by $params.eo named by each of $params.kz: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "scans named by $params.es named by each of $params.kl",
+        &[
+            "named by $params.es named by each of $params.kl: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "scans named by $params.es named by each of $params.km",
+        &[
+            "named by $params.es named by each of $params.km: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "scans named by $params.es named by each of $params.kn",
+        &[
+            "named by $params.es named by each of $params.kn: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "scans named by $params.es named by each of $params.kz",
+        &[
+            "named by $params.es named by each of $params.kz: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "scans named by $params.ez named by each of $params.kl",
+        &[
+            "named by $params.ez named by each of $params.kl: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "scans named by $params.ez named by each of $params.km",
+        &[
+            "named by $params.ez named by each of $params.km: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "scans named by $params.ez named by each of $params.kn",
+        &[
+            "named by $params.ez named by each of $params.kn: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "scans named by $params.ez named by each of $params.kz",
+        &[
+            "named by $params.ez named by each of $params.kz: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
         ],
     ),
 ];
