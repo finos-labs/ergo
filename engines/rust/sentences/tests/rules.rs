@@ -1574,7 +1574,8 @@ fn a_key_that_holds_another_named_by_is_one_problem_for_the_path_with_the_key_as
 }
 
 #[test]
-fn a_key_that_holds_another_named_by_still_says_every_unknown_name_in_it_and_the_alias_names_of_the_inner_keys() {
+fn a_key_that_holds_another_named_by_still_says_every_unknown_name_in_it_and_the_alias_names_of_the_inner_keys()
+ {
     assert_eq!(
         problems("m named by $q named by $r is 1"),
         vec![

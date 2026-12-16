@@ -581,8 +581,16 @@ impl Walk {
                 "named by {}{tail}: a key can't hold another \"named by\": {fix}",
                 key_as_written(key)
             ));
+            if let Start::Unknown(name) = &key.start {
+                self.out.insert(format!("unknown name {name}"));
+            }
+            self.inner_keys(key);
             return;
         }
+        self.key_names(key);
+    }
+
+    fn key_names(&mut self, key: &Path) {
         match &key.start {
             Start::Unknown(name) => {
                 self.out.insert(format!("unknown name {name}"));
@@ -595,6 +603,15 @@ impl Walk {
         for step in &key.steps {
             if let Step::Index(digits) = step {
                 self.index(digits);
+            }
+        }
+        self.inner_keys(key);
+    }
+
+    fn inner_keys(&mut self, key: &Path) {
+        for step in &key.steps {
+            if let Step::NamedBy(inner) | Step::Brackets(inner) = step {
+                self.key_names(inner);
             }
         }
     }
