@@ -287,6 +287,19 @@ fn a_field_in_front_of_a_list_that_ends_with_a_lookup_and_no_whose_reads_as_the_
 }
 
 #[test]
+fn a_lookup_in_a_field_in_front_of_a_list_whose_key_is_a_lookup_keeps_its_position_in_words_as_in_the_dot_path()
+ {
+    assert_eq!(
+        read("some .y named by item 4 of k[0] of xs named by $params.f exists"),
+        read("some xs named by $params.f.y named by item 4 of k[0] exists")
+    );
+    assert_eq!(
+        read("some .y named by first of k of xs named by $params.f exists"),
+        read("some xs named by $params.f.y named by first of k exists")
+    );
+}
+
+#[test]
 fn a_field_in_front_of_a_list_whose_key_has_a_position_in_words_goes_before_the_position_as_in_the_dot_path()
  {
     assert_eq!(
