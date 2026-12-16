@@ -1,6 +1,6 @@
-use super::{Diagnostic, of_text};
+use super::{Diagnostic, STOPPED, checked, of_text};
 use crate::lsp::format::Format;
-use crate::lsp::place::{Position, Range};
+use crate::lsp::place::{Lines, Position, Range};
 use ergo_policy_engine::SPEC;
 
 fn range(start: (u32, u32), end: (u32, u32)) -> Range {
@@ -47,6 +47,24 @@ fn valid(lines: &str) -> String {
 #[test]
 fn yaml_that_the_engine_accepts_has_no_diagnostic() {
     assert_eq!(of_text(Format::Yaml, &valid("")), []);
+}
+
+#[test]
+fn an_engine_that_stops_on_a_policy_gives_one_underline_on_the_first_line() {
+    let lines = Lines::new("ergo_spec: x\nrequirements: {}\n");
+    assert_eq!(
+        checked(&lines, || panic!("the engine stopped")),
+        one((0, 0), (0, 12), STOPPED)
+    );
+}
+
+#[test]
+fn an_engine_that_does_not_stop_gives_its_own_underlines() {
+    let lines = Lines::new("ergo_spec: x\n");
+    assert_eq!(
+        checked(&lines, || one((0, 11), (0, 12), "found")),
+        one((0, 11), (0, 12), "found")
+    );
 }
 
 #[test]

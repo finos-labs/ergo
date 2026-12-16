@@ -25,6 +25,8 @@ pub fn of_text(format: Format, text: &str) -> Vec<Diagnostic> {
     }
 }
 
+pub const STOPPED: &str = "the engine stopped while reading this policy: see the log of ergo lsp";
+
 fn checked(_lines: &Lines, find: impl FnOnce() -> Vec<Diagnostic>) -> Vec<Diagnostic> {
     find()
 }
