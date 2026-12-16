@@ -96,14 +96,32 @@ _with_key_fields(subj, check, inputs) := inputs if count(_key_fields(check)) == 
 
 else := [i | some n in sort({x.name | some x in with_keys}); some i in with_keys; i.name == n] if {
 	check.field
-	with_keys := _once(array.concat(inputs, [_path_input(subj, [f]) | some f in _key_fields(check)]))
-} else := _once(array.concat(
+	with_keys := _keys_once(array.concat(inputs, [_key_field_input(subj, f) | some f in _key_fields(check)]))
+} else := _keys_once(array.concat(
 	[x |
 		some entry in inputs
-		some x in array.concat([entry], [_path_input(subj, [f]) | some p in _field_paths(check); _names_path(entry, p); some f in _own_key_fields(p)])
+		some x in array.concat([entry], [_key_field_input(subj, f) | some p in _field_paths(check); _names_path(entry, p); some f in _own_key_fields(p)])
 	],
-	[_path_input(subj, [f]) | some f in _key_fields(check)],
+	[_key_field_input(subj, f) | some f in _key_fields(check)],
 ))
+
+_key_field_input(subj, f) := object.union(i, {"ergo/outcome": "unusable"}) if {
+	i := _path_input(subj, [f])
+	i.value != null
+	not is_string(i.value)
+} else := _path_input(subj, [f])
+
+_keys_once(xs) := [x |
+	some x in _once(xs)
+	not _key_field_twin(x, xs)
+]
+
+_key_field_twin(x, xs) if {
+	not "ergo/outcome" in object.keys(x)
+	some y in xs
+	y["ergo/outcome"] == "unusable"
+	object.remove(y, ["ergo/outcome"]) == x
+}
 
 _names_path(entry, path) if entry.name == _input_name(path)
 

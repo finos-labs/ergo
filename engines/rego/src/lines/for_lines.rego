@@ -1426,6 +1426,12 @@ _for_pair(subj, path) := [n, v, l] if {
 	l := _locations_of(subj, path)
 } else := [_input_name(path), null, _locations_of(subj, path), _outcome_word(_input_state(subj, path))]
 
+_for_key_pair(subj, f) := array.concat(t, ["unusable"]) if {
+	t := _for_pair(subj, [f])
+	count(t) == 3
+	not is_string(t[1])
+} else := _for_pair(subj, [f])
+
 _for_tuple(i) := [i.name, i.value, i.locations] if i.value != null
 
 else := [i.name, i.value, i.locations, o] if o := i["ergo/outcome"]
@@ -1529,7 +1535,7 @@ _for_input_pairs(check, subj, names, item, w) := (((((((((({object.get(w, "input
 	some c in check.checks
 	_walks(c)
 	some i in _named_inputs(subj, [shown | some p in _walk_condition_paths(c); shown := _before_alias_name(check, subj, p)])
-}) | {_for_pair(subj, [f]) |
+}) | {_for_key_pair(subj, f) |
 	some f in _for_key_fields(check)
 }) | {_for_tuple(i) |
 	some c in check.checks
