@@ -381,6 +381,13 @@ test_the_path_after_a_reference_in_brackets_is_said_whole_and_with_the_positions
 	"item 4 of zz[sha] named by $p[owner]: nothing can follow [sha], which looks up a key: name the lookup as a part or on a for line" in _read("item 4 of zz[sha] named by $p[owner] is 1").problems
 }
 
+test_a_reference_in_brackets_and_positions_before_named_by_each_of_is_a_key_that_holds_another_named_by_after_a_position_in_words_too if {
+	nested := `named by $params.a named by each of $params.l: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`
+	nested in ergo._from_line("y[$params.a][0] named by each of $params.l").problems
+	nested in ergo._from_line("last of y[$params.a][0] named by each of $params.l").problems
+	nested in ergo._from_line("item 2 of y[$params.a][0][1] named by each of $params.l").problems
+}
+
 test_a_from_line_key_that_holds_another_named_by_says_named_by_each_of_in_the_key if {
 	ergo._from_line("xs named by k named by j named by each of ys[9]") == {"problems": [`named by k named by j named by each of item 10 of ys: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`]}
 }
