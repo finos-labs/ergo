@@ -253,7 +253,89 @@ known_differences := {
 	"field_of / a sum of a field with a that that reads the alias, under a for line with if any whose list is empty, makes no comparison / envs is empty and the field is missing, so the check fails as absent, said once with no item of envs in front",
 	"field_of / a tally of a field in front of a list whose whose reads a for alias says the number it works out on the item of the line / one run of each suite, so each count is 1, and only the unit run has an n other than 2",
 	"named_by_key / the subject's name and one key in the path of a count of on the left of a whose read the subject's field, in a check, a for item and after and whose / passes every check when the thing's k names the m of one w",
+	"field_of / a tally of a field in front of a list whose whose reads $params through a named by key that is the for line's alias, under a for line whose list is empty, fails as value on the empty list and never reads the key / envs is empty, so no item reads the key or the path it names, and the check fails as value with envs is []",
+	"field_of / a tally of a field in front of a list whose whose reads the for line's alias, under a for line with if any whose list is empty, has nothing to check and passes / envs is empty, so no item reads the alias or a path named by it, and each check passes with the row showing the line's list, the list the whose walks and the right side",
+	"for / a count of or sum of whose whose or that can't decide an item, over a root read through a named by key, a parent or an earlier line's alias, in a sentence under a for line, reads the root once, before any item / fails on an empty list with if any and says the items each count can't decide once, as it says them alone",
+	"for / a count of or sum of whose whose or that can't decide an item, over a root read through a named by key, a parent or an earlier line's alias, in a sentence under a for line, reads the root once, before any item / with two items, says the items each count can't decide once, with no item of the line in front",
+	"for / a for line whose second list has a named by key from $params that is missing / says the key once and then each item's list that fails whatever the key",
+	"for / a named by key that is an alias of the for line, in the whose of its second list, is read before any item of that list, so it fails on an empty list too / fails the item of xs as unusable when the key x isn't text and as null when it's null, with es empty, and passes when it's text",
+	"for / a named by key that is an alias of the for line, in the whose of its second list, is said for each item of the first list beside a second list that fails / fails as unusable when es is empty with no if any, saying es once and then the key for the item of xs that holds 3",
+	"for / a named by key that is an alias of the for line, in the whose of its second list, is said for each item of the first list beside a second list that fails / fails as unusable when es is missing, saying es once and then the key for the item of xs that holds 3",
+	"for / a named by key that is an alias of the for line, in the whose of its second list, is said for each item of the first list beside a second list that fails / fails as unusable when es is null, saying es once and then the key for the item of xs that holds 3",
+	"for / a part that holds a list is walked by a whose in `count of m.ys whose v is in pl.z is 0` / the part holds an empty list and the list has an item",
+	"for / a part that holds a list is walked in the whose of a for line and in a whose under it / an empty part fails as value",
+	"for / a walk through a for line's alias leaves a root after the phrase to the assertion, and each item keeps its own cause and the items of its list / an item whose list holds five items without v",
+	"for / the roots of the line's own whose come before the roots of its sentences, whatever their causes / $params.min is missing and says first, though $params.a has the worse cause",
+	"for / a key read from the item at m.k when the item is null or when m.k isn't text / names the null item once, then the item whose key isn't text",
+	"for / a named by key that is an alias of the for line is read before any item of the counted list, so it fails on an empty list too / fails as unusable when the key x.k isn't text, even with es empty, because the key is read before any item",
+	"for_lookup / a lookup as the first item, with its key read from a field of the subject / fails as absent when limits has no entry for the severity, and the sentence is not run",
+	"for_lookup / a lookup as the first item, with its key read from a field of the subject / fails as value, and says both numbers, when the age is over the days",
+	"for_lookup / a lookup as the first item, with its key read from a field of the subject / passes when the age is within the days of the entry the subject's severity names",
+	"for_lookup / a lookup item that is written wrong, and a plain path that stays refused / is written wrong, with one problem for each check, and a plain path without a lookup stays refused as it was",
+	"for_lookup / a lookup read through the alias of an earlier item names the value of each item / fails as absent limit.days when the entry has no days",
+	"for_lookup / a lookup read through the alias of an earlier item names the value of each item / fails as absent when limits has no entry for the severity of a finding, and names the lookup and the finding",
+	"for_lookup / a lookup read through the alias of an earlier item names the value of each item / fails as null when f.severity is null",
+	"for_lookup / a lookup read through the alias of an earlier item names the value of each item / fails as unusable when f.severity is a number",
+	"for_lookup / a lookup read through the alias of an earlier item names the value of each item / fails as value for the finding over the days of its own entry, and names the item and limit.days",
+	"for_lookup / a lookup read through the alias of an earlier item names the value of each item / fails as value on an empty findings, as an every does, and reads no lookup",
+	"for_lookup / a lookup read through the alias of an earlier item names the value of each item / passes when every finding is within the days of the entry its severity names",
+	"for_lookup / a lookup that rewrites a field after named by: the lookup is the alias and the field is read on it / fails as absent when obj has no entry for the key, and says the lookup",
+	"for_lookup / a lookup that rewrites a field after named by: the lookup is the alias and the field is read on it / fails as value, and says the field of the alias, when v is 2",
+	"for_lookup / a lookup that rewrites a field after named by: the lookup is the alias and the field is read on it / passes when the field v of the one value the lookup finds is 1",
+	"for_lookup / a lookup whose key is a path of two names from the params / fails as absent when obj has no entry for the key $params.a.b holds",
+	"for_lookup / a lookup whose key is a path of two names from the params / reads the key at $params.a.b, a path of two names, and gives the one value to the alias",
+	"for_lookup / a lookup whose params hold no limits / fails as absent when $params.limits is missing, once, before any finding",
+	"for_lookup / a lookup, then an every over the value it finds / fails as absent when envs has no entry for the env, and the second item is never walked",
+	"for_lookup / a lookup, then an every over the value it finds / fails as value, and names the host of the entry, when a host is down",
+	"for_lookup / a lookup, then an every over the value it finds / passes when every host of the entry the subject's env names is up",
+	"for_lookup / a position in front of a lookup stays a pick of the list the lookup finds / a position in front picks the first item of the list the lookup finds, and passes when its v is 1",
+	"for_lookup / a position in front of a lookup stays a pick of the list the lookup finds / a position in front picks the first item, and fails as value when its v is 2, whatever the others hold",
+	"for_lookup / params that are not given, read through the lookup of a for line / read as missing params, as they are everywhere else, so the root is said once and no item reads the key",
+	"for_lookup / the same lookup when $params.k is missing / fails as absent when $params.k is missing",
+	"for_lookup / the same lookup when $params.k isn't text / fails as unusable when $params.k isn't text, and the old reading of a field after the key is gone",
+	"members / count of member of a root that isn't an object, or that a key from outside the item names, on a for line over an empty list / fails on the root before any item, with or without if any, and says the empty list after it only without if any",
+	"members / every member of on a for line whose whose reads a named by key from $params that isn't text, beside a member that fails on its own field / says the key once, before any member, and then the member that has its own problem",
+	"messages / nothing hides a problem / the roots come first and then each item, and the row takes the worst cause",
+	"named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as absent when cfg has no k",
+	"named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as absent when the key names a field the subject doesn't have",
+	"named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as null when cfg.k is null",
+	"named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as unusable when cfg is text, which can't take the key k",
+	"named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as unusable when cfg.k isn't text",
+	"named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as value, and says the key, when the field the key names holds another value",
+	"named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / passes when the field the key names is the value, and the subject's own k stays unread",
+	"named_by_key / a key of more than one name from a field of the subject, on a for line / fails as absent, once, when cfg has no key",
+	"named_by_key / a key of more than one name from a field of the subject, on a for line / fails as unusable, once, when cfg.key isn't text",
+	"named_by_key / a key of more than one name from a field of the subject, on a for line / fails as value for the item that isn't 5, and names it",
+	"named_by_key / a key of more than one name from a field of the subject, on a for line / reads the key cfg.key holds from the subject, and walks the list the lookup finds",
+	"named_by_key / a key of more than one name from a parent subject's name in a from line / a key that names another entry gives other subjects, and the check fails as value on them",
+	"named_by_key / a key of more than one name from a parent subject's name in a from line / keeps the requirement and fails min_subjects as absent when pr has no a.b",
+	"named_by_key / a key of more than one name from a parent subject's name in a from line / keeps the requirement and fails min_subjects as unusable when pr.a.b isn't text",
+	"named_by_key / a key of more than one name from a parent subject's name in a from line / reads pr.a.b as the key of the from line, so the subjects are the tests of the entry it names",
+	"named_by_key / a key of more than one name from an alias of a for line, read in a check / fails as absent when m has no entry for the key f.key holds",
+	"named_by_key / a key of more than one name from an alias of a for line, read in a check / fails as unusable when f.key isn't text",
+	"named_by_key / a key of more than one name from an alias of a for line, read in a check / fails as value, and says the key, when the entry it names is 2",
+	"named_by_key / a key of more than one name from an alias of a for line, read in a check / reads the key f.key holds and passes when the entry it names is 1",
+	"named_by_key / a key of more than one name from the subject's name inside a whose / fails as absent, once, when pr has no a",
+	"named_by_key / a key of more than one name from the subject's name inside a whose / fails as unusable, once, when pr.a.b isn't text",
+	"named_by_key / a key of more than one name from the subject's name inside a whose / fails as value, with the count, when two tests equal the entry",
+	"named_by_key / a key of more than one name from the subject's name inside a whose / reads pr.a.b once, as the key, and counts the tests whose v equals the entry it names",
+	"named_by_key / a key that is a path of two names read from the subject, a field and a key of it / fails as absent when cfg has no key",
+	"named_by_key / a key that is a path of two names read from the subject, a field and a key of it / fails as absent when values has no such key, naming the values",
+	"named_by_key / a key that is a path of two names read from the subject, a field and a key of it / fails as null when cfg.key is null",
+	"named_by_key / a key that is a path of two names read from the subject, a field and a key of it / fails as unusable when cfg is text, which can't take the key key",
+	"named_by_key / a key that is a path of two names read from the subject, a field and a key of it / fails as unusable when cfg.key isn't text",
+	"named_by_key / a key that is a path of two names read from the subject, a field and a key of it / fails as value, and says the key, when the key it holds names another value",
+	"named_by_key / a key that is a path of two names read from the subject, a field and a key of it / reads the key cfg.key holds, and shows cfg.key too",
+	"parts / a part's alias on the right of a whose, with a part that is missing, null or not a list / fails closed for each thing, and never reads the items' own field instead",
 	"requirements / a from line that is named by a param and then picks a position, with the param as text / fails min_subjects as unusable because a position needs a list, so the old reading of a text param no longer finds a subject",
+	"row_parts / a count whose reads a null root through a key the item holds at key.z, a path of two names, says the root once on the assertion and each item that can't give the key as an entry / the root is null, one item has no key.z and one has a null key",
+	"sentences / a for alias on the right of a whose, with an alias that is null, text or an object / fails closed for each thing, and never reads the items' own field instead",
+	"sentences / a named by key from the subject after a parent or an alias, inside a relative clause / fails as absent once when the subject has no k",
+	"sentences / a root from $input or the subject itself read through a named by key from the subject, in a count of or a sum of over items, is said once on the assertion, and each item the clause can't read is said after it / puts the root on the assertion and gives an item entry only to the item the clause can't read",
+	"sentences / a that of a count of that reads an earlier line's alias as the key, and the later line's alias only on the right of the comparison, can't decide an item, so it fails even when the later line has no item / fails on an empty xs with if any when item 2 of zw is not an object",
+	"sentences / a for alias that holds an object, then a key of it after named by in a later item / the key after named by is all of r.k, so r.xs named by r.k reads the key r.k holds, and fails as unusable when it isn't text",
+	"subjects / a count of inside the whose of a count of, whose named by key is a parent's name / reads the key from the parent, an object, which can't be a key, though each x has a field named artifact that is text",
+	"subjects / days elapsed from … to … inside the whose of a count of, whose named by key is a parent's name / reads the key from the parent, an object, which can't be a key, though each x has a field named artifact that is text",
 }
 
 _topic_cases(topic) := json.unmarshal(replace(json.marshal(data.spec.cases[topic]), "{{spec}}", ergo._spec))
@@ -295,7 +377,7 @@ _case_names(topic) := {concat(" / ", [topic, group.description, c.description]) 
 
 test_every_known_difference_names_a_case if known_differences - union({_case_names(topic) | some topic, _ in data.spec.cases}) == set()
 
-_tested_topics := {"any_of", "compare", "compare_time", "contains", "date_time", "deep_walks", "derived", "distinct", "equals", "field_named_by", "field_of", "for", "ids", "ignoring", "in", "list_items", "list_starts", "members", "messages", "missing", "named_by_key", "non_empty_string", "parts", "patterns", "present", "range", "requirements", "row_parts", "sentences", "subject_name", "subjects", "that", "walks"}
+_tested_topics := {"any_of", "compare", "compare_time", "contains", "date_time", "deep_walks", "derived", "distinct", "equals", "field_named_by", "field_of", "for", "for_lookup", "ids", "ignoring", "in", "list_items", "list_starts", "members", "messages", "missing", "named_by_key", "non_empty_string", "parts", "patterns", "present", "range", "requirements", "row_parts", "sentences", "subject_name", "subjects", "that", "walks"}
 
 test_every_folder_of_cases_has_a_test_of_its_own if {t | some t, _ in data.spec.cases} == _tested_topics
 
@@ -605,6 +687,11 @@ test_the_range_cases_pass if {
 test_the_row_parts_cases_pass if {
 	_topic_failures("row_parts") == _known_in("row_parts")
 	_compiled_differences("row_parts") == set()
+}
+
+test_the_for_lookup_cases_pass if {
+	_topic_failures("for_lookup") == _known_in("for_lookup")
+	_compiled_differences("for_lookup") == set()
 }
 
 test_the_ids_cases_pass_part_1_of_4 if _dealt_part_passes("ids", 0, 4)

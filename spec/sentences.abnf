@@ -33,11 +33,13 @@ elapsed-assertion = elapsed WS compare-phrase
 field-of          = first-key *step [WS front-that] WS "of" WS
 front-that        = "that" WS phrase *(WS "and" WS "that" WS phrase)
 
-; A for: line walks one or two lists and gives each item an alias, or
-; picks one item of a list by its position.
+; A for: line walks one or two lists and gives each item an alias, picks
+; one item of a list by its position, or names one value with a lookup: a
+; path that ends with named by and a key, and nothing in front of it.
 for-line          = for-item ["," WS for-item]
 for-item          = quantifier WS [distinct] [member-of] path [WS whose] [if-any] WS "as" WS alias
                   / position WS "of" WS plain-path [WS whose] [WS sorted-by] WS "as" WS alias
+                  / start *step WS "named" WS "by" WS reference *step [WS whose] [if-any] WS "as" WS alias
 sorted-by         = "sorted" WS "by" WS first-key *step [WS "alphabetically"] [WS ignoring]
 alias             = bare-key
 

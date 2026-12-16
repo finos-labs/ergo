@@ -14696,6 +14696,21 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "count of $input.tests whose v equals $params.m named by pr[0] is 1",
         "count of $input.tests whose v equals $params.m named by item 1 of pr is 1",
+        "age is at most limit.days",
+        "age is at most limit.days",
+        &[],
+        &[],
+    ),
+    ("c is 1", "c is 1", &[], &[]),
+    (
+        "count of es whose zz is m named by x.k is 0",
+        "count of es whose zz equals m named by x.k is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of n of tests whose kind is $params.m named by d.k is 1",
+        "count of n of tests whose kind equals $params.m named by d.k is 1",
         &[],
         &[],
     ),
@@ -14758,6 +14773,39 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("found is 1", "found is 1", &[], &[]),
     ("found.v is 1", "found.v is 1", &[], &[]),
+    (
+        "count of xs whose v is $input.m named by key.z is 0",
+        "count of xs whose v equals $input.m named by key.z is 0",
+        &[],
+        &[],
+    ),
+    (
+        "f.age is at most limit.days",
+        "f.age is at most limit.days",
+        &[],
+        &[],
+    ),
+    (
+        "field named by cfg.k is \"z\"",
+        "field named by cfg.k is \"z\"",
+        &[],
+        &[],
+    ),
+    ("h.up is true", "h.up is true", &[], &[]),
+    ("id is 1", "id is 1", &[], &[]),
+    ("l is 1", "l is 1", &[], &[]),
+    ("o is 1", "o is 1", &[], &[]),
+    ("o.k is 1", "o.k is 1", &[], &[]),
+    ("o.v is 1", "o.v is 1", &[], &[]),
+    ("v is 5", "v is 5", &[], &[]),
+    (
+        "values named by cfg.key is 5",
+        "values named by cfg.key is 5",
+        &[],
+        &[],
+    ),
+    ("x named by m.k is 1", "x named by m.k is 1", &[], &[]),
+    ("x named by m.v is 1", "x named by m.v is 1", &[], &[]),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -20392,6 +20440,69 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every findings as f, every m named by f.key as x",
         "every findings as f, every m named by f.key as x",
+    (
+        "$params.envs named by env as e, every e.hosts as h",
+        "$params.envs named by env as e, every e.hosts as h",
+        &[],
+        &[],
+    ),
+    (
+        "$params.limits named by severity as limit",
+        "$params.limits named by severity as limit",
+        &[],
+        &[],
+    ),
+    (
+        "$params.m named by g.k as l, every gs as g",
+        "$params.m named by g.k as l, every gs as g",
+        &[],
+        &[],
+    ),
+    (
+        "every findings as f, $params.limits named by f.severity as limit",
+        "every findings as f, $params.limits named by f.severity as limit",
+        &[],
+        &[],
+    ),
+    (
+        "every rows as r, every r.xs named by r.k as x",
+        "every rows as r, every r.xs named by r.k as x",
+        &[],
+        &[],
+    ),
+    (
+        "every values named by cfg.key as v",
+        "every values named by cfg.key as v",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as m, $params named by m as o",
+        "every xs as m, $params named by m as o",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as m, $params.q named by m as o",
+        "every xs as m, $params.q named by m as o",
+        &[],
+        &[],
+    ),
+    (
+        "first of objs named by $params.k as o",
+        "first of objs named by $params.k as o",
+        &[],
+        &[],
+    ),
+    (
+        "obj named by $params.a.b as o",
+        "obj named by $params.a.b as o",
+        &[],
+        &[],
+    ),
+    (
+        "obj named by $params.k as o",
+        "obj named by $params.k as o",
         &[],
         &[],
     ),
@@ -20858,6 +20969,10 @@ pub const FOR_ERRORS: &[(&str, &[&str])] = &[
         "every items sorted by it as i",
         &["\"sorted by\" goes after a position, like \"last of\", not after \"every\" or \"some\""],
     ),
+    (
+        "build.config as c",
+        &["an item starts with \"every\", \"some\" or a position, like \"last of\""],
+    ),
 ];
 
 pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
@@ -21124,6 +21239,26 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         "last of .empty[$params.k][k] as l, every \"$s\"._k as j",
         &[
             ".empty[$params.k][k]: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line",
+        ],
+    ),
+    (
+        "obj named by $params.k whose v is 1 as o",
+        &["a lookup names one value, so it takes no \"whose\""],
+    ),
+    (
+        "obj named by $params.k, if any, as o",
+        &["a lookup names one value, so it takes no \"if any\""],
+    ),
+    (
+        "obj[$params.k].v as o",
+        &[
+            "obj[$params.k].v: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line",
+        ],
+    ),
+    (
+        "x named by $params.a named by $params.b as o",
+        &[
+            "named by $params.a named by $params.b: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
         ],
     ),
 ];
