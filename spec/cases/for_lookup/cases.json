@@ -1,0 +1,2226 @@
+[
+  {
+    "description": "a lookup read through the alias of an earlier item names the value of each item",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every findings as f, $params.limits named by f.severity as limit",
+              "assert": "f.age is at most limit.days"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "limits": {
+        "high": {
+          "days": 7
+        },
+        "low": {
+          "days": 30
+        },
+        "none": {}
+      }
+    },
+    "cases": [
+      {
+        "description": "passes when every finding is within the days of the entry its severity names",
+        "rules": [
+          "sentence.for.lookup",
+          "for.lookup",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "sentence.for.line",
+          "for.walk",
+          "for.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "severity": "high",
+                  "age": 5
+                },
+                {
+                  "severity": "low",
+                  "age": 20
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/findings/0",
+                  "/things/0/findings/1"
+                ],
+                "name": "findings[]",
+                "value": [
+                  {
+                    "severity": "high",
+                    "age": 5
+                  },
+                  {
+                    "severity": "low",
+                    "age": 20
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/limits/high",
+                  "$params:/limits/low"
+                ],
+                "name": "$params.limits named by f.severity",
+                "value": [
+                  {
+                    "days": 7
+                  },
+                  {
+                    "days": 30
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value for the finding over the days of its own entry, and names the item and limit.days",
+        "rules": [
+          "sentence.for.lookup",
+          "for.lookup",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "for.failed_items",
+          "for.try",
+          "message.value"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "severity": "high",
+                  "age": 5
+                },
+                {
+                  "severity": "low",
+                  "age": 40
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/findings/1/age"
+                        ],
+                        "name": "f.age",
+                        "outcome": "usable",
+                        "value": 40
+                      },
+                      {
+                        "locations": [
+                          "$params:/limits/low/days"
+                        ],
+                        "name": "limit.days",
+                        "outcome": "usable",
+                        "value": 30
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/findings/1"
+                    ],
+                    "message": "f.age is 40, and limit.days is 30",
+                    "name": "item 2 of findings",
+                    "value": {
+                      "severity": "low",
+                      "age": 40
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert"
+                ],
+                "message": "",
+                "name": "f.age is at most limit.days"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/findings/0",
+                  "/things/0/findings/1"
+                ],
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "severity": "high",
+                    "age": 5
+                  },
+                  {
+                    "severity": "low",
+                    "age": 40
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/limits/high",
+                  "$params:/limits/low"
+                ],
+                "name": "$params.limits named by f.severity",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "days": 7
+                  },
+                  {
+                    "days": 30
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of findings: f.age is 40, and limit.days is 30",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when limits has no entry for the severity of a finding, and names the lookup and the finding",
+        "rules": [
+          "sentence.for.lookup",
+          "for.lookup",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "path.ref_step",
+          "path.absent",
+          "for.flaws"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "severity": "medium",
+                  "age": 5
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/limits"
+                    ],
+                    "name": "$params.limits named by f.severity",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/findings/0/severity"
+                    ],
+                    "name": "f.severity",
+                    "outcome": "usable",
+                    "value": "medium"
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "message": "$params.limits named by f.severity is missing",
+                "name": "item 1 of findings",
+                "value": {
+                  "severity": "medium",
+                  "age": 5
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "severity": "medium",
+                    "age": 5
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/limits"
+                ],
+                "name": "$params.limits named by f.severity",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "item 1 of findings: $params.limits named by f.severity is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent limit.days when the entry has no days",
+        "rules": [
+          "sentence.for.lookup",
+          "for.lookup",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "path.field_step",
+          "path.absent",
+          "for.failed_items"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "severity": "none",
+                  "age": 5
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/findings/0/age"
+                        ],
+                        "name": "f.age",
+                        "outcome": "usable",
+                        "value": 5
+                      },
+                      {
+                        "locations": [
+                          "$params:/limits/none"
+                        ],
+                        "name": "limit.days",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/findings/0"
+                    ],
+                    "message": "limit.days is missing",
+                    "name": "item 1 of findings",
+                    "value": {
+                      "severity": "none",
+                      "age": 5
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert"
+                ],
+                "message": "",
+                "name": "f.age is at most limit.days"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "severity": "none",
+                    "age": 5
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/limits/none"
+                ],
+                "name": "$params.limits named by f.severity",
+                "outcome": "usable",
+                "value": [
+                  {}
+                ]
+              }
+            ],
+            "message": "item 1 of findings: limit.days is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as null when f.severity is null",
+        "rules": [
+          "sentence.for.lookup",
+          "for.lookup",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "path.ref_step",
+          "path.null",
+          "for.named_by"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "severity": null,
+                  "age": 5
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/limits"
+                    ],
+                    "name": "$params.limits named by f.severity",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/findings/0/severity"
+                    ],
+                    "name": "f.severity",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "message": "f.severity is null",
+                "name": "item 1 of findings",
+                "value": {
+                  "severity": null,
+                  "age": 5
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "severity": null,
+                    "age": 5
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/limits"
+                ],
+                "name": "$params.limits named by f.severity",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "item 1 of findings: f.severity is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable when f.severity is a number",
+        "rules": [
+          "sentence.for.lookup",
+          "for.lookup",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "path.ref_step",
+          "for.named_by"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "severity": 3,
+                  "age": 5
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/limits"
+                    ],
+                    "name": "$params.limits named by f.severity",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/findings/0/severity"
+                    ],
+                    "name": "f.severity",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "message": "f.severity is 3, which isn't text",
+                "name": "item 1 of findings",
+                "value": {
+                  "severity": 3,
+                  "age": 5
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "severity": 3,
+                    "age": 5
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/limits"
+                ],
+                "name": "$params.limits named by f.severity",
+                "outcome": "unusable",
+                "value": null
+              }
+            ],
+            "message": "item 1 of findings: f.severity is 3, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value on an empty findings, as an every does, and reads no lookup",
+        "rules": [
+          "sentence.for.lookup",
+          "for.lookup",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "sentence.for.fail",
+          "for.walk",
+          "for.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/findings"
+                    ],
+                    "name": "findings",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "findings is []",
+                "name": "findings"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "findings is []",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a lookup whose params hold no limits",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every findings as f, $params.limits named by f.severity as limit",
+              "assert": "f.age is at most limit.days"
+            }
+          }
+        }
+      }
+    },
+    "params": {},
+    "cases": [
+      {
+        "description": "fails as absent when $params.limits is missing, once, before any finding",
+        "rules": [
+          "sentence.for.lookup",
+          "for.lookup",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "path.ref_step",
+          "path.absent",
+          "for.roots",
+          "for.roots.phrases"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "severity": "high",
+                  "age": 5
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "severity": "high",
+                    "age": 5
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.limits",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "$params.limits named by f.severity",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.limits is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a lookup as the first item, with its key read from a field of the subject",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "$params.limits named by severity as limit",
+              "assert": "age is at most limit.days"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "limits": {
+        "high": {
+          "days": 7
+        },
+        "low": {
+          "days": 30
+        },
+        "none": {}
+      }
+    },
+    "cases": [
+      {
+        "description": "passes when the age is within the days of the entry the subject's severity names",
+        "rules": [
+          "sentence.for.lookup",
+          "for.lookup",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "sentence.for.line",
+          "for.pass",
+          "for.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "severity": "high",
+              "age": 5
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/age"
+                ],
+                "name": "age",
+                "value": 5
+              },
+              {
+                "locations": [
+                  "$params:/limits/high"
+                ],
+                "name": "$params.limits named by severity",
+                "value": {
+                  "days": 7
+                }
+              },
+              {
+                "locations": [
+                  "/things/0/severity"
+                ],
+                "name": "severity",
+                "value": "high"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value, and says both numbers, when the age is over the days",
+        "rules": [
+          "sentence.for.lookup",
+          "for.lookup",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "sentence.for.line",
+          "for.failed_items",
+          "message.value"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "severity": "high",
+              "age": 9
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/age"
+                    ],
+                    "name": "age",
+                    "outcome": "usable",
+                    "value": 9
+                  },
+                  {
+                    "locations": [
+                      "$params:/limits/high/days"
+                    ],
+                    "name": "limit.days",
+                    "outcome": "usable",
+                    "value": 7
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert"
+                ],
+                "message": "age is 9, and limit.days is 7",
+                "name": "age is at most limit.days"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/age"
+                ],
+                "name": "age",
+                "outcome": "usable",
+                "value": 9
+              },
+              {
+                "locations": [
+                  "$params:/limits/high"
+                ],
+                "name": "$params.limits named by severity",
+                "outcome": "usable",
+                "value": {
+                  "days": 7
+                }
+              },
+              {
+                "locations": [
+                  "/things/0/severity"
+                ],
+                "name": "severity",
+                "outcome": "usable",
+                "value": "high"
+              }
+            ],
+            "message": "age is 9, and limit.days is 7",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when limits has no entry for the severity, and the sentence is not run",
+        "rules": [
+          "sentence.for.lookup",
+          "for.lookup",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "sentence.for.line",
+          "path.ref_step",
+          "path.absent",
+          "for.pass"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "severity": "medium",
+              "age": 5
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/limits"
+                ],
+                "name": "$params.limits named by severity",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/severity"
+                ],
+                "name": "severity",
+                "outcome": "usable",
+                "value": "medium"
+              }
+            ],
+            "message": "$params.limits named by severity is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a lookup that rewrites a field after named by: the lookup is the alias and the field is read on it",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "obj named by $params.k as o",
+              "assert": "o.v is 1"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "k": "b"
+    },
+    "cases": [
+      {
+        "description": "passes when the field v of the one value the lookup finds is 1",
+        "rules": [
+          "sentence.for.lookup",
+          "for.lookup",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "sentence.for.line",
+          "for.pass",
+          "for.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "obj": {
+                "b": {
+                  "v": 1
+                },
+                "x": 5
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/obj/b"
+                ],
+                "name": "obj named by $params.k",
+                "value": {
+                  "v": 1
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value, and says the field of the alias, when v is 2",
+        "rules": [
+          "sentence.for.lookup",
+          "for.lookup",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "sentence.for.line",
+          "for.failed_items",
+          "message.value"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "obj": {
+                "b": {
+                  "v": 2
+                }
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/obj/b/v"
+                    ],
+                    "name": "o.v",
+                    "outcome": "usable",
+                    "value": 2
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert"
+                ],
+                "message": "o.v is 2",
+                "name": "o.v is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/obj/b"
+                ],
+                "name": "obj named by $params.k",
+                "outcome": "usable",
+                "value": {
+                  "v": 2
+                }
+              }
+            ],
+            "message": "o.v is 2",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when obj has no entry for the key, and says the lookup",
+        "rules": [
+          "sentence.for.lookup",
+          "for.lookup",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "sentence.for.line",
+          "path.ref_step",
+          "path.absent",
+          "for.pass"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "obj": {
+                "x": {
+                  "v": 1
+                }
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/obj"
+                ],
+                "name": "obj named by $params.k",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "$params:/k"
+                ],
+                "name": "$params.k",
+                "outcome": "usable",
+                "value": "b"
+              }
+            ],
+            "message": "obj named by $params.k is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the same lookup when $params.k is missing",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "obj named by $params.k as o",
+              "assert": "o.v is 1"
+            }
+          }
+        }
+      }
+    },
+    "params": {},
+    "cases": [
+      {
+        "description": "fails as absent when $params.k is missing",
+        "rules": [
+          "sentence.for.lookup",
+          "for.lookup",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "sentence.for.line",
+          "path.ref_step",
+          "path.absent",
+          "for.pass"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "obj": {
+                "b": {
+                  "v": 1
+                }
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "obj named by $params.k",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.k",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.k is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the same lookup when $params.k isn't text",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "obj named by $params.k as o",
+              "assert": "o.v is 1"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "k": 3
+    },
+    "cases": [
+      {
+        "description": "fails as unusable when $params.k isn't text, and the old reading of a field after the key is gone",
+        "rules": [
+          "sentence.for.lookup",
+          "for.lookup",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "sentence.for.line",
+          "path.ref_step",
+          "for.pass"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "obj": {
+                "b": {
+                  "v": 1
+                }
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "obj named by $params.k",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
+                  "$params:/k"
+                ],
+                "name": "$params.k",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "$params.k is 3, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a lookup, then an every over the value it finds",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "$params.envs named by env as e, every e.hosts as h",
+              "assert": "h.up is true"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "envs": {
+        "prod": {
+          "hosts": [
+            {
+              "up": true
+            },
+            {
+              "up": true
+            }
+          ]
+        },
+        "dev": {
+          "hosts": [
+            {
+              "up": false
+            }
+          ]
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "passes when every host of the entry the subject's env names is up",
+        "rules": [
+          "sentence.for.lookup",
+          "for.lookup",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "sentence.for.line",
+          "for.walk",
+          "for.second_items",
+          "for.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "env": "prod"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/envs/prod/hosts/0",
+                  "$params:/envs/prod/hosts/1"
+                ],
+                "name": "e.hosts[]",
+                "value": [
+                  {
+                    "up": true
+                  },
+                  {
+                    "up": true
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/env"
+                ],
+                "name": "env",
+                "value": "prod"
+              },
+              {
+                "locations": [
+                  "$params:/envs/prod"
+                ],
+                "name": "$params.envs named by env",
+                "value": {
+                  "hosts": [
+                    {
+                      "up": true
+                    },
+                    {
+                      "up": true
+                    }
+                  ]
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value, and names the host of the entry, when a host is down",
+        "rules": [
+          "sentence.for.lookup",
+          "for.lookup",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "sentence.for.line",
+          "for.walk",
+          "for.second_items",
+          "for.failed_items",
+          "message.value"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "env": "dev"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "$params:/envs/dev/hosts/0/up"
+                        ],
+                        "name": "h.up",
+                        "outcome": "usable",
+                        "value": false
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "$params:/envs/dev/hosts/0"
+                    ],
+                    "message": "h.up is false",
+                    "name": "item 1 of e.hosts",
+                    "value": {
+                      "up": false
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert"
+                ],
+                "message": "",
+                "name": "h.up is true"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/envs/dev/hosts/0"
+                ],
+                "name": "e.hosts[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "up": false
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/env"
+                ],
+                "name": "env",
+                "outcome": "usable",
+                "value": "dev"
+              },
+              {
+                "locations": [
+                  "$params:/envs/dev"
+                ],
+                "name": "$params.envs named by env",
+                "outcome": "usable",
+                "value": {
+                  "hosts": [
+                    {
+                      "up": false
+                    }
+                  ]
+                }
+              }
+            ],
+            "message": "item 1 of e.hosts: h.up is false",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when envs has no entry for the env, and the second item is never walked",
+        "rules": [
+          "sentence.for.lookup",
+          "for.lookup",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "sentence.for.line",
+          "for.walk",
+          "for.second_items",
+          "path.ref_step",
+          "path.absent"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "env": "stage"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/envs"
+                ],
+                "name": "$params.envs named by env",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/env"
+                ],
+                "name": "env",
+                "outcome": "usable",
+                "value": "stage"
+              }
+            ],
+            "message": "$params.envs named by env is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a lookup whose key is a path of two names from the params",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "obj named by $params.a.b as o",
+              "assert": "o.v is 1"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "a": {
+        "b": "x"
+      }
+    },
+    "cases": [
+      {
+        "description": "reads the key at $params.a.b, a path of two names, and gives the one value to the alias",
+        "rules": [
+          "sentence.for.lookup",
+          "for.lookup",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "sentence.for.line",
+          "for.pass",
+          "for.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "obj": {
+                "x": {
+                  "v": 1
+                }
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/obj/x"
+                ],
+                "name": "obj named by $params.a.b",
+                "value": {
+                  "v": 1
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when obj has no entry for the key $params.a.b holds",
+        "rules": [
+          "sentence.for.lookup",
+          "for.lookup",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "sentence.for.line",
+          "path.ref_step",
+          "path.absent",
+          "for.pass"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "obj": {
+                "y": {
+                  "v": 1
+                }
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/obj"
+                ],
+                "name": "obj named by $params.a.b",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "$params:/a/b"
+                ],
+                "name": "$params.a.b",
+                "outcome": "usable",
+                "value": "x"
+              }
+            ],
+            "message": "obj named by $params.a.b is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a position in front of a lookup stays a pick of the list the lookup finds",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "first of objs named by $params.k as o",
+              "assert": "o.v is 1"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "k": "g"
+    },
+    "cases": [
+      {
+        "description": "a position in front picks the first item of the list the lookup finds, and passes when its v is 1",
+        "rules": [
+          "sentence.for.pick",
+          "sentence.for.lookup",
+          "sentence.path.dynamic.end",
+          "for.pick",
+          "sentence.for.line",
+          "for.inputs",
+          "for.inputs.lists"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "objs": {
+                "g": [
+                  {
+                    "v": 1
+                  },
+                  {
+                    "v": 2
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/objs/g/0"
+                ],
+                "name": "item 1 of objs named by $params.k",
+                "value": {
+                  "v": 1
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "a position in front picks the first item, and fails as value when its v is 2, whatever the others hold",
+        "rules": [
+          "sentence.for.pick",
+          "sentence.for.lookup",
+          "sentence.path.dynamic.end",
+          "for.pick",
+          "sentence.for.line",
+          "for.failed_items",
+          "message.value"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "objs": {
+                "g": [
+                  {
+                    "v": 2
+                  },
+                  {
+                    "v": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/objs/g/0/v"
+                    ],
+                    "name": "o.v",
+                    "outcome": "usable",
+                    "value": 2
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert"
+                ],
+                "message": "o.v is 2",
+                "name": "o.v is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/objs/g/0"
+                ],
+                "name": "item 1 of objs named by $params.k",
+                "outcome": "usable",
+                "value": {
+                  "v": 2
+                }
+              }
+            ],
+            "message": "o.v is 2",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a lookup item that is written wrong, and a plain path that stays refused",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "brackets": {
+              "for": "obj[$params.k].v as o",
+              "assert": "o is 1"
+            },
+            "if_any": {
+              "for": "obj named by $params.k, if any, as o",
+              "assert": "o is 1"
+            },
+            "nested": {
+              "for": "x named by $params.a named by $params.b as o",
+              "assert": "o is 1"
+            },
+            "plain": {
+              "for": "build.config as c",
+              "assert": "c is 1"
+            },
+            "unknown": {
+              "for": "$params.m named by g.k as l, every gs as g",
+              "assert": "l is 1"
+            },
+            "whose": {
+              "for": "obj named by $params.k whose v is 1 as o",
+              "assert": "o is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is written wrong, with one problem for each check, and a plain path without a lookup stays refused as it was",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.line",
+          "sentence.path.brackets",
+          "sentence.path.dynamic.nested",
+          "sentence.for.alias",
+          "written_wrong.row"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "obj": {
+                "b": {
+                  "v": 1
+                }
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 6
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.brackets",
+                "value": [
+                  "for: obj[$params.k].v: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.if_any",
+                "value": [
+                  "for: a lookup names one value, so it takes no \"if any\""
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.nested",
+                "value": [
+                  "for: named by $params.a named by $params.b: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\""
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.plain",
+                "value": [
+                  "for: an item starts with \"every\", \"some\" or a position, like \"last of\""
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.unknown",
+                "value": [
+                  "for: unknown alias g"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.whose",
+                "value": [
+                  "for: a lookup names one value, so it takes no \"whose\""
+                ]
+              }
+            ],
+            "message": "checks.brackets: for: obj[$params.k].v: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line; checks.if_any: for: a lookup names one value, so it takes no \"if any\"; checks.nested: for: named by $params.a named by $params.b: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"; checks.plain: for: an item starts with \"every\", \"some\" or a position, like \"last of\"; checks.unknown: for: unknown alias g; checks.whose: for: a lookup names one value, so it takes no \"whose\"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "params that are not given, read through the lookup of a for line",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "pr",
+          "checks": {
+            "field": {
+              "for": "every xs as m, $params.q named by m as o",
+              "assert": "o.k is 1"
+            },
+            "whole": {
+              "for": "every xs as m, $params named by m as o",
+              "assert": "o.k is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "read as missing params, as they are everywhere else, so the root is said once and no item reads the key",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.path.dynamic.end",
+          "path.start",
+          "for.roots",
+          "for.roots.phrases",
+          "for.lookup"
+        ],
+        "input": {
+          "prs": [
+            {
+              "id": "p0",
+              "xs": [
+                "a"
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "field",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.q",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "$params.q named by m",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  "a"
+                ]
+              }
+            ],
+            "message": "$params.q is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p0",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "whole",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "$params named by m",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  "a"
+                ]
+              }
+            ],
+            "message": "$params is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p0",
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
+  }
+]
