@@ -506,7 +506,6 @@ named_by_key / a key from $params that is an object, after named by (key $params
 named_by_key / a key from $params that is null, after named by (key $params.a.b: first name null) / fails as null in an every, a count, a followed by piece, brackets and a for line
 named_by_key / a key from $params that is null, after named by (key $params.a.b: last name null) / fails as null in an every, a count, a followed by piece, brackets and a for line
 named_by_key / a key from $params that is text, after named by (key $params.a.b: first name is text) / fails as unusable in an every, a count, a followed by piece, brackets and a for line
-named_by_key / a key from $params with a position in brackets prints the position in words / fails as value, and says the key with its position in words, when that key of obj holds another value
 named_by_key / a key of more than one name from a field of the subject, on a for line / fails as absent, once, when cfg has no key
 named_by_key / a key of more than one name from a field of the subject, on a for line / fails as unusable, once, when cfg.key isn't text
 named_by_key / a key of more than one name from a field of the subject, on a for line / fails as value for the item that isn't 5, and names it

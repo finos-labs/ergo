@@ -42,7 +42,8 @@
           "sentence.path.dynamic.end",
           "sentence.for.line",
           "for.walk",
-          "for.inputs"
+          "for.inputs",
+          "for.inputs.lists"
         ],
         "input": {
           "things": [
@@ -241,7 +242,9 @@
           "sentence.path.dynamic.end",
           "path.ref_step",
           "path.absent",
-          "for.flaws"
+          "for.flaws",
+          "for.lookup.failures",
+          "for.second_failures"
         ],
         "input": {
           "things": [
@@ -445,7 +448,11 @@
           "sentence.path.dynamic.end",
           "path.ref_step",
           "path.null",
-          "for.named_by"
+          "for.named_by",
+          "for.lookup.failures",
+          "for.second_failures",
+          "for.roots.earlier_alias",
+          "for.roots.message"
         ],
         "input": {
           "things": [
@@ -539,7 +546,11 @@
           "sentence.path.dynamic",
           "sentence.path.dynamic.end",
           "path.ref_step",
-          "for.named_by"
+          "for.named_by",
+          "for.lookup.failures",
+          "for.second_failures",
+          "for.roots.earlier_alias",
+          "for.roots.message"
         ],
         "input": {
           "things": [
@@ -721,7 +732,8 @@
           "path.ref_step",
           "path.absent",
           "for.roots",
-          "for.roots.phrases"
+          "for.roots.phrases",
+          "for.lookup.failures"
         ],
         "input": {
           "things": [
@@ -976,7 +988,9 @@
           "sentence.for.line",
           "path.ref_step",
           "path.absent",
-          "for.pass"
+          "for.pass",
+          "for.lookup.failures",
+          "for.roots"
         ],
         "input": {
           "things": [
@@ -1177,7 +1191,9 @@
           "sentence.for.line",
           "path.ref_step",
           "path.absent",
-          "for.pass"
+          "for.pass",
+          "for.lookup.failures",
+          "for.roots"
         ],
         "input": {
           "things": [
@@ -1260,7 +1276,9 @@
           "sentence.for.line",
           "path.ref_step",
           "path.absent",
-          "for.pass"
+          "for.pass",
+          "for.lookup.failures",
+          "for.roots"
         ],
         "input": {
           "things": [
@@ -1342,7 +1360,9 @@
           "sentence.path.dynamic.end",
           "sentence.for.line",
           "path.ref_step",
-          "for.pass"
+          "for.pass",
+          "for.lookup.failures",
+          "for.roots"
         ],
         "input": {
           "things": [
@@ -1443,7 +1463,8 @@
           "sentence.for.line",
           "for.walk",
           "for.second_items",
-          "for.inputs"
+          "for.inputs",
+          "for.inputs.lists"
         ],
         "input": {
           "things": [
@@ -1625,7 +1646,9 @@
           "for.walk",
           "for.second_items",
           "path.ref_step",
-          "path.absent"
+          "path.absent",
+          "for.lookup.failures",
+          "for.roots"
         ],
         "input": {
           "things": [
@@ -1755,7 +1778,9 @@
           "sentence.for.line",
           "path.ref_step",
           "path.absent",
-          "for.pass"
+          "for.pass",
+          "for.lookup.failures",
+          "for.roots"
         ],
         "input": {
           "things": [
@@ -2130,7 +2155,8 @@
           "path.start",
           "for.roots",
           "for.roots.phrases",
-          "for.lookup"
+          "for.lookup",
+          "for.lookup.failures"
         ],
         "input": {
           "prs": [

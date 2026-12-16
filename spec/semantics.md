@@ -2972,6 +2972,12 @@ Follows from:
 
 - [sentence.for.lookup](syntax.md#the-for-line): how the item is written.
 
+**[for.lookup.failures]** A lookup that fails for an item of the first list SHOULD put that item's `item` entry on the row, holding the lookup and its key as inputs and nothing under it, as for a path that ended at a missing value ([for.second_failures](#for)). A lookup that doesn't read an earlier alias is a root ([for.roots](#for)), said once, with no entry under `failures`.
+
+Follows from:
+
+- [for.lookup](#for): what the lookup reads and how it fails.
+
 **[for.distinct]** An item with `distinct` MUST drop the items its `whose` keeps whose value is the same as an earlier one's, and its alias stands for the first of them. A second item is walked for the first copy only, so what lies under the other copies isn't read or shown. Its `item` entry in `failures` SHOULD list the location of every copy, in the order the walk reads them, and the entries under it what the sentences read through the alias on the first copy.
 
 Follows from:

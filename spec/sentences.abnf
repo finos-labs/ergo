@@ -39,7 +39,7 @@ front-that        = "that" WS phrase *(WS "and" WS "that" WS phrase)
 for-line          = for-item ["," WS for-item]
 for-item          = quantifier WS [distinct] [member-of] path [WS whose] [if-any] WS "as" WS alias
                   / position WS "of" WS plain-path [WS whose] [WS sorted-by] WS "as" WS alias
-                  / start *step WS "named" WS "by" WS reference *step [WS whose] [if-any] WS "as" WS alias
+                  / start *step WS "named" WS "by" WS reference *step WS "as" WS alias
 sorted-by         = "sorted" WS "by" WS first-key *step [WS "alphabetically"] [WS ignoring]
 alias             = bare-key
 
