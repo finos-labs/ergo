@@ -375,6 +375,16 @@ test_a_step_after_a_reference_in_brackets_on_a_for_line_names_the_list_without_t
 	ergo._for_line(`last of xs[$params.k][k] as l`) == {"problems": ["xs[$params.k][k]: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line"]}
 }
 
+test_the_path_after_a_reference_in_brackets_is_said_whole_and_with_the_positions_of_its_keys_in_brackets if {
+	"x[a] named by k[0]: nothing can follow [a], which looks up a key: name the lookup as a part or on a for line" in _read("x[a] named by first of k is 1").problems
+	"x[a] named by k named by j: nothing can follow [a], which looks up a key: name the lookup as a part or on a for line" in _read("x[a] named by k named by j is 1").problems
+	"item 4 of zz[sha] named by $p[owner]: nothing can follow [sha], which looks up a key: name the lookup as a part or on a for line" in _read("item 4 of zz[sha] named by $p[owner] is 1").problems
+}
+
+test_a_from_line_key_that_holds_another_named_by_says_named_by_each_of_in_the_key if {
+	ergo._from_line("xs named by k named by j named by each of ys[9]") == {"problems": [`named by k named by j named by each of item 10 of ys: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`]}
+}
+
 test_a_position_in_brackets_after_a_reference_in_brackets_is_written_wrong if {
 	_read(`zz[$params.k][0] is 1`) == {"problems": ["zz[$params.k][0]: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line"]}
 }
