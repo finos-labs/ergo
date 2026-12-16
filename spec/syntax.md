@@ -333,7 +333,7 @@ Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 **[sentence.path.subject.step]** The subject's name followed by a step, a position in brackets or `named by` MUST read the subject inside a relative clause, unless the path is a field of the focus there. Elsewhere the line MUST be written wrong with `<path>: nothing can follow <name>, which means the subject: for a field called <name>, write ".<field>"`, `<path>` as written and `<field>` the name as a key with the steps after it, escaped as in a JSON string. But `named by <name>`, and `named by <name>.<key>` outside a relative clause, MUST give `named by <name>: <name> is the whole subject, so it can't name a key`. Inside a relative clause:
 
 1. A bare key of `<name> named by <key>` is the focus's, as a bare name is. A focus without the key, or a key that names no field of the subject, MUST fail as `absent`, and the message SHOULD name the item.
-2. A key written `<name>.<key>`, after any path, MUST read the subject's field, and the keys after it belong to the key ([sentence.path.dynamic.end](#paths)). A key that is missing, `null` or not text MUST fail as in a plain check.
+2. A key written `<name>.<key>`, after any path, MUST read the subject's field. A `<name>.<key>` with more keys after it MUST be written wrong, as [sentence.path.dynamic.field](#paths) says. A key that is missing, `null` or not text MUST fail as in a plain check.
 
 Follows from:
 
@@ -412,7 +412,7 @@ Follows from:
 
 <!-- end examples -->
 
-**[sentence.path.dynamic]** `<path> named by <key>` MUST read the key that the path `<key>` holds, and `<key>` is everything written after `named by`, up to the next word of the grammar ([sentence.words](#words-a-field-cant-be-called)), like `is`, `whose` or `and`. A `named by` there is [sentence.path.dynamic.nested](#paths). It is `$params` or `$input` and the keys after it, or a bare path read where a bare first key would be read: an alias from a `for` line, else a field of the subject, and inside a relative clause a field of the focus, or the subject's name and the keys after it ([sentence.path.subject.step](#paths)). The key is read as any path is, so one that is missing, `null` or not text fails the check as [path.ref_step](semantics.md#reading-a-path) says.
+**[sentence.path.dynamic]** `<path> named by <key>` MUST read the key that the path `<key>` holds, and `<key>` is the path written after `named by`, a position in words included ([sentence.path.index](#paths)), and it ends where that path ends, before a word like `is`, `whose` or `and`. A `named by` there is [sentence.path.dynamic.nested](#paths). It is `$params` or `$input` and the keys after it, or one bare name read where a bare first key would be read: an alias from a `for` line, else a field of the subject, and inside a relative clause a field of the focus, or the subject's name and one key ([sentence.path.subject.step](#paths)). Any other key of more than one name is [sentence.path.dynamic.field](#paths). The key is read as any path is, so one that is missing, `null` or not text fails the check as [path.ref_step](semantics.md#reading-a-path) says.
 
 Follows from:
 
@@ -432,6 +432,8 @@ Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 | `obj named by $params.k is 1`   | `{"things": [{"id": "t1", "obj": {"b": 1}}]}`<br>params: `{"k": ["b"]}`              | unusable, $params.k is ["b"], which isn't text           |
 
 <!-- end examples -->
+
+**[sentence.path.dynamic.field]** A key of more than one name that doesn't start at `$params` or `$input` MUST be written wrong, with `named by <key>: a key of more than one name isn't supported yet, unless it starts at $params or $input`, `<key>` as written. It covers a field of the subject (`cfg.key`), an alias of a `for` line (`f.key`) and, inside a relative clause or on a `from` line, a subject's name with more than one key after it. A key of one name from a field or an alias stays as [sentence.path.dynamic](#paths) says. A check MUST give the problem under the check, a `for` line the same with `for: ` in front ([sentence.for.line](#the-for-line)), and a `from` line under `subjects.<name>.from`. The line fails closed, as any line written wrong does ([written_wrong.row](#written-wrong)).
 
 **[sentence.path.dynamic.end]** A lookup MUST end its path, so no step follows it: the words after the key's first name belong to the key. `obj named by $params.k.v` reads the key that `$params.k.v` holds, never a field `v` of what `obj named by $params.k` finds, so it fails as `unusable` when `$params.k` is text, because a field can't be read from text, as [path.field_step](semantics.md#reading-a-path) says. To read a field of what a lookup finds, name the lookup as a part or on a `for` line, then read the field of that.
 
