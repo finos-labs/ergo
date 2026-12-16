@@ -114,3 +114,15 @@ test_a_field_that_cant_be_read_is_said_beside_an_empty_list_from_a_ref_after_con
 	}
 	ergo._list_flaw({"op": "includes", "path": ["labels"], "values": {"ref": ["$$params[]", "vs"]}, "ignoring": "case"}, {"labels": ["a"]}) == {"null"} with data.ergo_params as {"vs": [null]}
 }
+
+test_a_key_of_several_names_says_where_it_stops if {
+	key := {"ref": ["$$params", "a", "b"]}
+	ergo._m_key_fault_piece(null, key).text == `$params.a is "x", which isn't an object` with data.ergo_params as {"a": "x"}
+	ergo._m_key_fault_piece(null, key).text == "$params.a is [1], which isn't an object" with data.ergo_params as {"a": [1]}
+	ergo._m_key_fault_piece(null, key).text == "$params.a.b is 3, which isn't text" with data.ergo_params as {"a": {"b": 3}}
+	ergo._m_key_name_where_null(key) == "$params.a" with data.ergo_params as {"a": null}
+	ergo._m_key_name_where_null(key) == "$params.a.b" with data.ergo_params as {"a": {"b": null}}
+	ergo._m_key_name_where_null({"ref": ["$$params", "a", "b", "c"]}) == "$params.a.b" with data.ergo_params as {"a": {"b": null}}
+	ergo._m_key_piece(null, key).text == "$params.a is null" with data.ergo_params as {"a": null}
+	ergo._m_from_ref_text({"ref": key.ref, "kind": "text"}, "null") == "$params.a is null" with data.ergo_params as {"a": null}
+}

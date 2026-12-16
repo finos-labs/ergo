@@ -172,3 +172,8 @@ test_a_field_after_the_subjects_name_quotes_what_to_write if {
 	ergo._p_follow_text({"steps": ["region", "name"]}, {"subject": "region"}) == `region.name: nothing can follow region, which means the subject: for a field called region, write ".region.name"`
 	ergo._p_follow_text({"steps": ["region", "x y"]}, {"subject": "region"}) == `region."x y": nothing can follow region, which means the subject: for a field called region, write ".region.\"x y\""`
 }
+
+test_the_subjects_name_at_the_start_of_a_named_by_key_is_never_a_path_that_follows_the_subject if {
+	text := "v equals pr named by pr.k"
+	ergo._p_subject_follow_problems({"assert": text}, [text], "", {"subject": "pr"}) == {`pr named by pr.k: nothing can follow pr, which means the subject: for a field called pr, write ".pr named by pr.k"`}
+}

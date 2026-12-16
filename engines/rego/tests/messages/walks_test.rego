@@ -761,3 +761,11 @@ test_a_walk_row_marks_a_root_that_isnt_text_ignoring_case_as_unusable_beside_a_l
 	ergo._m_walk_marked(row, w, {"prs": null, "other": "a"}) == row
 	ergo._m_walk_marked(row, c, {"prs": null, "other": 3}) == row
 }
+
+test_a_walked_key_of_several_names_says_where_it_stops if {
+	path := ["n", {"ref": ["$$params", "a", "b"]}]
+	ergo._m_key_texts(path) == ["$params.a is null"] with data.ergo_params as {"a": null}
+	ergo._m_key_texts(path) == [`$params.a is "x", which isn't an object`] with data.ergo_params as {"a": "x"}
+	ergo._m_key_texts(path) == ["$params.a.b is null"] with data.ergo_params as {"a": {"b": null}}
+	ergo._m_key_texts(path) == ["$params.a.b is 3, which isn't text"] with data.ergo_params as {"a": {"b": 3}}
+}
