@@ -322,7 +322,7 @@ pub(crate) fn from_base(line: &FromLine) -> BTreeSet<String> {
                 key,
                 &format!(
                     " named by each of {}",
-                    print_path_as_written(each, Side::Right, &[])
+                    print_path(each, Side::Right, &[])
                 ),
             );
             walk.path(each);
