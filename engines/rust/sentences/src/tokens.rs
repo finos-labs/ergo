@@ -496,29 +496,9 @@ fn path_tokens_from(path: &Path, first: TokenKind, out: &mut Vec<Token>) {
         match step {
             Step::Key(_) | Step::BracketKey(_) => push(out, place, TokenKind::Key),
             Step::Index(_) => push(out, place, TokenKind::Number),
-            Step::NamedBy(reference) | Step::Brackets(reference) => {
-                reference_tokens(reference, place, out);
+            Step::NamedBy(key) | Step::Brackets(key) => {
+                path_tokens_from(key, TokenKind::Alias, out);
             }
         }
-    }
-}
-
-fn reference_tokens(reference: &Reference, place: &Place, out: &mut Vec<Token>) {
-    let Some(range) = place.range() else {
-        return;
-    };
-    let name = match reference {
-        Reference::Params(_) => "$params".len(),
-        Reference::Input(_) => "$input".len(),
-        Reference::Unknown { name, .. } => name.chars().count(),
-        Reference::Name(_) => {
-            push(out, place, TokenKind::Alias);
-            return;
-        }
-    };
-    let dollar = range.start + name;
-    push(out, &Place::new(range.start, dollar), TokenKind::Dollar);
-    if dollar < range.end {
-        push(out, &Place::new(dollar + 1, range.end), TokenKind::Key);
     }
 }

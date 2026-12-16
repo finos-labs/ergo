@@ -141,14 +141,10 @@ fn render(path: &Path, marks: Option<&BTreeSet<usize>>) -> String {
             Step::Members => {}
             Step::Ref(reference) | Step::Field(reference) => {
                 let ref_name = name(reference);
-                let one_key = ((matches!(
-                    reference.start,
-                    Start::Input | Start::Params | Start::Subject | Start::Own
-                ) || crate::path::is_root(&reference.start)
-                    || crate::path::names_the_subject(&reference.start))
-                    && matches!(reference.steps.as_slice(), [Step::Key(_)]))
-                    || (matches!(reference.start, Start::Alias(_)) && reference.steps.is_empty());
-                if one_key && !out.is_empty() {
+                let lifted_after = at + 1 == last
+                    && marks.is_none()
+                    && matches!(path.steps.last(), Some(Step::Index(_)));
+                if (at == last || lifted_after) && !out.is_empty() {
                     out.push_str(&format!(" named by {ref_name}"));
                 } else {
                     out.push_str(&format!("[{ref_name}]"));

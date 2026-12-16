@@ -14602,8 +14602,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
-    ("$params.m named by $params.a.b is 1", "$params.m named by $params.a.b is 1", &[], &[]),
-    ("count of n named by $params.a.b is 1", "count of n named by $params.a.b is 1", &[], &[]),
+    (
+        "$params.m named by $params.a.b is 1",
+        "$params.m named by $params.a.b is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of n named by $params.a.b is 1",
+        "count of n named by $params.a.b is 1",
+        &[],
+        &[],
+    ),
     (
         "count of o named by $params.a.b whose k is 1 is 3",
         "count of o named by $params.a.b whose k is 1 is 3",
@@ -14616,20 +14626,60 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
-    ("every n named by $params.a.b is 1", "every n named by $params.a.b is 1", &[], &[]),
+    (
+        "every n named by $params.a.b is 1",
+        "every n named by $params.a.b is 1",
+        &[],
+        &[],
+    ),
     (
         "every o named by $params.a.b, if any, is 1",
         "every o named by $params.a.b, if any, is 1",
         &[],
         &[],
     ),
-    ("field named by cfg.k is \"z\"", "field named by cfg.k is \"z\"", &[], &[]),
-    ("m[$params.a.b] is 1", "m named by $params.a.b is 1", &[], &[]),
-    ("obj named by $input.a.b is 5", "obj named by $input.a.b is 5", &[], &[]),
-    ("obj named by $params.a.b is 1", "obj named by $params.a.b is 1", &[], &[]),
-    ("obj named by $params.a.b is 5", "obj named by $params.a.b is 5", &[], &[]),
-    ("obj named by $params.a.b.c is 5", "obj named by $params.a.b.c is 5", &[], &[]),
-    ("obj[$params.a.b] is 5", "obj named by $params.a.b is 5", &[], &[]),
+    (
+        "field named by cfg.k is \"z\"",
+        "field named by cfg.k is \"z\"",
+        &[],
+        &[],
+    ),
+    (
+        "m[$params.a.b] is 1",
+        "m named by $params.a.b is 1",
+        &[],
+        &[],
+    ),
+    (
+        "obj named by $input.a.b is 5",
+        "obj named by $input.a.b is 5",
+        &[],
+        &[],
+    ),
+    (
+        "obj named by $params.a.b is 1",
+        "obj named by $params.a.b is 1",
+        &[],
+        &[],
+    ),
+    (
+        "obj named by $params.a.b is 5",
+        "obj named by $params.a.b is 5",
+        &[],
+        &[],
+    ),
+    (
+        "obj named by $params.a.b.c is 5",
+        "obj named by $params.a.b.c is 5",
+        &[],
+        &[],
+    ),
+    (
+        "obj[$params.a.b] is 5",
+        "obj named by $params.a.b is 5",
+        &[],
+        &[],
+    ),
     ("r[\"k\"].x is 1", "r.k.x is 1", &[], &[]),
     (
         "s is \"a\" followed by t named by $params.a.b",
@@ -14643,8 +14693,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
-    ("sum of m named by $params.a.b is 9", "sum of m named by $params.a.b is 9", &[], &[]),
-    ("values named by cfg.key is 5", "values named by cfg.key is 5", &[], &[]),
+    (
+        "sum of m named by $params.a.b is 9",
+        "sum of m named by $params.a.b is 9",
+        &[],
+        &[],
+    ),
+    (
+        "values named by cfg.key is 5",
+        "values named by cfg.key is 5",
+        &[],
+        &[],
+    ),
     ("x named by m.k is 1", "x named by m.k is 1", &[], &[]),
     ("x named by m.v is 1", "x named by m.v is 1", &[], &[]),
 ];
@@ -15953,11 +16013,17 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "\"q r\" named by $params.k named by k does not exist and k1.y.q is less than 'b\\c' and every y._k named by $input.q, if any, is a string",
-        &["\"is less than\" takes a number"],
+        &[
+            "\"is less than\" takes a number",
+            "named by $params.k named by k: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
     ),
     (
         "\"q r\"[$params.k].z is at least true",
-        &["\"is at least\" takes a number"],
+        &[
+            "\"is at least\" takes a number",
+            "\"q r\"[$params.k].z: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line",
+        ],
     ),
     (
         "$input.i[0].q is on or after \"s\" and ._x-1 plus x named by $input.q is not 'b\\c' and \"$s\" is in zz",
@@ -18326,12 +18392,6 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
-        "last of .empty[$params.k][k] as l, every \"$s\"._k as j",
-        "last of .empty named by $params.k named by k as l, every \"$s\"._k as j",
-        &[],
-        &[],
-    ),
-    (
         "last of audits sorted by held_on as audit",
         "last of audits sorted by held_on as audit",
         &[],
@@ -20267,7 +20327,12 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
-    ("every n named by $params.a.b as x", "every n named by $params.a.b as x", &[], &[]),
+    (
+        "every n named by $params.a.b as x",
+        "every n named by $params.a.b as x",
+        &[],
+        &[],
+    ),
 ];
 
 pub const FOR_ERRORS: &[(&str, &[&str])] = &[
@@ -20874,7 +20939,10 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "some .true whose sum of zz named by kk[k] is between -1 and 3 as params, every .empty.\"\" as i",
-        &["params can't be an alias"],
+        &[
+            "named by kk[k]: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+            "params can't be an alias",
+        ],
     ),
     (
         "some items, if any, as i",
@@ -20970,6 +21038,12 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         "some zz[$params.k].z as j, some x as i",
         &[
             "zz[$params.k].z: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line",
+        ],
+    ),
+    (
+        "last of .empty[$params.k][k] as l, every \"$s\"._k as j",
+        &[
+            ".empty[$params.k][k]: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line",
         ],
     ),
 ];

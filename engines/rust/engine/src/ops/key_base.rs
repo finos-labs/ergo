@@ -53,9 +53,22 @@ pub(super) fn key_flaw(key: &Path, ctx: &Ctx) -> Option<(Outcome, String, Input)
         )),
         (Outcome::Null, _) => Some((
             Outcome::Null,
-            format!("{named} is null"),
+            format!(
+                "{} is null",
+                super::null_step_name(key, ctx).unwrap_or_else(|| named.clone())
+            ),
             input(Outcome::Null, Value::Null),
         )),
+        (Outcome::Unusable | Outcome::NotAnObject, _) => message::blocked_of(key, ctx)
+            .into_iter()
+            .next()
+            .map(|text| {
+                (
+                    Outcome::Unusable,
+                    text,
+                    input(Outcome::Unusable, Value::Null),
+                )
+            }),
         (Outcome::Found, Some(value)) if !value.is_string() => Some((
             Outcome::Unusable,
             message::isnt(&named, value, "text"),

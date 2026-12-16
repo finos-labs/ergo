@@ -1583,11 +1583,19 @@ fn ref_message(env: &Env, lowered: &Lowered, anc: &[Anc], cause: Cause) -> Optio
     let states: Vec<RefState> = listed
         .iter()
         .map(|(reference, kind)| {
-            let read = read_from(reference, &ctx);
-            let blocked = path::start_of(&reference.start, &ctx)
-                .is_ok_and(|(start, _, _)| start.is_object())
-                .then(|| ops::message::blocked_of(reference, &ctx).into_iter().next())
-                .flatten();
+            let mut read = read_from(reference, &ctx);
+            let stopped_at_null = null_prefix(reference, &ctx);
+            if stopped_at_null.is_some() && path::read(reference, &ctx).outcome == Outcome::Null {
+                read.outcome = Outcome::Null;
+            }
+            let blocked = if read.outcome == Outcome::Null {
+                stopped_at_null.map(|prefix| format!("{prefix} is null"))
+            } else {
+                path::start_of(&reference.start, &ctx)
+                    .is_ok_and(|(start, _, _)| start.is_object())
+                    .then(|| ops::message::blocked_of(reference, &ctx).into_iter().next())
+                    .flatten()
+            };
             (
                 crate::name::name(reference),
                 read.outcome,
@@ -1605,7 +1613,7 @@ fn ref_message(env: &Env, lowered: &Lowered, anc: &[Anc], cause: Cause) -> Optio
             Some(format!("{name} is missing"))
         }
         (Outcome::Null, _) if want.is_none_or(|c| c == Cause::Null) => {
-            Some(format!("{name} is null"))
+            Some(blocked.clone().unwrap_or_else(|| format!("{name} is null")))
         }
         (Outcome::Found, Some(value))
             if want.is_none_or(|c| c == Cause::Unusable) && !ref_fits(value, kind) =>
@@ -2766,6 +2774,16 @@ fn read_from<'a>(path: &Path, ctx: &Ctx<'a>) -> path::Read<'a> {
         read.outcome = Outcome::Absent;
     }
     read
+}
+
+fn null_prefix(path: &Path, ctx: &Ctx) -> Option<String> {
+    (1..path.steps.len()).find_map(|at| {
+        let prefix = Path {
+            start: path.start.clone(),
+            steps: path.steps[..at].to_vec(),
+        };
+        (path::read(&prefix, ctx).outcome == Outcome::Null).then(|| crate::name::name(&prefix))
+    })
 }
 
 fn check_rows<'a>(

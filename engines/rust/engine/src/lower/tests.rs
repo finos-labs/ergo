@@ -193,9 +193,8 @@ fn steps_read_keys_brackets_indexes_and_refs() {
             key("m"),
             Step::Ref(Box::new(path::Path {
                 start: Start::Params,
-                steps: vec![key("k")]
-            })),
-            key("v")
+                steps: vec![key("k"), key("v")]
+            }))
         ]
     );
     let p = lowered(&Scope::new(), "m[$input.k]");

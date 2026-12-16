@@ -1733,7 +1733,7 @@ fn a_param_key_that_isnt_text_names_the_value_before_it_but_not_an_item_that_isn
 fn a_key_read_from_the_item_keeps_the_alias_and_names_an_item_that_isnt_an_object() {
     let found = row(
         "every ws as w",
-        json!("w.k named by w.j is 1"),
+        json!("w.k named by w is 1"),
         json!({"ws": [{"k": 1, "j": "k"}, 2]}),
     );
     assert_eq!(
@@ -1746,7 +1746,7 @@ fn a_key_read_from_the_item_keeps_the_alias_and_names_an_item_that_isnt_an_objec
 fn an_item_that_lacks_the_field_is_still_an_object() {
     let found = row(
         "every ws as w, last of w.items as i",
-        json!("i.k named by i.j is 1"),
+        json!("i.k named by i is 1"),
         json!({"ws": [{"items": [{"a": 1}]}]}),
     );
     assert_eq!(
@@ -2037,7 +2037,7 @@ fn a_null_item_under_a_named_by_key_says_it_is_null_once_beside_the_item_that_is
         let (cause, message) = pr_row(
             json!(null),
             for_line,
-            json!("m.k named by m.k is 1"),
+            json!("m.k named by m is 1"),
             json!({"xs": [null, {"k": "a"}]}),
             json!({}),
         );
@@ -2050,7 +2050,7 @@ fn a_null_item_under_a_named_by_key_says_it_is_null_once_beside_the_item_that_is
     let (_, message) = pr_row(
         json!(null),
         "every xs as m",
-        json!(["m is $params.l", "m.v named by m.v is 1"]),
+        json!(["m is $params.l", "m.v named by m is 1"]),
         json!({"xs": [null, {"k": "a"}]}),
         json!({}),
     );
@@ -3316,7 +3316,7 @@ fn a_sentence_that_reads_the_alias_only_as_a_key_of_a_count_is_said_for_each_ite
     assert_eq!(
         for_row(
             "every xs as x",
-            &["count of es whose zz is m named by x.k is 0"],
+            &["count of es whose zz is m named by x is 0"],
             json!({"xs": [{"k": 3}], "es": [{"zz": 1, "m": {"a": 1}}]}),
             json!({}),
         ),
@@ -4049,14 +4049,15 @@ fn a_first_item_whose_second_items_fail_only_on_a_whose_key_has_no_entry() {
 
 #[test]
 fn a_second_lines_whose_key_that_is_the_first_alias_is_said_under_its_first_item() {
-    let m = r#"m is {"es": [{"n": 2, "zz": 1}], "q": 3}, which isn't text"#;
-    for (for_line, rest) in [
+    for (for_line, m, rest) in [
         (
             "every ms as m, every m.es whose zz is q named by m.q as e",
+            "m.q is 3, which isn't text",
             "q is missing",
         ),
         (
             "every ms as m, every m.es whose zz is q named by m as e",
+            r#"m is {"es": [{"n": 2, "zz": 1}], "q": 3}, which isn't text"#,
             "q is missing",
         ),
     ] {
@@ -5152,7 +5153,7 @@ fn an_alias_read_whole_keeps_its_problem_beside_an_item_a_later_lines_whose_cant
     ] {
         for (assertions, said) in [
             (&["m named by x is 1"][..], "x is 3, which isn't text"),
-            (&["x.m named by x.k is 1"][..], "x is 3, which isn't text"),
+            (&["x.m named by x is 1"][..], "x is 3, which isn't text"),
             (
                 &["m named by x is 1", "count of x.ys is 1"][..],
                 "x is 3, which isn't text",
@@ -5215,7 +5216,7 @@ fn an_alias_read_whole_keeps_its_problem_beside_an_item_a_later_lines_path_cant_
     ] {
         for assertions in [
             &["m named by x is 1"][..],
-            &["x.m named by x.k is 1"][..],
+            &["x.m named by x is 1"][..],
             &["m named by x is 1", "y.n is 1"][..],
             &["x is 1", "m named by x is 1"][..],
         ] {
@@ -6109,7 +6110,7 @@ const UNDECIDED_OUTSIDE_ROOTS: [(&str, &str, &str); 6] = [
     (
         "sum of mm named by $params.key.k that is at least 1 is at most x.n",
         "unusable",
-        "item 2 of mm.zw: k is \"z\", which isn't a number",
+        "$params.key is \"zw\", which isn't an object",
     ),
 ];
 
@@ -6847,24 +6848,6 @@ fn a_that_on_a_count_of_or_sum_of_a_field_named_like_the_line_alias_is_not_a_roo
             ),
             vec![],
             "{sentence} with {alias}"
-        );
-    }
-}
-
-#[test]
-fn the_part_before_a_later_lines_alias_key_is_not_read_before_any_item_after_an_earlier_lines_alias_key()
- {
-    for params in [json!({}), json!({"m": null}), json!({"m": {"b": 1}})] {
-        assert_eq!(
-            faults_before_any_later_item(
-                "every ys as y, every xs, if any, as x",
-                "count of zw.k that is in $params.m named by y named by x is at most 5",
-                json!({"ys": ["a"], "xs": [], "zw": [{"k": 1}]}),
-                params.clone(),
-                Some(json!("a")),
-            ),
-            vec![],
-            "{params}"
         );
     }
 }

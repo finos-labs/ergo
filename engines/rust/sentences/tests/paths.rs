@@ -167,16 +167,15 @@ fn a_single_quoted_value_keeps_its_backslashes_except_before_a_quote_or_a_backsl
 #[test]
 fn steps_are_keys_named_by_brackets_and_indexes() {
     assert_eq!(
-        path("ab.b named by $params.k[3][\"x y\"][k][$input.z].c"),
+        path("ab.b[3][\"x y\"][k][$input.z].c"),
         with_steps(
             key("ab"),
             vec![
                 dot("b"),
-                Step::NamedBy(Reference::Params("k".into())),
                 Step::Index("3".into()),
                 Step::BracketKey("x y".into()),
-                Step::Brackets(Reference::Name("k".into())),
-                Step::Brackets(Reference::Input("z".into())),
+                brackets(key("k")),
+                brackets(rooted(Start::Input, &["z"])),
                 dot("c"),
             ]
         )
@@ -184,27 +183,80 @@ fn steps_are_keys_named_by_brackets_and_indexes() {
 }
 
 #[test]
-fn a_reference_is_a_params_or_input_key_or_a_bare_name() {
+fn a_key_is_a_params_or_input_key_or_a_bare_name() {
     assert_eq!(
         path("ab named by $input.\"x y\""),
-        with_steps(
-            key("ab"),
-            vec![Step::NamedBy(Reference::Input("x y".into()))]
-        )
+        with_steps(key("ab"), vec![named_by(rooted(Start::Input, &["x y"]))])
     );
     assert_eq!(
         path("ab named by k"),
-        with_steps(key("ab"), vec![Step::NamedBy(Reference::Name("k".into()))])
+        with_steps(key("ab"), vec![named_by(key("k"))])
     );
 }
 
 #[test]
-fn a_reference_takes_one_key_and_the_rest_is_a_step() {
+fn a_key_takes_every_step_written_after_named_by() {
     assert_eq!(
         path("ab named by $params.k.m"),
         with_steps(
             key("ab"),
-            vec![Step::NamedBy(Reference::Params("k".into())), dot("m")]
+            vec![named_by(rooted(Start::Params, &["k", "m"]))]
+        )
+    );
+    assert_eq!(
+        path("ab.b named by $params.k[3][\"x y\"].c"),
+        with_steps(
+            key("ab"),
+            vec![
+                dot("b"),
+                named_by(with_steps(
+                    rooted(Start::Params, &[]),
+                    vec![
+                        dot("k"),
+                        Step::Index("3".into()),
+                        Step::BracketKey("x y".into()),
+                        dot("c"),
+                    ]
+                )),
+            ]
+        )
+    );
+    assert_eq!(
+        path("ab named by cfg.k"),
+        with_steps(
+            key("ab"),
+            vec![named_by(with_steps(key("cfg"), vec![dot("k")]))]
+        )
+    );
+}
+
+#[test]
+fn a_key_that_holds_another_named_by_holds_it_with_everything_after_it() {
+    assert_eq!(
+        path("m named by $params.a named by $params.b named by $params.c"),
+        with_steps(
+            key("m"),
+            vec![named_by(with_steps(
+                rooted(Start::Params, &[]),
+                vec![
+                    dot("a"),
+                    named_by(with_steps(
+                        rooted(Start::Params, &[]),
+                        vec![dot("b"), named_by(rooted(Start::Params, &["c"]))]
+                    ))
+                ]
+            ))]
+        )
+    );
+}
+
+#[test]
+fn a_key_in_brackets_takes_the_keys_written_inside_them_and_no_step_after_them() {
+    assert_eq!(
+        path("ab[$params.a.b].v"),
+        with_steps(
+            key("ab"),
+            vec![brackets(rooted(Start::Params, &["a", "b"])), dot("v")]
         )
     );
 }
@@ -506,23 +558,17 @@ fn a_dollar_name_is_a_letter_or_an_underscore_and_then_word_characters() {
 
 #[test]
 fn a_reference_can_be_an_unknown_name_with_or_without_a_key() {
-    let read = from("ab named by $foo.\"x y\"[$bar]");
+    let read = from("ab[$bar] named by $foo.\"x y\"");
     assert_eq!(
         read.path.steps,
         vec![
-            Step::NamedBy(Reference::Unknown {
-                name: "$foo".into(),
-                key: Some("x y".into())
-            }),
-            Step::Brackets(Reference::Unknown {
-                name: "$bar".into(),
-                key: None
-            }),
+            brackets(rooted(Start::Unknown("$bar".into()), &[])),
+            named_by(rooted(Start::Unknown("$foo".into()), &["x y"])),
         ]
     );
     assert_eq!(
         print_from(&read, &[], &[]),
-        "ab named by $foo.\"x y\" named by $bar"
+        "ab named by $bar named by $foo.\"x y\""
     );
 }
 
@@ -571,10 +617,7 @@ fn a_named_by_step_before_each_of_stays_a_step() {
     let line = from("a1 named by $params.g named by each of $params.names");
     assert_eq!(
         line.path,
-        with_steps(
-            key("a1"),
-            vec![Step::NamedBy(Reference::Params("g".into()))]
-        )
+        with_steps(key("a1"), vec![named_by(rooted(Start::Params, &["g"]))])
     );
     assert!(line.named_by_each_of.is_some());
 }
@@ -584,10 +627,7 @@ fn a_path_named_by_a_word_that_starts_each_of_still_reads() {
     let line = from("a1 named by each");
     assert_eq!(
         line.path,
-        with_steps(
-            key("a1"),
-            vec![Step::NamedBy(Reference::Name("each".into()))]
-        )
+        with_steps(key("a1"), vec![named_by(key("each"))])
     );
 }
 

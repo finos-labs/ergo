@@ -35,6 +35,23 @@ pub fn dot(name: &str) -> Step {
     Step::Key(name.into())
 }
 
+pub fn rooted(start: Start, keys: &[&str]) -> Path {
+    Path {
+        position: None,
+        start,
+        steps: keys.iter().map(|k| dot(k)).collect(),
+        places: PathPlaces::default(),
+    }
+}
+
+pub fn named_by(key: Path) -> Step {
+    Step::NamedBy(Box::new(key))
+}
+
+pub fn brackets(key: Path) -> Step {
+    Step::Brackets(Box::new(key))
+}
+
 pub fn it() -> Path {
     Path {
         position: None,
@@ -154,4 +171,8 @@ pub fn printed_check(line: &str) -> String {
 
 pub fn printed_for(line: &str) -> String {
     print_for(&for_line(line), &[])
+}
+
+pub fn has_no_position_in_a_key(printed: &str) -> bool {
+    !printed.contains(" named by item ")
 }

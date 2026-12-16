@@ -104,6 +104,28 @@ fn a_field_step_gives_the_field_as_an_entry_after_the_path_and_null_where_it_is_
 }
 
 #[test]
+#[ignore = "row.parts.outcome: a key the check can't use is unusable, but parts::tests::a_key_of_the_wrong_kind_stays_usable and cases on main pin usable; needs a decision"]
+fn a_field_step_whose_key_isnt_text_gives_the_key_as_an_unusable_entry() {
+    let input = json!({});
+    let subject = json!({"cfg": {"key": 3}, "values": {}});
+    let path = Path {
+        start: path::Start::Subject,
+        steps: vec![
+            key("values"),
+            Step::Field(Box::new(Path {
+                start: path::Start::Subject,
+                steps: vec![key("cfg"), key("key")],
+            })),
+        ],
+    };
+    let found = read_path(&path, &ctx(&subject, &input)).inputs;
+    assert_eq!(
+        (found[1].name.as_str(), found[1].state),
+        ("cfg.key", path::Outcome::Unusable)
+    );
+}
+
+#[test]
 fn an_input_read_without_a_part_has_no_tag() {
     let subject = json!({"x": 1});
     let input = json!({});

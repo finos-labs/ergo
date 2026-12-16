@@ -526,33 +526,6 @@ fn root_clauses_say_a_key_from_the_subject_that_cant_be_read_after_exists_too() 
 }
 
 #[test]
-fn root_clauses_read_a_root_through_a_key_from_the_subject_and_then_the_items_key_before_any_item()
-{
-    let scope = crate::lower::Scope::new().with_subject("pr");
-    let subject = json!({"key": "a", "tests": []});
-    for (params, said) in [
-        (json!({}), vec!["$params.m is missing"]),
-        (json!({"m": null}), vec!["$params.m is null"]),
-        (
-            json!({"m": 3}),
-            vec!["$params.m is 3, which isn't an object"],
-        ),
-        (json!({"m": {"a": {}}}), vec![]),
-    ] {
-        let texts: Vec<String> = root_clauses_in(
-            &scope,
-            "every tests whose v equals $params.m named by pr.key named by key exists",
-            (&subject, &json!({}), Some(&params)),
-            &[],
-        )
-        .into_iter()
-        .map(|(_, text)| text)
-        .collect();
-        assert_eq!(texts, said, "{params}");
-    }
-}
-
-#[test]
 fn a_clause_an_earlier_sentence_gave_is_left_out_and_the_rest_is_kept() {
     let mut said: Vec<String> = Vec::new();
     assert_eq!(
@@ -1000,5 +973,42 @@ fn null_key_parts_say_the_null_value_and_the_key_after_it_worst_first_then_by_na
     assert_eq!(
         null_key_parts_of("m named by z is 1", &subject),
         vec!["z is missing", "m is null"]
+    );
+}
+
+fn message_of(sentence: &str, subject: &Value, params: &Value) -> String {
+    let check = lowered(sentence);
+    let ctx = crate::path::Ctx {
+        label: None,
+        item_by_item: false,
+        subject: crate::path::Located {
+            value: subject,
+            location: crate::path::Location::input_root(),
+        },
+        input: subject,
+        params: Some(params),
+        aliases: std::collections::BTreeMap::new(),
+    };
+    let verdict = crate::ops::run(&check, &ctx);
+    super::said_text(&super::said(&check, &ctx, &verdict))
+}
+
+#[test]
+fn a_key_of_two_names_whose_first_name_cant_take_a_key_says_that_name_and_not_the_check() {
+    assert_eq!(
+        message_of(
+            "obj named by $params.k.v is 1",
+            &json!({"obj": {"b": 1}}),
+            &json!({"k": "b"})
+        ),
+        "$params.k is \"b\", which isn't an object"
+    );
+    assert_eq!(
+        message_of(
+            "values named by cfg.key is 5",
+            &json!({"cfg": "t", "values": {}}),
+            &json!({})
+        ),
+        "cfg is \"t\", which isn't an object"
     );
 }

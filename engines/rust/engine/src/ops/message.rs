@@ -318,12 +318,16 @@ pub fn key_faults_of(path: &Path, ctx: &Ctx) -> Vec<String> {
         return out;
     }
     for key in key_steps(path) {
-        if let Some(input) = first_input(key, ctx)
-            && input.state == Outcome::Found
-            && !input.value.is_string()
-        {
-            let clause = isnt(&input.name, &input.value, "text");
-            push_new(&mut out, clause);
+        match first_input(key, ctx) {
+            Some(input) if input.state == Outcome::Found && !input.value.is_string() => {
+                push_new(&mut out, isnt(&input.name, &input.value, "text"));
+            }
+            Some(input) if matches!(input.state, Outcome::Unusable | Outcome::NotAnObject) => {
+                for clause in blocked_of(key, ctx) {
+                    push_new(&mut out, clause);
+                }
+            }
+            _ => {}
         }
     }
     out

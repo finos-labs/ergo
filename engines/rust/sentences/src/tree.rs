@@ -590,6 +590,24 @@ pub struct Path {
     pub places: PathPlaces,
 }
 
+impl Path {
+    /// The bare name the path starts with, without a leading dot, like `k` in the key of `named by k.v`.
+    ///
+    /// ```
+    /// use ergo_policy_sentences::{Step, parse_path};
+    ///
+    /// let path = parse_path("x named by k.v").unwrap();
+    /// let Step::NamedBy(key) = &path.steps[0] else { panic!() };
+    /// assert_eq!(key.bare_name(), Some("k"));
+    /// ```
+    pub fn bare_name(&self) -> Option<&str> {
+        match &self.start {
+            Start::Field { key, dot: false } => Some(key),
+            _ => None,
+        }
+    }
+}
+
 /// The `position` rule: which item of a list.
 ///
 /// ```text
@@ -654,7 +672,9 @@ pub enum Start {
 /// ```text
 /// .key
 /// named by k
+/// named by $params.a.b
 /// [k]
+/// [$params.a.b]
 /// ["a b"]
 /// [2]
 /// ```
@@ -663,41 +683,14 @@ pub enum Start {
 pub enum Step {
     /// `.key`.
     Key(String),
-    /// `named by` a reference.
-    NamedBy(Reference),
-    /// A reference in brackets, like `[k]`.
-    Brackets(Reference),
+    /// `named by` a key: the path whose value names the key, which is everything written after `named by`. It starts at `$params`, at `$input`, at another `$` name, which is written wrong, or at a bare name.
+    NamedBy(Box<Path>),
+    /// A key in brackets, like `[k]` or `[$params.a.b]`, read as `named by` reads it.
+    Brackets(Box<Path>),
     /// A quoted key in brackets, like `["a b"]`.
     BracketKey(String),
     /// A list index in brackets, like `[2]`, with its digits as written.
     Index(String),
-}
-
-/// The `reference` rule: a name looked up in params, in the input or among the aliases.
-///
-/// ```text
-/// $params.k
-/// $input.k
-/// $other
-/// $other.k
-/// k
-/// ```
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-pub enum Reference {
-    /// `$params.k`.
-    Params(String),
-    /// `$input.k`.
-    Input(String),
-    /// Any other `$` name, like `$foo` or `$foo.k`. It reads by the grammar and is written wrong, as an unknown name.
-    Unknown {
-        /// The name, with its `$`.
-        name: String,
-        /// The key after a dot, decoded.
-        key: Option<String>,
-    },
-    /// A bare name.
-    Name(String),
 }
 
 /// The `for-line` rule: the items a check is run for.
@@ -952,7 +945,7 @@ pub struct PathPlaces {
     pub whole: Place,
     /// The start, like `pr`, `$params` or `"empty"`, without a leading dot.
     pub start: Place,
-    /// Each step's name, in the order of the steps: the key of `.key`, the reference of `named by k`, and what is between the brackets of `[k]`, `["a b"]` and `[2]`.
+    /// Each step's name, in the order of the steps: the key of `.key`, the key of `named by k`, and what is between the brackets of `[k]`, `["a b"]` and `[2]`.
     pub steps: Places,
 }
 

@@ -500,7 +500,7 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ),
     (
         "$params.p whose .empty.z.\"é\" is not one of 0.10, \"a\\u00e9\", 'b\\c' and whose days elapsed from \"$s\" named by k[3] to \"$s\" is 'b\\c'",
-        "$params.p whose .empty.z.\"é\" is not one of 0.1, \"aé\", 'b\\c' and whose days elapsed from item 4 of \"$s\" named by k to \"$s\" is 'b\\c'",
+        "$params.p whose .empty.z.\"é\" is not one of 0.1, \"aé\", 'b\\c' and whose days elapsed from \"$s\" named by item 4 of k to \"$s\" is 'b\\c'",
     ),
     (
         "$params.p whose .it is a non-empty string and whose some x.q.\"é\" is .empty",
@@ -629,7 +629,7 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ),
     (
         ".it named by k[3] whose some k1 is between -1 and 3",
-        "item 4 of it named by k whose some k1 is between -1 and 3",
+        "it named by item 4 of k whose some k1 is between -1 and 3",
     ),
     (
         ".it whose \"$s\" equals 1 and whose .empty is one of 1",
@@ -865,10 +865,6 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "every item 2 from last of it whose zz named by $params.k is not 0.1 and whose _x-1 matches zz and whose every zz, if any, is not in first of k1",
     ),
     (
-        "every item 2 from last of x named by each of .it named by kk[k] whose some $input.i is a list",
-        "every item 2 from last of x named by each of it named by kk named by k whose some $input.i is a list",
-    ),
-    (
         "every last of ._x-1.\"é\" whose every $input.i, if any, is alphabetically after .\"a.b\" and whose days elapsed from $params.p to .\"a.b\".q equals \"s\" and whose ._x-1 is not \"$s\"",
         "every last of _x-1.\"é\" whose every $input.i, if any, is alphabetically after .\"a.b\" and whose days elapsed from $params.p to \"a.b\".q is \"s\" and whose _x-1 is not \"$s\"",
     ),
@@ -1020,14 +1016,6 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("kid", "kid"),
     ("kid.x", "kid.x"),
     ("kids whose .att.id is 1", "kids whose att.id is 1"),
-    (
-        "last of $input.i named by each of .empty._k[k] whose .empty.q[$params.k] is ._x-1 and whose sum of .true is sum of .\"a.b\"[k].q",
-        "last of $input.i named by each of .empty._k named by k whose .empty.q named by $params.k equals _x-1 and whose sum of .true equals sum of \"a.b\" named by k.q",
-    ),
-    (
-        "last of $params.p.\"w v\" whose weeks elapsed from \"$s\" named by k[$params.k] to $input.i is not \"s\"",
-        "last of $params.p.\"w v\" whose weeks elapsed from \"$s\" named by k named by $params.k to $input.i is not \"s\"",
-    ),
     ("last of x", "last of x"),
     (
         "last of x whose $params.p[k] is not \"a\\u00e9\" and whose sum of first of .true named by k.y does not equal sum of $params.p._k plus days elapsed from x to x plus sum of x named by $input.q",
@@ -1240,10 +1228,6 @@ pub const FROM_OK: &[(&str, &str)] = &[
     (
         "x whose .\"a.b\"._k[\"s t\"] equals -2.50",
         "x whose \"a.b\"._k.\"s t\" is -2.5",
-    ),
-    (
-        "x whose .\"a.b\"[k].q is more than first of .true",
-        "x whose \"a.b\" named by k.q is more than first of .true",
     ),
     ("x whose .empty is 1", "x whose .empty is 1"),
     ("x whose aa  is  1", "x whose aa is 1"),
@@ -1717,10 +1701,6 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "x.y whose x is not one of null",
     ),
     ("x.y.z", "x.y.z"),
-    (
-        "x.z.q whose \"$s\" named by k[$params.k] is \"a\\u00e9\" and whose .\"a.b\" equals 1e2 and whose $input.i is not one of ._x-1",
-        "x.z.q whose \"$s\" named by k named by $params.k is \"aé\" and whose \"a.b\" is 100 and whose $input.i is not in _x-1",
-    ),
     ("x[\"\"]", "x.\"\""),
     ("x[\"a b\"]", "x.\"a b\""),
     ("x[\"a\\\"b\"]", "x.\"a\\\"b\""),
@@ -1769,10 +1749,6 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ),
     ("zz.empty", "zz.empty"),
     ("zz[0].y", "zz[0].y"),
-    (
-        "zz[k].q whose .empty.y is .it plus item 3 of $input.i[$params.k]",
-        "zz named by k.q whose .empty.y equals it plus item 3 of $input.i named by $params.k",
-    ),
     ("$input[0].y", "$input[0].y"),
     ("every $input[0]", "every item 1 of $input"),
     ("every $input[0].y", "every $input[0].y"),
@@ -2282,8 +2258,12 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("deploys", "deploys"),
     ("every commit.reviews", "every commit.reviews"),
     ("prs whose $params.q is 1", "prs whose $params.q is 1"),
-    ("every x named by $params.a.b", "every x named by $params.a.b"),
+    (
+        "every x named by $params.a.b",
+        "every x named by $params.a.b",
+    ),
     ("x named by $params.a.b", "x named by $params.a.b"),
+    ("x[$params.aa.b]", "x named by $params.aa.b"),
 ];
 
 pub const FROM_ERRORS: &[(&str, &[&str])] = &[
@@ -2364,7 +2344,7 @@ pub const FROM_ERRORS: &[(&str, &[&str])] = &[
             "\"first\" is a word of the grammar: write \".first\"",
             "\"item\" is a word of the grammar: write \".item\"",
             "\"plus\" is a word of the grammar: write \".plus\"",
-            "empty can't be an alias",
+            "named by empty named by $input.q: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
         ],
     ),
     (
@@ -2391,7 +2371,10 @@ pub const FROM_ERRORS: &[(&str, &[&str])] = &[
     ("aa.b.", &["doesn't parse"]),
     (
         "count named by $input.q named by it",
-        &["\"count\" is a word of the grammar: write \".count\""],
+        &[
+            "\"count\" is a word of the grammar: write \".count\"",
+            "named by $input.q named by it: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
     ),
     ("deployments whose", &["doesn't parse"]),
     (
@@ -2538,6 +2521,7 @@ pub const FROM_ERRORS: &[(&str, &[&str])] = &[
         &[
             "\"last\" is a word of the grammar: write \".last\"",
             "\"of\" is a word of the grammar: write \".of\"",
+            "named by k named by k: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
         ],
     ),
     (
@@ -2906,7 +2890,6 @@ pub const FROM_ERRORS: &[(&str, &[&str])] = &[
     ("x[ 1]", &["doesn't parse"]),
     ("x[ aa]", &["doesn't parse"]),
     ("x[$params.]", &["doesn't parse"]),
-    ("x[$params.aa.b]", &["doesn't parse"]),
     ("x[$params]", &["doesn't parse"]),
     ("x[-1]", &["doesn't parse"]),
     ("x[.k]", &["doesn't parse"]),
@@ -3022,7 +3005,10 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         ".empty.\"é\".\"w v\" whose item 2 from last of ._x-1 is zz[$params.k][0] and whose \"$s\".q is less than true",
-        &["\"is less than\" takes a number"],
+        &[
+            "\"is less than\" takes a number",
+            "zz[$params.k][0]: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line",
+        ],
     ),
     (
         ".it whose item 2 from last of $params.p is true and whose \"$s\" is not one of -2.50 and whose .it is at most 'b\\c'",
@@ -3053,7 +3039,10 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "first of .\"a.b\" whose \"q r\" is .true.y plus $params.p and whose some .it[k].\"w v\", if any, is not one of \"a\\u00e9\" and whose weeks elapsed from $params.p[3]._k to x does not equal 0.10",
-        &["\"if any\" can't go with \"some\""],
+        &[
+            "\"if any\" can't go with \"some\"",
+            "it[k].\"w v\": nothing can follow [k], which looks up a key: name the lookup as a part or on a for line",
+        ],
     ),
     (
         "first of x whose y._k[3] is at most 'b\\c'",
@@ -3069,7 +3058,11 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "k1 named by each of .empty named by $params.k[k] whose some ._x-1, if any, does not match true and whose .true named by $params.k is not 5",
-        &["\"if any\" can't go with \"some\"", "invalid pattern true"],
+        &[
+            "\"if any\" can't go with \"some\"",
+            "invalid pattern true",
+            "named by $params.k[k]: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
     ),
     (
         "releases whose some files.path, if any, matches \"x\"",
@@ -3146,7 +3139,10 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ("x[empty]", &["empty can't be an alias"]),
     (
         "y named by k named by $params.\"x y\" whose zz does not equal 1e2 plus .it named by $params.\"x y\" and whose sum of $params.p is equal to $params.p and whose every first of ._x-1.\"é\".q is before null",
-        &["\"is before\" takes a time or a number"],
+        &[
+            "\"is before\" takes a time or a number",
+            "named by k named by $params.\"x y\": a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
     ),
     (
         "y.q._k whose \"q r\" is count of .empty.q._k plus last of .\"a.b\" plus x.\"\" and whose every x is on or after \"a\\u00e9\"",
@@ -3163,37 +3159,37 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "\"$s\" named by $params.k named by kk whose $input.i named by $params.k._k is equal to -2.50",
         &[
-            "named by $params.k named by kk: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+            "named by $params.k named by kk: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
         ],
     ),
     (
         "every \"$s\" named by k[0] whose .it named by $input.q named by $params.k is 0.10 within 2",
         &[
-            "named by $input.q named by $params.k: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+            "named by $input.q named by $params.k: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
         ],
     ),
     (
         "every $input named by $params.k named by $params.j",
         &[
-            "named by $params.k named by $params.j: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+            "named by $params.k named by $params.j: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
         ],
     ),
     (
         "every x named by $params.a named by $params.b",
         &[
-            "named by $params.a named by $params.b: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+            "named by $params.a named by $params.b: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
         ],
     ),
     (
         "item 2 from last of .\"a.b\".\"\" whose .true named by kk named by $params.\"x y\" is sum of last of ._x-1 plus zz plus zz",
         &[
-            "named by kk named by $params.\"x y\": a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+            "named by kk named by $params.\"x y\": a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
         ],
     ),
     (
         "x named by k named by j",
         &[
-            "named by k named by j: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+            "named by k named by j: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
         ],
     ),
     (
@@ -3346,6 +3342,42 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
             "named by $params.ez named by each of $params.kz: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
         ],
     ),
+    (
+        "every item 2 from last of x named by each of .it named by kk[k] whose some $input.i is a list",
+        &[
+            "named by kk[k]: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "last of $input.i named by each of .empty._k[k] whose .empty.q[$params.k] is ._x-1 and whose sum of .true is sum of .\"a.b\"[k].q",
+        &[
+            "\"a.b\"[k].q: nothing can follow [k], which looks up a key: name the lookup as a part or on a for line",
+        ],
+    ),
+    (
+        "last of $params.p.\"w v\" whose weeks elapsed from \"$s\" named by k[$params.k] to $input.i is not \"s\"",
+        &[
+            "named by k[$params.k]: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "x whose .\"a.b\"[k].q is more than first of .true",
+        &[
+            "\"a.b\"[k].q: nothing can follow [k], which looks up a key: name the lookup as a part or on a for line",
+        ],
+    ),
+    (
+        "x.z.q whose \"$s\" named by k[$params.k] is \"a\\u00e9\" and whose .\"a.b\" equals 1e2 and whose $input.i is not one of ._x-1",
+        &[
+            "named by k[$params.k]: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "zz[k].q whose .empty.y is .it plus item 3 of $input.i[$params.k]",
+        &[
+            "zz[k].q: nothing can follow [k], which looks up a key: name the lookup as a part or on a for line",
+        ],
+    ),
 ];
 
 pub const FROM_PARTIAL: &[(&str, &[&str])] = &[
@@ -3434,7 +3466,7 @@ pub const FROM_PARTIAL: &[(&str, &[&str])] = &[
             "\"if any\" can't go with \"some\"",
             "\"is at most\" takes a number",
             "\"some\" is a word of the grammar: write \".some\"",
-            "empty can't be an alias",
+            "named by empty named by $input.q: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
         ],
     ),
     (
@@ -3461,6 +3493,7 @@ pub const FROM_PARTIAL: &[(&str, &[&str])] = &[
             "\"empty\" is a word of the grammar: write \".empty\"",
             "\"if any\" can't go with \"some\"",
             "\"named\" is a word of the grammar: write \".named\"",
+            "named by it named by each of it.\"w v\" named by $params.k: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
         ],
     ),
     (
