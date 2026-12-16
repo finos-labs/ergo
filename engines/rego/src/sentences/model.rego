@@ -847,7 +847,13 @@ else := array.concat(["$$params[]"], array.slice(p, 1, count(p))) if p[0] == "$$
 
 else := p
 
-_s_model_path(p) := array.concat(array.concat(_s_model_start(p), [_s_model_step(s) | some s in array.slice(p.steps, _s_first_step(p), count(p.steps))]), _s_model_position(p))
+_s_model_path(p) := array.concat(array.concat(_s_model_start(p), [x | some s in array.slice(p.steps, _s_first_step(p), count(p.steps)); some x in _s_model_steps(s)]), _s_model_position(p))
+
+_s_model_steps(s) := array.concat([{"named_by_field": s.named_by.steps[0]}], array.slice(s.named_by.steps, 1, count(s.named_by.steps))) if {
+	_s_named_by_step(s)
+	not "start" in object.keys(s.named_by)
+	count(s.named_by.steps) > 1
+} else := [_s_model_step(s)]
 
 _s_model_start(p) := [concat("", ["$$", p.start])] if "start" in object.keys(p)
 
@@ -890,7 +896,7 @@ _s_model_step(s) := s.index if {
 	is_number(object.get(s, "index", null))
 }
 
-_s_model_step(s) := {"ref": [concat("", ["$$", s.named_by.start]), s.named_by.steps[0]]} if {
+_s_model_step(s) := {"ref": array.concat(array.concat([concat("", ["$$", s.named_by.start])], [_s_model_key_step(k) | some k in s.named_by.steps]), _s_model_position(s.named_by))} if {
 	is_object(s)
 	"named_by" in object.keys(s)
 	"start" in object.keys(s.named_by)
@@ -901,6 +907,10 @@ _s_model_step(s) := {"named_by_field": s.named_by.steps[0]} if {
 	"named_by" in object.keys(s)
 	not "start" in object.keys(s.named_by)
 }
+
+_s_model_key_step(k) := k.index if is_number(object.get(k, "index", null))
+
+else := k
 
 _s_model_position(p) := [p.position - 1] if is_number(object.get(p, "position", null))
 

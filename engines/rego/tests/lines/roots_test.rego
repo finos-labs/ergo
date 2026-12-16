@@ -632,8 +632,6 @@ test_a_walked_count_or_sum_whose_that_reads_the_line_alias_reads_neither_its_ite
 		["count of zw.k that is in $params.m named by x is at most 5", zw, {"m": 3}, {}, "", []],
 		["count of zw.k that is in $params.m named by x is at most 5", zw, {"m": {"a": [1, 2]}}, {}, "", []],
 		["count of zw.k that is in $params.m named by x is at most x.n", zw, {}, {}, "", []],
-		["count of zw.k that is in $params.m named by x.k is at most 5", zw, {}, {}, "", []],
-		["count of zw.k that is in $params.m named by x.k is at most 5", zw, {"m": {"a": {"k": [1]}}}, {}, "", []],
 		["count of zw.k that is in $input.m named by x is at most 5", zw, {}, {}, "", []],
 		["count of zw.k that is in $input.m named by x is at most 5", zw, {}, {"m": 3}, "", []],
 		["count of zw.k that is in $input.m named by x is at most 5", zw, {}, {"m": {"a": [1]}}, "", []],
@@ -656,19 +654,8 @@ test_a_walked_count_whose_that_reads_the_line_alias_after_an_earlier_alias_says_
 	every row in [
 		["count of zw.k that is in y.m named by x is at most 5", {"y": {"m": 3}}, {}, "", []],
 		["count of zw.k that is in y.m named by x is at most 5", {"y": {"m": {"a": [1]}}}, {}, "", []],
-		["count of zw.k that is in $params.m named by y named by x is at most 5", {"y": {"m": 3}}, {"m": {"a": 3}}, "unusable", [`y is {"m": 3}, which isn't text`]],
-		["count of zw.k that is in $params.m named by y named by x.k is at most 5", {"y": {"m": 3}}, {"m": {"a": 3}}, "unusable", [`y is {"m": 3}, which isn't text`]],
-		["count of zw.k that is in $params.m named by y named by x is at most 5", {"y": 3}, {"m": {"a": {"a": [1]}}}, "unusable", ["y is 3, which isn't text"]],
-		["count of zw.k that is in $params.m named by y named by x is at most 5", {"y": null}, {"m": {"a": {"a": [1]}}}, "null", ["y is null"]],
-		["count of zw.k that is in $params.m named by y named by x is at most 5", {"y": "a"}, {"m": {"a": {"a": [1]}}}, "", []],
-		["count of zw.k that is in $params.m named by y named by x is at most 5", {"y": "a"}, {"m": {"a": [1, 2]}}, "", []],
-		["count of zw.k that is in $params.m named by y named by x is at most 5", {"y": "a"}, {"m": {"a": {"b": [1]}}}, "", []],
-		["count of zw.k that is in $params.m named by y named by x is at most 5", {"y": "a"}, {}, "", []],
 		["count of zw.k that is in $params.m named by x is at most 5", {"y": "a"}, {"m": {"a": [1, 2]}}, "", []],
-		["count of zw.k that is in $params.m named by x.k is at most 5", {"y": "a"}, {"m": {"a": {"k": [1]}}}, "", []],
 		["count of zw.k that is in y.m named by x is at most 5", {}, {}, "", []],
-		["count of zw.k that is in $params.m named by y named by x is at most 5", {}, {"m": {"a": [1, 2]}}, "", []],
-		["count of zw.k that is in $params.m named by y named by x.k is at most 5", {}, {"m": {"a": [1, 2]}}, "", []],
 		["count of zw.k that is in $params.m named by x is at most 5", {}, {"m": {"a": [1, 2]}}, "", []],
 	] {
 		[sentence, bindings, params, flaw, said] := row
@@ -682,13 +669,8 @@ test_a_walked_count_whose_that_reads_the_line_alias_after_an_earlier_alias_says_
 
 test_a_count_whose_that_reads_the_line_alias_judges_none_of_its_items_before_any_item_even_after_a_key_it_cant_confirm if {
 	every row in [
-		["count of zw.k that is in $params.m named by y named by x is at most 5", "a", {"m": {"a": {"a": [1]}}}, [{"k": 1}, 5], set()],
-		["count of zw.k that is in $params.m named by y named by x is at most 5", "a", {"m": {"a": {"a": [1]}}}, [{"k": 1}, {"v": 2}], set()],
-		["count of zw.k that is in $params.m named by y named by x is at most 5", "a", {"m": 3}, [{"k": 1}, 5], set()],
-		["count of zw.k that is in $params.m named by y named by x.k is at most 5", "a", {"m": {"a": {"a": [1]}}}, [{"k": 1}, 5], set()],
 		["count of zw.k that is in y.m named by x is at most 5", {"m": 3}, {}, [{"k": 1}, 5], set()],
 		["count of zw.k that is in $params.m named by x is at most 5", "a", {}, [{"k": 1}, 5], set()],
-		["sum of zw.k that is in $params.m named by y named by x is at most 5", "a", {"m": {"a": {"a": [1]}}}, [{"k": 1}, {"k": "s"}], set()],
 		["count of zw.k that is in $params.m named by y is at most x.n", "a", {"m": {"a": [1]}}, [{"k": 1}, 5], {"not_an_object"}],
 		["count of zw.k that is in $params.m named by y is at most x.n", "a", {"m": {"a": [1]}}, [{"k": 1}, {"v": 2}], {"absent"}],
 	] {
@@ -805,7 +787,6 @@ test_an_item_a_count_whose_cant_decide_is_read_before_any_item_whatever_the_root
 		["count of $params.zw.k that is 1 is at most x.n", "unusable", [`item 2 of $params.zw: k is "z", which isn't a number`]],
 		["count of $params.zn.k that is 1 is at most x.n", "absent", ["item 2 of $params.zn: k is missing"]],
 		["sum of $input.zm.k that is at least 1 is at most x.n", "null", ["item 2 of $input.zm: k is null"]],
-		["sum of mm named by $params.key.k that is at least 1 is at most x.n", "unusable", [`item 2 of mm.zw: k is "z", which isn't a number`]],
 		["count of zw whose k is in $params.l is at most x.n", "unusable", [`item 2 of zw: k is "z", which isn't a number`]],
 		["count of zw whose k is in $input.zl is at most x.n", "unusable", [`item 2 of zw: k is "z", which isn't a number`]],
 		["count of zv whose k is not in $params.l is at most x.n", "unusable", [`item 2 of zv: k is {"a": 1}, which isn't a number`]],
@@ -1046,18 +1027,6 @@ test_a_root_read_through_the_items_key_in_a_for_lines_whose_is_read_once_before_
 			ergo._walk_root_msgs(check, {"tests": []}) == [row[2]] with data.ergo_params as row[0]
 		}
 		ergo._walk_root_flaw(check, {"tests": []}) == "" with data.ergo_params as {"m": {}}
-	}
-}
-
-test_a_root_read_through_the_items_key_and_a_key_from_the_subject_in_either_order_is_read_once_before_any_item if {
-	subj := {"key": "a", "tests": []}
-	every line in ["every tests whose v equals $params.m named by key named by k as t", "every tests whose v equals $params.m named by k named by key as t", "every tests whose $params.m named by key named by k exists as t", "every tests whose $params.m named by k named by key is 1 as t"] {
-		check := _subject_written({"for": line, "assert": "t exists"})
-		every row in [[{}, "absent", "$params.m is missing"], [{"m": null}, "null", "$params.m is null"], [{"m": 3}, "unusable", "$params.m is 3, which isn't an object"]] {
-			ergo._walk_root_flaw(check, subj) == row[1] with data.ergo_params as row[0] with input as {"ergo/names": {"ergo/subject": subj}}
-			ergo._walk_root_msgs(check, subj) == [row[2]] with data.ergo_params as row[0] with input as {"ergo/names": {"ergo/subject": subj}}
-		}
-		ergo._walk_root_flaw(check, subj) == "" with data.ergo_params as {"m": {"a": {}}} with input as {"ergo/names": {"ergo/subject": subj}}
 	}
 }
 

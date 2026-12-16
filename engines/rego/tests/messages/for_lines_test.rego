@@ -745,27 +745,27 @@ test_a_for_row_whose_whose_key_isnt_text_says_the_key_on_an_empty_list_it_tolera
 }
 
 test_a_sentence_whose_message_has_parts_apart_keeps_them_apart_under_its_item_as_its_entry_does if {
-	_row_tree_text("every xs as m", ["m.k named by m.k is 1"], {"xs": [{"k": null}, {}]}, {}) == `item 1 of xs: m is {"k": null}, which isn't text; m.k is null; item 2 of xs: m is {}, which isn't text`
+	_row_tree_text("every xs as m", ["m.k named by m is 1"], {"xs": [{"k": null}, {}]}, {}) == `item 1 of xs: m is {"k": null}, which isn't text; m.k is null; item 2 of xs: m is {}, which isn't text`
 }
 
 test_a_part_another_sentence_of_the_item_already_said_is_said_once_whichever_sentence_comes_first if {
-	_row_tree_text("every xs as m", ["m.ys named by m.k is 1", "every m.ys.v is at least 1"], {"xs": [{"k": "ys", "ys": null}]}, {}) == `item 1 of xs: m is {"k": "ys", "ys": null}, which isn't text; m.ys is null`
-	_row_tree_text("every xs as m", ["m.ys exists", "m.ys named by m.k is 1"], {"xs": [{"k": "ys", "ys": null}]}, {}) == `item 1 of xs: m.ys is null, and m is {"k": "ys", "ys": null}, which isn't text`
+	_row_tree_text("every xs as m", ["m.ys named by m is 1", "every m.ys.v is at least 1"], {"xs": [{"k": "ys", "ys": null}]}, {}) == `item 1 of xs: m is {"k": "ys", "ys": null}, which isn't text; m.ys is null`
+	_row_tree_text("every xs as m", ["m.ys exists", "m.ys named by m is 1"], {"xs": [{"k": "ys", "ys": null}]}, {}) == `item 1 of xs: m.ys is null, and m is {"k": "ys", "ys": null}, which isn't text`
 }
 
 test_an_alias_key_row_beside_a_root_it_cant_read_counts_only_items_after_the_third_in_and_more if {
 	xs := [{"ys": [{"v": 1}], "k": "ys"}, {"ys": [null, {"v": 0}], "k": null}, {"ys": [], "k": null}]
-	tree := _row_tree("every xs as m", ["m.ys named by m.k is 1", "every m.ys.v is at least $params.min"], {"xs": xs}, {"min": "s"})
+	tree := _row_tree("every xs as m", ["m.ys named by m is 1", "every m.ys.v is at least $params.min"], {"xs": xs}, {"min": "s"})
 	not contains(ergo._m_clauses_text(ergo._m_clauses_shown(tree)), "more")
 	contains(ergo._m_clauses_text(ergo._m_clauses_shown(tree)), `item 3 of xs: m is {"k": null, "ys": []}, which isn't text`)
 }
 
 test_a_count_whose_entry_says_its_parts_under_one_item_joins_them_under_that_item if {
-	_row_tree_text("every xs as m", ["count of m.v named by m.k is 1"], {"xs": [{"v": null}]}, {}) == `item 1 of xs: m is {"v": null}, which isn't text, and m.v is null`
+	_row_tree_text("every xs as m", ["count of m.v named by m is 1"], {"xs": [{"v": null}]}, {}) == `item 1 of xs: m is {"v": null}, which isn't text, and m.v is null`
 }
 
 test_an_item_two_sentences_say_the_same_of_says_it_once_whether_or_not_it_reads_the_alias_as_written if {
-	_row_tree_text("every xs as m", ["m is $params.l", "m.v named by m.v is 1"], {"xs": [null]}, {"l": 1}) == "item 1 of xs: m is null"
+	_row_tree_text("every xs as m", ["m is $params.l", "m.v named by m is 1"], {"xs": [null]}, {"l": 1}) == "item 1 of xs: m is null"
 }
 
 test_a_row_on_the_tree_takes_the_worst_cause_of_what_it_says if {
@@ -831,4 +831,11 @@ test_the_clauses_a_line_kept_are_left_out_of_the_failed_items_of_a_row if {
 	kept := ergo._m_clause("root", "kept by the line", "value", "kept by the line")
 	ergo._m_strip_line({"assertion": "a", "cause": "value", "msg": ["m"], "own_msg": ["o"], "ergo/clauses": [kept]}) == {"assertion": "a", "cause": "value"}
 	ergo._m_strip_line({"assertion": "a", "cause": "value", "items": [], "ergo/clauses": [kept]}) == {"assertion": "a", "cause": "value", "items": []}
+}
+
+test_a_for_item_key_of_several_names_is_said_where_it_stops if {
+	check := {"items": [{"path": ["n", {"ref": ["$$params", "a", "b"]}]}]}
+	[x[1] | some x in ergo._for_key_flaws(check)] == ["$params.a is null"] with data.ergo_params as {"a": null}
+	[x[1] | some x in ergo._for_key_flaws(check)] == [`$params.a is "x", which isn't an object`] with data.ergo_params as {"a": "x"}
+	[x[1] | some x in ergo._for_key_flaws(check)] == ["$params.a.b is 3, which isn't text"] with data.ergo_params as {"a": {"b": 3}}
 }

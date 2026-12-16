@@ -186,10 +186,10 @@ test_a_for_row_run_again_to_read_its_walked_roots_takes_its_message_from_the_tre
 }
 
 test_a_for_row_whose_named_by_key_is_its_alias_keeps_its_message_off_the_tree_while_its_whose_reads_a_list_outside_the_item if {
-	not _on_tree("every xs whose v is in $params.os.name, if any, as x", ["x.v named by x.k is 1"], {"xs": [null]}, {})
-	not _on_tree("every xs whose v is in $params.os.name as x", ["count of x.v named by x.k is 1"], {"xs": ["s", {"v": 1}]}, {})
+	not _on_tree("every xs whose v is in $params.os.name, if any, as x", ["x.v named by x is 1"], {"xs": [null]}, {})
+	not _on_tree("every xs whose v is in $params.os.name as x", ["count of x.v named by x is 1"], {"xs": ["s", {"v": 1}]}, {})
 	_on_tree("every xs whose v is in $params.os.name as x", ["x.w is 1"], {"xs": [null]}, {})
-	_on_tree("every xs whose v is at least $params.min as x", ["x.v named by x.k is 1"], {"xs": [null]}, {})
+	_on_tree("every xs whose v is at least $params.min as x", ["x.v named by x is 1"], {"xs": [null]}, {})
 }
 
 test_a_whose_that_compares_with_a_list_read_from_a_parent_subject_reads_a_list_outside_the_item if {
@@ -228,9 +228,9 @@ test_a_for_row_whose_line_reads_its_item_whole_keeps_its_message_off_the_tree if
 }
 
 test_a_for_row_whose_named_by_key_is_its_alias_read_whole_takes_its_message_from_the_tree if {
-	_on_tree("every xs as m", ["m.k named by m.k is 1"], {"xs": [{"k": null}, {}, {"k": 1}]}, {})
-	_on_tree("every xs as m", ["m is $params.l", "m.v named by m.v is 1"], {"xs": [null]}, {"l": 1})
-	_on_tree("every xs as m", ["m.k is 2", "m.v named by m.k is 1"], {"xs": [{"k": null}]}, {})
+	_on_tree("every xs as m", ["m.k named by m is 1"], {"xs": [{"k": null}, {}, {"k": 1}]}, {})
+	_on_tree("every xs as m", ["m is $params.l", "m.v named by m is 1"], {"xs": [null]}, {"l": 1})
+	_on_tree("every xs as m", ["m.k is 2", "m.v named by m is 1"], {"xs": [{"k": null}]}, {})
 	_on_tree("every xs as m", ["m.v named by z is 1"], {"z": "a", "xs": [{"v": {"a": 2}}]}, {})
 }
 
@@ -502,46 +502,6 @@ test_a_sentence_key_from_the_first_alias_is_said_on_the_row_and_not_under_an_ite
 	names := ergo._bound({"ergo/subject": subj, "$at": {"names": {}}}, "k", 3, "/ks/0")
 	ergo._for_inner_result(check, ergo._for_first_known(check, subj, names, {"free": {}}), [], [], "satisfied").passed
 	[[x.fl, x.ms] | some x in ergo._for_second_roots(check, subj)] == [["unusable", ["item 1 of ks: k is 3, which isn't text"]]] with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
-}
-
-test_a_count_whose_key_from_the_first_alias_is_said_for_each_first_item_even_when_the_second_is_empty if {
-	every line in ["every ys as y, every xs, if any, as x", "every ys as y, every xs as x"] {
-		check := ergo._s_written_check({"for": line, "assert": "count of zw.k that is in $params.m named by y named by x is at most 5"})
-		every c in [
-			[3, [["unusable", ["item 1 of ys: y is 3, which isn't text"]]]],
-			[null, [["null", ["item 1 of ys: y is null"]]]],
-			[{"o": 1}, [["unusable", [`item 1 of ys: y is {"o": 1}, which isn't text`]]]],
-			["a", []],
-		] {
-			subj := {"ys": [c[0]], "xs": [], "zw": [{"k": 1}]}
-			names := {"ergo/subject": subj, "$at": {"names": {}}}
-			[[x.fl, x.ms] | some x in ergo._for_second_roots(check, subj)] == c[1] with input as {"ergo/names": names} with data.ergo_params as {"m": {"a": {"a": [1]}}}
-		}
-	}
-}
-
-test_a_count_whose_key_from_the_first_alias_is_left_to_the_items_when_the_whose_of_the_second_list_fails_one_condition_and_leaves_another_undecided if {
-	check := ergo._s_written_check({"for": "every ys as y, every xs whose v is 1 and whose w is 1, if any, as x", "assert": "count of zw.k that is in $params.m named by y named by x is at most 5"})
-	subj := {"ys": [3], "xs": [{"v": 2}], "zw": [{"k": 1}]}
-	names := {"ergo/subject": subj, "$at": {"names": {}}}
-	ergo._for_second_has_items(check, subj) with input as {"ergo/names": names}
-	[x | some x in ergo._for_second_roots(check, subj)] == [] with input as {"ergo/names": names} with data.ergo_params as {"m": {"a": {"a": [1]}}}
-}
-
-test_a_count_whose_key_from_the_first_alias_is_said_for_each_first_item_when_the_whose_of_the_second_list_leaves_no_item if {
-	every line in ["every ys as y, every xs whose v is 1, if any, as x", "some ys as y, every xs whose v is 1, if any, as x"] {
-		check := ergo._s_written_check({"for": line, "assert": "count of zw.k that is in $params.m named by y named by x is at most 5"})
-		every c in [
-			[3, [["unusable", ["item 1 of ys: y is 3, which isn't text"]]]],
-			[null, [["null", ["item 1 of ys: y is null"]]]],
-			[{"o": 1}, [["unusable", [`item 1 of ys: y is {"o": 1}, which isn't text`]]]],
-			["a", []],
-		] {
-			subj := {"ys": [c[0]], "xs": [{"v": 2}], "zw": [{"k": 1}]}
-			names := {"ergo/subject": subj, "$at": {"names": {}}}
-			[[x.fl, x.ms] | some x in ergo._for_second_roots(check, subj)] == c[1] with input as {"ergo/names": names} with data.ergo_params as {"m": {"a": {"a": [1]}}}
-		}
-	}
 }
 
 test_a_tally_of_a_field_named_like_a_for_alias_shows_no_number_or_list_of_its_own_on_the_for_row if {

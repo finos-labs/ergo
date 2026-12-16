@@ -288,9 +288,20 @@ _m_fail_clause(f, roots, check) := _m_part_clause(f.item, f.cause, _m_fail(f, ro
 _m_key_texts(path) := [x[1] | some x in _m_key_said(path)]
 
 _m_key_said(path) := array.concat(
-	[[f, concat("", [_ref_label(seg.ref), " is ", _key_ref_word[f]])] | some seg in path; f := _ref_step_flaw(seg); f in _no_value_states],
-	[["unusable", _m_isnt(_ref_label(seg.ref), _ref_read(seg.ref), "text")] | some seg in path; _ref_step_flaw(seg) == "unusable"],
+	[[f, concat("", [_m_ref_where(seg.ref, f), " is ", _key_ref_word[f]])] | some seg in path; f := _ref_step_flaw(seg); f in _no_value_states],
+	[["unusable", _m_ref_unusable_text(seg.ref)] | some seg in path; _ref_step_flaw(seg) == "unusable"],
 )
+
+_m_ref_where(r, "null") := _m_ref_null_name(r)
+
+_m_ref_where(r, f) := _ref_label(r) if f != "null"
+
+_m_ref_unusable_text(r) := breaks[count(breaks) - 1] if {
+	_builtin(r)
+	_ref_state(r) in {"unusable", "not_an_object"}
+	breaks := _m_ref_breaks(r)
+	count(breaks) > 0
+} else := _m_isnt(_ref_label(r), _ref_read(r), "text")
 
 _m_key_list_texts(subj, path, if_any) := [_m_key_list_text(_input_name(f.prefix), f) | some f in _key_list_flaws(subj, path, if_any)]
 

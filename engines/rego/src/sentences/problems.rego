@@ -2,9 +2,40 @@ package ergo
 
 import rego.v1
 
-_s_sentence_problems(parsed, pat) := ((_s_base_problems(parsed) | _s_join_problems(parsed)) | _s_ignoring_problems(parsed)) | _s_that_of_problems(parsed) if pat.ignoring
+_s_sentence_problems(parsed, pat) := (((_s_base_problems(parsed) | _s_join_problems(parsed)) | _s_ignoring_problems(parsed)) | _s_that_of_problems(parsed)) | _s_key_problems(parsed) if pat.ignoring
 
-else := (_s_base_problems(parsed) | _s_join_problems(parsed)) | _s_that_of_problems(parsed)
+else := ((_s_base_problems(parsed) | _s_join_problems(parsed)) | _s_that_of_problems(parsed)) | _s_key_problems(parsed)
+
+_s_key_problems(parsed) := ({concat("", ["named by ", _s_ref_text(node.named_by), `: a key can't hold another "named by": `, _s_nested_fix(parsed)]) |
+	walk(parsed, [at, node])
+	_s_named_by_step(node)
+	not "named_by" in at
+	some k in node.named_by.steps
+	_s_named_by_step(k)
+} | {concat("", ["named by ", _s_ref_text(last.named_by), " named by each of ", _s_path_text(parsed.named_by_each_of, "right"), `: a key can't hold another "named by": `, _s_nested_fix(parsed)]) |
+	is_object(object.get(parsed, "named_by_each_of", null))
+	steps := object.get(parsed.path, "steps", [])
+	count(steps) > 0
+	last := steps[count(steps) - 1]
+	_s_named_by_step(last)
+	every k in last.named_by.steps {
+		not _s_named_by_step(k)
+	}
+}) | {concat("", [_s_ref_text(node), ": nothing can follow [", _s_ref_text(s.named_by), "], which looks up a key: name the lookup as a part or on a for line"]) |
+	walk(parsed, [at, node])
+	not "named_by" in at
+	steps := object.get(node, "steps", null)
+	is_array(steps)
+	some i, s in steps
+	_s_bracket_step(s)
+	i + 1 < count(steps)
+}
+
+_s_nested_fix(parsed) := "name the first lookup as a subject, and start this line at its name" if {
+	"path" in object.keys(parsed)
+	not "assertions" in object.keys(parsed)
+	not "items" in object.keys(parsed)
+} else := `name the first lookup on a for line, like "for: … named by … as x"`
 
 _s_that_of_problems(parsed) := {"a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line" |
 	some a in object.get(parsed, "assertions", [])

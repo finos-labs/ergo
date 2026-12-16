@@ -203,7 +203,7 @@ test_a_list_position_with_more_than_15_digits_is_not_a_policy_number if {
 	}
 	_well_formed_message({"c": "l[1234567890123456] exists"}) == []
 	_well_formed_message({"c": "item 9007199254740991 of l exists"}) == []
-	_well_formed_message({"c": "m named by ids[1234567890123456] is 1"}) == []
+	_well_formed_message({"c": "m named by $params.ids[1234567890123456] is 1"}) == []
 	_well_formed_message({"c": {"for": "every kids[1234567890123456] as k", "assert": "k.n is 1"}}) == []
 }
 

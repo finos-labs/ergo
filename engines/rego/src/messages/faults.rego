@@ -136,8 +136,16 @@ _m_key_pieces(subj, check, cause) := _once([c |
 	some i, step in p
 	not _null_stop_before(subj, p, i)
 	_m_key_state(subj, step) == cause
-	c := _m_clause("root", _m_key_name(step), cause, concat("", [_m_key_name(step), " is ", _m_state_word(cause)]))
+	c := _m_clause("root", _m_key_name(step), cause, concat("", [_m_key_name_where(step, cause), " is ", _m_state_word(cause)]))
 ])
+
+_m_key_name_where(step, "null") := _m_key_name_where_null(step)
+
+_m_key_name_where(step, cause) := _m_key_name(step) if cause != "null"
+
+_m_key_name_where_null(step) := _m_ref_null_name(step.ref) if _is_ref(step)
+
+else := _m_key_name(step)
 
 _null_stop_before(subj, p, i) if {
 	_null_stops(subj, p)
@@ -172,6 +180,13 @@ _m_key_name(step) := step.named_by if object.keys(step) == {"named_by"}
 _m_key_name(step) := _fk_text(step) if _field_step(step)
 
 _m_key_fault(subj, step) := _m_key_fault_piece(subj, step).text
+
+_m_key_fault_piece(_, step) := _m_clause("root", _ref_name(step.ref), "unusable", breaks[count(breaks) - 1].text) if {
+	_is_ref(step)
+	_ref_state(step.ref) in {"unusable", "not_an_object"}
+	breaks := _m_ref_break_pieces(step.ref)
+	count(breaks) > 0
+}
 
 _m_key_fault_piece(_, step) := _m_isnt_piece(_ref_name(step.ref), v, "text", "unusable") if {
 	_is_ref(step)

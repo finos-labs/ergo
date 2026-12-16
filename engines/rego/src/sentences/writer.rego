@@ -202,13 +202,28 @@ _s_step_text(s) := concat("", ["[", _json_text(s.index), "]"]) if {
 	"index" in object.keys(s)
 }
 
-_s_ref_text(r) := concat("", [_s_ref_start(r.start), concat("", [concat("", [".", _s_key_text(k)]) | some k in r.steps])]) if "start" in object.keys(r)
+_s_ref_text(r) := concat("", [_s_position_text(w), _s_start_text(w, "left"), concat("", [_s_key_step_text(k) | some k in array.slice(w.steps, _s_first_step(w), count(w.steps))])]) if w := _s_unlifted(r)
+
+_s_unlifted(r) := object.union(object.remove(r, ["bracketed", "position"]), {"steps": array.concat(r.steps, [{"index": r.position - 1}])}) if object.get(r, "bracketed", false) == true
+
+else := r
+
+_s_key_step_text(k) := concat("", ["[", _s_ref_head_text(k.named_by), "]"]) if {
+	_s_named_by_step(k)
+	_s_bracket_step(k)
+} else := concat("", [" named by ", _s_ref_head_text(k.named_by)]) if {
+	_s_named_by_step(k)
+} else := _s_leaf_step_text(k)
+
+_s_ref_head_text(r) := concat("", [_s_position_text(r), _s_start_text(r, "left"), concat("", [_s_leaf_step_text(k) | some k in array.slice(r.steps, _s_first_step(r), count(r.steps)); not _s_named_by_step(k)])])
+
+_s_leaf_step_text(k) := concat("", [".", _s_key_text(k)]) if is_string(k)
+
+_s_leaf_step_text(k) := concat("", ["[", _json_text(k.index), "]"]) if is_number(object.get(k, "index", null))
 
 _s_ref_start(start) := start if startswith(start, "$")
 
 else := concat("", ["$", start])
-
-_s_ref_text(r) := r.steps[0] if not "start" in object.keys(r)
 
 _s_phrase_text(ph) := concat(" ", [_s_bare_phrase_text(ph), "ignoring", ph.ignoring]) if ph.ignoring
 

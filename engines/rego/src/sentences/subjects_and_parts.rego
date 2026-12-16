@@ -707,7 +707,20 @@ _p_aliases(req, parts) := {alias | some alias, _ in object.get(parts.effective, 
 
 _p_aliases(req, _) := set() if not is_string(object.get(req, "subject", null))
 
-_p_named_by_problems(lines, ftext, aliases, subject) := {_p_named_by_message(ref.steps[0], subject) |
+_p_named_by_problems(lines, ftext, aliases, subject) := _p_part_key_problems(lines, ftext, aliases, subject) | _p_long_key_problems(lines, ftext, subject)
+
+_p_long_key_problems(lines, ftext, subject) := {concat("", [_quoted_text(concat("", ["named by ", _s_ref_text(ref)])), " reads a key at a path of more than one name from the subject or an alias, which isn't supported yet"]) |
+	some tree in array.concat([_sentence(line) | some line in lines; is_string(line)], [_for_line(ftext) | is_string(ftext)])
+	walk(tree, [at, node])
+	_s_named_by_step(node)
+	not "named_by" in at
+	ref := node.named_by
+	not "start" in object.keys(ref)
+	count(ref.steps) > 1
+	ref.steps[0] != subject
+}
+
+_p_part_key_problems(lines, ftext, aliases, subject) := {_p_named_by_message(ref.steps[0], subject) |
 	aliases != set()
 	some tree in array.concat([_sentence(line) | some line in lines; is_string(line)], [_for_line(ftext) | is_string(ftext)])
 	walk(tree, [at, node])
@@ -718,13 +731,11 @@ _p_named_by_problems(lines, ftext, aliases, subject) := {_p_named_by_message(ref
 	not _p_subject_keyed(tree, at, ref, subject)
 }
 
-_p_subject_keyed(tree, at, ref, subject) if {
+_p_subject_keyed(_, at, ref, subject) if {
 	ref.steps[0] == subject
 	_p_in_clause(at)
-	count(at) > 0
-	is_number(at[count(at) - 1])
-	steps := object.get(tree, array.slice(at, 0, count(at) - 1), [])
-	is_string(steps[at[count(at) - 1] + 1])
+	count(ref.steps) == 2
+	is_string(ref.steps[1])
 }
 
 _p_in_clause(at) if "where" in at
@@ -735,7 +746,7 @@ _p_named_by_message(name, subject) := concat("", ["named by ", name, ": ", name,
 
 _p_named_by_message(name, subject) := concat("", [_quoted_text(concat("", ["named by ", name])), " reads a part, which isn't supported yet"]) if name != subject
 
-_p_named_by_problems(_, _, aliases, _) := set() if aliases == set()
+_p_part_key_problems(_, _, aliases, _) := set() if aliases == set()
 
 _p_for_clash(check, pc) := {concat("", [item.as, " can't be an alias: it's a subject's name"]) |
 	some item in _p_for_items(check)
@@ -787,6 +798,7 @@ _p_subject_read(at, n) if {
 	is_object(n)
 	is_array(object.get(n, "steps", null))
 	not _p_read_on_item(at)
+	not "named_by" in at
 }
 
 _p_read_on_item(at) if "sorted_by" in at

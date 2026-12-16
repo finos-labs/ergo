@@ -442,7 +442,6 @@ test_a_named_by_key_that_is_a_for_alias_in_the_whose_of_a_tally_of_a_field_is_re
 		["count of n of tests whose kind is $params.m named by d is 1", ["$$params", "m", {"named_by": "d"}]],
 		["count of distinct n of tests whose kind is $params.m named by d is 1", ["$$params", "m", {"named_by": "d"}]],
 		["sum of n of tests whose kind is $params.m named by d is 1", ["$$params", "m", {"named_by": "d"}]],
-		["count of n of tests whose kind is $params.m named by d.k is 1", ["$$params", "m", {"named_by": "d"}, "k"]],
 	] {
 		left := ergo._s_written_check({"for": "every envs as d", "assert": row[0]}).checks[0].left
 		[c.right | some c in left.kept.whose] == [row[1]]

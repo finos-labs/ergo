@@ -1165,9 +1165,7 @@ _for_key_said_by_a_sentence(check, said, t) if {
 	x[1] == t
 }
 
-_for_whose_key_texts(check) := [[x, _for_key_text(x, x.outcome)] |
-	some x in _once([x | some item in check.items; some c in object.get(item, "whose", []); some [p, _] in _key_base_reads(c); some x in _key_flaw_entries(p)])
-]
+_for_whose_key_texts(check) := _once([x | some item in check.items; some c in object.get(item, "whose", []); some [p, _] in _key_base_reads(c); some x in _key_flaw_said(p)])
 
 _for_key_unsaid(check, c, rooted) := object.union(c, {"text": _m_unskipped(c.text, ks)}) if {
 	c.said == []
@@ -1180,11 +1178,22 @@ _for_key_said_by_an_item(r, t) if {
 	_m_under(f.said, t) in object.get(f, "msg", [])
 }
 
-_key_flaw_entries(path) := [object.union(object.remove(x, _input_stash_keys), {"outcome": f}) |
+_key_flaw_entries(path) := [x[0] | some x in _key_flaw_said(path)]
+
+_key_flaw_said(path) := [[e, _key_ref_text(seg.ref, e)] |
 	some seg in path
 	f := _ref_step_flaw(seg)
 	some x in _ref_read_entries({seg.ref})
+	e := object.union(object.remove(x, _input_stash_keys), {"outcome": f})
 ]
+
+_key_ref_text(r, x) := _m_ref_unusable_text(r) if {
+	_builtin(r)
+	x.outcome == "unusable"
+} else := concat("", [_m_ref_where(r, x.outcome), " is ", _key_ref_word[x.outcome]]) if {
+	_builtin(r)
+	x.outcome in _no_value_states
+} else := _for_key_text(x, x.outcome)
 
 _for_key_text(x, "unusable") := _m_isnt(x.name, x.value, "text")
 
@@ -1546,7 +1555,7 @@ _m_from_ref_list(req) := array.concat(
 
 _m_from_ref_cause(r) := _ref_state(r.ref)
 
-_m_from_ref_text(r, state) := concat("", [_ref_name(r.ref), " is ", _m_state_word(state)]) if {
+_m_from_ref_text(r, state) := concat("", [_m_key_name_where({"ref": r.ref}, state), " is ", _m_state_word(state)]) if {
 	state in _no_value_states
 	_ref_state(r.ref) == state
 }

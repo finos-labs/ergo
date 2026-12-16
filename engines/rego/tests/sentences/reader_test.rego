@@ -110,7 +110,8 @@ test_a_name_from_the_report_reads_back_in_a_sentence_as_the_path_it_names if {
 		["xs", 1],
 		["$$params", "allowed"],
 		["$$input", "repo", "name"],
-		["k", {"ref": ["$$params", "n"]}, "ok"],
+		["k", {"ref": ["$$params", "n"]}],
+		["k", {"ref": ["$$params", "n", "ok"]}],
 		[{"literal": "$schema"}, "x"],
 		["metadata", "labels", "app.kubernetes.io/name"],
 		["count", "first", "is"],
@@ -225,7 +226,7 @@ test_ignoring_words_after_a_list_from_a_path_of_more_than_one_step_are_written_w
 		[`x is one of $params.cs.name ignoring case`, `"is in" can't take "ignoring case" yet`],
 		[`x is not in $input.cs[0] ignoring case`, `"is not in" can't take "ignoring case" yet`],
 		[`x is not one of it.x ignoring case`, `"is not in" can't take "ignoring case" yet`],
-		[`x is in $params[k].l ignoring case`, `"is in" can't take "ignoring case" yet`],
+		[`x is in $params.m[k] ignoring case`, `"is in" can't take "ignoring case" yet`],
 		[`count of xs whose v is in thing.ys ignoring case is 1`, `"is in" can't take "ignoring case" yet`],
 		[`every xs.v is in .a.b ignoring case`, `"is in" can't take "ignoring case" yet`],
 	] {
@@ -332,4 +333,33 @@ test_another_word_or_order_after_is_a_date_does_not_parse if {
 	] {
 		_read(line) == {"problems": ["doesn't parse"]}
 	}
+}
+
+test_the_key_of_named_by_is_the_whole_path_written_after_it if {
+	_read(`obj named by $params.a.b is 5`).assertions[0].path == {"steps": ["obj", {"named_by": {"start": "params", "steps": ["a", "b"]}}]}
+	_read(`obj named by $input.a.b.c is 5`).assertions[0].path == {"steps": ["obj", {"named_by": {"start": "input", "steps": ["a", "b", "c"]}}]}
+	_read(`values named by cfg.key is 5`).assertions[0].path == {"steps": ["values", {"named_by": {"steps": ["cfg", "key"]}}]}
+	_read(`obj[$params.a.b] is 5`).assertions[0].path == {"steps": ["obj", {"named_by": {"start": "params", "steps": ["a", "b"]}, "brackets": true}]}
+	ergo._s_check_text(_read(`obj[$params.a.b] is 5`)) == "obj named by $params.a.b is 5"
+}
+
+test_a_key_that_holds_another_named_by_is_one_problem_for_the_key_as_written if {
+	_read(`m named by $params.a named by $params.b is 1`) == {"problems": [`named by $params.a named by $params.b: a key can't hold another "named by": name the first lookup on a for line, like "for: … named by … as x"`]}
+	_read(`m named by $params.a named by $params.b named by $params.c is 1`) == {"problems": [`named by $params.a named by $params.b named by $params.c: a key can't hold another "named by": name the first lookup on a for line, like "for: … named by … as x"`]}
+	_read(`m named by cfg.a[$params.b] is 1`) == {"problems": [`named by cfg.a[$params.b]: a key can't hold another "named by": name the first lookup on a for line, like "for: … named by … as x"`]}
+	ergo._for_line(`every m named by $params.a named by $params.b as x`) == {"problems": [`named by $params.a named by $params.b: a key can't hold another "named by": name the first lookup on a for line, like "for: … named by … as x"`]}
+	ergo._from_line(`every x named by $params.a named by $params.b`) == {"problems": [`named by $params.a named by $params.b: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`]}
+	ergo._from_line(`things named by $params.env named by each of $params.ks`) == {"problems": [`named by $params.env named by each of $params.ks: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`]}
+}
+
+test_a_step_after_a_reference_in_brackets_is_written_wrong if {
+	_read(`obj[$params.k].v is 1`) == {"problems": ["obj[$params.k].v: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line"]}
+	_read(`obj[$params.a.b].v is 1`) == {"problems": ["obj[$params.a.b].v: nothing can follow [$params.a.b], which looks up a key: name the lookup as a part or on a for line"]}
+	_read(`m[$G][sha] named by $Z.y is 1`) == {"problems": [
+		"m[$G][sha] named by $Z.y: nothing can follow [$G], which looks up a key: name the lookup as a part or on a for line",
+		"m[$G][sha] named by $Z.y: nothing can follow [sha], which looks up a key: name the lookup as a part or on a for line",
+		"unknown name $G", "unknown name $Z",
+	]}
+	_read(`xs[1].k is 1`).assertions[0].path == {"steps": ["xs", {"index": 1}, "k"]}
+	_read(`r["k"].x is 1`).assertions[0].path == {"steps": ["r", "k", "x"]}
 }

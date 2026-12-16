@@ -37,7 +37,9 @@ _s_pattern_set(tail, sort_tail) := {
 	"quantified": concat("", [`^(every|some) +(`, qpath, `) +(\S.*)$`]),
 	"path": concat("", [`^`, path, `$`]),
 	"path_parts": concat("", [`^(?:(item +([1-9][0-9]*)( +from +last)?|first|last) +of +)?(`, start, `)((?:`, step, `)*)$`]),
-	"steps": concat("", [`\.(`, key, `|`, dq, `)| +named +by +(`, ref, `)|\[(`, ref, `)\]|\[(`, dq, `)\]|\[(0|[1-9][0-9]*)\]`]),
+	"steps": concat("", [`\.(`, key, `|`, dq, `)| +named +by +(`, kref, `)|\[(`, bref, `)\]|\[(`, dq, `)\]|\[(0|[1-9][0-9]*)\]`]),
+	"ref": concat("", [`^(?:(item +([1-9][0-9]*)( +from +last)?|first|last) +of +)?(`, name, `|`, key, `)((?:\.(?:`, key, `|`, dq, `))*)$`]),
+	"ref_keys": concat("", [`\.(`, key, `|`, dq, `)`]),
 	"terms": concat("", [`(`, term, `)(?: +plus +|$)`]),
 	"number": concat("", [`^`, num, `$`]),
 	"derived": concat("", [`^(count|sum) +of +(`, qpath, `)$`]),
@@ -60,11 +62,12 @@ _s_pattern_set(tail, sort_tail) := {
 	sq := `'(?:[^'\\\x00-\x1f]|\\[^\x00-\x1f])*'`
 	num := `-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?`
 	name := `\$[A-Za-z_]\w*`
-	ref := concat("", [name, `(?:\.(?:`, key, `|`, dq, `))?|`, key])
-	step := concat("", [`\.(?:`, key, `|`, dq, `)| +named +by +(?:`, ref, `)|\[(?:`, ref, `|`, dq, `|0|[1-9][0-9]*)\]`])
+	pos := `(?:item +[1-9][0-9]*(?: +from +last)?|first|last) +of +`
+	kref := concat("", [`(?:`, pos, `)?(?:`, name, `(?:\.(?:`, key, `|`, dq, `))?|`, key, `)`])
+	bref := concat("", [`(?:`, name, `|`, key, `)(?:\.(?:`, key, `|`, dq, `))*`])
+	step := concat("", [`\.(?:`, key, `|`, dq, `)| +named +by +(?:`, kref, `)|\[(?:`, bref, `|`, dq, `|0|[1-9][0-9]*)\]`])
 	start := concat("", [name, `|\.?(?:`, key, `|`, dq, `)`])
 	rstart := concat("", [name, `|`, key, `|\.(?:`, key, `|`, dq, `)`])
-	pos := `(?:item +[1-9][0-9]*(?: +from +last)?|first|last) +of +`
 	plain := concat("", [`(?:`, start, `)(?:`, step, `)*`])
 	path := concat("", [`(?:`, pos, `)?`, plain])
 	qpath := concat("", [`(?:distinct +)?(?:member +of +)?`, path])
@@ -589,41 +592,54 @@ _s_key_of(text) := text if not startswith(text, `"`)
 _s_steps_of(text, pat) := steps if {
 	matches := regex.find_all_string_submatch_n(pat.steps, text, -1)
 	concat("", [m[0] | some m in matches]) == text
-	steps := [_s_step_of(m) | some m in matches]
-	count(steps) == count(matches)
+	read := [_s_step_of(m, pat) | some m in matches]
+	count(read) == count(matches)
+	steps := _s_keys_to_the_end(read)
 }
 
-_s_step_of(m) := _s_key_of(m[1]) if m[1] != ""
+_s_keys_to_the_end(steps) := array.concat(array.slice(steps, 0, i), [{"named_by": object.union(steps[i].named_by, {"steps": array.concat(steps[i].named_by.steps, array.slice(steps, i + 1, count(steps)))})}]) if {
+	keys := {j | some j, s in steps; _s_named_by_step(s); not _s_bracket_step(s)}
+	keys != set()
+	i := min(keys)
+} else := steps
 
-_s_step_of(m) := {"named_by": _s_ref_of(m[2])} if m[2] != ""
+_s_named_by_step(s) if is_object(object.get(s, "named_by", null))
 
-_s_step_of(m) := {"named_by": _s_ref_of(m[3])} if m[3] != ""
+_s_bracket_step(s) if object.get(s, "brackets", false) == true
 
-_s_step_of(m) := _s_key_of(m[4]) if m[4] != ""
+_s_step_of(m, _) := _s_key_of(m[1]) if m[1] != ""
 
-_s_step_of(m) := _s_counted("index", m[5]) if m[5] != ""
+_s_step_of(m, pat) := {"named_by": _s_ref_of(m[2], pat)} if m[2] != ""
+
+_s_step_of(m, pat) := {"named_by": _s_ref_of(m[3], pat), "brackets": true} if m[3] != ""
+
+_s_step_of(m, _) := _s_key_of(m[4]) if m[4] != ""
+
+_s_step_of(m, _) := _s_counted("index", m[5]) if m[5] != ""
 
 _s_counted(f, digits) := {f: to_number(digits)} if to_number(digits) <= 9007199254740991
 
 _s_counted(f, digits) := {f: to_number(digits), "bad_index": digits} if to_number(digits) > 9007199254740991
 
-_s_ref_of(text) := {"start": "params", "steps": [_s_key_of(substring(text, 8, -1))]} if startswith(text, "$params.")
+_s_ref_of(text, pat) := object.union(_s_position_of(m[1], m[2], m[3]), _s_ref_head(m[4], [_s_key_of(k[1]) | some k in regex.find_all_string_submatch_n(pat.ref_keys, m[5], -1)])) if {
+	m := regex.find_all_string_submatch_n(pat.ref, text, 1)[0]
+}
 
-_s_ref_of(text) := {"start": "input", "steps": [_s_key_of(substring(text, 7, -1))]} if startswith(text, "$input.")
+_s_ref_head("$params", keys) := {"start": "params", "steps": keys} if keys != []
 
-_s_ref_of(text) := {"start": name, "steps": steps} if {
-	m := regex.find_all_string_submatch_n(`^(\$[A-Za-z_][A-Za-z0-9_]*)(?:\.(.*))?$`, text, 1)[0]
-	name := m[1]
+_s_ref_head("$input", keys) := {"start": "input", "steps": keys} if keys != []
+
+_s_ref_head(name, keys) := {"start": name, "steps": keys} if {
+	startswith(name, "$")
 	not name in _reserved_name_markers
-	steps := [_s_key_of(m[2]) | m[2] != ""]
 }
 
-_s_ref_of(text) := {"steps": [text]} if {
-	not startswith(text, "$")
-	not _s_bad_name(text)
+_s_ref_head(name, keys) := {"steps": array.concat([name], keys)} if {
+	not startswith(name, "$")
+	not _s_bad_name(name)
 }
 
-_s_ref_of(text) := {"steps": [text], "bad_name": text} if _s_bad_name(text)
+_s_ref_head(name, keys) := {"steps": array.concat([name], keys), "bad_name": name} if _s_bad_name(name)
 
 _s_phrase_of(text, pat) := object.union(bare, {"ignoring": _s_spaced_words(m[2])}) if {
 	contains(text, " ignoring ")
