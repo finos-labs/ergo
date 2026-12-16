@@ -756,11 +756,11 @@ _p_part_key_problems(lines, ftext, aliases, subject) := {_p_named_by_message(ref
 	ref := object.get(node, "named_by", {"start": ""})
 	not "start" in object.keys(ref)
 	ref.steps[0] in aliases
-	not _p_subject_keyed(tree, at, ref, subject)
+	not _p_subject_keyed(at, ref, subject)
 	not _p_long_key(ref, subject)
 }
 
-_p_subject_keyed(_, at, ref, subject) if {
+_p_subject_keyed(at, ref, subject) if {
 	ref.steps[0] == subject
 	_p_in_clause(at)
 	count(ref.steps) == 2
