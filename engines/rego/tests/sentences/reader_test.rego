@@ -383,3 +383,9 @@ test_a_key_that_holds_another_named_by_is_one_problem_even_when_it_starts_with_a
 	ergo._from_line("ys named by empty named by $input.q") == {"problems": [`named by empty named by $input.q: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`]}
 	ergo._from_line("ys named by empty") == {"problems": ["empty can't be an alias"]}
 }
+
+test_a_key_with_a_position_in_words_after_followed_by_reads_after_a_value_that_cant_be_joined if {
+	read := ergo._sentence(`x contains hours elapsed from p to q followed by c named by first of owner`)
+	not "doesn't parse" in read.problems
+	read.assertions[0].phrase.join[1] == {"terms": [{"steps": ["c", {"named_by": {"steps": ["owner", {"index": 0}]}}]}]}
+}
