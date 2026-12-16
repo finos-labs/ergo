@@ -5,11 +5,14 @@ use std::process::Command;
 
 fn policy_schema() {
     let crate_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").expect("cargo sets it"));
-    let in_spec = crate_dir.join("../../../spec/policy/schema.json");
-    let source = if in_spec.is_file() {
-        in_spec
+    let own = crate_dir.join("policy-schema.json");
+    let own_is_a_file = fs::symlink_metadata(&own).is_ok_and(|found| found.is_file())
+        && fs::read_to_string(&own).is_ok_and(|text| text.trim_start().starts_with('{'));
+    println!("cargo:rerun-if-changed={}", own.display());
+    let source = if own_is_a_file {
+        own
     } else {
-        crate_dir.join("policy-schema.json")
+        crate_dir.join("../../../spec/policy/schema.json")
     };
     println!("cargo:rerun-if-changed={}", source.display());
     let copy =
