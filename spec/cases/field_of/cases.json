@@ -64206,5 +64206,207 @@
         "staging": "unit"
       }
     }
+  },
+  {
+    "description": "a that between the field and of with a position in words in a key on its right side is written wrong: last of",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every status that is m named by last of $params.ks of tests whose kind is \"unit\" is \"passed\""
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is written wrong, because the last of in the key is an of on the right side of the that",
+        "rules": [
+          "sentence.of.that",
+          "sentence.path.dynamic"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "passed",
+                  "cost": 4,
+                  "count": 1
+                },
+                {
+                  "kind": "e2e",
+                  "status": "failed",
+                  "cost": 90,
+                  "count": 1
+                },
+                {
+                  "kind": "unit",
+                  "status": "failed",
+                  "cost": 6,
+                  "count": 1
+                }
+              ],
+              "m": {
+                "a": "passed"
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line"
+                ]
+              }
+            ],
+            "message": "checks.c: a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every status that is m named by last of $params.ks of tests whose kind is \"unit\" is \"passed\""
+          }
+        }
+      }
+    ],
+    "params": {
+      "ks": [
+        "a"
+      ]
+    }
+  },
+  {
+    "description": "a that between the field and of with a position in words in a key on its right side is written wrong: first of",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every status that is m named by first of $params.ks of tests whose kind is \"unit\" is \"passed\""
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is written wrong, because the first of in the key is an of on the right side of the that",
+        "rules": [
+          "sentence.of.that",
+          "sentence.path.dynamic"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "passed",
+                  "cost": 4,
+                  "count": 1
+                },
+                {
+                  "kind": "e2e",
+                  "status": "failed",
+                  "cost": 90,
+                  "count": 1
+                },
+                {
+                  "kind": "unit",
+                  "status": "failed",
+                  "cost": 6,
+                  "count": 1
+                }
+              ],
+              "m": {
+                "a": "passed"
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line"
+                ]
+              }
+            ],
+            "message": "checks.c: a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every status that is m named by first of $params.ks of tests whose kind is \"unit\" is \"passed\""
+          }
+        }
+      }
+    ],
+    "params": {
+      "ks": [
+        "a"
+      ]
+    }
   }
 ]

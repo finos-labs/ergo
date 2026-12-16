@@ -181,6 +181,7 @@ field_of / a sum of a field with a that that starts with a bound for alias keeps
 field_of / a sum of a field with a that that starts with a bound for alias keeps the texts that start with it, under every / the field starts with the alias, so the text is kept and the sum can't add it, so the check fails as unusable
 field_of / a tally of a field in front of a list whose whose reads a for alias says the number it works out on the item of the line / one run of each suite, so each count is 1, and only the unit run has an n other than 2
 field_of / a tally of a field with a dot in front of a list with a whose, named like a for alias, reads the field of each kept item and not the alias / the field of the two unit tests is counted and added up, and the alias holds text
+field_of / a that between the field and of with a position in words in a key on its right side is written wrong: first of / is written wrong, because the first of in the key is an of on the right side of the that
 field_of / the dot path read on the same input as a list along the field with a whose: every prs.commits.sha exists / a commit has no sha, and a pull request that is not merged is read too
 field_of / the dot path with if any, read on the same input: every prs.commits.sha, if any, exists / a commit has no sha, and a pull request that is not merged is read too
 field_of / the for line that a list along the field of the items a whose keeps is the same as, three kept pull requests among others the whose leaves out: exists / one of three kept pull requests has a commit with no sha
