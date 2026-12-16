@@ -56,11 +56,15 @@ fn kept(
                 Start::That | Start::Params | Start::Input => String::new(),
             };
             let mut path = list.clone();
-            path.steps.push(Step::Key(key));
-            path.steps.extend(field.path.steps);
-            path.places.steps.0.push(field.path.places.start);
-            path.places.steps.0.extend(field.path.places.steps.0);
             path.places.whole = field.path.places.whole.joined(list.places.whole);
+            let (steps, places) = match path.steps.last_mut() {
+                Some(Step::NamedBy(lookup)) => (&mut lookup.steps, &mut lookup.places.steps.0),
+                _ => (&mut path.steps, &mut path.places.steps.0),
+            };
+            steps.push(Step::Key(key));
+            steps.extend(field.path.steps);
+            places.push(field.path.places.start);
+            places.extend(field.path.places.steps.0);
             (None, path, field.that)
         }
         field => (field, list.clone(), whose),
