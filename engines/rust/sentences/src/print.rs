@@ -452,7 +452,13 @@ fn path_text_with(path: &Path, side: Side, aliases: &[&str], own: bool, lift: bo
         }
     }
     for step in steps {
-        out.push_str(&step_text_with(step, lift, false));
+        match step {
+            Step::NamedBy(key) if !lift => {
+                out.push_str(" named by ");
+                out.push_str(&key_path_text(key, true, true));
+            }
+            _ => out.push_str(&step_text_with(step, lift, false)),
+        }
     }
     out
 }
