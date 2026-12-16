@@ -62,9 +62,9 @@ FREE = [
 X = [
     "x.v is 1", "x.v is at least z", "x.v is at least zb", "x.v is at least $params.min", "x.v is in $params.l",
     "x.k is \"a\"", "count of x.ys is 2", "sum of x.ys.n is 3", "every x.ys.n is 1", "count of es whose zz is x.v is 1",
-    "count of es whose zz is m named by x.k is 0", "x.m named by $params.k is 1", "x.m named by z is 1",
+    "count of es whose zz is m named by x is 0", "x.m named by $params.k is 1", "x.m named by z is 1",
     "x exists", "x.v exists", "every x.ys.n is at least $params.min", "count of x.ys whose n is 1 is 1",
-    "x.v is at least count of es", "some x.ys.n is 2", "x.m named by x.k is 1", "every x.ys, if any, exists",
+    "x.v is at least count of es", "some x.ys.n is 2", "x.m named by x is 1", "every x.ys, if any, exists",
     "x.w is at least $params.a",
 ]
 K = ["count of es whose zz is m named by k is 0", "k is \"a\"", "count of es.m named by k is 1",

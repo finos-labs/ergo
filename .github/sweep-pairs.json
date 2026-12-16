@@ -4938,7 +4938,7 @@
      "checks": {
       "c": {
        "for": "every gs as g",
-       "assert": "count of es.v that is m named by g.k is 0"
+       "assert": "count of es.v that is m named by g is 0"
       }
      }
     }
@@ -4949,9 +4949,7 @@
     {
      "id": "t",
      "gs": [
-      {
-       "k": 3
-      }
+      3
      ],
      "es": [
       {
@@ -6312,7 +6310,7 @@
     "s": {
      "subject": "thing",
      "checks": {
-      "c": "count of es whose v.w is $params.m named by v.k is 0"
+      "c": "count of es whose v.w is $params.m named by v is 0"
      }
     }
    }
@@ -10449,7 +10447,7 @@
       "c": {
        "for": "every xs as x",
        "assert": [
-        "count of es whose zz is m named by x.k is 0",
+        "count of es whose zz is m named by x is 0",
         "z is 1"
        ]
       }
@@ -11570,7 +11568,7 @@
      "checks": {
       "c": {
        "for": "every xs as x, every es whose zz is x.v as e",
-       "assert": "x.m named by x.k is 1"
+       "assert": "x.m named by x is 1"
       }
      }
     }
@@ -11699,7 +11697,7 @@
        "for": "every xs as x",
        "assert": [
         "x.v is 1",
-        "x.m named by x.k is 1"
+        "x.m named by x is 1"
        ]
       }
      }
