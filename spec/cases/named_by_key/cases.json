@@ -7692,7 +7692,7 @@
                   "$policy:/requirements/s/checks/c"
                 ],
                 "message": "obj named by item 2 of $params.ks is 7, and item 2 of $params.ks is \"x\"",
-                "name": "obj named by $params.ks[1] is 5"
+                "name": "obj named by item 2 of $params.ks is 5"
               }
             ],
             "inputs": [

@@ -837,3 +837,13 @@ fn a_key_of_more_than_one_name_that_doesnt_start_at_params_or_input_is_written_w
     assert!(scope.in_item().path(&path("m named by pr.a")).is_ok());
     assert!(scope.path(&path("m named by $params.a.b")).is_ok());
 }
+
+#[test]
+fn a_from_line_key_of_a_subjects_name_and_two_keys_is_written_wrong() {
+    assert_eq!(
+        keyed_steps(&path("pr.tests named by pr.a.b")),
+        Err(vec![
+            "named by pr.a.b: a key of more than one name isn't supported yet, unless it starts at $params or $input".to_string()
+        ])
+    );
+}

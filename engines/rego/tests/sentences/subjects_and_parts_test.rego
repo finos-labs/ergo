@@ -185,10 +185,13 @@ test_a_key_of_more_than_one_name_from_a_field_an_alias_or_the_subject_with_two_k
 }
 
 test_a_key_of_more_than_one_name_on_a_from_line_is_written_wrong_unless_it_is_a_subject_and_one_key if {
-	subjects := {"pr": {"from": "prs"}, "test": {"from": "every pr.tests named by pr.a.b"}}
-	ergo._s_from_long_keys(ergo._from_line("every pr.tests named by pr.a.b"), subjects) == {"named by pr.a.b: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
-	ergo._s_from_long_keys(ergo._from_line("every pr.tests named by pr.a"), subjects) == set()
-	ergo._s_from_long_keys(ergo._from_line("every pr.tests named by $params.a.b"), subjects) == set()
+	ergo._s_from_long_keys(ergo._from_line("every pr.tests named by pr.a.b")) == {"named by pr.a.b: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
+	ergo._s_from_long_keys(ergo._from_line("every pr.tests named by pr.a")) == set()
+	ergo._s_from_long_keys(ergo._from_line("every pr.tests named by $params.a.b")) == set()
+}
+
+test_a_key_of_more_than_one_name_says_only_that_it_isnt_supported_and_not_that_it_reads_the_whole_subject if {
+	ergo._p_part_key_problems(["count of tests whose v equals $params.m named by pr.a.b is 1"], "", {"pr"}, "pr") == set()
 }
 
 test_a_key_of_one_name_the_subject_with_one_key_or_a_key_from_params_stays if {
