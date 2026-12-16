@@ -7716,5 +7716,226 @@
         ]
       }
     ]
+  },
+  {
+    "description": "the subject's name and a position in brackets as a named by key inside a whose reads the item at that position of the subject",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "its position"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "pr",
+          "checks": {
+            "c": "count of $input.tests whose v equals $params.m named by pr[0] is 1"
+          }
+        }
+      }
+    },
+    "params": {
+      "m": {
+        "a": 1,
+        "b": 2
+      }
+    },
+    "cases": [
+      {
+        "description": "passes when the subject is a list and the key its first item names holds the v of one test",
+        "rules": [
+          "sentence.path.subject.step",
+          "sentence.path.dynamic",
+          "sentence.path.brackets",
+          "path.ref_step"
+        ],
+        "input": {
+          "prs": [
+            [
+              "a",
+              "b"
+            ]
+          ],
+          "tests": [
+            {
+              "v": 1
+            },
+            {
+              "v": 2
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/tests/0",
+                  "/tests/1"
+                ],
+                "name": "count of $input.tests whose v equals $params.m named by item 1 of pr",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/tests/0",
+                  "/tests/1"
+                ],
+                "name": "$input.tests[]",
+                "value": [
+                  {
+                    "v": 1
+                  },
+                  {
+                    "v": 2
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/m/a"
+                ],
+                "name": "$params.m named by item 1 of pr",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/prs/0/0"
+                ],
+                "name": "item 1 of the subject",
+                "value": "a"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": 1,
+              "type": "pr"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable when the subject isn't a list, because a position needs a list",
+        "rules": [
+          "sentence.path.subject.step",
+          "sentence.path.dynamic",
+          "sentence.path.brackets",
+          "path.ref_step"
+        ],
+        "input": {
+          "prs": [
+            {
+              "a": 1
+            }
+          ],
+          "tests": [
+            {
+              "v": 1
+            },
+            {
+              "v": 2
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/tests/0",
+                      "/tests/1"
+                    ],
+                    "name": "count of $input.tests whose v equals $params.m named by item 1 of pr",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/m"
+                    ],
+                    "name": "$params.m named by item 1 of pr",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/prs/0"
+                    ],
+                    "name": "item 1 of the subject",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "pr is {\"a\": 1}, which isn't a list",
+                "name": "count of $input.tests whose v equals $params.m named by item 1 of pr is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/tests/0",
+                  "/tests/1"
+                ],
+                "name": "count of $input.tests whose v equals $params.m named by item 1 of pr",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/tests/0",
+                  "/tests/1"
+                ],
+                "name": "$input.tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "v": 1
+                  },
+                  {
+                    "v": 2
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/m"
+                ],
+                "name": "$params.m named by item 1 of pr",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0"
+                ],
+                "name": "item 1 of the subject",
+                "outcome": "unusable",
+                "value": null
+              }
+            ],
+            "message": "pr is {\"a\": 1}, which isn't a list",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": 1,
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
