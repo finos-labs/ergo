@@ -37,6 +37,11 @@ test_a_field_in_front_of_a_list_with_no_whose_reads_as_the_dot_path if {
 	ergo._sentence(`every "member".x of tests is 1`) == ergo._sentence(`every tests.member.x is 1`)
 }
 
+test_a_that_between_the_field_and_of_that_doesnt_parse_makes_the_sentence_not_parse_even_with_a_whose_after_the_list if {
+	ergo._sentence(`every x that is m followed by $ of xs whose v is 1 is 1`) == {"problems": ["doesn't parse"]}
+	ergo._sentence(`every x that is m followed by $ of xs is 1`) == {"problems": ["doesn't parse"]}
+}
+
 test_a_that_between_the_field_and_of_keeps_the_field_values if {
 	a := ergo._sentence(`every status that is not "skipped" of tests whose kind is "unit" is "passed"`).assertions[0]
 	a.where == _unit
