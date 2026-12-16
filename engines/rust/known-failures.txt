@@ -179,7 +179,9 @@ field_of / a sum of a field with a that that reads the alias, under a for line w
 field_of / a sum of a field with a that that reads the alias, under a for line with if any whose list is empty, makes no comparison / envs is empty and the field is text, which is readable, so no test is undecided and the check passes
 field_of / a sum of a field with a that that starts with a bound for alias keeps the texts that start with it, under every / the field doesn't start with the alias, so no value is kept, the sum is 0 and the check passes
 field_of / a sum of a field with a that that starts with a bound for alias keeps the texts that start with it, under every / the field starts with the alias, so the text is kept and the sum can't add it, so the check fails as unusable
+field_of / a tally of a field in front of a list whose whose reads $params through a named by key that is the for line's alias, under a for line whose list is empty, fails as value on the empty list and never reads the key / envs is empty, so no item reads the key or the path it names, and the check fails as value with envs is []
 field_of / a tally of a field in front of a list whose whose reads a for alias says the number it works out on the item of the line / one run of each suite, so each count is 1, and only the unit run has an n other than 2
+field_of / a tally of a field in front of a list whose whose reads the for line's alias, under a for line with if any whose list is empty, has nothing to check and passes / envs is empty, so no item reads the alias or a path named by it, and each check passes with the row showing the line's list, the list the whose walks and the right side
 field_of / a tally of a field with a dot in front of a list with a whose, named like a for alias, reads the field of each kept item and not the alias / the field of the two unit tests is counted and added up, and the alias holds text
 field_of / a that between the field and of with a position in words in a key on its right side is written wrong: first of / is written wrong, because the first of in the key is an of on the right side of the that
 field_of / the dot path read on the same input as a list along the field with a whose: every prs.commits.sha exists / a commit has no sha, and a pull request that is not merged is read too
@@ -265,6 +267,7 @@ for / a list beside the first with a broken list inside it / the broken list is 
 for / a name read from outside the item and walked on the right of is in on a for line is said once, with no item / a list of names of more than one kind fails as unusable and is said once
 for / a name whose path goes on past its list / a missing title fails its pull request as absent, without checking the sentence
 for / a named by key read from $params on a for line over a null item, with the second list missing / names $params.k once and then the missing list
+for / a named by key that is an alias of the for line is read before any item of the counted list, so it fails on an empty list too / fails as unusable when the key x.k isn't text, even with es empty, because the key is read before any item
 for / a named by key that is an alias of the for line, in the whose of its second list, is read before any item of that list, so it fails on an empty list too / fails the item of xs as unusable when the key x isn't text and as null when it's null, with es empty, and passes when it's text
 for / a named by key that is an alias of the for line, in the whose of its second list, is said for each item of the first list beside a second list that fails / fails as unusable when es is empty with no if any, saying es once and then the key for the item of xs that holds 3
 for / a named by key that is an alias of the for line, in the whose of its second list, is said for each item of the first list beside a second list that fails / fails as unusable when es is missing, saying es once and then the key for the item of xs that holds 3
@@ -503,9 +506,11 @@ named_by_key / a key from $params that is an object, after named by (key $params
 named_by_key / a key from $params that is null, after named by (key $params.a.b: first name null) / fails as null in an every, a count, a followed by piece, brackets and a for line
 named_by_key / a key from $params that is null, after named by (key $params.a.b: last name null) / fails as null in an every, a count, a followed by piece, brackets and a for line
 named_by_key / a key from $params that is text, after named by (key $params.a.b: first name is text) / fails as unusable in an every, a count, a followed by piece, brackets and a for line
+named_by_key / a key from $params with a position in brackets prints the position in words / fails as value, and says the key with its position in words, when that key of obj holds another value
 named_by_key / a key of more than one name from a field of the subject, on a for line / fails as absent, once, when cfg has no key
 named_by_key / a key of more than one name from a field of the subject, on a for line / fails as unusable, once, when cfg.key isn't text
 named_by_key / a key of more than one name from a field of the subject, on a for line / fails as value for the item that isn't 5, and names it
+named_by_key / a key of more than one name from a field of the subject, on a for line / reads the key cfg.key holds from the subject, and walks the list the lookup finds
 named_by_key / a key of more than one name from a parent subject's name in a from line / a key that names another entry gives other subjects, and the check fails as value on them
 named_by_key / a key of more than one name from a parent subject's name in a from line / keeps the requirement and fails min_subjects as absent when pr has no a.b
 named_by_key / a key of more than one name from a parent subject's name in a from line / keeps the requirement and fails min_subjects as unusable when pr.a.b isn't text
@@ -513,12 +518,18 @@ named_by_key / a key of more than one name from a parent subject's name in a fro
 named_by_key / a key of more than one name from an alias of a for line, read in a check / fails as absent when m has no entry for the key f.key holds
 named_by_key / a key of more than one name from an alias of a for line, read in a check / fails as unusable when f.key isn't text
 named_by_key / a key of more than one name from an alias of a for line, read in a check / fails as value, and says the key, when the entry it names is 2
+named_by_key / a key of more than one name from an alias of a for line, read in a check / reads the key f.key holds and passes when the entry it names is 1
 named_by_key / a key of more than one name from the subject's name inside a whose / fails as absent, once, when pr has no a
 named_by_key / a key of more than one name from the subject's name inside a whose / fails as unusable, once, when pr.a.b isn't text
 named_by_key / a key of more than one name from the subject's name inside a whose / fails as value, with the count, when two tests equal the entry
 named_by_key / a key of more than one name from the subject's name inside a whose / reads pr.a.b once, as the key, and counts the tests whose v equals the entry it names
+named_by_key / a key that is a path of two names read from the subject, a field and a key of it / fails as absent when cfg has no key
+named_by_key / a key that is a path of two names read from the subject, a field and a key of it / fails as absent when values has no such key, naming the values
+named_by_key / a key that is a path of two names read from the subject, a field and a key of it / fails as null when cfg.key is null
+named_by_key / a key that is a path of two names read from the subject, a field and a key of it / fails as unusable when cfg is text, which can't take the key key
 named_by_key / a key that is a path of two names read from the subject, a field and a key of it / fails as unusable when cfg.key isn't text
 named_by_key / a key that is a path of two names read from the subject, a field and a key of it / fails as value, and says the key, when the key it holds names another value
+named_by_key / a key that is a path of two names read from the subject, a field and a key of it / reads the key cfg.key holds, and shows cfg.key too
 named_by_key / a key the params don't have, after named by (key $params.a.b: first name missing) / fails as absent in an every, a count, a followed by piece, brackets and a for line
 named_by_key / a key the params don't have, after named by (key $params.a.b: last name missing) / fails as absent in an every, a count, a followed by piece, brackets and a for line
 named_by_key / the subject's name and one key in the path of a count of on the left of a whose read the subject's field, in a check, a for item and after and whose / passes every check when the thing's k names the m of one w
@@ -540,6 +551,7 @@ sentences / a count of, a sum of and a plus read with named by a field / lists t
 sentences / a field missing on the focus while its item has it / reads the focus, so the field is missing and the item's own field is never read
 sentences / a for alias inside an item's scope / an alias on the right is the alias, the left of a whose and a dotted name are the field, and the report prints the dot where it matters
 sentences / a for alias on the right of a whose, with items that have a field of the same name / reads the alias on the right, in every, some, count of and sum of, and the item's field on the left and after a dot
+sentences / a for alias that holds an object, then a key of it after named by in a later item / the key after named by is all of r.k, so r.xs named by r.k reads the key r.k holds, and fails as unusable when it isn't text
 sentences / a for alias that holds anything but a string, after named by / fails as null when it holds null and as unusable otherwise, in an assertion, in a second item and in a one-line every or some, a number never read as a position, and the failed item shows what it held
 sentences / a for alias's field read through the item's own key in the whose of a one-line every under the for line reads the key from each item, not from the subject / passes when each test's key names a list in y.m that holds its v, though the subject has no key
 sentences / a for line item that reads a null before a named by field / fails as null whatever the field holds, and failed_items names the null, as the item does without the field, whether it reads the first alias or not

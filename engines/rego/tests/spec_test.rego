@@ -325,6 +325,7 @@ known_differences := {
 	"named_by_key / a key that is a path of two names read from the subject, a field and a key of it / fails as unusable when cfg is text, which can't take the key key",
 	"named_by_key / a key that is a path of two names read from the subject, a field and a key of it / fails as unusable when cfg.key isn't text",
 	"named_by_key / a key that is a path of two names read from the subject, a field and a key of it / fails as value, and says the key, when the key it holds names another value",
+	"named_by_key / a key from $params with a position in brackets prints the position in words / fails as value, and says the key with its position in words, when that key of obj holds another value",
 	"named_by_key / a key that is a path of two names read from the subject, a field and a key of it / reads the key cfg.key holds, and shows cfg.key too",
 	"parts / a part's alias on the right of a whose, with a part that is missing, null or not a list / fails closed for each thing, and never reads the items' own field instead",
 	"requirements / a from line that is named by a param and then picks a position, with the param as text / fails min_subjects as unusable because a position needs a list, so the old reading of a text param no longer finds a subject",
