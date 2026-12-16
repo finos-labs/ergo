@@ -28,7 +28,21 @@ _s_key_problems(parsed) := ({concat("", ["named by ", _s_ref_text(node.named_by)
 	is_array(steps)
 	some i, s in steps
 	_s_bracket_step(s)
-	i + 1 < count(steps)
+	_s_followed_step(node, i)
+}
+
+_s_followed_step(node, i) if i + 1 < count(node.steps)
+
+_s_followed_step(node, i) if {
+	i + 1 == count(node.steps)
+	object.get(node, "bracketed", false) == true
+}
+
+_s_nested_keys(parsed) := {node.named_by |
+	walk(parsed, [_, node])
+	_s_named_by_step(node)
+	some k in node.named_by.steps
+	_s_named_by_step(k)
 }
 
 _s_nested_fix(parsed) := "name the first lookup as a subject, and start this line at its name" if {
@@ -192,6 +206,7 @@ _s_base_problems(parsed) := (((((((((((((((((({concat("", [`"`, node.bare_word, 
 	some node in nodes
 	is_object(node)
 	"bad_name" in object.keys(node)
+	not node in _s_nested_keys(parsed)
 }) | {concat("", [node.as, " can't be an alias"]) |
 	some node in nodes
 	is_object(node)
@@ -356,7 +371,7 @@ _s_focus_names(c) := array.concat(
 	),
 	array.concat(
 		[_s_unmarked_text(p) | some p in _s_cond_right_paths(c.phrase); _s_focus_read(p)],
-		[_s_unmarked_text(s.named_by) |
+		[_s_unmarked_text(object.union(s.named_by, {"steps": array.slice(s.named_by.steps, 0, 1)})) |
 			some p in _s_cond_paths(c)
 			some s in object.get(p, "steps", [])
 			is_object(s)

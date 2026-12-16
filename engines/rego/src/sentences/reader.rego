@@ -594,8 +594,20 @@ _s_steps_of(text, pat) := steps if {
 	concat("", [m[0] | some m in matches]) == text
 	read := [_s_step_of(m, pat) | some m in matches]
 	count(read) == count(matches)
-	steps := _s_keys_to_the_end(read)
+	steps := [_s_key_placed(st) | some st in _s_keys_to_the_end(read)]
 }
+
+_s_key_placed(st) := object.union(object.remove(st, ["named_by"]), {"named_by": object.union(object.remove(st.named_by, ["position"]), {"steps": array.concat(st.named_by.steps, [{"index": _s_key_index(st.named_by.position)}])})}) if {
+	_s_named_by_step(st)
+	not _s_bracket_step(st)
+	not object.get(st.named_by, "from_last", false)
+	not "bad_index" in object.keys(st.named_by)
+	_s_key_index(object.get(st.named_by, "position", null))
+} else := st
+
+_s_key_index("first") := 0
+
+_s_key_index(n) := n - 1 if is_number(n)
 
 _s_keys_to_the_end(steps) := array.concat(array.slice(steps, 0, i), [{"named_by": object.union(steps[i].named_by, {"steps": array.concat(steps[i].named_by.steps, array.slice(steps, i + 1, count(steps)))})}]) if {
 	keys := {j | some j, s in steps; _s_named_by_step(s); not _s_bracket_step(s)}
