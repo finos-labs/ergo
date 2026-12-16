@@ -42,12 +42,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
-        "count of zw.k that is in $params.m named by y named by x is at most 5",
-        "count of zw.k that is in $params.m named by y named by x is at most 5",
-        &[],
-        &[],
-    ),
-    (
         "count of zw.k that is in mm named by x is at most 5",
         "count of zw.k that is in mm named by x is at most 5",
         &[],
@@ -164,18 +158,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
-        "count of tests whose v equals $params.m named by key named by x is 0",
-        "count of tests whose v equals $params.m named by key named by x is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of tests whose v equals $params.m named by x named by key is 0",
-        "count of tests whose v equals $params.m named by x named by key is 0",
-        &[],
-        &[],
-    ),
-    (
         "every tests whose $input.m named by key is 1, if any, exists",
         "every tests whose $input.m named by key is 1, if any, exists",
         &[],
@@ -262,18 +244,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
-        "count of tests whose v equals $params.m named by pr.key named by pr.j is 1",
-        "count of tests whose v equals $params.m named by pr.key named by pr.j is 1",
-        &[],
-        &[],
-    ),
-    (
-        "some tests whose v equals $params.m named by pr.key named by pr.j exists",
-        "some tests whose v equals $params.m named by pr.key named by pr.j exists",
-        &[],
-        &[],
-    ),
-    (
         "count of tests whose v equals x.m named by art is 0",
         "count of tests whose v equals x.m named by art is 0",
         &[],
@@ -294,48 +264,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "count of tests whose $params.m named by pr.key exists is 0",
         "count of tests whose $params.m named by pr.key exists is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of tests whose $params.m named by pr.key named by pr.j exists is 0",
-        "count of tests whose $params.m named by pr.key named by pr.j exists is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of tests whose $params.m named by key named by pr.key exists is 0",
-        "count of tests whose $params.m named by key named by pr.key exists is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of tests whose v equals $params.m named by $params.k named by key is 0",
-        "count of tests whose v equals $params.m named by $params.k named by key is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of tests whose v equals $params.m named by key named by $params.k is 0",
-        "count of tests whose v equals $params.m named by key named by $params.k is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of tests whose v equals $params.m named by key named by pr.key is 0",
-        "count of tests whose v equals $params.m named by key named by pr.key is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of tests whose v equals $params.m named by pr.key named by key is 0",
-        "count of tests whose v equals $params.m named by pr.key named by key is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of tests whose v equals $params.m named by pr.k1 named by pr.k2 named by key is 0",
-        "count of tests whose v equals $params.m named by pr.k1 named by pr.k2 named by key is 0",
         &[],
         &[],
     ),
@@ -2005,20 +1933,8 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ("\"$schema\" is \"v1\"", "\"$schema\" is \"v1\"", &[], &[]),
     ("\"a/b\".\"c~d\" is 1", "\"a/b\".\"c~d\" is 1", &[], &[]),
     (
-        "\"q r\" is .\"a.b\" named by kk named by k plus count of zz[$params.k] plus days elapsed from last of x.\"é\"._k to item 3 of y",
-        "\"q r\" equals .\"a.b\" named by kk named by k plus count of zz named by $params.k plus days elapsed from last of x.\"é\"._k to item 3 of y",
-        &[],
-        &[],
-    ),
-    (
         "\"q r\" named by $params.\"x y\" equals item 2 from last of .\"a.b\" plus 5 plus item 3 of .true",
         "\"q r\" named by $params.\"x y\" equals item 2 from last of .\"a.b\" plus 5 plus item 3 of .true",
-        &[],
-        &[],
-    ),
-    (
-        "\"q r\".\"w v\" equals sum of .true and $input.i[$params.k].\"é\" is -2.50",
-        "\"q r\".\"w v\" equals sum of .true and $input.i named by $params.k.\"é\" is -2.5",
         &[],
         &[],
     ),
@@ -2779,12 +2695,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[
             "that k.\"a\u{85}b\": \"sum of\" adds up numbers, which have no fields, so k.\"a\u{85}b\" can't be read from one: to read the subject's k.\"a\u{85}b\", write \"\u{1}.k.\\\"a\\u0085b\\\"\"",
         ],
-    ),
-    (
-        "count of k1[$params.k].q equals 'b\\c'",
-        "count of k1 named by $params.k.q is 'b\\c'",
-        &[],
-        &[],
     ),
     (
         "count of last of $params.p is \"s\"",
@@ -5030,16 +4940,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         ],
     ),
     (
-        "sum of x named by k whose k1.q.\"\" contains none of null equals null and \"$s\" named by k named by $input.q equals 0.10 and x.\"é\" equals true",
-        "sum of x named by k whose k1.q.\"\" contains none of null is null and \"$s\" named by k named by $input.q is 0.1 and x.\"é\" is true",
-        &[
-            "whose k1.q.\"\": \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
-        ],
-        &[
-            "whose k1.q.\"\": \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
-        ],
-    ),
-    (
         "sum of y named by k plus $params.p is 'b\\c' and ._x-1 does not equal 'b\\c'",
         "sum of y named by k plus $params.p is 'b\\c' and _x-1 is not 'b\\c'",
         &[],
@@ -5680,12 +5580,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ("y matches \"\\\\d+\"", "y matches '\\d+'", &[], &[]),
     ("y matches \"\\\\z\"", "y matches '\\z'", &[], &[]),
     ("y matches \"a{1000}\"", "y matches \"a{1000}\"", &[], &[]),
-    (
-        "y named by $params.\"x y\" named by kk is -2.50",
-        "y named by $params.\"x y\" named by kk is -2.5",
-        &[],
-        &[],
-    ),
     (
         "y plus 1 does not equal y",
         "y plus 1 does not equal y",
@@ -7934,12 +7828,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ("zz contains $params.v", "zz contains $params.v", &[], &[]),
     ("zz contains y.v", "zz contains y.v", &[], &[]),
     ("\"it\" is 1", "it is 1", &[], &[]),
-    (
-        ".\"a.b\" named by $params.k plus count of .\"a.b\" plus $params.p is \"a\\u00e9\" and sum of .it.z.q is not $input.i named by kk named by k plus count of .it._k plus sum of \"q r\"",
-        ".\"a.b\" named by $params.k plus count of \"a.b\" plus $params.p is \"aé\" and sum of it.z.q does not equal $input.i named by kk named by k plus count of it._k plus sum of \"q r\"",
-        &[],
-        &[],
-    ),
     (
         ".it contains none of 1, true",
         "it contains none of 1, true",
@@ -14523,12 +14411,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
-        "count of check_runs whose $params.m named by pr.key named by pr.j exists is 0",
-        "count of check_runs whose $params.m named by pr.key named by pr.j exists is 0",
-        &[],
-        &[],
-    ),
-    (
         "count of check_runs whose $params.q does not exist is 0",
         "count of check_runs whose $params.q does not exist is 0",
         &[],
@@ -14720,6 +14602,51 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    ("$params.m named by $params.a.b is 1", "$params.m named by $params.a.b is 1", &[], &[]),
+    ("count of n named by $params.a.b is 1", "count of n named by $params.a.b is 1", &[], &[]),
+    (
+        "count of o named by $params.a.b whose k is 1 is 3",
+        "count of o named by $params.a.b whose k is 1 is 3",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose v equals $params.m named by $params.a.b is 1",
+        "count of xs whose v equals $params.m named by $params.a.b is 1",
+        &[],
+        &[],
+    ),
+    ("every n named by $params.a.b is 1", "every n named by $params.a.b is 1", &[], &[]),
+    (
+        "every o named by $params.a.b, if any, is 1",
+        "every o named by $params.a.b, if any, is 1",
+        &[],
+        &[],
+    ),
+    ("field named by cfg.k is \"z\"", "field named by cfg.k is \"z\"", &[], &[]),
+    ("m[$params.a.b] is 1", "m named by $params.a.b is 1", &[], &[]),
+    ("obj named by $input.a.b is 5", "obj named by $input.a.b is 5", &[], &[]),
+    ("obj named by $params.a.b is 1", "obj named by $params.a.b is 1", &[], &[]),
+    ("obj named by $params.a.b is 5", "obj named by $params.a.b is 5", &[], &[]),
+    ("obj named by $params.a.b.c is 5", "obj named by $params.a.b.c is 5", &[], &[]),
+    ("obj[$params.a.b] is 5", "obj named by $params.a.b is 5", &[], &[]),
+    ("r[\"k\"].x is 1", "r.k.x is 1", &[], &[]),
+    (
+        "s is \"a\" followed by t named by $params.a.b",
+        "s is \"a\" followed by t named by $params.a.b",
+        &[],
+        &[],
+    ),
+    (
+        "some files.owner is artifact.atts named by k",
+        "some files.owner equals artifact.atts named by k",
+        &[],
+        &[],
+    ),
+    ("sum of m named by $params.a.b is 9", "sum of m named by $params.a.b is 9", &[], &[]),
+    ("values named by cfg.key is 5", "values named by cfg.key is 5", &[], &[]),
+    ("x named by m.k is 1", "x named by m.k is 1", &[], &[]),
+    ("x named by m.v is 1", "x named by m.v is 1", &[], &[]),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -17301,6 +17228,162 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
             "\"contains\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
         ],
     ),
+    (
+        "\"q r\" is .\"a.b\" named by kk named by k plus count of zz[$params.k] plus days elapsed from last of x.\"é\"._k to item 3 of y",
+        &[
+            "named by kk named by k: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "\"q r\".\"w v\" equals sum of .true and $input.i[$params.k].\"é\" is -2.50",
+        &[
+            "$input.i[$params.k].\"é\": a step can't follow a key in brackets: name the lookup as a part or on a for line",
+        ],
+    ),
+    (
+        ".\"a.b\" named by $params.k plus count of .\"a.b\" plus $params.p is \"a\\u00e9\" and sum of .it.z.q is not $input.i named by kk named by k plus count of .it._k plus sum of \"q r\"",
+        &[
+            "named by kk named by k: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "count of check_runs whose $params.m named by pr.key named by pr.j exists is 0",
+        &[
+            "named by pr.key named by pr.j: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "count of k1[$params.k].q equals 'b\\c'",
+        &[
+            "k1[$params.k].q: a step can't follow a key in brackets: name the lookup as a part or on a for line",
+        ],
+    ),
+    (
+        "count of tests whose $params.m named by key named by pr.key exists is 0",
+        &[
+            "named by key named by pr.key: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "count of tests whose $params.m named by pr.key named by pr.j exists is 0",
+        &[
+            "named by pr.key named by pr.j: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "count of tests whose v equals $params.m named by $params.k named by key is 0",
+        &[
+            "named by $params.k named by key: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "count of tests whose v equals $params.m named by key named by $params.k is 0",
+        &[
+            "named by key named by $params.k: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "count of tests whose v equals $params.m named by key named by pr.key is 0",
+        &[
+            "named by key named by pr.key: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "count of tests whose v equals $params.m named by key named by x is 0",
+        &[
+            "named by key named by x: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "count of tests whose v equals $params.m named by pr.k1 named by pr.k2 named by key is 0",
+        &[
+            "named by pr.k1 named by pr.k2 named by key: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "count of tests whose v equals $params.m named by pr.key named by key is 0",
+        &[
+            "named by pr.key named by key: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "count of tests whose v equals $params.m named by pr.key named by pr.j is 1",
+        &[
+            "named by pr.key named by pr.j: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "count of tests whose v equals $params.m named by x named by key is 0",
+        &[
+            "named by x named by key: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "count of zw.k that is in $params.m named by y named by x is at most 5",
+        &[
+            "named by y named by x: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "every tests.v that equals $params.m named by pr.key named by pr.j, if any, exists",
+        &[
+            "named by pr.key named by pr.j: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "m named by $params.a named by $params.b is 1",
+        &[
+            "named by $params.a named by $params.b: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "m named by $params.a named by $params.b named by $params.c is 1",
+        &[
+            "named by $params.a named by $params.b named by $params.c: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "m named by cfg.a named by cfg.b is 1",
+        &[
+            "named by cfg.a named by cfg.b: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "obj[$params.a.b].v is 1",
+        &[
+            "obj[$params.a.b].v: a step can't follow a key in brackets: name the lookup as a part or on a for line",
+        ],
+    ),
+    (
+        "obj[$params.k].v is 1",
+        &[
+            "obj[$params.k].v: a step can't follow a key in brackets: name the lookup as a part or on a for line",
+        ],
+    ),
+    (
+        "some tests whose v equals $params.m named by pr.key named by pr.j exists",
+        &[
+            "named by pr.key named by pr.j: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "sum of tests.n that equals $params.m named by pr.key named by pr.j is 1",
+        &[
+            "named by pr.key named by pr.j: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "sum of x named by k whose k1.q.\"\" contains none of null equals null and \"$s\" named by k named by $input.q equals 0.10 and x.\"é\" equals true",
+        &[
+            "named by k named by $input.q: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "y named by $params.\"x y\" named by kk is -2.50",
+        &[
+            "named by $params.\"x y\" named by kk: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
 ];
 
 pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
@@ -17650,12 +17733,6 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ("every \"$s\" as j", "every \"$s\" as j", &[], &[]),
     ("every \"$s\".q as x", "every \"$s\".q as x", &[], &[]),
     (
-        "every \"$s\"[$params.k].\"é\" as pr, item 2 of .\"a.b\"[\"s t\"] sorted by \"$s\".\"w v\".q alphabetically as j",
-        "every \"$s\" named by $params.k.\"é\" as pr, item 2 of \"a.b\".\"s t\" sorted by \"$s\".\"w v\".q alphabetically as j",
-        &[],
-        &[],
-    ),
-    (
         "every $input.i.y, if any, as pr",
         "every $input.i.y, if any, as pr",
         &[],
@@ -17699,12 +17776,6 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every .empty, if any, as x",
         "every .empty, if any, as x",
-        &[],
-        &[],
-    ),
-    (
-        "every .empty[$params.k].q whose k1 is 'b\\c' as j",
-        "every .empty named by $params.k.q whose k1 is 'b\\c' as j",
         &[],
         &[],
     ),
@@ -18339,12 +18410,6 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("last of tags as tag", "last of tags as tag", &[], &[]),
     ("some \"q r\" as x", "some \"q r\" as x", &[], &[]),
-    (
-        "some \"q r\" named by $params.k named by $input.q as pr",
-        "some \"q r\" named by $params.k named by $input.q as pr",
-        &[],
-        &[],
-    ),
     ("some $input.i as i", "some $input.i as i", &[], &[]),
     ("some $input.i as pr", "some $input.i as pr", &[], &[]),
     ("some $params.p as pr", "some $params.p as pr", &[], &[]),
@@ -18555,12 +18620,6 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     ("some zz._k as pr", "some zz._k as pr", &[], &[]),
-    (
-        "some zz[$params.k].z as j, some x as i",
-        "some zz named by $params.k.z as j, some x as i",
-        &[],
-        &[],
-    ),
     (
         "every pull_requests.meta.labels as l",
         "every pull_requests.meta.labels as l",
@@ -19074,12 +19133,6 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every ys whose k is 1 as y",
         "every ys whose k is 1 as y",
-        &[],
-        &[],
-    ),
-    (
-        "every y[$params.k] as pr, some .it whose days elapsed from .empty to .it equals $input.i named by k named by $params.k as i",
-        "every y named by $params.k as pr, some it whose days elapsed from .empty to it equals $input.i named by k named by $params.k as i",
         &[],
         &[],
     ),
@@ -20214,6 +20267,7 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    ("every n named by $params.a.b as x", "every n named by $params.a.b as x", &[], &[]),
 ];
 
 pub const FOR_ERRORS: &[(&str, &[&str])] = &[
@@ -20880,6 +20934,42 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         "first of owners sorted by name alphabetically ignoring surrounding spaces and case as owner",
         &[
             "\"ignoring surrounding spaces and case\" is written \"ignoring case and surrounding spaces\"",
+        ],
+    ),
+    (
+        "every \"$s\"[$params.k].\"é\" as pr, item 2 of .\"a.b\"[\"s t\"] sorted by \"$s\".\"w v\".q alphabetically as j",
+        &[
+            "\"$s\"[$params.k].\"é\": a step can't follow a key in brackets: name the lookup as a part or on a for line",
+        ],
+    ),
+    (
+        "every .empty[$params.k].q whose k1 is 'b\\c' as j",
+        &[
+            ".empty[$params.k].q: a step can't follow a key in brackets: name the lookup as a part or on a for line",
+        ],
+    ),
+    (
+        "every m named by $params.a named by $params.b as x",
+        &[
+            "named by $params.a named by $params.b: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "every y[$params.k] as pr, some .it whose days elapsed from .empty to .it equals $input.i named by k named by $params.k as i",
+        &[
+            "named by k named by $params.k: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "some \"q r\" named by $params.k named by $input.q as pr",
+        &[
+            "named by $params.k named by $input.q: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "some zz[$params.k].z as j, some x as i",
+        &[
+            "zz[$params.k].z: a step can't follow a key in brackets: name the lookup as a part or on a for line",
         ],
     ),
 ];

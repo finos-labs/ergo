@@ -393,10 +393,6 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("\" \".kids", "\" \".kids"),
     ("\"\"", "\"\""),
     ("\"\" whose aa is 1", "\"\" whose aa is 1"),
-    (
-        "\"$s\" named by $params.k named by kk whose $input.i named by $params.k._k is equal to -2.50",
-        "\"$s\" named by $params.k named by kk whose $input.i named by $params.k._k is -2.5",
-    ),
     ("\"$x\".pa.items", "\"$x\".pa.items"),
     ("\"$x\".items", "\"$x\".items"),
     ("\"$input\".kids", "\"$input\".kids"),
@@ -776,10 +772,6 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "every \"$s\" named by $input.q.q whose first of \"a.b\".q is \"s\"",
     ),
     (
-        "every \"$s\" named by k[0] whose .it named by $input.q named by $params.k is 0.10 within 2",
-        "every item 1 of \"$s\" named by k whose it named by $input.q named by $params.k is 0.1 within 2",
-    ),
-    (
         "every \"$s\".z whose every \"q r\" named by $params.k.y, if any, equals \"s\"",
         "every \"$s\".z whose every \"q r\" named by $params.k.y, if any, is \"s\"",
     ),
@@ -956,10 +948,6 @@ pub const FROM_OK: &[(&str, &str)] = &[
     (
         "item 2 from last of \"q r\".z named by each of .empty.\"\".\"\"",
         "item 2 from last of \"q r\".z named by each of .empty.\"\".\"\"",
-    ),
-    (
-        "item 2 from last of .\"a.b\".\"\" whose .true named by kk named by $params.\"x y\" is sum of last of ._x-1 plus zz plus zz",
-        "item 2 from last of \"a.b\".\"\" whose .true named by kk named by $params.\"x y\" equals sum of last of _x-1 plus zz plus zz",
     ),
     (
         "item 2 from last of ._x-1 whose every k1, if any, equals 5",
@@ -1252,7 +1240,6 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("x named by each of y.z", "x named by each of y.z"),
     ("x named by foo", "x named by foo"),
     ("x named by k", "x named by k"),
-    ("x named by k named by j", "x named by k named by j"),
     ("x named by k.y", "x named by k.y"),
     ("x named by k[0]", "item 1 of x named by k"),
     ("x whose  aa is 1", "x whose aa is 1"),
@@ -1839,10 +1826,6 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "art.items whose v equals art.k",
     ),
     (
-        "every $input named by $params.k named by $params.j",
-        "every $input named by $params.k named by $params.j",
-    ),
-    (
         "every $input named by $params.k.x",
         "every $input named by $params.k.x",
     ),
@@ -2395,6 +2378,8 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("deploys", "deploys"),
     ("every commit.reviews", "every commit.reviews"),
     ("prs whose $params.q is 1", "prs whose $params.q is 1"),
+    ("every x named by $params.a.b", "every x named by $params.a.b"),
+    ("x named by $params.a.b", "x named by $params.a.b"),
 ];
 
 pub const FROM_ERRORS: &[(&str, &[&str])] = &[
@@ -3270,6 +3255,42 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "$params.p.y named by empty whose weeks elapsed from x to it is less than 'b\\c'",
         &["\"is less than\" takes a number", "empty can't be an alias"],
+    ),
+    (
+        "\"$s\" named by $params.k named by kk whose $input.i named by $params.k._k is equal to -2.50",
+        &[
+            "named by $params.k named by kk: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "every \"$s\" named by k[0] whose .it named by $input.q named by $params.k is 0.10 within 2",
+        &[
+            "named by $input.q named by $params.k: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "every $input named by $params.k named by $params.j",
+        &[
+            "named by $params.k named by $params.j: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "every x named by $params.a named by $params.b",
+        &[
+            "named by $params.a named by $params.b: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "item 2 from last of .\"a.b\".\"\" whose .true named by kk named by $params.\"x y\" is sum of last of ._x-1 plus zz plus zz",
+        &[
+            "named by kk named by $params.\"x y\": a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "x named by k named by j",
+        &[
+            "named by k named by j: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
     ),
 ];
 
