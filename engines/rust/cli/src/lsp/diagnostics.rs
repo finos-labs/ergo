@@ -3,11 +3,10 @@ use super::place::{Lines, Range};
 use super::structure::{self, Problem};
 use super::written::Scalars;
 use ergo_policy_cli::files::read_text;
-use ergo_policy_engine::sentence_problems;
-use serde_json::Value;
+use ergo_policy_engine::report_and_sentence_problems;
+use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::panic::{self, AssertUnwindSafe};
-use std::thread;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Diagnostic {
@@ -38,14 +37,8 @@ fn checked(lines: &Lines, find: impl FnOnce() -> Vec<Diagnostic>) -> Vec<Diagnos
 }
 
 fn of_policy(format: Format, lines: &Lines, policy: &Value) -> Vec<Diagnostic> {
-    let (said, problems) = thread::scope(|scope| {
-        let said = scope.spawn(|| sentence_problems(policy));
-        let problems = structure::of(policy);
-        (
-            said.join().unwrap_or_else(|e| panic::resume_unwind(e)),
-            problems,
-        )
-    });
+    let (built, said) = report_and_sentence_problems(&json!({}), policy, &json!({}));
+    let problems = structure::in_report(&built, policy);
     let said = said.as_array().map_or(&[][..], Vec::as_slice);
     let unsaid = unsaid(problems, said);
     if unsaid.is_empty() && said.is_empty() {

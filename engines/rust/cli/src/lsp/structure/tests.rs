@@ -1,6 +1,10 @@
-use super::{Problem, in_report, keys, of};
-use ergo_policy_engine::SPEC;
+use super::{Problem, in_report, keys};
+use ergo_policy_engine::{SPEC, report};
 use serde_json::{Value, json};
+
+fn of(policy: &Value) -> Vec<Problem> {
+    in_report(&report(&json!({}), policy, &json!({})), policy)
+}
 
 fn read(name: &str, requirement: &str, policy: &Value) -> Option<Vec<String>> {
     keys(name, requirement, policy)
