@@ -15,8 +15,7 @@ _s_key_problems(parsed) := ({concat("", ["named by ", _s_ref_text(node.named_by)
 } | {concat("", ["named by ", _s_ref_text(last.named_by), " named by each of ", _s_path_text(parsed.named_by_each_of, "right"), `: a key can't hold another "named by": `, _s_nested_fix(parsed)]) |
 	is_object(object.get(parsed, "named_by_each_of", null))
 	steps := object.get(parsed.path, "steps", [])
-	count(steps) > 0
-	last := steps[count(steps) - 1]
+	last := steps[max({i | some i, s in steps; not _s_position_step(s)})]
 	_s_named_by_step(last)
 	every k in last.named_by.steps {
 		not _s_named_by_step(k)
@@ -29,6 +28,11 @@ _s_key_problems(parsed) := ({concat("", ["named by ", _s_ref_text(node.named_by)
 	some i, s in steps
 	_s_bracket_step(s)
 	_s_followed_step(node, i)
+}
+
+_s_position_step(s) if {
+	is_object(s)
+	is_number(object.get(s, "index", null))
 }
 
 _s_each_tail(parsed, at) := concat("", [" named by each of ", _s_path_text(parsed.named_by_each_of, "right")]) if {
