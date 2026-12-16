@@ -133,6 +133,17 @@ test_a_phrase_lists_its_longer_wording_first_because_finding_a_phrase_never_goes
 
 test_the_phrase_table_has_no_more_entries_than_opas_wasm_regex_cache_takes_in_a_report_of_hundreds_of_patterns if count(ergo._s_patterns.phrases) == 29
 
+test_only_a_line_with_named_or_a_bracket_reads_a_position_in_words_in_a_key_or_looks_for_its_problems_so_the_other_lines_cost_less_in_wasm if {
+	not ergo._s_patterns_for(`x is 1`).keyed
+	not ergo._s_patterns_for(`x is "a" ignoring case`).keyed
+	ergo._s_patterns_for(`x[k] is 1`).keyed
+	ergo._s_key_problems_of({"assertions": [{"path": {"steps": ["b", {"brackets": true, "named_by": {"steps": ["k"]}}, "c"]}, "phrase": {"op": "exists"}}]}, ergo._s_patterns) == set()
+	ergo._s_patterns_for(`x named by item 2 of ks is 1`).keyed
+	ergo._s_patterns_for(`x named by first of ks is "a" ignoring case`).keyed
+	_read(`x named by item 2 of ks is 1`).assertions[0].path == {"steps": ["x", {"named_by": {"steps": ["ks", {"index": 1}]}}]}
+	_read(`x named by first of ks is "a" ignoring case`).assertions[0].path == {"steps": ["x", {"named_by": {"steps": ["ks", {"index": 0}]}}]}
+}
+
 test_a_whose_in_a_check_or_a_for_line_still_takes_no_some_or_every_condition if {
 	_read(`some a whose some b.c is 1 is 2`) == {"problems": ["doesn't parse"]}
 	_read(`every a whose every b.c is 1 is 2`) == {"problems": ["doesn't parse"]}
