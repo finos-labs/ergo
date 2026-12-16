@@ -1,5 +1,5 @@
 use crate::cause::Cause;
-use crate::checks::{CheckRead, Plan, read_checks};
+use crate::checks::{CheckRead, Plan};
 use crate::ops::clause::{self, Clause};
 use crate::ops::message::{Piece, Said, said_as_text, said_text};
 use crate::ops::walk;
@@ -22,7 +22,7 @@ struct Env<'a> {
     requirement_name: &'a str,
     requirement: &'a Requirement,
     subject: &'a str,
-    checks: BTreeMap<String, CheckRead>,
+    checks: &'a BTreeMap<String, CheckRead>,
     input: &'a Value,
     params: Option<&'a Value>,
     unreadable: Vec<Value>,
@@ -3794,7 +3794,7 @@ pub(crate) fn chain_of(reading: &Reading, subject: &str) -> Vec<String> {
 
 pub fn find_subjects(
     reading: &Reading,
-    _policy: &Policy,
+    checks: &BTreeMap<String, CheckRead>,
     requirement_name: &str,
     requirement: &Requirement,
     input: &Value,
@@ -3814,7 +3814,7 @@ pub fn find_subjects(
         requirement_name,
         requirement,
         subject,
-        checks: read_checks(reading, requirement),
+        checks,
         input,
         params: (!params.is_null()).then_some(params),
         unreadable: unreadable_params(params),
@@ -3873,7 +3873,7 @@ pub(crate) fn placed_in(reading: &Reading, input: &Value, params: &Value) -> Vec
             requirement_name: "",
             requirement: &requirement,
             subject,
-            checks: BTreeMap::new(),
+            checks: &BTreeMap::new(),
             input,
             params: (!params.is_null()).then_some(params),
             unreadable: unreadable_params(params),

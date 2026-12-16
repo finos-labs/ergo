@@ -223,7 +223,7 @@ fn entries_of(subject: Value, input: &Value) -> EntriesRead {
         requirement_name: "r",
         requirement: &policy.requirements["r"],
         subject: "e",
-        checks: BTreeMap::new(),
+        checks: &BTreeMap::new(),
         input,
         params: None,
         unreadable: Vec::new(),

@@ -10,7 +10,7 @@ fn read(subjects: Value, checks: Value) -> BTreeMap<String, CheckRead> {
         "requirements": {"r": {"subject": "t", "checks": checks}}
     }));
     let reading = Reading::of(&policy);
-    read_checks(&reading, &policy.requirements["r"])
+    read_checks(&reading, &Parsed::default(), &policy.requirements["r"])
 }
 
 fn one(checks: Value) -> CheckRead {
@@ -37,7 +37,7 @@ fn a_part_that_clashes_with_its_parent_still_prints_the_dot_of_a_field_called_li
         "requirements": {"r": {"subject": "item", "checks": {"c": ".cov is 1"}}}
     }));
     let reading = Reading::of(&policy);
-    let read = read_checks(&reading, &policy.requirements["r"]);
+    let read = read_checks(&reading, &Parsed::default(), &policy.requirements["r"]);
     assert_eq!(read["c"].expression, ".cov is 1");
 }
 
@@ -52,7 +52,7 @@ fn a_field_named_like_a_part_of_the_parent_only_prints_no_dot() {
         "requirements": {"r": {"subject": "item", "checks": {"c": ".cov is 1"}}}
     }));
     let reading = Reading::of(&policy);
-    let read = read_checks(&reading, &policy.requirements["r"]);
+    let read = read_checks(&reading, &Parsed::default(), &policy.requirements["r"]);
     assert_eq!(read["c"].expression, "cov is 1");
 }
 
@@ -247,7 +247,7 @@ fn the_advice_to_write_the_subjects_name_is_left_out_when_the_name_needs_quotes(
     });
     let policy = Policy::read(&policy);
     let reading = Reading::of(&policy);
-    let read = read_checks(&reading, &policy.requirements["r"]);
+    let read = read_checks(&reading, &Parsed::default(), &policy.requirements["r"]);
     assert_eq!(
         problems(&read["c"]),
         ["k is compared with itself, because in a \"whose\" it's read from the item"]

@@ -2,18 +2,88 @@ use crate::parts::escaped;
 use ergo_policy_sentences as s;
 use s::LineKind;
 use serde_json::{Map, Value, json};
+use std::collections::HashMap;
 
-fn read(kind: LineKind, text: &str) -> Result<(), Vec<s::SyntaxError>> {
-    match kind {
-        LineKind::Check => s::parse_check(text).map(|_| ()),
-        LineKind::For => s::parse_for(text).map(|_| ()),
-        LineKind::Id if crate::reading::id_form(text).is_some() => Ok(()),
-        LineKind::From => s::parse_from(text).map(|_| ()),
-        LineKind::Id | LineKind::Path => s::parse_from(text)
-            .map(|_| ())
-            .map_err(|errors| s::stop_as(kind, text, errors)),
-        LineKind::When => s::parse_when(text).map(|_| ()),
-        LineKind::ExampleFor => s::parse_example_for(text).map(|_| ()),
+#[cfg(test)]
+thread_local! {
+    pub static FALLBACKS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+fn fell_back() {
+    #[cfg(test)]
+    FALLBACKS.with(|count| count.set(count.get() + 1));
+}
+
+type Read<T> = Result<T, Vec<s::SyntaxError>>;
+
+fn errors_of<T>(read: &Read<T>) -> Vec<s::SyntaxError> {
+    read.as_ref().err().cloned().unwrap_or_default()
+}
+
+#[derive(Default)]
+pub struct Parsed<'a> {
+    checks: HashMap<&'a str, Read<s::Check>>,
+    fors: HashMap<&'a str, Read<s::ForLine>>,
+    problems: Vec<Value>,
+}
+
+impl<'a> Parsed<'a> {
+    pub fn of(policy: &'a Value) -> Self {
+        let mut parsed = Parsed::default();
+        for (place, kind) in sentences(policy) {
+            let Some(text) = policy.pointer(&place).and_then(Value::as_str) else {
+                continue;
+            };
+            let errors = match kind {
+                LineKind::Check => errors_of(
+                    parsed
+                        .checks
+                        .entry(text)
+                        .or_insert_with(|| s::parse_check(text)),
+                ),
+                LineKind::For => errors_of(
+                    parsed
+                        .fors
+                        .entry(text)
+                        .or_insert_with(|| s::parse_for(text)),
+                ),
+                LineKind::Id if crate::reading::id_form(text).is_some() => Vec::new(),
+                LineKind::From => errors_of(&s::parse_from(text)),
+                LineKind::Id | LineKind::Path => s::parse_from(text)
+                    .err()
+                    .map(|errors| s::stop_as(kind, text, errors))
+                    .unwrap_or_default(),
+                LineKind::When => errors_of(&s::parse_when(text)),
+                LineKind::ExampleFor => errors_of(&s::parse_example_for(text)),
+            };
+            parsed.problems.extend(errors.into_iter().map(|error| {
+                json!({
+                    "place": &place,
+                    "message": error.message,
+                    "column": error.column,
+                    "expected": error.expected,
+                })
+            }));
+        }
+        parsed
+    }
+
+    pub fn check(&self, text: &str) -> Read<s::Check> {
+        self.checks.get(text).cloned().unwrap_or_else(|| {
+            fell_back();
+            s::parse_check(text)
+        })
+    }
+
+    pub fn for_line(&self, text: &str) -> Read<s::ForLine> {
+        self.fors.get(text).cloned().unwrap_or_else(|| {
+            fell_back();
+            s::parse_for(text)
+        })
+    }
+
+    pub fn into_problems(self) -> Value {
+        Value::Array(self.problems)
     }
 }
 
@@ -123,22 +193,7 @@ pub fn sentences(policy: &Value) -> Vec<(String, LineKind)> {
 }
 
 pub fn of(policy: &Value) -> Value {
-    let problems = sentences(policy)
-        .into_iter()
-        .flat_map(|(place, kind)| {
-            let text = policy.pointer(&place).and_then(Value::as_str);
-            let errors = text.and_then(|text| read(kind, text).err());
-            errors.into_iter().flatten().map(move |error| {
-                json!({
-                    "place": &place,
-                    "message": error.message,
-                    "column": error.column,
-                    "expected": error.expected,
-                })
-            })
-        })
-        .collect();
-    Value::Array(problems)
+    Parsed::of(policy).into_problems()
 }
 
 #[cfg(test)]
