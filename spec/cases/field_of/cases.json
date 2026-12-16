@@ -64408,5 +64408,99 @@
         "a"
       ]
     }
+  },
+  {
+    "description": "a that between the field and of that doesn't parse makes the check not parse, with a whose after the list",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "build",
+          "checks": {
+            "c": "every status that is m followed by $ of tests whose kind is \"unit\" is \"passed\""
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is written wrong, and the that isn't dropped so the check runs on the tests the whose keeps",
+        "rules": [
+          "sentence.of.kept",
+          "written_wrong.row"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "tests": [
+                {
+                  "kind": "unit",
+                  "status": "passed",
+                  "cost": 4,
+                  "count": 1
+                },
+                {
+                  "kind": "e2e",
+                  "status": "failed",
+                  "cost": 90,
+                  "count": 1
+                },
+                {
+                  "kind": "unit",
+                  "status": "failed",
+                  "cost": 6,
+                  "count": 1
+                }
+              ],
+              "m": "pa"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "doesn't parse"
+                ]
+              }
+            ],
+            "message": "checks.c: doesn't parse",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "build"
+            }
+          }
+        ],
+        "expressions": {
+          "r": {
+            "c": "every status that is m followed by $ of tests whose kind is \"unit\" is \"passed\""
+          }
+        }
+      }
+    ]
   }
 ]

@@ -14745,6 +14745,10 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     ),
     ("tests is count of status of tests", &["doesn't parse"]),
     (
+        "every status that is m followed by $ of tests whose kind is \"unit\" is \"passed\"",
+        &["doesn't parse"],
+    ),
+    (
         "every ws.x whose x is 1 and 'a' is 'a' is not empty",
         &["doesn't parse"],
     ),
