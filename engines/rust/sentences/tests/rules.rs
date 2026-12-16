@@ -1475,6 +1475,18 @@ fn a_field_compared_with_itself_ignoring_case_is_written_wrong() {
 const THAT_OF: &str = "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line";
 
 #[test]
+fn a_that_in_front_of_the_list_with_a_last_of_in_a_key_on_its_right_side_is_written_wrong() {
+    assert_eq!(
+        problems("every x that is m named by last of $params.k of xs is 1"),
+        one(THAT_OF)
+    );
+    assert_eq!(
+        problems("every x that is m named by item 2 from last of $params.k of xs is 1"),
+        one(THAT_OF)
+    );
+}
+
+#[test]
 fn a_that_in_front_of_the_list_with_of_on_its_right_side_is_written_wrong() {
     for line in [
         r#"every status that is first of build.allowed of tests whose kind is "unit" is "passed""#,
