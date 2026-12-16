@@ -15,3 +15,6 @@ lto = true
 codegen-units = 1
 strip = true
 panic = "abort"
+
+[profile.dev.package.ergo-policy-sentences]
+opt-level = 2

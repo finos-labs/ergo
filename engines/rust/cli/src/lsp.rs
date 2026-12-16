@@ -6,7 +6,10 @@ mod json;
 mod place;
 mod protocol;
 mod scalar;
+mod schema;
 mod server;
+mod slot;
+mod structure;
 mod written;
 
 use frame::Frame;
