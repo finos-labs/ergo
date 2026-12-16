@@ -82,12 +82,12 @@ else := _subject_key_read(split(seg.named_by_field, _subject_key)[2]) if startsw
 
 else := seg.named_by_field
 
-_fk_base_text(seg) := _s_key_text(split(seg.named_by_field, _subject_key)[1])
+_fk_base(seg) := split(seg.named_by_field, _subject_key)[1]
 
-_fk_text(seg) := concat("", ["item ", format_int(_fk(seg) + 1, 10), " of ", _fk_base_text(seg)]) if {
+_fk_text(seg) := concat("", ["item ", format_int(_fk(seg) + 1, 10), " of ", _s_key_text(_fk_base(seg))]) if {
 	startswith(seg.named_by_field, _subject_key)
 	is_number(_fk(seg))
-} else := concat(".", [_fk_base_text(seg), _s_key_text(_fk(seg))]) if startswith(seg.named_by_field, _subject_key)
+} else := concat(".", [_s_key_text(_fk_base(seg)), _s_key_text(_fk(seg))]) if startswith(seg.named_by_field, _subject_key)
 
 else := _s_key_text(_fk(seg))
 

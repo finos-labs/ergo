@@ -933,7 +933,7 @@ _m_root_key_text(step, cause) := concat("", [_fk_text(step), " is ", _m_state_wo
 	cause in _no_value_states
 	_fk_holds(_fb({}, step), step)
 	_key_state(_fk_get(_fb({}, step), step, _absent)) == cause
-} else := _m_isnt(_fk_base_text(step), base, "a list") if {
+} else := _m_isnt(_s_key_text(_fk_base(step)), base, "a list") if {
 	cause == "unusable"
 	is_number(_fk(step))
 	base := _fb({}, step)
