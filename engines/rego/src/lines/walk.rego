@@ -226,7 +226,7 @@ _field_named_inputs(subj, paths) := array.concat(
 	[x |
 		some p in paths
 		_root_read_fields(p)
-		some x in array.concat([_path_input(subj, _as_subject_part(p)) | not _alias_start(p); not _item_start(p)], [_path_input(subj, [f]) | some f in _own_key_fields(p)])
+		some x in array.concat([_path_input(subj, _as_subject_part(p)) | not _alias_start(p); not _item_start(p)], [_key_path_input(subj, f) | some f in _own_key_fields(p)])
 	],
 )
 

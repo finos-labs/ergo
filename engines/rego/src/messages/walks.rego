@@ -931,7 +931,13 @@ _m_keyed_off(subj, c, cause) := ks if {
 
 _m_root_key_text(step, cause) := concat("", [_fk_text(step), " is ", _m_state_word(cause)]) if {
 	cause in _no_value_states
-	_key_state(object.get(_fb({}, step), _fk(step), _absent)) == cause
+	_fk_holds(_fb({}, step), step)
+	_key_state(_fk_get(_fb({}, step), step, _absent)) == cause
+} else := _m_isnt(_fk_base_text(step), base, "a list") if {
+	cause == "unusable"
+	is_number(_fk(step))
+	base := _fb({}, step)
+	not is_array(base)
 } else := _m_isnt(_fk_text(step), v, "text") if {
 	cause == "unusable"
 	v := _fb({}, step)[_fk(step)]

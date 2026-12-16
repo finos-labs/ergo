@@ -391,13 +391,15 @@ _root_keys_unread(c) := array.concat(
 	_subject_keys_unread(c),
 )
 
-_subject_keys_unread(c) := [[_fk_text(step), v] |
+_subject_keys_unread(c) := [_subject_key_unread(step, _fb({}, step)) |
 	some step in sort({x | walk(c, [_, x]); _field_step(x); _from_root(x)})
-	subject := _fb({}, step)
-	is_object(subject)
-	v := object.get(subject, _fk(step), _absent)
-	not is_string(v)
+	not is_string(_fk_get(_fb({}, step), step, null))
+	_subject_key_unread(step, _fb({}, step))
 ]
+
+_subject_key_unread(step, subject) := [_fk_text(step), _fk_get(subject, step, _absent)] if _fk_holds(subject, step)
+
+else := [_fk_base_text(step), subject] if is_number(_fk(step))
 
 _present_on_focus(c) if {
 	c.op == "present"

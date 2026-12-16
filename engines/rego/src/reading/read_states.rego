@@ -64,7 +64,7 @@ _field_unusable_after_read(subj, path) if {
 	some i, seg in path
 	_field_step(seg)
 	_read_before_field(_resolved(subj, array.slice(path, 0, i)))
-	not is_string(object.get(_fb(subj, seg), _fk(seg), null))
+	not is_string(_fk_get(_fb(subj, seg), seg, null))
 }
 
 _reads_itself(path) if _keys_of(path) == []
@@ -127,7 +127,13 @@ _path_read_state(subj, path) := _field_step_state(subj, path)
 
 _field_step_state(subj, path) := "not_an_object" if {
 	_has_field_step(path)
-	not is_object(_fb(subj, path[_first_field_step(path)]))
+	seg := path[_first_field_step(path)]
+	is_string(_fk(seg))
+	not is_object(_fb(subj, seg))
+} else := "unusable" if {
+	_has_field_step(path)
+	seg := path[_first_field_step(path)]
+	not _fk_holds(_fb(subj, seg), seg)
 } else := s if {
 	prefix := array.slice(path, 0, _first_field_step(path))
 	not _read_before_field(_resolved(subj, prefix))
@@ -179,13 +185,13 @@ _tally_list_state(subj, path) := _worst_of({_walk_read_state(subj, path)} | base
 _walk_read_state(subj, path) := _worst_of(flaws) if {
 	flaws := {f | some seg in path; f := _ref_step_flaw(seg)}
 	flaws != set()
-} else := _key_state(object.get(_fb(subj, path[i]), _fk(path[i]), _absent)) if {
+} else := _key_state(_fk_get(_fb(subj, path[i]), path[i], _absent)) if {
 	i := _bad_field_at(subj, path)
-	is_object(_fb(subj, path[i]))
+	_fk_holds(_fb(subj, path[i]), path[i])
 	_walks_before_field(subj, array.slice(path, 0, i))
 } else := "null" if {
 	i := _bad_field_at(subj, path)
-	is_object(_fb(subj, path[i]))
+	_fk_holds(_fb(subj, path[i]), path[i])
 	_null_before_field(subj, array.slice(path, 0, i))
 } else := _read_state(subj, path)
 
@@ -207,7 +213,7 @@ _ref_step_flaw(seg) := "unusable" if {
 	s != "value"
 }
 
-_bad_field_at(subj, path) := min({j | some j, seg in path; _field_step(seg); not is_string(object.get(_fb(subj, seg), _fk(seg), null))})
+_bad_field_at(subj, path) := min({j | some j, seg in path; _field_step(seg); not is_string(_fk_get(_fb(subj, seg), seg, null))})
 
 _null_prefix_fails(item, subj) := array.concat(w.fails, _walk_stop(w)) if {
 	is_object(subj)

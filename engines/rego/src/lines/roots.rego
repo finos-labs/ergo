@@ -642,7 +642,8 @@ _root_read_state(subj, p) := _worst_of(states) if {
 		some step in p
 		_field_step(step)
 		_from_root(step)
-		v := object.get(_fb({}, step), _fk(step), _absent)
+		_fk_holds(_fb({}, step), step)
+		v := _fk_get(_fb({}, step), step, _absent)
 		not is_string(v)
 	}
 	count(states) > 0
@@ -951,7 +952,7 @@ _keyed_read_before(step) if is_string(step)
 _keyed_read_before(step) if {
 	_field_step(step)
 	_from_root(step)
-	is_string(object.get(_fb({}, step), _fk(step), null))
+	is_string(_fk_get(_fb({}, step), step, null))
 }
 
 _keyed_read_before(step) if {
@@ -1301,8 +1302,8 @@ _subject_key_step(step) if {
 	_field_step(step)
 	_from_root(step)
 	subject := _fb({}, step)
-	is_object(subject)
-	object.get(subject, _fk(step), _absent) != null
+	_fk_holds(subject, step)
+	_fk_get(subject, step, _absent) != null
 }
 
 _alone_read(check, subj) := object.union(a, {

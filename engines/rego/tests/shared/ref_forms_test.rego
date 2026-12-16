@@ -23,9 +23,9 @@ test_a_key_of_the_subject_holds_a_key_only_in_a_list_for_a_position_and_an_objec
 	not ergo._fk_holds({"0": "a"}, _item_key)
 	ergo._fk_holds({"k": 1}, {"named_by_field": "\u0003pr\u0003k"})
 	not ergo._fk_holds(["k"], {"named_by_field": "\u0003pr\u0003k"})
-	ergo._fk_get(["a"], _item_key) == "a"
-	ergo._fk_get([], _item_key) == ergo._absent
-	ergo._fk_get({"k": null}, {"named_by_field": "\u0003pr\u0003k"}) == null
-	ergo._fk_get({}, {"named_by_field": "\u0003pr\u0003k"}) == ergo._absent
-	ergo._fk_get(3, {"named_by_field": "\u0003pr\u0003k"}) == ergo._absent
+	ergo._fk_get(["a"], _item_key, ergo._absent) == "a"
+	ergo._fk_get([], _item_key, ergo._absent) == ergo._absent
+	ergo._fk_get({"k": null}, {"named_by_field": "\u0003pr\u0003k"}, ergo._absent) == null
+	ergo._fk_get({}, {"named_by_field": "\u0003pr\u0003k"}, ergo._absent) == ergo._absent
+	ergo._fk_get(3, {"named_by_field": "\u0003pr\u0003k"}, ergo._absent) == ergo._absent
 }

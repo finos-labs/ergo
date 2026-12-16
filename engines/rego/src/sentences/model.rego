@@ -850,7 +850,7 @@ else := p
 
 _s_model_path(p) := array.concat(array.concat(_s_model_start(p), [x | some s in array.slice(p.steps, _s_first_step(p), count(p.steps)); some x in _s_model_steps(s)]), _s_model_position(p))
 
-_s_model_steps(s) := array.concat([{"named_by_field": s.named_by.steps[0]}], array.slice(s.named_by.steps, 1, count(s.named_by.steps))) if {
+_s_model_steps(s) := array.concat([{"named_by_field": s.named_by.steps[0]}], [_s_model_key_step(k) | some k in array.slice(s.named_by.steps, 1, count(s.named_by.steps))]) if {
 	_s_named_by_step(s)
 	not "start" in object.keys(s.named_by)
 	count(s.named_by.steps) > 1

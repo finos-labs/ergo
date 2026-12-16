@@ -168,9 +168,9 @@ _m_key_state(subj, step) := "null" if {
 
 _m_key_state(subj, step) := "absent" if {
 	is_object(step)
-	is_string(_fk(step))
+	_field_step(step)
 	is_object(subj)
-	not _fk(step) in object.keys(_fb(subj, step))
+	_fk_get(_fb(subj, step), step, _absent) == _absent
 }
 
 _m_key_name(step) := _ref_name(step.ref) if _is_ref(step)
@@ -206,7 +206,7 @@ _m_key_fault_piece(_, step) := _m_isnt_piece(step.named_by, v, "text", "unusable
 
 _m_key_fault_piece(subj, step) := _m_isnt_piece(_fk_text(step), v, "text", "unusable") if {
 	is_object(step)
-	is_string(_fk(step))
+	_field_step(step)
 	is_object(subj)
 	v := _fb(subj, step)[_fk(step)]
 	v != null

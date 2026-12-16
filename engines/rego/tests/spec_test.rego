@@ -118,8 +118,6 @@ known_differences := {
 	"members / count of member of a root that isn't an object, or that a key from outside the item names, on a for line over an empty list / fails on the root before any item, with or without if any, and says the empty list after it only without if any",
 	"members / every member of on a for line whose whose reads a named by key from $params that isn't text, beside a member that fails on its own field / says the key once, before any member, and then the member that has its own problem",
 	"messages / nothing hides a problem / the roots come first and then each item, and the row takes the worst cause",
-	"named_by_key / the subject's name and a position in brackets as a named by key inside a whose reads the item at that position of the subject / fails as unusable when the subject isn't a list, because a position needs a list",
-	"named_by_key / the subject's name and a position in brackets as a named by key inside a whose reads the item at that position of the subject / passes when the subject is a list and the key its first item names holds the v of one test",
 	"parts / a part's alias on the right of a whose, with a part that is missing, null or not a list / fails closed for each thing, and never reads the items' own field instead",
 	"sentences / a for alias on the right of a whose, with an alias that is null, text or an object / fails closed for each thing, and never reads the items' own field instead",
 	"sentences / a named by key from the subject after a parent or an alias, inside a relative clause / fails as absent once when the subject has no k",

@@ -565,9 +565,10 @@ _m_unread_names(path, subj, f) := {"msg": ms} if {
 
 _m_step_name(seg, _) := [seg.named_by, object.get(input, ["ergo/names", seg.named_by], _absent)] if _name_step(seg)
 
-_m_step_name(seg, subj) := [_fk(seg), object.get(_fb(subj, seg), _fk(seg), _absent)] if {
+_m_step_name(seg, subj) := [_fk(seg), _fk_get(_fb(subj, seg), seg, _absent)] if {
 	_field_step(seg)
 	is_object(subj)
+	_fk_holds(_fb(subj, seg), seg)
 }
 
 _m_name_state(n, v) := concat("", [n, " is missing"]) if v == _absent
@@ -638,9 +639,10 @@ _for_held_at(path) := [_part_of(path).n, "unusable"] if {
 	path[0] == "$$input"
 }
 
-_for_unread(subj, path, names) := _key_state(object.get(_fb(subj, path[i]), _fk(path[i]), _absent)) if {
+_for_unread(subj, path, names) := _key_state(_fk_get(_fb(subj, path[i]), path[i], _absent)) if {
 	is_object(subj)
 	i := _bad_field_at(subj, path)
+	_fk_holds(_fb(subj, path[i]), path[i])
 	_open_before_field(subj, array.slice(path, 0, i)) with input as {"ergo/names": names}
 } else := "null" if {
 	is_object(subj)

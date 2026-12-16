@@ -106,10 +106,10 @@ else := [i | some n in sort({x.name | some x in with_keys}); some i in with_keys
 ))
 
 _key_field_input(subj, f) := object.union(i, {"ergo/outcome": "unusable"}) if {
-	i := _path_input(subj, [f])
+	i := _key_path_input(subj, f)
 	i.value != null
 	not is_string(i.value)
-} else := _path_input(subj, [f])
+} else := _key_path_input(subj, f)
 
 _keys_once(xs) := [x |
 	some x in _once(xs)
@@ -134,12 +134,12 @@ _field_paths(check) := [p |
 	count(_own_key_fields(p)) > 0
 ]
 
-_own_key_fields(path) := [_fk(seg) |
+_own_key_fields(path) := [_key_field(seg) |
 	some seg in path
 	_field_step(seg)
 ]
 
-_key_fields(check) := sort({_fk(seg) |
+_key_fields(check) := sort({_key_field(seg) |
 	is_object(check)
 	some p in array.concat([object.get(check, "path", []), object.get(object.get(check, "field", {}), "path", [])], array.concat(_side_paths(object.get(check, "left", null)), _side_paths(object.get(check, "right", null))))
 	is_array(p)

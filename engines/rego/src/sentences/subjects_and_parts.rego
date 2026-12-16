@@ -764,8 +764,12 @@ _p_subject_keyed(at, ref, subject) if {
 	ref.steps[0] == subject
 	_p_in_clause(at)
 	count(ref.steps) == 2
-	is_string(ref.steps[1])
+	_p_one_key_step(ref.steps[1])
 }
+
+_p_one_key_step(step) if is_string(step)
+
+_p_one_key_step(step) if is_number(object.get(step, "index", null))
 
 _p_in_clause(at) if "where" in at
 
@@ -1033,10 +1037,14 @@ _p_subject_key(p, pc) := [_p_subject_key_step(p, j, pc.subject) | some j, _ in p
 
 _p_subject_key_at(p, j, subject) if {
 	p[j] == {"named_by_field": subject}
-	is_string(p[j + 1])
+	_p_subject_key_name(p[j + 1])
 }
 
-_p_subject_key_step(p, j, subject) := {"named_by_field": concat("", [_subject_key, subject, _subject_key, p[j + 1]])} if _p_subject_key_at(p, j, subject)
+_p_subject_key_name(k) if is_string(k)
+
+_p_subject_key_name(k) if is_number(k)
+
+_p_subject_key_step(p, j, subject) := {"named_by_field": concat("", [_subject_key, subject, _subject_key, _subject_key_written(p[j + 1])])} if _p_subject_key_at(p, j, subject)
 
 else := p[j]
 
