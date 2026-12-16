@@ -340,7 +340,11 @@ fn key_path_text(key: &Path, lift: bool, brackets: bool) -> String {
         Some(_) => &key.steps[..key.steps.len() - 1],
         None => &key.steps[..],
     };
-    let mut out = lifted.as_ref().map(position_text).unwrap_or_default();
+    let mut out = lifted
+        .as_ref()
+        .or(key.position.as_ref())
+        .map(position_text)
+        .unwrap_or_default();
     match &key.start {
         Start::Params => out.push_str("$params"),
         Start::Input => out.push_str("$input"),

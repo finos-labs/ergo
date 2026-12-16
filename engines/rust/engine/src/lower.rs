@@ -128,7 +128,10 @@ fn rooted_key(key: &s::Path) -> Option<Result<path::Path, Vec<String>>> {
         s::Start::Input => Start::Input,
         _ => return None,
     };
-    Some(key_steps(key).map(|steps| path::Path { start, steps }))
+    Some(key_steps(key).and_then(|mut steps| {
+        steps.extend(position_step(&key.position)?);
+        Ok(path::Path { start, steps })
+    }))
 }
 
 fn position_step(position: &Option<s::Position>) -> Result<Option<Step>, Vec<String>> {
@@ -319,7 +322,17 @@ impl Scope {
             _ => return Err(Vec::new()),
         };
         let rest = key_steps(key)?;
+        let names = rest.len() + usize::from(key.position.is_some());
+        let refused = || {
+            vec![format!(
+                "named by {}: a key of more than one name isn't supported yet, unless it starts at $params or $input",
+                s::print_path(key, s::Side::Left, &[])
+            )]
+        };
         if self.subject.as_deref() == Some(name.as_str()) {
+            if self.item && !self.rooted && names > 1 {
+                return Err(refused());
+            }
             if self.item && !self.rooted && !rest.is_empty() {
                 let whole = PartDef {
                     steps: Vec::new(),
@@ -343,11 +356,19 @@ impl Scope {
                 crate::ops::message::quoted(&format!("named by {name}"))
             )]);
         }
+        if (self.for_aliases.contains(name) && names > 0)
+            || (self.parents.contains_key(name) && names > 1)
+        {
+            return Err(refused());
+        }
         if self.for_aliases.contains(name) || self.parents.contains_key(name) {
             return Ok(Step::Ref(Box::new(path::Path {
                 start: Start::Alias(name.clone()),
                 steps: rest,
             })));
+        }
+        if names > 0 {
+            return Err(refused());
         }
         let mut steps = vec![Step::Key(name.clone())];
         steps.extend(rest);

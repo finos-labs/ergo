@@ -180,7 +180,32 @@ fn keys_to_the_end(
         }
         places[at] = up_to(places[at], end);
     }
+    for step in &mut steps {
+        if let Step::NamedBy(key) = step {
+            position_to_the_end(key);
+        }
+    }
     (steps, places)
+}
+
+fn position_to_the_end(key: &mut Path) {
+    let index = match &key.position {
+        Some(Position::First) => Some("0".to_string()),
+        Some(Position::Item {
+            number,
+            from_last: false,
+            ..
+        }) => number
+            .parse::<u64>()
+            .ok()
+            .map(|n| (n - 1).to_string()),
+        _ => None,
+    };
+    if let Some(index) = index {
+        key.position = None;
+        key.steps.push(Step::Index(index));
+        key.places.steps.0.push(Place::default());
+    }
 }
 
 impl Parser {
@@ -594,6 +619,17 @@ impl Parser {
         Some((key, end))
     }
 
+    fn positioned_key(&self, i: usize) -> Option<(Path, usize)> {
+        for (position, k) in self.after_position(i) {
+            if let Some((mut key, end)) = self.key_head(k) {
+                key.position = Some(position);
+                key.places.whole = Place::new(i, end);
+                return Some((key, end));
+            }
+        }
+        self.key_head(i)
+    }
+
     fn bracket_key(&self, i: usize) -> Option<(Path, usize)> {
         let (mut key, mut end) = self.key_head(i)?;
         while let Some((name, after)) = self.lit(end, ".").and_then(|j| self.key(j)) {
@@ -614,7 +650,7 @@ impl Parser {
             ' ' => {
                 let j = self.ws(i)?;
                 let j = self.lead(j, "named by")?;
-                let (key, end) = self.key_head(j)?;
+                let (key, end) = self.positioned_key(j)?;
                 Some((Step::NamedBy(Box::new(key)), Place::new(j, end), end))
             }
             '[' => {
