@@ -268,10 +268,7 @@ fn a_key_that_starts_with_a_position_in_words_reads_the_position_at_its_end() {
 fn a_position_in_words_before_a_lookup_picks_from_the_lookup() {
     let read = path("first of ab named by $params.k");
     assert_eq!(read.position, Some(Position::First));
-    assert_eq!(
-        read.steps,
-        vec![named_by(rooted(Start::Params, &["k"]))]
-    );
+    assert_eq!(read.steps, vec![named_by(rooted(Start::Params, &["k"]))]);
 }
 
 #[test]

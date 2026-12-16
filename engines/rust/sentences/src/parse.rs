@@ -190,21 +190,21 @@ fn keys_to_the_end(
 
 fn position_to_the_end(key: &mut Path) {
     let index = match &key.position {
-        Some(Position::First) => Some("0".to_string()),
+        Some(Position::First) => Some(("0".to_string(), Place::default())),
         Some(Position::Item {
             number,
             from_last: false,
-            ..
+            place,
         }) => number
             .parse::<u64>()
             .ok()
-            .map(|n| (n - 1).to_string()),
+            .map(|n| ((n - 1).to_string(), place.clone())),
         _ => None,
     };
-    if let Some(index) = index {
+    if let Some((index, place)) = index {
         key.position = None;
         key.steps.push(Step::Index(index));
-        key.places.steps.0.push(Place::default());
+        key.places.steps.0.push(place);
     }
 }
 
