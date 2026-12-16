@@ -1,4 +1,4 @@
-use super::{Problem, keys, of};
+use super::{Problem, in_report, keys, of};
 use ergo_policy_engine::SPEC;
 use serde_json::{Value, json};
 
@@ -118,6 +118,59 @@ fn each_problem_of_the_failed_well_formed_rows_is_listed_once_with_where_it_is()
             problem(&["subjects", "d", "of"], "subjects.d.of", "unknown field"),
             problem(&["x"], "policy x", "unknown field"),
         ]
+    );
+}
+
+#[test]
+fn a_failed_well_formed_row_that_names_no_problem_gives_one_problem_in_its_own_words() {
+    let policy = json!({"requirements": {"r": {}}});
+    let built = json!({"results": [
+        {
+            "check": "$well_formed",
+            "passed": false,
+            "requirement": "r",
+            "message": "checks: it went wrong",
+            "inputs": [{"name": "count(checks)", "value": 1}]
+        },
+        {"check": "$well_formed", "passed": false, "requirement": "$policy"}
+    ]});
+    assert_eq!(
+        in_report(&built, &policy),
+        [
+            Problem {
+                keys: None,
+                name: "r".to_string(),
+                text: "failed $well_formed: checks: it went wrong".to_string(),
+            },
+            Problem {
+                keys: None,
+                name: "$policy".to_string(),
+                text: "failed $well_formed".to_string(),
+            },
+        ]
+    );
+}
+
+#[test]
+fn a_failed_well_formed_row_that_names_a_problem_gives_only_that_problem() {
+    let policy = json!({"requirements": {"r": {}}});
+    let built = json!({"results": [{
+        "check": "$well_formed",
+        "passed": false,
+        "requirement": "r",
+        "message": "require: neither every nor some",
+        "inputs": [
+            {"name": "count(checks)", "value": 1},
+            {"name": "require", "value": ["neither every nor some"]}
+        ]
+    }]});
+    assert_eq!(
+        in_report(&built, &policy),
+        [problem(
+            &["requirements", "r", "require"],
+            "require",
+            "neither every nor some"
+        )]
     );
 }
 
