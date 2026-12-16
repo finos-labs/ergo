@@ -1178,7 +1178,11 @@ _for_key_said_by_an_item(r, t) if {
 	_m_under(f.said, t) in object.get(f, "msg", [])
 }
 
-_key_flaw_entries(path) := [x[0] | some x in _key_flaw_said(path)]
+_key_flaw_entries(path) := [object.union(object.remove(x, _input_stash_keys), {"outcome": f}) |
+	some seg in path
+	f := _ref_step_flaw(seg)
+	some x in _ref_read_entries({seg.ref})
+]
 
 _key_flaw_said(path) := [[e, _key_ref_text(seg.ref, e)] |
 	some seg in path
