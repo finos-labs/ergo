@@ -38,6 +38,10 @@ _s_may_hold_a_key(raw) if contains(raw, "[")
 
 _s_key_position(true, pos) := concat("", [`(?:`, pos, `)?`])
 
+_s_step_pattern(true, field, keys) := concat("", [field, keys])
+
+_s_step_pattern(false, field, _) := field
+
 _s_key_position(false, _) := ""
 
 _s_pattern_set(tail, sort_tail, keyed) := {
@@ -86,7 +90,7 @@ _s_pattern_set(tail, sort_tail, keyed) := {
 	kpos := _s_key_position(keyed, pos)
 	kref := concat("", [kpos, `(?:`, name, `(?:\.(?:`, key, `|`, dq, `))?|`, key, `)`])
 	bref := concat("", [`(?:`, name, `|`, key, `)(?:\.(?:`, key, `|`, dq, `))*`])
-	step := concat("", [`\.(?:`, key, `|`, dq, `)| +named +by +(?:`, kref, `)|\[(?:`, bref, `|`, dq, `|0|[1-9][0-9]*)\]`])
+	step := _s_step_pattern(keyed, concat("", [`\.(?:`, key, `|`, dq, `)`]), concat("", [`| +named +by +(?:`, kref, `)|\[(?:`, bref, `|`, dq, `|0|[1-9][0-9]*)\]`]))
 	start := concat("", [name, `|\.?(?:`, key, `|`, dq, `)`])
 	rstart := concat("", [name, `|`, key, `|\.(?:`, key, `|`, dq, `)`])
 	plain := concat("", [`(?:`, start, `)(?:`, step, `)*`])

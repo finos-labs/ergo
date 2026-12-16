@@ -133,7 +133,12 @@ test_a_phrase_lists_its_longer_wording_first_because_finding_a_phrase_never_goes
 
 test_the_phrase_table_has_no_more_entries_than_opas_wasm_regex_cache_takes_in_a_report_of_hundreds_of_patterns if count(ergo._s_patterns.phrases) == 29
 
-test_only_a_line_with_named_or_a_bracket_reads_a_position_in_words_in_a_key_or_looks_for_its_problems_so_the_other_lines_cost_less_in_wasm if {
+test_only_a_line_with_named_or_a_bracket_reads_a_key_a_bracket_or_a_position_in_words_in_a_key_or_looks_for_their_problems_so_the_other_lines_cost_less_in_wasm if {
+	not contains(ergo._s_patterns.pieces.step, "named")
+	not contains(ergo._s_patterns.pieces.step, `\[(?:`)
+	contains(ergo._s_key_patterns.pieces.step, "named")
+	contains(ergo._s_key_patterns.pieces.step, `\[(?:`)
+	_read(`x[0].y is 1`).assertions[0].path == {"steps": ["x", {"index": 0}, "y"]}
 	not ergo._s_patterns_for(`x is 1`).keyed
 	not ergo._s_patterns_for(`x is "a" ignoring case`).keyed
 	ergo._s_patterns_for(`x[k] is 1`).keyed
