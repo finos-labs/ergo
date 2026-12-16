@@ -94,6 +94,17 @@ fn a_key_spans_from_where_it_is_written_to_the_end_of_its_value_when_that_is_a_s
 }
 
 #[test]
+fn a_key_with_no_value_in_a_flow_mapping_ends_where_the_key_ends() {
+    let yaml = "r: {subject: d, re}\ns: {a: 1, re }\n";
+    assert_eq!(key(Format::Yaml, yaml, &["r", "re"]).as_deref(), Some("re"));
+    assert_eq!(key(Format::Yaml, yaml, &["s", "re"]).as_deref(), Some("re"));
+    assert_eq!(
+        key(Format::Yaml, yaml, &["r", "subject"]).as_deref(),
+        Some("subject: d")
+    );
+}
+
+#[test]
 fn a_top_level_key_a_merge_key_brings_in_is_that_merge_key() {
     let text = "requirements: {}\nbase: &b\n  ergo_spec: v0.8\n<<: *b\n";
     assert_eq!(
