@@ -333,7 +333,7 @@ Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 **[sentence.path.subject.step]** The subject's name followed by a step, a position in brackets or `named by` MUST read the subject inside a relative clause, unless the path is a field of the focus there. Elsewhere the line MUST be written wrong with `<path>: nothing can follow <name>, which means the subject: for a field called <name>, write ".<field>"`, `<path>` as written and `<field>` the name as a key with the steps after it, escaped as in a JSON string. But `named by <name>`, and `named by <name>.<key>` outside a relative clause or on the subject's own `from` line ([sentence.subject.own](#subjects)), MUST give `named by <name>: <name> is the whole subject, so it can't name a key`. Inside a relative clause:
 
 1. A bare key of `<name> named by <key>` is the focus's, as a bare name is. A focus without the key, or a key that names no field of the subject, MUST fail as `absent`, and the message SHOULD name the item.
-2. A key written `<name>.<key>`, after any path, MUST read the subject's field. A `<name>.<key>` with more keys after it MUST be written wrong, as [sentence.path.dynamic.field](#paths) says. A key that is missing, `null` or not text MUST fail as in a plain check.
+2. A key written `<name>.<key>`, after any path, MUST read the subject's field, and the keys after it belong to the key ([sentence.path.dynamic.end](#paths)). A key that is missing, `null` or not text MUST fail as in a plain check.
 
 Follows from:
 
@@ -412,7 +412,7 @@ Follows from:
 
 <!-- end examples -->
 
-**[sentence.path.dynamic]** `<path> named by <key>` MUST read the key that the path `<key>` holds, and `<key>` is the path written after `named by`, a position in words included ([sentence.path.index](#paths)), and it ends where that path ends, before a word like `is`, `whose` or `and`. A `named by` there is [sentence.path.dynamic.nested](#paths). It is `$params` or `$input` and the keys after it, or one bare name read where a bare first key would be read: an alias from a `for` line, else a field of the subject, and inside a relative clause a field of the focus, or, apart from the subject's own `from` line, the subject's name and one key ([sentence.path.subject.step](#paths)). Any other key of more than one name is [sentence.path.dynamic.field](#paths). The key is read as any path is, so one that is missing, `null` or not text fails the check as [path.ref_step](semantics.md#reading-a-path) says.
+**[sentence.path.dynamic]** `<path> named by <key>` MUST read the key that the path `<key>` holds, and `<key>` is the path written after `named by`, a position in words included ([sentence.path.index](#paths)), and it ends where that path ends, before a word like `is`, `whose` or `and`. A `named by` there is [sentence.path.dynamic.nested](#paths). It is `$params` or `$input` and the keys after it, or a bare path read where a bare first key would be read: an alias from a `for` line and the keys after it, else a field of the subject and the keys after it, and inside a relative clause a field of the focus, or the subject's name and the keys after it ([sentence.path.subject.step](#paths)). The key is read as any path is, so one that is missing, `null` or not text fails the check as [path.ref_step](semantics.md#reading-a-path) says.
 
 Follows from:
 
@@ -432,8 +432,6 @@ Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 | `obj named by $params.k is 1`   | `{"things": [{"id": "t1", "obj": {"b": 1}}]}`<br>params: `{"k": ["b"]}`              | unusable, $params.k is ["b"], which isn't text           |
 
 <!-- end examples -->
-
-**[sentence.path.dynamic.field]** A key of more than one name that doesn't start at `$params` or `$input` MUST be written wrong, with `named by <key>: a key of more than one name isn't supported yet, unless it starts at $params or $input`, `<key>` as written. It covers a field of the subject (`cfg.key`), an alias of a `for` line (`f.key`), a parent subject's name with a key after it (`artifact.k`) and, inside a relative clause, on a `from` line's path or in a part, a subject's name with more than one key after it, but not the subject's own name on its own `from` line ([sentence.subject.own](#subjects)). A key of one name from a field or an alias stays as [sentence.path.dynamic](#paths) says. A check MUST give the problem under the check, a `for` line the same with `for: ` in front ([sentence.for.line](#the-for-line)), a `from` line under `subjects.<name>.from`, and a part under its alias with `from: ` in front ([parts.written_wrong](#parts)). The line fails closed, as any line written wrong does ([written_wrong.row](#written-wrong)).
 
 **[sentence.path.dynamic.end]** A lookup MUST end its path, so no step follows it: the words after the key's first name belong to the key. `obj named by $params.k.v` reads the key that `$params.k.v` holds, never a field `v` of what `obj named by $params.k` finds, so it fails as `unusable` when `$params.k` is text, because a field can't be read from text, as [path.field_step](semantics.md#reading-a-path) says. To read a field of what a lookup finds, name the lookup as a part or on a `for` line, then read the field of that.
 
@@ -1209,7 +1207,7 @@ Follows from:
 
 ## The `for` line
 
-**[sentence.for.line]** A check written with `assert` MAY have a `for` line, which holds one or two items separated by `, `. Each item MUST be `every` or `some`, a path, an optional `whose` with its conditions, and `as` and an alias, or pick one item as [sentence.for.pick](#the-for-line) says. The items MUST nest left to right, so a later item MAY read an earlier item's alias. A third item MUST make the check written wrong, with `for: a for line holds two items at most`. A problem with the `for` line, its `whose` included, MUST be listed under the check with `for: ` in front, like `for: doesn't parse` or `for: values of mixed types`, apart from an alias named like a subject or a part, as [sentence.for.alias](#the-for-line) says.
+**[sentence.for.line]** A check written with `assert` MAY have a `for` line, which holds one or two items separated by `, `. Each item MUST be `every` or `some`, a path, an optional `whose` with its conditions, and `as` and an alias, or pick one item as [sentence.for.pick](#the-for-line) says, or name one value as [sentence.for.lookup](#the-for-line) says. The items MUST nest left to right, so a later item MAY read an earlier item's alias. A third item MUST make the check written wrong, with `for: a for line holds two items at most`. A problem with the `for` line, its `whose` included, MUST be listed under the check with `for: ` in front, like `for: doesn't parse` or `for: values of mixed types`, apart from an alias named like a subject or a part, as [sentence.for.alias](#the-for-line) says.
 
 Follows from:
 
@@ -1272,6 +1270,17 @@ Follows from:
 
 - [written_wrong.what_to_write](#written-wrong): a problem about words that can't go where they are written says what to write when the policy shows a change that keeps what they ask for.
 - [for.pick.sorted_by](semantics.md#for): `alphabetically` orders strings, and without it the order reads numbers and times.
+
+**[sentence.for.lookup]** An item MAY name one value: a path that ends with `named by <key>`, with nothing in front of it, then `as` and an alias. Its alias MUST stand for the one value the lookup finds, and never for each item of it. The key MAY read an earlier item's alias, and a later item MAY read this one. The lookup MUST end the item ([sentence.path.dynamic.end](#paths)), so a `whose` after the key MUST make the check written wrong with `for: a lookup names one value, so it takes no "whose"`, and an `if any` with `for: a lookup names one value, so it takes no "if any"`. A path with no lookup at its end and nothing in front stays as [sentence.for.line](#the-for-line) says, and an item with a position in front picks an item of what the lookup finds ([sentence.for.pick](#the-for-line)).
+
+Follows from:
+
+- [sentence.for.line](#the-for-line): the shape of a `for` item.
+- [sentence.path.dynamic](#paths), [sentence.path.dynamic.end](#paths): the key is the whole path after `named by`, and the lookup ends the item.
+- [for.lookup](semantics.md#for): what the item reads and how it fails.
+- [for.named_by](semantics.md#for): the key reads an alias given before it.
+
+Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 
 **[sentence.for.comma]** On a `for` line, a `, ` followed by `every`, `some` or a position MUST start the next item, because a value can't start with one of them, so a `, ` between values MUST NOT end an item.
 
