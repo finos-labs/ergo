@@ -330,3 +330,9 @@ test_a_sum_that_reads_an_alias_through_a_key_from_params_adds_up_what_the_key_na
 	ergo._tally(subj, side).states == {"unusable"} with input as {"ergo/names": {"d": {"a": "s"}}} with data.ergo_params as {"k": "a"}
 	ergo._tally(subj, side).states == {"absent"} with input as {"ergo/names": {"d": {"a": 5}}} with data.ergo_params as {"k": "b"}
 }
+
+test_an_items_object_a_param_key_cant_be_read_from_is_a_cause_only_when_every_other_read_of_the_whose_is_fine if {
+	w := ergo._s_written_check("count of xs whose m named by $params.k equals $params.v is 1").left.whose[0]
+	ergo._item_key_bases(w, {"m": null}) == {"null"} with data.ergo_params as {"v": 1}
+	ergo._item_key_bases(w, {}) == {"absent"} with data.ergo_params as {"v": 1}
+}
