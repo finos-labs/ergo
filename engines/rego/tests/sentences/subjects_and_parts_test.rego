@@ -194,6 +194,14 @@ test_a_key_of_more_than_one_name_says_only_that_it_isnt_supported_and_not_that_i
 	ergo._p_part_key_problems(["count of tests whose v equals $params.m named by pr.a.b is 1"], "", {"pr"}, "pr") == set()
 }
 
+test_the_subjects_name_and_a_position_as_a_key_inside_a_relative_clause_reads_the_subject_and_is_not_the_whole_subject if {
+	every key in ["pr[0]", "item 1 of pr", "first of pr"] {
+		ergo._p_part_key_problems([concat("", ["count of $input.tests whose v equals $params.m named by ", key, " is 1"])], "", {"pr"}, "pr") == set()
+	}
+	ergo._s_model_steps({"named_by": {"steps": ["pr", {"index": 0}]}}) == [{"named_by_field": "pr"}, 0]
+	ergo._p_cond({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "pr"}, 0]}, {"subject": "pr", "own": {}}, "i").right == ["m", {"named_by_field": "\u0003pr\u0003\u00040"}]
+}
+
 test_a_key_of_one_name_the_subject_with_one_key_or_a_key_from_params_stays if {
 	ergo._p_long_key_problems(["values named by k is 6", "count of tests whose v equals $params.m named by pr.a is 1", "m named by $params.a.b is 1"], "", "pr") == set()
 }

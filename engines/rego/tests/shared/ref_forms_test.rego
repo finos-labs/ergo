@@ -1,0 +1,31 @@
+package ergo_test
+
+import data.ergo
+import rego.v1
+
+_item_key := {"named_by_field": "\u0003pr\u0003\u00040"}
+
+test_a_position_after_the_subjects_name_reads_the_key_its_item_holds_and_names_the_item if {
+	ergo._field_step_key(null, _item_key) == "a" with input as {"ergo/names": {"ergo/subject": ["a", "b"]}}
+	ergo._fk(_item_key) == 0
+	ergo._fk_text(_item_key) == "item 1 of pr"
+	ergo._fk_text({"named_by_field": "\u0003pr\u0003k"}) == "pr.k"
+}
+
+test_a_position_after_the_subjects_name_reads_no_key_from_a_subject_that_isnt_a_list_or_an_item_that_isnt_text if {
+	every subject in [{"a": 1}, {"0": "a"}, "a", [], [3], [null]] {
+		not ergo._field_step_key(null, _item_key) with input as {"ergo/names": {"ergo/subject": subject}}
+	}
+}
+
+test_a_key_of_the_subject_holds_a_key_only_in_a_list_for_a_position_and_an_object_for_a_name if {
+	ergo._fk_holds(["a"], _item_key)
+	not ergo._fk_holds({"0": "a"}, _item_key)
+	ergo._fk_holds({"k": 1}, {"named_by_field": "\u0003pr\u0003k"})
+	not ergo._fk_holds(["k"], {"named_by_field": "\u0003pr\u0003k"})
+	ergo._fk_get(["a"], _item_key) == "a"
+	ergo._fk_get([], _item_key) == ergo._absent
+	ergo._fk_get({"k": null}, {"named_by_field": "\u0003pr\u0003k"}) == null
+	ergo._fk_get({}, {"named_by_field": "\u0003pr\u0003k"}) == ergo._absent
+	ergo._fk_get(3, {"named_by_field": "\u0003pr\u0003k"}) == ergo._absent
+}
