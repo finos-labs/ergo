@@ -17,26 +17,50 @@ fn in_report(built: &Value, policy: &Value) -> Vec<Problem> {
     let rows = built["results"].as_array().into_iter().flatten();
     for row in rows.filter(|row| row["check"] == "$well_formed" && row["passed"] == false) {
         let requirement = row["requirement"].as_str().unwrap_or_default();
-        for input in row["inputs"].as_array().into_iter().flatten() {
-            let name = input["name"].as_str().unwrap_or_default();
-            let Some(texts) = input["value"].as_array() else {
-                continue;
-            };
-            for text in texts {
-                let problem = Problem {
-                    keys: keys(name, requirement, policy),
-                    name: name.to_string(),
-                    text: text
-                        .as_str()
-                        .map_or_else(|| text.to_string(), str::to_string),
-                };
-                if !found.contains(&problem) {
-                    found.push(problem);
-                }
+        let mut named = in_row(row, requirement, policy).peekable();
+        let problems: Vec<Problem> = if named.peek().is_some() {
+            named.collect()
+        } else {
+            vec![unnamed(row, requirement)]
+        };
+        for problem in problems {
+            if !found.contains(&problem) {
+                found.push(problem);
             }
         }
     }
     found
+}
+
+fn in_row<'a>(
+    row: &'a Value,
+    requirement: &'a str,
+    policy: &'a Value,
+) -> impl Iterator<Item = Problem> + 'a {
+    let inputs = row["inputs"].as_array().into_iter().flatten();
+    inputs.flat_map(move |input| {
+        let name = input["name"].as_str().unwrap_or_default();
+        let texts = input["value"].as_array().into_iter().flatten();
+        texts.map(move |text| Problem {
+            keys: keys(name, requirement, policy),
+            name: name.to_string(),
+            text: text
+                .as_str()
+                .map_or_else(|| text.to_string(), str::to_string),
+        })
+    })
+}
+
+fn unnamed(row: &Value, requirement: &str) -> Problem {
+    let text = match row["message"].as_str() {
+        Some(message) => format!("failed $well_formed: {message}"),
+        None => "failed $well_formed".to_string(),
+    };
+    Problem {
+        keys: None,
+        name: requirement.to_string(),
+        text,
+    }
 }
 
 fn keys(name: &str, requirement: &str, policy: &Value) -> Option<Vec<String>> {
