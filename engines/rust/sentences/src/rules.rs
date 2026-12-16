@@ -312,24 +312,15 @@ pub(crate) fn from_base(line: &FromLine) -> BTreeSet<String> {
         from_line: true,
         ..Walk::default()
     };
-    match (&line.named_by_each_of, line.path.steps.split_last()) {
-        (Some(each), Some((Step::NamedBy(key) | Step::Brackets(key), before))) => {
-            walk.path(&Path {
-                steps: before.to_vec(),
-                ..line.path.clone()
-            });
-            walk.key(
-                key,
+    match &line.named_by_each_of {
+        Some(each) => {
+            walk.path_with_tail(
+                &line.path,
                 &format!(" named by each of {}", print_path(each, Side::Right, &[])),
             );
             walk.path(each);
         }
-        (each, _) => {
-            walk.path(&line.path);
-            if let Some(each) = each {
-                walk.path(each);
-            }
-        }
+        None => walk.path(&line.path),
     }
     for condition in &line.whose {
         match condition {
@@ -530,6 +521,10 @@ impl Walk {
     }
 
     fn path(&mut self, path: &Path) {
+        self.path_with_tail(path, "");
+    }
+
+    fn path_with_tail(&mut self, path: &Path, tail: &str) {
         if let Some(Position::Item { number, .. }) = &path.position {
             self.index(number);
         }
@@ -544,12 +539,14 @@ impl Walk {
             }
             _ => {}
         }
+        let last = path.steps.len().saturating_sub(1);
         for (at, step) in path.steps.iter().enumerate() {
+            let tail = if at == last { tail } else { "" };
             match step {
                 Step::Index(digits) => self.index(digits),
-                Step::NamedBy(key) => self.key(key, ""),
+                Step::NamedBy(key) => self.key(key, tail),
                 Step::Brackets(key) => {
-                    self.key(key, "");
+                    self.key(key, tail);
                     if at + 1 < path.steps.len() {
                         self.out.insert(format!(
                             "{}: nothing can follow [{}], which looks up a key: name the lookup as a part or on a for line",
