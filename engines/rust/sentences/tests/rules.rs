@@ -1549,3 +1549,69 @@ fn a_sum_of_a_field_of_the_items_a_whose_keeps_reads_the_whose_on_the_items_not_
         none()
     );
 }
+
+const NESTED_CHECK: &str = ": a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"";
+const NESTED_FROM: &str = ": a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name";
+
+#[test]
+fn a_key_that_holds_another_named_by_is_one_problem_for_the_path_with_the_key_as_written() {
+    assert_eq!(
+        problems("m named by $params.a named by $params.b is 1"),
+        one(&format!("named by $params.a named by $params.b{NESTED_CHECK}"))
+    );
+    assert_eq!(
+        problems("m named by $params.a named by $params.b named by $params.c is 1"),
+        one(&format!(
+            "named by $params.a named by $params.b named by $params.c{NESTED_CHECK}"
+        ))
+    );
+    assert_eq!(
+        problems("count of tests whose v equals $params.m named by pr.key named by pr.j is 1"),
+        one(&format!("named by pr.key named by pr.j{NESTED_CHECK}"))
+    );
+}
+
+#[test]
+fn a_key_that_holds_another_named_by_on_a_for_line_has_the_problem_of_a_check() {
+    assert_eq!(
+        for_problems(
+            &for_line("every m named by $params.a named by $params.b as x"),
+            &[]
+        ),
+        one(&format!("named by $params.a named by $params.b{NESTED_CHECK}"))
+    );
+}
+
+#[test]
+fn a_key_that_holds_another_named_by_on_a_from_line_says_to_name_the_first_lookup_as_a_subject() {
+    assert_eq!(
+        from_problems(&from("every x named by $params.a named by $params.b")),
+        one(&format!("named by $params.a named by $params.b{NESTED_FROM}"))
+    );
+    assert_eq!(
+        from_problems(&from("x named by $params.k named by each of $params.l")),
+        one(&format!(
+            "named by $params.k named by each of $params.l{NESTED_FROM}"
+        ))
+    );
+    assert_eq!(from_problems(&from("x named by each of $params.l")), none());
+}
+
+#[test]
+fn a_step_after_a_reference_in_brackets_is_written_wrong_but_not_after_a_written_position_or_key()
+{
+    assert_eq!(
+        problems("obj[$params.k].v is 1"),
+        one(
+            "obj[$params.k].v: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line"
+        )
+    );
+    assert_eq!(
+        problems("obj[$params.a.b].v is 1"),
+        one(
+            "obj[$params.a.b].v: nothing can follow [$params.a.b], which looks up a key: name the lookup as a part or on a for line"
+        )
+    );
+    assert_eq!(problems("xs[1].k is 1"), none());
+    assert_eq!(problems("r[\"k\"].x is 1"), none());
+}

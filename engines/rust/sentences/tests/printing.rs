@@ -602,3 +602,21 @@ fn a_field_in_front_of_a_list_with_whose_prints_in_front_and_without_whose_print
         assert_eq!(printed_check(written), want, "{written:?}");
     }
 }
+
+#[test]
+fn a_position_at_the_end_of_a_key_prints_in_words_inside_the_key() {
+    assert_eq!(path_printed("x named by k[0]"), "x named by item 1 of k");
+    assert_eq!(
+        path_printed("x named by $params.k[2]"),
+        "x named by item 3 of $params.k"
+    );
+}
+
+#[test]
+fn a_reference_in_brackets_takes_a_key_of_more_than_one_name() {
+    assert_eq!(
+        printed_check("m[$params.a.b] is 1"),
+        "m named by $params.a.b is 1"
+    );
+    assert_eq!(printed_check("m[cfg.k.v] is 1"), "m named by cfg.k.v is 1");
+}
