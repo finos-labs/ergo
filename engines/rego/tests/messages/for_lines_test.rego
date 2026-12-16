@@ -839,3 +839,8 @@ test_a_for_item_key_of_several_names_is_said_where_it_stops if {
 	[x[1] | some x in ergo._for_key_flaws(check)] == [`$params.a is "x", which isn't an object`] with data.ergo_params as {"a": "x"}
 	[x[1] | some x in ergo._for_key_flaws(check)] == ["$params.a.b is 3, which isn't text"] with data.ergo_params as {"a": {"b": 3}}
 }
+
+test_a_key_read_from_an_input_that_is_a_list_is_listed_as_not_an_object_whatever_the_text_says if {
+	path := ["$$input", 0, "m", {"ref": ["$$input", "k"]}]
+	ergo._key_flaw_entries(path) == [{"name": "$input.k", "value": null, "locations": [""], "outcome": "not_an_object"}] with data.ergo_document as [{"k": "x"}]
+}
