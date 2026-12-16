@@ -136,6 +136,19 @@ fn a_key_from_a_field_that_isnt_text_is_unusable() {
 }
 
 #[test]
+fn a_key_from_a_field_that_isnt_text_on_the_right_of_every_is_unusable() {
+    assert_eq!(
+        outcome_of(
+            &["every xs.v equals $params.m named by k"],
+            &json!({"k": 3, "xs": [{"v": 1}]}),
+            Some(&json!({"m": {"z": 1}})),
+            "k"
+        ),
+        Some("unusable")
+    );
+}
+
+#[test]
 fn a_root_a_count_whose_reads_is_unusable_when_it_cant_take_a_key() {
     for sentence in [
         "count of xs whose v is $input.m named by key is 1",

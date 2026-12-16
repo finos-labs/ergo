@@ -897,3 +897,14 @@ test_a_for_line_key_from_a_field_that_isnt_text_is_an_unusable_input if {
 	[t[0], t[1], t[3]] == ["p", 3, "unusable"]
 	count(ergo._for_key_pair({"p": "k"}, "p")) == 3
 }
+
+test_a_for_line_lists_a_key_from_the_subject_on_the_right_of_every_in_its_sentence_as_a_key_field if {
+	check := ergo._s_written_check({"for": "every ys as y", "assert": "every xs.v equals y named by k"})
+	"k" in ergo._for_key_fields(check)
+}
+
+test_a_key_from_the_subject_that_isnt_text_is_an_unusable_input_of_a_for_line_sentence_that_walks if {
+	check := ergo._s_written_check({"for": "every ys as y", "assert": "every xs.v equals y named by k"})
+	ins := ergo._for_line_inputs(check, check.checks[0], [{"name": "k", "value": 3, "locations": ["/k"]}])
+	[i["ergo/outcome"] | some i in ins] == ["unusable"]
+}
