@@ -69,23 +69,17 @@ impl<'a> Parsed<'a> {
     }
 
     pub fn check(&self, text: &str) -> Read<s::Check> {
-        self.checks
-            .get(text)
-            .cloned()
-            .unwrap_or_else(|| {
-                fell_back();
-                s::parse_check(text)
-            })
+        self.checks.get(text).cloned().unwrap_or_else(|| {
+            fell_back();
+            s::parse_check(text)
+        })
     }
 
     pub fn for_line(&self, text: &str) -> Read<s::ForLine> {
-        self.fors
-            .get(text)
-            .cloned()
-            .unwrap_or_else(|| {
-                fell_back();
-                s::parse_for(text)
-            })
+        self.fors.get(text).cloned().unwrap_or_else(|| {
+            fell_back();
+            s::parse_for(text)
+        })
     }
 
     pub fn into_problems(self) -> Value {
