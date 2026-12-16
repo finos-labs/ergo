@@ -172,7 +172,3 @@ pub fn printed_check(line: &str) -> String {
 pub fn printed_for(line: &str) -> String {
     print_for(&for_line(line), &[])
 }
-
-pub fn has_no_position_in_a_key(printed: &str) -> bool {
-    !printed.contains(" named by item ")
-}

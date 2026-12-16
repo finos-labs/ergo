@@ -177,3 +177,20 @@ test_the_subjects_name_at_the_start_of_a_named_by_key_is_never_a_path_that_follo
 	text := "v equals pr named by pr.k"
 	ergo._p_subject_follow_problems({"assert": text}, [text], "", {"subject": "pr"}) == {`pr named by pr.k: nothing can follow pr, which means the subject: for a field called pr, write ".pr named by pr.k"`}
 }
+
+test_a_key_of_more_than_one_name_from_a_field_an_alias_or_the_subject_with_two_keys_is_written_wrong if {
+	ergo._p_long_key_problems(["values named by cfg.key is 6"], "", "thing") == {"named by cfg.key: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
+	ergo._p_long_key_problems(["count of tests whose v equals $params.m named by pr.a.b is 1"], "", "pr") == {"named by pr.a.b: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
+	ergo._p_long_key_problems(["x is 1"], "every findings as f, every m named by f.key as x", "thing") == {"for: named by f.key: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
+}
+
+test_a_key_of_more_than_one_name_on_a_from_line_is_written_wrong_unless_it_is_a_subject_and_one_key if {
+	subjects := {"pr": {"from": "prs"}, "test": {"from": "every pr.tests named by pr.a.b"}}
+	ergo._s_from_long_keys(ergo._from_line("every pr.tests named by pr.a.b"), subjects) == {"named by pr.a.b: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
+	ergo._s_from_long_keys(ergo._from_line("every pr.tests named by pr.a"), subjects) == set()
+	ergo._s_from_long_keys(ergo._from_line("every pr.tests named by $params.a.b"), subjects) == set()
+}
+
+test_a_key_of_one_name_the_subject_with_one_key_or_a_key_from_params_stays if {
+	ergo._p_long_key_problems(["values named by k is 6", "count of tests whose v equals $params.m named by pr.a is 1", "m named by $params.a.b is 1"], "", "pr") == set()
+}

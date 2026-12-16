@@ -134,7 +134,9 @@ value             = string / number / "true" / "false" / "null"
 ; can stand, and writes the rest wrong.
 ; A position picks one item of the list a path ends at, counting from 1:
 ; item 3 of items, item 2 from last of items, first of items, last of
-; items. items[2] is the same item as item 3 of items.
+; items. items[2] is the same item as item 3 of items. A position after
+; "named by" picks from the key, so x named by item 1 of $params.k reads
+; the key at $params.k[0].
 path              = plain-path / position WS "of" WS plain-path
 plain-path        = start *step
 right-path        = plain-right / position WS "of" WS plain-right
@@ -143,7 +145,7 @@ position          = "item" WS positive [WS "from" WS "last"] / "first" / "last"
 positive          = %x31-39 *DIGIT
 start             = dollar-name / first-key
 first-key         = bare-key / "." key / quoted-key
-step              = "." key / WS "named" WS "by" WS reference
+step              = "." key / WS "named" WS "by" WS [position WS "of" WS] reference
                   / "[" reference "]" / "[" quoted-key "]" / "[" int "]"
 key               = bare-key / quoted-key
 reference         = dollar-name "." key / other-name / alias

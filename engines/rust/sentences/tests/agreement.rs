@@ -15,9 +15,7 @@ fn from_lines_print_as_ergo_rego_prints_them() {
 fn a_printed_from_line_reads_back_and_prints_the_same() {
     for (line, _) in oracle::FROM_OK {
         let once = printed(line);
-        if has_no_position_in_a_key(&once) {
-            assert_eq!(printed(&once), once, "{line:?}");
-        }
+        assert_eq!(printed(&once), once, "{line:?}");
     }
 }
 

@@ -7436,5 +7436,285 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a key that starts with a position in words reads the item at that position of the key from $params",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": "obj named by item 2 of $params.ks is 5"
+          }
+        }
+      }
+    },
+    "params": {
+      "ks": [
+        "a",
+        "x"
+      ]
+    },
+    "cases": [
+      {
+        "description": "passes when the key of obj that the item at the position names is the value, whatever the other item names",
+        "rules": [
+          "sentence.path.dynamic",
+          "sentence.path.index",
+          "path.ref_step",
+          "name.ref_step",
+          "value.refs",
+          "message.value"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "obj": {
+                "a": 1,
+                "x": 5
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/obj/x"
+                ],
+                "name": "obj named by item 2 of $params.ks",
+                "value": 5
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value, and says the key with its position in words, when that key of obj holds another value",
+        "rules": [
+          "sentence.path.dynamic",
+          "sentence.path.index",
+          "path.ref_step",
+          "name.ref_step",
+          "value.refs",
+          "message.value"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "obj": {
+                "a": 5,
+                "x": 7
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/obj/x"
+                    ],
+                    "name": "obj named by item 2 of $params.ks",
+                    "value": 7,
+                    "outcome": "usable"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "obj named by item 2 of $params.ks is 7, and item 2 of $params.ks is \"x\"",
+                "name": "obj named by item 2 of $params.ks is 5"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/obj/x"
+                ],
+                "name": "obj named by item 2 of $params.ks",
+                "value": 7,
+                "outcome": "usable"
+              }
+            ],
+            "message": "obj named by item 2 of $params.ks is 7, and item 2 of $params.ks is \"x\"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a key from $params with a position in brackets prints the position in words",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": "obj named by $params.ks[1] is 5"
+          }
+        }
+      }
+    },
+    "params": {
+      "ks": [
+        "a",
+        "x"
+      ]
+    },
+    "cases": [
+      {
+        "description": "passes when the key of obj that the item at the position names is the value, whatever the other item names",
+        "rules": [
+          "sentence.path.dynamic",
+          "sentence.path.index",
+          "path.ref_step",
+          "name.ref_step",
+          "value.refs",
+          "message.value",
+          "sentence.path.brackets",
+          "sentence.path.string"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "obj": {
+                "a": 1,
+                "x": 5
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/obj/x"
+                ],
+                "name": "obj named by item 2 of $params.ks",
+                "value": 5
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value, and says the key with its position in words, when that key of obj holds another value",
+        "rules": [
+          "sentence.path.dynamic",
+          "sentence.path.index",
+          "path.ref_step",
+          "name.ref_step",
+          "value.refs",
+          "message.value",
+          "sentence.path.brackets",
+          "sentence.path.string"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "obj": {
+                "a": 5,
+                "x": 7
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/obj/x"
+                    ],
+                    "name": "obj named by item 2 of $params.ks",
+                    "value": 7,
+                    "outcome": "usable"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "obj named by item 2 of $params.ks is 7, and item 2 of $params.ks is \"x\"",
+                "name": "obj named by $params.ks[1] is 5"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/obj/x"
+                ],
+                "name": "obj named by item 2 of $params.ks",
+                "value": 7,
+                "outcome": "usable"
+              }
+            ],
+            "message": "obj named by item 2 of $params.ks is 7, and item 2 of $params.ks is \"x\"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

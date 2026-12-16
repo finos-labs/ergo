@@ -231,6 +231,50 @@ fn a_key_takes_every_step_written_after_named_by() {
 }
 
 #[test]
+fn a_key_that_starts_with_a_position_in_words_reads_the_position_at_its_end() {
+    assert_eq!(
+        path("ab named by item 1 of $params.k"),
+        with_steps(
+            key("ab"),
+            vec![named_by(with_steps(
+                rooted(Start::Params, &[]),
+                vec![dot("k"), Step::Index("0".into())]
+            ))]
+        )
+    );
+    assert_eq!(
+        path("ab named by first of $params.k.m"),
+        with_steps(
+            key("ab"),
+            vec![named_by(with_steps(
+                rooted(Start::Params, &[]),
+                vec![dot("k"), dot("m"), Step::Index("0".into())]
+            ))]
+        )
+    );
+    assert_eq!(
+        path("ab named by item 3 of $params.k[1]"),
+        with_steps(
+            key("ab"),
+            vec![named_by(with_steps(
+                rooted(Start::Params, &[]),
+                vec![dot("k"), Step::Index("1".into()), Step::Index("2".into())]
+            ))]
+        )
+    );
+}
+
+#[test]
+fn a_position_in_words_before_a_lookup_picks_from_the_lookup() {
+    let read = path("first of ab named by $params.k");
+    assert_eq!(read.position, Some(Position::First));
+    assert_eq!(
+        read.steps,
+        vec![named_by(rooted(Start::Params, &["k"]))]
+    );
+}
+
+#[test]
 fn a_key_that_holds_another_named_by_holds_it_with_everything_after_it() {
     assert_eq!(
         path("m named by $params.a named by $params.b named by $params.c"),

@@ -245,6 +245,41 @@ fn a_last_position_and_one_counted_from_the_end_are_not_read_yet() {
 }
 
 #[test]
+fn a_key_with_a_position_reads_the_item_at_that_position_of_the_key() {
+    let mut written = path("m named by $params.k");
+    if let s::Step::NamedBy(key) = &mut written.steps[0] {
+        key.position = Some(s::Position::Item {
+            number: "2".to_string(),
+            from_last: false,
+            place: s::Place::default(),
+        });
+    }
+    assert_eq!(
+        Scope::new().path(&written).unwrap().steps,
+        [
+            key("m"),
+            Step::Ref(Box::new(path::Path {
+                start: path::Start::Params,
+                steps: vec![key("k"), Step::Index(1)],
+            }))
+        ]
+    );
+}
+
+#[test]
+fn a_key_with_a_last_position_is_not_read_yet() {
+    let problems = Scope::new()
+        .path(&path("m named by last of $params.k"))
+        .unwrap_err();
+    assert_eq!(
+        problems,
+        [
+            "\"last of\" isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""
+        ]
+    );
+}
+
+#[test]
 fn a_position_past_the_largest_a_float_holds_is_written_wrong() {
     let mut written = path("xs");
     written
@@ -778,4 +813,27 @@ fn a_field_of_the_items_a_whose_keeps_names_every_other_problem_of_its_check_too
             "{text:?}"
         );
     }
+}
+
+#[test]
+fn a_key_of_more_than_one_name_that_doesnt_start_at_params_or_input_is_written_wrong() {
+    let refused = |key: &str| {
+        vec![format!(
+            "named by {key}: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+        )]
+    };
+    let scope = Scope::new().with_subject("pr").with_for_alias("f");
+    assert_eq!(
+        scope.path(&path("values named by cfg.key")),
+        Err(refused("cfg.key"))
+    );
+    assert_eq!(scope.path(&path("m named by f.key")), Err(refused("f.key")));
+    assert_eq!(
+        scope.in_item().path(&path("m named by pr.a.b")),
+        Err(refused("pr.a.b"))
+    );
+    assert!(scope.path(&path("values named by k")).is_ok());
+    assert!(scope.path(&path("m named by f")).is_ok());
+    assert!(scope.in_item().path(&path("m named by pr.a")).is_ok());
+    assert!(scope.path(&path("m named by $params.a.b")).is_ok());
 }
