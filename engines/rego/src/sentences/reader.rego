@@ -363,7 +363,8 @@ _s_kept_list(word, text, conds, pat) := object.union(object.union({word: list, "
 	list := _s_path_of(m[4], pat)
 	field := _s_unlifted_path_of(m[2], pat)
 	distinct := {"distinct": true | m[1] != ""}
-	fronts := {"field_of_where": w | some w in _s_where_of(trim_left(m[3], " "), pat)}
+	front_where := _s_where_of(trim_left(m[3], " "), pat)
+	fronts := {"field_of_where": w | some w in front_where}
 	_s_kept_whose(conds, object.get(fronts, "field_of_where", []), field)
 } else := object.union(object.union({word: _s_path_of(concat(".", [m[4], trim_prefix(m[2], ".")]), pat)}, {"distinct": true | m[1] != ""}), _s_where_of(trim_left(m[3], " "), pat)) if {
 	conds == ""
