@@ -126,3 +126,8 @@ test_a_key_of_several_names_says_where_it_stops if {
 	ergo._m_key_piece(null, key).text == "$params.a is null" with data.ergo_params as {"a": null}
 	ergo._m_from_ref_text({"ref": key.ref, "kind": "text"}, "null") == "$params.a is null" with data.ergo_params as {"a": null}
 }
+
+test_a_key_read_from_an_input_that_is_a_list_is_no_key_fault_so_the_values_the_check_misses_stay_unsaid if {
+	not ergo._m_key_fault_piece({}, {"ref": ["$$input", "k"]}) with data.ergo_document as [{"k": "a"}]
+	ergo._m_key_fault_piece({}, {"ref": ["$$params", "a", "b"]}).text == `$params.a is "x", which isn't an object` with data.ergo_params as {"a": "x"}
+}
