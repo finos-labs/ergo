@@ -198,7 +198,7 @@ fn position_to_the_end(key: &mut Path) {
         }) => number
             .parse::<u64>()
             .ok()
-            .map(|n| ((n - 1).to_string(), place.clone())),
+            .map(|n| ((n - 1).to_string(), *place)),
         _ => None,
     };
     if let Some((index, place)) = index {
