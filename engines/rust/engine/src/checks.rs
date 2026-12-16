@@ -512,7 +512,7 @@ pub(crate) fn ref_unfit(checks: &[&Check], reference: &Path, value: &Value, ctx:
 /// `v is at least 3`, or the input is a walked root, like
 /// `$input.os[].name`, whose walk can't use an item.
 pub(crate) fn input_unfit(checks: &[&Check], input: &crate::ops::Input, ctx: &Ctx) -> bool {
-    checks.iter().any(|check| match check {
+    field_key_unfit(checks, input) || checks.iter().any(|check| match check {
         Check::For(line) => {
             let inner: Vec<&Check> = line
                 .sentences
@@ -544,6 +544,32 @@ pub(crate) fn input_unfit(checks: &[&Check], input: &crate::ops::Input, ctx: &Ct
                 || counted_unfit(check, &input.name, ctx)
         }
     })
+}
+
+fn field_key_unfit(checks: &[&Check], input: &crate::ops::Input) -> bool {
+    !input.value.is_null()
+        && !input.value.is_string()
+        && checks
+            .iter()
+            .flat_map(|check| crate::ops::for_line::nested_checks(check))
+            .flat_map(crate::ops::for_line::all_paths)
+            .flat_map(|path| path.steps.iter())
+            .any(|step| {
+                matches!(step, crate::path::Step::Field(key)
+                    if reads_the_subject(&key.start) && crate::name::name(key) == input.name)
+            })
+}
+
+fn reads_the_subject(start: &crate::path::Start) -> bool {
+    match start {
+        crate::path::Start::Subject => true,
+        crate::path::Start::Part(part) => {
+            part.name.is_empty()
+                && part.steps.is_empty()
+                && part.base == crate::path::Start::Alias(crate::path::OUTER.to_string())
+        }
+        _ => false,
+    }
 }
 
 fn counted_unfit(check: &Check, name: &str, ctx: &Ctx) -> bool {

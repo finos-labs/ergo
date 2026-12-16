@@ -206,14 +206,7 @@ for / a count or sum of a name read from outside the item on a for line says how
 for / a count or sum of a name read from outside the item on a for line says how many more of its items can't be read / 7 items without the name
 for / a count's whose that reads a root before a named by key the counted item holds reads that root once, before any item, in a sentence under a for line / fails on an empty list as unusable and says the root once, as the count says it alone
 for / a count's whose that reads a root before a named by key the counted item holds reads that root once, before any item, in a sentence under a for line / fails on an empty list as unusable when the counted list is empty too
-for / a for alias read by a position, then a key, then a key from a field: w[0].a named by zz exists / fails as unusable when the item at the position is a number and the field is a number
-for / a for item that is a list, read by position and then by a key from a field: w[0] named by zz does not exist / with the key field a number
-for / a for item that is a list, read by position and then by a key from a field: w[0] named by zz is 1 / with the key field a number
-for / a for item that is a list, read by position and then by a key from a field: w[0].a named by zz is 1 / with the key field a number
 for / a for item that is a list, read by position and then by a key from a field: w[1] named by zz is 1 / with the key field a number
-for / a for item that isn't an object, named by a field / fails as unusable when the key field is a number
-for / a for item that isn't an object, named by a field / fails as unusable when the key field is an object
-for / a for item that isn't an object, with a path that reads inside it and a key that comes from a field / fails as not_an_object whatever the key field holds: a number
 for / a for line assertion whose followed by reads a piece from $params that is missing, null or not text / the check fails with the piece's cause, said once before any item, and the row and the check's $refs list the piece
 for / a for line runs the sentences that don't read the alias of an empty first list it tolerates, for each item of the second list / fails each approver that didn't approve when the whose of the first line leaves no commit
 for / a for line runs the sentences that don't read the alias of an empty list it tolerates on an item that isn't an object only when one of them reads the item / fails an approver that isn't an object with the sentence that reads it, and passes it when every sentence reads commit
@@ -501,7 +494,6 @@ sentences / a for alias on the right of a whose, with items that have a field of
 sentences / a for alias that holds anything but a string, after named by / fails as null when it holds null and as unusable otherwise, in an assertion, in a second item and in a one-line every or some, a number never read as a position, and the failed item shows what it held
 sentences / a for alias's field read through the item's own key in the whose of a one-line every under the for line reads the key from each item, not from the subject / passes when each test's key names a list in y.m that holds its v, though the subject has no key
 sentences / a for line item that reads a null before a named by field / fails as null whatever the field holds, and failed_items names the null, as the item does without the field, whether it reads the first alias or not
-sentences / a for line over items that aren't objects, with a named by field / fails as not_an_object on the item, whether the field it reads is good, null, missing or a number, and names a field it can't read first
 sentences / a for line whose check reads a path with named by a field of the subject / lists the whole path and the field among the row's inputs, sorted by name, and after the path in each failed assertion
 sentences / a key from $input that isn't a string, after named by / a boolean key fails as unusable
 sentences / a key from $input that isn't a string, after named by / a key of 0 fails as unusable and never reads a list position
@@ -526,7 +518,6 @@ sentences / a list walked before a named by field / that is null fails as null, 
 sentences / a name from a root on the right of every that no item can use / says the name's problem once, with no item, and a problem of the pair stays with its item
 sentences / a named by key from the subject after a parent or an alias, inside a relative clause / fails as absent once when the subject has no k
 sentences / a named by key from the subject after any path, inside a relative clause / fails as value when only the item's field called pr would make it pass
-sentences / a named by key on the right of every, after a part, a parent, an alias, $params or $input / fails as unusable once when the subject's key isn't text
 sentences / a named by on the right of every that can't be read / names the key that is null, as the plain check does, when m is null too
 sentences / a root name on the right of some in a from line's condition, read up front / fails the candidate once, with no item named, even when its list is empty
 sentences / a sum of whose that or whose reads a named by key against the focus / is written wrong naming the key, and a key from the subject or a count of is fine
