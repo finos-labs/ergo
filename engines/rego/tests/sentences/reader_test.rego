@@ -363,3 +363,19 @@ test_a_step_after_a_reference_in_brackets_is_written_wrong if {
 	_read(`xs[1].k is 1`).assertions[0].path == {"steps": ["xs", {"index": 1}, "k"]}
 	_read(`r["k"].x is 1`).assertions[0].path == {"steps": ["r", "k", "x"]}
 }
+
+test_a_position_in_words_in_a_key_reads_as_the_position_in_brackets_at_its_end if {
+	_read("x named by item 1 of k is 1") == _read("x named by k[0] is 1")
+	_read("x named by first of $params.k.v is 1") == _read("x named by $params.k.v[0] is 1")
+	_read("x named by item 3 of $params.k is 1").assertions[0].path == {"steps": ["x", {"named_by": {"start": "params", "steps": ["k", {"index": 2}]}}]}
+	_read("x named by last of $params.k is 1").assertions[0].path == {"steps": ["x", {"named_by": {"position": "last", "start": "params", "steps": ["k"]}}]}
+}
+
+test_a_position_in_brackets_after_a_reference_in_brackets_is_written_wrong if {
+	_read(`zz[$params.k][0] is 1`) == {"problems": ["zz[$params.k][0]: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line"]}
+}
+
+test_a_key_that_holds_another_named_by_is_one_problem_even_when_it_starts_with_a_word_of_the_grammar if {
+	ergo._from_line("ys named by empty named by $input.q") == {"problems": [`named by empty named by $input.q: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`]}
+	ergo._from_line("ys named by empty") == {"problems": ["empty can't be an alias"]}
+}
