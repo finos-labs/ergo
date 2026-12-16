@@ -1395,11 +1395,16 @@ impl Reading {
         seen
     }
 
-    pub fn problems_of(&self, policy: &Policy, requirement: &Requirement) -> Problems {
+    pub fn problems_of(
+        &self,
+        policy: &Policy,
+        requirement: &Requirement,
+        checks: &BTreeMap<String, crate::checks::CheckRead>,
+    ) -> Problems {
         let mut problems = Problems::new();
-        for (check, read) in crate::checks::read_checks(self, requirement) {
-            for text in read.problems {
-                add_problem(&mut problems, field_name(&["checks", &check]), text);
+        for (check, read) in checks {
+            for text in &read.problems {
+                add_problem(&mut problems, field_name(&["checks", check]), text.as_str());
             }
         }
         if let SubjectName::Named(name) = &requirement.subject {

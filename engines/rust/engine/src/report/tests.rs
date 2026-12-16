@@ -1096,13 +1096,15 @@ fn full_report() -> Value {
         "checks": {"c": "every cs.v is in $params.ok", "d": "x exists"}
     }));
     let mut defs = json!({});
+    let reading = Reading::of(&read);
     let report_defs = check_defs(
         &RequirementRead {
-            reading: &Reading::of(&read),
+            reading: &reading,
             policy: &read,
             requirement: &requirement,
             extra: &Problems::new(),
         },
+        &crate::checks::read_checks(&reading, &requirement),
         &Value::Null,
         &Value::Null,
     );

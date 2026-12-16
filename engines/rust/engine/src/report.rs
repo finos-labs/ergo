@@ -1,4 +1,5 @@
 use crate::cause::Cause;
+use crate::checks::CheckRead;
 use crate::policy::{
     Check, Form, LISTED_LAST, OptionLines, Policy, Problems, Requirement, SPEC, SubjectName,
     field_name, merge_problems,
@@ -498,6 +499,7 @@ impl RequirementRead<'_> {
 
 pub fn check_defs(
     read: &RequirementRead,
+    expressions: &BTreeMap<String, CheckRead>,
     input: &Value,
     params: &Value,
 ) -> BTreeMap<String, CheckDef> {
@@ -507,7 +509,6 @@ pub fn check_defs(
         requirement,
         ..
     } = *read;
-    let expressions = crate::checks::read_checks(reading, requirement);
     let mut defs: BTreeMap<String, CheckDef> = requirement
         .checks
         .iter()
@@ -799,9 +800,11 @@ pub fn assemble(
     evaluations: BTreeMap<String, Evaluation>,
     params: &Value,
 ) -> Value {
+    let reading = Reading::of(policy);
     assemble_with(
         policy,
-        &Reading::of(policy),
+        &reading,
+        &crate::checks::read_all(&reading, policy),
         extra,
         evaluations,
         &Value::Null,
@@ -812,6 +815,7 @@ pub fn assemble(
 pub fn assemble_with(
     policy: &Policy,
     reading: &Reading,
+    checks: &BTreeMap<String, BTreeMap<String, CheckRead>>,
     extra: &BTreeMap<String, Problems>,
     mut evaluations: BTreeMap<String, Evaluation>,
     input: &Value,
@@ -827,7 +831,8 @@ pub fn assemble_with(
     let mut subjects = Map::new();
     let mut compliant = !policy.requirements.is_empty();
     for (name, requirement) in &policy.requirements {
-        let mut combined = reading.problems_of(policy, requirement);
+        let read_checks = &checks[name];
+        let mut combined = reading.problems_of(policy, requirement, read_checks);
         if let Some(given) = extra.get(name) {
             merge_problems(&mut combined, given);
         }
@@ -850,7 +855,7 @@ pub fn assemble_with(
             requirement,
             extra: extra_problems,
         };
-        let defs = check_defs(&read, input, params);
+        let defs = check_defs(&read, read_checks, input, params);
         let reported_subject = policy.subject_of(requirement).map(|(n, _)| n);
         requirements.insert(
             name.clone(),

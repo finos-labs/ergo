@@ -63,19 +63,21 @@ fn report_with(
 ) -> Value {
     let read = Policy::read(policy);
     let reading = reading::Reading::of(&read);
+    let checks = checks::read_all(&reading, &read);
     let evaluations: BTreeMap<String, Evaluation> = read
         .requirements
         .iter()
         .map(|(name, requirement)| {
             (
                 name.clone(),
-                subjects::find_subjects(&reading, &read, name, requirement, input, params),
+                subjects::find_subjects(&reading, &checks[name], name, requirement, input, params),
             )
         })
         .collect();
     sorted_and_plain(report::assemble_with(
         &read,
         &reading,
+        &checks,
         extra_problems,
         evaluations,
         input,

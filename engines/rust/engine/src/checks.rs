@@ -3,7 +3,7 @@ use crate::name;
 use crate::ops::Check;
 use crate::ops::any_of::AnyOf;
 use crate::path::{self, Ctx, Located, Location, Path};
-use crate::policy::{Form, OptionLines, Requirement, SubjectName};
+use crate::policy::{Form, OptionLines, Policy, Requirement, SubjectName};
 use crate::reading::Reading;
 use crate::report::written_expression;
 use ergo_policy_sentences as s;
@@ -382,6 +382,17 @@ pub fn read_checks(reading: &Reading, requirement: &Requirement) -> BTreeMap<Str
                 .collect();
             (check_name.clone(), read)
         })
+        .collect()
+}
+
+pub fn read_all(
+    reading: &Reading,
+    policy: &Policy,
+) -> BTreeMap<String, BTreeMap<String, CheckRead>> {
+    policy
+        .requirements
+        .iter()
+        .map(|(name, requirement)| (name.clone(), read_checks(reading, requirement)))
         .collect()
 }
 
