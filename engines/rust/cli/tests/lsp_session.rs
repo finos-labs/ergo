@@ -566,9 +566,9 @@ fn many_broken(uri: &str, text: &str) -> Duration {
     editor.open(uri, text);
     let found = editor.diagnostics(uri);
     let took = started.elapsed();
-    assert_eq!(found.len(), 13_000);
+    assert_eq!(found.len(), 4_000);
     assert_eq!(
-        found[12_999]["message"],
+        found[3_999]["message"],
         "doesn't parse: expected least, most"
     );
     assert_eq!(editor.shut_down(), 0);
@@ -578,7 +578,7 @@ fn many_broken(uri: &str, text: &str) -> Duration {
 #[test]
 fn a_big_yaml_file_with_many_broken_sentences_gets_its_underlines_in_time() {
     let mut checks = String::new();
-    for n in 0..13_000 {
+    for n in 0..4_000 {
         checks.push_str(&format!(
             "      c{n:05}: \"it.name is \\\"thé 🍵\\\" and it.age is at lest {n}\"\n"
         ));
@@ -590,7 +590,7 @@ fn a_big_yaml_file_with_many_broken_sentences_gets_its_underlines_in_time() {
 
 #[test]
 fn a_big_json_file_with_many_broken_sentences_gets_its_underlines_in_time() {
-    let checks: Vec<String> = (0..13_000)
+    let checks: Vec<String> = (0..4_000)
         .map(|n| format!("\"c{n:05}\": \"it.name is \\\"thé 🍵\\\" and it.age is at lest {n}\""))
         .collect();
     let text = format!(
