@@ -313,7 +313,7 @@ pub(crate) fn from_base(line: &FromLine) -> BTreeSet<String> {
         ..Walk::default()
     };
     match (&line.named_by_each_of, line.path.steps.split_last()) {
-        (Some(each), Some((Step::NamedBy(key), before))) => {
+        (Some(each), Some((Step::NamedBy(key) | Step::Brackets(key), before))) => {
             walk.path(&Path {
                 steps: before.to_vec(),
                 ..line.path.clone()
