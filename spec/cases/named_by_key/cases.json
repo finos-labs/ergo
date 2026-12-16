@@ -8108,5 +8108,104 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a field in front of a list whose key has a position in words goes before the position, as in the dot path",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "s": {
+          "from": "items",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "s",
+          "checks": {
+            "c": "every v of xs named by first of $params.k is 1"
+          }
+        }
+      }
+    },
+    "params": {
+      "k": [
+        {
+          "v": "a"
+        }
+      ]
+    },
+    "cases": [
+      {
+        "description": "fails as unusable when $params.k is a list, even though item 1 of it holds a v that names a list whose every v is 1, because the key is first of $params.k.v",
+        "rules": [
+          "sentence.of.dot",
+          "sentence.path.index",
+          "path.field_step"
+        ],
+        "input": {
+          "items": [
+            {
+              "id": "a",
+              "xs": {
+                "a": [
+                  {
+                    "v": 1
+                  }
+                ],
+                "b": [
+                  {
+                    "v": 2
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/k"
+                    ],
+                    "name": "item 1 of $params.k.v",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "$params.k is [{\"v\": \"a\"}], which isn't an object",
+                "name": "every xs named by item 1 of $params.k.v is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs named by item 1 of $params.k.v",
+                "outcome": "unusable",
+                "value": []
+              }
+            ],
+            "message": "$params.k is [{\"v\": \"a\"}], which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "s"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

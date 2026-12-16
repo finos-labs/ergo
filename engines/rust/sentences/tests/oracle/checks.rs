@@ -14603,6 +14603,12 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "every v of xs named by first of $params.k is 1",
+        "every xs named by item 1 of $params.k.v is 1",
+        &[],
+        &[],
+    ),
+    (
         "count of o named by $params.a.b whose k is 1 is 3",
         "count of o named by $params.a.b whose k is 1 is 3",
         &[],
