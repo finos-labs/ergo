@@ -6,7 +6,8 @@ use ergo_policy_cli::files::read_text;
 use ergo_policy_engine::sentence_problems;
 use serde_json::Value;
 use std::collections::HashMap;
-use std::{panic, thread};
+use std::panic::{self, AssertUnwindSafe};
+use std::thread;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Diagnostic {
@@ -25,10 +26,15 @@ pub fn of_text(format: Format, text: &str) -> Vec<Diagnostic> {
     }
 }
 
-pub const STOPPED: &str = "the engine stopped while reading this policy: see the log of ergo lsp";
+const STOPPED: &str = "the engine stopped while reading this policy: see the log of ergo lsp";
 
-fn checked(_lines: &Lines, find: impl FnOnce() -> Vec<Diagnostic>) -> Vec<Diagnostic> {
-    find()
+fn checked(lines: &Lines, find: impl FnOnce() -> Vec<Diagnostic>) -> Vec<Diagnostic> {
+    panic::catch_unwind(AssertUnwindSafe(find)).unwrap_or_else(|_| {
+        vec![Diagnostic {
+            range: lines.rest_of_line(0),
+            message: STOPPED.to_string(),
+        }]
+    })
 }
 
 fn of_policy(format: Format, lines: &Lines, policy: &Value) -> Vec<Diagnostic> {
