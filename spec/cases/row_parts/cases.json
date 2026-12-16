@@ -15299,5 +15299,197 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a count whose reads a null root through a key the item holds at key.z, a path of two names, says the root once on the assertion and each item that can't give the key as an entry",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "thing",
+          "checks": {
+            "c": "count of xs whose v is $input.m named by key.z is 0"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the root is null, one item has no key.z and one has a null key",
+        "rules": [
+          "row.parts",
+          "tally.whose",
+          "message.items",
+          "problems.where_said",
+          "problems.all_said",
+          "sentence.path.dynamic.end",
+          "sentence.path.dynamic"
+        ],
+        "input": {
+          "m": null,
+          "things": [
+            {
+              "id": "a",
+              "xs": [
+                {
+                  "v": 1,
+                  "key": {
+                    "z": "a"
+                  }
+                },
+                {
+                  "v": 1
+                },
+                {
+                  "v": 1,
+                  "key": null
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "thing",
+              "id": "a"
+            },
+            "check": "c",
+            "passed": false,
+            "cause": "absent",
+            "message": "$input.m is null; item 2 of xs: key.z is missing; item 3 of xs: key is null",
+            "inputs": [
+              {
+                "name": "count of xs whose v equals $input.m named by key.z",
+                "value": null,
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1",
+                  "/things/0/xs/2"
+                ]
+              },
+              {
+                "name": "xs[]",
+                "value": [
+                  {
+                    "v": 1,
+                    "key": {
+                      "z": "a"
+                    }
+                  },
+                  {
+                    "v": 1
+                  },
+                  {
+                    "v": 1,
+                    "key": null
+                  }
+                ],
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1",
+                  "/things/0/xs/2"
+                ],
+                "outcome": "usable"
+              },
+              {
+                "name": "$input.m",
+                "value": null,
+                "locations": [
+                  "/m"
+                ],
+                "outcome": "null"
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "count of xs whose v equals $input.m named by key.z is 0",
+                "cause": "absent",
+                "message": "$input.m is null",
+                "inputs": [
+                  {
+                    "name": "count of xs whose v equals $input.m named by key.z",
+                    "value": null,
+                    "locations": [
+                      "/things/0/xs/0",
+                      "/things/0/xs/1",
+                      "/things/0/xs/2"
+                    ]
+                  },
+                  {
+                    "name": "$input.m",
+                    "value": null,
+                    "locations": [
+                      "/m"
+                    ],
+                    "outcome": "null"
+                  }
+                ],
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "failures": [
+                  {
+                    "kind": "item",
+                    "name": "item 2 of xs",
+                    "cause": "absent",
+                    "message": "key.z is missing",
+                    "value": {
+                      "v": 1
+                    },
+                    "locations": [
+                      "/things/0/xs/1"
+                    ],
+                    "inputs": [
+                      {
+                        "name": "xs[1].key.z",
+                        "value": null,
+                        "locations": [
+                          "/things/0/xs/1"
+                        ],
+                        "outcome": "absent"
+                      }
+                    ],
+                    "failures": []
+                  },
+                  {
+                    "kind": "item",
+                    "name": "item 3 of xs",
+                    "cause": "null",
+                    "message": "key is null",
+                    "value": {
+                      "v": 1,
+                      "key": null
+                    },
+                    "locations": [
+                      "/things/0/xs/2"
+                    ],
+                    "inputs": [
+                      {
+                        "name": "xs[2].key.z",
+                        "value": null,
+                        "locations": [
+                          "/things/0/xs/2/key"
+                        ],
+                        "outcome": "null"
+                      }
+                    ],
+                    "failures": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]
