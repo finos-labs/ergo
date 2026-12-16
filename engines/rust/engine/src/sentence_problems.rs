@@ -4,6 +4,16 @@ use s::LineKind;
 use serde_json::{Map, Value, json};
 use std::collections::HashMap;
 
+#[cfg(test)]
+thread_local! {
+    pub static FALLBACKS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+fn fell_back() {
+    #[cfg(test)]
+    FALLBACKS.with(|count| count.set(count.get() + 1));
+}
+
 type Read<T> = Result<T, Vec<s::SyntaxError>>;
 
 fn errors_of<T>(read: &Read<T>) -> Vec<s::SyntaxError> {
@@ -62,14 +72,20 @@ impl<'a> Parsed<'a> {
         self.checks
             .get(text)
             .cloned()
-            .unwrap_or_else(|| s::parse_check(text))
+            .unwrap_or_else(|| {
+                fell_back();
+                s::parse_check(text)
+            })
     }
 
     pub fn for_line(&self, text: &str) -> Read<s::ForLine> {
         self.fors
             .get(text)
             .cloned()
-            .unwrap_or_else(|| s::parse_for(text))
+            .unwrap_or_else(|| {
+                fell_back();
+                s::parse_for(text)
+            })
     }
 
     pub fn into_problems(self) -> Value {
