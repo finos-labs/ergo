@@ -57,18 +57,39 @@ fn kept(
             };
             let mut path = list.clone();
             path.places.whole = field.path.places.whole.joined(list.places.whole);
-            let (steps, places) = match path.steps.last_mut() {
-                Some(Step::NamedBy(lookup)) => (&mut lookup.steps, &mut lookup.places.steps.0),
-                _ => (&mut path.steps, &mut path.places.steps.0),
+            let (steps, places, position) = match path.steps.last_mut() {
+                Some(Step::NamedBy(lookup)) => {
+                    let position = position_in_words(lookup);
+                    (&mut lookup.steps, &mut lookup.places.steps.0, position)
+                }
+                _ => (&mut path.steps, &mut path.places.steps.0, None),
             };
             steps.push(Step::Key(key));
             steps.extend(field.path.steps);
             places.push(field.path.places.start);
             places.extend(field.path.places.steps.0);
+            if let Some((step, place)) = position {
+                steps.push(step);
+                places.push(place);
+            }
             (None, path, field.that)
         }
         field => (field, list.clone(), whose),
     }
+}
+
+fn position_in_words(lookup: &mut Path) -> Option<(Step, Place)> {
+    let start = lookup.places.start.range()?.start;
+    let written_before = lookup
+        .places
+        .steps
+        .0
+        .last()
+        .is_none_or(|place| place.range().is_none_or(|range| range.end <= start));
+    if !matches!(lookup.steps.last(), Some(Step::Index(_))) || !written_before {
+        return None;
+    }
+    Some((lookup.steps.pop()?, lookup.places.steps.0.pop()?))
 }
 
 impl Parser {
