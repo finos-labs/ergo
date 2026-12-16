@@ -9384,75 +9384,13 @@
     ]
   },
   {
-    "description": "a one-line some whose parent path is named by a bare name, read from the subject",
-    "policy": {
-      "ergo_spec": "{{spec}}",
-      "subjects": {
-        "artifact": {
-          "from": "every trail.artifacts",
-          "identified_by": "id"
-        },
-        "release": {
-          "from": "every artifact.releases",
-          "identified_by": "id"
-        }
-      },
-      "requirements": {
-        "s": {
-          "subject": "release",
-          "checks": {
-            "c": "some files.owner is artifact.atts named by k.owner"
-          }
-        }
-      }
-    },
+    "description": "a one-line some whose parent path is named by a bare name, read from the subject, and the lookup is the value",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"artifact": {"from": "every trail.artifacts", "identified_by": "id"}, "release": {"from": "every artifact.releases", "identified_by": "id"}}, "requirements": {"s": {"subject": "release", "checks": {"c": "some files.owner is artifact.atts named by k"}}}},
     "cases": [
       {
         "description": "fails as absent when the subject has no such field, even when each item has one, and lists the path and the key",
-        "rules": [
-          "sentence.resolve.root",
-          "sentence.some.walk",
-          "walk.lists",
-          "walk.items",
-          "walk.some",
-          "walk.inputs",
-          "walk.inputs.named_by",
-          "walk.failed_items",
-          "sentence.phrase.is"
-        ],
-        "input": {
-          "trail": {
-            "artifacts": [
-              {
-                "id": "a1",
-                "owner": "ann",
-                "releases": [
-                  {
-                    "id": "r1",
-                    "files": [
-                      {
-                        "owner": "bob",
-                        "k": "y"
-                      },
-                      {
-                        "owner": "ann",
-                        "k": "x"
-                      }
-                    ]
-                  }
-                ],
-                "atts": {
-                  "x": {
-                    "owner": "ann"
-                  },
-                  "y": {
-                    "owner": "zed"
-                  }
-                }
-              }
-            ]
-          }
-        },
+        "rules": ["sentence.resolve.root", "sentence.some.walk", "walk.lists", "walk.items", "walk.some", "walk.inputs", "walk.inputs.named_by", "walk.failed_items", "sentence.phrase.is"],
+        "input": {"trail": {"artifacts": [{"id": "a1", "owner": "ann", "releases": [{"id": "r1", "files": [{"owner": "bob", "k": "y"}, {"owner": "ann", "k": "x"}]}], "atts": {"x": "ann", "y": "zed"}}]}},
         "results": [
           {
             "cause": "absent",
@@ -9466,7 +9404,7 @@
                     "locations": [
                       "/trail/artifacts/0/atts"
                     ],
-                    "name": "artifact.atts named by k.owner",
+                    "name": "artifact.atts named by k",
                     "outcome": "absent",
                     "value": null
                   },
@@ -9484,7 +9422,7 @@
                   "$policy:/requirements/s/checks/c"
                 ],
                 "message": "k is missing",
-                "name": "some files.owner equals artifact.atts named by k.owner"
+                "name": "some files.owner equals artifact.atts named by k"
               }
             ],
             "inputs": [
@@ -9492,7 +9430,7 @@
                 "locations": [
                   "/trail/artifacts/0/atts"
                 ],
-                "name": "artifact.atts named by k.owner",
+                "name": "artifact.atts named by k",
                 "outcome": "absent",
                 "value": null
               },
@@ -9529,43 +9467,11 @@
             }
           }
         ],
-        "expressions": {
-          "s": {
-            "c": "some files.owner equals artifact.atts named by k.owner"
-          }
-        }
+        "expressions": {"s": {"c": "some files.owner equals artifact.atts named by k"}}
       },
       {
         "description": "passes on the subject's key, even when the item's key names another value",
-        "input": {
-          "trail": {
-            "artifacts": [
-              {
-                "atts": {
-                  "x": {
-                    "owner": "ann"
-                  },
-                  "y": {
-                    "owner": "zed"
-                  }
-                },
-                "id": "a1",
-                "releases": [
-                  {
-                    "files": [
-                      {
-                        "k": "y",
-                        "owner": "ann"
-                      }
-                    ],
-                    "id": "r1",
-                    "k": "x"
-                  }
-                ]
-              }
-            ]
-          }
-        },
+        "input": {"trail": {"artifacts": [{"atts": {"x": "ann", "y": "zed"}, "id": "a1", "releases": [{"files": [{"k": "y", "owner": "ann"}], "id": "r1", "k": "x"}]}]}},
         "results": [
           {
             "cause": "satisfied",
@@ -9573,9 +9479,9 @@
             "inputs": [
               {
                 "locations": [
-                  "/trail/artifacts/0/atts/x/owner"
+                  "/trail/artifacts/0/atts/x"
                 ],
-                "name": "artifact.atts named by k.owner",
+                "name": "artifact.atts named by k",
                 "value": "ann"
               },
               {
@@ -9606,17 +9512,7 @@
             }
           }
         ],
-        "rules": [
-          "sentence.resolve.root",
-          "sentence.some.walk",
-          "walk.lists",
-          "walk.items",
-          "walk.some",
-          "walk.inputs",
-          "walk.inputs.named_by",
-          "walk.failed_items",
-          "sentence.phrase.is"
-        ]
+        "rules": ["sentence.resolve.root", "sentence.some.walk", "walk.lists", "walk.items", "walk.some", "walk.inputs", "walk.inputs.named_by", "walk.failed_items", "sentence.phrase.is"]
       }
     ]
   },

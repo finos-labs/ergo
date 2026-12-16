@@ -60105,89 +60105,8 @@
     "cases": [
       {
         "description": "read as missing params, as they are everywhere else",
-        "input": {
-          "prs": [
-            {
-              "id": "p0",
-              "xs": [
-                {
-                  "k": "a"
-                }
-              ]
-            }
-          ]
-        },
+        "input": {"prs": [{"id": "p0", "xs": [{"k": "a"}]}]},
         "results": [
-          {
-            "cause": "unusable",
-            "check": "field",
-            "failures": [
-              {
-                "cause": "unusable",
-                "failures": [
-                  {
-                    "cause": "unusable",
-                    "failures": [],
-                    "inputs": [
-                      {
-                        "locations": [
-                          "$params:"
-                        ],
-                        "name": "$params.q named by m.k",
-                        "outcome": "unusable",
-                        "value": null
-                      }
-                    ],
-                    "kind": "item",
-                    "locations": [
-                      "/prs/0/xs/0"
-                    ],
-                    "message": "m is {\"k\": \"a\"}, which isn't text",
-                    "name": "item 1 of xs",
-                    "value": {
-                      "k": "a"
-                    }
-                  }
-                ],
-                "inputs": [],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/r/checks/field/assert"
-                ],
-                "message": "",
-                "name": "$params.q named by m.k is 1"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "$params:"
-                ],
-                "name": "$params.q",
-                "outcome": "absent",
-                "value": null
-              },
-              {
-                "locations": [
-                  "/prs/0/xs/0"
-                ],
-                "name": "xs[]",
-                "outcome": "usable",
-                "value": [
-                  {
-                    "k": "a"
-                  }
-                ]
-              }
-            ],
-            "message": "item 1 of xs: m is {\"k\": \"a\"}, which isn't text",
-            "passed": false,
-            "requirement": "r",
-            "subject": {
-              "id": "p0",
-              "type": "pr"
-            }
-          },
           {
             "cause": "absent",
             "check": "plain",
@@ -60246,169 +60165,24 @@
               "id": "p0",
               "type": "pr"
             }
-          },
-          {
-            "cause": "unusable",
-            "check": "whole",
-            "failures": [
-              {
-                "cause": "unusable",
-                "failures": [
-                  {
-                    "cause": "unusable",
-                    "failures": [],
-                    "inputs": [
-                      {
-                        "locations": [
-                          "$params:"
-                        ],
-                        "name": "$params named by m.k",
-                        "outcome": "unusable",
-                        "value": null
-                      }
-                    ],
-                    "kind": "item",
-                    "locations": [
-                      "/prs/0/xs/0"
-                    ],
-                    "message": "m is {\"k\": \"a\"}, which isn't text",
-                    "name": "item 1 of xs",
-                    "value": {
-                      "k": "a"
-                    }
-                  }
-                ],
-                "inputs": [],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/r/checks/whole/assert"
-                ],
-                "message": "",
-                "name": "$params named by m.k is 1"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "$params:"
-                ],
-                "name": "$params",
-                "outcome": "absent",
-                "value": null
-              },
-              {
-                "locations": [
-                  "/prs/0/xs/0"
-                ],
-                "name": "xs[]",
-                "outcome": "usable",
-                "value": [
-                  {
-                    "k": "a"
-                  }
-                ]
-              }
-            ],
-            "message": "item 1 of xs: m is {\"k\": \"a\"}, which isn't text",
-            "passed": false,
-            "requirement": "r",
-            "subject": {
-              "id": "p0",
-              "type": "pr"
-            }
           }
         ],
-        "rules": [
-          "path.start",
-          "for.roots",
-          "for.roots.item_names"
-        ]
+        "rules": ["path.start", "for.roots", "for.roots.item_names"]
       }
     ],
     "description": "params that are null, read by a key from the item",
     "params": null,
-    "policy": {
-      "ergo_spec": "{{spec}}",
-      "requirements": {
-        "r": {
-          "checks": {
-            "field": {
-              "assert": "$params.q named by m.k is 1",
-              "for": "every xs as m"
-            },
-            "plain": {
-              "assert": "$params named by k is 1"
-            },
-            "whole": {
-              "assert": "$params named by m.k is 1",
-              "for": "every xs as m"
-            }
-          },
-          "subject": "pr"
-        }
-      },
-      "subjects": {
-        "pr": {
-          "from": "prs",
-          "identified_by": "id"
-        }
-      }
-    }
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"plain": {"assert": "$params named by k is 1"}}, "subject": "pr"}}, "subjects": {"pr": {"from": "prs", "identified_by": "id"}}}
   },
   {
-    "description": "a key read from the item when the item is null or not text",
-    "policy": {
-      "ergo_spec": "{{spec}}",
-      "subjects": {
-        "pr": {
-          "from": "prs",
-          "identified_by": "id"
-        }
-      },
-      "requirements": {
-        "r": {
-          "subject": "pr",
-          "checks": {
-            "every": {
-              "for": "every xs as m",
-              "assert": "m.k named by m.k is 1"
-            },
-            "if_any": {
-              "for": "every xs, if any, as m",
-              "assert": "m.k named by m.k is 1"
-            },
-            "two": {
-              "for": "every xs as m",
-              "assert": [
-                "m is $params.l",
-                "m.v named by m.v is 1"
-              ]
-            }
-          }
-        }
-      }
-    },
+    "description": "a key read from the item at m.k when the item is null or when m.k isn't text",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "checks": {"every": {"for": "every xs as m", "assert": "x named by m.k is 1"}, "if_any": {"for": "every xs, if any, as m", "assert": "x named by m.k is 1"}, "two": {"for": "every xs as m", "assert": ["m is $params.l", "x named by m.v is 1"]}}}}},
     "params": {},
     "cases": [
       {
-        "description": "names the null item once, then the item that isn't text",
-        "rules": [
-          "for.named_by",
-          "for.failed_items"
-        ],
-        "input": {
-          "prs": [
-            {
-              "id": "p0",
-              "xs": [
-                null,
-                {
-                  "k": "a"
-                }
-              ]
-            }
-          ]
-        },
+        "description": "names the null item once, then the item whose key isn't text",
+        "rules": ["for.named_by", "for.failed_items", "sentence.path.dynamic.end"],
+        "input": {"prs": [{"id": "p0", "x": {"q": 1}, "xs": [null, {"k": 3, "v": 3}]}]},
         "results": [
           {
             "cause": "unusable",
@@ -60423,9 +60197,9 @@
                     "inputs": [
                       {
                         "locations": [
-                          "/prs/0/xs/0"
+                          "/prs/0/x"
                         ],
-                        "name": "m.k named by m.k",
+                        "name": "x named by m.k",
                         "outcome": "null",
                         "value": null
                       }
@@ -60444,9 +60218,9 @@
                     "inputs": [
                       {
                         "locations": [
-                          "/prs/0/xs/1/k"
+                          "/prs/0/x"
                         ],
-                        "name": "m.k named by m.k",
+                        "name": "x named by m.k",
                         "outcome": "unusable",
                         "value": null
                       }
@@ -60455,10 +60229,11 @@
                     "locations": [
                       "/prs/0/xs/1"
                     ],
-                    "message": "m is {\"k\": \"a\"}, which isn't text",
+                    "message": "m.k is 3, which isn't text",
                     "name": "item 2 of xs",
                     "value": {
-                      "k": "a"
+                      "k": 3,
+                      "v": 3
                     }
                   }
                 ],
@@ -60468,10 +60243,20 @@
                   "$policy:/requirements/r/checks/every/assert"
                 ],
                 "message": "",
-                "name": "m.k named by m.k is 1"
+                "name": "x named by m.k is 1"
               }
             ],
             "inputs": [
+              {
+                "locations": [
+                  "/prs/0/x"
+                ],
+                "name": "x",
+                "outcome": "usable",
+                "value": {
+                  "q": 1
+                }
+              },
               {
                 "locations": [
                   "/prs/0/xs/0",
@@ -60482,12 +60267,13 @@
                 "value": [
                   null,
                   {
-                    "k": "a"
+                    "k": 3,
+                    "v": 3
                   }
                 ]
               }
             ],
-            "message": "item 1 of xs: m is null; item 2 of xs: m is {\"k\": \"a\"}, which isn't text",
+            "message": "item 1 of xs: m is null; item 2 of xs: m.k is 3, which isn't text",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -60508,9 +60294,9 @@
                     "inputs": [
                       {
                         "locations": [
-                          "/prs/0/xs/0"
+                          "/prs/0/x"
                         ],
-                        "name": "m.k named by m.k",
+                        "name": "x named by m.k",
                         "outcome": "null",
                         "value": null
                       }
@@ -60529,9 +60315,9 @@
                     "inputs": [
                       {
                         "locations": [
-                          "/prs/0/xs/1/k"
+                          "/prs/0/x"
                         ],
-                        "name": "m.k named by m.k",
+                        "name": "x named by m.k",
                         "outcome": "unusable",
                         "value": null
                       }
@@ -60540,10 +60326,11 @@
                     "locations": [
                       "/prs/0/xs/1"
                     ],
-                    "message": "m is {\"k\": \"a\"}, which isn't text",
+                    "message": "m.k is 3, which isn't text",
                     "name": "item 2 of xs",
                     "value": {
-                      "k": "a"
+                      "k": 3,
+                      "v": 3
                     }
                   }
                 ],
@@ -60553,10 +60340,20 @@
                   "$policy:/requirements/r/checks/if_any/assert"
                 ],
                 "message": "",
-                "name": "m.k named by m.k is 1"
+                "name": "x named by m.k is 1"
               }
             ],
             "inputs": [
+              {
+                "locations": [
+                  "/prs/0/x"
+                ],
+                "name": "x",
+                "outcome": "usable",
+                "value": {
+                  "q": 1
+                }
+              },
               {
                 "locations": [
                   "/prs/0/xs/0",
@@ -60567,12 +60364,13 @@
                 "value": [
                   null,
                   {
-                    "k": "a"
+                    "k": 3,
+                    "v": 3
                   }
                 ]
               }
             ],
-            "message": "item 1 of xs: m is null; item 2 of xs: m is {\"k\": \"a\"}, which isn't text",
+            "message": "item 1 of xs: m is null; item 2 of xs: m.k is 3, which isn't text",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -60613,9 +60411,9 @@
                     "inputs": [
                       {
                         "locations": [
-                          "/prs/0/xs/0"
+                          "/prs/0/x"
                         ],
-                        "name": "m.v named by m.v",
+                        "name": "x named by m.v",
                         "outcome": "null",
                         "value": null
                       }
@@ -60634,9 +60432,9 @@
                     "inputs": [
                       {
                         "locations": [
-                          "/prs/0/xs/1"
+                          "/prs/0/x"
                         ],
-                        "name": "m.v named by m.v",
+                        "name": "x named by m.v",
                         "outcome": "unusable",
                         "value": null
                       }
@@ -60645,10 +60443,11 @@
                     "locations": [
                       "/prs/0/xs/1"
                     ],
-                    "message": "m is {\"k\": \"a\"}, which isn't text",
+                    "message": "m.v is 3, which isn't text",
                     "name": "item 2 of xs",
                     "value": {
-                      "k": "a"
+                      "k": 3,
+                      "v": 3
                     }
                   }
                 ],
@@ -60658,7 +60457,7 @@
                   "$policy:/requirements/r/checks/two/assert/1"
                 ],
                 "message": "",
-                "name": "m.v named by m.v is 1"
+                "name": "x named by m.v is 1"
               }
             ],
             "inputs": [
@@ -60672,6 +60471,16 @@
               },
               {
                 "locations": [
+                  "/prs/0/x"
+                ],
+                "name": "x",
+                "outcome": "usable",
+                "value": {
+                  "q": 1
+                }
+              },
+              {
+                "locations": [
                   "/prs/0/xs/0",
                   "/prs/0/xs/1"
                 ],
@@ -60680,12 +60489,13 @@
                 "value": [
                   null,
                   {
-                    "k": "a"
+                    "k": 3,
+                    "v": 3
                   }
                 ]
               }
             ],
-            "message": "$params.l is missing; item 1 of xs: m is null; item 2 of xs: m is {\"k\": \"a\"}, which isn't text",
+            "message": "$params.l is missing; item 1 of xs: m is null; item 2 of xs: m.v is 3, which isn't text",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -114529,20 +114339,8 @@
     "cases": [
       {
         "compliant": false,
-        "description": "fails as unusable when the key x isn't text, even with es empty, because the key is read before any item and before .k is looked at",
-        "input": {
-          "things": [
-            {
-              "es": [],
-              "id": "a",
-              "xs": [
-                {
-                  "k": 3
-                }
-              ]
-            }
-          ]
-        },
+        "description": "fails as unusable when the key x.k isn't text, even with es empty, because the key is read before any item",
+        "input": {"things": [{"es": [], "id": "a", "xs": [{"k": 3}]}]},
         "results": [
           {
             "cause": "unusable",
@@ -114565,7 +114363,7 @@
                     "locations": [
                       "/things/0/xs/0"
                     ],
-                    "message": "x is {\"k\": 3}, which isn't text",
+                    "message": "x.k is 3, which isn't text",
                     "name": "item 1 of xs",
                     "value": {
                       "k": 3
@@ -114601,7 +114399,7 @@
                 ]
               }
             ],
-            "message": "item 1 of xs: x is {\"k\": 3}, which isn't text",
+            "message": "item 1 of xs: x.k is 3, which isn't text",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -114610,45 +114408,11 @@
             }
           }
         ],
-        "rules": [
-          "for.named_by",
-          "for.roots",
-          "for.roots.earlier_alias",
-          "for.roots.phrases",
-          "for.try",
-          "for.pass",
-          "tally.whose",
-          "tally.inputs",
-          "for.failure_inputs",
-          "for.inputs",
-          "row.parts",
-          "sentence.resolve.clause",
-          "walk.items",
-          "walk.inputs"
-        ]
+        "rules": ["for.named_by", "for.roots", "for.roots.earlier_alias", "for.roots.phrases", "for.try", "for.pass", "tally.whose", "tally.inputs", "for.failure_inputs", "for.inputs", "row.parts", "sentence.resolve.clause", "walk.items", "walk.inputs", "sentence.path.dynamic.end"]
       }
     ],
     "description": "a named by key that is an alias of the for line is read before any item of the counted list, so it fails on an empty list too",
-    "policy": {
-      "ergo_spec": "{{spec}}",
-      "requirements": {
-        "r": {
-          "checks": {
-            "c": {
-              "assert": "count of es whose zz is m named by x.k is 0",
-              "for": "every xs as x"
-            }
-          },
-          "subject": "t"
-        }
-      },
-      "subjects": {
-        "t": {
-          "from": "things",
-          "identified_by": "id"
-        }
-      }
-    }
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"c": {"assert": "count of es whose zz is m named by x.k is 0", "for": "every xs as x"}}, "subject": "t"}}, "subjects": {"t": {"from": "things", "identified_by": "id"}}}
   },
   {
     "cases": [
@@ -120154,172 +119918,13 @@
   },
   {
     "description": "a count of or sum of whose whose or that can't decide an item, over a root read through a named by key, a parent or an earlier line's alias, in a sentence under a for line, reads the root once, before any item",
-    "policy": {
-      "ergo_spec": "{{spec}}",
-      "subjects": {
-        "t": {
-          "from": "ts",
-          "identified_by": "id",
-          "has": {
-            "p": "pd"
-          }
-        },
-        "pa": {
-          "from": "pas",
-          "identified_by": "id"
-        },
-        "c": {
-          "from": "every pa.ts",
-          "identified_by": "id"
-        }
-      },
-      "requirements": {
-        "r": {
-          "subject": "t",
-          "checks": {
-            "keyed": {
-              "for": "every xs, if any, as x",
-              "assert": "count of mm named by $params.key whose k is 1 is at most x.n"
-            },
-            "sum": {
-              "for": "every xs, if any, as x",
-              "assert": "sum of mm named by $params.key.k that is at least 1 is at most x.n"
-            },
-            "earlier": {
-              "for": "every ys as y, every xs, if any, as x",
-              "assert": "count of y.zw whose k is 1 is at most x.n"
-            }
-          }
-        },
-        "rc": {
-          "subject": "c",
-          "checks": {
-            "parent": {
-              "for": "every xs, if any, as x",
-              "assert": "count of pa.zw whose k is 1 is at most x.n"
-            }
-          }
-        }
-      }
-    },
-    "params": {
-      "key": "zw",
-      "zw": [
-        {
-          "k": 1
-        },
-        {
-          "k": "z"
-        }
-      ],
-      "zn": [
-        {
-          "k": 1
-        },
-        {}
-      ],
-      "l": [
-        1
-      ],
-      "n": 1
-    },
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "ts", "identified_by": "id", "has": {"p": "pd"}}, "pa": {"from": "pas", "identified_by": "id"}, "c": {"from": "every pa.ts", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"keyed": {"for": "every xs, if any, as x", "assert": "count of mm named by $params.key whose k is 1 is at most x.n"}, "earlier": {"for": "every ys as y, every xs, if any, as x", "assert": "count of y.zw whose k is 1 is at most x.n"}}}, "rc": {"subject": "c", "checks": {"parent": {"for": "every xs, if any, as x", "assert": "count of pa.zw whose k is 1 is at most x.n"}}}}},
+    "params": {"key": "zw", "zw": [{"k": 1}, {"k": "z"}], "zn": [{"k": 1}, {}], "l": [1], "n": 1},
     "cases": [
       {
         "description": "fails on an empty list with if any and says the items each count can't decide once, as it says them alone",
-        "rules": [
-          "for.roots",
-          "for.roots.message",
-          "for.roots.earlier_alias",
-          "for.roots.phrases",
-          "tally.whose",
-          "problems.same_path",
-          "problems.where_said"
-        ],
-        "input": {
-          "ts": [
-            {
-              "id": "a",
-              "xs": [],
-              "pd": {
-                "zw": [
-                  {
-                    "k": 1
-                  },
-                  {
-                    "k": "z"
-                  }
-                ]
-              },
-              "mm": {
-                "zw": [
-                  {
-                    "k": 1
-                  },
-                  {
-                    "k": "z"
-                  }
-                ]
-              },
-              "zw": [
-                {
-                  "k": 1
-                },
-                {
-                  "k": "z"
-                }
-              ],
-              "zv": [
-                {
-                  "k": 1
-                },
-                {
-                  "k": {
-                    "a": 1
-                  }
-                }
-              ],
-              "ys": [
-                {
-                  "zw": [
-                    {
-                      "k": 1
-                    },
-                    {
-                      "k": "z"
-                    }
-                  ]
-                }
-              ]
-            }
-          ],
-          "zw": [
-            {
-              "k": 1
-            },
-            {
-              "k": "z"
-            }
-          ],
-          "pas": [
-            {
-              "id": "P",
-              "zw": [
-                {
-                  "k": 1
-                },
-                {
-                  "k": "z"
-                }
-              ],
-              "ts": [
-                {
-                  "id": "c1",
-                  "xs": []
-                }
-              ]
-            }
-          ]
-        },
+        "rules": ["for.roots", "for.roots.message", "for.roots.earlier_alias", "for.roots.phrases", "tally.whose", "problems.same_path", "problems.where_said"],
+        "input": {"ts": [{"id": "a", "xs": [], "pd": {"zw": [{"k": 1}, {"k": "z"}]}, "mm": {"zw": [{"k": 1}, {"k": "z"}]}, "zw": [{"k": 1}, {"k": "z"}], "zv": [{"k": 1}, {"k": {"a": 1}}], "ys": [{"zw": [{"k": 1}, {"k": "z"}]}]}], "zw": [{"k": 1}, {"k": "z"}], "pas": [{"id": "P", "zw": [{"k": 1}, {"k": "z"}], "ts": [{"id": "c1", "xs": []}]}]},
         "results": [
           {
             "cause": "unusable",
@@ -120463,91 +120068,6 @@
           },
           {
             "cause": "unusable",
-            "check": "sum",
-            "failures": [
-              {
-                "cause": "unusable",
-                "failures": [
-                  {
-                    "cause": "unusable",
-                    "failures": [],
-                    "inputs": [
-                      {
-                        "locations": [
-                          "/ts/0/mm/zw/1/k"
-                        ],
-                        "name": "mm.zw[1].k",
-                        "outcome": "unusable",
-                        "value": "z"
-                      }
-                    ],
-                    "kind": "item",
-                    "locations": [
-                      "/ts/0/mm/zw/1"
-                    ],
-                    "message": "k is \"z\", which isn't a number",
-                    "name": "item 2 of mm.zw",
-                    "value": {
-                      "k": "z"
-                    }
-                  }
-                ],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/ts/0/mm/zw/0/k",
-                      "/ts/0/mm/zw/1/k"
-                    ],
-                    "name": "sum of mm named by $params.key.k that is at least 1",
-                    "value": null
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/r/checks/sum/assert"
-                ],
-                "message": "",
-                "name": "sum of mm named by $params.key.k that is at least 1 is at most x.n"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/ts/0/mm/zw/0/k",
-                  "/ts/0/mm/zw/1/k"
-                ],
-                "name": "mm named by $params.key[].k",
-                "outcome": "usable",
-                "value": [
-                  1,
-                  "z"
-                ]
-              },
-              {
-                "locations": [
-                  "/ts/0/mm/zw/0/k",
-                  "/ts/0/mm/zw/1/k"
-                ],
-                "name": "sum of mm named by $params.key.k that is at least 1",
-                "value": null
-              },
-              {
-                "locations": [],
-                "name": "xs[]",
-                "outcome": "usable",
-                "value": []
-              }
-            ],
-            "message": "item 2 of mm.zw: k is \"z\", which isn't a number",
-            "passed": false,
-            "requirement": "r",
-            "subject": {
-              "id": "a",
-              "type": "t"
-            }
-          },
-          {
-            "cause": "unusable",
             "check": "parent",
             "failures": [
               {
@@ -120642,114 +120162,8 @@
       },
       {
         "description": "with two items, says the items each count can't decide once, with no item of the line in front",
-        "rules": [
-          "for.roots",
-          "for.roots.message",
-          "for.roots.earlier_alias",
-          "for.roots.phrases",
-          "tally.whose",
-          "problems.same_path",
-          "problems.where_said"
-        ],
-        "input": {
-          "ts": [
-            {
-              "id": "a",
-              "xs": [
-                {
-                  "n": 5
-                },
-                {
-                  "n": 6
-                }
-              ],
-              "pd": {
-                "zw": [
-                  {
-                    "k": 1
-                  },
-                  {
-                    "k": "z"
-                  }
-                ]
-              },
-              "mm": {
-                "zw": [
-                  {
-                    "k": 1
-                  },
-                  {
-                    "k": "z"
-                  }
-                ]
-              },
-              "zw": [
-                {
-                  "k": 1
-                },
-                {
-                  "k": "z"
-                }
-              ],
-              "zv": [
-                {
-                  "k": 1
-                },
-                {
-                  "k": {
-                    "a": 1
-                  }
-                }
-              ],
-              "ys": [
-                {
-                  "zw": [
-                    {
-                      "k": 1
-                    },
-                    {
-                      "k": "z"
-                    }
-                  ]
-                }
-              ]
-            }
-          ],
-          "zw": [
-            {
-              "k": 1
-            },
-            {
-              "k": "z"
-            }
-          ],
-          "pas": [
-            {
-              "id": "P",
-              "zw": [
-                {
-                  "k": 1
-                },
-                {
-                  "k": "z"
-                }
-              ],
-              "ts": [
-                {
-                  "id": "c1",
-                  "xs": [
-                    {
-                      "n": 5
-                    },
-                    {
-                      "n": 6
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        },
+        "rules": ["for.roots", "for.roots.message", "for.roots.earlier_alias", "for.roots.phrases", "tally.whose", "problems.same_path", "problems.where_said"],
+        "input": {"ts": [{"id": "a", "xs": [{"n": 5}, {"n": 6}], "pd": {"zw": [{"k": 1}, {"k": "z"}]}, "mm": {"zw": [{"k": 1}, {"k": "z"}]}, "zw": [{"k": 1}, {"k": "z"}], "zv": [{"k": 1}, {"k": {"a": 1}}], "ys": [{"zw": [{"k": 1}, {"k": "z"}]}]}], "zw": [{"k": 1}, {"k": "z"}], "pas": [{"id": "P", "zw": [{"k": 1}, {"k": "z"}], "ts": [{"id": "c1", "xs": [{"n": 5}, {"n": 6}]}]}]},
         "results": [
           {
             "cause": "unusable",
@@ -121002,101 +120416,6 @@
                     "k": "z"
                   }
                 ]
-              },
-              {
-                "locations": [
-                  "/ts/0/xs/0",
-                  "/ts/0/xs/1"
-                ],
-                "name": "xs[]",
-                "outcome": "usable",
-                "value": [
-                  {
-                    "n": 5
-                  },
-                  {
-                    "n": 6
-                  }
-                ]
-              }
-            ],
-            "message": "item 2 of mm.zw: k is \"z\", which isn't a number",
-            "passed": false,
-            "requirement": "r",
-            "subject": {
-              "id": "a",
-              "type": "t"
-            }
-          },
-          {
-            "cause": "unusable",
-            "check": "sum",
-            "failures": [
-              {
-                "cause": "unusable",
-                "failures": [
-                  {
-                    "cause": "unusable",
-                    "failures": [],
-                    "inputs": [
-                      {
-                        "locations": [
-                          "/ts/0/mm/zw/1/k"
-                        ],
-                        "name": "mm.zw[1].k",
-                        "outcome": "unusable",
-                        "value": "z"
-                      }
-                    ],
-                    "kind": "item",
-                    "locations": [
-                      "/ts/0/mm/zw/1"
-                    ],
-                    "message": "k is \"z\", which isn't a number",
-                    "name": "item 2 of mm.zw",
-                    "value": {
-                      "k": "z"
-                    }
-                  }
-                ],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/ts/0/mm/zw/0/k",
-                      "/ts/0/mm/zw/1/k"
-                    ],
-                    "name": "sum of mm named by $params.key.k that is at least 1",
-                    "value": null
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/r/checks/sum/assert"
-                ],
-                "message": "",
-                "name": "sum of mm named by $params.key.k that is at least 1 is at most x.n"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/ts/0/mm/zw/0/k",
-                  "/ts/0/mm/zw/1/k"
-                ],
-                "name": "mm named by $params.key[].k",
-                "outcome": "usable",
-                "value": [
-                  1,
-                  "z"
-                ]
-              },
-              {
-                "locations": [
-                  "/ts/0/mm/zw/0/k",
-                  "/ts/0/mm/zw/1/k"
-                ],
-                "name": "sum of mm named by $params.key.k that is at least 1",
-                "value": null
               },
               {
                 "locations": [
@@ -123019,310 +122338,46 @@
   {
     "cases": [
       {
-        "description": "fails as unusable with the item of ys in front when y is 3, though the whose of xs leaves no item",
-        "input": {
-          "ts": [
-            {
-              "id": "a",
-              "xs": [
-                {
-                  "v": 2
-                }
-              ],
-              "ys": [
-                3
-              ],
-              "zw": [
-                {
-                  "k": 1
-                }
-              ]
-            }
-          ]
-        },
+        "description": "is written wrong with the problem of the key as written after the first named by, whatever the input and the params hold",
+        "rules": ["sentence.path.dynamic.nested", "sentence.path.dynamic"],
+        "input": {"ts": [{"id": "a", "xs": [{"v": 2}], "ys": [3], "zw": [{"k": 1}]}]},
         "results": [
           {
-            "cause": "unusable",
-            "check": "earlier",
-            "failures": [
-              {
-                "cause": "unusable",
-                "failures": [],
-                "inputs": [],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/r/checks/earlier/assert"
-                ],
-                "message": "item 1 of ys: y is 3, which isn't text",
-                "name": "count of zw.k that is in $params.m named by y named by x is at most 5"
-              }
-            ],
+            "cause": "value",
+            "check": "$well_formed",
             "inputs": [
               {
-                "locations": [
-                  "/ts/0/xs/0"
-                ],
-                "name": "xs[]",
-                "outcome": "usable",
-                "value": [
-                  {
-                    "v": 2
-                  }
-                ]
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
               },
               {
-                "locations": [
-                  "/ts/0/ys/0"
-                ],
-                "name": "ys[]",
-                "outcome": "usable",
-                "value": [
-                  3
-                ]
+                "locations": [],
+                "name": "require",
+                "value": "every"
               },
               {
-                "locations": [
-                  "/ts/0/zw/0/k"
-                ],
-                "name": "zw[].k",
-                "outcome": "usable",
+                "locations": [],
+                "name": "checks.earlier",
                 "value": [
-                  1
+                  "named by y named by x: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\""
                 ]
               }
             ],
-            "message": "item 1 of ys: y is 3, which isn't text",
+            "message": "checks.earlier: named by y named by x: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
             "passed": false,
             "requirement": "r",
             "subject": {
-              "id": "a",
+              "id": null,
               "type": "t"
             }
           }
-        ],
-        "rules": [
-          "for.pass",
-          "for.if_any",
-          "for.roots",
-          "for.roots.earlier_alias",
-          "for.roots.phrases"
-        ]
-      },
-      {
-        "description": "fails as null with the item of ys in front when y is null, though the whose of xs leaves no item",
-        "input": {
-          "ts": [
-            {
-              "id": "a",
-              "xs": [
-                {
-                  "v": 2
-                }
-              ],
-              "ys": [
-                null
-              ],
-              "zw": [
-                {
-                  "k": 1
-                }
-              ]
-            }
-          ]
-        },
-        "results": [
-          {
-            "cause": "null",
-            "check": "earlier",
-            "failures": [
-              {
-                "cause": "null",
-                "failures": [],
-                "inputs": [],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/r/checks/earlier/assert"
-                ],
-                "message": "item 1 of ys: y is null",
-                "name": "count of zw.k that is in $params.m named by y named by x is at most 5"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/ts/0/xs/0"
-                ],
-                "name": "xs[]",
-                "outcome": "usable",
-                "value": [
-                  {
-                    "v": 2
-                  }
-                ]
-              },
-              {
-                "locations": [
-                  "/ts/0/ys/0"
-                ],
-                "name": "ys[]",
-                "outcome": "usable",
-                "value": [
-                  null
-                ]
-              },
-              {
-                "locations": [
-                  "/ts/0/zw/0/k"
-                ],
-                "name": "zw[].k",
-                "outcome": "usable",
-                "value": [
-                  1
-                ]
-              }
-            ],
-            "message": "item 1 of ys: y is null",
-            "passed": false,
-            "requirement": "r",
-            "subject": {
-              "id": "a",
-              "type": "t"
-            }
-          }
-        ],
-        "rules": [
-          "for.pass",
-          "for.if_any",
-          "for.roots",
-          "for.roots.earlier_alias",
-          "for.roots.phrases"
-        ]
-      },
-      {
-        "description": "fails as unusable with the item of ys in front when y is an object, though the whose of xs leaves no item",
-        "input": {
-          "ts": [
-            {
-              "id": "a",
-              "xs": [
-                {
-                  "v": 2
-                }
-              ],
-              "ys": [
-                {
-                  "o": 1
-                }
-              ],
-              "zw": [
-                {
-                  "k": 1
-                }
-              ]
-            }
-          ]
-        },
-        "results": [
-          {
-            "cause": "unusable",
-            "check": "earlier",
-            "failures": [
-              {
-                "cause": "unusable",
-                "failures": [],
-                "inputs": [],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/r/checks/earlier/assert"
-                ],
-                "message": "item 1 of ys: y is {\"o\": 1}, which isn't text",
-                "name": "count of zw.k that is in $params.m named by y named by x is at most 5"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/ts/0/xs/0"
-                ],
-                "name": "xs[]",
-                "outcome": "usable",
-                "value": [
-                  {
-                    "v": 2
-                  }
-                ]
-              },
-              {
-                "locations": [
-                  "/ts/0/ys/0"
-                ],
-                "name": "ys[]",
-                "outcome": "usable",
-                "value": [
-                  {
-                    "o": 1
-                  }
-                ]
-              },
-              {
-                "locations": [
-                  "/ts/0/zw/0/k"
-                ],
-                "name": "zw[].k",
-                "outcome": "usable",
-                "value": [
-                  1
-                ]
-              }
-            ],
-            "message": "item 1 of ys: y is {\"o\": 1}, which isn't text",
-            "passed": false,
-            "requirement": "r",
-            "subject": {
-              "id": "a",
-              "type": "t"
-            }
-          }
-        ],
-        "rules": [
-          "for.pass",
-          "for.if_any",
-          "for.roots",
-          "for.roots.earlier_alias",
-          "for.roots.phrases"
         ]
       }
     ],
-    "description": "an earlier line's alias read as a named by key that isn't text, under a second for line with if any whose whose leaves no item, fails the check, as with no item in the list",
-    "params": {
-      "m": {
-        "a": {
-          "a": [
-            1
-          ]
-        }
-      }
-    },
-    "policy": {
-      "ergo_spec": "{{spec}}",
-      "requirements": {
-        "r": {
-          "checks": {
-            "earlier": {
-              "assert": "count of zw.k that is in $params.m named by y named by x is at most 5",
-              "for": "every ys as y, every xs whose v is 1, if any, as x"
-            }
-          },
-          "subject": "t"
-        }
-      },
-      "subjects": {
-        "t": {
-          "from": "ts",
-          "identified_by": "id"
-        }
-      }
-    }
+    "description": "an earlier line's alias read as a named by key that isn't text, under a second for line with if any whose whose leaves no item, fails the check, as with no item in the list, is written wrong, because a key can't hold another named by",
+    "params": {"m": {"a": {"a": [1]}}},
+    "policy": {"ergo_spec": "{{spec}}", "requirements": {"r": {"checks": {"earlier": {"assert": "count of zw.k that is in $params.m named by y named by x is at most 5", "for": "every ys as y, every xs whose v is 1, if any, as x"}}, "subject": "t"}}, "subjects": {"t": {"from": "ts", "identified_by": "id"}}}
   },
   {
     "description": "first of and last of sorted by a field alphabetically, ignoring case, surrounding spaces or both",
