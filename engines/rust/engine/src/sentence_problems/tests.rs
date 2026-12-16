@@ -262,3 +262,26 @@ fn a_subject_identified_by_its_x_names_what_an_id_takes_after_its() {
         ["location", "named", "position", "value"]
     );
 }
+
+#[test]
+fn each_check_and_for_line_of_the_policy_is_read_once_and_handed_out_as_it_was_read() {
+    let policy = json!({"requirements": {
+        "r": {"checks": {"c": {"for": "every xs as x", "assert": ["x exists", "x is at lest 2"]}}},
+        "s": {"checks": {"d": "x exists"}}
+    }});
+    let mut parsed = Parsed::of(&policy);
+    let mut checks: Vec<&str> = parsed.checks.keys().copied().collect();
+    checks.sort_unstable();
+    assert_eq!(checks, ["x exists", "x is at lest 2"]);
+    assert_eq!(parsed.fors.keys().collect::<Vec<_>>(), [&"every xs as x"]);
+    parsed.checks.insert("x exists", s::parse_check("y exists"));
+    parsed
+        .fors
+        .insert("every xs as x", s::parse_for("every ys as y"));
+    assert_eq!(parsed.check("x exists"), s::parse_check("y exists"));
+    assert_eq!(
+        parsed.for_line("every xs as x"),
+        s::parse_for("every ys as y")
+    );
+    assert_eq!(parsed.check("z exists"), s::parse_check("z exists"));
+}

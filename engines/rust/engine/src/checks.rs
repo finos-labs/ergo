@@ -6,6 +6,7 @@ use crate::path::{self, Ctx, Located, Location, Path};
 use crate::policy::{Form, OptionLines, Policy, Requirement, SubjectName};
 use crate::reading::Reading;
 use crate::report::written_expression;
+use crate::sentence_problems::Parsed;
 use ergo_policy_sentences as s;
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
@@ -40,6 +41,7 @@ struct Lines {
 }
 
 fn read_lines(
+    sentences: &Parsed,
     lines: &[&str],
     prefix: &str,
     aliases: &[&str],
@@ -54,7 +56,7 @@ fn read_lines(
         } else {
             prefix.to_string()
         };
-        match s::parse_check(line) {
+        match sentences.check(line) {
             Ok(tree) => {
                 let found = s::check_problems(&tree, aliases);
                 let only_self = found == s::check_self_problems(&tree, aliases);
@@ -117,9 +119,10 @@ fn read_one(
     check: &crate::policy::Check,
     scope: &Scope,
     reading: &Reading,
+    sentences: &Parsed,
     subject: Option<&str>,
 ) -> CheckRead {
-    let read = read_form(check, scope, reading, subject);
+    let read = read_form(check, scope, reading, sentences, subject);
     if check
         .problems
         .iter()
@@ -138,6 +141,7 @@ fn read_form(
     check: &crate::policy::Check,
     scope: &Scope,
     reading: &Reading,
+    sentences: &Parsed,
     subject: Option<&str>,
 ) -> CheckRead {
     let written = written_expression(check);
@@ -169,7 +173,7 @@ fn read_form(
     };
     match &check.form {
         Form::Line(text) => {
-            let lines = read_lines(&[text.as_str()], "", &aliases, &mut problems);
+            let lines = read_lines(sentences, &[text.as_str()], "", &aliases, &mut problems);
             let plan = lowered_plan(&lines.trees, &lines.places, scope, &aliases, &mut problems);
             if !lines.ok || !problems.is_empty() {
                 return wrong(problems);
@@ -189,7 +193,7 @@ fn read_form(
             let mut for_tree = None;
             let mut for_ok = true;
             if let Some(text) = for_line {
-                match s::parse_for(text) {
+                match sentences.for_line(text) {
                     Ok(tree) => {
                         for problem in s::for_problems(&tree, &aliases) {
                             problems.insert(format!("for: {problem}"));
@@ -218,7 +222,7 @@ fn read_form(
                 }
             }
             let name_refs: Vec<&str> = names.iter().map(String::as_str).collect();
-            let parsed = read_lines(&texts, "", &name_refs, &mut problems);
+            let parsed = read_lines(sentences, &texts, "", &name_refs, &mut problems);
             match for_tree {
                 None => {
                     let plan = lowered_plan(
@@ -294,6 +298,7 @@ fn read_form(
                             continue;
                         }
                         let found = read_lines(
+                            sentences,
                             &texts,
                             &format!("option {option}: "),
                             &aliases,
@@ -358,7 +363,11 @@ fn with_subject(problem: String, written: Option<&str>) -> String {
     }
 }
 
-pub fn read_checks(reading: &Reading, requirement: &Requirement) -> BTreeMap<String, CheckRead> {
+pub fn read_checks(
+    reading: &Reading,
+    sentences: &Parsed,
+    requirement: &Requirement,
+) -> BTreeMap<String, CheckRead> {
     let subject = match &requirement.subject {
         SubjectName::Named(name) => Some(name.as_str()),
         _ => None,
@@ -374,7 +383,7 @@ pub fn read_checks(reading: &Reading, requirement: &Requirement) -> BTreeMap<Str
         .checks
         .iter()
         .map(|(check_name, check)| {
-            let mut read = read_one(check, &scope, reading, subject);
+            let mut read = read_one(check, &scope, reading, sentences, subject);
             read.problems = read
                 .problems
                 .into_iter()
@@ -387,12 +396,13 @@ pub fn read_checks(reading: &Reading, requirement: &Requirement) -> BTreeMap<Str
 
 pub fn read_all(
     reading: &Reading,
+    sentences: &Parsed,
     policy: &Policy,
 ) -> BTreeMap<String, BTreeMap<String, CheckRead>> {
     policy
         .requirements
         .iter()
-        .map(|(name, requirement)| (name.clone(), read_checks(reading, requirement)))
+        .map(|(name, requirement)| (name.clone(), read_checks(reading, sentences, requirement)))
         .collect()
 }
 

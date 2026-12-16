@@ -90,7 +90,13 @@ fn extra_problems_reach_the_report() {
     let mut problems = Problems::new();
     policy::add_problem(&mut problems, "checks.c".to_string(), "doesn't parse");
     let extra = BTreeMap::from([("s".to_string(), problems)]);
-    let report = report_with(&json!({}), &policy, &Value::Null, &extra);
+    let report = report_with(
+        &json!({}),
+        &policy,
+        &Value::Null,
+        &extra,
+        &Parsed::default(),
+    );
     assert_eq!(
         report["results"][0]["inputs"][2]["value"],
         json!(["doesn't parse"])

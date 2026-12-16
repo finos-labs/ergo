@@ -52,6 +52,7 @@ pub mod yaml;
 use policy::{Policy, Problems};
 pub use policy::{SPEC, ergo_spec_problem, unknown_fields};
 use report::Evaluation;
+use sentence_problems::Parsed;
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -60,10 +61,11 @@ fn report_with(
     policy: &Value,
     params: &Value,
     extra_problems: &BTreeMap<String, Problems>,
+    sentences: &Parsed,
 ) -> Value {
     let read = Policy::read(policy);
     let reading = reading::Reading::of(&read);
-    let checks = checks::read_all(&reading, &read);
+    let checks = checks::read_all(&reading, sentences, &read);
     let evaluations: BTreeMap<String, Evaluation> = read
         .requirements
         .iter()
@@ -114,7 +116,34 @@ fn sort_and_make_plain(value: &mut Value) {
 /// params always give the same report, byte for byte, whatever order the
 /// policy was written in.
 pub fn report(input: &Value, policy: &Value, params: &Value) -> Value {
-    report_with(input, policy, params, &BTreeMap::new())
+    report_with(input, policy, params, &BTreeMap::new(), &Parsed::default())
+}
+
+/// Builds the report for `policy` applied to `input`, as [`report`] does, and lists the sentences of `policy` that don't read, as [`sentence_problems`] does.
+///
+/// Each check and each `for` line is read once, for both. Call it when you need both lists, as an editor does while the policy is written.
+///
+/// ```
+/// use ergo_policy_engine::{SPEC, report, report_and_sentence_problems, sentence_problems};
+/// use serde_json::json;
+///
+/// let policy = json!({
+///     "ergo_spec": SPEC,
+///     "subjects": {"deployment": {"from": "deployments"}},
+///     "requirements": {"approved": {"subject": "deployment", "checks": {"c": "approvals is at lest 2"}}}
+/// });
+/// let (built, said) = report_and_sentence_problems(&json!({}), &policy, &json!({}));
+/// assert_eq!(built, report(&json!({}), &policy, &json!({})));
+/// assert_eq!(said, sentence_problems(&policy));
+/// ```
+pub fn report_and_sentence_problems(
+    input: &Value,
+    policy: &Value,
+    params: &Value,
+) -> (Value, Value) {
+    let sentences = Parsed::of(policy);
+    let built = report_with(input, policy, params, &BTreeMap::new(), &sentences);
+    (built, sentences.into_problems())
 }
 
 /// Lists each sentence of `policy` that doesn't read, with where the reading stopped.

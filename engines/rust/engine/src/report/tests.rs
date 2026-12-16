@@ -1104,7 +1104,11 @@ fn full_report() -> Value {
             requirement: &requirement,
             extra: &Problems::new(),
         },
-        &crate::checks::read_checks(&reading, &requirement),
+        &crate::checks::read_checks(
+            &reading,
+            &crate::sentence_problems::Parsed::default(),
+            &requirement,
+        ),
         &Value::Null,
         &Value::Null,
     );

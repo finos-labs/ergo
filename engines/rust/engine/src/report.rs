@@ -804,7 +804,11 @@ pub fn assemble(
     assemble_with(
         policy,
         &reading,
-        &crate::checks::read_all(&reading, policy),
+        &crate::checks::read_all(
+            &reading,
+            &crate::sentence_problems::Parsed::default(),
+            policy,
+        ),
         extra,
         evaluations,
         &Value::Null,
