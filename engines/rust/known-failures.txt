@@ -472,8 +472,6 @@ named_by_key / a key from $params that is null, after named by (key $params.a.b:
 named_by_key / a key from $params that is text, after named by (key $params.a.b: first name is text) / fails as unusable in an every, a count, a followed by piece, brackets and a for line
 named_by_key / a key the params don't have, after named by (key $params.a.b: first name missing) / fails as absent in an every, a count, a followed by piece, brackets and a for line
 named_by_key / a key the params don't have, after named by (key $params.a.b: last name missing) / fails as absent in an every, a count, a followed by piece, brackets and a for line
-named_by_key / the subject's name and a position in brackets as a named by key inside a whose reads the item at that position of the subject / fails as unusable when the subject isn't a list, because a position needs a list
-named_by_key / the subject's name and a position in brackets as a named by key inside a whose reads the item at that position of the subject / passes when the subject is a list and the key its first item names holds the v of one test
 parts / a count of or sum of a parent's part on the right side of a whose, alone and in a plus / counts the parent's part, not the parent's field of the same name, so a part with too many items fails
 parts / a param on the right side of a whose with plus / reads the param, and not the item's own field of the same name
 parts / the same check written with an alias and with the path it stands for / gives the same rows when the part is missing, null or a string
