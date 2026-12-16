@@ -1160,590 +1160,6 @@
     ]
   },
   {
-    "description": "a key that is a path of two names read from the subject, a field and a key of it",
-    "policy": {
-      "ergo_spec": "{{spec}}",
-      "subjects": {
-        "thing": {
-          "from": "things",
-          "identified_by": "id"
-        }
-      },
-      "requirements": {
-        "s": {
-          "subject": "thing",
-          "checks": {
-            "c": "values named by cfg.key is 5"
-          }
-        }
-      }
-    },
-    "cases": [
-      {
-        "description": "reads the key cfg.key holds, and shows cfg.key too",
-        "rules": [
-          "sentence.path.dynamic",
-          "sentence.path.dynamic.end",
-          "path.ref_step",
-          "name.ref_step",
-          "value.refs",
-          "path.field_step"
-        ],
-        "input": {
-          "things": [
-            {
-              "id": "t1",
-              "cfg": {
-                "key": "k1"
-              },
-              "values": {
-                "k1": 5
-              }
-            }
-          ]
-        },
-        "results": [
-          {
-            "cause": "satisfied",
-            "check": "c",
-            "inputs": [
-              {
-                "locations": [
-                  "/things/0/values/k1"
-                ],
-                "name": "values named by cfg.key",
-                "value": 5
-              },
-              {
-                "locations": [
-                  "/things/0/cfg/key"
-                ],
-                "name": "cfg.key",
-                "value": "k1"
-              }
-            ],
-            "passed": true,
-            "requirement": "s",
-            "subject": {
-              "id": "t1",
-              "type": "thing"
-            }
-          }
-        ]
-      },
-      {
-        "description": "fails as value, and says the key, when the key it holds names another value",
-        "rules": [
-          "sentence.path.dynamic",
-          "sentence.path.dynamic.end",
-          "path.ref_step",
-          "name.ref_step",
-          "value.refs",
-          "path.field_step"
-        ],
-        "input": {
-          "things": [
-            {
-              "id": "t1",
-              "cfg": {
-                "key": "k1"
-              },
-              "values": {
-                "k1": 6
-              }
-            }
-          ]
-        },
-        "results": [
-          {
-            "cause": "value",
-            "check": "c",
-            "failures": [
-              {
-                "cause": "value",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/things/0/values/k1"
-                    ],
-                    "name": "values named by cfg.key",
-                    "value": 6,
-                    "outcome": "usable"
-                  },
-                  {
-                    "locations": [
-                      "/things/0/cfg/key"
-                    ],
-                    "name": "cfg.key",
-                    "value": "k1",
-                    "outcome": "usable"
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/s/checks/c"
-                ],
-                "message": "values named by cfg.key is 6, and cfg.key is \"k1\"",
-                "name": "values named by cfg.key is 5"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/things/0/values/k1"
-                ],
-                "name": "values named by cfg.key",
-                "value": 6,
-                "outcome": "usable"
-              },
-              {
-                "locations": [
-                  "/things/0/cfg/key"
-                ],
-                "name": "cfg.key",
-                "value": "k1",
-                "outcome": "usable"
-              }
-            ],
-            "message": "values named by cfg.key is 6, and cfg.key is \"k1\"",
-            "passed": false,
-            "requirement": "s",
-            "subject": {
-              "id": "t1",
-              "type": "thing"
-            }
-          }
-        ]
-      },
-      {
-        "description": "fails as absent when values has no such key, naming the values",
-        "rules": [
-          "sentence.path.dynamic",
-          "sentence.path.dynamic.end",
-          "path.ref_step",
-          "name.ref_step",
-          "value.refs",
-          "path.field_step",
-          "path.absent"
-        ],
-        "input": {
-          "things": [
-            {
-              "id": "t1",
-              "cfg": {
-                "key": "zz"
-              },
-              "values": {
-                "k1": 5
-              }
-            }
-          ]
-        },
-        "results": [
-          {
-            "cause": "absent",
-            "check": "c",
-            "failures": [
-              {
-                "cause": "absent",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/things/0/values"
-                    ],
-                    "name": "values named by cfg.key",
-                    "value": null,
-                    "outcome": "absent"
-                  },
-                  {
-                    "locations": [
-                      "/things/0/cfg/key"
-                    ],
-                    "name": "cfg.key",
-                    "value": "zz",
-                    "outcome": "usable"
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/s/checks/c"
-                ],
-                "message": "values named by cfg.key is missing",
-                "name": "values named by cfg.key is 5"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/things/0/values"
-                ],
-                "name": "values named by cfg.key",
-                "value": null,
-                "outcome": "absent"
-              },
-              {
-                "locations": [
-                  "/things/0/cfg/key"
-                ],
-                "name": "cfg.key",
-                "value": "zz",
-                "outcome": "usable"
-              }
-            ],
-            "message": "values named by cfg.key is missing",
-            "passed": false,
-            "requirement": "s",
-            "subject": {
-              "id": "t1",
-              "type": "thing"
-            }
-          }
-        ]
-      },
-      {
-        "description": "fails as absent when cfg has no key",
-        "rules": [
-          "sentence.path.dynamic",
-          "sentence.path.dynamic.end",
-          "path.ref_step",
-          "name.ref_step",
-          "value.refs",
-          "path.field_step",
-          "path.absent"
-        ],
-        "input": {
-          "things": [
-            {
-              "id": "t1",
-              "cfg": {},
-              "values": {
-                "k1": 5
-              }
-            }
-          ]
-        },
-        "results": [
-          {
-            "cause": "absent",
-            "check": "c",
-            "failures": [
-              {
-                "cause": "absent",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/things/0/values"
-                    ],
-                    "name": "values named by cfg.key",
-                    "value": null,
-                    "outcome": "absent"
-                  },
-                  {
-                    "locations": [
-                      "/things/0/cfg"
-                    ],
-                    "name": "cfg.key",
-                    "value": null,
-                    "outcome": "absent"
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/s/checks/c"
-                ],
-                "message": "cfg.key is missing",
-                "name": "values named by cfg.key is 5"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/things/0/values"
-                ],
-                "name": "values named by cfg.key",
-                "value": null,
-                "outcome": "absent"
-              },
-              {
-                "locations": [
-                  "/things/0/cfg"
-                ],
-                "name": "cfg.key",
-                "value": null,
-                "outcome": "absent"
-              }
-            ],
-            "message": "cfg.key is missing",
-            "passed": false,
-            "requirement": "s",
-            "subject": {
-              "id": "t1",
-              "type": "thing"
-            }
-          }
-        ]
-      },
-      {
-        "description": "fails as null when cfg.key is null",
-        "rules": [
-          "sentence.path.dynamic",
-          "sentence.path.dynamic.end",
-          "path.ref_step",
-          "name.ref_step",
-          "value.refs",
-          "path.field_step",
-          "path.null"
-        ],
-        "input": {
-          "things": [
-            {
-              "id": "t1",
-              "cfg": {
-                "key": null
-              },
-              "values": {
-                "k1": 5
-              }
-            }
-          ]
-        },
-        "results": [
-          {
-            "cause": "null",
-            "check": "c",
-            "failures": [
-              {
-                "cause": "null",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/things/0/values"
-                    ],
-                    "name": "values named by cfg.key",
-                    "value": null,
-                    "outcome": "null"
-                  },
-                  {
-                    "locations": [
-                      "/things/0/cfg/key"
-                    ],
-                    "name": "cfg.key",
-                    "value": null,
-                    "outcome": "null"
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/s/checks/c"
-                ],
-                "message": "cfg.key is null",
-                "name": "values named by cfg.key is 5"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/things/0/values"
-                ],
-                "name": "values named by cfg.key",
-                "value": null,
-                "outcome": "null"
-              },
-              {
-                "locations": [
-                  "/things/0/cfg/key"
-                ],
-                "name": "cfg.key",
-                "value": null,
-                "outcome": "null"
-              }
-            ],
-            "message": "cfg.key is null",
-            "passed": false,
-            "requirement": "s",
-            "subject": {
-              "id": "t1",
-              "type": "thing"
-            }
-          }
-        ]
-      },
-      {
-        "description": "fails as unusable when cfg.key isn't text",
-        "rules": [
-          "sentence.path.dynamic",
-          "sentence.path.dynamic.end",
-          "path.ref_step",
-          "name.ref_step",
-          "value.refs",
-          "path.field_step"
-        ],
-        "input": {
-          "things": [
-            {
-              "id": "t1",
-              "cfg": {
-                "key": 3
-              },
-              "values": {
-                "k1": 5
-              }
-            }
-          ]
-        },
-        "results": [
-          {
-            "cause": "unusable",
-            "check": "c",
-            "failures": [
-              {
-                "cause": "unusable",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/things/0/values"
-                    ],
-                    "name": "values named by cfg.key",
-                    "value": null,
-                    "outcome": "unusable"
-                  },
-                  {
-                    "locations": [
-                      "/things/0/cfg/key"
-                    ],
-                    "name": "cfg.key",
-                    "value": 3,
-                    "outcome": "unusable"
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/s/checks/c"
-                ],
-                "message": "cfg.key is 3, which isn't text",
-                "name": "values named by cfg.key is 5"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/things/0/values"
-                ],
-                "name": "values named by cfg.key",
-                "value": null,
-                "outcome": "unusable"
-              },
-              {
-                "locations": [
-                  "/things/0/cfg/key"
-                ],
-                "name": "cfg.key",
-                "value": 3,
-                "outcome": "unusable"
-              }
-            ],
-            "message": "cfg.key is 3, which isn't text",
-            "passed": false,
-            "requirement": "s",
-            "subject": {
-              "id": "t1",
-              "type": "thing"
-            }
-          }
-        ]
-      },
-      {
-        "description": "fails as unusable when cfg is text, which can't take the key key",
-        "rules": [
-          "sentence.path.dynamic",
-          "sentence.path.dynamic.end",
-          "path.ref_step",
-          "name.ref_step",
-          "value.refs",
-          "path.field_step",
-          "path.unusable"
-        ],
-        "input": {
-          "things": [
-            {
-              "id": "t1",
-              "cfg": "t",
-              "values": {
-                "k1": 5
-              }
-            }
-          ]
-        },
-        "results": [
-          {
-            "cause": "unusable",
-            "check": "c",
-            "failures": [
-              {
-                "cause": "unusable",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/things/0/values"
-                    ],
-                    "name": "values named by cfg.key",
-                    "value": null,
-                    "outcome": "unusable"
-                  },
-                  {
-                    "locations": [
-                      "/things/0/cfg"
-                    ],
-                    "name": "cfg.key",
-                    "value": null,
-                    "outcome": "unusable"
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/s/checks/c"
-                ],
-                "message": "cfg is \"t\", which isn't an object",
-                "name": "values named by cfg.key is 5"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/things/0/values"
-                ],
-                "name": "values named by cfg.key",
-                "value": null,
-                "outcome": "unusable"
-              },
-              {
-                "locations": [
-                  "/things/0/cfg"
-                ],
-                "name": "cfg.key",
-                "value": null,
-                "outcome": "unusable"
-              }
-            ],
-            "message": "cfg is \"t\", which isn't an object",
-            "passed": false,
-            "requirement": "s",
-            "subject": {
-              "id": "t1",
-              "type": "thing"
-            }
-          }
-        ]
-      }
-    ]
-  },
-  {
     "description": "a reference in brackets that is a path of two names reads the key as named by does, and prints as named by",
     "policy": {
       "ergo_spec": "{{spec}}",
@@ -2313,6 +1729,555 @@
     ]
   },
   {
+    "description": "a key of more than one name from a field or an alias isn't supported yet, on a field of the subject in a check",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": "values named by cfg.key is 6"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is written wrong when the key is a field and a key of it, and the subject holds the value",
+        "rules": [
+          "sentence.path.dynamic.field",
+          "sentence.path.dynamic",
+          "written_wrong.row"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "cfg": {
+                "key": "k1"
+              },
+              "values": {
+                "k1": 5
+              },
+              "findings": [
+                {
+                  "key": "k1"
+                }
+              ],
+              "m": {
+                "k1": 1
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by cfg.key: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                ]
+              }
+            ],
+            "message": "checks.c: named by cfg.key: a key of more than one name isn't supported yet, unless it starts at $params or $input",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "is written wrong when the key is a field and a key of it, and the subject holds neither",
+        "rules": [
+          "sentence.path.dynamic.field",
+          "sentence.path.dynamic",
+          "written_wrong.row"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t2",
+              "values": {}
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by cfg.key: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                ]
+              }
+            ],
+            "message": "checks.c: named by cfg.key: a key of more than one name isn't supported yet, unless it starts at $params or $input",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a key of more than one name from a field or an alias isn't supported yet, on an alias of a for line, in the check and on the for line",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every findings as f",
+              "assert": "m named by f.key is 1"
+            },
+            "d": {
+              "for": "every findings as f, every m named by f.key as x",
+              "assert": "x is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is written wrong in the assert, and on the for line with for: in front, with findings",
+        "rules": [
+          "sentence.path.dynamic.field",
+          "sentence.path.dynamic",
+          "sentence.for.line",
+          "written_wrong.row",
+          "problems.where_said"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "cfg": {
+                "key": "k1"
+              },
+              "values": {
+                "k1": 5
+              },
+              "findings": [
+                {
+                  "key": "k1"
+                }
+              ],
+              "m": {
+                "k1": 1
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 2
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by f.key: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.d",
+                "value": [
+                  "for: named by f.key: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                ]
+              }
+            ],
+            "message": "checks.c: named by f.key: a key of more than one name isn't supported yet, unless it starts at $params or $input; checks.d: for: named by f.key: a key of more than one name isn't supported yet, unless it starts at $params or $input",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "is written wrong in the assert, and on the for line with for: in front, without any",
+        "rules": [
+          "sentence.path.dynamic.field",
+          "sentence.path.dynamic",
+          "sentence.for.line",
+          "written_wrong.row",
+          "problems.where_said"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t2",
+              "values": {}
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 2
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by f.key: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.d",
+                "value": [
+                  "for: named by f.key: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                ]
+              }
+            ],
+            "message": "checks.c: named by f.key: a key of more than one name isn't supported yet, unless it starts at $params or $input; checks.d: for: named by f.key: a key of more than one name isn't supported yet, unless it starts at $params or $input",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a key of more than one name from a field or an alias isn't supported yet, on the subject's name with two keys after it inside a whose",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "pr",
+          "checks": {
+            "c": "count of tests whose v equals $params.m named by pr.a.b is 1"
+          }
+        }
+      }
+    },
+    "params": {
+      "m": {
+        "a": {
+          "b": 1
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is written wrong whatever the subject holds, with a list of tests",
+        "rules": [
+          "sentence.path.dynamic.field",
+          "sentence.path.subject.step",
+          "sentence.path.dynamic",
+          "written_wrong.row"
+        ],
+        "input": {
+          "prs": [
+            {
+              "id": "p",
+              "a": {
+                "b": "x"
+              },
+              "tests": [
+                {
+                  "v": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by pr.a.b: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                ]
+              }
+            ],
+            "message": "checks.c: named by pr.a.b: a key of more than one name isn't supported yet, unless it starts at $params or $input",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          }
+        ]
+      },
+      {
+        "description": "is written wrong whatever the subject holds, with an empty list of tests",
+        "rules": [
+          "sentence.path.dynamic.field",
+          "sentence.path.subject.step",
+          "sentence.path.dynamic",
+          "written_wrong.row"
+        ],
+        "input": {
+          "prs": [
+            {
+              "id": "p",
+              "tests": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by pr.a.b: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                ]
+              }
+            ],
+            "message": "checks.c: named by pr.a.b: a key of more than one name isn't supported yet, unless it starts at $params or $input",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a key of more than one name from a field or an alias isn't supported yet, on a parent subject's name in a from line",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        },
+        "test": {
+          "from": "every pr.tests named by pr.a.b",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "test",
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is written wrong and says so under the subject's from, with a pr that has tests",
+        "rules": [
+          "sentence.path.dynamic.field",
+          "sentence.path.dynamic",
+          "sentence.subject.chain",
+          "written_wrong.row",
+          "problems.where_said"
+        ],
+        "input": {
+          "prs": [
+            {
+              "id": "p",
+              "a": {
+                "b": "x"
+              },
+              "tests": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.test.from",
+                "value": [
+                  "named by pr.a.b: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                ]
+              }
+            ],
+            "message": "subjects.test.from: named by pr.a.b: a key of more than one name isn't supported yet, unless it starts at $params or $input",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "test"
+            }
+          }
+        ]
+      },
+      {
+        "description": "is written wrong and says so under the subject's from, with no pr at all",
+        "rules": [
+          "sentence.path.dynamic.field",
+          "sentence.path.dynamic",
+          "sentence.subject.chain",
+          "written_wrong.row",
+          "problems.where_said"
+        ],
+        "input": {
+          "prs": []
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.test.from",
+                "value": [
+                  "named by pr.a.b: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                ]
+              }
+            ],
+            "message": "subjects.test.from: named by pr.a.b: a key of more than one name isn't supported yet, unless it starts at $params or $input",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "test"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a key that holds another named by is written wrong in a whose and after that, in each phrase that takes a list",
     "policy": {
       "ergo_spec": "{{spec}}",
@@ -2412,505 +2377,6 @@
             "requirement": "r",
             "subject": {
               "id": null,
-              "type": "pr"
-            }
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "description": "a field named by a key that is a path of two names reads the subject's field the key holds",
-    "policy": {
-      "ergo_spec": "{{spec}}",
-      "subjects": {
-        "pr": {
-          "from": "prs",
-          "identified_by": "id"
-        }
-      },
-      "requirements": {
-        "r": {
-          "subject": "pr",
-          "checks": {
-            "c": "field named by cfg.k is \"z\""
-          }
-        }
-      }
-    },
-    "cases": [
-      {
-        "description": "passes when the field the key names is the value, and the subject's own k stays unread",
-        "rules": [
-          "sentence.path.dynamic",
-          "sentence.path.dynamic.end",
-          "sentence.path.start",
-          "path.ref_step",
-          "name.ref_step"
-        ],
-        "input": {
-          "prs": [
-            {
-              "id": "p1",
-              "cfg": {
-                "k": "prod"
-              },
-              "prod": "z",
-              "k": "other"
-            }
-          ]
-        },
-        "results": [
-          {
-            "cause": "satisfied",
-            "check": "c",
-            "inputs": [
-              {
-                "locations": [
-                  "/prs/0/prod"
-                ],
-                "name": "field named by cfg.k",
-                "value": "z"
-              }
-            ],
-            "passed": true,
-            "requirement": "r",
-            "subject": {
-              "id": "p1",
-              "type": "pr"
-            }
-          }
-        ]
-      },
-      {
-        "description": "fails as value, and says the key, when the field the key names holds another value",
-        "rules": [
-          "sentence.path.dynamic",
-          "sentence.path.dynamic.end",
-          "sentence.path.start",
-          "path.ref_step",
-          "name.ref_step"
-        ],
-        "input": {
-          "prs": [
-            {
-              "id": "p1",
-              "cfg": {
-                "k": "prod"
-              },
-              "prod": "y",
-              "k": "z"
-            }
-          ]
-        },
-        "results": [
-          {
-            "cause": "value",
-            "check": "c",
-            "failures": [
-              {
-                "cause": "value",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/prs/0/prod"
-                    ],
-                    "name": "field named by cfg.k",
-                    "value": "y",
-                    "outcome": "usable"
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/r/checks/c"
-                ],
-                "message": "field named by cfg.k is \"y\", and cfg.k is \"prod\"",
-                "name": "field named by cfg.k is \"z\""
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/prs/0/prod"
-                ],
-                "name": "field named by cfg.k",
-                "value": "y",
-                "outcome": "usable"
-              }
-            ],
-            "message": "field named by cfg.k is \"y\", and cfg.k is \"prod\"",
-            "passed": false,
-            "requirement": "r",
-            "subject": {
-              "id": "p1",
-              "type": "pr"
-            }
-          }
-        ]
-      },
-      {
-        "description": "fails as absent when cfg has no k",
-        "rules": [
-          "sentence.path.dynamic",
-          "sentence.path.dynamic.end",
-          "sentence.path.start",
-          "path.ref_step",
-          "name.ref_step",
-          "path.absent"
-        ],
-        "input": {
-          "prs": [
-            {
-              "id": "p1",
-              "cfg": {},
-              "prod": "z",
-              "k": "z"
-            }
-          ]
-        },
-        "results": [
-          {
-            "cause": "absent",
-            "check": "c",
-            "failures": [
-              {
-                "cause": "absent",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/prs/0"
-                    ],
-                    "name": "field named by cfg.k",
-                    "value": null,
-                    "outcome": "absent"
-                  },
-                  {
-                    "locations": [
-                      "/prs/0/cfg"
-                    ],
-                    "name": "cfg.k",
-                    "value": null,
-                    "outcome": "absent"
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/r/checks/c"
-                ],
-                "message": "cfg.k is missing",
-                "name": "field named by cfg.k is \"z\""
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/prs/0"
-                ],
-                "name": "field named by cfg.k",
-                "value": null,
-                "outcome": "absent"
-              }
-            ],
-            "message": "cfg.k is missing",
-            "passed": false,
-            "requirement": "r",
-            "subject": {
-              "id": "p1",
-              "type": "pr"
-            }
-          }
-        ]
-      },
-      {
-        "description": "fails as null when cfg.k is null",
-        "rules": [
-          "sentence.path.dynamic",
-          "sentence.path.dynamic.end",
-          "sentence.path.start",
-          "path.ref_step",
-          "name.ref_step",
-          "path.null"
-        ],
-        "input": {
-          "prs": [
-            {
-              "id": "p1",
-              "cfg": {
-                "k": null
-              },
-              "prod": "z",
-              "k": "z"
-            }
-          ]
-        },
-        "results": [
-          {
-            "cause": "null",
-            "check": "c",
-            "failures": [
-              {
-                "cause": "null",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/prs/0"
-                    ],
-                    "name": "field named by cfg.k",
-                    "value": null,
-                    "outcome": "null"
-                  },
-                  {
-                    "locations": [
-                      "/prs/0/cfg/k"
-                    ],
-                    "name": "cfg.k",
-                    "value": null,
-                    "outcome": "null"
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/r/checks/c"
-                ],
-                "message": "cfg.k is null",
-                "name": "field named by cfg.k is \"z\""
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/prs/0"
-                ],
-                "name": "field named by cfg.k",
-                "value": null,
-                "outcome": "null"
-              }
-            ],
-            "message": "cfg.k is null",
-            "passed": false,
-            "requirement": "r",
-            "subject": {
-              "id": "p1",
-              "type": "pr"
-            }
-          }
-        ]
-      },
-      {
-        "description": "fails as unusable when cfg.k isn't text",
-        "rules": [
-          "sentence.path.dynamic",
-          "sentence.path.dynamic.end",
-          "sentence.path.start",
-          "path.ref_step",
-          "name.ref_step"
-        ],
-        "input": {
-          "prs": [
-            {
-              "id": "p1",
-              "cfg": {
-                "k": 3
-              },
-              "prod": "z",
-              "k": "z"
-            }
-          ]
-        },
-        "results": [
-          {
-            "cause": "unusable",
-            "check": "c",
-            "failures": [
-              {
-                "cause": "unusable",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/prs/0"
-                    ],
-                    "name": "field named by cfg.k",
-                    "value": null,
-                    "outcome": "unusable"
-                  },
-                  {
-                    "locations": [
-                      "/prs/0/cfg/k"
-                    ],
-                    "name": "cfg.k",
-                    "value": 3,
-                    "outcome": "unusable"
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/r/checks/c"
-                ],
-                "message": "cfg.k is 3, which isn't text",
-                "name": "field named by cfg.k is \"z\""
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/prs/0"
-                ],
-                "name": "field named by cfg.k",
-                "value": null,
-                "outcome": "unusable"
-              }
-            ],
-            "message": "cfg.k is 3, which isn't text",
-            "passed": false,
-            "requirement": "r",
-            "subject": {
-              "id": "p1",
-              "type": "pr"
-            }
-          }
-        ]
-      },
-      {
-        "description": "fails as unusable when cfg is text, which can't take the key k",
-        "rules": [
-          "sentence.path.dynamic",
-          "sentence.path.dynamic.end",
-          "sentence.path.start",
-          "path.ref_step",
-          "name.ref_step",
-          "path.unusable"
-        ],
-        "input": {
-          "prs": [
-            {
-              "id": "p1",
-              "cfg": "t",
-              "prod": "z",
-              "k": "z"
-            }
-          ]
-        },
-        "results": [
-          {
-            "cause": "unusable",
-            "check": "c",
-            "failures": [
-              {
-                "cause": "unusable",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/prs/0"
-                    ],
-                    "name": "field named by cfg.k",
-                    "value": null,
-                    "outcome": "unusable"
-                  },
-                  {
-                    "locations": [
-                      "/prs/0/cfg"
-                    ],
-                    "name": "cfg.k",
-                    "value": null,
-                    "outcome": "unusable"
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/r/checks/c"
-                ],
-                "message": "cfg is \"t\", which isn't an object",
-                "name": "field named by cfg.k is \"z\""
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/prs/0"
-                ],
-                "name": "field named by cfg.k",
-                "value": null,
-                "outcome": "unusable"
-              }
-            ],
-            "message": "cfg is \"t\", which isn't an object",
-            "passed": false,
-            "requirement": "r",
-            "subject": {
-              "id": "p1",
-              "type": "pr"
-            }
-          }
-        ]
-      },
-      {
-        "description": "fails as absent when the key names a field the subject doesn't have",
-        "rules": [
-          "sentence.path.dynamic",
-          "sentence.path.dynamic.end",
-          "sentence.path.start",
-          "path.ref_step",
-          "name.ref_step",
-          "path.absent"
-        ],
-        "input": {
-          "prs": [
-            {
-              "id": "p1",
-              "cfg": {
-                "k": "nope"
-              },
-              "prod": "z",
-              "k": "z"
-            }
-          ]
-        },
-        "results": [
-          {
-            "cause": "absent",
-            "check": "c",
-            "failures": [
-              {
-                "cause": "absent",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/prs/0"
-                    ],
-                    "name": "field named by cfg.k",
-                    "value": null,
-                    "outcome": "absent"
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/r/checks/c"
-                ],
-                "message": "field named by cfg.k is missing",
-                "name": "field named by cfg.k is \"z\""
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/prs/0"
-                ],
-                "name": "field named by cfg.k",
-                "value": null,
-                "outcome": "absent"
-              }
-            ],
-            "message": "field named by cfg.k is missing",
-            "passed": false,
-            "requirement": "r",
-            "subject": {
-              "id": "p1",
               "type": "pr"
             }
           }

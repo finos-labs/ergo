@@ -14639,12 +14639,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
-        "field named by cfg.k is \"z\"",
-        "field named by cfg.k is \"z\"",
-        &[],
-        &[],
-    ),
-    (
         "m[$params.a.b] is 1",
         "m named by $params.a.b is 1",
         &[],
@@ -14696,12 +14690,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "sum of m named by $params.a.b is 9",
         "sum of m named by $params.a.b is 9",
-        &[],
-        &[],
-    ),
-    (
-        "values named by cfg.key is 5",
-        "values named by cfg.key is 5",
         &[],
         &[],
     ),

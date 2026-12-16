@@ -473,21 +473,20 @@ messages / two roots after is in that aren't lists, in one relative clause / nam
 messages / two roots after is in that aren't lists, in one relative clause / names both, worst cause first and then by name, on a list with items
 messages / two roots in one relative clause that fail in different ways / names every root that failed, whatever its cause, worst cause first and then by name
 messages / two roots in one relative clause that fail in different ways / names them in front of what the items say when an item fails in a worse way
-named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as absent when cfg has no k
-named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as absent when the key names a field the subject doesn't have
-named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as null when cfg.k is null
-named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as unusable when cfg is text, which can't take the key k
-named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as unusable when cfg.k isn't text
-named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as value, and says the key, when the field the key names holds another value
-named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / passes when the field the key names is the value, and the subject's own k stays unread
 named_by_key / a key from $params that is a boolean, after named by (key $params.a.b: not text) / fails as unusable in an every, a count, a followed by piece, brackets and a for line
 named_by_key / a key from $params that is a list, after named by (key $params.a.b: not text) / fails as unusable in an every, a count, a followed by piece, brackets and a for line
 named_by_key / a key from $params that is an object, after named by (key $params.a.b: not text) / fails as unusable in an every, a count, a followed by piece, brackets and a for line
 named_by_key / a key from $params that is null, after named by (key $params.a.b: first name null) / fails as null in an every, a count, a followed by piece, brackets and a for line
 named_by_key / a key from $params that is null, after named by (key $params.a.b: last name null) / fails as null in an every, a count, a followed by piece, brackets and a for line
 named_by_key / a key from $params that is text, after named by (key $params.a.b: first name is text) / fails as unusable in an every, a count, a followed by piece, brackets and a for line
-named_by_key / a key that is a path of two names read from the subject, a field and a key of it / fails as unusable when cfg.key isn't text
-named_by_key / a key that is a path of two names read from the subject, a field and a key of it / fails as value, and says the key, when the key it holds names another value
+named_by_key / a key of more than one name from a field or an alias isn't supported yet, on a field of the subject in a check / is written wrong when the key is a field and a key of it, and the subject holds neither
+named_by_key / a key of more than one name from a field or an alias isn't supported yet, on a field of the subject in a check / is written wrong when the key is a field and a key of it, and the subject holds the value
+named_by_key / a key of more than one name from a field or an alias isn't supported yet, on a parent subject's name in a from line / is written wrong and says so under the subject's from, with a pr that has tests
+named_by_key / a key of more than one name from a field or an alias isn't supported yet, on a parent subject's name in a from line / is written wrong and says so under the subject's from, with no pr at all
+named_by_key / a key of more than one name from a field or an alias isn't supported yet, on an alias of a for line, in the check and on the for line / is written wrong in the assert, and on the for line with for: in front, with findings
+named_by_key / a key of more than one name from a field or an alias isn't supported yet, on an alias of a for line, in the check and on the for line / is written wrong in the assert, and on the for line with for: in front, without any
+named_by_key / a key of more than one name from a field or an alias isn't supported yet, on the subject's name with two keys after it inside a whose / is written wrong whatever the subject holds, with a list of tests
+named_by_key / a key of more than one name from a field or an alias isn't supported yet, on the subject's name with two keys after it inside a whose / is written wrong whatever the subject holds, with an empty list of tests
 named_by_key / a key the params don't have, after named by (key $params.a.b: first name missing) / fails as absent in an every, a count, a followed by piece, brackets and a for line
 named_by_key / a key the params don't have, after named by (key $params.a.b: last name missing) / fails as absent in an every, a count, a followed by piece, brackets and a for line
 parts / a count of or sum of a parent's part on the right side of a whose, alone and in a plus / counts the parent's part, not the parent's field of the same name, so a part with too many items fails
