@@ -3185,6 +3185,12 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         ],
     ),
     (
+        "x[$params.a] named by each of $params.ks",
+        &[
+            "named by $params.a named by each of $params.ks: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
         "item 2 from last of .\"a.b\".\"\" whose .true named by kk named by $params.\"x y\" is sum of last of ._x-1 plus zz plus zz",
         &[
             "named by kk named by $params.\"x y\": a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",

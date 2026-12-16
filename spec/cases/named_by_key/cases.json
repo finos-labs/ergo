@@ -8032,5 +8032,81 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a reference in brackets before named by each of is a key that holds another named by in a from line",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "x[$params.a] named by each of $params.ks"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "params": {
+      "a": "y",
+      "ks": [
+        "z"
+      ]
+    },
+    "cases": [
+      {
+        "description": "is written wrong, because brackets are the other spelling of named by, and says so under the subject's from",
+        "rules": [
+          "sentence.path.dynamic.nested",
+          "sentence.path.brackets",
+          "sentence.subject.chain"
+        ],
+        "input": {
+          "x": {
+            "y": {
+              "z": {
+                "id": 1
+              }
+            }
+          }
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.thing.from",
+                "value": [
+                  "named by $params.a named by each of $params.ks: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
+              }
+            ],
+            "message": "subjects.thing.from: named by $params.a named by each of $params.ks: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
