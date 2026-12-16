@@ -891,3 +891,9 @@ test_a_later_for_item_with_a_position_does_not_walk_an_input_that_is_a_list if {
 	w.items == []
 	[[f.cause, f.msg, f.value] | some f in w.fails] == [["not_an_object", "an object", [subj]]]
 }
+
+test_a_for_line_key_from_a_field_that_isnt_text_is_an_unusable_input if {
+	t := ergo._for_key_pair({"p": 3}, "p")
+	[t[0], t[1], t[3]] == ["p", 3, "unusable"]
+	count(ergo._for_key_pair({"p": "k"}, "p")) == 3
+}

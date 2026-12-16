@@ -183,3 +183,15 @@ test_the_inputs_of_a_field_in_front_of_a_list_with_a_key_from_the_subject_are_so
 	inputs := ergo._with_key_fields({"key": "a"}, check, [{"name": "m named by key of tests", "value": [], "locations": []}, {"name": "tests[]", "value": [], "locations": []}])
 	[i.name | some i in inputs] == ["key", "m named by key of tests", "tests[]"]
 }
+
+test_a_key_from_a_field_that_isnt_text_is_an_unusable_input if {
+	check := ergo._s_model(ergo._sentence("s.x named by p exists").assertions[0])
+	[i["ergo/outcome"] | some i in ergo._with_key_fields({"p": 3}, check, []); i.name == "p"] == ["unusable"]
+	[object.get(i, "ergo/outcome", "") | some i in ergo._with_key_fields({"p": "k"}, check, []); i.name == "p"] == [""]
+}
+
+test_a_key_from_a_field_that_isnt_text_and_that_the_check_reads_too_is_one_unusable_input if {
+	check := ergo._s_model(ergo._sentence("s.x named by p exists").assertions[0])
+	read := ergo._path_input({"p": 3}, ["p"])
+	[i["ergo/outcome"] | some i in ergo._with_key_fields({"p": 3}, check, [read]); i.name == "p"] == ["unusable"]
+}

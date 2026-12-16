@@ -123,7 +123,7 @@ fn a_null_side_is_null_where_the_compare_needs_a_number() {
 }
 
 #[test]
-fn a_key_of_the_wrong_kind_stays_usable() {
+fn a_key_from_a_field_that_isnt_text_is_unusable() {
     assert_eq!(
         outcome_of(
             &["m named by k is 1"],
@@ -131,7 +131,7 @@ fn a_key_of_the_wrong_kind_stays_usable() {
             None,
             "k"
         ),
-        Some("usable")
+        Some("unusable")
     );
 }
 
