@@ -21,28 +21,34 @@ pub fn of_text(format: Format, text: &str) -> Vec<Diagnostic> {
             range: lines.rest_of_line(lines.byte_of_char(unreadable.at.unwrap_or(0))),
             message: unreadable.problem,
         }],
-        Ok(policy) => {
-            let (said, problems) = thread::scope(|scope| {
-                let said = scope.spawn(|| sentence_problems(&policy));
-                let problems = structure::of(&policy);
-                (
-                    said.join().unwrap_or_else(|e| panic::resume_unwind(e)),
-                    problems,
-                )
-            });
-            let said = said.as_array().map_or(&[][..], Vec::as_slice);
-            let unsaid = unsaid(problems, said);
-            if unsaid.is_empty() && said.is_empty() {
-                return Vec::new();
-            }
-            let scalars = Scalars::read(format, &lines);
-            unsaid
-                .iter()
-                .map(|problem| placed(&lines, &scalars, problem))
-                .chain(sentences(&lines, &scalars, &policy, said))
-                .collect()
-        }
+        Ok(policy) => checked(&lines, || of_policy(format, &lines, &policy)),
     }
+}
+
+fn checked(_lines: &Lines, find: impl FnOnce() -> Vec<Diagnostic>) -> Vec<Diagnostic> {
+    find()
+}
+
+fn of_policy(format: Format, lines: &Lines, policy: &Value) -> Vec<Diagnostic> {
+    let (said, problems) = thread::scope(|scope| {
+        let said = scope.spawn(|| sentence_problems(policy));
+        let problems = structure::of(policy);
+        (
+            said.join().unwrap_or_else(|e| panic::resume_unwind(e)),
+            problems,
+        )
+    });
+    let said = said.as_array().map_or(&[][..], Vec::as_slice);
+    let unsaid = unsaid(problems, said);
+    if unsaid.is_empty() && said.is_empty() {
+        return Vec::new();
+    }
+    let scalars = Scalars::read(format, lines);
+    unsaid
+        .iter()
+        .map(|problem| placed(lines, &scalars, problem))
+        .chain(sentences(lines, &scalars, policy, said))
+        .collect()
 }
 
 fn unsaid(problems: Vec<Problem>, said: &[Value]) -> Vec<Problem> {
