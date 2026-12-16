@@ -7806,7 +7806,7 @@
                 "locations": [
                   "/prs/0/0"
                 ],
-                "name": "item 1 of the subject",
+                "name": "item 1 of pr",
                 "value": "a"
               }
             ],
@@ -7871,7 +7871,7 @@
                     "locations": [
                       "/prs/0"
                     ],
-                    "name": "item 1 of the subject",
+                    "name": "item 1 of pr",
                     "outcome": "unusable",
                     "value": null
                   }
@@ -7921,7 +7921,7 @@
                 "locations": [
                   "/prs/0"
                 ],
-                "name": "item 1 of the subject",
+                "name": "item 1 of pr",
                 "outcome": "unusable",
                 "value": null
               }
