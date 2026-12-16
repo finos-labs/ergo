@@ -21,7 +21,7 @@ _s_key_problems(parsed) := ({concat("", ["named by ", _s_ref_text(node.named_by)
 	every k in last.named_by.steps {
 		not _s_named_by_step(k)
 	}
-}) | {concat("", [_s_ref_text(node), ": nothing can follow [", _s_ref_text(s.named_by), "], which looks up a key: name the lookup as a part or on a for line"]) |
+}) | {concat("", [_s_ref_text(_s_unpicked_key_path(at, node)), ": nothing can follow [", _s_ref_text(s.named_by), "], which looks up a key: name the lookup as a part or on a for line"]) |
 	walk(parsed, [at, node])
 	not "named_by" in at
 	steps := object.get(node, "steps", null)
@@ -30,6 +30,11 @@ _s_key_problems(parsed) := ({concat("", ["named by ", _s_ref_text(node.named_by)
 	_s_bracket_step(s)
 	_s_followed_step(node, i)
 }
+
+_s_unpicked_key_path(at, node) := object.remove(node, ["position", "from_last"]) if {
+	count(at) > 0
+	at[count(at) - 1] == "pick"
+} else := node
 
 _s_followed_step(node, i) if i + 1 < count(node.steps)
 
