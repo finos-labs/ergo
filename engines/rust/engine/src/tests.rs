@@ -192,3 +192,43 @@ fn every_number_in_the_report_is_written_plain_however_deep_it_sits() {
         r#"{"a":[1.5,{"b":100}],"c":2}"#
     );
 }
+
+#[test]
+fn one_reading_of_a_policy_gives_the_report_and_the_sentence_problems_that_two_readings_give() {
+    let policies = [
+        json!({
+            "ergo_spec": SPEC,
+            "subjects": {
+                "d": {"from": "every ds whose", "identified_by": "id of", "has": {"p": "ps of", "q": {"from": "qs", "identified_by": "its"}}}
+            },
+            "requirements": {
+                "r": {"subject": "d", "checks": {
+                    "line": "approver is at lest 2",
+                    "same": "approver is at lest 2",
+                    "list": {"assert": ["approver exists", "approver is a non empty string"]},
+                    "for": {"for": "every approvals as", "assert": "a.by exists"},
+                    "options": {"any_of": {"o1": "x exists", "o2": ["y is at", "z exists"]}}
+                }},
+                "s": {"subject": "d", "checks": {"again": "approver is at lest 2", "fine": "approver exists"}}
+            },
+            "tests": {"examples": [
+                {"for": "every d as", "when": ["x becomes", "y becomes the value 1"]}
+            ]}
+        }),
+        json!({
+            "ergo_spec": SPEC,
+            "subjects": {"d": {"from": "every ds", "identified_by": "id"}},
+            "requirements": {"r": {"subject": "d", "checks": {
+                "c": "it.age is at least 2",
+                "f": {"for": "every approvals as a", "assert": ["a.by exists", "a.at exists"]}
+            }}}
+        }),
+        json!({"requirements": {"r": {"checks": {"c": "x is"}}}}),
+        json!([]),
+    ];
+    for policy in policies {
+        let (built, said) = report_and_sentence_problems(&json!({}), &policy, &json!({}));
+        assert_eq!(built, report(&json!({}), &policy, &json!({})), "{policy}");
+        assert_eq!(said, sentence_problems(&policy), "{policy}");
+    }
+}
