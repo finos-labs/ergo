@@ -14675,6 +14675,37 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "count of $input.tests whose v equals $params.m named by pr[0] is 1",
+        "count of $input.tests whose v equals $params.m named by item 1 of pr is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of tests whose v equals $params.m named by pr.a.b is 1",
+        "count of tests whose v equals $params.m named by pr.a.b is 1",
+        &[],
+        &[],
+    ),
+    ("m named by f.key is 1", "m named by f.key is 1", &[], &[]),
+    (
+        "obj named by $params.ks[1] is 5",
+        "obj named by item 2 of $params.ks is 5",
+        &[],
+        &[],
+    ),
+    (
+        "obj named by item 2 of $params.ks is 5",
+        "obj named by item 2 of $params.ks is 5",
+        &[],
+        &[],
+    ),
+    (
+        "values named by cfg.key is 6",
+        "values named by cfg.key is 6",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -20292,6 +20323,13 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every n named by $params.a.b as x",
         "every n named by $params.a.b as x",
+        &[],
+        &[],
+    ),
+    ("every findings as f", "every findings as f", &[], &[]),
+    (
+        "every findings as f, every m named by f.key as x",
+        "every findings as f, every m named by f.key as x",
         &[],
         &[],
     ),

@@ -2264,6 +2264,10 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ),
     ("x named by $params.a.b", "x named by $params.a.b"),
     ("x[$params.aa.b]", "x named by $params.aa.b"),
+    (
+        "every pr.tests named by pr.a.b",
+        "every pr.tests named by pr.a.b",
+    ),
 ];
 
 pub const FROM_ERRORS: &[(&str, &[&str])] = &[
