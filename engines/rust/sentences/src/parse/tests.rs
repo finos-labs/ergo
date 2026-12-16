@@ -273,7 +273,8 @@ fn a_field_in_front_of_a_list_with_no_whose_reads_as_the_dot_path() {
 }
 
 #[test]
-fn a_field_in_front_of_a_list_that_ends_with_a_lookup_and_no_whose_reads_as_the_dot_path_so_the_field_goes_in_the_key() {
+fn a_field_in_front_of_a_list_that_ends_with_a_lookup_and_no_whose_reads_as_the_dot_path_so_the_field_goes_in_the_key()
+ {
     assert_eq!(
         read("every v of xs named by $params.k is 1"),
         read("every xs named by $params.k.v is 1")
