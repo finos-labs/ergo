@@ -3458,8 +3458,6 @@ Follows from:
 
 Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
-**[subjects.sentence.keys.order]** The path MUST be read before the list, left to right, so a ref in the path that is missing, `null` or not a string MUST decide the cause, `absent`, `null` or `unusable`, whatever the list holds. Only when every ref in the path reads a string does the list decide.
-
 **[subjects.sentence.whose]** The `whose` conditions of a `from` line MUST be the subject's filters, and the expression of its `$applies` entry SHOULD join them with ` and `, in the order written, each printed in the report's spelling.
 
 Follows from:

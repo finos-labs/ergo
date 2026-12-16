@@ -3298,7 +3298,7 @@
     "cases": [
       {
         "description": "reads one item of a subject that is a list, as for a field's list, and names it item 1 of the subject name",
-        "rules": ["sentence.path.subject", "sentence.path.index", "name.index", "path.not_an_object"],
+        "rules": ["sentence.path.subject", "sentence.path.index", "sentence.path.subject.position", "name.index", "path.not_an_object"],
         "input": {"xs": [[1, "x"], [], "s", null]},
         "results": [
           {
@@ -3460,7 +3460,7 @@
     "cases": [
       {
         "description": "reads the second item",
-        "rules": ["sentence.path.subject", "sentence.path.index", "name.index"],
+        "rules": ["sentence.path.subject", "sentence.path.index", "sentence.path.subject.position", "name.index"],
         "input": {"xs": [[1, "x"], [1], "s", null]},
         "results": [
           {
@@ -3622,7 +3622,7 @@
     "cases": [
       {
         "description": "names the item and the list it came from",
-        "rules": ["sentence.path.subject", "sentence.path.index", "walk.failed_items"],
+        "rules": ["sentence.path.subject", "sentence.path.index", "sentence.path.subject.position", "walk.failed_items"],
         "input": {"xs": [[1, "x"], [2], [], "s"]},
         "results": [
           {
@@ -3875,7 +3875,7 @@
     "cases": [
       {
         "description": "the position picks the item, and a subject that is not a list is unusable",
-        "rules": ["sentence.path.subject.right", "sentence.path.index"],
+        "rules": ["sentence.path.subject.right", "sentence.path.index", "sentence.path.subject.position"],
         "input": {"xs": [{"id": "a", "name": "n"}]},
         "results": [
           {
@@ -7000,7 +7000,7 @@
     "cases": [
       {
         "description": "first of and item N of read the item, and a subject that is not a list is unusable",
-        "rules": ["sentence.path.subject", "sentence.path.index", "name.index"],
+        "rules": ["sentence.path.subject", "sentence.path.index", "sentence.path.subject.position", "name.index"],
         "input": {"xs": [[1, 2], [], "a", null]},
         "results": [
           {
@@ -13793,7 +13793,7 @@
     "cases": [
       {
         "description": "on a list subject they pass",
-        "rules": ["sentence.path.index", "sentence.path.subject.name"],
+        "rules": ["sentence.path.index", "sentence.path.subject.position", "sentence.path.subject.name"],
         "input": {"rels": [[1, 2]]},
         "results": [
           {
@@ -13838,7 +13838,7 @@
       },
       {
         "description": "on an object subject they fail because it isn't a list",
-        "rules": ["sentence.path.index", "sentence.path.subject.name"],
+        "rules": ["sentence.path.index", "sentence.path.subject.position", "sentence.path.subject.name"],
         "input": {"rels": [{"a": 1}]},
         "results": [
           {

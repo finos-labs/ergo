@@ -335,8 +335,6 @@ Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 1. A bare key of `<name> named by <key>` is the focus's, as a bare name is. A focus without the key, or a key that names no field of the subject, MUST fail as `absent`, and the message SHOULD name the item.
 2. A key written `<name>.<key>`, after any path, MUST read the subject's field, and the keys after it belong to the key ([sentence.path.dynamic.end](#paths)). A key that is missing, `null` or not text MUST fail as in a plain check.
 
-A position in words before the name, like `first of <name>`, MUST read an item of a subject that is a list.
-
 Follows from:
 
 - [sentence.resolve.clause](#where-a-name-resolves): where a relative clause makes the name a field of the focus.
@@ -344,6 +342,13 @@ Follows from:
 - [sentence.path.dynamic](#paths): how a `named by` key is read.
 
 Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
+
+**[sentence.path.subject.position]** A position in words before the subject's name, like `first of <name>`, MUST read an item of a subject that is a list wherever it reads one of a field's list.
+
+Follows from:
+
+- [sentence.path.index](#paths): what a position gives on a list.
+- [sentence.path.subject](#paths): what the subject's own name reads.
 
 **[sentence.path.subject.right]** The subject's name MUST read the subject on the right side of a phrase too, as a term of `plus`, after a `count of` or a `sum of` there, and on the right of a `whose`, where a name written with a dot is the item's own field. A name in double quotes on the right side is a value, as any quoted string is, and MUST NOT read the subject. As the key of a `named by`, the name is written wrong, as [sentence.path.subject.step](#paths) says.
 
