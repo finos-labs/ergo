@@ -217,6 +217,24 @@ _s_key_step_text(k) := concat("", ["[", _s_ref_head_text(k.named_by), "]"]) if {
 	_s_named_by_step(k)
 } else := _s_leaf_step_text(k)
 
+_s_as_written_text(r) := concat("", [_s_position_text(w), _s_start_text(w, "left"), concat("", [_s_as_written_step_text(k) | some k in array.slice(w.steps, _s_first_step(w), count(w.steps))])]) if w := _s_unlifted(r)
+
+_s_as_written_step_text(k) := concat("", ["[", _s_as_written_key_text(k.named_by), "]"]) if {
+	_s_named_by_step(k)
+	_s_bracket_step(k)
+} else := concat("", [" named by ", _s_as_written_key_text(k.named_by)]) if {
+	_s_named_by_step(k)
+} else := _s_leaf_step_text(k)
+
+_s_as_written_key_text(r) := concat("", [_s_position_text(w), _s_start_text(w, "left"), concat("", [_s_as_written_inner_step_text(k) | some k in array.slice(w.steps, _s_first_step(w), count(w.steps))])]) if w := _s_unlifted(r)
+
+_s_as_written_inner_step_text(k) := concat("", ["[", _s_ref_head_text(k.named_by), "]"]) if {
+	_s_named_by_step(k)
+	_s_bracket_step(k)
+} else := concat("", [" named by ", _s_ref_head_text(k.named_by)]) if {
+	_s_named_by_step(k)
+} else := _s_leaf_step_text(k)
+
 _s_key_lifted(r) := object.union(object.remove(r, ["steps"]), {"position": last.index + 1, "steps": array.slice(r.steps, 0, count(r.steps) - 1)}) if {
 	not "position" in object.keys(r)
 	count(r.steps) > _s_first_step(r)

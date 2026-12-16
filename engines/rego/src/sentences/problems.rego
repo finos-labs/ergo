@@ -6,7 +6,7 @@ _s_sentence_problems(parsed, pat) := (((_s_base_problems(parsed) | _s_join_probl
 
 else := ((_s_base_problems(parsed) | _s_join_problems(parsed)) | _s_that_of_problems(parsed)) | _s_key_problems(parsed)
 
-_s_key_problems(parsed) := ({concat("", ["named by ", _s_ref_text(node.named_by), `: a key can't hold another "named by": `, _s_nested_fix(parsed)]) |
+_s_key_problems(parsed) := ({concat("", ["named by ", _s_ref_text(node.named_by), _s_each_tail(parsed, at), `: a key can't hold another "named by": `, _s_nested_fix(parsed)]) |
 	walk(parsed, [at, node])
 	_s_named_by_step(node)
 	not "named_by" in at
@@ -21,7 +21,7 @@ _s_key_problems(parsed) := ({concat("", ["named by ", _s_ref_text(node.named_by)
 	every k in last.named_by.steps {
 		not _s_named_by_step(k)
 	}
-}) | {concat("", [_s_ref_text(_s_unpicked_key_path(at, node)), ": nothing can follow [", _s_ref_text(s.named_by), "], which looks up a key: name the lookup as a part or on a for line"]) |
+}) | {concat("", [_s_as_written_text(_s_unpicked_key_path(at, node)), ": nothing can follow [", _s_ref_text(s.named_by), "], which looks up a key: name the lookup as a part or on a for line"]) |
 	walk(parsed, [at, node])
 	not "named_by" in at
 	steps := object.get(node, "steps", null)
@@ -30,6 +30,11 @@ _s_key_problems(parsed) := ({concat("", ["named by ", _s_ref_text(node.named_by)
 	_s_bracket_step(s)
 	_s_followed_step(node, i)
 }
+
+_s_each_tail(parsed, at) := concat("", [" named by each of ", _s_path_text(parsed.named_by_each_of, "right")]) if {
+	is_object(object.get(parsed, "named_by_each_of", null))
+	at == ["path", "steps", count(parsed.path.steps) - 1]
+} else := ""
 
 _s_unpicked_key_path(at, node) := object.remove(node, ["position", "from_last"]) if {
 	count(at) > 0
