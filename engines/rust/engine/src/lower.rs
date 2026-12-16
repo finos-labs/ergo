@@ -147,6 +147,17 @@ fn position_step(position: &Option<s::Position>) -> Result<Option<Step>, Vec<Str
     }
 }
 
+fn key_names(key: &s::Path) -> usize {
+    key.steps.len() + usize::from(key.position.is_some())
+}
+
+fn long_key_problem(key: &s::Path) -> String {
+    format!(
+        "named by {}: a key of more than one name isn't supported yet, unless it starts at $params or $input",
+        s::print_path(key, s::Side::Left, &[])
+    )
+}
+
 pub fn keyed_steps(path: &s::Path) -> Result<Vec<Step>, Vec<String>> {
     let mut steps = Vec::new();
     let mut problems = Vec::new();
@@ -162,6 +173,9 @@ pub fn keyed_steps(path: &s::Path) -> Result<Vec<Step>, Vec<String>> {
                 Some(Err(found)) => problems.extend(found),
                 None => match &key.start {
                     s::Start::Unknown(name) => problems.push(format!("{UNKNOWN_NAME}{name}")),
+                    s::Start::Field { .. } if key_names(key) > 1 => {
+                        problems.push(long_key_problem(key))
+                    }
                     _ => problems.push(format!(
                         "unknown alias {}",
                         key.bare_name().unwrap_or_default()
@@ -322,13 +336,8 @@ impl Scope {
             _ => return Err(Vec::new()),
         };
         let rest = key_steps(key)?;
-        let names = rest.len() + usize::from(key.position.is_some());
-        let refused = || {
-            vec![format!(
-                "named by {}: a key of more than one name isn't supported yet, unless it starts at $params or $input",
-                s::print_path(key, s::Side::Left, &[])
-            )]
-        };
+        let names = key_names(key);
+        let refused = || vec![long_key_problem(key)];
         if self.subject.as_deref() == Some(name.as_str()) {
             if self.item && !self.rooted && names > 1 {
                 return Err(refused());

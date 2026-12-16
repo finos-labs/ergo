@@ -558,6 +558,7 @@ _s_from_paths_unsupported(a) := _s_paths_unsupported(a) | {concat("", ["unknown 
 	is_object(node)
 	ref := object.get(node, "named_by", {"start": ""})
 	not "start" in object.keys(ref)
+	count(ref.steps) < 3
 }
 
 _s_argument_unsupported(ph) := {concat("", [`"`, _s_phrase_words(ph), `" can't take a "count of", a "sum of" or a "plus"`])} if {
