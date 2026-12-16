@@ -333,9 +333,9 @@ Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 **[sentence.path.subject.step]** The subject's name followed by a step, a position in brackets or `named by` MUST read the subject inside a relative clause, unless the path is a field of the focus there. Elsewhere the line MUST be written wrong with `<path>: nothing can follow <name>, which means the subject: for a field called <name>, write ".<field>"`, `<path>` as written and `<field>` the name as a key with the steps after it, escaped as in a JSON string. But `named by <name>`, and `named by <name>.<key>` outside a relative clause, MUST give `named by <name>: <name> is the whole subject, so it can't name a key`. Inside a relative clause:
 
 1. A bare key of `<name> named by <key>` is the focus's, as a bare name is. A focus without the key, or a key that names no field of the subject, MUST fail as `absent`, and the message SHOULD name the item.
-2. A key written `<name>.<key>`, after any path, MUST read the subject's field, and a step after it belongs to the path. A key that is missing, `null` or not text MUST fail as in a plain check.
+2. A key written `<name>.<key>`, after any path, MUST read the subject's field, and the keys after it belong to the key ([sentence.path.dynamic.end](#paths)). A key that is missing, `null` or not text MUST fail as in a plain check.
 
-A position in words before the name, like `first of <name>`, MUST read an item of a subject that is a list wherever it reads one of a field's list.
+A position in words before the name, like `first of <name>`, MUST read an item of a subject that is a list.
 
 Follows from:
 
@@ -407,7 +407,7 @@ Follows from:
 
 <!-- end examples -->
 
-**[sentence.path.dynamic]** `<path> named by <reference>` MUST read the key that the reference holds, and the path MAY go on after it. The reference is `$params` or `$input` and one key, or one bare key, or, inside a relative clause, the subject's name and one key ([sentence.path.subject.step](#paths)), and any key after it goes on the path. A bare key is an alias from a `for` line, or else a field, read where a bare first key would be read: the subject's, and inside a relative clause the focus's.
+**[sentence.path.dynamic]** `<path> named by <key>` MUST read the key that the path `<key>` holds, and `<key>` is everything written after `named by`, up to the phrase. It is `$params` or `$input` and the keys after it, or a bare path read where a bare first key would be read: an alias from a `for` line, else a field of the subject, and inside a relative clause a field of the focus, or the subject's name and the keys after it ([sentence.path.subject.step](#paths)). The key is read as any path is, so one that is missing, `null` or not text fails the check as [path.ref_step](semantics.md#reading-a-path) says.
 
 Follows from:
 
@@ -428,12 +428,17 @@ Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
 <!-- end examples -->
 
-**[sentence.path.brackets]** Brackets are the other spelling of a position and of `named by`. A written number in brackets MUST pick a position, counting from 0, and a written string MUST pick a key. A reference in brackets MUST read a key as `named by` does, so it has to hold a string, and a number it holds MUST NOT pick a position. A row's `inputs` MUST print a path with brackets in the word form, apart from a position a key follows, and a message SHOULD do the same. A position above 9007199254740991, the largest whole number a 64-bit float holds exactly, MUST be written wrong, in brackets or after `item`, with `<number> can't be a list position`.
+**[sentence.path.dynamic.end]** A lookup MUST end its path, so no step follows it: the words after the key's first name belong to the key. `obj named by $params.k.v` reads the key that `$params.k.v` holds, never a field `v` of what `obj named by $params.k` finds, so it fails as `unusable` when `$params.k` is text, because a key can't be read into text. To read a field of what a lookup finds, name the lookup as a part, then read the field of the part.
+
+**[sentence.path.dynamic.nested]** A key MUST NOT hold another `named by`. A sentence, a `for` line or a `from` line with `named by <key> named by <key>` in one path MUST be written wrong with `named by <key>: a key can't hold another "named by": name the first lookup on a for line, like "for: … named by … as x"`, `<key>` as written after the first `named by`, up to the phrase.
+
+**[sentence.path.brackets]** Brackets are the other spelling of a position and of `named by`. A written number in brackets MUST pick a position, counting from 0, and a written string MUST pick a key. A reference in brackets MUST read a key as `named by` does, so it has to hold a string, and a number it holds MUST NOT pick a position. A step after a reference in brackets, like `obj[$params.k].v`, MUST be written wrong with `<path>: a step can't follow a key in brackets: name the lookup as a part or on a for line`, `<path>` as written, because a lookup ends its path ([sentence.path.dynamic.end](#paths)). A step after a written position or key, like `xs[1].k` and `r["k"].x`, MUST stay. A row's `inputs` MUST print a path with brackets in the word form, apart from a position a key follows, and a message SHOULD do the same. A position above 9007199254740991, the largest whole number a 64-bit float holds exactly, MUST be written wrong, in brackets or after `item`, with `<number> can't be a list position`.
 
 Follows from:
 
 - [sentence.path.index](#paths): the word form of a position.
 - [sentence.path.dynamic](#paths): how `named by` reads a key.
+- [sentence.path.dynamic.end](#paths): a lookup ends its path.
 
 <!-- examples: sentence.path.brackets -->
 
@@ -1834,7 +1839,7 @@ Follows from:
 
 <!-- end examples -->
 
-**[name.ref_step]** A ref step whose ref reads one string key of the input or the params MUST be written ` named by ` and the ref, like `obj named by $params.k.v`, where `.v` is the next step. Any other ref step, and one that starts the name, MUST be written in brackets, like `k[$params.a.b]`. This MUST hold in a row's `inputs` and in `$refs`, and SHOULD in an input of an entry under `failures` and in an `expression`.
+**[name.ref_step]** A ref step that ends a name MUST be written ` named by ` and its key, like `obj named by $params.a.b`, and no step follows it. A ref step that starts the name MUST be written in brackets, like `k[$params.a.b]`. This MUST hold in a row's `inputs` and in `$refs`, and SHOULD in an input of an entry under `failures` and in an `expression`.
 
 Follows from:
 
