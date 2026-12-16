@@ -173,10 +173,10 @@ test_an_add_under_a_for_line_lists_the_number_of_the_second_operand_when_the_fir
 
 test_a_for_line_walk_named_by_the_subject_lists_the_key_and_named_by_the_alias_lists_the_part_before_the_name if {
 	checks := {
-		"item": {"for": "every files as f", "assert": "some commits.author is artifact.atts named by k.owner"},
-		"alias": {"for": "every files as f", "assert": "some commits.author is artifact.atts named by f.k.owner"},
+		"item": {"for": "every files as f", "assert": "some commits.author is artifact.atts named by k"},
+		"alias": {"for": "every files.k as f", "assert": "some commits.author is artifact.atts named by f"},
 	}
-	_atts_rows(checks, {}) == {"item": ["artifact.atts named by k.owner", "commits[].author", "files[]", "k"], "alias": ["artifact.atts", "commits[].author", "files[]"]}
+	_atts_rows(checks, {}) == {"item": ["artifact.atts named by k", "commits[].author", "files[]", "k"], "alias": ["artifact.atts", "commits[].author", "files[].k"]}
 }
 
 test_named_by_a_name_from_the_for_line_reads_the_key_each_item_names if {

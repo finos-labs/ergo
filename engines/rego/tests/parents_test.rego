@@ -178,13 +178,13 @@ test_the_applies_row_of_a_from_condition_with_some_lists_the_parent_it_reads if 
 	_applies_of(rep) == [[1, "satisfied", [_owner_input, _owner_authors]]]
 }
 
-test_a_walk_named_by_a_parent_path_lists_the_same_entry_as_the_plain_form if {
-	doc := object.union(_owner_doc, {"artifact": {"key": "k1", "map": {"k1": "ann"}}})
-	checks := {"walk": "some commits.author is artifact.map named by artifact.key", "plain": "author is artifact.map named by artifact.key"}
-	rep := ergo.report(doc, {"ergo_spec": ergo._spec, "subjects": _owner_subjects, "requirements": {"r": {"subject": "pr", "checks": checks}}}, {})
+test_a_walk_into_a_parent_path_named_by_a_key_lists_the_same_entry_as_the_plain_form if {
+	doc := object.union(_owner_doc, {"artifact": {"map": {"k1": "ann"}}})
+	checks := {"walk": "some commits.author is artifact.map named by $params.key", "plain": "artifact.owner is artifact.map named by $params.key"}
+	rep := ergo.report(doc, {"ergo_spec": ergo._spec, "subjects": _owner_subjects, "requirements": {"r": {"subject": "pr", "checks": checks}}}, {"key": "k1"})
 	rows := {r.check: r.inputs | some r in rep.results; r.check in object.keys(checks)}
-	entry := [i | some i in rows.plain; i.name == "artifact.map named by artifact.key"]
-	entry == [i | some i in rows.walk; i.name == "artifact.map named by artifact.key"]
+	entry := [i | some i in rows.plain; i.name == "artifact.map named by $params.key"]
+	entry == [i | some i in rows.walk; i.name == "artifact.map named by $params.key"]
 	count(entry) == 1
 	not "artifact.map" in {i.name | some i in rows.walk}
 }
@@ -746,9 +746,9 @@ test_a_second_for_item_that_starts_at_a_parents_part_names_its_unchecked_items_l
 
 test_a_second_for_item_that_starts_at_a_parents_part_named_by_an_item_keeps_the_key_it_read_and_hides_the_part_marker if {
 	doc := {"artifact": {"n": "a", "ps": {"k1": [{"t": 1}, {}]}, "kids": [{"id": 1, "keys": ["k1"]}]}}
-	row := _part_for_row(doc, {"ap": "ps"}, {"for": "every keys as k, every artifact.ap named by k.t as x", "assert": "x is 1"}, {})
-	row.failures == [_item("item 1 of keys", "absent", "k1", ["/artifact/kids/0/keys/0"], [], "", [_item("item 2 of artifact.ap.k1", "absent", null, ["/artifact/ps/k1/1"], [], "t is missing", [])])]
-	[i.name | some i in row.inputs] == ["artifact.ap named by k[].t", "keys[]"]
+	row := _part_for_row(doc, {"ap": "ps"}, {"for": "every keys as k, every artifact.ap named by k as x", "assert": "x.t is 1"}, {})
+	row.failures == [_assertion("x.t is 1", "absent", ["$policy:/requirements/r/checks/c/assert"], [], "", [_item("item 1 of keys", "absent", "k1", ["/artifact/kids/0/keys/0"], [], "", [_item("item 2 of artifact.ap.k1", "absent", {}, ["/artifact/ps/k1/1"], [_seen("x.t", null, ["/artifact/ps/k1/1"], "absent")], "x.t is missing", [])])])]
+	[i.name | some i in row.inputs] == ["artifact.ap named by k[]", "keys[]"]
 }
 
 test_a_second_for_item_that_starts_at_a_plain_parent_input_or_params_keeps_its_name_in_unchecked_items if {

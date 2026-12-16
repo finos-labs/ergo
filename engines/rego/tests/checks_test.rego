@@ -600,8 +600,8 @@ test_tests_leave_the_report_unchanged if {
 trail_rows(check) := [[r.passed, r.cause, r.inputs] | some r in rows_for(report(trail_doc, trail_req(check)), "s", "c")]
 
 test_a_ref_step_in_a_path_reads_the_key_it_names if {
-	trail_rows(attested) == [[true, "satisfied", [{"name": "attestations named by $params.att.status", "value": "COMPLETE", "locations": ["/trail/artifacts/app/attestations/pull-request/status"]}]]] with data.params as {"artifact": "app", "att": "pull-request"}
-	trail_rows(attested) == [[false, "value", [_seen("attestations named by $params.att.status", "FAILED", ["/trail/artifacts/app/attestations/junit/status"], "usable")]]] with data.params as {"artifact": "app", "att": "junit"}
+	trail_rows(attested) == [[true, "satisfied", [{"name": "attestations named by $params.att", "value": "COMPLETE", "locations": ["/trail/artifacts/app/attestations/pull-request"]}]]] with data.params as {"artifact": "app", "att": "pull-request"}
+	trail_rows(attested) == [[false, "value", [_seen("attestations named by $params.att", "FAILED", ["/trail/artifacts/app/attestations/junit"], "usable")]]] with data.params as {"artifact": "app", "att": "junit"}
 }
 
 test_a_ref_step_is_never_a_list_position if {
@@ -610,10 +610,10 @@ test_a_ref_step_is_never_a_list_position if {
 }
 
 test_a_ref_step_that_cannot_be_read_fails_the_check if {
-	trail_rows(attested) == [[false, "absent", [_seen("attestations named by $params.att.status", null, ["/trail/artifacts/app/attestations"], "absent")]]] with data.params as {"artifact": "app"}
-	trail_rows(attested) == [[false, "null", [_seen("attestations named by $params.att.status", null, ["/trail/artifacts/app/attestations"], "null")]]] with data.params as {"artifact": "app", "att": null}
+	trail_rows(attested) == [[false, "absent", [_seen("attestations named by $params.att", null, ["/trail/artifacts/app/attestations"], "absent")]]] with data.params as {"artifact": "app"}
+	trail_rows(attested) == [[false, "null", [_seen("attestations named by $params.att", null, ["/trail/artifacts/app/attestations"], "null")]]] with data.params as {"artifact": "app", "att": null}
 	every bad in [["pull-request"], {"k": "pull-request"}, true] {
-		trail_rows(attested) == [[false, "unusable", [_seen("attestations named by $params.att.status", null, ["/trail/artifacts/app/attestations"], "unusable")]]] with data.params as {"artifact": "app", "att": bad}
+		trail_rows(attested) == [[false, "unusable", [_seen("attestations named by $params.att", null, ["/trail/artifacts/app/attestations"], "unusable")]]] with data.params as {"artifact": "app", "att": bad}
 	}
 }
 

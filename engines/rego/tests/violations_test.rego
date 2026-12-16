@@ -261,9 +261,9 @@ test_a_present_filter_rules_out_a_subject_whose_field_is_missing if {
 
 test_a_ref_step_renders_and_is_recorded_like_any_ref if {
 	rep := report(trail_doc, trail_req(attested)) with data.params as {"artifact": "app", "att": "junit"}
-	rep.requirements.s.checks.c.expression == `attestations named by $params.att.status is "COMPLETE"`
+	rep.requirements.s.checks.c.expression == `attestations named by $params.att is "COMPLETE"`
 	rep.requirements.s.checks.c["$refs"] == [{"name": "$params.att", "value": "junit", "locations": ["$params:/att"], "outcome": "usable"}]
-	ergo.violations(rep)[0].inputs == [_seen("attestations named by $params.att.status", "FAILED", ["/trail/artifacts/app/attestations/junit/status"], "usable"), _seen("$params.att", "junit", ["$params:/att"], "usable")]
+	ergo.violations(rep)[0].inputs == [_seen("attestations named by $params.att", "FAILED", ["/trail/artifacts/app/attestations/junit"], "usable"), _seen("$params.att", "junit", ["$params:/att"], "usable")]
 }
 
 test_a_ref_step_in_from_that_cannot_be_read_shows_up_in_violations if {

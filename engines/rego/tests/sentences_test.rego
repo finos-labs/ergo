@@ -82,8 +82,9 @@ test_the_report_prints_one_spelling_for_each_phrase if {
 	_printed(`x is 'it\'s'`) == `x is "it's"`
 	_printed(`x is "<"`) == `x is "<"`
 	_printed(`b[$params.k] is 1`) == "b named by $params.k is 1"
-	_printed(`b[persona][2].c is 1`) == "b named by persona[2].c is 1"
-	_printed(`b[persona][2] is 1`) == "item 3 of b named by persona is 1"
+	_printed(`b[persona] is 1`) == "b named by persona is 1"
+	ergo._sentence(`b[persona][2].c is 1`).problems == ["b[persona][2].c: nothing can follow [persona], which looks up a key: name the lookup as a part or on a for line"]
+	ergo._sentence(`b[persona][2] is 1`).problems == ["b[persona][2]: nothing can follow [persona], which looks up a key: name the lookup as a part or on a for line"]
 	_printed(`commits[0] is "x"`) == `item 1 of commits is "x"`
 	_printed(`.x is 1`) == "x is 1"
 	_printed(`b["k"] is 1`) == "b.k is 1"
@@ -681,7 +682,7 @@ test_as_sentences_writes_each_old_check_as_the_sentence_that_reads_back_the_same
 		"before": "t is before u",
 		"described": {"assert": ".a exists", "description": "A is there", "meta": {"k": 1}},
 		"literal_step": {"op": "present", "path": ["o", {"literal": "$x"}]},
-		"ref_step": "o named by $params.k.v exists",
+		"ref_step": {"op": "present", "path": ["o", {"ref": ["$$params", "k"]}, "v"]},
 		"selector": {"op": "present", "path": ["xs", {"where": {"k": "v", "n": {"ref": ["$$params", "n"]}}}, "v"]},
 		"bad_step": {"op": "present", "path": ["o", true]},
 		"bad_ref": {"op": "in", "path": ["a"], "values": {"ref": ["x"]}},

@@ -85,10 +85,10 @@ test_a_path_reads_params_input_lookups_positions_and_quoted_keys if {
 	_read(`$params.k."b c"[2] is 1`).assertions[0].path == {"start": "params", "position": 3, "steps": ["k", "b c"], "bracketed": true}
 	_read(`item 3 of k."b c" is 1`).assertions[0].path == {"position": 3, "steps": ["k", "b c"]}
 	_read(`item 3 of k[0] is 1`).assertions[0].path == {"position": 3, "steps": ["k", {"index": 0}]}
-	_read(`$input.x named by persona.y is 1`).assertions[0].path == {"start": "input", "steps": ["x", {"named_by": {"steps": ["persona"]}}, "y"]}
-	_read(`b[$params.k] is 1`).assertions[0].path == {"steps": ["b", {"named_by": {"start": "params", "steps": ["k"]}}]}
-	_read(`b[$input."k"] is 1`).assertions[0].path == {"steps": ["b", {"named_by": {"start": "input", "steps": ["k"]}}]}
-	_read(`b[persona] is 1`).assertions[0].path == {"steps": ["b", {"named_by": {"steps": ["persona"]}}]}
+	_read(`$input.x named by persona.y is 1`).assertions[0].path == {"start": "input", "steps": ["x", {"named_by": {"steps": ["persona", "y"]}}]}
+	_read(`b[$params.k] is 1`).assertions[0].path == {"steps": ["b", {"brackets": true, "named_by": {"start": "params", "steps": ["k"]}}]}
+	_read(`b[$input."k"] is 1`).assertions[0].path == {"steps": ["b", {"brackets": true, "named_by": {"start": "input", "steps": ["k"]}}]}
+	_read(`b[persona] is 1`).assertions[0].path == {"steps": ["b", {"brackets": true, "named_by": {"steps": ["persona"]}}]}
 	_read(`b["k"] is 1`).assertions[0].path == {"steps": ["b", "k"]}
 	_read(`item 3 of b.c is 1`).assertions[0].path == {"position": 3, "steps": ["b", "c"]}
 	_read(`first of b is 1`).assertions[0].path == {"position": "first", "steps": ["b"]}

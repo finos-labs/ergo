@@ -334,7 +334,7 @@ has_only_the_policy_row(rep) if {
 
 trail_doc := {"trail": {"artifacts": {"app": {
 	"fingerprint": "abc",
-	"attestations": {"pull-request": {"status": "COMPLETE"}, "junit": {"status": "FAILED"}},
+	"attestations": {"pull-request": "COMPLETE", "junit": "FAILED"},
 	"tags": ["v1", "v2"],
 }}}}
 
@@ -344,7 +344,7 @@ trail_req(check) := {"s": {
 	"checks": {"c": check},
 }}
 
-attested := "attestations named by $params.att.status is \"COMPLETE\""
+attested := "attestations named by $params.att is \"COMPLETE\""
 
 typo_doc := {"params": {"word": "x", "none": null, "nine": 9}, "items": [{"id": 1, "n": 1, "s": "a", "xs": [1], "t": "2026-01-01T00:00:00Z"}]}
 
@@ -774,7 +774,6 @@ _swap_lines := [
 	"@cov.x is 1 and @cov.n is 2",
 	"@uno is 1",
 	"@uno exists",
-	"@by.x is 1",
 	"@by exists",
 	"@pos.x is 1",
 	"@pos exists",
@@ -1164,9 +1163,9 @@ _item_rows(policy, doc, params) := {r.check: [r.cause, object.get(r, "message", 
 }
 
 _named_by_policy := _item_policy({}, {
-	"every": {"for": "every xs as m", "assert": "m.k named by m.k is 1"},
-	"if_any": {"for": "every xs, if any, as m", "assert": "m.k named by m.k is 1"},
-	"two": {"for": "every xs as m", "assert": ["m is $params.l", "m.v named by m.v is 1"]},
+	"every": {"for": "every xs as m", "assert": "m.k named by m is 1"},
+	"if_any": {"for": "every xs, if any, as m", "assert": "m.k named by m is 1"},
+	"two": {"for": "every xs as m", "assert": ["m is $params.l", "m.v named by m is 1"]},
 })
 
 _params_cause_policy := _item_policy({}, {
