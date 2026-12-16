@@ -1613,6 +1613,16 @@ fn a_key_that_holds_another_named_by_still_says_every_unknown_name_in_it_and_the
 }
 
 #[test]
+fn a_reference_in_brackets_before_named_by_each_of_is_a_key_that_holds_another_named_by() {
+    assert_eq!(
+        from_problems(&from("y[env] named by each of $params.l")),
+        one(&format!(
+            "named by env named by each of $params.l{NESTED_FROM}"
+        ))
+    );
+}
+
+#[test]
 fn the_list_of_named_by_each_of_in_the_key_of_a_from_line_is_named_as_a_list_is() {
     assert_eq!(
         from_problems(&from("xs named by k named by each of ys[9]")),
