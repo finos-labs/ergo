@@ -273,6 +273,19 @@ fn a_field_in_front_of_a_list_with_no_whose_reads_as_the_dot_path() {
 }
 
 #[test]
+fn a_field_in_front_of_a_list_that_ends_with_a_lookup_and_no_whose_reads_as_the_dot_path_so_the_field_goes_in_the_key() {
+    assert_eq!(
+        read("every v of xs named by $params.k is 1"),
+        read("every xs named by $params.k.v is 1")
+    );
+    assert_eq!(
+        read("count of v[$params.q] of xs named by $params.k is 1"),
+        read("count of xs named by $params.k.v[$params.q] is 1")
+    );
+    assert_eq!(read("every v of xs[k] is 1"), read("every xs[k].v is 1"));
+}
+
+#[test]
 fn a_that_between_the_field_and_of_keeps_the_field_values() {
     let Assertion::Quantified {
         whose,
