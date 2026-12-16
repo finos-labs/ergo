@@ -1574,6 +1574,44 @@ fn a_key_that_holds_another_named_by_is_one_problem_for_the_path_with_the_key_as
 }
 
 #[test]
+fn a_key_that_holds_another_named_by_still_says_every_unknown_name_in_it_and_the_alias_names_of_the_inner_keys() {
+    assert_eq!(
+        problems("m named by $q named by $r is 1"),
+        vec![
+            format!("named by $q named by $r{NESTED_CHECK}"),
+            "unknown name $q".to_string(),
+            "unknown name $r".to_string(),
+        ]
+    );
+    assert_eq!(
+        problems("m named by item 2 of $q.k[$r.j] is 1"),
+        vec![
+            format!("named by $q.k[$r.j][1]{NESTED_CHECK}"),
+            "unknown name $q".to_string(),
+            "unknown name $r".to_string(),
+        ]
+    );
+    assert_eq!(
+        problems("m named by k named by every is 1"),
+        vec![
+            "every can't be an alias".to_string(),
+            format!("named by k named by every{NESTED_CHECK}"),
+        ]
+    );
+    assert_eq!(
+        problems("m named by every named by k is 1"),
+        one(&format!("named by every named by k{NESTED_CHECK}"))
+    );
+    assert_eq!(
+        from_problems(&from("xs named by $q named by each of $params.l")),
+        vec![
+            format!("named by $q named by each of $params.l{NESTED_FROM}"),
+            "unknown name $q".to_string(),
+        ]
+    );
+}
+
+#[test]
 fn a_key_that_holds_another_named_by_on_a_for_line_has_the_problem_of_a_check() {
     assert_eq!(
         for_problems(
