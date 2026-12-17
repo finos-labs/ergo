@@ -49,3 +49,18 @@ test_a_first_lookup_that_fails_on_a_parent_subjects_field_says_what_an_assert_li
 	row.message == "build.cfg is null"
 	row.cause == "null"
 }
+
+_part_marker := `${"alias":"p","n":1,"of":null,"old":false}`
+
+_part_req := {"subject": "thing", "ergo/fixed": {"each_step": [], "has_parts": true, "mark": set(), "names_subject": true, "scoped": true, "tagging": true}}
+
+_part_sentences := {"parts": {"thing": {"p": {"from": {"path": ["att"], "text": "att"}, "identified_by": null, "problems": []}}}}
+
+test_a_first_lookup_through_a_part_tags_its_entry_with_the_part_as_an_assert_line_does if {
+	check := {"op": "for", "items": [{"q": "lookup", "as": "o", "path": [_part_marker, "att", {"ref": ["$$params", "k"]}]}], "checks": [], "assertions": []}
+	subj := {"att": {"b": {"v": 1}}}
+	found := ergo._lookup_found_row(_part_req, {"inputs": []}, check, {"cause": "satisfied", "value": {"v": 1}, "locations": ["~~/att/b"]}, subj, "/things/0") with data.ergo_subject_sentences as _part_sentences with data.ergo_params as {"k": "b"}
+	[i.part | some i in found.inputs] == [{"id": null, "name": "p"}]
+	failed := ergo._lookup_failed_row(_part_req, check, {"cause": "absent", "value": null, "locations": ["~~/att"]}, {"att": {}}, "/things/0") with data.ergo_subject_sentences as _part_sentences with data.ergo_params as {"k": "b"}
+	[i.part | some i in failed.inputs; i.name == "p named by $params.k"] == [{"id": null, "name": "p"}]
+}
