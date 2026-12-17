@@ -261,6 +261,15 @@ test_the_subjects_name_and_a_position_as_a_key_inside_a_relative_clause_reads_th
 	ergo._p_cond({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "pr"}, 0]}, {"subject": "pr", "own": {}}, "i").right == ["m", {"named_by_field": "\u0003pr\u0003\u00040"}]
 }
 
+test_the_subjects_name_and_one_key_in_the_path_of_a_count_or_a_sum_on_the_left_of_a_whose_reads_the_subject if {
+	pc := {"subject": "thing", "own": {}}
+	every f in ["count_of", "sum_of"] {
+		side := {f: ["ws", "m", {"named_by_field": "thing"}, "k"], "text": "", "whose": []}
+		ergo._p_leaf({"op": "compare", "cmp": "eq", "left": side, "right": {"literal": 1}}, pc, "i").left[f] == ["ws", "m", {"named_by_field": "\u0003thing\u0003k"}]
+		ergo._p_leaf({"op": "compare", "cmp": "eq", "left": side, "right": {"literal": 1}}, pc, "s").left[f] == ["ws", "m", {"named_by_field": "thing"}, "k"]
+	}
+}
+
 test_a_key_of_one_name_the_subject_with_one_key_or_a_key_from_params_stays if {
 	ergo._p_long_key_problems(["values named by k is 6", "count of tests whose v equals $params.m named by pr.a is 1", "m named by $params.a.b is 1"], "", "pr") == set()
 }
