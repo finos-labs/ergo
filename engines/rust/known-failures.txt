@@ -478,6 +478,8 @@ parts / a part whose named by key is $params and a key under text fails as unusa
 parts / the same check written with an alias and with the path it stands for / gives the same rows when the part is missing, null or a string
 requirements / a child subject of the whole input when it is a list / reads the child under each item, though the items aren't all of one type
 requirements / a from line that is named by a param and then picks a position, with the param as text / fails min_subjects as unusable because a position needs a list, so the old reading of a text param no longer finds a subject
+requirements / a from line that is the input named by a param, at a list, without every / fails min_subjects as unusable and lists the read as $input named by the key, after the count
+requirements / a from line that is the input named by a position of a param, at a list, without every / fails min_subjects as unusable and lists the read as $input named by item 1 of the param, after the count
 row_parts / a count of and a sum of on a for line name the items they can't read under the item of the for line / items named through the alias, an inner list that is missing, a sentence that doesn't read the alias, and a second list
 row_parts / a list walked by a sentence on a for line with two lists sits under the item of the second list, named with its alias / an inner item that is missing a field, an inner list that is null, and an inner item that isn't an object
 row_parts / an every or a some that asks whether a field exists gives a missing field the outcome absent, as every other check does / a some with no item that has the field, beside an item that isn't an object

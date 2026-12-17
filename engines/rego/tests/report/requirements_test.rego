@@ -220,3 +220,8 @@ test_a_null_member_outside_a_list_has_no_id_and_is_named_by_its_path if {
 	place.listed == false
 	place.at == "/evidence/a"
 }
+
+test_the_read_of_the_input_named_by_a_key_is_named_with_the_input_in_front if {
+	ergo._ms_rooted({"subject": "s"}, "", [{"ref": ["$$params", "k", 0]}]) == "$input named by item 1 of $params.k"
+	ergo._ms_rooted({"subject": "s"}, "", [{"ref": ["$$params", "j"]}]) == "$input named by $params.j"
+}
