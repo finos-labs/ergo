@@ -339,7 +339,7 @@ impl Scope {
         let names = key_names(key);
         let refused = || vec![long_key_problem(key)];
         if self.subject.as_deref() == Some(name.as_str()) {
-            let in_clause = (self.item || self.from_line) && !self.rooted;
+            let in_clause = self.item && !self.rooted && !self.from_line;
             if in_clause && names > 1 {
                 return Err(refused());
             }
