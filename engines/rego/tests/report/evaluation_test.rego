@@ -202,6 +202,12 @@ test_a_key_the_subjects_name_and_a_field_give_in_a_whose_is_unusable_when_it_isn
 	ergo._with_key_fields({}, check, [{"name": "k", "value": "x", "locations": ["/k"]}]) == [{"name": "k", "value": "x", "locations": ["/k"]}]
 }
 
+test_a_check_with_no_key_from_the_subjects_name_keeps_the_inputs_as_read_so_long_numbers_keep_every_digit if {
+	check := ergo._s_model(ergo._sentence("n exists").assertions[0])
+	subj := {"n": json.unmarshal("1234567890.1209567990")}
+	json.marshal([i.value | some i in ergo._row_inputs(subj, check)]) == "[1234567890.1209567990]"
+}
+
 test_a_key_a_whose_reads_from_the_root_is_unusable_when_it_isnt_text if {
 	check := {"op": "count", "path": ["tests"], "where": [{"op": "eq", "path": ["m", {"named_by_field": "k", "root": true}], "value": 1}]}
 	[i["ergo/outcome"] | some i in ergo._with_key_fields({}, check, [{"name": "k", "value": 3, "locations": ["/k"]}])] == ["unusable"]
