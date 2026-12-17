@@ -10,13 +10,13 @@ _for_looks_up_first(check) if {
 _lookup_read(subj, path) := {"cause": "unusable", "value": null, "locations": ["$params:"]} if {
 	path[0] == "$$params"
 	_params_not_an_object
-} else := {"cause": _worst_of(flaws | _lookup_before_unfit(subj, path)), "value": null, "locations": []} if {
+} else := {"cause": _worst_of(((flaws | _lookup_before_unfit(subj, path)) | _lookup_before_gone(subj, path))), "value": null, "locations": _path_input(subj, _lookup_before_key(path)).locations} if {
 	flaws := {f | some seg in path; f := _ref_step_flaw(seg)}
 	count(flaws) > 0
 } else := {"cause": _read_state(subj, before), "value": null, "locations": _path_input(subj, before).locations} if {
 	before := _lookup_before_key(path)
 	_read_state(subj, before) != "value"
-} else := {"cause": _worst_of(flaws | _lookup_before_unfit(subj, path)), "value": null, "locations": []} if {
+} else := {"cause": _worst_of(flaws | _lookup_before_unfit(subj, path)), "value": null, "locations": _path_input(subj, _lookup_before_key(path)).locations} if {
 	flaws := {f | some seg in path; f := _lookup_step_flaw(subj, seg)}
 	count(flaws) > 0
 } else := {"cause": "satisfied", "value": i.value, "locations": i.locations} if {
@@ -29,6 +29,21 @@ _lookup_before_unfit(subj, path) := {"unusable"} if {
 	_read_state(subj, before) == "value"
 	not is_object(_resolved(subj, before))
 } else := set()
+
+_lookup_before_gone(subj, path) := {s} if {
+	s := _read_state(subj, _lookup_before_key(path))
+	s != "value"
+} else := set()
+
+_lookup_key_unread(_, path) if {
+	some seg in path
+	_ref_step_flaw(seg)
+}
+
+_lookup_key_unread(subj, path) if {
+	some seg in path
+	_lookup_step_flaw(subj, seg)
+}
 
 _lookup_before_key(path) := array.slice(path, 0, min({i | some i, seg in path; is_object(seg)}))
 
