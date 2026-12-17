@@ -36,6 +36,12 @@ test_a_lookup_read_fails_as_null_when_the_entry_is_null if {
 	ergo._lookup_read({"obj": {"b": null}}, _obj_by_k).cause == "null" with data.ergo_params as {"k": "b"}
 }
 
+test_a_lookup_read_whose_key_cant_be_read_fails_as_unusable_when_the_path_before_the_key_isnt_an_object if {
+	ergo._lookup_read({"obj": [1]}, _obj_by_k).cause == "unusable" with data.ergo_params as {}
+	ergo._lookup_read({"obj": "s"}, _obj_by_k).cause == "unusable" with data.ergo_params as {"k": null}
+	ergo._lookup_read({"obj": {}}, _obj_by_k).cause == "absent" with data.ergo_params as {}
+}
+
 test_a_lookup_read_into_params_that_arent_an_object_fails_as_unusable_as_an_assert_line_does if {
 	read := ergo._lookup_read({"k": "b"}, ["$$params", "m", {"named_by_field": "k"}]) with data.ergo_params as 3 with data.ergo_unreadable as [{"name": "$params", "value": ["not an object"]}]
 	read.cause == "unusable"

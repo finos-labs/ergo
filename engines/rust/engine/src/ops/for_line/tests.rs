@@ -7148,6 +7148,8 @@ fn a_lookup_item_fails_as_the_same_lookup_fails_on_an_assert_line() {
         (json!({"obj": null}), json!({"k": "b"})),
         (json!({"obj": "text"}), json!({"k": "b"})),
         (json!({"obj": [1]}), json!({"k": "b"})),
+        (json!({"obj": [1]}), json!({})),
+        (json!({"obj": "s"}), json!({"k": null})),
         (json!({}), json!({"k": "b"})),
     ] {
         let wanted = plain_cause(
