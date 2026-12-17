@@ -298,6 +298,8 @@ fn reads_path(path: &Path, alias: &str) -> bool {
         })
 }
 
+const LATER_LOOKUP: &str = "a lookup after the first item isn't supported yet";
+
 fn position_of(number: &str) -> Result<u64, Vec<String>> {
     match number.parse::<u64>() {
         Ok(at) if (1..=lower::MAX_POSITION).contains(&at) => Ok(at - 1),
@@ -331,6 +333,11 @@ pub fn lower_for(
         let here = bound.clone().with_pending(later);
         let item_scope = here.in_item();
         let (path, whose, alias, how) = match item {
+            s::ForItem::Lookup { .. } if at > 0 => {
+                problems.push(LATER_LOOKUP.to_string());
+                bound = bound.with_for_alias(item.alias());
+                continue;
+            }
             s::ForItem::Lookup { path, alias, .. } => (
                 path,
                 &no_whose,
