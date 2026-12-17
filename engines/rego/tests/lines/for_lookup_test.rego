@@ -13,9 +13,16 @@ test_a_lookup_read_fails_as_absent_at_the_object_when_the_key_names_no_entry if 
 	ergo._lookup_read({"obj": {}}, _obj_by_k) == {"cause": "absent", "value": null, "locations": ["~~/obj"]} with data.ergo_params as {"k": "b"}
 }
 
-test_a_lookup_read_fails_as_its_key_does_with_no_location_when_the_key_is_missing_or_not_text if {
-	ergo._lookup_read({"obj": {"b": 1}}, _obj_by_k) == {"cause": "absent", "value": null, "locations": []} with data.ergo_params as {}
-	ergo._lookup_read({"obj": {"b": 1}}, _obj_by_k) == {"cause": "unusable", "value": null, "locations": []} with data.ergo_params as {"k": 3}
+test_a_lookup_read_fails_as_its_key_does_at_the_place_before_the_key_when_the_key_is_missing_or_not_text if {
+	ergo._lookup_read({"obj": {"b": 1}}, _obj_by_k) == {"cause": "absent", "value": null, "locations": ["~~/obj"]} with data.ergo_params as {}
+	ergo._lookup_read({"obj": {"b": 1}}, _obj_by_k) == {"cause": "unusable", "value": null, "locations": ["~~/obj"]} with data.ergo_params as {"k": 3}
+	ergo._lookup_read({"obj": [1], "z": 3}, ["obj", {"named_by_field": "z"}]).locations == ["~~/obj"]
+}
+
+test_a_lookup_read_whose_key_is_null_fails_as_absent_when_the_path_before_the_key_is_missing if {
+	read := ergo._lookup_read({}, _obj_by_k) with data.ergo_params as {"k": null}
+	read.cause == "absent"
+	read.locations == ergo._path_input({}, ["obj"]).locations
 }
 
 test_a_lookup_read_whose_key_is_a_field_of_the_subject_fails_as_that_field_does if {
