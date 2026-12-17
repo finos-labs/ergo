@@ -89,7 +89,7 @@ _p_path_read(text) := {"problems": sort(_p_path_problems(_from_line(text)))} if 
 
 _p_path_problems(fl) := {p | some p in object.get(fl, "problems", ["doesn't parse"])} if not "path" in object.keys(fl)
 
-_p_path_problems(fl) := (_p_path_extras(fl) | _p_path_start_params(fl)) | _s_from_paths_unsupported({"path": fl.path}) if "path" in object.keys(fl)
+_p_path_problems(fl) := ((_p_path_extras(fl) | _p_path_start_params(fl)) | _s_from_paths_unsupported({"path": fl.path})) | _s_from_long_keys(fl) if "path" in object.keys(fl)
 
 _p_path_extras(fl) := {"a part is a path: \"whose\" and \"named by each of\" can't go in it" | object.keys(fl) != {"path"}}
 
