@@ -195,3 +195,9 @@ test_a_key_from_a_field_that_isnt_text_and_that_the_check_reads_too_is_one_unusa
 	read := ergo._path_input({"p": 3}, ["p"])
 	[i["ergo/outcome"] | some i in ergo._with_key_fields({"p": 3}, check, [read]); i.name == "p"] == ["unusable"]
 }
+
+test_a_key_the_subjects_name_and_a_field_give_in_a_whose_is_unusable_when_it_isnt_text if {
+	check := {"op": "count", "path": ["tests"], "where": [{"op": "eq", "path": ["m", {"named_by_field": "\u0003pr\u0003k"}], "value": 1}]}
+	[i["ergo/outcome"] | some i in ergo._with_key_fields({}, check, [{"name": "k", "value": 3, "locations": ["/k"]}])] == ["unusable"]
+	ergo._with_key_fields({}, check, [{"name": "k", "value": "x", "locations": ["/k"]}]) == [{"name": "k", "value": "x", "locations": ["/k"]}]
+}
