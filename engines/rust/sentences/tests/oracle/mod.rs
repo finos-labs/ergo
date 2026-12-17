@@ -2269,6 +2269,10 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "every pr.tests named by pr.a.b",
     ),
     ("every artifact.ts", "every artifact.ts"),
+    (
+        "every artifact.ts whose id is m named by artifact.k",
+        "every artifact.ts whose id equals m named by artifact.k",
+    ),
     ("$input named by $params.j", "$input named by $params.j"),
     ("obj named by $params.a.b", "obj named by $params.a.b"),
     ("obj named by $params.k.v", "obj named by $params.k.v"),
