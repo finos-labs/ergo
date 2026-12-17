@@ -944,7 +944,15 @@ _s_for_problems(lines, ftext) := {concat("", ["for: ", p]) | some p in object.ge
 
 _s_for_problems(lines, ftext) := _s_lines_problems(lines) if not is_string(ftext)
 
-_s_for_line_unsupported(lines, ftext) := _s_lines_problems(lines) if not "items" in object.keys(_for_line(ftext))
+_s_for_line_unsupported(lines, ftext) := _s_lines_problems(lines) | _s_for_later_lookup_written(ftext) if not "items" in object.keys(_for_line(ftext))
+
+_s_for_later_lookup_written(ftext) := {concat("", ["for: ", u]) | some u in _s_for_later_lookup_unsupported({"items": items})} if {
+	pat := _s_patterns_for(ftext)
+	pieces := _s_pieces(pat.for_items, trim_space(ftext))
+	count(pieces) == 2
+	items := [_s_for_item_of(a, pat) | some a in pieces]
+	count(items) == 2
+} else := set()
 
 _s_for_line_unsupported(lines, ftext) := {concat("", ["for: ", u]) | some u in _s_for_unsupported(fl, [])} | _s_lines_problems(lines) if {
 	fl := _for_line(ftext)
