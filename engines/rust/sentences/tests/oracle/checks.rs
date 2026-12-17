@@ -138,6 +138,19 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "m named by artifact.cfg.k is 1",
+        "m named by artifact.cfg.k is 1",
+        &[],
+        &[],
+    ),
+    (
+        "m named by cfg.key is 1",
+        "m named by cfg.key is 1",
+        &[],
+        &[],
+    ),
+    ("obj named by kp.x is 1", "obj named by kp.x is 1", &[], &[]),
+    (
         "sum of tests.v that equals $params.m named by pr.key is 0",
         "sum of tests.v that equals $params.m named by pr.key is 0",
         &[
@@ -17891,9 +17904,27 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
 ];
 
 pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
+    (
+        "$params.envs named by env.z as e, every e.hosts as h",
+        "$params.envs named by env.z as e, every e.hosts as h",
+        &[],
+        &[],
+    ),
+    (
+        "$params.limits named by severity.z as limit",
+        "$params.limits named by severity.z as limit",
+        &[],
+        &[],
+    ),
     ("every envs as x", "every envs as x", &[], &[]),
     ("every es as x", "every es as x", &[], &[]),
     ("every es, if any, as x", "every es, if any, as x", &[], &[]),
+    (
+        "every findings as f, $params.limits named by f.severity.z as limit",
+        "every findings as f, $params.limits named by f.severity.z as limit",
+        &[],
+        &[],
+    ),
     ("every xs, if any, as x", "every xs, if any, as x", &[], &[]),
     (
         "every tests whose $params.m named by key is 1, if any, as t",
@@ -17937,6 +17968,7 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    ("every ys as cfg", "every ys as cfg", &[], &[]),
     (
         "every ys as y, every xs, if any, as x",
         "every ys as y, every xs, if any, as x",
@@ -21329,6 +21361,20 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         "every .cov.xs as a, every items as y",
         &["a can't be an alias"],
     ),
+    (
+        "obj named by cfg.k whose v is 1 as o",
+        &["a lookup names one value, so it takes no \"whose\""],
+    ),
+    (
+        "obj named by cfg.k.z, if any, as o",
+        &["a lookup names one value, so it takes no \"if any\""],
+    ),
+    (
+        "obj[cfg.k].v as o",
+        &[
+            "obj[cfg.k].v: nothing can follow [cfg.k], which looks up a key: name the lookup as a part or on a for line",
+        ],
+    ),
     ("some .cov.xs as a", &["a can't be an alias"]),
     ("every xs whose zz is $foo as x", &["unknown name $foo"]),
     (
@@ -21597,6 +21643,12 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         "x named by $params.a named by $params.b as o",
         &[
             "named by $params.a named by $params.b: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ],
+    ),
+    (
+        "x named by cfg.a named by cfg.b as o",
+        &[
+            "named by cfg.a named by cfg.b: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
         ],
     ),
 ];
