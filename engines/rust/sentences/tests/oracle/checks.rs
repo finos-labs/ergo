@@ -14713,6 +14713,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     ("m[artifact.k] is 1", "m named by artifact.k is 1", &[], &[]),
+    (
+        "m named by thing.key.z is 1",
+        "m named by thing.key.z is 1",
+        &[],
+        &[],
+    ),
+    (
+        "m[thing.key.z] is 1",
+        "m named by thing.key.z is 1",
+        &[],
+        &[],
+    ),
     ("e exists", "e exists", &[], &[]),
     (
         "obj named by $params.ks[1] is 5",

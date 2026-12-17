@@ -2599,6 +2599,721 @@
     ]
   },
   {
+    "description": "a key of more than one name from a field or an alias isn't supported yet, on a field of the candidate in the condition of a from line",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things whose v is m named by cfg.key",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is written wrong and says so under the subject's from, with a thing whose cfg.key names its v in m",
+        "rules": [
+          "sentence.path.dynamic.field",
+          "sentence.path.dynamic",
+          "written_wrong.row"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "b",
+              "v": 1,
+              "cfg": {
+                "key": "x"
+              },
+              "m": {
+                "x": 1
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.thing.from",
+                "value": [
+                  "named by cfg.key: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                ]
+              }
+            ],
+            "message": "subjects.thing.from: named by cfg.key: a key of more than one name isn't supported yet, unless it starts at $params or $input",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "is written wrong and says so under the subject's from, with a thing that holds no cfg and no m",
+        "rules": [
+          "sentence.path.dynamic.field",
+          "sentence.path.dynamic",
+          "written_wrong.row"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "b",
+              "v": 1
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.thing.from",
+                "value": [
+                  "named by cfg.key: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                ]
+              }
+            ],
+            "message": "subjects.thing.from: named by cfg.key: a key of more than one name isn't supported yet, unless it starts at $params or $input",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a key of more than one name from a field or an alias isn't supported yet, on a grandparent subject's name with one key after it in the condition of a grandchild's from line",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "grand": {
+          "from": "grands",
+          "identified_by": "id"
+        },
+        "artifact": {
+          "from": "every grand.artifacts",
+          "identified_by": "id"
+        },
+        "t": {
+          "from": "every artifact.ts whose v is m named by grand.k",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "t",
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is written wrong and says so under the subject's from, with a grand whose k names the v of a t in m",
+        "rules": [
+          "sentence.path.dynamic.field",
+          "sentence.subject.chain.parent",
+          "written_wrong.row"
+        ],
+        "input": {
+          "grands": [
+            {
+              "id": "g1",
+              "k": "x",
+              "artifacts": [
+                {
+                  "id": "a1",
+                  "ts": [
+                    {
+                      "id": "t1",
+                      "v": 1,
+                      "m": {
+                        "x": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.t.from",
+                "value": [
+                  "named by grand.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                ]
+              }
+            ],
+            "message": "subjects.t.from: named by grand.k: a key of more than one name isn't supported yet, unless it starts at $params or $input",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "t"
+            }
+          }
+        ]
+      },
+      {
+        "description": "is written wrong and says so under the subject's from, with a grand that has no k and no artifacts",
+        "rules": [
+          "sentence.path.dynamic.field",
+          "sentence.subject.chain.parent",
+          "written_wrong.row"
+        ],
+        "input": {
+          "grands": [
+            {
+              "id": "g1"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.t.from",
+                "value": [
+                  "named by grand.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                ]
+              }
+            ],
+            "message": "subjects.t.from: named by grand.k: a key of more than one name isn't supported yet, unless it starts at $params or $input",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a key of more than one name from a field or an alias isn't supported yet, on the subject's name with two keys after it in the condition of its own from line",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things whose v is m named by thing.key.z",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is written wrong and says so under the subject's from, with a thing whose key.z names its v in m",
+        "rules": [
+          "sentence.path.dynamic.field",
+          "sentence.subject.own",
+          "written_wrong.row"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "b",
+              "v": 1,
+              "key": {
+                "z": "x"
+              },
+              "m": {
+                "x": 1
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.thing.from",
+                "value": [
+                  "named by thing.key.z: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                ]
+              }
+            ],
+            "message": "subjects.thing.from: named by thing.key.z: a key of more than one name isn't supported yet, unless it starts at $params or $input",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "is written wrong and says so under the subject's from, with a thing that holds no key and no m",
+        "rules": [
+          "sentence.path.dynamic.field",
+          "sentence.subject.own",
+          "written_wrong.row"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "b",
+              "v": 1
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.thing.from",
+                "value": [
+                  "named by thing.key.z: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                ]
+              }
+            ],
+            "message": "subjects.thing.from: named by thing.key.z: a key of more than one name isn't supported yet, unless it starts at $params or $input",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the subject's name alone as the key of a named by, in the condition of its own from line, is written wrong",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things whose v is m named by thing",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "says the subject can't name a key under the subject's from, with a thing that holds v and m",
+        "rules": [
+          "sentence.path.subject.step",
+          "sentence.subject.own",
+          "written_wrong.row"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "b",
+              "v": 1,
+              "m": {
+                "x": 1
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.thing.from",
+                "value": [
+                  "named by thing: thing is the whole subject, so it can't name a key"
+                ]
+              }
+            ],
+            "message": "subjects.thing.from: named by thing: thing is the whole subject, so it can't name a key",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "says the subject can't name a key under the subject's from, with no things",
+        "rules": [
+          "sentence.path.subject.step",
+          "sentence.subject.own",
+          "written_wrong.row"
+        ],
+        "input": {
+          "things": []
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.thing.from",
+                "value": [
+                  "named by thing: thing is the whole subject, so it can't name a key"
+                ]
+              }
+            ],
+            "message": "subjects.thing.from: named by thing: thing is the whole subject, so it can't name a key",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the subject's name with two keys after it as the key of a named by, outside a relative clause, says the subject can't name a key",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": "m named by thing.key.z is 1",
+            "d": "m[thing.key.z] is 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is written wrong in each check, after named by and in brackets, with a thing whose key.z names a value of 1 in m",
+        "rules": [
+          "sentence.path.subject.step",
+          "sentence.path.dynamic.field",
+          "sentence.path.brackets",
+          "written_wrong.row"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "b",
+              "key": {
+                "z": "x"
+              },
+              "m": {
+                "x": 1
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 2
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by thing: thing is the whole subject, so it can't name a key"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.d",
+                "value": [
+                  "named by thing: thing is the whole subject, so it can't name a key"
+                ]
+              }
+            ],
+            "message": "checks.c: named by thing: thing is the whole subject, so it can't name a key; checks.d: named by thing: thing is the whole subject, so it can't name a key",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "is written wrong in each check, after named by and in brackets, with a thing that holds no key and no m",
+        "rules": [
+          "sentence.path.subject.step",
+          "sentence.path.dynamic.field",
+          "sentence.path.brackets",
+          "written_wrong.row"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "b"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 2
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by thing: thing is the whole subject, so it can't name a key"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.d",
+                "value": [
+                  "named by thing: thing is the whole subject, so it can't name a key"
+                ]
+              }
+            ],
+            "message": "checks.c: named by thing: thing is the whole subject, so it can't name a key; checks.d: named by thing: thing is the whole subject, so it can't name a key",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the subject's name and one key after it as the key of a named by, in the condition of its own from line, read the candidate's field",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things whose v is m named by thing.z",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "keeps the thing whose z names its v in m and leaves out the one whose z names another value",
+        "rules": [
+          "sentence.subject.own",
+          "sentence.path.subject.step",
+          "sentence.path.dynamic"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "b",
+              "v": 1,
+              "z": "x",
+              "m": {
+                "x": 1,
+                "y": 2
+              }
+            },
+            {
+              "id": "c",
+              "v": 1,
+              "z": "y",
+              "m": {
+                "x": 1,
+                "y": 2
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/id"
+                ],
+                "name": "id",
+                "value": "b"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "b",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a key that holds another named by is written wrong in a whose and after that, in each phrase that takes a list",
     "policy": {
       "ergo_spec": "{{spec}}",

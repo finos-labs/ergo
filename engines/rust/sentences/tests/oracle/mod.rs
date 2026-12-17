@@ -2273,6 +2273,28 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "every artifact.ts whose id is m named by artifact.k",
         "every artifact.ts whose id equals m named by artifact.k",
     ),
+    ("grands", "grands"),
+    ("every grand.artifacts", "every grand.artifacts"),
+    (
+        "every artifact.ts whose v is m named by grand.k",
+        "every artifact.ts whose v equals m named by grand.k",
+    ),
+    (
+        "things whose v is m named by cfg.key",
+        "things whose v equals m named by cfg.key",
+    ),
+    (
+        "things whose v is m named by thing",
+        "things whose v equals m named by thing",
+    ),
+    (
+        "things whose v is m named by thing.key.z",
+        "things whose v equals m named by thing.key.z",
+    ),
+    (
+        "things whose v is m named by thing.z",
+        "things whose v equals m named by thing.z",
+    ),
     ("$input named by $params.j", "$input named by $params.j"),
     ("obj named by $params.a.b", "obj named by $params.a.b"),
     ("obj named by $params.k.v", "obj named by $params.k.v"),
