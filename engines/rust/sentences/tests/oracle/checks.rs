@@ -14707,6 +14707,14 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("m named by f.key is 1", "m named by f.key is 1", &[], &[]),
     (
+        "m named by artifact.k is 1",
+        "m named by artifact.k is 1",
+        &[],
+        &[],
+    ),
+    ("m[artifact.k] is 1", "m named by artifact.k is 1", &[], &[]),
+    ("e exists", "e exists", &[], &[]),
+    (
         "obj named by $params.ks[1] is 5",
         "obj named by item 2 of $params.ks is 5",
         &[],
@@ -20360,6 +20368,18 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every findings as f, every m named by f.key as x",
         "every findings as f, every m named by f.key as x",
+        &[],
+        &[],
+    ),
+    (
+        "every es whose zz is m named by artifact.k, if any, as e",
+        "every es whose zz equals m named by artifact.k, if any, as e",
+        &[],
+        &[],
+    ),
+    (
+        "every m named by artifact.k as e",
+        "every m named by artifact.k as e",
         &[],
         &[],
     ),

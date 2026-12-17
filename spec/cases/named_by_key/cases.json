@@ -2016,6 +2016,196 @@
     ]
   },
   {
+    "description": "a key of more than one name from a field or an alias isn't supported yet, on a parent subject's name with a key after it, in a check of the child",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "artifact": {
+          "from": "artifacts",
+          "identified_by": "id"
+        },
+        "t": {
+          "from": "every artifact.ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "t",
+          "checks": {
+            "c": "m named by artifact.k is 1",
+            "d": "m[artifact.k] is 1",
+            "e": {
+              "for": "every es whose zz is m named by artifact.k, if any, as e",
+              "assert": "e exists"
+            },
+            "f": {
+              "for": "every m named by artifact.k as e",
+              "assert": "e is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is written wrong in each check, after named by, in brackets, in a for line's whose and in a for line's path, with an artifact whose key names a value of 1",
+        "rules": [
+          "sentence.path.dynamic.field",
+          "sentence.path.dynamic",
+          "sentence.path.brackets",
+          "sentence.for.line",
+          "written_wrong.row"
+        ],
+        "input": {
+          "artifacts": [
+            {
+              "id": "a1",
+              "k": "x",
+              "ts": [
+                {
+                  "id": "t1",
+                  "m": {
+                    "x": 1,
+                    "y": 2
+                  },
+                  "es": [
+                    {
+                      "zz": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 4
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by artifact.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.d",
+                "value": [
+                  "named by artifact.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.e",
+                "value": [
+                  "for: named by artifact.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.f",
+                "value": [
+                  "for: named by artifact.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                ]
+              }
+            ],
+            "message": "checks.c: named by artifact.k: a key of more than one name isn't supported yet, unless it starts at $params or $input; checks.d: named by artifact.k: a key of more than one name isn't supported yet, unless it starts at $params or $input; checks.e: for: named by artifact.k: a key of more than one name isn't supported yet, unless it starts at $params or $input; checks.f: for: named by artifact.k: a key of more than one name isn't supported yet, unless it starts at $params or $input",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "t"
+            }
+          }
+        ]
+      },
+      {
+        "description": "is written wrong in each check, after named by, in brackets, in a for line's whose and in a for line's path, with an artifact that has no key and no ts",
+        "rules": [
+          "sentence.path.dynamic.field",
+          "sentence.path.dynamic",
+          "sentence.path.brackets",
+          "sentence.for.line",
+          "written_wrong.row"
+        ],
+        "input": {
+          "artifacts": [
+            {
+              "id": "a1"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 4
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "named by artifact.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.d",
+                "value": [
+                  "named by artifact.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.e",
+                "value": [
+                  "for: named by artifact.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.f",
+                "value": [
+                  "for: named by artifact.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                ]
+              }
+            ],
+            "message": "checks.c: named by artifact.k: a key of more than one name isn't supported yet, unless it starts at $params or $input; checks.d: named by artifact.k: a key of more than one name isn't supported yet, unless it starts at $params or $input; checks.e: for: named by artifact.k: a key of more than one name isn't supported yet, unless it starts at $params or $input; checks.f: for: named by artifact.k: a key of more than one name isn't supported yet, unless it starts at $params or $input",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a key of more than one name from a field or an alias isn't supported yet, on the subject's name with two keys after it inside a whose",
     "policy": {
       "ergo_spec": "{{spec}}",
