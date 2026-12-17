@@ -3292,6 +3292,114 @@
         "results": [
           {
             "cause": "satisfied",
+            "check": "$applies",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/m/x"
+                ],
+                "name": "m named by thing.z",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/z"
+                ],
+                "name": "z",
+                "value": "x"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "b",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "$applies",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/1/m/y"
+                    ],
+                    "name": "m named by thing.z",
+                    "outcome": "usable",
+                    "value": 2
+                  },
+                  {
+                    "locations": [
+                      "/things/1/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "/things/1/z"
+                    ],
+                    "name": "z",
+                    "outcome": "usable",
+                    "value": "y"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/thing/from"
+                ],
+                "message": "v is 1, and m named by thing.z is 2",
+                "name": "v equals m named by thing.z"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/1/m/y"
+                ],
+                "name": "m named by thing.z",
+                "outcome": "usable",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/things/1/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/1/z"
+                ],
+                "name": "z",
+                "outcome": "usable",
+                "value": "y"
+              }
+            ],
+            "message": "v is 1, and m named by thing.z is 2",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "c",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
             "check": "c",
             "inputs": [
               {
