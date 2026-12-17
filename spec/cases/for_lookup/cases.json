@@ -1305,7 +1305,9 @@
           "path.absent",
           "for.pass",
           "for.lookup.failures",
-          "for.roots"
+          "for.roots",
+          "location.read",
+          "location.one"
         ],
         "input": {
           "things": [
@@ -1326,7 +1328,9 @@
             "failures": [],
             "inputs": [
               {
-                "locations": [],
+                "locations": [
+                  "/things/0/obj"
+                ],
                 "name": "obj named by $params.k",
                 "outcome": "absent",
                 "value": null
@@ -1389,7 +1393,9 @@
           "path.ref_step",
           "for.pass",
           "for.lookup.failures",
-          "for.roots"
+          "for.roots",
+          "location.read",
+          "location.one"
         ],
         "input": {
           "things": [
@@ -1410,7 +1416,9 @@
             "failures": [],
             "inputs": [
               {
-                "locations": [],
+                "locations": [
+                  "/things/0/obj"
+                ],
                 "name": "obj named by $params.k",
                 "outcome": "unusable",
                 "value": null
