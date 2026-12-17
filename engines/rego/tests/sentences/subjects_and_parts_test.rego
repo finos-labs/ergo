@@ -210,3 +210,11 @@ test_a_part_whose_key_is_a_name_with_more_than_one_key_after_it_is_written_wrong
 	ergo._p_path_read("obj named by cfg.k.z") == {"problems": ["named by cfg.k.z: a key of more than one name isn't supported yet, unless it starts at $params or $input"]}
 	ergo._p_path_read("obj named by thing.k.z") == {"problems": ["named by thing.k.z: a key of more than one name isn't supported yet, unless it starts at $params or $input"]}
 }
+
+test_a_from_line_whose_key_holds_another_named_by_still_says_an_id_is_not_allowed_with_named_by_each_of if {
+	ergo._s_keyed_id_problem(ergo._from_line("m named by $params.env named by each of $params.ks")) == {"not allowed with \"named by each of\": the key is the id"}
+}
+
+test_a_from_line_whose_key_holds_another_named_by_still_says_its_id_is_missing if {
+	ergo._s_missing_id_problem("x", {"from": "m named by $params.a named by $params.b"}, {}, {"x": ergo._from_line("m named by $params.a named by $params.b")}) == {ergo._s_missing_id}
+}
