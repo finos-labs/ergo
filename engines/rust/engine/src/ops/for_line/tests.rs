@@ -7081,7 +7081,7 @@ fn a_for_item_with_a_position_does_not_walk_an_input_or_a_part_that_is_a_list() 
     );
 }
 
-fn plain_cause(assertion: &str, subject: Value, params: Value) -> String {
+fn plain_row(assertion: &str, subject: Value, params: Value) -> Value {
     let policy = json!({
         "ergo_spec": SPEC,
         "subjects": {"thing": {"from": "things", "identified_by": "id"}},
@@ -7096,10 +7096,60 @@ fn plain_cause(assertion: &str, subject: Value, params: Value) -> String {
         .unwrap()
         .iter()
         .find(|row| row["check"] == "c")
-        .unwrap()["cause"]
+        .unwrap()
+        .clone()
+}
+
+fn plain_cause(assertion: &str, subject: Value, params: Value) -> String {
+    plain_row(assertion, subject, params)["cause"]
         .as_str()
         .unwrap()
         .to_string()
+}
+
+fn locations_of(row: &Value, name: &str) -> Value {
+    row["inputs"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|input| input["name"] == name)
+        .unwrap()["locations"]
+        .clone()
+}
+
+#[test]
+fn a_first_lookup_whose_key_from_the_params_cant_be_read_fails_with_the_cause_message_and_place_of_an_assert_line()
+ {
+    for (subject, params) in [
+        (json!({}), json!({"k": null})),
+        (json!({"obj": [1]}), json!({})),
+        (json!({"obj": [1]}), json!({"k": null})),
+        (json!({"obj": [1]}), json!({"k": 3})),
+        (json!({}), json!({})),
+        (json!({}), json!({"k": 3})),
+        (json!({"obj": null}), json!({})),
+        (json!({"obj": {"b": 1}}), json!({})),
+        (json!({"obj": {"b": 1}}), json!({"k": 3})),
+    ] {
+        let wanted = plain_row(
+            "obj named by $params.k is 1",
+            subject.clone(),
+            params.clone(),
+        );
+        let found = row_with(
+            "obj named by $params.k as o",
+            json!("o.v is 1"),
+            subject.clone(),
+            params.clone(),
+        );
+        assert_eq!(found["cause"], wanted["cause"], "{subject} {params}");
+        assert_eq!(found["message"], wanted["message"], "{subject} {params}");
+        assert_eq!(
+            locations_of(&found, "obj named by $params.k"),
+            locations_of(&wanted, "obj named by $params.k"),
+            "{subject} {params}"
+        );
+    }
 }
 
 #[test]
