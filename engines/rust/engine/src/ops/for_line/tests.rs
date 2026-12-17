@@ -7117,7 +7117,12 @@ fn a_lookup_item_gives_its_alias_the_one_value_the_lookup_finds() {
         pass["inputs"],
         json!([{"name": "obj named by $params.k", "value": {"v": 1}, "locations": ["/things/0/obj/b"]}])
     );
-    let fail = row_with(line, json!("o.v is 1"), json!({"obj": {"b": {"v": 2}}}), params);
+    let fail = row_with(
+        line,
+        json!("o.v is 1"),
+        json!({"obj": {"b": {"v": 2}}}),
+        params,
+    );
     assert_eq!(fail["cause"], "value");
 }
 
@@ -7145,9 +7150,21 @@ fn a_lookup_item_fails_as_the_same_lookup_fails_on_an_assert_line() {
         (json!({"obj": [1]}), json!({"k": "b"})),
         (json!({}), json!({"k": "b"})),
     ] {
-        let wanted = plain_cause("obj named by $params.k is 1", subject.clone(), params.clone());
-        assert!(wanted != "satisfied" && wanted != "value", "{subject} {params}");
-        let found = row_with("obj named by $params.k as o", json!("o is 1"), subject.clone(), params);
+        let wanted = plain_cause(
+            "obj named by $params.k is 1",
+            subject.clone(),
+            params.clone(),
+        );
+        assert!(
+            wanted != "satisfied" && wanted != "value",
+            "{subject} {params}"
+        );
+        let found = row_with(
+            "obj named by $params.k as o",
+            json!("o is 1"),
+            subject.clone(),
+            params,
+        );
         assert_eq!(found["cause"], wanted, "{subject}");
     }
 }
@@ -7156,10 +7173,20 @@ fn a_lookup_item_fails_as_the_same_lookup_fails_on_an_assert_line() {
 fn a_lookup_item_that_reads_an_earlier_alias_is_read_again_for_each_item() {
     let line = "every xs as m, $params.q named by m as o";
     let params = json!({"q": {"a": {"v": 1}, "b": {"v": 2}}});
-    let found = row_with(line, json!("o.v is 1"), json!({"xs": ["a", "b"]}), params.clone());
+    let found = row_with(
+        line,
+        json!("o.v is 1"),
+        json!({"xs": ["a", "b"]}),
+        params.clone(),
+    );
     assert_eq!(found["cause"], "value");
     assert_eq!(items(&found), ["item 2 of xs"]);
-    let missing = row_with(line, json!("o.v is 1"), json!({"xs": ["a", "c"]}), params.clone());
+    let missing = row_with(
+        line,
+        json!("o.v is 1"),
+        json!({"xs": ["a", "c"]}),
+        params.clone(),
+    );
     assert_eq!(missing["cause"], "absent");
     assert_eq!(items(&missing), ["item 2 of xs"]);
     let some = row_with(
@@ -7169,4 +7196,46 @@ fn a_lookup_item_that_reads_an_earlier_alias_is_read_again_for_each_item() {
         params,
     );
     assert_eq!(some["cause"], "satisfied");
+}
+
+#[test]
+fn a_first_lookup_item_names_no_item_so_the_message_is_the_sentence_alone() {
+    let found = row_with(
+        "obj named by $params.k as o",
+        json!("o.v is 1"),
+        json!({"obj": {"b": {"v": 2}}}),
+        json!({"k": "b"}),
+    );
+    assert_eq!(found["message"], "o.v is 2");
+    assert!(
+        found["failed_items"]
+            .as_array()
+            .is_none_or(|all| all.iter().all(|f| f.get("item").is_none()))
+    );
+}
+
+#[test]
+fn a_first_lookup_item_that_finds_nothing_says_the_lookup_once_and_lists_its_key() {
+    let found = row_with(
+        "obj named by $params.k as o",
+        json!("o.v is 1"),
+        json!({"obj": {}}),
+        json!({"k": "b"}),
+    );
+    assert_eq!(found["cause"], "absent");
+    assert_eq!(found["message"], "obj named by $params.k is missing");
+    assert_eq!(names(&found), ["obj named by $params.k", "$params.k"]);
+}
+
+#[test]
+fn a_later_lookup_on_params_that_are_not_given_says_the_params_once_before_any_item() {
+    let found = row_with(
+        "every xs as m, $params.q named by m as o",
+        json!("o.k is 1"),
+        json!({"xs": ["a"]}),
+        json!({}),
+    );
+    assert_eq!(found["cause"], "absent");
+    assert_eq!(found["message"], "$params.q is missing");
+    assert!(found["failed_items"].as_array().is_none_or(Vec::is_empty));
 }
