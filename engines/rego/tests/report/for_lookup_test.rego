@@ -64,3 +64,22 @@ test_a_first_lookup_through_a_part_tags_its_entry_with_the_part_as_an_assert_lin
 	failed := ergo._lookup_failed_row(_part_req, check, {"cause": "absent", "value": null, "locations": ["~~/att"]}, {"att": {}}, "/things/0") with data.ergo_subject_sentences as _part_sentences with data.ergo_params as {"k": "b"}
 	[i.part | some i in failed.inputs; i.name == "p named by $params.k"] == [{"id": null, "name": "p"}]
 }
+
+test_a_first_lookup_of_a_requirement_without_parents_or_parts_reads_and_fails_on_the_subject_alone if {
+	check := ergo._s_written_check({"for": "obj named by $params.k as o", "assert": "o.v is 1"})
+	found := ergo._lookup_read_in({}, {"obj": {"b": {"v": 1}}}, check.items[0].path) with data.ergo_params as {"k": "b"}
+	found.value == {"v": 1}
+	read := ergo._lookup_read_in({}, {"obj": {}}, check.items[0].path) with data.ergo_params as {"k": "b"}
+	row := ergo._lookup_failed_in({}, check, read, {"obj": {}}, "/things/0") with data.ergo_params as {"k": "b"}
+	row.message == "obj named by $params.k is missing"
+}
+
+_marked_leaf := {"name": "\u0002o.v", "message": "\u0002o.v is 2", "inputs": [{"name": "\u0002o.v"}], "failures": []}
+
+_nested(e) := {"name": "e", "message": "", "inputs": [], "failures": [e]}
+
+test_a_first_lookup_takes_the_alias_marker_out_of_every_entry_at_every_level if {
+	row := ergo._lookup_unmarked({"message": "", "inputs": [], "failures": [_nested(_nested(_nested(_marked_leaf)))]})
+	deep := row.failures[0].failures[0].failures[0].failures[0]
+	[deep.name, deep.message, deep.inputs[0].name] == ["o.v", "o.v is 2", "o.v"]
+}
