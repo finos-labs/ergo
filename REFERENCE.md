@@ -2196,6 +2196,59 @@ picks `a1`, the commit with the latest `timestamp`, wherever it is in the list, 
 - In the `whose` of the second line it is different: a `named by` key that is the first line's alias is read for each item of the first list even when the second list has no item. With `for: every xs as x, every es whose zz is m named by x, if any, as e` and `assert: e.v is 1`, `xs` holding `[3]` and `es` holding `[]`, the check fails as `unusable` with `item 1 of xs: x is 3, which isn't text`, and with `xs` holding `[null]` as `null` with `item 1 of xs: x is null`. With `es` missing or `null` it says that list first, `es is missing; item 1 of xs: x is 3, which isn't text` or `es is null; item 1 of xs: x is 3, which isn't text`, and fails as `unusable`.
 - A field of the picked item is read through its name, `last_commit.author_username`. In a sentence, `last of commits.author_username` would be the last of a list at `commits.author_username`.
 
+A `for` item can also name one value with a lookup: a path that ends with `named by <key>`, with nothing in front, then `as` and an alias. The alias stands for the value the lookup finds, and that value is never walked, even when it is a list. The key is one name, like a field of the subject or an earlier item's alias, or a path that starts at `$params` or `$input`. With this `input.json`:
+
+<!-- ergo-run: for-lookup role=file path=input.json -->
+```json
+{"findings": [{"id": "f1", "severity": "high", "age": 9},
+              {"id": "f2", "severity": "low", "age": 9}]}
+```
+
+this `params.json`:
+
+<!-- ergo-run: for-lookup role=file path=params.json -->
+```json
+{"limits": {"high": {"days": 7}}}
+```
+
+and this `policy.yaml`:
+
+<!-- ergo-run: for-lookup role=file path=policy.yaml normalise=ergo_spec -->
+```yaml
+ergo_spec: v0.10-dev
+subjects:
+  finding: {from: findings, identified_by: id}
+requirements:
+  fixed_in_time:
+    subject: finding
+    checks:
+      within_limit:
+        for: $params.limits named by severity as limit
+        assert: age is at most limit.days
+```
+
+this command:
+
+<!-- ergo-run: for-lookup role=command -->
+```sh
+opa eval -d ergo.rego -d policy.yaml -d params.json -i input.json --format raw \
+  '[{"id": r.subject.id, "cause": r.cause, "message": r.message} |
+    some r in data.ergo.report(input, object.filter(data, ["ergo_spec", "subjects", "requirements"]), {"limits": data.limits}).results
+    r.check == "within_limit"]'
+```
+
+prints:
+
+<!-- ergo-run: for-lookup role=output -->
+```json
+[{"cause":"value","id":"f1","message":"age is 9, and limit.days is 7"},{"cause":"absent","id":"f2","message":"$params.limits named by severity is missing"}]
+```
+
+- `f1` reads the days of the entry its `severity` names and fails as `value`, and the row lists the lookup, `$params.limits named by severity`, and the key `severity`.
+- `f2` has no entry for `low`, so the check fails once as `absent`, before the sentence runs, with nothing under `failures`. A key that is missing or isn't text fails the same way, as `absent`, `null` or `unusable`.
+- A lookup takes no `whose`, `if any` or `sorted by`, and it ends the item, so `obj named by $params.k whose v is 1 as o` is written wrong with `for: a lookup names one value, so it takes no "whose"`. A position in front, like `first of objs named by $params.k as o`, picks an item of what the lookup finds.
+- A lookup written only in brackets, `obj[$params.k] as o`, is written wrong with `for: an item starts with "every", "some" or a position, like "last of"`. Write `named by`.
+
 `count of`, `sum of` and `plus` work out a number to compare. With this input:
 
 ```json
