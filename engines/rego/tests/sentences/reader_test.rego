@@ -146,11 +146,7 @@ test_a_line_with_a_key_uses_the_regular_expressions_of_a_line_without_one_so_a_r
 
 _regexes(set) := {v | walk(object.remove(set, ["pieces"]), [_, v]); is_string(v)}
 
-test_only_a_line_with_named_or_a_bracket_reads_a_key_a_bracket_or_a_position_in_words_in_a_key_or_looks_for_their_problems_so_the_other_lines_cost_less_in_wasm if {
-	not contains(ergo._s_patterns.pieces.step, "named")
-	not contains(ergo._s_patterns.pieces.step, `\[(?:`)
-	contains(ergo._s_key_patterns.pieces.step, "named")
-	contains(ergo._s_key_patterns.pieces.step, `\[(?:`)
+test_only_a_line_with_named_or_a_bracket_looks_for_the_problems_of_its_keys_so_the_other_lines_cost_less_in_wasm if {
 	_read(`x[0].y is 1`).assertions[0].path == {"steps": ["x", {"index": 0}, "y"]}
 	not ergo._s_patterns_for(`x is 1`).keyed
 	not ergo._s_patterns_for(`x is "a" ignoring case`).keyed

@@ -8,20 +8,18 @@ _assertion_kinds(kinds) if {
 	}
 }
 
-_s_patterns := _s_pattern_set("", "()", false)
+_s_patterns := _s_pattern_set("", "()")
 
-_s_key_patterns := _s_pattern_set("", "()", true)
+_s_key_patterns := object.union(_s_patterns, {"keyed": true})
 
 _s_ignoring_words := `case(?: +and +surrounding +spaces)?|surrounding +spaces(?: +and +case)?`
 
-_s_ignoring_patterns := _s_ignoring_pattern_set(false)
-
-_s_ignoring_key_patterns := _s_ignoring_pattern_set(true)
-
-_s_ignoring_pattern_set(keyed) := object.union(
-	_s_pattern_set(concat("", [`(?: +ignoring +(?:`, _s_ignoring_words, `))?`]), concat("", [`(?: +ignoring +(`, _s_ignoring_words, `))?`]), keyed),
+_s_ignoring_patterns := object.union(
+	_s_pattern_set(concat("", [`(?: +ignoring +(?:`, _s_ignoring_words, `))?`]), concat("", [`(?: +ignoring +(`, _s_ignoring_words, `))?`])),
 	{"ignoring": concat("", [`^(.*\S) +ignoring +(`, _s_ignoring_words, `)$`])},
 )
+
+_s_ignoring_key_patterns := object.union(_s_ignoring_patterns, {"keyed": true})
 
 _s_patterns_for(raw) := _s_ignoring_key_patterns if {
 	contains(raw, "ignoring")
@@ -36,15 +34,7 @@ _s_may_hold_a_key(raw) if contains(raw, "named ")
 
 _s_may_hold_a_key(raw) if contains(raw, "[")
 
-_s_key_position(true, pos) := concat("", [`(?:`, pos, `)?`])
-
-_s_step_pattern(true, field, keys) := concat("", [field, keys])
-
-_s_step_pattern(false, field, _) := field
-
-_s_key_position(false, _) := ""
-
-_s_pattern_set(tail, sort_tail, keyed) := {
+_s_pattern_set(tail, sort_tail) := {
 	"assertions": concat("", [`(`, assertion, `)(?: +and +|$)`]),
 	"assertion": concat("", [`^(?:(every|some) +(`, qpath, `)|(`, left, `))(?: +(`, conds, `))?(, +if +any,)? +(`, phrase, `)$`]),
 	"for_items": concat("", [`(`, for_item, `)(?:, +|$)`]),
@@ -79,7 +69,7 @@ _s_pattern_set(tail, sort_tail, keyed) := {
 	"string": concat("", [`^(?:`, dq, `|`, sq, `)$`]),
 	"quantified_path": concat("", [`^(?:(?:every|some) +)?`, qpath, `$`]),
 	"pieces": {"key": key, "dq": dq, "step": step, "path": path, "qpath": qpath, "left": left, "phrase": phrase, "conds": conds},
-	"keyed": keyed,
+	"keyed": false,
 } if {
 	key := `[A-Za-z_][A-Za-z0-9_-]*`
 	dq := `"(?:[^"\\\x00-\x1f]|\\["\\/bfnrt]|\\u[0-9a-fA-F]{4})*"`
@@ -87,10 +77,10 @@ _s_pattern_set(tail, sort_tail, keyed) := {
 	num := `-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?`
 	name := `\$[A-Za-z_]\w*`
 	pos := `(?:item +[1-9][0-9]*(?: +from +last)?|first|last) +of +`
-	kpos := _s_key_position(keyed, pos)
+	kpos := concat("", [`(?:`, pos, `)?`])
 	kref := concat("", [kpos, `(?:`, name, `(?:\.(?:`, key, `|`, dq, `))?|`, key, `)`])
 	bref := concat("", [`(?:`, name, `|`, key, `)(?:\.(?:`, key, `|`, dq, `))*`])
-	step := _s_step_pattern(keyed, concat("", [`\.(?:`, key, `|`, dq, `)`]), concat("", [`| +named +by +(?:`, kref, `)|\[(?:`, bref, `|`, dq, `|0|[1-9][0-9]*)\]`]))
+	step := concat("", [`\.(?:`, key, `|`, dq, `)| +named +by +(?:`, kref, `)|\[(?:`, bref, `|`, dq, `|0|[1-9][0-9]*)\]`])
 	start := concat("", [name, `|\.?(?:`, key, `|`, dq, `)`])
 	rstart := concat("", [name, `|`, key, `|\.(?:`, key, `|`, dq, `)`])
 	plain := concat("", [`(?:`, start, `)(?:`, step, `)*`])
@@ -162,18 +152,9 @@ _s_pattern_set(tail, sort_tail, keyed) := {
 
 _s_kept_patterns := _s_kept_pattern_set(_s_patterns.pieces)
 
-_s_kept_key_patterns := _s_kept_pattern_set(_s_key_patterns.pieces)
-
 _s_kept_ignoring_patterns := _s_kept_pattern_set(_s_ignoring_patterns.pieces)
 
-_s_kept_ignoring_key_patterns := _s_kept_pattern_set(_s_ignoring_key_patterns.pieces)
-
-_s_kept_patterns_for(pat) := _s_kept_ignoring_key_patterns if {
-	pat.ignoring
-	pat.keyed
-} else := _s_kept_ignoring_patterns if pat.ignoring
-
-else := _s_kept_key_patterns if pat.keyed
+_s_kept_patterns_for(pat) := _s_kept_ignoring_patterns if pat.ignoring
 
 else := _s_kept_patterns
 
