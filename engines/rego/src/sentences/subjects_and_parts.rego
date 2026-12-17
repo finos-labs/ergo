@@ -1142,7 +1142,11 @@ _p_side_whose(side, pc, mode) := {"whose": [_p_cond(c, pc, _p_item_mode(mode)) |
 
 _p_side_where(side, pc, mode) := {"where": _p_cond(side.where, pc, _p_item_mode(mode)) | is_object(object.get(side, "where", null))}
 
-_p_tally(side, pc, mode) := object.union(side, {f: _p_path(side[f], pc, mode) | some f in _tally_path_keys; is_array(object.get(side, f, null))})
+_p_tally(side, pc, mode) := object.union(side, {f: _p_tally_path(side[f], pc, mode) | some f in _tally_path_keys; is_array(object.get(side, f, null))})
+
+_p_tally_path(path, pc, "i") := _p_subject_key(_p_path(path, pc, "i"), pc)
+
+_p_tally_path(path, pc, mode) := _p_path(path, pc, mode) if mode != "i"
 
 _p_cond(c, pc, mode) := object.union(_p_cond_flat(c, pc, mode), {"right": _p_item_right(c.right, pc)}) if {
 	is_object(c)
