@@ -190,29 +190,45 @@ test_a_key_of_more_than_one_name_on_a_from_lines_path_is_written_wrong_from_thre
 	ergo._s_from_long_keys(ergo._from_line("every pr.tests named by $params.a.b")) == set()
 }
 
-test_a_key_of_more_than_one_name_in_a_from_lines_condition_is_written_wrong_unless_it_is_the_subjects_name_and_one_key if {
+test_a_key_of_more_than_one_name_in_a_from_lines_condition_is_written_wrong_unless_it_starts_at_the_subjects_own_name if {
 	ergo._s_from_condition_keys(ergo._from_line("things whose v is m named by cfg.key"), "thing") == {"named by cfg.key: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
 	ergo._s_from_condition_keys(ergo._from_line("things whose v is m named by cfg.key.z"), "thing") == {"named by cfg.key.z: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
 	ergo._s_from_condition_keys(ergo._from_line("every artifact.ts whose id is m named by artifact.k"), "t") == {"named by artifact.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
 	ergo._s_from_condition_keys(ergo._from_line("every artifact.ts whose id is m named by grand.k"), "t") == {"named by grand.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
 	ergo._s_from_condition_keys(ergo._from_line("things whose v is m[cfg.key]"), "thing") == {"named by cfg.key: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
-	ergo._s_from_condition_keys(ergo._from_line("things whose v is m named by thing.z.w"), "thing") == {"named by thing.z.w: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
-	ergo._s_from_condition_keys(ergo._from_line("things whose v is m named by thing.z"), "thing") == set()
-	ergo._s_from_condition_keys(ergo._from_line("things whose v is m named by thing[0]"), "thing") == set()
 	ergo._s_from_condition_keys(ergo._from_line("every artifact.ts whose id is m named by artifact"), "t") == set()
 	ergo._s_from_condition_keys(ergo._from_line("things whose v is m named by cfg"), "thing") == set()
 	ergo._s_from_condition_keys(ergo._from_line("things whose v is m named by $params.a.b"), "thing") == set()
 }
 
-test_the_subjects_name_alone_as_a_key_in_its_own_from_lines_condition_is_the_whole_subject if {
-	ergo._s_from_condition_keys(ergo._from_line("things whose v is m named by thing"), "thing") == {"named by thing: thing is the whole subject, so it can't name a key"}
-	ergo._s_from_condition_keys(ergo._from_line("things whose v is m[thing]"), "thing") == {"named by thing: thing is the whole subject, so it can't name a key"}
+test_a_key_that_starts_at_the_subjects_own_name_in_its_own_from_lines_condition_is_the_whole_subject_wherever_it_stands if {
+	every line in [
+		"things whose v is m named by thing",
+		"things whose v is m[thing]",
+		"things whose v is m named by thing.z",
+		"things whose v is m named by thing.z.w",
+		"things whose v is m named by thing[0]",
+		"things whose v is m named by item 1 of thing",
+		"things whose v is m named by first of thing",
+		"things whose v is m[thing.z]",
+		"things whose m named by thing.z is 1",
+		"things whose v is 1 plus m named by thing.z",
+		"things whose count of ts.m named by thing.z is 1",
+		"things whose sum of ts.m named by thing.z is 1",
+		"things whose every ts.m named by thing.z is 1",
+		"things whose some ts.m named by thing.z is 1",
+		"things whose every tvs is m named by thing.z",
+		"things whose v is sum of ts.m named by thing.z",
+	] {
+		ergo._s_from_condition_keys(ergo._from_line(line), "thing") == {"named by thing: thing is the whole subject, so it can't name a key"}
+	}
+	ergo._s_from_condition_keys(ergo._from_line("every artifact.ts whose id is m named by t.k"), "t") == {"named by t: t is the whole subject, so it can't name a key"}
 }
 
-test_the_subjects_name_and_one_key_in_its_own_from_lines_condition_reads_the_candidates_field if {
+test_a_key_of_the_subjects_own_name_in_its_own_from_lines_condition_is_left_as_written_and_never_reads_the_candidate if {
 	pc := ergo._s_whose_context("thing", ergo._from_line("things whose v is m named by thing.z").where[0], {"own": {}, "ancestors": {}})
-	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "thing"}, "z"]}, pc, "s").right == ["m", {"named_by_field": "\u0003thing\u0003z"}]
-	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["m", {"named_by_field": "thing"}, "z"], "right": 1}, pc, "s").left == ["m", {"named_by_field": "\u0003thing\u0003z"}]
+	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "thing"}, "z"]}, pc, "s").right == ["m", {"named_by_field": "thing"}, "z"]
+	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["m", {"named_by_field": "thing"}, "z"], "right": 1}, pc, "s").left == ["m", {"named_by_field": "thing"}, "z"]
 }
 
 test_a_key_of_the_subjects_name_in_a_check_outside_a_relative_clause_is_left_as_written if {
