@@ -91,11 +91,21 @@ _lookup_kept(name, _, lists) if {
 
 _lookup_kept(name, alias, _) if not _lookup_alias_read(name, alias)
 
-_lookup_alias_read(name, alias) if name == alias
+_lookup_alias_read(name, alias) if {
+	some read in _lookup_read_forms(name)
+	_lookup_names_alias(read, alias)
+}
 
-_lookup_alias_read(name, alias) if startswith(name, concat("", [alias, "."]))
+_lookup_read_forms(name) := {name} | {substring(name, count(tally), -1) |
+	some tally in ["count of ", "sum of "]
+	startswith(name, tally)
+}
 
-_lookup_alias_read(name, alias) if startswith(name, concat("", [alias, "["]))
+_lookup_names_alias(name, alias) if name == alias
+
+_lookup_names_alias(name, alias) if startswith(name, concat("", [alias, "."]))
+
+_lookup_names_alias(name, alias) if startswith(name, concat("", [alias, "["]))
 
 _lookup_shown(i, true) := {"name": i.name, "value": i.value, "locations": i.locations}
 
