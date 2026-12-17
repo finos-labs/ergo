@@ -406,7 +406,6 @@ _ms_target_cause(doc, req) := c if {
 _ms_rooted(req, name, p) := replace(name, "the subject", _m_from_root(req)) if contains(name, "the subject")
 
 else := concat("", [_m_from_root(req), " named by ", _ref_label(p[0].ref)]) if {
-	_chained(req)
 	name == ""
 	count(p) == 1
 	_is_ref(p[0])
