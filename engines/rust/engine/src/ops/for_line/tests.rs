@@ -7172,6 +7172,20 @@ fn a_lookup_item_fails_as_the_same_lookup_fails_on_an_assert_line() {
 }
 
 #[test]
+fn a_first_lookup_whose_key_is_missing_says_the_path_before_the_key_isnt_an_object() {
+    let found = row_with(
+        "obj named by $params.k as o",
+        json!("o.v is 1"),
+        json!({"obj": [1]}),
+        json!({}),
+    );
+    assert_eq!(
+        found["message"],
+        "$params.k is missing; obj is [1], which isn't an object"
+    );
+}
+
+#[test]
 fn a_first_lookup_item_names_no_item_so_the_message_is_the_sentence_alone() {
     let found = row_with(
         "obj named by $params.k as o",
