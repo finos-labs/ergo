@@ -33,6 +33,7 @@ Each release names the version of the spec it follows. The spec's own changes ar
 - A key that holds another `named by`, and a step after a reference in brackets, like `obj[$params.k].v`, are written wrong, as [sentence.path.dynamic.nested](../../spec/syntax.md#paths) and [sentence.path.brackets](../../spec/syntax.md#paths) say, with the same text as `ergo.rego`. A position (`xs[1].k`) and a written key (`r["k"].x`) in brackets stay. Changes the report for a policy that chained two lookups or read a field after brackets.
 - A key read from a field that isn't text gives an input with the outcome `unusable`, where it was `usable`. The cause of the row doesn't change.
 - A key of more than one name that doesn't start at `$params` or `$input`, like `named by cfg.key` or `named by f.key`, is written wrong with `named by <key>: a key of more than one name isn't supported yet, unless it starts at $params or $input`, as [sentence.path.dynamic.field](../../spec/syntax.md#paths) says. A key of one name, and inside a relative clause the subject's name and one key or one position, like `named by pr.k` or `named by pr[0]`, still read.
+- A part whose key holds another `named by`, like `obj named by $params.a named by $params.b`, or with a step after a reference in brackets, like `obj[$params.k].v`, is written wrong, as a `from` line is ([parts.path](../../spec/syntax.md#parts)). The Rust engine read the first as a chain of two lookups and the second as a field of the lookup. Changes the report for a policy with such a part.
 
 ### Fixed
 
