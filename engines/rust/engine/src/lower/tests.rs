@@ -865,3 +865,37 @@ fn a_from_line_key_of_a_subjects_name_and_two_keys_is_written_wrong() {
         ])
     );
 }
+
+#[test]
+fn the_subjects_name_and_one_key_on_its_own_from_line_reads_the_candidates_field() {
+    let scope = Scope::new().with_subject("thing").for_from_line();
+    assert_eq!(
+        lowered(&scope, "m named by thing.z").steps,
+        vec![key("m"), Step::Field(Box::new(lowered(&scope, "thing.z")))]
+    );
+    assert_eq!(
+        scope.path(&path("m named by thing.z.w")),
+        Err(vec![
+            "named by thing.z.w: a key of more than one name isn't supported yet, unless it starts at $params or $input".to_string()
+        ])
+    );
+    assert_eq!(
+        scope.path(&path("m named by thing")),
+        Err(vec![
+            "named by thing: thing is the whole subject, so it can't name a key".to_string()
+        ])
+    );
+}
+
+#[test]
+fn the_subjects_name_with_keys_outside_a_relative_clause_and_a_from_line_is_the_whole_subject() {
+    let scope = Scope::new().with_subject("thing");
+    for text in ["m named by thing.z", "m named by thing.z.w"] {
+        assert_eq!(
+            scope.path(&path(text)),
+            Err(vec![
+                "named by thing: thing is the whole subject, so it can't name a key".to_string()
+            ])
+        );
+    }
+}
