@@ -7,23 +7,6 @@ _for_looks_up_first(check) if {
 	check.items[0].q == "lookup"
 }
 
-_for_looks_up_later(check) if {
-	check.op == "for"
-	count(check.items) == 2
-	check.items[0].q != "lookup"
-	check.items[1].q == "lookup"
-}
-
-_lookup_inlined(check) := object.union(check, {
-	"items": [check.items[0]],
-	"checks": json.unmarshal(replace(replace(json.marshal(check.checks), whole, p), start, concat("", [substring(p, 0, count(p) - 1), ","]))),
-}) if {
-	lookup := check.items[1]
-	whole := concat("", [`["$`, lookup.as, `"]`])
-	start := concat("", [`["$`, lookup.as, `",`])
-	p := json.marshal(lookup.path)
-}
-
 _lookup_read(subj, path) := {"cause": _worst_of(flaws), "value": null, "locations": []} if {
 	flaws := {f | some seg in path; f := _ref_step_flaw(seg)}
 	count(flaws) > 0

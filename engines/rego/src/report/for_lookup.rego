@@ -4,27 +4,11 @@ import rego.v1
 
 _check_row(req, check, flaw, subj, anchor, where) := _looked_up_row(req, check, flaw, subj, anchor, where) if _for_looks_up_first(check)
 
-else := _plain_row(req, inlined, flaw, subj, anchor, object.union(where, {"check": inlined})) if {
-	_for_looks_up_later(check)
-	inlined := _lookup_inlined(check)
-} else := _plain_row(req, check, flaw, subj, anchor, where)
+else := _plain_row(req, check, flaw, subj, anchor, where)
 
 _plain_row(req, check, flaw, subj, anchor, where) := _parted_in(_anchored_row(_outcome(req, check, flaw, subj), anchor, subj, req, check), anchor, where)
 
 _looked_up_row(req, check, flaw, subj, anchor, where) := _lookup_found_row(row, check, read, subj, anchor) if {
-	read := _lookup_read(subj, check.items[0].path)
-	read.cause == "satisfied"
-	rest := _lookup_rest(check)
-	row := _second_row(req, rest, flaw, subj, anchor, object.union(where, {"check": rest})) with input as _lookup_input(check, read)
-} else := _lookup_failed_row(check, read, subj, anchor) if {
-	read := _lookup_read(subj, check.items[0].path)
-}
-
-_second_row(req, check, flaw, subj, anchor, where) := _looked_up_last(req, check, flaw, subj, anchor, where) if _for_looks_up_first(check)
-
-else := _plain_row(req, check, flaw, subj, anchor, where)
-
-_looked_up_last(req, check, flaw, subj, anchor, where) := _lookup_found_row(row, check, read, subj, anchor) if {
 	read := _lookup_read(subj, check.items[0].path)
 	read.cause == "satisfied"
 	rest := _lookup_rest(check)
@@ -35,10 +19,7 @@ _looked_up_last(req, check, flaw, subj, anchor, where) := _lookup_found_row(row,
 
 _lookup_input(check, read) := object.union(_lookup_base_input, {"ergo/names": object.union(
 	_bound(_for_names, check.items[0].as, read.value, read.locations[0]),
-	{"$lookups": {
-		"values": object.union(_held_lookups.values, {check.items[0].as: read.value}),
-		"ats": object.union(_held_lookups.ats, {check.items[0].as: read.locations[0]}),
-	}},
+	{"$lookups": {"values": {check.items[0].as: read.value}, "ats": {check.items[0].as: read.locations[0]}}},
 )})
 
 default _lookup_base_input := {}
