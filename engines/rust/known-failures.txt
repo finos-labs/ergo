@@ -335,10 +335,6 @@ for / some on a position of the params, with params as a number / fails as unusa
 for / the failed items of a list beside the first keep the values only on the sentences / a list that can't be walked is listed once with no sentences, and the item that failed a sentence has its values
 for / the latest commit picked on a for line / fails as ambiguous when another item ties with the one picked, and names every tied item
 for / two items over sibling lists, with two assertions / an approver who breaks both sentences lists both, in the order written
-for_lookup / a lookup as the first item, with its key read from a field of the subject / fails as absent when limits has no entry for the severity, and the sentence is not run
-for_lookup / a lookup as the first item, with its key read from a field of the subject / fails as value, and says both numbers, when the age is over the days
-for_lookup / a lookup as the first item, with its key read from a field of the subject / passes when the age is within the days of the entry the subject's severity names
-for_lookup / a lookup item that is written wrong, and a plain path that stays refused / is written wrong, with one problem for each check, and a plain path without a lookup stays refused as it was
 for_lookup / a lookup read through the alias of an earlier item names the value of each item / fails as absent limit.days when the entry has no days
 for_lookup / a lookup read through the alias of an earlier item names the value of each item / fails as absent when limits has no entry for the severity of a finding, and names the lookup and the finding
 for_lookup / a lookup read through the alias of an earlier item names the value of each item / fails as null when f.severity is null
@@ -346,20 +342,10 @@ for_lookup / a lookup read through the alias of an earlier item names the value 
 for_lookup / a lookup read through the alias of an earlier item names the value of each item / fails as value for the finding over the days of its own entry, and names the item and limit.days
 for_lookup / a lookup read through the alias of an earlier item names the value of each item / fails as value on an empty findings, as an every does, and reads no lookup
 for_lookup / a lookup read through the alias of an earlier item names the value of each item / passes when every finding is within the days of the entry its severity names
-for_lookup / a lookup that rewrites a field after named by: the lookup is the alias and the field is read on it / fails as absent when obj has no entry for the key, and says the lookup
-for_lookup / a lookup that rewrites a field after named by: the lookup is the alias and the field is read on it / fails as value, and says the field of the alias, when v is 2
-for_lookup / a lookup that rewrites a field after named by: the lookup is the alias and the field is read on it / passes when the field v of the one value the lookup finds is 1
-for_lookup / a lookup whose key is a path of two names from the params / fails as absent when obj has no entry for the key $params.a.b holds
-for_lookup / a lookup whose key is a path of two names from the params / reads the key at $params.a.b, a path of two names, and gives the one value to the alias
 for_lookup / a lookup whose params hold no limits / fails as absent when $params.limits is missing, once, before any finding
-for_lookup / a lookup, then an every over the value it finds / fails as absent when envs has no entry for the env, and the second item is never walked
-for_lookup / a lookup, then an every over the value it finds / fails as value, and names the host of the entry, when a host is down
-for_lookup / a lookup, then an every over the value it finds / passes when every host of the entry the subject's env names is up
 for_lookup / a position in front of a lookup stays a pick of the list the lookup finds / a position in front picks the first item of the list the lookup finds, and passes when its v is 1
 for_lookup / a position in front of a lookup stays a pick of the list the lookup finds / a position in front picks the first item, and fails as value when its v is 2, whatever the others hold
 for_lookup / params that are not given, read through the lookup of a for line / read as missing params, as they are everywhere else, so the root is said once and no item reads the key
-for_lookup / the same lookup when $params.k is missing / fails as absent when $params.k is missing
-for_lookup / the same lookup when $params.k isn't text / fails as unusable when $params.k isn't text, and the old reading of a field after the key is gone
 ignoring / a field of the subject after contains ignoring case that isn't text, beside a for line's list that can't be read / fails as unusable and says the field and the list
 in / a count of or a sum of that is on both sides of a comparison is named once when its list is missing or null / says the list is missing once
 in / a count of or a sum of that is on both sides of a comparison is named once when its list is missing or null / says the list is null once
@@ -601,7 +587,6 @@ named_by_key_b / a key whose first name is both a for alias and a field of the s
 named_by_key_b / a lookup as the first item, with its key read from a field of the subject (key severity.z: one more name, z, after severity) / fails as absent when limits has no entry for the severity.z, and the sentence is not run
 named_by_key_b / a lookup as the first item, with its key read from a field of the subject (key severity.z: one more name, z, after severity) / fails as value, and says both numbers, when the age is over the days
 named_by_key_b / a lookup as the first item, with its key read from a field of the subject (key severity.z: one more name, z, after severity) / passes when the age is within the days of the entry the subject's severity.z names
-named_by_key_b / a lookup item whose key has more than one name and doesn't start at $params is written wrong in the same ways as one that does / is written wrong, with one problem for each check, whatever cfg holds
 named_by_key_b / a lookup read through the alias of an earlier item names the value of each item (key f.severity.z: one more name, z, after f.severity) / fails as absent limit.days when the entry has no days
 named_by_key_b / a lookup read through the alias of an earlier item names the value of each item (key f.severity.z: one more name, z, after f.severity) / fails as absent when limits has no entry for the severity of a finding, and names the lookup and the finding
 named_by_key_b / a lookup read through the alias of an earlier item names the value of each item (key f.severity.z: one more name, z, after f.severity) / fails as null when f.severity.z is null
