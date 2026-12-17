@@ -1154,7 +1154,13 @@ _p_cond(c, pc, mode) := object.union(_p_cond_flat(c, pc, mode), {"right": _p_ite
 	is_object(object.get(c, "right", null))
 } else := _p_cond_flat(c, pc, mode)
 
-_p_cond_flat(c, pc, mode) := object.union(c, {f: _p_cond_side(f, c[f], pc, mode) | some f in _ref_fields; is_array(object.get(c, f, null))}) if is_object(c)
+_p_cond_flat(c, pc, mode) := object.union(object.union(c, {f: _p_cond_side(f, c[f], pc, mode) | some f in _ref_fields; is_array(object.get(c, f, null))}), {f: _p_tally_keys(c[f], pc) |
+	mode == "i"
+	some f in _ref_fields
+	is_object(object.get(c, f, null))
+}) if is_object(c)
+
+_p_tally_keys(side, pc) := object.union(side, {f: _p_subject_key(side[f], pc) | some f in _tally_path_keys; is_array(object.get(side, f, null))})
 
 _p_cond_side(f, side, pc, mode) := _p_item_path(side, pc) if {
 	f == "right"
