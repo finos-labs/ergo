@@ -1197,7 +1197,7 @@ _key_ref_text(r, x) := _m_ref_unusable_text(r) if {
 } else := concat("", [_m_ref_where(r, x.outcome), " is ", _key_ref_word[x.outcome]]) if {
 	_builtin(r)
 	x.outcome in _no_value_states
-} else := _for_key_text(x, x.outcome)
+}
 
 _for_key_text(x, "unusable") := _m_isnt(x.name, x.value, "text")
 
@@ -1535,8 +1535,6 @@ _m_from_refs(req, cause) := _once([m | some r in _m_from_ref_list(req); m := _m_
 } else := [m | some r in _m_from_ref_list(req); m := _m_from_ref_text(r, _m_from_ref_cause(r))]
 
 _m_from_ref_said(r) := _m_from_params_text(r) if _m_from_params_unread(r.ref)
-
-_m_from_ref_said(r) := _m_from_ref_text(r, _m_from_ref_cause(r)) if not _m_from_params_unread(r.ref)
 
 _m_from_params_unread(ref) if {
 	ref[0] in _params_starts

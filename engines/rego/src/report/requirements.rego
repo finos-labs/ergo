@@ -74,11 +74,9 @@ _ends_with_index(p) if {
 	_index_step(p[count(p) - 1])
 }
 
-_ref_steps_name(p) := concat("", array.concat(["$input"], [_ref_step_name(i + 1, p[i]) | some i in _names(p)]))
+_ref_steps_name(p) := concat("", array.concat(["$input"], [_ref_step_name(p[i]) | some i in _names(p)]))
 
-_ref_step_name(_, p) := concat("", [" named by ", _ref_name(p.ref)]) if _is_ref(p)
-
-_ref_step_name(i, p) := _step_name(i, p) if not _is_ref(p)
+_ref_step_name(p) := concat("", [" named by ", _ref_name(p.ref)]) if _is_ref(p)
 
 _from_name(p) := _input_path_name(_from_steps(p)) if not _ref_start(p)
 

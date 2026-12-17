@@ -253,10 +253,6 @@ _s_leaf_step_text(k) := concat("", ["[", _json_text(k.index), "]"]) if {
 	is_number(object.get(k, "index", null))
 }
 
-_s_ref_start(start) := start if startswith(start, "$")
-
-else := concat("", ["$", start])
-
 _s_phrase_text(ph) := concat(" ", [_s_bare_phrase_text(ph), "ignoring", ph.ignoring]) if ph.ignoring
 
 else := _s_bare_phrase_text(ph)
