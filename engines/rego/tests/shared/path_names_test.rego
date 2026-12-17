@@ -74,3 +74,9 @@ test_a_member_name_reads_its_key_up_to_the_closing_quote_and_then_the_list if {
 	not ergo._item_parts(`member "a of statuses`)
 	not ergo._item_parts("member.x of y")
 }
+
+test_a_key_of_several_names_prints_whole_after_named_by if {
+	ergo._steps_name(["obj", {"ref": ["$$params", "a", "b"]}]) == "obj named by $params.a.b"
+	ergo._steps_name(["obj", {"ref": ["$$input", "a", "b", "c"]}]) == "obj named by $input.a.b.c"
+	ergo._steps_name(["x", {"ref": ["$$params", "k", 0]}]) == "x named by item 1 of $params.k"
+}

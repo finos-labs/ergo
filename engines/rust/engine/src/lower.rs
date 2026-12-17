@@ -102,18 +102,36 @@ fn last_unsupported() -> Vec<String> {
 
 pub const UNKNOWN_NAME: &str = "unknown name ";
 
-fn reference_path(reference: &s::Reference) -> Option<path::Path> {
-    match reference {
-        s::Reference::Params(key) => Some(path::Path {
-            start: Start::Params,
-            steps: vec![Step::Key(key.clone())],
-        }),
-        s::Reference::Input(key) => Some(path::Path {
-            start: Start::Input,
-            steps: vec![Step::Key(key.clone())],
-        }),
-        s::Reference::Name(_) | s::Reference::Unknown { .. } => None,
+fn key_steps(key: &s::Path) -> Result<Vec<Step>, Vec<String>> {
+    let mut steps = Vec::new();
+    let mut problems = Vec::new();
+    for step in &key.steps {
+        match step {
+            s::Step::Key(name) | s::Step::BracketKey(name) => steps.push(Step::Key(name.clone())),
+            s::Step::Index(number) => match index_of(number) {
+                Ok(at) => steps.push(Step::Index(at)),
+                Err(found) => problems.extend(found),
+            },
+            s::Step::NamedBy(_) | s::Step::Brackets(_) => return Err(Vec::new()),
+        }
     }
+    if problems.is_empty() {
+        Ok(steps)
+    } else {
+        Err(problems)
+    }
+}
+
+fn rooted_key(key: &s::Path) -> Option<Result<path::Path, Vec<String>>> {
+    let start = match &key.start {
+        s::Start::Params => Start::Params,
+        s::Start::Input => Start::Input,
+        _ => return None,
+    };
+    Some(key_steps(key).and_then(|mut steps| {
+        steps.extend(position_step(&key.position)?);
+        Ok(path::Path { start, steps })
+    }))
 }
 
 fn position_step(position: &Option<s::Position>) -> Result<Option<Step>, Vec<String>> {
@@ -129,6 +147,17 @@ fn position_step(position: &Option<s::Position>) -> Result<Option<Step>, Vec<Str
     }
 }
 
+fn key_names(key: &s::Path) -> usize {
+    key.steps.len() + usize::from(key.position.is_some())
+}
+
+fn long_key_problem(key: &s::Path) -> String {
+    format!(
+        "named by {}: a key of more than one name isn't supported yet, unless it starts at $params or $input",
+        s::print_path(key, s::Side::Left, &[])
+    )
+}
+
 pub fn keyed_steps(path: &s::Path) -> Result<Vec<Step>, Vec<String>> {
     let mut steps = Vec::new();
     let mut problems = Vec::new();
@@ -139,20 +168,20 @@ pub fn keyed_steps(path: &s::Path) -> Result<Vec<Step>, Vec<String>> {
                 Ok(at) => steps.push(Step::Index(at)),
                 Err(found) => problems.extend(found),
             },
-            s::Step::NamedBy(reference) | s::Step::Brackets(reference) => {
-                match reference_path(reference) {
-                    Some(reference) => steps.push(Step::Ref(Box::new(reference))),
-                    None => match reference {
-                        s::Reference::Name(name) => {
-                            problems.push(format!("unknown alias {name}"));
-                        }
-                        s::Reference::Unknown { name, .. } => {
-                            problems.push(format!("{UNKNOWN_NAME}{name}"));
-                        }
-                        s::Reference::Params(_) | s::Reference::Input(_) => {}
-                    },
-                }
-            }
+            s::Step::NamedBy(key) | s::Step::Brackets(key) => match rooted_key(key) {
+                Some(Ok(key)) => steps.push(Step::Ref(Box::new(key))),
+                Some(Err(found)) => problems.extend(found),
+                None => match &key.start {
+                    s::Start::Unknown(name) => problems.push(format!("{UNKNOWN_NAME}{name}")),
+                    s::Start::Field { .. } if key_names(key) > 1 => {
+                        problems.push(long_key_problem(key))
+                    }
+                    _ => problems.push(format!(
+                        "unknown alias {}",
+                        key.bare_name().unwrap_or_default()
+                    )),
+                },
+            },
         }
     }
     match position_step(&path.position) {
@@ -290,63 +319,74 @@ impl Scope {
         match step {
             s::Step::Key(key) | s::Step::BracketKey(key) => Ok(Step::Key(key.clone())),
             s::Step::Index(number) => index_of(number).map(Step::Index),
-            s::Step::NamedBy(reference) | s::Step::Brackets(reference) => match reference {
-                s::Reference::Name(name) => {
-                    if self.subject.as_deref() == Some(name.as_str()) {
-                        return Err(vec![format!(
-                            "named by {name}: {name} is the whole subject, so it can't name a key"
-                        )]);
-                    }
-                    if self.pending.contains(name) {
-                        return Err(vec![format!("unknown alias {name}")]);
-                    }
-                    if self.parts.contains_key(name) {
-                        return Err(vec![format!(
-                            "{} reads a part, which isn't supported yet",
-                            crate::ops::message::quoted(&format!("named by {name}"))
-                        )]);
-                    }
-                    if self.for_aliases.contains(name) || self.parents.contains_key(name) {
-                        return Ok(Step::Ref(Box::new(path::Path {
-                            start: Start::Alias(name.clone()),
-                            steps: Vec::new(),
-                        })));
-                    }
-                    Ok(Step::Field(Box::new(path::Path {
-                        start: if self.rooted {
-                            path::root(false)
-                        } else {
-                            Start::Subject
-                        },
-                        steps: vec![Step::Key(name.clone())],
-                    })))
-                }
-                other => reference_path(other)
-                    .map(|reference| Step::Ref(Box::new(reference)))
-                    .ok_or_else(Vec::new),
-            },
+            s::Step::NamedBy(key) | s::Step::Brackets(key) => self.key_step(key),
         }
     }
 
-    fn subject_key(&self, step: &s::Step, next: Option<&s::Step>) -> Option<Step> {
-        if !self.item || self.rooted {
-            return None;
+    fn key_step(&self, key: &s::Path) -> Result<Step, Vec<String>> {
+        if let Some(rooted) = rooted_key(key) {
+            return rooted.map(|key| Step::Ref(Box::new(key)));
         }
-        let subject = self.subject.as_deref()?;
-        let (s::Step::NamedBy(s::Reference::Name(name)), Some(s::Step::Key(key))) = (step, next)
-        else {
-            return None;
+        let name = match &key.start {
+            s::Start::Unknown(name) => return Err(vec![format!("{UNKNOWN_NAME}{name}")]),
+            s::Start::Field {
+                key: name,
+                dot: false,
+            } => name,
+            _ => return Err(Vec::new()),
         };
-        if name != subject {
-            return None;
+        let rest = key_steps(key)?;
+        let names = key_names(key);
+        let refused = || vec![long_key_problem(key)];
+        if self.subject.as_deref() == Some(name.as_str()) {
+            let in_clause = self.item && !self.rooted && !self.from_line;
+            if in_clause && names > 1 {
+                return Err(refused());
+            }
+            if in_clause && !rest.is_empty() {
+                let whole = PartDef {
+                    steps: Vec::new(),
+                    id: None,
+                };
+                return Ok(Step::Field(Box::new(path::Path {
+                    start: part_start(name, self.base(), &whole),
+                    steps: rest,
+                })));
+            }
+            return Err(vec![format!(
+                "named by {name}: {name} is the whole subject, so it can't name a key"
+            )]);
         }
-        let whole = PartDef {
-            steps: Vec::new(),
-            id: None,
-        };
-        Some(Step::Field(Box::new(path::Path {
-            start: part_start(subject, self.base(), &whole),
-            steps: vec![Step::Key(key.clone())],
+        if self.pending.contains(name) {
+            return Err(vec![format!("unknown alias {name}")]);
+        }
+        if self.parts.contains_key(name) {
+            return Err(vec![format!(
+                "{} reads a part, which isn't supported yet",
+                crate::ops::message::quoted(&format!("named by {name}"))
+            )]);
+        }
+        if self.for_aliases.contains(name) || self.parents.contains_key(name) {
+            if names > 0 {
+                return Err(refused());
+            }
+            return Ok(Step::Ref(Box::new(path::Path {
+                start: Start::Alias(name.clone()),
+                steps: rest,
+            })));
+        }
+        if names > 0 {
+            return Err(refused());
+        }
+        let mut steps = vec![Step::Key(name.clone())];
+        steps.extend(rest);
+        Ok(Step::Field(Box::new(path::Path {
+            start: if self.rooted {
+                path::root(false)
+            } else {
+                Start::Subject
+            },
+            steps,
         })))
     }
 
@@ -482,13 +522,7 @@ impl Scope {
         let mut problems = Vec::new();
         let mut steps = Vec::new();
         problems.extend(self.follow_problem(written, lookup.parts));
-        let mut written_steps = written.steps.iter().peekable();
-        while let Some(step) = written_steps.next() {
-            if let Some(key) = self.subject_key(step, written_steps.peek().copied()) {
-                written_steps.next();
-                steps.push(key);
-                continue;
-            }
+        for step in &written.steps {
             match self.step(step) {
                 Ok(step) => steps.push(step),
                 Err(found) => problems.extend(found),

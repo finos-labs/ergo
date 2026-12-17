@@ -237,34 +237,47 @@ fn a_ref_of_one_string_key_reads_as_named_by() {
 }
 
 #[test]
-fn a_path_can_go_on_after_a_named_by() {
+fn a_step_after_a_key_puts_the_key_in_brackets_so_it_doesnt_read_as_part_of_the_key() {
     let r = params(vec![k("k")]);
     assert_eq!(
         name(&subject(vec![k("obj"), Step::Ref(Box::new(r)), k("v")])),
-        "obj named by $params.k.v"
+        "obj[$params.k].v"
     );
 }
 
 #[test]
-fn a_ref_of_several_keys_is_in_brackets() {
+fn a_position_after_a_key_at_the_end_is_said_in_words_around_the_named_by() {
+    let r = params(vec![k("k")]);
+    assert_eq!(
+        name(&subject(vec![
+            k("obj"),
+            Step::Ref(Box::new(r)),
+            Step::Index(0)
+        ])),
+        "item 1 of obj named by $params.k"
+    );
+}
+
+#[test]
+fn a_key_of_several_names_at_the_end_is_everything_after_named_by() {
     let r = params(vec![k("a"), k("b")]);
     assert_eq!(
         name(&subject(vec![k("k"), Step::Ref(Box::new(r))])),
-        "k[$params.a.b]"
+        "k named by $params.a.b"
     );
 }
 
 #[test]
-fn a_ref_with_an_index_is_in_brackets() {
+fn a_key_with_a_position_at_the_end_says_the_position_in_words() {
     let r = params(vec![k("a"), Step::Index(0)]);
     assert_eq!(
         name(&subject(vec![k("k"), Step::Ref(Box::new(r))])),
-        "k[item 1 of $params.a]"
+        "k named by item 1 of $params.a"
     );
     let r = params(vec![Step::Index(0)]);
     assert_eq!(
         name(&subject(vec![k("k"), Step::Ref(Box::new(r))])),
-        "k[item 1 of $params]"
+        "k named by item 1 of $params"
     );
 }
 

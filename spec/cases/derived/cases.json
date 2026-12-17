@@ -29336,37 +29336,11 @@
     ]
   },
   {
-    "description": "a count whose whose compares the item's value with a root read through a key the item holds says the root once, first, and then each item whose own value it can't read",
-    "policy": {
-      "ergo_spec": "{{spec}}",
-      "subjects": {
-        "thing": {
-          "from": "things",
-          "identified_by": "id"
-        }
-      },
-      "requirements": {
-        "s": {
-          "subject": "thing",
-          "checks": {
-            "ne": "count of xs whose v is not $input.m named by key is 0",
-            "gte": "count of xs whose v is at least $input.m named by key is 0",
-            "left": "count of xs whose $input.m named by key is v is 0"
-          }
-        }
-      }
-    },
     "cases": [
       {
         "description": "the root is null and the items have the key but their own value is missing or null",
-        "rules": [
-          "message.items",
-          "problems.all_said",
-          "row.parts",
-          "tally.whose",
-          "sentence.derived.count"
-        ],
         "input": {
+          "m": null,
           "things": [
             {
               "id": "t",
@@ -29393,8 +29367,7 @@
                 }
               ]
             }
-          ],
-          "m": null
+          ]
         },
         "results": [
           {
@@ -29485,146 +29458,6 @@
                   "/things/0/xs/1"
                 ],
                 "name": "count of xs whose v is at least $input.m named by key",
-                "value": null
-              },
-              {
-                "locations": [
-                  "/things/0/xs/0",
-                  "/things/0/xs/1"
-                ],
-                "name": "xs[]",
-                "outcome": "usable",
-                "value": [
-                  {
-                    "key": "a"
-                  },
-                  {
-                    "key": "b",
-                    "v": null
-                  }
-                ]
-              },
-              {
-                "locations": [
-                  "/m"
-                ],
-                "name": "$input.m",
-                "outcome": "null",
-                "value": null
-              }
-            ],
-            "message": "$input.m is null; item 1 of xs: v is missing; item 2 of xs: v is null",
-            "passed": false,
-            "requirement": "s",
-            "subject": {
-              "id": "t",
-              "type": "thing"
-            }
-          },
-          {
-            "cause": "absent",
-            "check": "left",
-            "failures": [
-              {
-                "cause": "absent",
-                "failures": [
-                  {
-                    "cause": "absent",
-                    "failures": [],
-                    "inputs": [
-                      {
-                        "locations": [
-                          "/things/0/xs/0/key"
-                        ],
-                        "name": "xs[0].key",
-                        "outcome": "usable",
-                        "value": "a"
-                      },
-                      {
-                        "locations": [
-                          "/things/0/xs/0"
-                        ],
-                        "name": "xs[0].v",
-                        "outcome": "absent",
-                        "value": null
-                      }
-                    ],
-                    "kind": "item",
-                    "locations": [
-                      "/things/0/xs/0"
-                    ],
-                    "message": "v is missing",
-                    "name": "item 1 of xs",
-                    "value": {
-                      "key": "a"
-                    }
-                  },
-                  {
-                    "cause": "null",
-                    "failures": [],
-                    "inputs": [
-                      {
-                        "locations": [
-                          "/things/0/xs/1/key"
-                        ],
-                        "name": "xs[1].key",
-                        "outcome": "usable",
-                        "value": "b"
-                      },
-                      {
-                        "locations": [
-                          "/things/0/xs/1/v"
-                        ],
-                        "name": "xs[1].v",
-                        "outcome": "null",
-                        "value": null
-                      }
-                    ],
-                    "kind": "item",
-                    "locations": [
-                      "/things/0/xs/1"
-                    ],
-                    "message": "v is null",
-                    "name": "item 2 of xs",
-                    "value": {
-                      "key": "b",
-                      "v": null
-                    }
-                  }
-                ],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/things/0/xs/0",
-                      "/things/0/xs/1"
-                    ],
-                    "name": "count of xs whose $input.m named by key equals v",
-                    "value": null
-                  },
-                  {
-                    "locations": [
-                      "/m"
-                    ],
-                    "name": "$input.m",
-                    "outcome": "null",
-                    "value": null
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/s/checks/left"
-                ],
-                "message": "$input.m is null",
-                "name": "count of xs whose $input.m named by key equals v is 0"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/things/0/xs/0",
-                  "/things/0/xs/1"
-                ],
-                "name": "count of xs whose $input.m named by key equals v",
                 "value": null
               },
               {
@@ -29785,17 +29618,17 @@
               "type": "thing"
             }
           }
-        ]
-      },
-      {
-        "description": "the root is missing and the items have the key but their own value is missing or null",
+        ],
         "rules": [
           "message.items",
           "problems.all_said",
           "row.parts",
           "tally.whose",
           "sentence.derived.count"
-        ],
+        ]
+      },
+      {
+        "description": "the root is missing and the items have the key but their own value is missing or null",
         "input": {
           "things": [
             {
@@ -29952,146 +29785,6 @@
           },
           {
             "cause": "absent",
-            "check": "left",
-            "failures": [
-              {
-                "cause": "absent",
-                "failures": [
-                  {
-                    "cause": "absent",
-                    "failures": [],
-                    "inputs": [
-                      {
-                        "locations": [
-                          "/things/0/xs/0/key"
-                        ],
-                        "name": "xs[0].key",
-                        "outcome": "usable",
-                        "value": "a"
-                      },
-                      {
-                        "locations": [
-                          "/things/0/xs/0"
-                        ],
-                        "name": "xs[0].v",
-                        "outcome": "absent",
-                        "value": null
-                      }
-                    ],
-                    "kind": "item",
-                    "locations": [
-                      "/things/0/xs/0"
-                    ],
-                    "message": "v is missing",
-                    "name": "item 1 of xs",
-                    "value": {
-                      "key": "a"
-                    }
-                  },
-                  {
-                    "cause": "null",
-                    "failures": [],
-                    "inputs": [
-                      {
-                        "locations": [
-                          "/things/0/xs/1/key"
-                        ],
-                        "name": "xs[1].key",
-                        "outcome": "usable",
-                        "value": "b"
-                      },
-                      {
-                        "locations": [
-                          "/things/0/xs/1/v"
-                        ],
-                        "name": "xs[1].v",
-                        "outcome": "null",
-                        "value": null
-                      }
-                    ],
-                    "kind": "item",
-                    "locations": [
-                      "/things/0/xs/1"
-                    ],
-                    "message": "v is null",
-                    "name": "item 2 of xs",
-                    "value": {
-                      "key": "b",
-                      "v": null
-                    }
-                  }
-                ],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/things/0/xs/0",
-                      "/things/0/xs/1"
-                    ],
-                    "name": "count of xs whose $input.m named by key equals v",
-                    "value": null
-                  },
-                  {
-                    "locations": [
-                      ""
-                    ],
-                    "name": "$input.m",
-                    "outcome": "absent",
-                    "value": null
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/s/checks/left"
-                ],
-                "message": "$input.m is missing",
-                "name": "count of xs whose $input.m named by key equals v is 0"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/things/0/xs/0",
-                  "/things/0/xs/1"
-                ],
-                "name": "count of xs whose $input.m named by key equals v",
-                "value": null
-              },
-              {
-                "locations": [
-                  "/things/0/xs/0",
-                  "/things/0/xs/1"
-                ],
-                "name": "xs[]",
-                "outcome": "usable",
-                "value": [
-                  {
-                    "key": "a"
-                  },
-                  {
-                    "key": "b",
-                    "v": null
-                  }
-                ]
-              },
-              {
-                "locations": [
-                  ""
-                ],
-                "name": "$input.m",
-                "outcome": "absent",
-                "value": null
-              }
-            ],
-            "message": "$input.m is missing; item 1 of xs: v is missing; item 2 of xs: v is null",
-            "passed": false,
-            "requirement": "s",
-            "subject": {
-              "id": "t",
-              "type": "thing"
-            }
-          },
-          {
-            "cause": "absent",
             "check": "ne",
             "failures": [
               {
@@ -30214,18 +29907,19 @@
               "type": "thing"
             }
           }
-        ]
-      },
-      {
-        "description": "the root isn't an object and the items have the key but their own value is missing or null",
+        ],
         "rules": [
           "message.items",
           "problems.all_said",
           "row.parts",
           "tally.whose",
           "sentence.derived.count"
-        ],
+        ]
+      },
+      {
+        "description": "the root isn't an object and the items have the key but their own value is missing or null",
         "input": {
+          "m": 3,
           "things": [
             {
               "id": "t",
@@ -30252,8 +29946,7 @@
                 }
               ]
             }
-          ],
-          "m": 3
+          ]
         },
         "results": [
           {
@@ -30382,146 +30075,6 @@
           },
           {
             "cause": "unusable",
-            "check": "left",
-            "failures": [
-              {
-                "cause": "unusable",
-                "failures": [
-                  {
-                    "cause": "absent",
-                    "failures": [],
-                    "inputs": [
-                      {
-                        "locations": [
-                          "/things/0/xs/0/key"
-                        ],
-                        "name": "xs[0].key",
-                        "outcome": "usable",
-                        "value": "a"
-                      },
-                      {
-                        "locations": [
-                          "/things/0/xs/0"
-                        ],
-                        "name": "xs[0].v",
-                        "outcome": "absent",
-                        "value": null
-                      }
-                    ],
-                    "kind": "item",
-                    "locations": [
-                      "/things/0/xs/0"
-                    ],
-                    "message": "v is missing",
-                    "name": "item 1 of xs",
-                    "value": {
-                      "key": "a"
-                    }
-                  },
-                  {
-                    "cause": "null",
-                    "failures": [],
-                    "inputs": [
-                      {
-                        "locations": [
-                          "/things/0/xs/1/key"
-                        ],
-                        "name": "xs[1].key",
-                        "outcome": "usable",
-                        "value": "b"
-                      },
-                      {
-                        "locations": [
-                          "/things/0/xs/1/v"
-                        ],
-                        "name": "xs[1].v",
-                        "outcome": "null",
-                        "value": null
-                      }
-                    ],
-                    "kind": "item",
-                    "locations": [
-                      "/things/0/xs/1"
-                    ],
-                    "message": "v is null",
-                    "name": "item 2 of xs",
-                    "value": {
-                      "key": "b",
-                      "v": null
-                    }
-                  }
-                ],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/things/0/xs/0",
-                      "/things/0/xs/1"
-                    ],
-                    "name": "count of xs whose $input.m named by key equals v",
-                    "value": null
-                  },
-                  {
-                    "locations": [
-                      "/m"
-                    ],
-                    "name": "$input.m",
-                    "outcome": "unusable",
-                    "value": 3
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/s/checks/left"
-                ],
-                "message": "$input.m is 3, which isn't an object",
-                "name": "count of xs whose $input.m named by key equals v is 0"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [
-                  "/things/0/xs/0",
-                  "/things/0/xs/1"
-                ],
-                "name": "count of xs whose $input.m named by key equals v",
-                "value": null
-              },
-              {
-                "locations": [
-                  "/things/0/xs/0",
-                  "/things/0/xs/1"
-                ],
-                "name": "xs[]",
-                "outcome": "usable",
-                "value": [
-                  {
-                    "key": "a"
-                  },
-                  {
-                    "key": "b",
-                    "v": null
-                  }
-                ]
-              },
-              {
-                "locations": [
-                  "/m"
-                ],
-                "name": "$input.m",
-                "outcome": "unusable",
-                "value": 3
-              }
-            ],
-            "message": "$input.m is 3, which isn't an object; item 1 of xs: v is missing; item 2 of xs: v is null",
-            "passed": false,
-            "requirement": "s",
-            "subject": {
-              "id": "t",
-              "type": "thing"
-            }
-          },
-          {
-            "cause": "unusable",
             "check": "ne",
             "failures": [
               {
@@ -30644,9 +30197,35 @@
               "type": "thing"
             }
           }
+        ],
+        "rules": [
+          "message.items",
+          "problems.all_said",
+          "row.parts",
+          "tally.whose",
+          "sentence.derived.count"
         ]
       }
-    ]
+    ],
+    "description": "a count whose whose compares the item's value with a root read through a key the item holds says the root once, first, and then each item whose own value it can't read",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "requirements": {
+        "s": {
+          "checks": {
+            "gte": "count of xs whose v is at least $input.m named by key is 0",
+            "ne": "count of xs whose v is not $input.m named by key is 0"
+          },
+          "subject": "thing"
+        }
+      },
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      }
+    }
   },
   {
     "description": "a count over a list reached through a list, whose whose compares the item's value with a root read through a key the item holds, puts in each item entry the field the whose read inside the item",
@@ -33446,39 +33025,9 @@
     ]
   },
   {
-    "description": "a count on an empty list whose whose reads a root through a key the item holds says only that root and has no number, whatever the phrase",
-    "policy": {
-      "ergo_spec": "{{spec}}",
-      "subjects": {
-        "thing": {
-          "from": "things",
-          "identified_by": "id"
-        }
-      },
-      "requirements": {
-        "s": {
-          "subject": "thing",
-          "checks": {
-            "contains": "count of xs whose tags contains $input.m named by key is 0",
-            "is_not": "count of xs whose v does not equal $input.m named by key is 0",
-            "left": "count of xs whose $input.m named by key equals v is 0",
-            "matches": "count of xs whose v matches $input.m named by key is 0",
-            "that": "count of xs that equals $input.m named by key is 0",
-            "two": "count of xs whose v equals $input.m named by key and whose w is 1 is 0"
-          }
-        }
-      }
-    },
     "cases": [
       {
         "description": "the root is missing and the list is empty",
-        "rules": [
-          "problems.where_said",
-          "tally.whose",
-          "tally.walk",
-          "tally.inputs",
-          "sentence.derived.count"
-        ],
         "input": {
           "things": [
             {
@@ -33608,65 +33157,6 @@
           },
           {
             "cause": "absent",
-            "check": "left",
-            "failures": [
-              {
-                "cause": "absent",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [],
-                    "name": "count of xs whose $input.m named by key equals v",
-                    "value": null
-                  },
-                  {
-                    "locations": [
-                      ""
-                    ],
-                    "name": "$input.m",
-                    "outcome": "absent",
-                    "value": null
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/s/checks/left"
-                ],
-                "message": "$input.m is missing",
-                "name": "count of xs whose $input.m named by key equals v is 0"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [],
-                "name": "count of xs whose $input.m named by key equals v",
-                "value": null
-              },
-              {
-                "locations": [],
-                "name": "xs[]",
-                "outcome": "usable",
-                "value": []
-              },
-              {
-                "locations": [
-                  ""
-                ],
-                "name": "$input.m",
-                "outcome": "absent",
-                "value": null
-              }
-            ],
-            "message": "$input.m is missing",
-            "passed": false,
-            "requirement": "s",
-            "subject": {
-              "id": "t",
-              "type": "thing"
-            }
-          },
-          {
-            "cause": "absent",
             "check": "matches",
             "failures": [
               {
@@ -33842,25 +33332,25 @@
               "type": "thing"
             }
           }
+        ],
+        "rules": [
+          "problems.where_said",
+          "tally.whose",
+          "tally.walk",
+          "tally.inputs",
+          "sentence.derived.count"
         ]
       },
       {
         "description": "the root is null and the list is empty",
-        "rules": [
-          "problems.where_said",
-          "tally.whose",
-          "tally.walk",
-          "tally.inputs",
-          "sentence.derived.count"
-        ],
         "input": {
+          "m": null,
           "things": [
             {
               "id": "t",
               "xs": []
             }
-          ],
-          "m": null
+          ]
         },
         "results": [
           {
@@ -33956,65 +33446,6 @@
               {
                 "locations": [],
                 "name": "count of xs whose v does not equal $input.m named by key",
-                "value": null
-              },
-              {
-                "locations": [],
-                "name": "xs[]",
-                "outcome": "usable",
-                "value": []
-              },
-              {
-                "locations": [
-                  "/m"
-                ],
-                "name": "$input.m",
-                "outcome": "null",
-                "value": null
-              }
-            ],
-            "message": "$input.m is null",
-            "passed": false,
-            "requirement": "s",
-            "subject": {
-              "id": "t",
-              "type": "thing"
-            }
-          },
-          {
-            "cause": "null",
-            "check": "left",
-            "failures": [
-              {
-                "cause": "null",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [],
-                    "name": "count of xs whose $input.m named by key equals v",
-                    "value": null
-                  },
-                  {
-                    "locations": [
-                      "/m"
-                    ],
-                    "name": "$input.m",
-                    "outcome": "null",
-                    "value": null
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/s/checks/left"
-                ],
-                "message": "$input.m is null",
-                "name": "count of xs whose $input.m named by key equals v is 0"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [],
-                "name": "count of xs whose $input.m named by key equals v",
                 "value": null
               },
               {
@@ -34217,25 +33648,25 @@
               "type": "thing"
             }
           }
+        ],
+        "rules": [
+          "problems.where_said",
+          "tally.whose",
+          "tally.walk",
+          "tally.inputs",
+          "sentence.derived.count"
         ]
       },
       {
         "description": "the root is a number and the list is empty",
-        "rules": [
-          "problems.where_said",
-          "tally.whose",
-          "tally.walk",
-          "tally.inputs",
-          "sentence.derived.count"
-        ],
         "input": {
+          "m": 3,
           "things": [
             {
               "id": "t",
               "xs": []
             }
-          ],
-          "m": 3
+          ]
         },
         "results": [
           {
@@ -34331,65 +33762,6 @@
               {
                 "locations": [],
                 "name": "count of xs whose v does not equal $input.m named by key",
-                "value": null
-              },
-              {
-                "locations": [],
-                "name": "xs[]",
-                "outcome": "usable",
-                "value": []
-              },
-              {
-                "locations": [
-                  "/m"
-                ],
-                "name": "$input.m",
-                "outcome": "unusable",
-                "value": 3
-              }
-            ],
-            "message": "$input.m is 3, which isn't an object",
-            "passed": false,
-            "requirement": "s",
-            "subject": {
-              "id": "t",
-              "type": "thing"
-            }
-          },
-          {
-            "cause": "unusable",
-            "check": "left",
-            "failures": [
-              {
-                "cause": "unusable",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [],
-                    "name": "count of xs whose $input.m named by key equals v",
-                    "value": null
-                  },
-                  {
-                    "locations": [
-                      "/m"
-                    ],
-                    "name": "$input.m",
-                    "outcome": "unusable",
-                    "value": 3
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/s/checks/left"
-                ],
-                "message": "$input.m is 3, which isn't an object",
-                "name": "count of xs whose $input.m named by key equals v is 0"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [],
-                "name": "count of xs whose $input.m named by key equals v",
                 "value": null
               },
               {
@@ -34592,25 +33964,25 @@
               "type": "thing"
             }
           }
+        ],
+        "rules": [
+          "problems.where_said",
+          "tally.whose",
+          "tally.walk",
+          "tally.inputs",
+          "sentence.derived.count"
         ]
       },
       {
         "description": "the root is an empty object and the list is empty",
-        "rules": [
-          "problems.where_said",
-          "tally.whose",
-          "tally.walk",
-          "tally.inputs",
-          "sentence.derived.count"
-        ],
         "input": {
+          "m": {},
           "things": [
             {
               "id": "t",
               "xs": []
             }
-          ],
-          "m": {}
+          ]
         },
         "results": [
           {
@@ -34649,35 +34021,6 @@
               {
                 "locations": [],
                 "name": "count of xs whose v does not equal $input.m named by key",
-                "value": 0
-              },
-              {
-                "locations": [],
-                "name": "xs[]",
-                "value": []
-              },
-              {
-                "locations": [
-                  "/m"
-                ],
-                "name": "$input.m",
-                "value": {}
-              }
-            ],
-            "passed": true,
-            "requirement": "s",
-            "subject": {
-              "id": "t",
-              "type": "thing"
-            }
-          },
-          {
-            "cause": "satisfied",
-            "check": "left",
-            "inputs": [
-              {
-                "locations": [],
-                "name": "count of xs whose $input.m named by key equals v",
                 "value": 0
               },
               {
@@ -34787,25 +34130,25 @@
               "type": "thing"
             }
           }
+        ],
+        "rules": [
+          "problems.where_said",
+          "tally.whose",
+          "tally.walk",
+          "tally.inputs",
+          "sentence.derived.count"
         ]
       },
       {
         "description": "the root is text and the list is empty",
-        "rules": [
-          "problems.where_said",
-          "tally.whose",
-          "tally.walk",
-          "tally.inputs",
-          "sentence.derived.count"
-        ],
         "input": {
+          "m": "s",
           "things": [
             {
               "id": "t",
               "xs": []
             }
-          ],
-          "m": "s"
+          ]
         },
         "results": [
           {
@@ -34901,65 +34244,6 @@
               {
                 "locations": [],
                 "name": "count of xs whose v does not equal $input.m named by key",
-                "value": null
-              },
-              {
-                "locations": [],
-                "name": "xs[]",
-                "outcome": "usable",
-                "value": []
-              },
-              {
-                "locations": [
-                  "/m"
-                ],
-                "name": "$input.m",
-                "outcome": "unusable",
-                "value": "s"
-              }
-            ],
-            "message": "$input.m is \"s\", which isn't an object",
-            "passed": false,
-            "requirement": "s",
-            "subject": {
-              "id": "t",
-              "type": "thing"
-            }
-          },
-          {
-            "cause": "unusable",
-            "check": "left",
-            "failures": [
-              {
-                "cause": "unusable",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [],
-                    "name": "count of xs whose $input.m named by key equals v",
-                    "value": null
-                  },
-                  {
-                    "locations": [
-                      "/m"
-                    ],
-                    "name": "$input.m",
-                    "outcome": "unusable",
-                    "value": "s"
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/s/checks/left"
-                ],
-                "message": "$input.m is \"s\", which isn't an object",
-                "name": "count of xs whose $input.m named by key equals v is 0"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [],
-                "name": "count of xs whose $input.m named by key equals v",
                 "value": null
               },
               {
@@ -35162,25 +34446,25 @@
               "type": "thing"
             }
           }
+        ],
+        "rules": [
+          "problems.where_said",
+          "tally.whose",
+          "tally.walk",
+          "tally.inputs",
+          "sentence.derived.count"
         ]
       },
       {
         "description": "the root is an empty list and the list is empty",
-        "rules": [
-          "problems.where_said",
-          "tally.whose",
-          "tally.walk",
-          "tally.inputs",
-          "sentence.derived.count"
-        ],
         "input": {
+          "m": [],
           "things": [
             {
               "id": "t",
               "xs": []
             }
-          ],
-          "m": []
+          ]
         },
         "results": [
           {
@@ -35276,65 +34560,6 @@
               {
                 "locations": [],
                 "name": "count of xs whose v does not equal $input.m named by key",
-                "value": null
-              },
-              {
-                "locations": [],
-                "name": "xs[]",
-                "outcome": "usable",
-                "value": []
-              },
-              {
-                "locations": [
-                  "/m"
-                ],
-                "name": "$input.m",
-                "outcome": "unusable",
-                "value": []
-              }
-            ],
-            "message": "$input.m is [], which isn't an object",
-            "passed": false,
-            "requirement": "s",
-            "subject": {
-              "id": "t",
-              "type": "thing"
-            }
-          },
-          {
-            "cause": "unusable",
-            "check": "left",
-            "failures": [
-              {
-                "cause": "unusable",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [],
-                    "name": "count of xs whose $input.m named by key equals v",
-                    "value": null
-                  },
-                  {
-                    "locations": [
-                      "/m"
-                    ],
-                    "name": "$input.m",
-                    "outcome": "unusable",
-                    "value": []
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/s/checks/left"
-                ],
-                "message": "$input.m is [], which isn't an object",
-                "name": "count of xs whose $input.m named by key equals v is 0"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [],
-                "name": "count of xs whose $input.m named by key equals v",
                 "value": null
               },
               {
@@ -35537,9 +34762,38 @@
               "type": "thing"
             }
           }
+        ],
+        "rules": [
+          "problems.where_said",
+          "tally.whose",
+          "tally.walk",
+          "tally.inputs",
+          "sentence.derived.count"
         ]
       }
-    ]
+    ],
+    "description": "a count on an empty list whose whose reads a root through a key the item holds says only that root and has no number, whatever the phrase",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "requirements": {
+        "s": {
+          "checks": {
+            "contains": "count of xs whose tags contains $input.m named by key is 0",
+            "is_not": "count of xs whose v does not equal $input.m named by key is 0",
+            "matches": "count of xs whose v matches $input.m named by key is 0",
+            "that": "count of xs that equals $input.m named by key is 0",
+            "two": "count of xs whose v equals $input.m named by key and whose w is 1 is 0"
+          },
+          "subject": "thing"
+        }
+      },
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      }
+    }
   },
   {
     "description": "a count on an empty list whose whose reads a root through a key the item holds says the first step of that root that can't be read and has no number",

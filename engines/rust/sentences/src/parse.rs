@@ -154,6 +154,60 @@ pub(crate) fn is_key_char(ch: char) -> bool {
     ch.is_ascii_alphanumeric() || ch == '_' || ch == '-'
 }
 
+fn up_to(place: Place, end: usize) -> Place {
+    place
+        .range()
+        .map_or(place, |range| Place::new(range.start, end))
+}
+
+fn keys_to_the_end(
+    mut steps: Vec<Step>,
+    mut places: Vec<Place>,
+    end: usize,
+) -> (Vec<Step>, Vec<Place>) {
+    let mut at = steps.len();
+    while at > 0 {
+        at -= 1;
+        if at + 1 == steps.len() || !matches!(steps[at], Step::NamedBy(_)) {
+            continue;
+        }
+        let tail = steps.split_off(at + 1);
+        let tail_places = places.split_off(at + 1);
+        if let Step::NamedBy(key) = &mut steps[at] {
+            key.steps.extend(tail);
+            key.places.steps.0.extend(tail_places);
+            key.places.whole = up_to(key.places.whole, end);
+        }
+        places[at] = up_to(places[at], end);
+    }
+    for step in &mut steps {
+        if let Step::NamedBy(key) = step {
+            position_to_the_end(key);
+        }
+    }
+    (steps, places)
+}
+
+fn position_to_the_end(key: &mut Path) {
+    let index = match &key.position {
+        Some(Position::First) => Some(("0".to_string(), Place::default())),
+        Some(Position::Item {
+            number,
+            from_last: false,
+            place,
+        }) => number
+            .parse::<u64>()
+            .ok()
+            .map(|n| ((n - 1).to_string(), *place)),
+        _ => None,
+    };
+    if let Some((index, place)) = index {
+        key.position = None;
+        key.steps.push(Step::Index(index));
+        key.places.steps.0.push(place);
+    }
+}
+
 impl Parser {
     pub(crate) fn new(text: &str, lenient: bool) -> Self {
         Parser {
@@ -524,22 +578,67 @@ impl Parser {
         Some((self.text(i, end), end))
     }
 
-    fn reference(&self, i: usize) -> Option<(Reference, usize)> {
-        if let Some((name, end)) = self.dollar_name(i) {
+    fn key_head(&self, i: usize) -> Option<(Path, usize)> {
+        let (start, named, steps, places) = if let Some((name, end)) = self.dollar_name(i) {
             let keyed = self
                 .lit(end, ".")
-                .and_then(|j| self.key(j))
-                .map(|(key, after)| (Some(key), after));
-            return match (name.as_str(), keyed) {
-                ("$params", Some((Some(key), after))) => Some((Reference::Params(key), after)),
-                ("$input", Some((Some(key), after))) => Some((Reference::Input(key), after)),
-                ("$params" | "$input", _) => None,
-                (_, Some((key, after))) => Some((Reference::Unknown { name, key }, after)),
-                (_, None) => Some((Reference::Unknown { name, key: None }, end)),
+                .and_then(|j| self.key(j).map(|(key, after)| (key, Place::new(j, after))));
+            let start = match name.as_str() {
+                "$params" => Start::Params,
+                "$input" => Start::Input,
+                _ => Start::Unknown(name),
             };
+            match (start, keyed) {
+                (Start::Params | Start::Input, None) => return None,
+                (start, Some((key, place))) => (start, end, vec![Step::Key(key)], vec![place]),
+                (start, None) => (start, end, Vec::new(), Vec::new()),
+            }
+        } else {
+            let (key, end) = self.bare_key(i)?;
+            (
+                Start::Field { key, dot: false },
+                end,
+                Vec::new(),
+                Vec::new(),
+            )
+        };
+        let end = places
+            .last()
+            .and_then(Place::range)
+            .map_or(named, |range| range.end);
+        let key = Path {
+            position: None,
+            start,
+            steps,
+            places: PathPlaces {
+                whole: Place::new(i, end),
+                start: Place::new(i, named),
+                steps: Places(places),
+            },
+        };
+        Some((key, end))
+    }
+
+    fn positioned_key(&self, i: usize) -> Option<(Path, usize)> {
+        for (position, k) in self.after_position(i) {
+            if let Some((mut key, end)) = self.key_head(k) {
+                key.position = Some(position);
+                key.places.whole = Place::new(i, end);
+                return Some((key, end));
+            }
         }
-        let (name, end) = self.bare_key(i)?;
-        Some((Reference::Name(name), end))
+        self.key_head(i)
+    }
+
+    fn bracket_key(&self, i: usize) -> Option<(Path, usize)> {
+        let (mut key, mut end) = self.key_head(i)?;
+        while let Some((name, after)) = self.lit(end, ".").and_then(|j| self.key(j)) {
+            key.steps.push(Step::Key(name));
+            key.places.steps.0.push(Place::new(end + 1, after));
+            end = after;
+        }
+        key.places.whole = Place::new(i, end);
+        Some((key, end))
     }
 
     fn step(&self, i: usize) -> Option<(Step, Place, usize)> {
@@ -551,15 +650,15 @@ impl Parser {
             ' ' => {
                 let j = self.ws(i)?;
                 let j = self.lead(j, "named by")?;
-                let (reference, end) = self.reference(j)?;
-                Some((Step::NamedBy(reference), Place::new(j, end), end))
+                let (key, end) = self.positioned_key(j)?;
+                Some((Step::NamedBy(Box::new(key)), Place::new(j, end), end))
             }
             '[' => {
                 let j = i + 1;
-                if let Some((reference, k)) = self.reference(j) {
+                if let Some((key, k)) = self.bracket_key(j) {
                     return self
                         .lit(k, "]")
-                        .map(|end| (Step::Brackets(reference), Place::new(j, k), end));
+                        .map(|end| (Step::Brackets(Box::new(key)), Place::new(j, k), end));
                 }
                 if let Some((key, k)) = self.dq(j) {
                     return self
@@ -594,10 +693,13 @@ impl Parser {
                 .and_then(|m| self.lead(m, "named by each of"))
                 .is_some()
             {
-                out.push(((all[..n].to_vec(), places[..n].to_vec()), ends[n]));
+                out.push((
+                    keys_to_the_end(all[..n].to_vec(), places[..n].to_vec(), ends[n]),
+                    ends[n],
+                ));
             }
         }
-        out.insert(0, ((all, places), ends[whole]));
+        out.insert(0, (keys_to_the_end(all, places, ends[whole]), ends[whole]));
         out
     }
 

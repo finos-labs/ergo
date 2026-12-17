@@ -87,15 +87,17 @@ test_a_from_that_is_not_a_list_gives_no_subjects if {
 
 named_by_then_each_of_policy(from) := {"ergo_spec": ergo._spec, "subjects": {"b": subject_with_id(from)}, "requirements": {"s": {"subject": "b", "checks": {"c": "x is 1"}}}}
 
-test_a_from_line_can_read_a_key_named_by_a_param_before_naming_each_subject if {
-	every from in [
-		"top named by $params.g named by each of $params.keys",
-		"top named by $input.g named by each of $params.keys",
-		"top[$params.g] named by each of $params.keys whose x exists",
+_nested_from_problem(key) := [{"name": "subjects.b.from", "value": [concat("", ["named by ", key, `: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`])], "locations": []}]
+
+test_a_from_line_with_a_key_named_by_a_param_and_then_named_by_each_of_is_written_wrong_as_a_key_that_holds_another_named_by if {
+	every pair in [
+		["top named by $params.g named by each of $params.keys", "$params.g named by each of $params.keys"],
+		["top named by $input.g named by each of $params.keys", "$input.g named by each of $params.keys"],
+		["top[$params.g] named by each of $params.keys whose x exists", "$params.g named by each of $params.keys"],
 	] {
-		rep := ergo.report({"g": "m", "top": {"m": {"k1": {"x": 1}, "k2": {"x": 2}}}}, named_by_then_each_of_policy(from), {"g": "m", "keys": ["k1", "k2"]})
-		rows_for(rep, "s", "$well_formed")[0].passed == true
-		[[r.subject.id, r.passed, r.cause] | some r in rows_for(rep, "s", "c")] == [["k1", true, "satisfied"], ["k2", false, "value"]]
+		rep := ergo.report({"g": "m", "top": {"m": {"k1": {"x": 1}, "k2": {"x": 2}}}}, named_by_then_each_of_policy(pair[0]), {"g": "m", "keys": ["k1", "k2"]})
+		_from_problems(rep) == _nested_from_problem(pair[1])
+		[r.check | some r in rep.results] == ["$well_formed"]
 	}
 }
 
@@ -462,7 +464,6 @@ test_a_from_line_that_reads_params_that_are_not_an_object_names_the_params_and_n
 	every case in [[3, "3"], ["s", "\"s\""], [true, "true"], [[], "[]"], [[3], "[3]"], [[[1]], "[[1]]"], [[{"v": 1}], "[{\"v\": 1}]"], [[["k"]], "[[\"k\"]]"]] {
 		message := concat("", ["$params is ", case[1], ", which isn't an object"])
 		_from_params_rows("things named by each of $params.ks", case[0]) == [["$min_subjects", "unusable", message]]
-		_from_params_rows("things named by $params.env named by each of $params.ks", case[0]) == [["$min_subjects", "unusable", message]]
 		_from_params_rows("every things named by $params.env", case[0]) == [["$min_subjects", "unusable", message]]
 	}
 }
@@ -472,10 +473,6 @@ test_a_from_line_that_reads_a_position_of_the_params_names_what_it_found_there i
 	_from_params_rows("things named by each of $params[0]", [3]) == [["$min_subjects", "unusable", "item 1 of $params is 3, which isn't a list of text"]]
 	_from_params_rows("things named by each of $params[0].ks", [3]) == [["$min_subjects", "unusable", "item 1 of $params is 3, which isn't an object"]]
 	_from_params_rows("things named by each of $params[0].ks", [{"ks": 3}]) == [["$min_subjects", "unusable", "$params[0].ks is 3, which isn't a list of text"]]
-}
-
-test_a_from_line_that_reads_the_input_and_params_that_are_not_an_object_names_both if {
-	_from_params_rows("things named by $input.nope named by each of $params.ks", 3) == [["$min_subjects", "unusable", "$input.nope is missing; $params is 3, which isn't an object"]]
 }
 
 test_a_from_line_makes_no_subjects_from_keys_in_params_that_are_not_an_object if {

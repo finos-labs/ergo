@@ -183,3 +183,32 @@ test_the_inputs_of_a_field_in_front_of_a_list_with_a_key_from_the_subject_are_so
 	inputs := ergo._with_key_fields({"key": "a"}, check, [{"name": "m named by key of tests", "value": [], "locations": []}, {"name": "tests[]", "value": [], "locations": []}])
 	[i.name | some i in inputs] == ["key", "m named by key of tests", "tests[]"]
 }
+
+test_a_key_from_a_field_that_isnt_text_is_an_unusable_input if {
+	check := ergo._s_model(ergo._sentence("s.x named by p exists").assertions[0])
+	[i["ergo/outcome"] | some i in ergo._with_key_fields({"p": 3}, check, []); i.name == "p"] == ["unusable"]
+	[object.get(i, "ergo/outcome", "") | some i in ergo._with_key_fields({"p": "k"}, check, []); i.name == "p"] == [""]
+}
+
+test_a_key_from_a_field_that_isnt_text_and_that_the_check_reads_too_is_one_unusable_input if {
+	check := ergo._s_model(ergo._sentence("s.x named by p exists").assertions[0])
+	read := ergo._path_input({"p": 3}, ["p"])
+	[i["ergo/outcome"] | some i in ergo._with_key_fields({"p": 3}, check, [read]); i.name == "p"] == ["unusable"]
+}
+
+test_a_key_the_subjects_name_and_a_field_give_in_a_whose_is_unusable_when_it_isnt_text if {
+	check := {"op": "count", "path": ["tests"], "where": [{"op": "eq", "path": ["m", {"named_by_field": "\u0003pr\u0003k"}], "value": 1}]}
+	[i["ergo/outcome"] | some i in ergo._with_key_fields({}, check, [{"name": "k", "value": 3, "locations": ["/k"]}])] == ["unusable"]
+	ergo._with_key_fields({}, check, [{"name": "k", "value": "x", "locations": ["/k"]}]) == [{"name": "k", "value": "x", "locations": ["/k"]}]
+}
+
+test_a_check_with_no_key_from_the_subjects_name_keeps_the_inputs_as_read_so_long_numbers_keep_every_digit if {
+	check := ergo._s_model(ergo._sentence("n exists").assertions[0])
+	subj := {"n": json.unmarshal("1234567890.1209567990")}
+	json.marshal([i.value | some i in ergo._row_inputs(subj, check)]) == "[1234567890.1209567990]"
+}
+
+test_a_key_a_whose_reads_from_the_root_is_unusable_when_it_isnt_text if {
+	check := {"op": "count", "path": ["tests"], "where": [{"op": "eq", "path": ["m", {"named_by_field": "k", "root": true}], "value": 1}]}
+	[i["ergo/outcome"] | some i in ergo._with_key_fields({}, check, [{"name": "k", "value": 3, "locations": ["/k"]}])] == ["unusable"]
+}

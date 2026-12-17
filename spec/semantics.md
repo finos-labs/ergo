@@ -791,10 +791,9 @@ Known gaps: [OPEN.md](OPEN.md#left-for-a-later-pr)
 
 **Examples**
 
-| Check                                                                                              | Input                                                                                                 | Result                                                                                                           |
-|----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|
-| `from: ts`<br>`identified_by: its position`<br>`count of items whose w is at least $params.n is 1` | `{"ts": [{"id": "a", "items": [{"w": {"a": 1}}, {"w": null}]}]}`                                      | unusable, $params.n is missing; item 1 of items: w is {"a": 1}, which isn't a number; item 2 of items: w is null |
-| `count of xs whose $input.m named by key is 1 is 0`                                                | `{"m": null, "things": [{"id": "a", "xs": [{"v": 1, "key": "a"}, {"v": 1}, {"v": 1, "key": null}]}]}` | absent, $input.m is null; item 2 of xs: key is missing; item 3 of xs: key is null                                |
+| Check                                                                                              | Input                                                            | Result                                                                                                           |
+|----------------------------------------------------------------------------------------------------|------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|
+| `from: ts`<br>`identified_by: its position`<br>`count of items whose w is at least $params.n is 1` | `{"ts": [{"id": "a", "items": [{"w": {"a": 1}}, {"w": null}]}]}` | unusable, $params.n is missing; item 1 of items: w is {"a": 1}, which isn't a number; item 2 of items: w is null |
 
 <!-- end examples -->
 
@@ -3458,8 +3457,6 @@ Follows from:
 - [subjects.keyed.list](#requirements): how the path of the list is read.
 
 Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
-
-**[subjects.sentence.keys.order]** The path MUST be read before the list, left to right, so a ref in the path that is missing, `null` or not a string MUST decide the cause, `absent`, `null` or `unusable`, whatever the list holds. Only when every ref in the path reads a string does the list decide.
 
 **[subjects.sentence.whose]** The `whose` conditions of a `from` line MUST be the subject's filters, and the expression of its `$applies` entry SHOULD join them with ` and `, in the order written, each printed in the report's spelling.
 

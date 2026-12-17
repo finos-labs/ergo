@@ -66,15 +66,44 @@ _keys_in(subj, path) := ks if {
 
 _subject_key := "\u0003"
 
+_subject_index := "\u0004"
+
+_subject_key_written(k) := concat("", [_subject_index, format_int(k, 10)]) if is_number(k)
+
+else := k
+
+_subject_key_read(k) := to_number(substring(k, 1, -1)) if startswith(k, _subject_index)
+
+else := k
+
 _fk(seg) := seg.named_by_field if seg.root == true
 
-else := split(seg.named_by_field, _subject_key)[2] if startswith(seg.named_by_field, _subject_key)
+else := _subject_key_read(split(seg.named_by_field, _subject_key)[2]) if startswith(seg.named_by_field, _subject_key)
 
 else := seg.named_by_field
 
-_fk_text(seg) := concat(".", [_s_key_text(split(seg.named_by_field, _subject_key)[1]), _s_key_text(_fk(seg))]) if startswith(seg.named_by_field, _subject_key)
+_fk_base(seg) := split(seg.named_by_field, _subject_key)[1]
+
+_fk_text(seg) := concat("", ["item ", format_int(_fk(seg) + 1, 10), " of ", _s_key_text(_fk_base(seg))]) if {
+	startswith(seg.named_by_field, _subject_key)
+	is_number(_fk(seg))
+} else := concat(".", [_s_key_text(_fk_base(seg)), _s_key_text(_fk(seg))]) if startswith(seg.named_by_field, _subject_key)
 
 else := _s_key_text(_fk(seg))
+
+_fk_holds(base, seg) if {
+	is_object(base)
+	is_string(_fk(seg))
+}
+
+_fk_holds(base, seg) if {
+	is_array(base)
+	is_number(_fk(seg))
+}
+
+_fk_get(base, seg, d) := base[_fk(seg)] if _fk_holds(base, seg)
+
+else := d
 
 _from_root(seg) if seg.root == true
 
@@ -90,8 +119,7 @@ _path_steps(path) := path if not _named(path)
 
 _field_step_key(subj, seg) := v if {
 	_field_step(seg)
-	is_object(_fb(subj, seg))
-	v := _fb(subj, seg)[_fk(seg)]
+	v := _fk_get(_fb(subj, seg), seg, null)
 	is_string(v)
 }
 

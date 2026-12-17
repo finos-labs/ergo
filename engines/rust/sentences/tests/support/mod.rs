@@ -35,6 +35,23 @@ pub fn dot(name: &str) -> Step {
     Step::Key(name.into())
 }
 
+pub fn rooted(start: Start, keys: &[&str]) -> Path {
+    Path {
+        position: None,
+        start,
+        steps: keys.iter().map(|k| dot(k)).collect(),
+        places: PathPlaces::default(),
+    }
+}
+
+pub fn named_by(key: Path) -> Step {
+    Step::NamedBy(Box::new(key))
+}
+
+pub fn brackets(key: Path) -> Step {
+    Step::Brackets(Box::new(key))
+}
+
 pub fn it() -> Path {
     Path {
         position: None,

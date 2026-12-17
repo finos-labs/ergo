@@ -533,38 +533,70 @@ pub(crate) fn ref_unfit(checks: &[&Check], reference: &Path, value: &Value, ctx:
 /// `v is at least 3`, or the input is a walked root, like
 /// `$input.os[].name`, whose walk can't use an item.
 pub(crate) fn input_unfit(checks: &[&Check], input: &crate::ops::Input, ctx: &Ctx) -> bool {
-    checks.iter().any(|check| match check {
-        Check::For(line) => {
-            let inner: Vec<&Check> = line
-                .sentences
-                .iter()
-                .map(|s| &s.check)
-                .chain(line.items.iter().flat_map(|item| item.whose.iter()))
-                .collect();
-            input_unfit(&inner, input, ctx)
-                || line
-                    .items
+    field_key_unfit(checks, input)
+        || checks.iter().any(|check| match check {
+            Check::For(line) => {
+                let inner: Vec<&Check> = line
+                    .sentences
                     .iter()
-                    .any(|item| root_walk_unfit(&item.path, &[], input, ctx))
+                    .map(|s| &s.check)
+                    .chain(line.items.iter().flat_map(|item| item.whose.iter()))
+                    .collect();
+                input_unfit(&inner, input, ctx)
+                    || line
+                        .items
+                        .iter()
+                        .any(|item| root_walk_unfit(&item.path, &[], input, ctx))
+            }
+            Check::AnyOf(any) => {
+                let inner: Vec<&Check> = any.options.iter().flatten().collect();
+                input_unfit(&inner, input, ctx)
+            }
+            Check::Tally(tally) => {
+                said_unfit(check, input, ctx)
+                    || walked_root_unfit(check, input, ctx)
+                    || nested_text_unfit(check, &input.name, ctx)
+                    || crate::ops::tally::unusable_whose_roots(tally, ctx).contains(&input.name)
+                    || counted_unfit(check, &input.name, ctx)
+            }
+            _ => {
+                said_unfit(check, input, ctx)
+                    || walked_root_unfit(check, input, ctx)
+                    || nested_text_unfit(check, &input.name, ctx)
+                    || counted_unfit(check, &input.name, ctx)
+            }
+        })
+}
+
+fn field_key_unfit(checks: &[&Check], input: &crate::ops::Input) -> bool {
+    !input.value.is_null()
+        && !input.value.is_string()
+        && checks
+            .iter()
+            .flat_map(|check| crate::ops::for_line::nested_checks(check))
+            .flat_map(crate::ops::for_line::all_paths)
+            .flat_map(|path| path.steps.iter())
+            .any(|step| {
+                matches!(step, crate::path::Step::Field(key)
+                    if reads_the_subject(&key.start) && crate::name::name(key) == input.name
+                        || crate::path::names_the_subject(&key.start)
+                            && crate::name::name(&crate::path::Path {
+                                start: crate::path::Start::Subject,
+                                steps: key.steps.clone(),
+                            }) == input.name)
+            })
+}
+
+fn reads_the_subject(start: &crate::path::Start) -> bool {
+    match start {
+        crate::path::Start::Subject => true,
+        crate::path::Start::Part(part) => {
+            part.name.is_empty()
+                && part.steps.is_empty()
+                && part.base == crate::path::Start::Alias(crate::path::OUTER.to_string())
         }
-        Check::AnyOf(any) => {
-            let inner: Vec<&Check> = any.options.iter().flatten().collect();
-            input_unfit(&inner, input, ctx)
-        }
-        Check::Tally(tally) => {
-            said_unfit(check, input, ctx)
-                || walked_root_unfit(check, input, ctx)
-                || nested_text_unfit(check, &input.name, ctx)
-                || crate::ops::tally::unusable_whose_roots(tally, ctx).contains(&input.name)
-                || counted_unfit(check, &input.name, ctx)
-        }
-        _ => {
-            said_unfit(check, input, ctx)
-                || walked_root_unfit(check, input, ctx)
-                || nested_text_unfit(check, &input.name, ctx)
-                || counted_unfit(check, &input.name, ctx)
-        }
-    })
+        _ => false,
+    }
 }
 
 fn counted_unfit(check: &Check, name: &str, ctx: &Ctx) -> bool {

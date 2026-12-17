@@ -1191,3 +1191,23 @@ fn a_subject_whose_from_line_does_not_parse_gets_no_second_problem_for_its_id() 
     let (_, r) = reading(json!({"d": {"from": "things whose"}}));
     assert_eq!(problem_names(&r, "d"), ["subjects.d.from"]);
 }
+
+#[test]
+fn a_part_whose_key_holds_another_named_by_is_written_wrong_as_a_from_line_is() {
+    assert_eq!(
+        read_keyed("obj named by $params.a named by $params.b", "from").unwrap_err(),
+        [
+            "from: named by $params.a named by $params.b: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+        ]
+    );
+}
+
+#[test]
+fn a_part_with_a_step_after_a_reference_in_brackets_is_written_wrong_as_a_from_line_is() {
+    assert_eq!(
+        read_keyed("obj[$params.k].v", "from").unwrap_err(),
+        [
+            "from: obj[$params.k].v: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line"
+        ]
+    );
+}

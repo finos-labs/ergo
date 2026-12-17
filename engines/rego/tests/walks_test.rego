@@ -560,7 +560,7 @@ test_a_root_that_cant_be_read_comes_first_and_keeps_each_items_own_problem_in_an
 }
 
 test_null_params_read_by_a_key_from_the_item_say_what_params_that_are_missing_say if {
-	checks := {"whole": {"for": "every xs as m", "assert": "$params named by m.k is 1"}, "field": {"for": "every xs as m", "assert": "$params.q named by m.k is 1"}}
+	checks := {"whole": {"for": "every xs as m", "assert": "$params named by m is 1"}, "field": {"for": "every xs as m", "assert": "$params.q named by m is 1"}}
 	every params in [null, {}] {
 		said := `item 1 of xs: m is {"k": "a", "v": 1}, which isn't text; item 2 of xs: m is {"k": "b", "v": "x"}, which isn't text`
 		_for_root_rows(checks, {}, params) == {"whole": ["unusable", said], "field": ["unusable", said]}
@@ -688,9 +688,9 @@ test_the_applies_row_of_a_from_condition_lists_the_subjects_own_part_it_compares
 }
 
 test_a_walk_named_by_the_subjects_field_lists_the_path_it_names_and_the_key_like_a_plain_check if {
-	_atts_rows({"item": "some commits.author is artifact.atts named by k.owner", "param": "some commits.author is artifact.atts named by $params.n.owner"}, {"n": "x"}) == {
-		"item": ["artifact.atts named by k.owner", "commits[].author", "k"],
-		"param": ["artifact.atts named by $params.n.owner", "commits[].author"],
+	_atts_rows({"item": "some commits.author is artifact.atts named by k", "param": "some commits.author is artifact.atts named by $params.n"}, {"n": "x"}) == {
+		"item": ["artifact.atts named by k", "commits[].author", "k"],
+		"param": ["artifact.atts named by $params.n", "commits[].author"],
 	}
 }
 
@@ -825,7 +825,7 @@ test_a_part_of_a_subject_that_is_not_an_object_fails_as_not_an_object_like_its_f
 test_a_part_keeps_its_ref_step_so_an_unreadable_param_fails_it_like_its_full_path if {
 	has := {"by": "dd.m named by $params.k"}
 	alias := ergo.report(_parts_doc({"m": {"q": {"x": 1}}}), _parts_policy(has, {"c": "by.x is 1"}), {"k": 1})
-	full := ergo.report(_parts_doc({"m": {"q": {"x": 1}}}), _parts_policy({}, {"c": "dd.m named by $params.k.x is 1"}), {"k": 1})
+	full := ergo.report(_parts_doc({"m": {"q": {"x": 1}}}), _parts_policy({}, {"c": "dd.m named by $params.k exists"}), {"k": 1})
 	_parts_row(alias, "c").cause == _parts_row(full, "c").cause
 	_parts_row(alias, "c").cause == "unusable"
 	alias.requirements.r.checks.c["$refs"] == full.requirements.r.checks.c["$refs"]

@@ -761,3 +761,20 @@ test_a_walk_row_marks_a_root_that_isnt_text_ignoring_case_as_unusable_beside_a_l
 	ergo._m_walk_marked(row, w, {"prs": null, "other": "a"}) == row
 	ergo._m_walk_marked(row, c, {"prs": null, "other": 3}) == row
 }
+
+test_a_walked_key_of_several_names_says_where_it_stops if {
+	path := ["n", {"ref": ["$$params", "a", "b"]}]
+	ergo._m_key_texts(path) == ["$params.a is null"] with data.ergo_params as {"a": null}
+	ergo._m_key_texts(path) == [`$params.a is "x", which isn't an object`] with data.ergo_params as {"a": "x"}
+	ergo._m_key_texts(path) == ["$params.a.b is null"] with data.ergo_params as {"a": {"b": null}}
+	ergo._m_key_texts(path) == ["$params.a.b is 3, which isn't text"] with data.ergo_params as {"a": {"b": 3}}
+}
+
+test_a_position_after_the_subjects_name_says_the_subject_isnt_a_list_or_the_item_isnt_text if {
+	step := {"named_by_field": "\u0003pr\u0003\u00040"}
+	ergo._m_root_key_text(step, "unusable") == `pr is {"a": 1}, which isn't a list` with input as {"ergo/names": {"ergo/subject": {"a": 1}}}
+	ergo._m_root_key_text(step, "unusable") == "item 1 of pr is 3, which isn't text" with input as {"ergo/names": {"ergo/subject": [3]}}
+	ergo._m_root_key_text(step, "absent") == "item 1 of pr is missing" with input as {"ergo/names": {"ergo/subject": []}}
+	ergo._m_root_key_text(step, "null") == "item 1 of pr is null" with input as {"ergo/names": {"ergo/subject": [null]}}
+	not ergo._m_root_key_text(step, "absent") with input as {"ergo/names": {"ergo/subject": {"a": 1}}}
+}

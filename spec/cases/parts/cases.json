@@ -17930,5 +17930,507 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a part whose named by key holds another named by is written wrong, as a from line is",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id",
+          "has": {
+            "found": "obj named by $params.a named by $params.b",
+            "other": "obj named by $params.a named by cfg"
+          }
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "thing",
+          "checks": {
+            "c": "found.v is 1"
+          }
+        }
+      }
+    },
+    "params": {
+      "a": "x",
+      "b": "y"
+    },
+    "cases": [
+      {
+        "description": "fails $well_formed with one problem for each part, its key as written up to where the path ends, though obj holds v",
+        "rules": ["sentence.path.dynamic.nested", "parts.path", "parts.written_wrong"],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "cfg": "y",
+              "obj": {
+                "v": 1
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.thing.has.found",
+                "value": [
+                  "from: named by $params.a named by $params.b: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "subjects.thing.has.other",
+                "value": [
+                  "from: named by $params.a named by cfg: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
+              }
+            ],
+            "message": "subjects.thing.has.found: from: named by $params.a named by $params.b: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name; subjects.thing.has.other: from: named by $params.a named by cfg: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a part with a step after a reference in brackets is written wrong, as a from line is",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id",
+          "has": {
+            "found": "obj[$params.k].v"
+          }
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "thing",
+          "checks": {
+            "c": "found is 1"
+          }
+        }
+      }
+    },
+    "params": {
+      "k": "x"
+    },
+    "cases": [
+      {
+        "description": "fails $well_formed, though obj holds x and then v",
+        "rules": ["sentence.path.brackets", "sentence.path.dynamic.end", "parts.path", "parts.written_wrong"],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "obj": {
+                "x": {
+                  "v": 1
+                }
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.thing.has.found",
+                "value": [
+                  "from: obj[$params.k].v: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line"
+                ]
+              }
+            ],
+            "message": "subjects.thing.has.found: from: obj[$params.k].v: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a part whose named by key is a name with more than one key after it is written wrong, as a from line is",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id",
+          "has": {
+            "found": "obj named by cfg.k.z",
+            "other": "obj named by thing.k.z"
+          }
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "thing",
+          "checks": {
+            "c": "found is 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails $well_formed for a field of the subject and for the subject's name, though cfg names a key whose k and z hold 1",
+        "rules": ["sentence.path.dynamic.field", "sentence.path.dynamic.end", "parts.path", "parts.written_wrong"],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "cfg": "x",
+              "obj": {
+                "x": {
+                  "k": {
+                    "z": 1
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.thing.has.found",
+                "value": [
+                  "from: named by cfg.k.z: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "subjects.thing.has.other",
+                "value": [
+                  "from: named by thing.k.z: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                ]
+              }
+            ],
+            "message": "subjects.thing.has.found: from: named by cfg.k.z: a key of more than one name isn't supported yet, unless it starts at $params or $input; subjects.thing.has.other: from: named by thing.k.z: a key of more than one name isn't supported yet, unless it starts at $params or $input",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a part whose named by key starts at a field of the subject is written wrong, with one key after it or none",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id",
+          "has": {
+            "found": "obj named by cfg",
+            "other": "obj named by cfg.k"
+          }
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "thing",
+          "checks": {
+            "c": "found.v is 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails $well_formed, because a part's key starts at $params or $input, though cfg names a key that holds v",
+        "rules": ["parts.path", "parts.written_wrong"],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "cfg": "x",
+              "obj": {
+                "x": {
+                  "v": 1
+                }
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.thing.has.found",
+                "value": [
+                  "from: unknown alias cfg"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "subjects.thing.has.other",
+                "value": [
+                  "from: unknown alias cfg"
+                ]
+              }
+            ],
+            "message": "subjects.thing.has.found: from: unknown alias cfg; subjects.thing.has.other: from: unknown alias cfg",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a part whose named by key is $params and more than one key reads the key the whole path holds",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id",
+          "has": {
+            "found": "obj named by $params.a.b"
+          }
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "thing",
+          "checks": {
+            "c": "found.v is 1"
+          }
+        }
+      }
+    },
+    "params": {
+      "a": {
+        "b": "x"
+      }
+    },
+    "cases": [
+      {
+        "description": "passes when the key $params.a.b holds names a field of obj whose v is 1",
+        "rules": ["sentence.path.dynamic", "parts.path", "parts.swap", "parts.tag"],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "obj": {
+                "x": {
+                  "v": 1
+                }
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/obj/x/v"
+                ],
+                "name": "found.v",
+                "part": {
+                  "id": null,
+                  "name": "found"
+                },
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a part whose named by key is $params and a key under text fails as unusable, because a lookup ends its path",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id",
+          "has": {
+            "found": "obj named by $params.k.v"
+          }
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "thing",
+          "checks": {
+            "c": "found is 1"
+          }
+        }
+      }
+    },
+    "params": {
+      "k": "b"
+    },
+    "cases": [
+      {
+        "description": "fails as unusable and says $params.k when it holds text, though obj holds b and then v, as the path written out does",
+        "rules": ["sentence.path.dynamic.end", "parts.swap", "parts.tag", "path.ref_step"],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "obj": {
+                "b": {
+                  "v": 1
+                }
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/obj"
+                    ],
+                    "name": "found",
+                    "outcome": "unusable",
+                    "part": {
+                      "id": null,
+                      "name": "found"
+                    },
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/k"
+                    ],
+                    "name": "$params.k.v",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "$params.k is \"b\", which isn't an object",
+                "name": "found is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/obj"
+                ],
+                "name": "found",
+                "outcome": "unusable",
+                "part": {
+                  "id": null,
+                  "name": "found"
+                },
+                "value": null
+              }
+            ],
+            "message": "$params.k is \"b\", which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

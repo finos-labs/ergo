@@ -2023,6 +2023,25 @@ fn min_subjects(cause: &str, message: &str) -> Vec<(String, String, Value)> {
 }
 
 #[test]
+fn a_from_line_whose_key_of_two_names_stops_at_a_null_first_name_says_that_name() {
+    for line in [
+        "things named by $params.a.b",
+        "every things named by $params.a.b",
+    ] {
+        assert_eq!(
+            from_rows(line, json!({"a": null})),
+            min_subjects("null", "$params.a is null"),
+            "{line}"
+        );
+        assert_eq!(
+            from_rows(line, json!({"a": {"b": null}})),
+            min_subjects("null", "$params.a.b is null"),
+            "{line}"
+        );
+    }
+}
+
+#[test]
 fn a_from_line_that_reads_params_that_arent_an_object_names_the_params_and_not_the_object() {
     for (params, shown) in [
         (json!(3), "3"),
@@ -2037,7 +2056,6 @@ fn a_from_line_that_reads_params_that_arent_an_object_names_the_params_and_not_t
         let said = format!("$params is {shown}, which isn't an object");
         for line in [
             "things named by each of $params.ks",
-            "things named by $params.env named by each of $params.ks",
             "every things named by $params.env",
         ] {
             assert_eq!(
@@ -2073,16 +2091,10 @@ fn a_from_line_that_reads_a_position_of_the_params_names_what_it_found_there() {
 }
 
 #[test]
-fn a_from_line_that_reads_the_input_and_params_that_arent_an_object_names_both() {
+fn a_from_line_whose_keys_cant_be_read_names_the_params_that_hold_them() {
     assert_eq!(
-        from_rows(
-            "things named by $input.nope named by each of $params.ks",
-            json!(3)
-        ),
-        min_subjects(
-            "unusable",
-            "$input.nope is missing; $params is 3, which isn't an object"
-        )
+        from_rows("$input.nope named by each of $params.ks", json!(3)),
+        min_subjects("unusable", "$params is 3, which isn't an object")
     );
 }
 
@@ -2917,7 +2929,6 @@ fn a_from_line_that_reads_the_keys_of_an_object_leaves_too_few_subjects_to_the_c
     for from in [
         "xs named by each of $params.names",
         "$input named by each of $params.names",
-        "xs named by $params.env named by each of $params.names",
         "xs[0] named by each of $params.names",
     ] {
         assert_eq!(object_said(from, &json!({"unit": {}})), None, "{from}");

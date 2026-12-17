@@ -36,14 +36,20 @@ fn steps(line: &str, path: &Path) -> Vec<String> {
 
 #[test]
 fn a_path_knows_where_it_and_each_of_its_parts_are_written() {
-    let line = "item 2 from last of p.b named by $params.k[\"c d\"][3][k].\"e\"";
+    let line = "item 2 from last of p.b[\"c d\"][3][k] named by $params.k[1].\"e\"";
     let path = parse_path(line).unwrap();
     assert_eq!(written(line, &path.places.whole), line);
     assert_eq!(written(line, &path.places.start), "p");
     assert_eq!(
         steps(line, &path),
-        ["b", "$params.k", "\"c d\"", "3", "k", "\"e\""]
+        ["b", "\"c d\"", "3", "k", "$params.k[1].\"e\""]
     );
+    let Some(Step::NamedBy(key)) = path.steps.last() else {
+        panic!("{:?}", path.steps)
+    };
+    assert_eq!(written(line, &key.places.whole), "$params.k[1].\"e\"");
+    assert_eq!(written(line, &key.places.start), "$params");
+    assert_eq!(steps(line, key), ["k", "1", "\"e\""]);
     match &path.position {
         Some(Position::Item { place, .. }) => assert_eq!(written(line, place), "2"),
         other => panic!("{other:?}"),

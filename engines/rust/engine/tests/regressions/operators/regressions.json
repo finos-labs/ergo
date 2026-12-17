@@ -2745,7 +2745,7 @@
                     "/things/0/k"
                   ],
                   "name": "k",
-                  "outcome": "usable",
+                  "outcome": "unusable",
                   "value": 1
                 }
               ],
@@ -2809,7 +2809,7 @@
                 "/things/0/k"
               ],
               "name": "k",
-              "outcome": "usable",
+              "outcome": "unusable",
               "value": 1
             }
           ],

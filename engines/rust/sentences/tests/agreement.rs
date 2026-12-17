@@ -51,6 +51,10 @@ fn paths_print_as_ergo_rego_prints_them() {
 #[test]
 fn paths_that_ergo_rego_does_not_read_as_a_bare_path_fail() {
     for line in oracle::PATH_ERRORS {
-        assert!(parse_path(line).is_err(), "{line:?}");
+        assert!(
+            parse_path(line).is_err()
+                || parse_from(line).is_ok_and(|read| !from_problems(&read).is_empty()),
+            "{line:?}"
+        );
     }
 }

@@ -3,7 +3,8 @@ use crate::numbers::{
     written_time,
 };
 use crate::print::{
-    increment, json_string, number_text, one_line, print_path, print_path_as_written,
+    increment, json_string, key_as_written, number_text, one_line, path_with_brackets, print_path,
+    print_path_as_written,
 };
 use crate::tree::*;
 use crate::words::is_word;
@@ -229,11 +230,7 @@ fn reads_alias(path: &Path, alias: &str) -> bool {
     let start = matches!(&path.start, Start::Field { key, dot: false } if key == alias);
     start
         || path.steps.iter().any(|step| {
-            matches!(
-                step,
-                Step::NamedBy(Reference::Name(name)) | Step::Brackets(Reference::Name(name))
-                    if name == alias
-            )
+            matches!(step, Step::NamedBy(key) | Step::Brackets(key) if reads_alias(key, alias))
         })
 }
 
@@ -311,10 +308,19 @@ pub(crate) fn path_base(path: &Path) -> BTreeSet<String> {
 }
 
 pub(crate) fn from_base(line: &FromLine) -> BTreeSet<String> {
-    let mut walk = Walk::default();
-    walk.path(&line.path);
-    if let Some(each) = &line.named_by_each_of {
-        walk.path(each);
+    let mut walk = Walk {
+        from_line: true,
+        ..Walk::default()
+    };
+    match &line.named_by_each_of {
+        Some(each) => {
+            walk.path_with_tail(
+                &line.path,
+                &format!(" named by each of {}", print_path(each, Side::Right, &[])),
+            );
+            walk.path(each);
+        }
+        None => walk.path(&line.path),
     }
     for condition in &line.whose {
         match condition {
@@ -485,6 +491,7 @@ fn in_range_number(value: &Value) -> bool {
 struct Walk {
     out: BTreeSet<String>,
     counted: bool,
+    from_line: bool,
 }
 
 impl Walk {
@@ -514,6 +521,10 @@ impl Walk {
     }
 
     fn path(&mut self, path: &Path) {
+        self.path_with_tail(path, "");
+    }
+
+    fn path_with_tail(&mut self, path: &Path, tail: &str) {
         if let Some(Position::Item { number, .. }) = &path.position {
             self.index(number);
         }
@@ -528,19 +539,77 @@ impl Walk {
             }
             _ => {}
         }
-        for step in &path.steps {
+        let last = path
+            .steps
+            .iter()
+            .rposition(|step| !matches!(step, Step::Index(_)))
+            .unwrap_or(0);
+        for (at, step) in path.steps.iter().enumerate() {
+            let tail = if at == last { tail } else { "" };
             match step {
                 Step::Index(digits) => self.index(digits),
-                Step::NamedBy(Reference::Unknown { name, .. })
-                | Step::Brackets(Reference::Unknown { name, .. }) => {
-                    self.out.insert(format!("unknown name {name}"));
-                }
-                Step::NamedBy(Reference::Name(name)) | Step::Brackets(Reference::Name(name))
-                    if bad_name(name) =>
-                {
-                    self.out.insert(format!("{name} can't be an alias"));
+                Step::NamedBy(key) => self.key(key, tail),
+                Step::Brackets(key) => {
+                    self.key(key, tail);
+                    if at + 1 < path.steps.len() {
+                        self.out.insert(format!(
+                            "{}: nothing can follow [{}], which looks up a key: name the lookup as a part or on a for line",
+                            path_with_brackets(path),
+                            key_as_written(key)
+                        ));
+                    }
                 }
                 _ => {}
+            }
+        }
+    }
+
+    fn key(&mut self, key: &Path, tail: &str) {
+        let nested = key
+            .steps
+            .iter()
+            .any(|step| matches!(step, Step::NamedBy(_) | Step::Brackets(_)));
+        if nested || !tail.is_empty() {
+            let fix = if self.from_line {
+                "name the first lookup as a subject, and start this line at its name"
+            } else {
+                "name the first lookup on a for line, like \"for: … named by … as x\""
+            };
+            self.out.insert(format!(
+                "named by {}{tail}: a key can't hold another \"named by\": {fix}",
+                key_as_written(key)
+            ));
+            if let Start::Unknown(name) = &key.start {
+                self.out.insert(format!("unknown name {name}"));
+            }
+            self.inner_keys(key);
+            return;
+        }
+        self.key_names(key);
+    }
+
+    fn key_names(&mut self, key: &Path) {
+        match &key.start {
+            Start::Unknown(name) => {
+                self.out.insert(format!("unknown name {name}"));
+            }
+            Start::Field { key: name, .. } if bad_name(name) => {
+                self.out.insert(format!("{name} can't be an alias"));
+            }
+            _ => {}
+        }
+        for step in &key.steps {
+            if let Step::Index(digits) = step {
+                self.index(digits);
+            }
+        }
+        self.inner_keys(key);
+    }
+
+    fn inner_keys(&mut self, key: &Path) {
+        for step in &key.steps {
+            if let Step::NamedBy(inner) | Step::Brackets(inner) = step {
+                self.key_names(inner);
             }
         }
     }
@@ -1172,11 +1241,19 @@ pub(crate) const PICK_PLACE: &str =
 
 pub(crate) const THAT_OF: &str = "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line";
 
+fn path_holds_of(path: &Path) -> bool {
+    path.position.is_some()
+        || path.steps.iter().any(|step| match step {
+            Step::NamedBy(key) | Step::Brackets(key) => path_holds_of(key),
+            _ => false,
+        })
+}
+
 fn term_holds_of(term: &Term) -> bool {
     match term {
-        Term::Path(path) => path.position.is_some(),
+        Term::Path(path) => path_holds_of(path),
         Term::Derived(_) => true,
-        Term::Elapsed(elapsed) => elapsed.from.position.is_some() || elapsed.to.position.is_some(),
+        Term::Elapsed(elapsed) => path_holds_of(&elapsed.from) || path_holds_of(&elapsed.to),
         Term::Number(..) => false,
     }
 }
@@ -1202,7 +1279,7 @@ pub(crate) fn holds_of(phrase: &Phrase) -> bool {
         | Phrase::Alphabetically { operand, .. } => operand_holds_of(operand),
         _ => false,
     };
-    operand || phrase_list_path(phrase).is_some_and(|path| path.position.is_some())
+    operand || phrase_list_path(phrase).is_some_and(path_holds_of)
 }
 
 fn term_paths(term: &Term) -> Vec<&Path> {
@@ -1259,10 +1336,11 @@ fn focus_names(condition: &Condition, aliases: &[&str]) -> Vec<String> {
     every_path.extend(right);
     for path in every_path {
         for step in &path.steps {
-            if let Step::NamedBy(Reference::Name(key)) | Step::Brackets(Reference::Name(key)) = step
-                && !aliases.contains(&key.as_str())
+            if let Step::NamedBy(key) | Step::Brackets(key) = step
+                && let Some(name) = key.bare_name()
+                && !aliases.contains(&name)
             {
-                names.push(key.clone());
+                names.push(name.to_string());
             }
         }
     }

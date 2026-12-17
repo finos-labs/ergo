@@ -86,10 +86,10 @@ _key_list_outcome("value") := "usable"
 _key_list_outcome(c) := c if c != "value"
 
 _for_key_flaws(check) := _once(array.concat(
-	[[x, _for_key_text(x, x.outcome)] | some item in check.items; some x in _key_flaw_entries(item.path)],
+	[x | some item in check.items; some x in _key_flaw_said(item.path)],
 	array.concat(
-		[[x, _for_key_text(x, x.outcome)] | some item in check.items; some c in object.get(item, "whose", []); some [p, _] in _key_base_reads(c); some x in _key_flaw_entries(p)],
-		[[x, _for_key_text(x, x.outcome)] | some item in check.items; by := object.get(item, ["pick", "by"], null); is_array(by); some x in _key_flaw_entries(by)],
+		[x | some item in check.items; some c in object.get(item, "whose", []); some [p, _] in _key_base_reads(c); some x in _key_flaw_said(p)],
+		[x | some item in check.items; by := object.get(item, ["pick", "by"], null); is_array(by); some x in _key_flaw_said(by)],
 	),
 ))
 

@@ -486,8 +486,8 @@ test_an_and_list_of_counts_shows_each_count_once if {
 }
 
 test_a_count_whose_named_by_reads_the_item_lists_the_part_before_the_name_and_not_the_path_it_names if {
-	_atts_rows({"c": "count of commits whose author is artifact.atts named by k.owner is 1"}, {}) == {"c": [
-		"count of commits whose author equals artifact.atts named by k.owner",
+	_atts_rows({"c": "count of commits whose author is artifact.atts named by k is 1"}, {}) == {"c": [
+		"count of commits whose author equals artifact.atts named by k",
 		"commits[]",
 		"artifact.atts",
 	]}

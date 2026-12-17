@@ -276,7 +276,14 @@ fn a_for_line_with_many_items_that_does_not_read_is_rejected_in_time_that_grows_
 fn a_chain_of_named_by_is_read_in_time_that_grows_in_proportion() {
     assert_grows_in_proportion(300, |n| {
         let line = format!("x{}", " named by a".repeat(n));
-        assert_eq!(from(&line).path.steps.len(), n);
+        let read = from(&line);
+        let mut depth = 0;
+        let mut at = &read.path;
+        while let Some(Step::NamedBy(key)) = at.steps.first() {
+            depth += 1;
+            at = key;
+        }
+        assert_eq!(depth, n);
     });
 }
 

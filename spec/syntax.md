@@ -97,7 +97,7 @@ Follows from:
 - [report.subjects.parts](semantics.md#statuses): the report shows each part's `from` and `identified_by`.
 - [parts.tag](semantics.md#parts): the inputs read through a part are tagged with the id its `identified_by` leads to.
 
-**[parts.path]** A part's path is written as a path in a `from` line is: keys joined by `.`, keys in double quotes, positions, and `named by` a key of `$params` or `$input`. It is a path inside the subject, so a path that starts at `$params` or `$input`, or has `every`, `distinct`, `member of`, `that`, `some`, `sum of`, `count of`, `whose` or `named by each of`, MUST make the part written wrong, as [parts.written_wrong](#parts) says. A part is as often a path to one value as to a whole attestation.
+**[parts.path]** A part's path is written as a path in a `from` line is: keys joined by `.`, keys in double quotes, positions, and `named by` a key of `$params` or `$input`. The rules of a key hold in it as in a `from` line: [sentence.path.dynamic.nested](#paths), [sentence.path.dynamic.field](#paths) and a step after a reference in brackets ([sentence.path.brackets](#paths)) make the part written wrong. It is a path inside the subject, so a path that starts at `$params` or `$input`, or has `every`, `distinct`, `member of`, `that`, `some`, `sum of`, `count of`, `whose` or `named by each of`, MUST make the part written wrong, as [parts.written_wrong](#parts) says. A part is as often a path to one value as to a whole attestation.
 
 Follows from:
 
@@ -330,12 +330,10 @@ Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 
 **[sentence.path.subject.name]** A subject MAY have any name. A subject called `it`, `It` or `items` MUST be read as any other subject, and `it` is an ordinary word: a field, an alias, a part and a `for` alias MAY all be called `it`. A subject called `item`, a word of the grammar, is written in double quotes, and its field as `.item`, as [sentence.path.subject](#paths) says.
 
-**[sentence.path.subject.step]** The subject's name followed by a step, a position in brackets or `named by` MUST read the subject inside a relative clause, unless the path is a field of the focus there. Elsewhere the line MUST be written wrong with `<path>: nothing can follow <name>, which means the subject: for a field called <name>, write ".<field>"`, `<path>` as written and `<field>` the name as a key with the steps after it, escaped as in a JSON string. But `named by <name>`, and `named by <name>.<key>` outside a relative clause, MUST give `named by <name>: <name> is the whole subject, so it can't name a key`. Inside a relative clause:
+**[sentence.path.subject.step]** The subject's name followed by a step, a position in brackets or `named by` MUST read the subject inside a relative clause, unless the path is a field of the focus there. Elsewhere the line MUST be written wrong with `<path>: nothing can follow <name>, which means the subject: for a field called <name>, write ".<field>"`, `<path>` as written and `<field>` the name as a key with the steps after it, escaped as in a JSON string. But `named by <name>`, and `named by <name>.<key>` outside a relative clause or on the subject's own `from` line ([sentence.subject.own](#subjects)), MUST give `named by <name>: <name> is the whole subject, so it can't name a key`. Inside a relative clause:
 
 1. A bare key of `<name> named by <key>` is the focus's, as a bare name is. A focus without the key, or a key that names no field of the subject, MUST fail as `absent`, and the message SHOULD name the item.
-2. A key written `<name>.<key>`, after any path, MUST read the subject's field, and a step after it belongs to the path. A key that is missing, `null` or not text MUST fail as in a plain check.
-
-A position in words before the name, like `first of <name>`, MUST read an item of a subject that is a list wherever it reads one of a field's list.
+2. A key written `<name>.<key>`, after any path, MUST read the subject's field. A `<name>.<key>` with more keys after it MUST be written wrong, as [sentence.path.dynamic.field](#paths) says. A key that is missing, `null` or not text MUST fail as in a plain check.
 
 Follows from:
 
@@ -344,6 +342,13 @@ Follows from:
 - [sentence.path.dynamic](#paths): how a `named by` key is read.
 
 Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
+
+**[sentence.path.subject.position]** A position in words before the subject's name, like `first of <name>`, MUST read an item of a subject that is a list wherever it reads one of a field's list.
+
+Follows from:
+
+- [sentence.path.index](#paths): what a position gives on a list.
+- [sentence.path.subject](#paths): what the subject's own name reads.
 
 **[sentence.path.subject.right]** The subject's name MUST read the subject on the right side of a phrase too, as a term of `plus`, after a `count of` or a `sum of` there, and on the right of a `whose`, where a name written with a dot is the item's own field. A name in double quotes on the right side is a value, as any quoted string is, and MUST NOT read the subject. As the key of a `named by`, the name is written wrong, as [sentence.path.subject.step](#paths) says.
 
@@ -407,7 +412,7 @@ Follows from:
 
 <!-- end examples -->
 
-**[sentence.path.dynamic]** `<path> named by <reference>` MUST read the key that the reference holds, and the path MAY go on after it. The reference is `$params` or `$input` and one key, or one bare key, or, inside a relative clause, the subject's name and one key ([sentence.path.subject.step](#paths)), and any key after it goes on the path. A bare key is an alias from a `for` line, or else a field, read where a bare first key would be read: the subject's, and inside a relative clause the focus's.
+**[sentence.path.dynamic]** `<path> named by <key>` MUST read the key that the path `<key>` holds, and `<key>` is the path written after `named by`, a position in words included ([sentence.path.index](#paths)), and it ends where that path ends, before a word like `is`, `whose` or `and`. A `named by` there is [sentence.path.dynamic.nested](#paths). It is `$params` or `$input` and the keys after it, or one bare name read where a bare first key would be read: an alias from a `for` line, else a field of the subject, and inside a relative clause a field of the focus, or, apart from the subject's own `from` line, the subject's name and one key ([sentence.path.subject.step](#paths)). Any other key of more than one name is [sentence.path.dynamic.field](#paths). The key is read as any path is, so one that is missing, `null` or not text fails the check as [path.ref_step](semantics.md#reading-a-path) says.
 
 Follows from:
 
@@ -420,20 +425,27 @@ Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
 **Examples**
 
-| Check                           | Input                                                                        | Result                                                   |
-|---------------------------------|------------------------------------------------------------------------------|----------------------------------------------------------|
-| `obj named by $params.k is 1`   | `{"things": [{"id": "t1", "obj": {"b": 2}}]}`<br>params: `{"k": "b"}`        | value, obj named by $params.k is 2, and $params.k is "b" |
-| `obj named by $params.k.v is 1` | `{"things": [{"id": "t1", "obj": {"b": {"v": 1}}}]}`<br>params: `{"k": "b"}` | satisfied                                                |
-| `obj named by $params.k is 1`   | `{"things": [{"id": "t1", "obj": {"b": 1}}]}`<br>params: `{"k": ["b"]}`      | unusable, $params.k is ["b"], which isn't text           |
+| Check                           | Input                                                                                | Result                                                   |
+|---------------------------------|--------------------------------------------------------------------------------------|----------------------------------------------------------|
+| `obj named by $params.k is 1`   | `{"things": [{"id": "t1", "obj": {"b": 2}}]}`<br>params: `{"k": "b"}`                | value, obj named by $params.k is 2, and $params.k is "b" |
+| `obj named by $params.k.v is 1` | `{"things": [{"id": "t1", "obj": {"b": 1, "v": 2}}]}`<br>params: `{"k": {"v": "b"}}` | satisfied                                                |
+| `obj named by $params.k is 1`   | `{"things": [{"id": "t1", "obj": {"b": 1}}]}`<br>params: `{"k": ["b"]}`              | unusable, $params.k is ["b"], which isn't text           |
 
 <!-- end examples -->
 
-**[sentence.path.brackets]** Brackets are the other spelling of a position and of `named by`. A written number in brackets MUST pick a position, counting from 0, and a written string MUST pick a key. A reference in brackets MUST read a key as `named by` does, so it has to hold a string, and a number it holds MUST NOT pick a position. A row's `inputs` MUST print a path with brackets in the word form, apart from a position a key follows, and a message SHOULD do the same. A position above 9007199254740991, the largest whole number a 64-bit float holds exactly, MUST be written wrong, in brackets or after `item`, with `<number> can't be a list position`.
+**[sentence.path.dynamic.field]** A key of more than one name that doesn't start at `$params` or `$input` MUST be written wrong, with `named by <key>: a key of more than one name isn't supported yet, unless it starts at $params or $input`, `<key>` as written. It covers a field of the subject (`cfg.key`), an alias of a `for` line (`f.key`), a parent subject's name with a key after it (`artifact.k`) and, inside a relative clause, on a `from` line's path or in a part, a subject's name with more than one key after it, but not the subject's own name on its own `from` line ([sentence.subject.own](#subjects)). A key of one name from a field or an alias stays as [sentence.path.dynamic](#paths) says. A check MUST give the problem under the check, a `for` line the same with `for: ` in front ([sentence.for.line](#the-for-line)), a `from` line under `subjects.<name>.from`, and a part under its alias with `from: ` in front ([parts.written_wrong](#parts)). The line fails closed, as any line written wrong does ([written_wrong.row](#written-wrong)).
+
+**[sentence.path.dynamic.end]** A lookup MUST end its path, so no step follows it: the words after the key's first name belong to the key. `obj named by $params.k.v` reads the key that `$params.k.v` holds, never a field `v` of what `obj named by $params.k` finds, so it fails as `unusable` when `$params.k` is text, because a field can't be read from text, as [path.field_step](semantics.md#reading-a-path) says. To read a field of what a lookup finds, name the lookup as a part or on a `for` line, then read the field of that.
+
+**[sentence.path.dynamic.nested]** A key MUST NOT hold another `named by`. A path with a second `named by`, one with `named by each of` included, MUST be written wrong, with `<key>` as everything written after the first `named by`, up to where the path ends, the other `named by` included, and one problem for the path. A check or a `for` line MUST give `named by <key>: a key can't hold another "named by": name the first lookup on a for line, like "for: … named by … as x"`, and a `from` line or a part, which have no `for` line, `named by <key>: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name` ([sentence.subject.chain](#subjects)), a part with `from: ` in front ([parts.written_wrong](#parts)).
+
+**[sentence.path.brackets]** Brackets are the other spelling of a position and of `named by`. A written number in brackets MUST pick a position, counting from 0, and a written string MUST pick a key. A reference in brackets MUST read a key as `named by` does, so it has to hold a string, and a number it holds MUST NOT pick a position. A step after a reference in brackets, like `obj[$params.k].v`, MUST be written wrong with `<path>: nothing can follow [<reference>], which looks up a key: name the lookup as a part or on a for line`, `<path>` and `<reference>` as written, because a lookup ends its path ([sentence.path.dynamic.end](#paths)). A step after a written position or key, like `xs[1].k` and `r["k"].x`, MUST stay. A row's `inputs` MUST print a path with brackets in the word form, apart from a position a key follows, and a message SHOULD do the same. A position above 9007199254740991, the largest whole number a 64-bit float holds exactly, MUST be written wrong, in brackets or after `item`, with `<number> can't be a list position`.
 
 Follows from:
 
 - [sentence.path.index](#paths): the word form of a position.
 - [sentence.path.dynamic](#paths): how `named by` reads a key.
+- [sentence.path.dynamic.end](#paths): a lookup ends its path.
 
 <!-- examples: sentence.path.brackets -->
 
@@ -535,7 +547,7 @@ Follows from:
 
 <!-- end examples -->
 
-**[sentence.resolve.clause]** A relative clause MUST resolve both sides of its condition against the focus, and `that` is the focus itself. On the left of the condition, every path MUST be a field of the focus, even when its first name is an alias, a part, a parent's name or the subject's own name. The left is the path after `whose`, the path after a `some`, `every`, `count of` or `sum of` there, and both paths of `<unit> elapsed from … to …` there. Only `$input` and `$params` keep their root there, and so does a part in its subject's own `from` line, read on each candidate. The field after `sorted by` is the item's too, and one named like a `for` alias takes a dot. Elsewhere, on the right side and as the key after `named by`, a name that chooses its own root MUST read that root, so with subject `pr`, `pr.author` on the right of a `whose` is the subject's `author`. The conditions of a `from` line are relative clauses about each candidate, and so is a `for` item's `whose`.
+**[sentence.resolve.clause]** A relative clause MUST resolve both sides of its condition against the focus, and `that` is the focus itself. On the left of the condition, every path MUST be a field of the focus, even when its first name is an alias, a part, a parent's name or the subject's own name. The left is the path after `whose`, the path after a `some`, `every`, `count of` or `sum of` there, and both paths of `<unit> elapsed from … to …` there. Only `$input` and `$params` keep their root there, and so does a part in its subject's own `from` line, read on each candidate. The field after `sorted by` is the item's too, and one named like a `for` alias takes a dot. Elsewhere, on the right side and as the key after `named by`, a name that chooses its own root MUST read that root, so with subject `pr`, `pr.author` on the right of a `whose` is the subject's `author`, but the subject's own name as a key on its own `from` line is written wrong ([sentence.subject.own](#subjects)). The conditions of a `from` line are relative clauses about each candidate, and so is a `for` item's `whose`.
 
 Follows from:
 
@@ -666,7 +678,7 @@ Follows from:
 - [walk.inputs](semantics.md#every-and-some), [tally.inputs](semantics.md#counts-and-sums-in-sentences): the entries in `inputs` of that check row.
 - [sentence.every.empty](#every-some-and-whose), [sentence.every.if_any](#every-some-and-whose): an `every` over an empty list gives `value`, so the subject is out of scope, unless it has `, if any,`.
 
-**[sentence.subject.chain]** A `from` line whose path starts at another subject's name and goes on MUST make a child subject of that subject, as [subjects.chain](semantics.md#requirements) says, like `from: artifact.attestations_statuses named by $params.pr_attestation_name.pull_requests` with `artifact` a subject of the same policy. [sentences-findings.md](sentences-findings.md) lists the chains of the corpus.
+**[sentence.subject.chain]** A `from` line whose path starts at another subject's name and goes on MUST make a child subject of that subject, as [subjects.chain](semantics.md#requirements) says, like `every artifact.pull_requests` with `artifact` a subject of the same policy, and `artifact` itself `from: attestations_statuses named by $params.pr_attestation_name`. [sentences-findings.md](sentences-findings.md) lists the chains of the corpus.
 
 Follows from:
 
@@ -705,7 +717,7 @@ Follows from:
 
 - [subjects.chain.levels](semantics.md#requirements), [subjects.chain.levels.limit](semantics.md#requirements): how a chain of three subjects is read, and the problem of a fourth.
 
-**[sentence.subject.own]** A subject's own name at the start of its own `from` path MUST read the input field of that name. On the left of a condition of that line the name is the candidate's field. Anywhere else on that line, like the right side of a `whose`, it MUST read the candidate itself, as it does in a check, and with a leading dot the candidate's field of that name. Any other subject's name MUST start a chain, and `$input` followed by a field MUST read the input field even when a subject has that field's name.
+**[sentence.subject.own]** A subject's own name at the start of its own `from` path MUST read the input field of that name. On the left of a condition of that line the name is the candidate's field. Anywhere else on that line, like the right side of a `whose`, it MUST read the candidate itself, as it does in a check, and with a leading dot the candidate's field of that name. As the key after `named by` or in brackets, anywhere in a condition of that line, the name with or without keys or a position after it, or a position before it like `first of thing` or `item 1 of thing`, MUST make the line written wrong, with `named by <name>: <name> is the whole subject, so it can't name a key` under `subjects.<name>.from`, so it never reads the candidate. A child's own name on its own line does the same. Any other subject's name MUST start a chain, and `$input` followed by a field MUST read the input field even when a subject has that field's name.
 
 Follows from:
 
@@ -1834,7 +1846,7 @@ Follows from:
 
 <!-- end examples -->
 
-**[name.ref_step]** A ref step whose ref reads one string key of the input or the params MUST be written ` named by ` and the ref, like `obj named by $params.k.v`, where `.v` is the next step. Any other ref step, and one that starts the name, MUST be written in brackets, like `k[$params.a.b]`. This MUST hold in a row's `inputs` and in `$refs`, and SHOULD in an input of an entry under `failures` and in an `expression`.
+**[name.ref_step]** A ref step that ends a name MUST be written ` named by ` and its key, like `obj named by $params.a.b`, and no step follows it. A ref step that starts the name MUST be written in brackets, like `k[$params.a.b]`. This MUST hold in a row's `inputs` and in `$refs`, and SHOULD in an input of an entry under `failures` and in an `expression`.
 
 Follows from:
 
@@ -1870,7 +1882,7 @@ Each check's definition in the report has an `expression` that says what it chec
 - `$unique_ids`: `Every <type> has a unique id` and `count(missing(ids(<from>))) + count(repeated(ids(<from>))) == 0`.
 - `$applies`: `The <type> is in scope`, and the `from` line's filters in the order written, joined with ` and `.
 
-When `from` starts at the input with a `named by` step, `<from>` is as written, whatever steps follow, like `every $input named by $params.k.x`, and `item 1 of $input named by $params.k` for `$input named by $params.k[0]`. For a subject that goes on into another subject, `<from>` is its `from` as written, starting with that subject's name, like `artifact.pull_requests`, or `artifact.pr_attestation.pull_requests` from a part of it.
+When `from` starts at the input with a `named by` step, `<from>` is as written, whatever steps follow, like `every $input named by $params.k.x`, and `item 1 of $input named by $params.k` for `first of $input named by $params.k`. For a subject that goes on into another subject, `<from>` is its `from` as written, starting with that subject's name, like `artifact.pull_requests`, or `artifact.pr_attestation.pull_requests` from a part of it.
 
 Follows from:
 

@@ -1297,8 +1297,6 @@ test_identified_by_is_written_wrong_on_every_form_of_a_from_line_listed_by_named
 	every from in [
 		"suites named by each of $params.names",
 		"suites named by each of $params.names whose id exists",
-		"top named by $params.g named by each of $params.names",
-		"top[$params.g].suites named by each of $params.names",
 		"artifact.suites named by each of $params.names",
 		"artifact.suites named by each of $params.names whose id exists and whose id is 1",
 	] {
@@ -1316,12 +1314,16 @@ test_a_from_that_is_only_a_named_by_step_is_written_as_is_in_the_added_expressio
 	rep.requirements.r.checks["$unique_ids"].expression == "count(missing(ids(every $input named by $params.k))) + count(repeated(ids(every $input named by $params.k))) == 0"
 }
 
-test_a_from_that_is_several_named_by_steps_or_a_named_by_with_a_position_is_written_as_it_was if {
+test_a_from_with_a_named_by_key_that_holds_another_named_by_is_written_wrong_as_one_problem if {
 	subjects := {"s": {"from": "every $input named by $params.k named by $params.j", "identified_by": "its location"}}
 	rep := ergo.report({"a": {"b": [{"id": 1}]}}, {"ergo_spec": ergo._spec, "subjects": subjects, "requirements": {"r": {"subject": "s", "checks": {"c": "it exists"}}}}, {"k": "a", "j": "b"})
-	rep.requirements.r.checks["$min_subjects"].expression == "count(matching(every $input named by $params.k named by $params.j)) >= 1"
+	_from_problems(rep) == [{"name": "subjects.s.from", "value": [`named by $params.k named by $params.j: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`], "locations": []}]
+	[r.check | some r in rep.results] == ["$well_formed"]
+}
+
+test_a_from_with_a_named_by_key_from_params_with_a_position_or_a_field_is_written_as_it_was if {
 	rep2 := ergo.report({"a": [{"id": 1}]}, {"ergo_spec": ergo._spec, "subjects": {"s": {"from": "$input named by $params.k[0]", "identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "it exists"}}}}, {"k": ["a"]})
-	rep2.requirements.r.checks["$min_subjects"].expression == "count(matching(item 1 of $input named by $params.k)) >= 1"
+	rep2.requirements.r.checks["$min_subjects"].expression == "count(matching($input named by item 1 of $params.k)) >= 1"
 	rep3 := ergo.report({"a": [{"id": 1}]}, {"ergo_spec": ergo._spec, "subjects": {"s": {"from": "every $input named by $params.k.x", "identified_by": "its location"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "it exists"}}}}, {"k": {"x": "a"}})
 	rep3.requirements.r.checks["$min_subjects"].expression == "count(matching(every $input named by $params.k.x)) >= 1"
 }

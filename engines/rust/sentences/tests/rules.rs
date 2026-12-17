@@ -929,6 +929,21 @@ fn ignoring_words_after_sorted_by_without_alphabetically_say_to_write_alphabetic
 }
 
 #[test]
+fn the_key_of_a_sort_field_that_sorted_by_says_to_write_has_its_position_in_words() {
+    assert_eq!(
+        for_problems(
+            &for_line(
+                "first of deploys sorted by .x named by first of $params.k ignoring case as d"
+            ),
+            &[]
+        ),
+        one(
+            "\"sorted by\" can't take \"ignoring case\": to put text in order, write \"sorted by .x named by item 1 of $params.k alphabetically ignoring case\""
+        )
+    );
+}
+
+#[test]
 fn ignoring_words_in_the_wrong_order_after_sorted_by_are_written_wrong() {
     assert_eq!(
         for_problems(
@@ -1253,7 +1268,7 @@ fn ignoring_words_after_a_list_from_a_path_of_more_than_one_step_are_written_wro
             "\"is not in\" can't take \"ignoring case\" yet",
         ),
         (
-            "x is in $params[k].l ignoring case",
+            "x is in $params.l[k] ignoring case",
             "\"is in\" can't take \"ignoring case\" yet",
         ),
         (
@@ -1460,6 +1475,18 @@ fn a_field_compared_with_itself_ignoring_case_is_written_wrong() {
 const THAT_OF: &str = "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line";
 
 #[test]
+fn a_that_in_front_of_the_list_with_a_last_of_in_a_key_on_its_right_side_is_written_wrong() {
+    assert_eq!(
+        problems("every x that is m named by last of $params.k of xs is 1"),
+        one(THAT_OF)
+    );
+    assert_eq!(
+        problems("every x that is m named by item 2 from last of $params.k of xs is 1"),
+        one(THAT_OF)
+    );
+}
+
+#[test]
 fn a_that_in_front_of_the_list_with_of_on_its_right_side_is_written_wrong() {
     for line in [
         r#"every status that is first of build.allowed of tests whose kind is "unit" is "passed""#,
@@ -1548,4 +1575,164 @@ fn a_sum_of_a_field_of_the_items_a_whose_keeps_reads_the_whose_on_the_items_not_
         problems(r#"sum of cost of tests whose kind is "unit" is at most 15"#),
         none()
     );
+}
+
+const NESTED_CHECK: &str = ": a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"";
+const NESTED_FROM: &str = ": a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name";
+
+#[test]
+fn a_key_that_holds_another_named_by_is_one_problem_for_the_path_with_the_key_as_written() {
+    assert_eq!(
+        problems("m named by $params.a named by $params.b is 1"),
+        one(&format!(
+            "named by $params.a named by $params.b{NESTED_CHECK}"
+        ))
+    );
+    assert_eq!(
+        problems("m named by $params.a named by $params.b named by $params.c is 1"),
+        one(&format!(
+            "named by $params.a named by $params.b named by $params.c{NESTED_CHECK}"
+        ))
+    );
+    assert_eq!(
+        problems("count of tests whose v equals $params.m named by pr.key named by pr.j is 1"),
+        one(&format!("named by pr.key named by pr.j{NESTED_CHECK}"))
+    );
+}
+
+#[test]
+fn a_key_that_holds_another_named_by_still_says_every_unknown_name_in_it_and_the_alias_names_of_the_inner_keys()
+ {
+    assert_eq!(
+        problems("m named by $q named by $r is 1"),
+        vec![
+            format!("named by $q named by $r{NESTED_CHECK}"),
+            "unknown name $q".to_string(),
+            "unknown name $r".to_string(),
+        ]
+    );
+    assert_eq!(
+        problems("m named by item 2 of $q.k[$r.j] is 1"),
+        vec![
+            format!("named by $q.k[$r.j][1]{NESTED_CHECK}"),
+            "unknown name $q".to_string(),
+            "unknown name $r".to_string(),
+        ]
+    );
+    assert_eq!(
+        problems("m named by k named by every is 1"),
+        vec![
+            "every can't be an alias".to_string(),
+            format!("named by k named by every{NESTED_CHECK}"),
+        ]
+    );
+    assert_eq!(
+        problems("m named by every named by k is 1"),
+        one(&format!("named by every named by k{NESTED_CHECK}"))
+    );
+    assert_eq!(
+        from_problems(&from("xs named by $q named by each of $params.l")),
+        vec![
+            format!("named by $q named by each of $params.l{NESTED_FROM}"),
+            "unknown name $q".to_string(),
+        ]
+    );
+}
+
+#[test]
+fn the_path_of_a_from_line_that_a_step_after_a_reference_in_brackets_is_said_in_ends_with_its_lookup()
+ {
+    assert_eq!(
+        from_problems(&from("sha[$params.b].and named by $params.k named by each of $params.l")),
+        vec![
+            format!("named by $params.k named by each of $params.l{NESTED_FROM}"),
+            "sha[$params.b].and named by $params.k: nothing can follow [$params.b], which looks up a key: name the lookup as a part or on a for line".to_string(),
+        ]
+    );
+}
+
+#[test]
+fn a_reference_in_brackets_and_positions_before_named_by_each_of_is_a_key_that_holds_another_named_by()
+ {
+    assert_eq!(
+        from_problems(&from("y[$params.a][0] named by each of $params.l")),
+        vec![
+            format!("named by $params.a named by each of $params.l{NESTED_FROM}"),
+            "y[$params.a][0]: nothing can follow [$params.a], which looks up a key: name the lookup as a part or on a for line".to_string(),
+        ]
+    );
+}
+
+#[test]
+fn a_reference_in_brackets_before_named_by_each_of_is_a_key_that_holds_another_named_by() {
+    assert_eq!(
+        from_problems(&from("y[env] named by each of $params.l")),
+        one(&format!(
+            "named by env named by each of $params.l{NESTED_FROM}"
+        ))
+    );
+}
+
+#[test]
+fn the_list_of_named_by_each_of_in_the_key_of_a_from_line_is_named_as_a_list_is() {
+    assert_eq!(
+        from_problems(&from("xs named by k named by each of ys[9]")),
+        one(&format!(
+            "named by k named by each of item 10 of ys{NESTED_FROM}"
+        ))
+    );
+    assert_eq!(
+        from_problems(&from("xs named by k named by j named by each of ys[9]")),
+        one(&format!(
+            "named by k named by j named by each of item 10 of ys{NESTED_FROM}"
+        ))
+    );
+}
+
+#[test]
+fn a_key_that_holds_another_named_by_on_a_for_line_has_the_problem_of_a_check() {
+    assert_eq!(
+        for_problems(
+            &for_line("every m named by $params.a named by $params.b as x"),
+            &[]
+        ),
+        one(&format!(
+            "named by $params.a named by $params.b{NESTED_CHECK}"
+        ))
+    );
+}
+
+#[test]
+fn a_key_that_holds_another_named_by_on_a_from_line_says_to_name_the_first_lookup_as_a_subject() {
+    assert_eq!(
+        from_problems(&from("every x named by $params.a named by $params.b")),
+        one(&format!(
+            "named by $params.a named by $params.b{NESTED_FROM}"
+        ))
+    );
+    assert_eq!(
+        from_problems(&from("x named by $params.k named by each of $params.l")),
+        one(&format!(
+            "named by $params.k named by each of $params.l{NESTED_FROM}"
+        ))
+    );
+    assert_eq!(from_problems(&from("x named by each of $params.l")), none());
+}
+
+#[test]
+fn a_step_after_a_reference_in_brackets_is_written_wrong_but_not_after_a_written_position_or_key() {
+    assert_eq!(
+        problems("obj[$params.k].v is 1"),
+        one(
+            "obj[$params.k].v: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line"
+        )
+    );
+    assert_eq!(
+        problems("obj[$params.a.b].v is 1"),
+        one(
+            "obj[$params.a.b].v: nothing can follow [$params.a.b], which looks up a key: name the lookup as a part or on a for line"
+        )
+    );
+    assert_eq!(problems("xs[1].k is 1"), none());
+    assert_eq!(problems("r[\"k\"].x is 1"), none());
 }

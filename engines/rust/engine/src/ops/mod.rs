@@ -156,12 +156,16 @@ pub fn field_inputs(path: &Path, ctx: &Ctx) -> Vec<Input> {
         .filter_map(|step| match step {
             Step::Field(field) => {
                 let found = path::read(field, ctx);
+                let state = match (found.outcome, found.value) {
+                    (Outcome::Found, Some(value)) if !value.is_string() => Outcome::Unusable,
+                    (outcome, _) => outcome,
+                };
                 Some(Input {
                     name: name::name(field),
                     value: found.value.cloned().unwrap_or(Value::Null),
                     locations: found.location.iter().map(|l| l.render()).collect(),
                     part: None,
-                    state: found.outcome,
+                    state,
                     null_at: None,
                     worked: false,
                 })

@@ -837,7 +837,8 @@ pub(super) fn has_root_field(path: &Path) -> bool {
 
 fn field_input(field: &Path, ctx: &Ctx) -> Option<Input> {
     let mut input = read_path(field, ctx).inputs.into_iter().next()?;
-    if path::names_the_subject(&field.start) {
+    if path::names_the_subject(&field.start) && !matches!(field.steps.first(), Some(Step::Index(_)))
+    {
         input.name = name::name(&Path {
             start: path::root(false),
             steps: field.steps.clone(),

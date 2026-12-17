@@ -321,17 +321,74 @@ fn value_text(value: &Value) -> String {
     }
 }
 
-fn reference_text(reference: &Reference) -> String {
-    match reference {
-        Reference::Params(key) => format!("$params.{}", key_text(key)),
-        Reference::Input(key) => format!("$input.{}", key_text(key)),
-        Reference::Unknown { name, key: None } => name.clone(),
-        Reference::Unknown {
-            name,
-            key: Some(key),
-        } => format!("{name}.{}", key_text(key)),
-        Reference::Name(name) => name.clone(),
+fn lifted_index(path: &Path, lift: bool) -> Option<Position> {
+    match (&path.position, path.steps.last()) {
+        (None, Some(Step::Index(number))) if lift && !above_list_position(number) => {
+            Some(Position::Item {
+                number: increment(number),
+                from_last: false,
+                place: Place::default(),
+            })
+        }
+        _ => None,
     }
+}
+
+fn key_path_text(key: &Path, lift: bool, brackets: bool) -> String {
+    let lifted = lifted_index(key, lift);
+    let steps = match lifted {
+        Some(_) => &key.steps[..key.steps.len() - 1],
+        None => &key.steps[..],
+    };
+    let mut out = lifted
+        .as_ref()
+        .or(key.position.as_ref())
+        .map(position_text)
+        .unwrap_or_default();
+    match &key.start {
+        Start::Params => out.push_str("$params"),
+        Start::Input => out.push_str("$input"),
+        Start::Unknown(name) | Start::Field { key: name, .. } | Start::Quoted(name) => {
+            out.push_str(name)
+        }
+        Start::That => out.push_str("that"),
+    }
+    for step in steps {
+        out.push_str(&step_text_with(step, lift, brackets));
+    }
+    out
+}
+
+pub(crate) fn key_as_written(key: &Path) -> String {
+    key_path_text(key, false, true)
+}
+
+pub(crate) fn path_with_brackets(path: &Path) -> String {
+    let mut out = path
+        .position
+        .as_ref()
+        .map(position_text)
+        .unwrap_or_default();
+    match &path.start {
+        Start::That => out.push_str("that"),
+        Start::Params => out.push_str("$params"),
+        Start::Input => out.push_str("$input"),
+        Start::Unknown(name) => out.push_str(name),
+        Start::Quoted(key) => {
+            out.push('.');
+            out.push_str(key);
+        }
+        Start::Field { key, .. } => {
+            if is_word(key) {
+                out.push('.');
+            }
+            out.push_str(&key_text(key));
+        }
+    }
+    for step in &path.steps {
+        out.push_str(&step_text_with(step, false, true));
+    }
+    out
 }
 
 fn position_text(position: &Position) -> String {
@@ -349,11 +406,12 @@ fn position_text(position: &Position) -> String {
     }
 }
 
-fn step_text(step: &Step) -> String {
+fn step_text_with(step: &Step, lift: bool, brackets: bool) -> String {
     match step {
         Step::Key(key) | Step::BracketKey(key) => format!(".{}", key_text(key)),
-        Step::NamedBy(reference) | Step::Brackets(reference) => {
-            format!(" named by {}", reference_text(reference))
+        Step::Brackets(key) if brackets => format!("[{}]", key_path_text(key, lift, brackets)),
+        Step::NamedBy(key) | Step::Brackets(key) => {
+            format!(" named by {}", key_path_text(key, lift, brackets))
         }
         Step::Index(number) => format!("[{number}]"),
     }
@@ -364,16 +422,7 @@ fn path_text(path: &Path, side: Side, aliases: &[&str], own: bool) -> String {
 }
 
 fn path_text_with(path: &Path, side: Side, aliases: &[&str], own: bool, lift: bool) -> String {
-    let lifted = match (&path.position, &path.start, path.steps.last()) {
-        (None, _, Some(Step::Index(number))) if lift && !above_list_position(number) => {
-            Some(Position::Item {
-                number: increment(number),
-                from_last: false,
-                place: Place::default(),
-            })
-        }
-        _ => None,
-    };
+    let lifted = lifted_index(path, lift);
     let (position, steps) = match &lifted {
         Some(position) => (Some(position), &path.steps[..path.steps.len() - 1]),
         None => (path.position.as_ref(), &path.steps[..]),
@@ -403,7 +452,13 @@ fn path_text_with(path: &Path, side: Side, aliases: &[&str], own: bool, lift: bo
         }
     }
     for step in steps {
-        out.push_str(&step_text(step));
+        match step {
+            Step::NamedBy(key) if !lift => {
+                out.push_str(" named by ");
+                out.push_str(&key_path_text(key, true, true));
+            }
+            _ => out.push_str(&step_text_with(step, lift, false)),
+        }
     }
     out
 }

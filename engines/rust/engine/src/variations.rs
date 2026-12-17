@@ -2,8 +2,8 @@ use crate::name::{is_word, key_text};
 use crate::ops::message::{one_line, print};
 use crate::value::equal;
 use ergo_policy_sentences::{
-    Choices, ExampleForItem, ExampleForLine, Path, Position, Reference, Start, Step,
-    Value as Written, WhenLine, WhenValue,
+    Choices, ExampleForItem, ExampleForLine, Path, Position, Start, Step, Value as Written,
+    WhenLine, WhenValue,
 };
 use serde_json::{Map, Value};
 use std::fmt;
@@ -309,29 +309,14 @@ impl<'a> Env<'a> {
             segs.push(match step {
                 Step::Key(key) | Step::BracketKey(key) => PathStep::Key(key.clone()),
                 Step::Index(digits) => PathStep::Index(digits.parse().unwrap_or(usize::MAX)),
-                Step::NamedBy(reference) | Step::Brackets(reference) => {
-                    PathStep::Key(self.key(reference)?)
-                }
+                Step::NamedBy(key) | Step::Brackets(key) => PathStep::Key(self.key(key)?),
             });
         }
         Ok((spot, segs))
     }
 
-    fn key(&self, reference: &Reference) -> Result<String, String> {
-        let spot = match reference {
-            Reference::Params(key) => Spot {
-                value: self.params,
-                place: Vec::new(),
-                params: true,
-            }
-            .step(&PathStep::Key(key.clone()))?,
-            Reference::Input(key) => self.root().step(&PathStep::Key(key.clone()))?,
-            Reference::Name(word) => match self.alias(word) {
-                Some(spot) => spot,
-                None => self.root().step(&PathStep::Key(word.clone()))?,
-            },
-            Reference::Unknown { .. } => return Err("the path can't be read".to_string()),
-        };
+    fn key(&self, key: &Path) -> Result<String, String> {
+        let spot = self.plain(key)?;
         match spot.value {
             Value::String(key) => Ok(key.clone()),
             _ => Err(spot.not("text")),
@@ -1045,13 +1030,9 @@ fn leaf(when: &WhenLine, env: &Env) -> Result<Count, String> {
 
 fn reads(path: &Path, alias: &str) -> bool {
     matches!(&path.start, Start::Field { key, dot: false } if key == alias)
-        || path.steps.iter().any(|step| {
-            matches!(
-                step,
-                Step::NamedBy(Reference::Name(name)) | Step::Brackets(Reference::Name(name))
-                    if name == alias
-            )
-        })
+        || path.steps.iter().any(
+            |step| matches!(step, Step::NamedBy(key) | Step::Brackets(key) if reads(key, alias)),
+        )
 }
 
 fn reads_value(value: &WhenValue, alias: &str) -> bool {

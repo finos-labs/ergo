@@ -56,14 +56,69 @@ fn kept(
                 Start::That | Start::Params | Start::Input => String::new(),
             };
             let mut path = list.clone();
-            path.steps.push(Step::Key(key));
-            path.steps.extend(field.path.steps);
-            path.places.steps.0.push(field.path.places.start);
-            path.places.steps.0.extend(field.path.places.steps.0);
             path.places.whole = field.path.places.whole.joined(list.places.whole);
+            let mut field_steps = field.path.steps;
+            let (steps, places, position) = match path.steps.last_mut() {
+                Some(Step::NamedBy(lookup)) => {
+                    let position = position_in_words(lookup);
+                    for step in &mut field_steps {
+                        if let Step::NamedBy(inner) = step {
+                            words_again(inner);
+                        }
+                    }
+                    (&mut lookup.steps, &mut lookup.places.steps.0, position)
+                }
+                _ => (&mut path.steps, &mut path.places.steps.0, None),
+            };
+            steps.push(Step::Key(key));
+            steps.extend(field_steps);
+            places.push(field.path.places.start);
+            places.extend(field.path.places.steps.0);
+            if let Some((step, place)) = position {
+                steps.push(step);
+                places.push(place);
+            }
             (None, path, field.that)
         }
         field => (field, list.clone(), whose),
+    }
+}
+
+fn position_in_words(lookup: &mut Path) -> Option<(Step, Place)> {
+    let start = lookup.places.start.range()?.start;
+    let written_before = lookup
+        .places
+        .steps
+        .0
+        .last()
+        .is_none_or(|place| place.range().is_none_or(|range| range.end <= start));
+    if !matches!(lookup.steps.last(), Some(Step::Index(_))) || !written_before {
+        return None;
+    }
+    Some((lookup.steps.pop()?, lookup.places.steps.0.pop()?))
+}
+
+fn words_again(lookup: &mut Path) {
+    let Some((step, place)) = position_in_words(lookup) else {
+        return;
+    };
+    let number = match &step {
+        Step::Index(index) => index.parse::<u64>().ok(),
+        _ => None,
+    };
+    match (number, place.range()) {
+        (Some(0), None) => lookup.position = Some(Position::First),
+        (Some(n), Some(_)) => {
+            lookup.position = Some(Position::Item {
+                number: (n + 1).to_string(),
+                from_last: false,
+                place,
+            });
+        }
+        _ => {
+            lookup.steps.push(step);
+            lookup.places.steps.0.push(place);
+        }
     }
 }
 

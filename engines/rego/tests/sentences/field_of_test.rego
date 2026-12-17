@@ -37,6 +37,11 @@ test_a_field_in_front_of_a_list_with_no_whose_reads_as_the_dot_path if {
 	ergo._sentence(`every "member".x of tests is 1`) == ergo._sentence(`every tests.member.x is 1`)
 }
 
+test_a_that_between_the_field_and_of_that_doesnt_parse_makes_the_sentence_not_parse_even_with_a_whose_after_the_list if {
+	ergo._sentence(`every x that is m followed by $ of xs whose v is 1 is 1`) == {"problems": ["doesn't parse"]}
+	ergo._sentence(`every x that is m followed by $ of xs is 1`) == {"problems": ["doesn't parse"]}
+}
+
 test_a_that_between_the_field_and_of_keeps_the_field_values if {
 	a := ergo._sentence(`every status that is not "skipped" of tests whose kind is "unit" is "passed"`).assertions[0]
 	a.where == _unit
@@ -160,7 +165,7 @@ test_a_named_by_in_front_of_a_list_with_a_whose_runs if {
 		`some m named by $params.k of tests whose kind is "unit" is 1`,
 		`every m named by $input.k of tests whose kind is "unit", if any, is 1`,
 		`every m[key] of tests whose kind is "unit" is 1`,
-		`every m[$params.k].v of tests whose kind is "unit" is 1`,
+		`every m[$params.k] of tests whose kind is "unit" is 1`,
 		`every m named by key that exists of tests whose kind is "unit", if any, is 1`,
 		`every m that is not n named by $input.k of tests whose kind is "unit" is 1`,
 		`every m that is in $params.ls[$params.k] of tests whose kind is "unit" is 1`,
@@ -442,7 +447,6 @@ test_a_named_by_key_that_is_a_for_alias_in_the_whose_of_a_tally_of_a_field_is_re
 		["count of n of tests whose kind is $params.m named by d is 1", ["$$params", "m", {"named_by": "d"}]],
 		["count of distinct n of tests whose kind is $params.m named by d is 1", ["$$params", "m", {"named_by": "d"}]],
 		["sum of n of tests whose kind is $params.m named by d is 1", ["$$params", "m", {"named_by": "d"}]],
-		["count of n of tests whose kind is $params.m named by d.k is 1", ["$$params", "m", {"named_by": "d"}, "k"]],
 	] {
 		left := ergo._s_written_check({"for": "every envs as d", "assert": row[0]}).checks[0].left
 		[c.right | some c in left.kept.whose] == [row[1]]

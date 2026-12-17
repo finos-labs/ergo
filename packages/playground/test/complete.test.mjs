@@ -221,9 +221,9 @@ test("completion in YAML works on a line that isn't a value yet", () => {
   assert.equal(completionAt("yaml", [], "      name: x", 1, 11, { parser }), null);
 });
 
-test("after named by only names are offered, not the words that would be read as a name there", () => {
+test("after named by only names and the position words of a key are offered, not the words that would be read as a name there", () => {
   const found = at("x named by |", { aliases: ["pr"] });
-  assert.deepEqual(texts(found, "word"), []);
+  assert.deepEqual(texts(found, "word"), ["first", "last"]);
   assert.deepEqual(texts(found, "alias"), ["pr"]);
   assert.deepEqual(texts(at("x named by a|", { aliases: ["pr", "approver"] })), ["approver"]);
 });

@@ -110,7 +110,8 @@ test_a_name_from_the_report_reads_back_in_a_sentence_as_the_path_it_names if {
 		["xs", 1],
 		["$$params", "allowed"],
 		["$$input", "repo", "name"],
-		["k", {"ref": ["$$params", "n"]}, "ok"],
+		["k", {"ref": ["$$params", "n"]}],
+		["k", {"ref": ["$$params", "n", "ok"]}],
 		[{"literal": "$schema"}, "x"],
 		["metadata", "labels", "app.kubernetes.io/name"],
 		["count", "first", "is"],
@@ -131,6 +132,31 @@ test_a_phrase_lists_its_longer_wording_first_because_finding_a_phrase_never_goes
 }
 
 test_the_phrase_table_has_no_more_entries_than_opas_wasm_regex_cache_takes_in_a_report_of_hundreds_of_patterns if count(ergo._s_patterns.phrases) == 29
+
+test_a_line_with_a_key_uses_the_regular_expressions_of_a_line_without_one_so_a_report_stays_within_opas_wasm_regex_cache if {
+	plain := ergo._s_patterns_for(`x is 1`)
+	keyed := ergo._s_patterns_for(`x named by k is 1`)
+	ignoring := ergo._s_patterns_for(`x is "a" ignoring case`)
+	keyed_ignoring := ergo._s_patterns_for(`x[k] is "a" ignoring case`)
+	_regexes(keyed) == _regexes(plain)
+	_regexes(keyed_ignoring) == _regexes(ignoring)
+	_regexes(ergo._s_kept_patterns_for(keyed)) == _regexes(ergo._s_kept_patterns_for(plain))
+	_regexes(ergo._s_kept_patterns_for(keyed_ignoring)) == _regexes(ergo._s_kept_patterns_for(ignoring))
+}
+
+_regexes(set) := {v | walk(object.remove(set, ["pieces"]), [_, v]); is_string(v)}
+
+test_only_a_line_with_named_or_a_bracket_looks_for_the_problems_of_its_keys_so_the_other_lines_cost_less_in_wasm if {
+	_read(`x[0].y is 1`).assertions[0].path == {"steps": ["x", {"index": 0}, "y"]}
+	not ergo._s_patterns_for(`x is 1`).keyed
+	not ergo._s_patterns_for(`x is "a" ignoring case`).keyed
+	ergo._s_patterns_for(`x[k] is 1`).keyed
+	ergo._s_key_problems_of({"assertions": [{"path": {"steps": ["b", {"brackets": true, "named_by": {"steps": ["k"]}}, "c"]}, "phrase": {"op": "exists"}}]}, ergo._s_patterns) == set()
+	ergo._s_patterns_for(`x named by item 2 of ks is 1`).keyed
+	ergo._s_patterns_for(`x named by first of ks is "a" ignoring case`).keyed
+	_read(`x named by item 2 of ks is 1`).assertions[0].path == {"steps": ["x", {"named_by": {"steps": ["ks", {"index": 1}]}}]}
+	_read(`x named by first of ks is "a" ignoring case`).assertions[0].path == {"steps": ["x", {"named_by": {"steps": ["ks", {"index": 0}]}}]}
+}
 
 test_a_whose_in_a_check_or_a_for_line_still_takes_no_some_or_every_condition if {
 	_read(`some a whose some b.c is 1 is 2`) == {"problems": ["doesn't parse"]}
@@ -225,7 +251,7 @@ test_ignoring_words_after_a_list_from_a_path_of_more_than_one_step_are_written_w
 		[`x is one of $params.cs.name ignoring case`, `"is in" can't take "ignoring case" yet`],
 		[`x is not in $input.cs[0] ignoring case`, `"is not in" can't take "ignoring case" yet`],
 		[`x is not one of it.x ignoring case`, `"is not in" can't take "ignoring case" yet`],
-		[`x is in $params[k].l ignoring case`, `"is in" can't take "ignoring case" yet`],
+		[`x is in $params.m[k] ignoring case`, `"is in" can't take "ignoring case" yet`],
 		[`count of xs whose v is in thing.ys ignoring case is 1`, `"is in" can't take "ignoring case" yet`],
 		[`every xs.v is in .a.b ignoring case`, `"is in" can't take "ignoring case" yet`],
 	] {
@@ -332,4 +358,93 @@ test_another_word_or_order_after_is_a_date_does_not_parse if {
 	] {
 		_read(line) == {"problems": ["doesn't parse"]}
 	}
+}
+
+test_the_key_of_named_by_is_the_whole_path_written_after_it if {
+	_read(`obj named by $params.a.b is 5`).assertions[0].path == {"steps": ["obj", {"named_by": {"start": "params", "steps": ["a", "b"]}}]}
+	_read(`obj named by $input.a.b.c is 5`).assertions[0].path == {"steps": ["obj", {"named_by": {"start": "input", "steps": ["a", "b", "c"]}}]}
+	_read(`values named by cfg.key is 5`).assertions[0].path == {"steps": ["values", {"named_by": {"steps": ["cfg", "key"]}}]}
+	_read(`obj[$params.a.b] is 5`).assertions[0].path == {"steps": ["obj", {"named_by": {"start": "params", "steps": ["a", "b"]}, "brackets": true}]}
+	ergo._s_check_text(_read(`obj[$params.a.b] is 5`)) == "obj named by $params.a.b is 5"
+}
+
+test_a_key_that_holds_another_named_by_is_one_problem_for_the_key_as_written if {
+	_read(`m named by $params.a named by $params.b is 1`) == {"problems": [`named by $params.a named by $params.b: a key can't hold another "named by": name the first lookup on a for line, like "for: … named by … as x"`]}
+	_read(`m named by $params.a named by $params.b named by $params.c is 1`) == {"problems": [`named by $params.a named by $params.b named by $params.c: a key can't hold another "named by": name the first lookup on a for line, like "for: … named by … as x"`]}
+	_read(`m named by cfg.a[$params.b] is 1`) == {"problems": [`named by cfg.a[$params.b]: a key can't hold another "named by": name the first lookup on a for line, like "for: … named by … as x"`]}
+	ergo._for_line(`every m named by $params.a named by $params.b as x`) == {"problems": [`named by $params.a named by $params.b: a key can't hold another "named by": name the first lookup on a for line, like "for: … named by … as x"`]}
+	ergo._from_line(`every x named by $params.a named by $params.b`).problems == [`named by $params.a named by $params.b: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`]
+	ergo._from_line(`things named by $params.env named by each of $params.ks`).problems == [`named by $params.env named by each of $params.ks: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`]
+}
+
+test_a_step_after_a_reference_in_brackets_is_written_wrong if {
+	_read(`obj[$params.k].v is 1`) == {"problems": ["obj[$params.k].v: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line"]}
+	_read(`obj[$params.a.b].v is 1`) == {"problems": ["obj[$params.a.b].v: nothing can follow [$params.a.b], which looks up a key: name the lookup as a part or on a for line"]}
+	_read(`m[$G][sha] named by $Z.y is 1`) == {"problems": [
+		"m[$G][sha] named by $Z.y: nothing can follow [$G], which looks up a key: name the lookup as a part or on a for line",
+		"m[$G][sha] named by $Z.y: nothing can follow [sha], which looks up a key: name the lookup as a part or on a for line",
+		"unknown name $G", "unknown name $Z",
+	]}
+	_read(`xs[1].k is 1`).assertions[0].path == {"steps": ["xs", {"index": 1}, "k"]}
+	_read(`r["k"].x is 1`).assertions[0].path == {"steps": ["r", "k", "x"]}
+}
+
+test_a_position_in_words_in_a_key_reads_as_the_position_in_brackets_at_its_end if {
+	_read("x named by item 1 of k is 1") == _read("x named by k[0] is 1")
+	_read("x named by first of $params.k.v is 1") == _read("x named by $params.k.v[0] is 1")
+	_read("x named by item 3 of $params.k is 1").assertions[0].path == {"steps": ["x", {"named_by": {"start": "params", "steps": ["k", {"index": 2}]}}]}
+	_read("x named by last of $params.k is 1").assertions[0].path == {"steps": ["x", {"named_by": {"position": "last", "start": "params", "steps": ["k"]}}]}
+}
+
+test_a_step_after_a_reference_in_brackets_on_a_for_line_names_the_list_without_the_item_it_picks if {
+	ergo._for_line(`last of xs[$params.k][k] as l`) == {"problems": ["xs[$params.k][k]: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line"]}
+}
+
+test_the_path_after_a_reference_in_brackets_is_said_whole_and_with_the_positions_of_its_keys_in_brackets if {
+	"x[a] named by k[0]: nothing can follow [a], which looks up a key: name the lookup as a part or on a for line" in _read("x[a] named by first of k is 1").problems
+	"x[a] named by k named by j: nothing can follow [a], which looks up a key: name the lookup as a part or on a for line" in _read("x[a] named by k named by j is 1").problems
+	"item 4 of zz[sha] named by $p[owner]: nothing can follow [sha], which looks up a key: name the lookup as a part or on a for line" in _read("item 4 of zz[sha] named by $p[owner] is 1").problems
+}
+
+test_a_reference_in_brackets_and_positions_before_named_by_each_of_is_a_key_that_holds_another_named_by_after_a_position_in_words_too if {
+	nested := `named by $params.a named by each of $params.l: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`
+	nested in ergo._from_line("y[$params.a][0] named by each of $params.l").problems
+	nested in ergo._from_line("last of y[$params.a][0] named by each of $params.l").problems
+	nested in ergo._from_line("item 2 of y[$params.a][0][1] named by each of $params.l").problems
+}
+
+test_a_from_line_key_that_holds_another_named_by_says_named_by_each_of_in_the_key if {
+	ergo._from_line("xs named by k named by j named by each of ys[9]").problems == [`named by k named by j named by each of item 10 of ys: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`]
+}
+
+test_a_position_in_brackets_after_a_reference_in_brackets_is_written_wrong if {
+	_read(`zz[$params.k][0] is 1`) == {"problems": ["zz[$params.k][0]: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line"]}
+}
+
+test_a_key_that_holds_another_named_by_is_one_problem_even_when_it_starts_with_a_word_of_the_grammar if {
+	ergo._from_line("ys named by empty named by $input.q").problems == [`named by empty named by $input.q: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`]
+	ergo._from_line("ys named by empty") == {"problems": ["empty can't be an alias"]}
+}
+
+test_named_by_step_is_false_for_values_that_are_not_objects if {
+	every v in [["batches"], "batches", 3, null, true] {
+		not ergo._s_named_by_step(v)
+	}
+}
+
+test_key_node_is_false_for_values_that_are_not_objects if {
+	every v in [["batches"], "batches", 3, null, true] {
+		not ergo._s_key_node(v)
+	}
+}
+
+test_bracket_step_is_false_for_values_that_are_not_objects if {
+	every v in [["batches"], "batches", 3, null, true] {
+		not ergo._s_bracket_step(v)
+	}
+}
+
+test_a_key_with_a_position_in_words_after_followed_by_reads_after_a_value_that_cant_be_joined if {
+	ergo._sentence(`x contains hours elapsed from p to q followed by c named by first of owner`) == {"problems": [`"followed by" can't take a "count of", a "sum of" or a "plus"`]}
+	ergo._sentence(`x contains y followed by c named by first of owner`).assertions[0].phrase.join[1] == {"terms": [{"steps": ["c", {"named_by": {"steps": ["owner", {"index": 0}]}}]}]}
 }

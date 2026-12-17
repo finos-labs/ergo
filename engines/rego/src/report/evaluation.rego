@@ -92,18 +92,68 @@ _leaf_paths(leaf) := [leaf.path] if {
 
 _row_inputs(subj, check) := _with_key_fields(subj, check, _check_inputs(subj, check))
 
-_with_key_fields(subj, check, inputs) := inputs if count(_key_fields(check)) == 0
+_with_key_fields(subj, check, inputs) := inputs if {
+	is_string(check.expression)
+	not _s_may_hold_a_key(check.expression)
+} else := inputs if {
+	count(_key_fields(check)) == 0
+	not _subject_keys_apply(check, inputs)
+} else := [object.union(i, {"ergo/outcome": "unusable" | i.name in _subject_key_names(check); _markable(i)}) | some i in inputs] if count(_key_fields(check)) == 0
 
 else := [i | some n in sort({x.name | some x in with_keys}); some i in with_keys; i.name == n] if {
 	check.field
-	with_keys := _once(array.concat(inputs, [_path_input(subj, [f]) | some f in _key_fields(check)]))
-} else := _once(array.concat(
+	with_keys := _keys_once(array.concat(inputs, [_key_field_input(subj, f) | some f in _key_fields(check)]))
+} else := _keys_once(array.concat(
 	[x |
 		some entry in inputs
-		some x in array.concat([entry], [_path_input(subj, [f]) | some p in _field_paths(check); _names_path(entry, p); some f in _own_key_fields(p)])
+		some x in array.concat([entry], [_key_field_input(subj, f) | some p in _field_paths(check); _names_path(entry, p); some f in _own_key_fields(p)])
 	],
-	[_path_input(subj, [f]) | some f in _key_fields(check)],
+	[_key_field_input(subj, f) | some f in _key_fields(check)],
 ))
+
+_key_field_input(subj, f) := object.union(i, {"ergo/outcome": "unusable"}) if {
+	i := _key_path_input(subj, f)
+	i.value != null
+	not is_string(i.value)
+} else := _key_path_input(subj, f)
+
+_keys_once(xs) := [x |
+	some x in _once(xs)
+	not _key_field_twin(x, xs)
+]
+
+_key_field_twin(x, xs) if {
+	not "ergo/outcome" in object.keys(x)
+	some y in xs
+	y["ergo/outcome"] == "unusable"
+	object.remove(y, ["ergo/outcome"]) == x
+}
+
+_subject_keys_apply(check, inputs) if {
+	_may_hold_subject_keys(check)
+	some x in inputs
+	_markable(x)
+	count(_subject_key_names(check)) > 0
+}
+
+_markable(i) if {
+	i.value != null
+	not is_string(i.value)
+}
+
+_subject_key_names(check) := {_fk(seg) | walk(check, [_, seg]); _field_step(seg); _from_root(seg)}
+
+_may_hold_subject_keys(check) if {
+	is_string(check.expression)
+	_s_may_hold_a_key(check.expression)
+}
+
+_may_hold_subject_keys(check) if {
+	not is_string(object.get(check, "expression", null))
+	text := json.marshal(check)
+	some mark in ["\\u0003", "\"root\""]
+	contains(text, mark)
+}
 
 _names_path(entry, path) if entry.name == _input_name(path)
 
@@ -116,12 +166,12 @@ _field_paths(check) := [p |
 	count(_own_key_fields(p)) > 0
 ]
 
-_own_key_fields(path) := [_fk(seg) |
+_own_key_fields(path) := [_key_field(seg) |
 	some seg in path
 	_field_step(seg)
 ]
 
-_key_fields(check) := sort({_fk(seg) |
+_key_fields(check) := sort({_key_field(seg) |
 	is_object(check)
 	some p in array.concat([object.get(check, "path", []), object.get(object.get(check, "field", {}), "path", [])], array.concat(_side_paths(object.get(check, "left", null)), _side_paths(object.get(check, "right", null))))
 	is_array(p)

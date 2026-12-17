@@ -254,6 +254,14 @@ _path_input(subj, path) := _read_outcome(subj, path, {"name": _input_name(path),
 
 else := _read_outcome(subj, path, {"name": _input_name(path), "value": _value_at(subj, path), "locations": []})
 
+_key_field(seg) := seg if is_number(_fk(seg))
+
+else := _fk(seg)
+
+_key_path_input(subj, f) := object.union(_path_input(subj, [_fk(f)]), {"name": _fk_text(f)}) if is_object(f)
+
+else := _path_input(subj, [f])
+
 _read_outcome(subj, path, i) := object.union(i, {"ergo/outcome": _outcome_word(_input_state(subj, path))}) if i.value == null
 
 else := i

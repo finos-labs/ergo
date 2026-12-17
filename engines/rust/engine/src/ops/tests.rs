@@ -104,6 +104,27 @@ fn a_field_step_gives_the_field_as_an_entry_after_the_path_and_null_where_it_is_
 }
 
 #[test]
+fn a_field_step_whose_key_isnt_text_gives_the_key_as_an_unusable_entry() {
+    let input = json!({});
+    let subject = json!({"key": 3, "values": {}});
+    let path = Path {
+        start: path::Start::Subject,
+        steps: vec![
+            key("values"),
+            Step::Field(Box::new(Path {
+                start: path::Start::Subject,
+                steps: vec![key("key")],
+            })),
+        ],
+    };
+    let found = read_path(&path, &ctx(&subject, &input)).inputs;
+    assert_eq!(
+        (found[1].name.as_str(), found[1].state),
+        ("key", path::Outcome::Unusable)
+    );
+}
+
+#[test]
 fn an_input_read_without_a_part_has_no_tag() {
     let subject = json!({"x": 1});
     let input = json!({});

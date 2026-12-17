@@ -193,9 +193,8 @@ fn steps_read_keys_brackets_indexes_and_refs() {
             key("m"),
             Step::Ref(Box::new(path::Path {
                 start: Start::Params,
-                steps: vec![key("k")]
-            })),
-            key("v")
+                steps: vec![key("k"), key("v")]
+            }))
         ]
     );
     let p = lowered(&Scope::new(), "m[$input.k]");
@@ -243,6 +242,41 @@ fn a_last_position_and_one_counted_from_the_end_are_not_read_yet() {
             ]
         );
     }
+}
+
+#[test]
+fn a_key_with_a_position_reads_the_item_at_that_position_of_the_key() {
+    let mut written = path("m named by $params.k");
+    if let s::Step::NamedBy(key) = &mut written.steps[0] {
+        key.position = Some(s::Position::Item {
+            number: "2".to_string(),
+            from_last: false,
+            place: s::Place::default(),
+        });
+    }
+    assert_eq!(
+        Scope::new().path(&written).unwrap().steps,
+        [
+            key("m"),
+            Step::Ref(Box::new(path::Path {
+                start: path::Start::Params,
+                steps: vec![key("k"), Step::Index(1)],
+            }))
+        ]
+    );
+}
+
+#[test]
+fn a_key_with_a_last_position_is_not_read_yet() {
+    let problems = Scope::new()
+        .path(&path("m named by last of $params.k"))
+        .unwrap_err();
+    assert_eq!(
+        problems,
+        [
+            "\"last of\" isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""
+        ]
+    );
 }
 
 #[test]
@@ -777,6 +811,129 @@ fn a_field_of_the_items_a_whose_keeps_names_every_other_problem_of_its_check_too
             problems,
             BTreeSet::from([AFTER_QUANTIFIER.to_string()]),
             "{text:?}"
+        );
+    }
+}
+
+#[test]
+fn a_key_of_more_than_one_name_that_doesnt_start_at_params_or_input_is_written_wrong() {
+    let refused = |key: &str| {
+        vec![format!(
+            "named by {key}: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+        )]
+    };
+    let scope = Scope::new().with_subject("pr").with_for_alias("f");
+    assert_eq!(
+        scope.path(&path("values named by cfg.key")),
+        Err(refused("cfg.key"))
+    );
+    assert_eq!(scope.path(&path("m named by f.key")), Err(refused("f.key")));
+    assert_eq!(
+        scope.in_item().path(&path("m named by pr.a.b")),
+        Err(refused("pr.a.b"))
+    );
+    assert!(scope.path(&path("values named by k")).is_ok());
+    assert!(scope.path(&path("m named by f")).is_ok());
+    assert!(scope.in_item().path(&path("m named by pr.a")).is_ok());
+    assert!(scope.path(&path("m named by $params.a.b")).is_ok());
+}
+
+#[test]
+fn a_parent_subjects_name_with_a_key_after_it_is_a_key_of_more_than_one_name() {
+    let refused = vec![
+        "named by artifact.k: a key of more than one name isn't supported yet, unless it starts at $params or $input".to_string(),
+    ];
+    let scope = scope();
+    assert_eq!(
+        scope.path(&path("m named by artifact.k")),
+        Err(refused.clone())
+    );
+    assert_eq!(scope.path(&path("m[artifact.k]")), Err(refused.clone()));
+    assert_eq!(
+        scope.in_item().path(&path("m named by artifact.k")),
+        Err(refused)
+    );
+    assert!(scope.path(&path("m named by artifact")).is_ok());
+}
+
+#[test]
+fn a_from_line_key_of_a_subjects_name_and_two_keys_is_written_wrong() {
+    assert_eq!(
+        keyed_steps(&path("pr.tests named by pr.a.b")),
+        Err(vec![
+            "named by pr.a.b: a key of more than one name isn't supported yet, unless it starts at $params or $input".to_string()
+        ])
+    );
+}
+
+fn from_line_problems(name: &str, line: &str) -> BTreeSet<String> {
+    let scope = Scope::new().with_subject(name).for_from_line();
+    let mut found = BTreeSet::new();
+    for condition in s::parse_from(line).unwrap().whose {
+        let lowered = match condition {
+            s::FromCondition::Condition(condition) => lower_condition(&condition, &scope),
+            s::FromCondition::Quantified {
+                quantifier,
+                path,
+                options,
+                phrase,
+            } => lower_quantified(
+                quantifier,
+                &name_dotted(&path, name),
+                options,
+                &[],
+                None,
+                &phrase,
+                &scope,
+            ),
+        };
+        found.extend(lowered.err().unwrap_or_default());
+    }
+    found
+}
+
+#[test]
+fn a_key_that_starts_at_the_subjects_own_name_on_its_own_from_line_is_the_whole_subject_wherever_it_stands()
+ {
+    let whole = |name: &str| {
+        BTreeSet::from([format!(
+            "named by {name}: {name} is the whole subject, so it can't name a key"
+        )])
+    };
+    for line in [
+        "things whose v is m named by thing",
+        "things whose v is m named by thing.z",
+        "things whose v is m named by thing.z.w",
+        "things whose v is m named by thing[0]",
+        "things whose v is m named by item 1 of thing",
+        "things whose v is m named by first of thing",
+        "things whose v is m[thing.z]",
+        "things whose m named by thing.z is 1",
+        "things whose v is 1 plus m named by thing.z",
+        "things whose count of ts.m named by thing.z is 1",
+        "things whose sum of ts.m named by thing.z is 1",
+        "things whose every ts.m named by thing.z is 1",
+        "things whose some ts.m named by thing.z is 1",
+        "things whose every tvs is m named by thing.z",
+        "things whose v is sum of ts.m named by thing.z",
+    ] {
+        assert_eq!(from_line_problems("thing", line), whole("thing"), "{line}");
+    }
+    assert_eq!(
+        from_line_problems("t", "every artifact.ts whose id is m named by t.k"),
+        whole("t")
+    );
+}
+
+#[test]
+fn the_subjects_name_with_keys_outside_a_relative_clause_and_a_from_line_is_the_whole_subject() {
+    let scope = Scope::new().with_subject("thing");
+    for text in ["m named by thing.z", "m named by thing.z.w"] {
+        assert_eq!(
+            scope.path(&path(text)),
+            Err(vec![
+                "named by thing: thing is the whole subject, so it can't name a key".to_string()
+            ])
         );
     }
 }

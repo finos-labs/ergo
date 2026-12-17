@@ -3,6 +3,15 @@ package ergo_test
 import data.ergo
 import rego.v1
 
+test_key_steps_that_are_names_are_not_read_as_indexes if {
+	ergo._s_leaf_step_text("name") == ".name"
+	ergo._s_leaf_step_text({"index": 1}) == "[1]"
+	ergo._s_key_lifted({"start": "params", "steps": ["name"]}) == {"start": "params", "steps": ["name"]}
+	ergo._p_one_key_step("name")
+	ergo._p_one_key_step({"index": 1})
+	not ergo._p_one_key_step(["name"])
+}
+
 test_an_id_is_a_path_inside_each_subject_so_it_cannot_start_at_the_input_or_the_params if {
 	every text in ["$input.x", "$input", "$params.x"] {
 		ergo._s_id_read(text) == {"problems": [`identified_by is a path, like "id" or "build.number", or "its location", "its position" or "its value"`]}
@@ -39,4 +48,11 @@ test_a_named_by_ref_prints_as_written_whatever_name_it_starts_with if {
 	ergo._s_ref_text({"start": "$Z", "steps": ["y"]}) == "$Z.y"
 	ergo._s_ref_text({"start": "$G", "steps": []}) == "$G"
 	ergo._for_line(`last of xs sorted by m[$G][sha] named by $Z.y ignoring case as c`).problems[0] == `"sorted by" can't take "ignoring case": to put text in order, write "sorted by m named by $G named by sha named by $Z.y alphabetically ignoring case"`
+}
+
+test_a_position_at_the_end_of_a_key_prints_in_words_inside_the_key if {
+	_printed("x named by k[0] is 1") == "x named by item 1 of k is 1"
+	_printed("x named by $params.k[2] is 1") == "x named by item 3 of $params.k is 1"
+	_printed("x named by item 1 of k is 1") == "x named by item 1 of k is 1"
+	_printed("x named by first of $params.k.v is 1") == "x named by item 1 of $params.k.v is 1"
 }

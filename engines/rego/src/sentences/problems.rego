@@ -2,9 +2,83 @@ package ergo
 
 import rego.v1
 
-_s_sentence_problems(parsed, pat) := ((_s_base_problems(parsed) | _s_join_problems(parsed)) | _s_ignoring_problems(parsed)) | _s_that_of_problems(parsed) if pat.ignoring
+_s_sentence_problems(parsed, pat) := (((_s_base_problems(parsed) | _s_join_problems(parsed)) | _s_ignoring_problems(parsed)) | _s_that_of_problems(parsed)) | _s_key_problems_of(parsed, pat) if pat.ignoring
 
-else := (_s_base_problems(parsed) | _s_join_problems(parsed)) | _s_that_of_problems(parsed)
+else := ((_s_base_problems(parsed) | _s_join_problems(parsed)) | _s_that_of_problems(parsed)) | _s_key_problems_of(parsed, pat)
+
+_s_key_problems_of(parsed, pat) := _s_key_problems(parsed) if pat.keyed
+
+else := set()
+
+_s_key_problems(parsed) := _s_key_problems_in(parsed, [[at, node] |
+	walk(parsed, [at, node])
+	not "named_by" in at
+	_s_key_node(node)
+])
+
+_s_key_node(node) if _s_named_by_step(node)
+
+_s_key_node(node) if {
+	is_object(node)
+	is_array(object.get(node, "steps", null))
+}
+
+_s_key_problems_in(parsed, nodes) := ({concat("", ["named by ", _s_ref_text(node.named_by), _s_each_tail(parsed, at), `: a key can't hold another "named by": `, _s_nested_fix(parsed)]) |
+	some [at, node] in nodes
+	_s_named_by_step(node)
+	some k in node.named_by.steps
+	_s_named_by_step(k)
+} | {concat("", ["named by ", _s_ref_text(last.named_by), " named by each of ", _s_path_text(parsed.named_by_each_of, "right"), `: a key can't hold another "named by": `, _s_nested_fix(parsed)]) |
+	is_object(object.get(parsed, "named_by_each_of", null))
+	steps := object.get(parsed.path, "steps", [])
+	last := steps[max({i | some i, s in steps; not _s_position_step(s)})]
+	_s_named_by_step(last)
+	every k in last.named_by.steps {
+		not _s_named_by_step(k)
+	}
+}) | {concat("", [_s_as_written_text(_s_unpicked_key_path(at, node)), ": nothing can follow [", _s_ref_text(s.named_by), "], which looks up a key: name the lookup as a part or on a for line"]) |
+	some [at, node] in nodes
+	steps := object.get(node, "steps", null)
+	is_array(steps)
+	some i, s in steps
+	_s_bracket_step(s)
+	_s_followed_step(node, i)
+}
+
+_s_position_step(s) if {
+	is_object(s)
+	is_number(object.get(s, "index", null))
+}
+
+_s_each_tail(parsed, at) := concat("", [" named by each of ", _s_path_text(parsed.named_by_each_of, "right")]) if {
+	is_object(object.get(parsed, "named_by_each_of", null))
+	at == ["path", "steps", count(parsed.path.steps) - 1]
+} else := ""
+
+_s_unpicked_key_path(at, node) := object.remove(node, ["position", "from_last"]) if {
+	count(at) > 0
+	at[count(at) - 1] == "pick"
+} else := node
+
+_s_followed_step(node, i) if i + 1 < count(node.steps)
+
+_s_followed_step(node, i) if {
+	i + 1 == count(node.steps)
+	object.get(node, "bracketed", false) == true
+}
+
+_s_nested_keys(parsed) := {node.named_by |
+	walk(parsed, [_, node])
+	_s_named_by_step(node)
+	some k in node.named_by.steps
+	_s_named_by_step(k)
+}
+
+_s_nested_fix(parsed) := "name the first lookup as a subject, and start this line at its name" if {
+	"path" in object.keys(parsed)
+	not "assertions" in object.keys(parsed)
+	not "items" in object.keys(parsed)
+} else := `name the first lookup on a for line, like "for: … named by … as x"`
 
 _s_that_of_problems(parsed) := {"a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line" |
 	some a in object.get(parsed, "assertions", [])
@@ -161,6 +235,7 @@ _s_base_problems(parsed) := (((((((((((((((((({concat("", [`"`, node.bare_word, 
 	some node in nodes
 	is_object(node)
 	"bad_name" in object.keys(node)
+	not node in _s_nested_keys(parsed)
 }) | {concat("", [node.as, " can't be an alias"]) |
 	some node in nodes
 	is_object(node)
@@ -325,7 +400,7 @@ _s_focus_names(c) := array.concat(
 	),
 	array.concat(
 		[_s_unmarked_text(p) | some p in _s_cond_right_paths(c.phrase); _s_focus_read(p)],
-		[_s_unmarked_text(s.named_by) |
+		[_s_unmarked_text(object.union(s.named_by, {"steps": array.slice(s.named_by.steps, 0, 1)})) |
 			some p in _s_cond_paths(c)
 			some s in object.get(p, "steps", [])
 			is_object(s)

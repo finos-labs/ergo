@@ -178,7 +178,7 @@ fn read_keyed(text: &str, what: &str) -> Result<(Vec<Step>, String), Vec<String>
     match s::parse_from(text) {
         Err(errors) => Err(errors.into_iter().map(|e| e.message).collect()),
         Ok(line) => {
-            let mut problems = Vec::new();
+            let mut problems = s::from_problems(&line);
             if !is_plain_path(&line) {
                 problems.push(
                     "a part is a path: \"whose\" and \"named by each of\" can't go in it"

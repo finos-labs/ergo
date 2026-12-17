@@ -187,6 +187,40 @@ fn a_key_read_from_a_field_that_holds_no_text_is_flawed_but_a_params_key_is_not_
 }
 
 #[test]
+fn a_key_of_two_names_says_where_its_read_stops_a_middle_value_that_cant_take_a_key_or_is_null() {
+    let subject = json!({});
+    let key = Path {
+        start: Start::Params,
+        steps: vec![Step::Key("a".into()), Step::Key("b".into())],
+    };
+    let says = |params: Value| {
+        key_flaw(&key, &ctx(&subject, &params, &[]))
+            .map(|(outcome, text, input)| (outcome, text, input.state))
+    };
+    let found = |outcome, text: &str| Some((outcome, text.to_string(), outcome));
+    assert_eq!(
+        says(json!({"a": "x"})),
+        found(
+            Outcome::Unusable,
+            "$params.a is \"x\", which isn't an object"
+        )
+    );
+    assert_eq!(
+        says(json!({"a": null})),
+        found(Outcome::Null, "$params.a is null")
+    );
+    assert_eq!(
+        says(json!({"a": {"b": null}})),
+        found(Outcome::Null, "$params.a.b is null")
+    );
+    assert_eq!(
+        says(json!({})),
+        found(Outcome::Absent, "$params.a.b is missing")
+    );
+    assert_eq!(says(json!({"a": {"b": "k"}})), None);
+}
+
+#[test]
 fn a_worse_base_makes_an_input_worse_and_a_milder_one_keeps_it() {
     assert_eq!(
         worse_state(Outcome::Null, Cause::Absent),

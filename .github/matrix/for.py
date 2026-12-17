@@ -59,6 +59,8 @@ def root_text(kind, position):
     if kind[0] == "in" and position == "none":
         return 'x.v is one of "a", "b"'
     root = {"param": "$params.r", "input": "$input.r", "field": "x.z", "none": LITERALS[kind[0]]}[position]
+    if kind[0] == "keyed" and position == "field":
+        root = "thing.z"
     return kind[1].replace("{R}", root)
 
 
@@ -82,12 +84,13 @@ def one(i, kind, position, root_state, item_state, line_name, line):
         params["r"] = value
     if position == "input" and root_state != "missing":
         inp_extra["r"] = value
+    on_subject = kind[0] == "keyed" and position == "field"
     size = 5 if i % 3 == 0 else 2
     items = []
     for k in range(size):
         state = item_state if (k == 0 or size == 5) else "fine"
         thing = item_for(kind, state)
-        if position == "field" and root_state != "missing":
+        if position == "field" and root_state != "missing" and not on_subject:
             thing["z"] = value
         if line_name == "whose":
             thing["w"] = 9
@@ -95,6 +98,8 @@ def one(i, kind, position, root_state, item_state, line_name, line):
     if line_name == "whose":
         params["line"] = 1
     pair = build(line, sentence, items, params, inp_extra)
+    if on_subject and root_state != "missing":
+        pair["input"]["things"][0]["z"] = value
     pair["name"] = f"for/{line_name}/{kind[0]}/{position}/{root_state}/{item_state}/{size}"
     return pair
 

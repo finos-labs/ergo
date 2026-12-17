@@ -200,8 +200,7 @@ _string_literal(p) if {
 _named_by(p) if {
 	_is_ref(p)
 	_builtin(p.ref)
-	count(p.ref) == 2
-	is_string(p.ref[1])
+	count(p.ref) > 1
 }
 
 _segment_name(p) := _key_name(p) if not is_object(p)

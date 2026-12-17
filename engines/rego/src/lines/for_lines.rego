@@ -565,9 +565,10 @@ _m_unread_names(path, subj, f) := {"msg": ms} if {
 
 _m_step_name(seg, _) := [seg.named_by, object.get(input, ["ergo/names", seg.named_by], _absent)] if _name_step(seg)
 
-_m_step_name(seg, subj) := [_fk(seg), object.get(_fb(subj, seg), _fk(seg), _absent)] if {
+_m_step_name(seg, subj) := [_fk(seg), _fk_get(_fb(subj, seg), seg, _absent)] if {
 	_field_step(seg)
 	is_object(subj)
+	_fk_holds(_fb(subj, seg), seg)
 }
 
 _m_name_state(n, v) := concat("", [n, " is missing"]) if v == _absent
@@ -638,9 +639,10 @@ _for_held_at(path) := [_part_of(path).n, "unusable"] if {
 	path[0] == "$$input"
 }
 
-_for_unread(subj, path, names) := _key_state(object.get(_fb(subj, path[i]), _fk(path[i]), _absent)) if {
+_for_unread(subj, path, names) := _key_state(_fk_get(_fb(subj, path[i]), path[i], _absent)) if {
 	is_object(subj)
 	i := _bad_field_at(subj, path)
+	_fk_holds(_fb(subj, path[i]), path[i])
 	_open_before_field(subj, array.slice(path, 0, i)) with input as {"ergo/names": names}
 } else := "null" if {
 	is_object(subj)
@@ -1283,11 +1285,19 @@ _for_merge_lines(check, cause, fails) := [object.union({"assertion": a, "cause":
 	count(causes) > 0
 ] if cause != "satisfied"
 
-_for_line_inputs(check, c, inputs) := array.concat([r | some i in inputs; r := _for_renamed(check, i); r.name != i.name], [i | some i in inputs; _for_renamed(check, i).name == i.name]) if _walks(c)
+_for_line_inputs(check, c, inputs) := [_for_key_marked(check, i) | some i in _for_line_reads(check, c, inputs)]
 
-_for_line_inputs(check, c, inputs) := [_for_renamed(check, i) | some i in inputs] if not _walks(c)
+_for_line_reads(check, c, inputs) := array.concat([r | some i in inputs; r := _for_renamed(check, i); r.name != i.name], [i | some i in inputs; _for_renamed(check, i).name == i.name]) if _walks(c)
+
+_for_line_reads(check, c, inputs) := [_for_renamed(check, i) | some i in inputs] if not _walks(c)
 
 _for_renamed(check, i) := object.union(i, {"name": _for_input_name(i.name, {item.as | some item in check.items})})
+
+_for_key_marked(check, i) := object.union(i, {"ergo/outcome": "unusable"}) if {
+	i.name in _for_key_fields(check)
+	i.value != null
+	not is_string(i.value)
+} else := i
 
 _for_input_name(name, aliases) := concat("", [parts[0], alias, rest]) if {
 	parts := split(name, "\u0002")
@@ -1426,6 +1436,12 @@ _for_pair(subj, path) := [n, v, l] if {
 	l := _locations_of(subj, path)
 } else := [_input_name(path), null, _locations_of(subj, path), _outcome_word(_input_state(subj, path))]
 
+_for_key_pair(subj, f) := array.concat(t, ["unusable"]) if {
+	t := _for_pair(subj, [f])
+	count(t) == 3
+	not is_string(t[1])
+} else := _for_pair(subj, [f])
+
 _for_tuple(i) := [i.name, i.value, i.locations] if i.value != null
 
 else := [i.name, i.value, i.locations, o] if o := i["ergo/outcome"]
@@ -1529,7 +1545,7 @@ _for_input_pairs(check, subj, names, item, w) := (((((((((({object.get(w, "input
 	some c in check.checks
 	_walks(c)
 	some i in _named_inputs(subj, [shown | some p in _walk_condition_paths(c); shown := _before_alias_name(check, subj, p)])
-}) | {_for_pair(subj, [f]) |
+}) | {_for_key_pair(subj, f) |
 	some f in _for_key_fields(check)
 }) | {_for_tuple(i) |
 	some c in check.checks
@@ -1584,7 +1600,7 @@ _through_list(subj, path) if {
 	is_array(_value_at(subj, array.slice(path, 0, i)))
 }
 
-_for_key_fields(check) := ({_fk(seg) |
+_for_key_fields(check) := (({_fk(seg) |
 	some item in check.items
 	some seg in item.path
 	_field_step(seg)
@@ -1593,6 +1609,11 @@ _for_key_fields(check) := ({_fk(seg) |
 	contains(json.marshal(c), "\\u0003")
 	walk(c, [_, seg])
 	_subject_keyed_step(seg)
+}) | {_fk(seg) |
+	some c in check.checks
+	_walks(c)
+	walk(c.check, [_, seg])
+	_field_step(seg)
 }
 
 _subject_keyed_step(seg) if {
