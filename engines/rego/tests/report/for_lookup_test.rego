@@ -6,7 +6,7 @@ import rego.v1
 test_a_first_lookup_that_finds_nothing_fails_once_with_no_failures_and_lists_the_lookup_then_its_key if {
 	check := ergo._s_written_check({"for": "obj named by $params.k as o", "assert": "o.v is 1"})
 	read := ergo._lookup_read({"obj": {}}, check.items[0].path) with data.ergo_params as {"k": "b"}
-	row := ergo._lookup_failed_row(check, read, {"obj": {}}, "/things/0") with data.ergo_params as {"k": "b"}
+	row := ergo._lookup_failed_row({}, check, read, {"obj": {}}, "/things/0") with data.ergo_params as {"k": "b"}
 	row.cause == "absent"
 	row.message == "obj named by $params.k is missing"
 	row.failures == []
@@ -17,7 +17,7 @@ test_a_first_lookup_that_finds_nothing_fails_once_with_no_failures_and_lists_the
 test_a_first_lookup_that_fails_lists_a_key_field_that_isnt_text_as_unusable if {
 	check := ergo._s_written_check({"for": "obj named by k as o", "assert": "o.v is 1"})
 	read := ergo._lookup_read({"obj": {}, "k": 3}, check.items[0].path)
-	row := ergo._lookup_failed_row(check, read, {"obj": {}, "k": 3}, "/things/0")
+	row := ergo._lookup_failed_row({}, check, read, {"obj": {}, "k": 3}, "/things/0")
 	row.cause == "unusable"
 	[[i.name, i.outcome] | some i in row.inputs] == [["obj named by k", "unusable"], ["k", "unusable"]]
 }

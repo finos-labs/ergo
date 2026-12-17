@@ -8,7 +8,7 @@ else := _plain_row(req, check, flaw, subj, anchor, where)
 
 _plain_row(req, check, flaw, subj, anchor, where) := _parted_in(_anchored_row(_outcome(req, check, flaw, subj), anchor, subj, req, check), anchor, where)
 
-_looked_up_row(req, check, flaw, subj, anchor, where) := _lookup_found_row(row, check, read, subj, anchor) if {
+_looked_up_row(req, check, flaw, subj, anchor, where) := _lookup_found_row(req, row, check, read, subj, anchor) if {
 	read := _lookup_read_in(req, subj, check.items[0].path)
 	read.cause == "satisfied"
 	rest := _lookup_rest(check)
@@ -24,8 +24,8 @@ _lookup_read_in(req, subj, path) := read if {
 
 _lookup_failed_in(req, check, read, subj, anchor) := row if {
 	_scoped(req)
-	row := _lookup_failed_row(check, read, subj, anchor) with input as _scope_of(req, subj)
-} else := _lookup_failed_row(check, read, subj, anchor)
+	row := _lookup_failed_row(req, check, read, subj, anchor) with input as _scope_of(req, subj)
+} else := _lookup_failed_row(req, check, read, subj, anchor)
 
 _lookup_input(check, read) := object.union(_lookup_base_input, {"ergo/names": object.union(
 	_bound(_for_names, check.items[0].as, read.value, read.locations[0]),
@@ -36,7 +36,7 @@ default _lookup_base_input := {}
 
 _lookup_base_input := input
 
-_lookup_found_row(raw, check, read, subj, anchor) := object.union(row, {"inputs": _lookup_sorted(array.concat(kept, _anchored_all(added, anchor)))}) if {
+_lookup_found_row(_, raw, check, read, subj, anchor) := object.union(row, {"inputs": _lookup_sorted(array.concat(kept, _anchored_all(added, anchor)))}) if {
 	row := _lookup_unmarked(raw)
 	lookup := check.items[0]
 	lists := {trim_prefix(_m_aliased(_input_name(item.path)), "$") | some item in array.slice(check.items, 1, count(check.items))}
@@ -60,7 +60,7 @@ _lookup_unmarked_entries(es) := [_unmarked_entry(e, [_unmarked_entry(g, [_unmark
 
 _lookup_unmarked_leaves(es) := [_unmarked_entry(e, e.failures) | some e in es]
 
-_lookup_failed_row(check, read, subj, anchor) := {
+_lookup_failed_row(_, check, read, subj, anchor) := {
 	"passed": false,
 	"cause": read.cause,
 	"message": _m_lookup_text(subj, lookup.path, read),
