@@ -2318,6 +2318,62 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("obj named by cfg.k", "obj named by cfg.k"),
     ("obj named by cfg.k.z", "obj named by cfg.k.z"),
     ("obj named by thing.k.z", "obj named by thing.k.z"),
+    (
+        "every artifact.ts whose m named by t.k.z is 1",
+        "every artifact.ts whose m named by t.k.z is 1",
+    ),
+    (
+        "every pr.tests named by pr.a.b.z",
+        "every pr.tests named by pr.a.b.z",
+    ),
+    (
+        "every prs whose some xs.n equals $input.m named by k.z",
+        "every prs whose some xs.n equals $input.m named by k.z",
+    ),
+    (
+        "every prs whose some xs.v equals m named by k.z",
+        "every prs whose some xs.v equals m named by k.z",
+    ),
+    (
+        "things that is m named by thing.k",
+        "things that equals m named by thing.k",
+    ),
+    (
+        "things whose m named by thing.k is 1",
+        "things whose m named by thing.k is 1",
+    ),
+    (
+        "things whose m named by thing.key.z is 1",
+        "things whose m named by thing.key.z is 1",
+    ),
+    (
+        "things whose o named by k.z is null",
+        "things whose o named by k.z is null",
+    ),
+    (
+        "things whose some tvs is m named by thing.k",
+        "things whose some tvs equals m named by thing.k",
+    ),
+    (
+        "things whose sum of ns is m named by thing.k",
+        "things whose sum of ns equals m named by thing.k",
+    ),
+    (
+        "things whose v is $params.m named by k.z",
+        "things whose v equals $params.m named by k.z",
+    ),
+    (
+        "things whose v is m named by first of thing",
+        "things whose v equals m named by item 1 of thing",
+    ),
+    (
+        "things whose v is m named by item 1 of thing",
+        "things whose v equals m named by item 1 of thing",
+    ),
+    (
+        "things whose v is m[thing.k]",
+        "things whose v equals m named by thing.k",
+    ),
 ];
 
 pub const FROM_ERRORS: &[(&str, &[&str])] = &[
