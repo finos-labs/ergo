@@ -190,6 +190,13 @@ test_a_key_of_more_than_one_name_on_a_from_line_is_written_wrong_unless_it_is_a_
 	ergo._s_from_long_keys(ergo._from_line("every pr.tests named by $params.a.b")) == set()
 }
 
+test_a_parent_subjects_name_with_a_key_after_named_by_in_a_from_lines_condition_is_written_wrong if {
+	fl := ergo._from_line("every artifact.ts whose id is m named by artifact.k")
+	ergo._s_from_parent_keys(fl, {"artifact"}) == {"named by artifact.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
+	count(ergo._s_from_parent_keys(ergo._from_line("every artifact.ts whose id is m named by artifact"), {"artifact"})) == 0
+	count(ergo._s_from_parent_keys(ergo._from_line("things whose v is m named by thing.z"), set())) == 0
+}
+
 test_a_key_of_more_than_one_name_says_only_that_it_isnt_supported_and_not_that_it_reads_the_whole_subject if {
 	ergo._p_part_key_problems(["count of tests whose v equals $params.m named by pr.a.b is 1"], "", {"pr"}, "pr") == set()
 }

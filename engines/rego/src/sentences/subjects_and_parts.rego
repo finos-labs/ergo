@@ -756,6 +756,8 @@ _s_from_long_keys(fl) := {_p_long_key_text(ref) |
 	count(ref.steps) > 2
 }
 
+_s_from_parent_keys(_, _) := set()
+
 _p_long_key_text(ref) := concat("", ["named by ", _s_ref_text(_s_key_lifted(ref)), ": a key of more than one name isn't supported yet, unless it starts at $params or $input"])
 
 _p_part_key_problems(lines, ftext, aliases, subject) := {_p_named_by_message(ref.steps[0], subject) |
