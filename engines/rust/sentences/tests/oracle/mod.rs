@@ -2268,6 +2268,13 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "every pr.tests named by pr.a.b",
         "every pr.tests named by pr.a.b",
     ),
+    ("$input named by $params.j", "$input named by $params.j"),
+    ("obj named by $params.a.b", "obj named by $params.a.b"),
+    ("obj named by $params.k.v", "obj named by $params.k.v"),
+    ("obj named by cfg", "obj named by cfg"),
+    ("obj named by cfg.k", "obj named by cfg.k"),
+    ("obj named by cfg.k.z", "obj named by cfg.k.z"),
+    ("obj named by thing.k.z", "obj named by thing.k.z"),
 ];
 
 pub const FROM_ERRORS: &[(&str, &[&str])] = &[
@@ -3388,6 +3395,24 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
             "zz[k].q: nothing can follow [k], which looks up a key: name the lookup as a part or on a for line",
         ],
     ),
+    (
+        "obj named by $params.a named by $params.b",
+        &[
+            "named by $params.a named by $params.b: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "obj named by $params.a named by cfg",
+        &[
+            "named by $params.a named by cfg: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "obj[$params.k].v",
+        &[
+            "obj[$params.k].v: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line",
+        ],
+    ),
 ];
 
 pub const FROM_PARTIAL: &[(&str, &[&str])] = &[
@@ -3673,6 +3698,12 @@ pub const PATH_OK: &[(&str, &str)] = &[
     ("c.names", "c.names"),
     ("os", "os"),
     ("meta.cov", "meta.cov"),
+    ("obj named by $params.a.b", "obj named by $params.a.b"),
+    ("obj named by $params.k.v", "obj named by $params.k.v"),
+    ("obj named by cfg", "obj named by cfg"),
+    ("obj named by cfg.k", "obj named by cfg.k"),
+    ("obj named by cfg.k.z", "obj named by cfg.k.z"),
+    ("obj named by thing.k.z", "obj named by thing.k.z"),
 ];
 
 pub const PATH_ERRORS: &[&str] = &[
@@ -3704,4 +3735,7 @@ pub const PATH_ERRORS: &[&str] = &[
     "x.\"a",
     "x[",
     "y whose z is 1",
+    "obj named by $params.a named by $params.b",
+    "obj named by $params.a named by cfg",
+    "obj[$params.k].v",
 ];

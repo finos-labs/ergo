@@ -142,7 +142,11 @@ fn every_path_in_the_cases_reads_as_ergo_rego_reads_it() {
                 let read = parse_path(&line).unwrap_or_else(|e| panic!("{line:?}: {e:?}"));
                 assert_eq!(&print_path(&read, Side::Left, &[]), printed, "{line:?}");
             }
-            None => assert!(parse_path(&line).is_err(), "{line:?}"),
+            None => assert!(
+                parse_path(&line).is_err()
+                    || parse_from(&line).is_ok_and(|read| !from_problems(&read).is_empty()),
+                "{line:?}"
+            ),
         }
     }
 }
