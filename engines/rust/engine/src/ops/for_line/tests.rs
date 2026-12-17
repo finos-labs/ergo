@@ -7273,3 +7273,46 @@ fn a_first_lookup_whose_key_cant_be_read_says_what_the_same_path_says_on_an_asse
         assert_eq!(found["message"], wanted, "{subject} {params}");
     }
 }
+
+#[test]
+fn a_lookup_after_the_first_item_of_a_for_line_is_written_wrong() {
+    for line in [
+        "every ys as y, $params.q named by y as o",
+        "some ys as y, xs named by y.k as o",
+        "xs named by $params.k as s, s named by $params.b as o",
+    ] {
+        assert_eq!(
+            problems(line),
+            json!(["for: a lookup after the first item isn't supported yet"]),
+            "{line}"
+        );
+    }
+}
+
+#[test]
+fn a_later_lookup_that_finds_nothing_leaves_its_requirement_not_met() {
+    let policy = json!({
+        "ergo_spec": SPEC,
+        "subjects": {"thing": {"from": "things", "identified_by": "id"}},
+        "requirements": {"s": {"subject": "thing", "checks": {"c": {
+            "for": "every findings as f, $params.limits named by f as limit",
+            "assert": "limit does not exist"
+        }}}}
+    });
+    let input = json!({"things": [{"id": "t1", "findings": ["b"]}]});
+    let params = json!({"limits": {"a": 1}});
+    let report = crate::report::keeping_stash(|| crate::report(&input, &policy, &params));
+    assert_eq!(report["requirements"]["s"]["status"], "not_met");
+    let rows: Vec<(&str, bool)> = report["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|row| {
+            (
+                row["check"].as_str().unwrap(),
+                row["passed"].as_bool().unwrap(),
+            )
+        })
+        .collect();
+    assert_eq!(rows, [("$well_formed", false)]);
+}
