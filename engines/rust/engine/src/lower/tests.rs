@@ -866,24 +866,62 @@ fn a_from_line_key_of_a_subjects_name_and_two_keys_is_written_wrong() {
     );
 }
 
+fn from_line_problems(name: &str, line: &str) -> BTreeSet<String> {
+    let scope = Scope::new().with_subject(name).for_from_line();
+    let mut found = BTreeSet::new();
+    for condition in s::parse_from(line).unwrap().whose {
+        let lowered = match condition {
+            s::FromCondition::Condition(condition) => lower_condition(&condition, &scope),
+            s::FromCondition::Quantified {
+                quantifier,
+                path,
+                options,
+                phrase,
+            } => lower_quantified(
+                quantifier,
+                &name_dotted(&path, name),
+                options,
+                &[],
+                None,
+                &phrase,
+                &scope,
+            ),
+        };
+        found.extend(lowered.err().unwrap_or_default());
+    }
+    found
+}
+
 #[test]
-fn the_subjects_name_and_one_key_on_its_own_from_line_reads_the_candidates_field() {
-    let scope = Scope::new().with_subject("thing").for_from_line();
+fn a_key_that_starts_at_the_subjects_own_name_on_its_own_from_line_is_the_whole_subject_wherever_it_stands()
+ {
+    let whole = |name: &str| {
+        BTreeSet::from([format!(
+            "named by {name}: {name} is the whole subject, so it can't name a key"
+        )])
+    };
+    for line in [
+        "things whose v is m named by thing",
+        "things whose v is m named by thing.z",
+        "things whose v is m named by thing.z.w",
+        "things whose v is m named by thing[0]",
+        "things whose v is m named by item 1 of thing",
+        "things whose v is m named by first of thing",
+        "things whose v is m[thing.z]",
+        "things whose m named by thing.z is 1",
+        "things whose v is 1 plus m named by thing.z",
+        "things whose count of ts.m named by thing.z is 1",
+        "things whose sum of ts.m named by thing.z is 1",
+        "things whose every ts.m named by thing.z is 1",
+        "things whose some ts.m named by thing.z is 1",
+        "things whose every tvs is m named by thing.z",
+        "things whose v is sum of ts.m named by thing.z",
+    ] {
+        assert_eq!(from_line_problems("thing", line), whole("thing"), "{line}");
+    }
     assert_eq!(
-        lowered(&scope, "m named by thing.z").steps,
-        vec![key("m"), Step::Field(Box::new(lowered(&scope, "thing.z")))]
-    );
-    assert_eq!(
-        scope.path(&path("m named by thing.z.w")),
-        Err(vec![
-            "named by thing.z.w: a key of more than one name isn't supported yet, unless it starts at $params or $input".to_string()
-        ])
-    );
-    assert_eq!(
-        scope.path(&path("m named by thing")),
-        Err(vec![
-            "named by thing: thing is the whole subject, so it can't name a key".to_string()
-        ])
+        from_line_problems("t", "every artifact.ts whose id is m named by t.k"),
+        whole("t")
     );
 }
 
