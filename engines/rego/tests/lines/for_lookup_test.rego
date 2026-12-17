@@ -37,3 +37,10 @@ test_the_rest_of_a_line_after_a_first_lookup_is_the_later_items_or_else_the_sent
 	later := object.union(one, {"items": [{"q": "lookup", "as": "o"}, {"q": "every", "as": "h", "path": ["$o", "hosts"]}]})
 	ergo._lookup_rest(later).items == [{"q": "every", "as": "h", "path": ["$o", "hosts"]}]
 }
+
+test_a_later_lookup_is_read_in_place_of_its_alias_so_each_item_reads_its_own_entry if {
+	check := ergo._s_written_check({"for": "every xs as m, $params.q named by m as o", "assert": ["o.v is 1", "o exists"]})
+	inlined := ergo._lookup_inlined(check)
+	inlined.items == [check.items[0]]
+	[c.path | some c in inlined.checks] == [["$$params", "q", {"named_by": "m"}, "v"], ["$$params", "q", {"named_by": "m"}]]
+}

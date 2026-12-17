@@ -723,7 +723,7 @@ _keyed(doc, req) := {} if not _target_is_object(doc, req)
 
 _target_is_object(doc, req) if is_object(_target(doc, req))
 
-_scope_of(req, subj) := {"ergo/names": object.union(object.union(object.union(names, _parent_names), _subject_name(req, subj)), {"$at": {"names": _name_ats(req), "subject": _subject_at}})} if names := _each_names(req, subj)
+_scope_of(req, subj) := {"ergo/names": object.union(object.union(object.union(object.union(names, _parent_names), _subject_name(req, subj)), _held_lookups.values), {"$at": {"names": object.union(_name_ats(req), _held_lookups.ats), "subject": _subject_at}})} if names := _each_names(req, subj)
 
 _name_ats(req) := object.union({_each_step(req).each_as: _subject_at}, _parent_ats) if {
 	_has_step(req)

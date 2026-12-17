@@ -1,0 +1,22 @@
+package ergo_test
+
+import data.ergo
+import rego.v1
+
+test_a_first_lookup_that_finds_nothing_fails_once_with_no_failures_and_lists_the_lookup_then_its_key if {
+	check := ergo._s_written_check({"for": "obj named by $params.k as o", "assert": "o.v is 1"})
+	read := ergo._lookup_read({"obj": {}}, check.items[0].path) with data.ergo_params as {"k": "b"}
+	row := ergo._lookup_failed_row(check, read, {"obj": {}}, "/things/0") with data.ergo_params as {"k": "b"}
+	row.cause == "absent"
+	row.message == "obj named by $params.k is missing"
+	row.failures == []
+	[i.name | some i in row.inputs] == ["obj named by $params.k", "$params.k"]
+	row.inputs[0].locations == ["/things/0/obj"]
+}
+
+test_a_first_lookup_keeps_no_read_of_its_alias_in_the_row_but_keeps_the_list_a_later_item_walks if {
+	ergo._lookup_kept("age", "limit", set())
+	not ergo._lookup_kept("limit.days", "limit", set())
+	not ergo._lookup_kept("limit", "limit", set())
+	ergo._lookup_kept("e.hosts[]", "e", {"e.hosts"})
+}

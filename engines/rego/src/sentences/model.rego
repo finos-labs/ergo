@@ -996,6 +996,17 @@ _s_for_item_model(item, names) := {
 	"pick": object.union({"at": _s_pick_at(item.pick.position), "from_last": _s_picks_from_last(item.pick)}, object.union({"by": _s_named_key_path(_s_model_path(item.sorted_by), names) | "sorted_by" in object.keys(item)}, object.union({"alphabetically": true | object.get(item, "alphabetically", false) == true}, object.filter(item, {"ignoring"})))),
 } if "pick" in object.keys(item)
 
+_s_for_item_model(item, names) := {
+	"q": "lookup",
+	"path": _s_named_path(_s_model_path(item.pick), names),
+	"whose": [],
+	"if_any": false,
+	"as": item.as,
+} if {
+	"pick" in object.keys(item)
+	not "position" in object.keys(item.pick)
+}
+
 _s_pick_at(n) := n if is_number(n)
 
 _s_pick_at(n) := 1 if n in {"first", "last"}
