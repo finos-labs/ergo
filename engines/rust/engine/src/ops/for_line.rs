@@ -2300,15 +2300,20 @@ impl For {
         }
         inputs.extend(super::field_inputs(&lookup.path, ctx));
         let name = crate::name::name(&lookup.path);
-        let text = if key_read {
+        let present = Check::Present(super::present::Present {
+            path: lookup.path.clone(),
+            missing: false,
+        });
+        let ran = super::run(&present, &outer);
+        let key_said = super::message::message(&present, &outer, &ran);
+        let key_flawed = inputs[1..]
+            .iter()
+            .any(|input| input.state != crate::path::Outcome::Found);
+        let text = if key_read && !key_flawed {
             super::message::root_text(&lookup.path, &outer, cause)
+        } else if key_read {
+            key_said
         } else {
-            let present = Check::Present(super::present::Present {
-                path: lookup.path.clone(),
-                missing: false,
-            });
-            let ran = super::run(&present, &outer);
-            let key_said = super::message::message(&present, &outer, &ran);
             let before = self.before_key();
             let read = path::read(&before, &outer);
             let before_said = match read.value {
