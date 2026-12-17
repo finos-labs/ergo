@@ -92,7 +92,10 @@ _leaf_paths(leaf) := [leaf.path] if {
 
 _row_inputs(subj, check) := _with_key_fields(subj, check, _check_inputs(subj, check))
 
-_with_key_fields(subj, check, inputs) := inputs if count(_key_fields(check)) == 0
+_with_key_fields(subj, check, inputs) := [_subject_key_marked(names, i) | some i in inputs] if {
+	count(_key_fields(check)) == 0
+	names := {_fk(seg) | walk(check, [_, seg]); _field_step(seg); _from_root(seg)}
+}
 
 else := [i | some n in sort({x.name | some x in with_keys}); some i in with_keys; i.name == n] if {
 	check.field
@@ -122,6 +125,12 @@ _key_field_twin(x, xs) if {
 	y["ergo/outcome"] == "unusable"
 	object.remove(y, ["ergo/outcome"]) == x
 }
+
+_subject_key_marked(names, i) := object.union(i, {"ergo/outcome": "unusable"}) if {
+	i.name in names
+	i.value != null
+	not is_string(i.value)
+} else := i
 
 _names_path(entry, path) if entry.name == _input_name(path)
 
