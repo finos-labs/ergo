@@ -7,7 +7,10 @@ _for_looks_up_first(check) if {
 	check.items[0].q == "lookup"
 }
 
-_lookup_read(subj, path) := {"cause": _worst_of(flaws), "value": null, "locations": []} if {
+_lookup_read(subj, path) := {"cause": "unusable", "value": null, "locations": ["$params:"]} if {
+	path[0] == "$$params"
+	_params_not_an_object
+} else := {"cause": _worst_of(flaws), "value": null, "locations": []} if {
 	flaws := {f | some seg in path; f := _ref_step_flaw(seg)}
 	count(flaws) > 0
 } else := {"cause": _read_state(subj, before), "value": null, "locations": _path_input(subj, before).locations} if {
