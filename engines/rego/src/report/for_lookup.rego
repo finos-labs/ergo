@@ -22,7 +22,10 @@ _lookup_read_in(req, subj, path) := read if {
 	read := _lookup_read(subj, path) with input as _scope_of(req, subj)
 } else := _lookup_read(subj, path)
 
-_lookup_failed_in(_, check, read, subj, anchor) := _lookup_failed_row(check, read, subj, anchor)
+_lookup_failed_in(req, check, read, subj, anchor) := row if {
+	_scoped(req)
+	row := _lookup_failed_row(check, read, subj, anchor) with input as _scope_of(req, subj)
+} else := _lookup_failed_row(check, read, subj, anchor)
 
 _lookup_input(check, read) := object.union(_lookup_base_input, {"ergo/names": object.union(
 	_bound(_for_names, check.items[0].as, read.value, read.locations[0]),
