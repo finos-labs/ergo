@@ -193,13 +193,15 @@ _s_from_used(def, read) if {
 
 _s_from_read(name, fl, subjects, chains) := _s_from_read_of(name, fl, subjects, chains) if "path" in object.keys(fl)
 
-else := object.union(r, {"problems": sort(names | ({p | some p in r.problems} - {concat("", ["whose: ", n]) | some n in names}))}) if {
+else := object.union(r, {"problems": sort(names | ({p | some p in r.problems} - _s_said_by_the_line(names, fl.parsed)))}) if {
 	r := _s_from_read_of(name, fl.parsed, subjects, chains)
 	"parent" in object.keys(r)
 	names := {n | some n in fl.problems}
 }
 
 else := {"problems": object.get(fl, "problems", ["doesn't parse"]), "fields": {}}
+
+_s_said_by_the_line(names, parsed) := {concat("", ["whose: ", n]) | some n in names} | {concat("", ["whose: ", p]) | some p in _s_key_problems({"where": object.get(parsed, "where", [])})}
 
 _s_from_read_of(name, fl, subjects, chains) := object.union(
 	object.union(
@@ -776,6 +778,12 @@ _s_condition_keys(fl) := {ref |
 	not "named_by" in at
 	ref := node.named_by
 	not "start" in object.keys(ref)
+	not _s_holds_a_lookup(ref)
+}
+
+_s_holds_a_lookup(ref) if {
+	some k in ref.steps
+	_s_named_by_step(k)
 }
 
 _p_long_key_text(ref) := concat("", ["named by ", _s_ref_text(_s_key_lifted(ref)), ": a key of more than one name isn't supported yet, unless it starts at $params or $input"])
