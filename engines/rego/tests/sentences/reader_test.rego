@@ -417,6 +417,24 @@ test_a_key_that_holds_another_named_by_is_one_problem_even_when_it_starts_with_a
 	ergo._from_line("ys named by empty") == {"problems": ["empty can't be an alias"]}
 }
 
+test_named_by_step_is_false_for_values_that_are_not_objects if {
+	every v in [["batches"], "batches", 3, null, true] {
+		not ergo._s_named_by_step(v)
+	}
+}
+
+test_key_node_is_false_for_values_that_are_not_objects if {
+	every v in [["batches"], "batches", 3, null, true] {
+		not ergo._s_key_node(v)
+	}
+}
+
+test_bracket_step_is_false_for_values_that_are_not_objects if {
+	every v in [["batches"], "batches", 3, null, true] {
+		not ergo._s_bracket_step(v)
+	}
+}
+
 test_a_key_with_a_position_in_words_after_followed_by_reads_after_a_value_that_cant_be_joined if {
 	ergo._sentence(`x contains hours elapsed from p to q followed by c named by first of owner`) == {"problems": [`"followed by" can't take a "count of", a "sum of" or a "plus"`]}
 	ergo._sentence(`x contains y followed by c named by first of owner`).assertions[0].phrase.join[1] == {"terms": [{"steps": ["c", {"named_by": {"steps": ["owner", {"index": 0}]}}]}]}

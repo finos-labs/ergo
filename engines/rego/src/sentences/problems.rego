@@ -18,7 +18,10 @@ _s_key_problems(parsed) := _s_key_problems_in(parsed, [[at, node] |
 
 _s_key_node(node) if _s_named_by_step(node)
 
-_s_key_node(node) if is_array(object.get(node, "steps", null))
+_s_key_node(node) if {
+	is_object(node)
+	is_array(object.get(node, "steps", null))
+}
 
 _s_key_problems_in(parsed, nodes) := ({concat("", ["named by ", _s_ref_text(node.named_by), _s_each_tail(parsed, at), `: a key can't hold another "named by": `, _s_nested_fix(parsed)]) |
 	some [at, node] in nodes

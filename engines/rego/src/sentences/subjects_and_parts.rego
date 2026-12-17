@@ -779,7 +779,10 @@ _p_subject_keyed(at, ref, subject) if {
 
 _p_one_key_step(step) if is_string(step)
 
-_p_one_key_step(step) if is_number(object.get(step, "index", null))
+_p_one_key_step(step) if {
+	is_object(step)
+	is_number(object.get(step, "index", null))
+}
 
 _p_in_clause(at) if "where" in at
 

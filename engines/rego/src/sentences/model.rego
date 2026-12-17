@@ -909,7 +909,10 @@ _s_model_step(s) := {"named_by_field": s.named_by.steps[0]} if {
 	not "start" in object.keys(s.named_by)
 }
 
-_s_model_key_step(k) := k.index if is_number(object.get(k, "index", null))
+_s_model_key_step(k) := k.index if {
+	is_object(k)
+	is_number(object.get(k, "index", null))
+}
 
 else := k
 

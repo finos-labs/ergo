@@ -239,6 +239,7 @@ _s_key_lifted(r) := object.union(object.remove(r, ["steps"]), {"position": last.
 	not "position" in object.keys(r)
 	count(r.steps) > _s_first_step(r)
 	last := r.steps[count(r.steps) - 1]
+	is_object(last)
 	is_number(object.get(last, "index", null))
 	not "bad_index" in object.keys(last)
 } else := r
@@ -247,7 +248,10 @@ _s_ref_head_text(r) := concat("", [_s_position_text(r), _s_start_text(r, "left")
 
 _s_leaf_step_text(k) := concat("", [".", _s_key_text(k)]) if is_string(k)
 
-_s_leaf_step_text(k) := concat("", ["[", _json_text(k.index), "]"]) if is_number(object.get(k, "index", null))
+_s_leaf_step_text(k) := concat("", ["[", _json_text(k.index), "]"]) if {
+	is_object(k)
+	is_number(object.get(k, "index", null))
+}
 
 _s_ref_start(start) := start if startswith(start, "$")
 

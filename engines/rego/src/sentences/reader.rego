@@ -650,9 +650,15 @@ _s_keys_to_the_end(steps) := array.concat(array.slice(steps, 0, i), [{"named_by"
 	i := min(keys)
 } else := steps
 
-_s_named_by_step(s) if is_object(object.get(s, "named_by", null))
+_s_named_by_step(s) if {
+	is_object(s)
+	is_object(object.get(s, "named_by", null))
+}
 
-_s_bracket_step(s) if object.get(s, "brackets", false) == true
+_s_bracket_step(s) if {
+	is_object(s)
+	object.get(s, "brackets", false) == true
+}
 
 _s_step_of(m, _) := _s_key_of(m[1]) if m[1] != ""
 
