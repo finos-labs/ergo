@@ -294,7 +294,7 @@ _s_name_dotted(p, name) := object.union(p, {"dot": true}) if {
 	not _s_itself(p)
 } else := p
 
-_s_whose_context(name, c, pc) := object.union(pc, {"own": object.union(pc.own, {name: []}), "subject": name, "candidate": true}) if _s_text_has(json.marshal(c), name)
+_s_whose_context(name, c, pc) := object.union(pc, {"own": object.union(pc.own, {name: []})}) if _s_text_has(json.marshal(c), name)
 
 _s_whose_context(name, c, pc) := pc if not _s_text_has(json.marshal(c), name)
 
@@ -762,12 +762,13 @@ _s_from_long_keys(fl) := {_p_long_key_text(ref) |
 
 _s_from_condition_keys(fl, name) := {_p_long_key_text(ref) |
 	some ref in _s_condition_keys(fl)
-	_p_long_key(ref, name, true)
+	_p_long_key(ref, name, false)
 } | {_p_named_by_message(name, name) |
 	some ref in _s_condition_keys(fl)
-	ref.steps == [name]
-	not "position" in object.keys(ref)
+	_s_own_name_key(ref, name)
 }
+
+_s_own_name_key(ref, name) if ref.steps[0] == name
 
 _s_condition_keys(fl) := {ref |
 	walk(object.get(fl, "where", []), [at, node])
@@ -1054,13 +1055,9 @@ _p_item_side(f, side, pc, mode) := _p_item_path(side, pc) if {
 	mode == "i"
 	is_object(side)
 } else := _p_subject_key(_p_path(side, pc, mode), pc) if {
-	_p_keys_read_the_subject(mode, pc)
+	mode == "i"
 	is_array(side)
 } else := _p_side(side, pc, mode)
-
-_p_keys_read_the_subject("i", _)
-
-_p_keys_read_the_subject("s", pc) if pc.candidate == true
 
 _p_item_path(path, pc) := _p_subject_key(_p_path(_p_own_named(path), pc, "o"), pc) if {
 	count(path) > 0
