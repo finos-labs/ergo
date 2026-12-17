@@ -734,6 +734,9 @@ pub fn for_failures(
     ctx: &Ctx,
 ) -> Vec<Failure> {
     if let Some((rest, bound)) = line.looked_up_line(ctx) {
+        if rest.items.is_empty() {
+            return crate::subjects::sentence_failures(&rest.sentences, places, &bound);
+        }
         return for_failures(&rest, said, failed, places, &bound);
     }
     if line.first_looks_up() {
@@ -911,7 +914,12 @@ pub fn for_failures(
                 .filter(|piece| piece.kind == Kind::Item)
                 .map(|piece| piece.name.clone()),
         )
-        .filter(|n| crate::parts::is_item(n) && crate::parts::list_base(n) == list_names[0])
+        .filter(|n| {
+            crate::parts::is_item(n)
+                && list_names
+                    .first()
+                    .is_some_and(|first| crate::parts::list_base(n) == *first)
+        })
         .filter(|n| {
             !failed
                 .iter()
