@@ -2326,8 +2326,8 @@ impl For {
         }
         inputs.extend(super::field_inputs(&lookup.path, ctx));
         let name = crate::name::name(&lookup.path);
-        let text = if cause == Cause::Absent && key_read {
-            format!("{name} is missing")
+        let text = if key_read {
+            super::message::root_text(&lookup.path, &outer, cause)
         } else {
             let present = Check::Present(super::present::Present {
                 path: lookup.path.clone(),
