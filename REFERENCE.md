@@ -2196,7 +2196,7 @@ picks `a1`, the commit with the latest `timestamp`, wherever it is in the list, 
 - In the `whose` of the second line it is different: a `named by` key that is the first line's alias is read for each item of the first list even when the second list has no item. With `for: every xs as x, every es whose zz is m named by x, if any, as e` and `assert: e.v is 1`, `xs` holding `[3]` and `es` holding `[]`, the check fails as `unusable` with `item 1 of xs: x is 3, which isn't text`, and with `xs` holding `[null]` as `null` with `item 1 of xs: x is null`. With `es` missing or `null` it says that list first, `es is missing; item 1 of xs: x is 3, which isn't text` or `es is null; item 1 of xs: x is 3, which isn't text`, and fails as `unusable`.
 - A field of the picked item is read through its name, `last_commit.author_username`. In a sentence, `last of commits.author_username` would be the last of a list at `commits.author_username`.
 
-A `for` item can also name one value with a lookup: a path that ends with `named by <key>`, with nothing in front, then `as` and an alias. The alias stands for the value the lookup finds, and that value is never walked, even when it is a list. The key is one name, like a field of the subject or an earlier item's alias, or a path that starts at `$params` or `$input`. With this `input.json`:
+A `for` line can also start with a lookup that names one value: a path that ends with `named by <key>`, with nothing in front, then `as` and an alias. The alias stands for the value the lookup finds, and that value is never walked, even when it is a list. The key is one name, like a field of the subject, or a path that starts at `$params` or `$input`. With this `input.json`:
 
 <!-- ergo-run: for-lookup role=file path=input.json -->
 ```json
@@ -2248,6 +2248,30 @@ prints:
 - `f2` has no entry for `low`, so the check fails once as `absent`, before the sentence runs, with nothing under `failures`. A key that is missing or isn't text fails the same way, as `absent`, `null` or `unusable`.
 - A lookup takes no `whose`, `if any` or `sorted by`, and it ends the item, so `obj named by $params.k whose v is 1 as o` is written wrong with `for: a lookup names one value, so it takes no "whose"`. A position in front, like `first of objs named by $params.k as o`, picks an item of what the lookup finds.
 - A lookup written only in brackets, `obj[$params.k] as o`, is written wrong with `for: an item starts with "every", "some" or a position, like "last of"`. Write `named by`.
+- Only the first item can be a lookup for now. A later item can read its alias, but a lookup after the first item, like the one in this `policy.yaml`, is written wrong:
+
+<!-- ergo-run: for-lookup-later role=file path=policy.yaml normalise=ergo_spec -->
+```yaml
+ergo_spec: v0.10-dev
+subjects:
+  scan: {from: scans, identified_by: id}
+requirements:
+  fixed_in_time:
+    subject: scan
+    checks:
+      within_limit:
+        for: every severities as s, $params.limits named by s as limit
+        assert: limit.days is at most 30
+```
+
+<!-- ergo-run: for-lookup-later role=command run=`opa eval -d ergo.rego -d policy.yaml --format raw '[r.message | some r in data.ergo.report({"scans": [{"id": "s1", "severities": ["high"]}]}, object.filter(data, ["ergo_spec", "subjects", "requirements"]), {}).results; r.check == "$well_formed"]'` -->
+
+Its `$well_formed` row says:
+
+<!-- ergo-run: for-lookup-later role=output -->
+```json
+["checks.within_limit: for: a lookup after the first item isn't supported yet"]
+```
 
 `count of`, `sum of` and `plus` work out a number to compare. With this input:
 
