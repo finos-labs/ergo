@@ -839,6 +839,24 @@ fn a_key_of_more_than_one_name_that_doesnt_start_at_params_or_input_is_written_w
 }
 
 #[test]
+fn a_parent_subjects_name_with_a_key_after_it_is_a_key_of_more_than_one_name() {
+    let refused = vec![
+        "named by artifact.k: a key of more than one name isn't supported yet, unless it starts at $params or $input".to_string(),
+    ];
+    let scope = scope();
+    assert_eq!(
+        scope.path(&path("m named by artifact.k")),
+        Err(refused.clone())
+    );
+    assert_eq!(scope.path(&path("m[artifact.k]")), Err(refused.clone()));
+    assert_eq!(
+        scope.in_item().path(&path("m named by artifact.k")),
+        Err(refused)
+    );
+    assert!(scope.path(&path("m named by artifact")).is_ok());
+}
+
+#[test]
 fn a_from_line_key_of_a_subjects_name_and_two_keys_is_written_wrong() {
     assert_eq!(
         keyed_steps(&path("pr.tests named by pr.a.b")),
