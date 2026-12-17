@@ -41,3 +41,11 @@ test_a_first_lookup_reads_a_parent_subjects_field_as_an_assert_line_does if {
 	read.cause == "satisfied"
 	read.value == {"min": 2}
 }
+
+test_a_first_lookup_that_fails_on_a_parent_subjects_field_says_what_an_assert_line_says if {
+	check := {"items": [{"q": "lookup", "as": "c", "path": ["$build", "cfg", {"ref": ["$$params", "env"]}]}]}
+	read := {"cause": "null", "value": null, "locations": ["/builds/0/cfg"]}
+	row := ergo._lookup_failed_in({}, check, read, {"n": 3}, "/builds/0/arts/0") with data.ergo_parent as {"build": {"cfg": null}} with data.ergo_params as {"env": "qa"}
+	row.message == "build.cfg is null"
+	row.cause == "null"
+}
