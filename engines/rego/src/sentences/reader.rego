@@ -339,7 +339,9 @@ _s_starts_wrong(item) if {
 _s_starts_wrong(item) if {
 	_s_lookup_item(item)
 	steps := item.pick.steps
-	object.get(steps[count(steps) - 1], "brackets", false) == true
+	last := steps[count(steps) - 1]
+	is_object(last)
+	object.get(last, "brackets", false) == true
 }
 
 _s_lookup_problems(items) := {`a lookup names one value, so it takes no "whose"` |
