@@ -205,3 +205,8 @@ test_the_subjects_name_and_a_position_as_a_key_inside_a_relative_clause_reads_th
 test_a_key_of_one_name_the_subject_with_one_key_or_a_key_from_params_stays if {
 	ergo._p_long_key_problems(["values named by k is 6", "count of tests whose v equals $params.m named by pr.a is 1", "m named by $params.a.b is 1"], "", "pr") == set()
 }
+
+test_a_part_whose_key_is_a_name_with_more_than_one_key_after_it_is_written_wrong_as_a_from_line_is if {
+	ergo._p_path_read("obj named by cfg.k.z") == {"problems": ["named by cfg.k.z: a key of more than one name isn't supported yet, unless it starts at $params or $input"]}
+	ergo._p_path_read("obj named by thing.k.z") == {"problems": ["named by thing.k.z: a key of more than one name isn't supported yet, unless it starts at $params or $input"]}
+}
