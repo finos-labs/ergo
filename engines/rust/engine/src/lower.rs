@@ -365,12 +365,10 @@ impl Scope {
                 crate::ops::message::quoted(&format!("named by {name}"))
             )]);
         }
-        if (self.for_aliases.contains(name) && names > 0)
-            || (self.parents.contains_key(name) && names > 1)
-        {
-            return Err(refused());
-        }
         if self.for_aliases.contains(name) || self.parents.contains_key(name) {
+            if names > 0 {
+                return Err(refused());
+            }
             return Ok(Step::Ref(Box::new(path::Path {
                 start: Start::Alias(name.clone()),
                 steps: rest,
