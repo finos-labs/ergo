@@ -7175,8 +7175,14 @@ fn a_lookup_item_fails_as_the_same_lookup_fails_on_an_assert_line() {
 fn a_first_lookup_whose_key_reads_says_only_where_its_path_stops_as_an_assert_line_does() {
     for (subject, wanted) in [
         (json!({"obj": null}), "obj is null"),
-        (json!({"obj": {"b": null}}), "obj named by $params.k is null"),
-        (json!({"obj": "text"}), "obj is \"text\", which isn't an object"),
+        (
+            json!({"obj": {"b": null}}),
+            "obj named by $params.k is null",
+        ),
+        (
+            json!({"obj": "text"}),
+            "obj is \"text\", which isn't an object",
+        ),
     ] {
         let found = row_with(
             "obj named by $params.k as o",
