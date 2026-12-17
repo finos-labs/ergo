@@ -121,6 +121,11 @@ test_a_lookup_after_the_first_item_of_a_for_line_isnt_supported_yet if {
 	ergo._s_for_unsupported(ergo._for_line("every xs as x, first of objs named by x as o"), []) == set()
 }
 
+test_a_lookup_after_the_first_item_is_refused_beside_an_alias_given_twice if {
+	problems := ergo._s_for_problems([], "every xs as x, obj named by $params.k as x")
+	problems == {"for: a lookup after the first item isn't supported yet", "for: x is given twice"}
+}
+
 test_a_pick_sorted_by_alphabetically_ignoring_the_words_keeps_the_words_in_its_model if {
 	check := ergo._s_written_check({"for": "first of owners sorted by name alphabetically ignoring case as owner", "assert": "owner exists"})
 	check.items[0].pick == {"at": 1, "from_last": false, "by": ["name"], "alphabetically": true, "ignoring": "case"}
