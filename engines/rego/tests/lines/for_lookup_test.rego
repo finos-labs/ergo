@@ -36,6 +36,12 @@ test_a_lookup_read_fails_as_null_when_the_entry_is_null if {
 	ergo._lookup_read({"obj": {"b": null}}, _obj_by_k).cause == "null" with data.ergo_params as {"k": "b"}
 }
 
+test_a_lookup_read_into_params_that_arent_an_object_fails_as_unusable_as_an_assert_line_does if {
+	read := ergo._lookup_read({"k": "b"}, ["$$params", "m", {"named_by_field": "k"}]) with data.ergo_params as 3 with data.ergo_unreadable as [{"name": "$params", "value": ["not an object"]}]
+	read.cause == "unusable"
+	read.locations == ["$params:"]
+}
+
 test_the_rest_of_a_line_after_a_first_lookup_is_the_later_items_or_else_the_sentences_alone if {
 	one := {"op": "for", "expression": "for e: x", "items": [{"q": "lookup", "as": "o"}], "checks": [{"op": "equals", "path": ["$o", "v"], "value": 1}], "assertions": ["o.v is 1"]}
 	ergo._lookup_rest(one) == {"op": "equals", "path": ["$o", "v"], "value": 1, "expression": "o.v is 1"}
