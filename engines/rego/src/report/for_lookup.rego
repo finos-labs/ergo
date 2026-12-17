@@ -36,7 +36,7 @@ default _lookup_base_input := {}
 
 _lookup_base_input := input
 
-_lookup_found_row(_, raw, check, read, subj, anchor) := object.union(row, {"inputs": _lookup_sorted(array.concat(kept, _anchored_all(added, anchor)))}) if {
+_lookup_found_row(req, raw, check, read, subj, anchor) := object.union(row, {"inputs": _lookup_sorted(array.concat(kept, _anchored_all(_tagged(added, check, req, subj), anchor)))}) if {
 	row := _lookup_unmarked(raw)
 	lookup := check.items[0]
 	lists := {trim_prefix(_m_aliased(_input_name(item.path)), "$") | some item in array.slice(check.items, 1, count(check.items))}
@@ -60,11 +60,11 @@ _lookup_unmarked_entries(es) := [_unmarked_entry(e, [_unmarked_entry(g, [_unmark
 
 _lookup_unmarked_leaves(es) := [_unmarked_entry(e, e.failures) | some e in es]
 
-_lookup_failed_row(_, check, read, subj, anchor) := {
+_lookup_failed_row(req, check, read, subj, anchor) := {
 	"passed": false,
 	"cause": read.cause,
 	"message": _m_lookup_text(subj, lookup.path, read),
-	"inputs": _anchored_all(ins, anchor),
+	"inputs": _anchored_all(_tagged(ins, check, req, subj), anchor),
 	"failures": [],
 } if {
 	lookup := check.items[0]
