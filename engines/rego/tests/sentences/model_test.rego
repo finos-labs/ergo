@@ -105,6 +105,14 @@ test_model_key_step_keeps_a_name_and_reads_an_index if {
 	ergo._s_model_key_step({"index": 2}) == 2
 }
 
+test_a_for_item_with_no_position_and_a_lookup_reads_into_a_lookup_of_one_value if {
+	check := ergo._s_written_check({"for": "obj named by $params.k as o", "assert": "o.v is 1"})
+	check.items[0].q == "lookup"
+	check.items[0].as == "o"
+	check.items[0].whose == []
+	not "pick" in object.keys(check.items[0])
+}
+
 test_a_pick_sorted_by_alphabetically_ignoring_the_words_keeps_the_words_in_its_model if {
 	check := ergo._s_written_check({"for": "first of owners sorted by name alphabetically ignoring case as owner", "assert": "owner exists"})
 	check.items[0].pick == {"at": 1, "from_last": false, "by": ["name"], "alphabetically": true, "ignoring": "case"}
