@@ -211,12 +211,12 @@ test_the_subjects_name_alone_as_a_key_in_its_own_from_lines_condition_is_the_who
 
 test_the_subjects_name_and_one_key_in_its_own_from_lines_condition_reads_the_candidates_field if {
 	pc := ergo._s_whose_context("thing", ergo._from_line("things whose v is m named by thing.z").where[0], {"own": {}, "ancestors": {}})
-	ergo._p_cond({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "thing"}, "z"]}, pc, "s").right == ["m", {"named_by_field": "\u0003thing\u0003z"}]
-	ergo._p_cond({"op": "compare", "cmp": "eq", "left": ["m", {"named_by_field": "thing"}, "z"], "right": 1}, pc, "s").left == ["m", {"named_by_field": "\u0003thing\u0003z"}]
+	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "thing"}, "z"]}, pc, "s").right == ["m", {"named_by_field": "\u0003thing\u0003z"}]
+	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["m", {"named_by_field": "thing"}, "z"], "right": 1}, pc, "s").left == ["m", {"named_by_field": "\u0003thing\u0003z"}]
 }
 
 test_a_key_of_the_subjects_name_in_a_check_outside_a_relative_clause_is_left_as_written if {
-	ergo._p_cond({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "pr"}, "k"]}, {"subject": "pr", "own": {}}, "s").right == ["m", {"named_by_field": "pr"}, "k"]
+	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "pr"}, "k"]}, {"subject": "pr", "own": {}}, "s").right == ["m", {"named_by_field": "pr"}, "k"]
 }
 
 test_the_subjects_name_with_two_keys_outside_a_relative_clause_is_not_a_key_of_more_than_one_name if {
