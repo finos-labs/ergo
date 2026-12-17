@@ -32,8 +32,6 @@ _lookup_before_unfit(subj, path) := {"unusable"} if {
 
 _lookup_before_key(path) := array.slice(path, 0, min({i | some i, seg in path; is_object(seg)}))
 
-_lookup_step_flaw(_, seg) := f if f := _ref_step_flaw(seg)
-
 _lookup_step_flaw(subj, seg) := "unusable" if {
 	f := seg.named_by_field
 	is_string(f)

@@ -96,8 +96,6 @@ _lookup_names_alias(name, alias) if name == alias
 
 _lookup_names_alias(name, alias) if startswith(name, concat("", [alias, "."]))
 
-_lookup_names_alias(name, alias) if startswith(name, concat("", [alias, "["]))
-
 _lookup_shown(i, true) := {"name": i.name, "value": i.value, "locations": i.locations}
 
 _lookup_shown(i, false) := {"name": i.name, "value": i.value, "locations": i.locations, "outcome": "usable"}
