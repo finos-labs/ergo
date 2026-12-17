@@ -951,7 +951,13 @@ _s_for_line_unsupported(lines, ftext) := {concat("", ["for: ", u]) | some u in _
 	"items" in object.keys(fl)
 }
 
-_s_for_unsupported(fl, assertions) := (_s_for_items_unsupported(fl) | _s_for_assertions_unsupported(assertions)) | _s_for_later_names_unsupported(fl)
+_s_for_unsupported(fl, assertions) := ((_s_for_items_unsupported(fl) | _s_for_assertions_unsupported(assertions)) | _s_for_later_names_unsupported(fl)) | _s_for_later_lookup_unsupported(fl)
+
+_s_for_later_lookup_unsupported(fl) := {"a lookup after the first item isn't supported yet" |
+	some i, item in fl.items
+	i > 0
+	_s_lookup_item(item)
+}
 
 _s_for_items_unsupported(fl) := {u | some item in fl.items; some u in _s_item_unsupported(item)}
 
