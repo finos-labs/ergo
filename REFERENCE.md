@@ -2247,7 +2247,7 @@ prints:
 - `f1` reads the days of the entry its `severity` names and fails as `value`, and the row lists the lookup, `$params.limits named by severity`, and the key `severity`.
 - `f2` has no entry for `low`, so the check fails once as `absent`, before the sentence runs, with nothing under `failures`. A key that is missing or isn't text fails the same way, as `absent`, `null` or `unusable`.
 - A lookup takes no `whose`, `if any` or `sorted by`, and it ends the item, so `obj named by $params.k whose v is 1 as o` is written wrong with `for: a lookup names one value, so it takes no "whose"`. A position in front, like `first of objs named by $params.k as o`, picks an item of what the lookup finds.
-- A lookup written only in brackets, `obj[$params.k] as o`, is written wrong with `for: an item starts with "every", "some" or a position, like "last of"`. Write `named by`.
+- A lookup written only in brackets, `obj[$params.k] as o`, is written wrong with `for: write the lookup with "named by", not brackets`.
 - Only the first item can be a lookup for now. A later item can read its alias, but a lookup after the first item, like the one in this `policy.yaml`, is written wrong:
 
 <!-- ergo-run: for-lookup-later role=file path=policy.yaml normalise=ergo_spec -->
