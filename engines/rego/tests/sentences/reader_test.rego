@@ -448,3 +448,22 @@ test_a_key_with_a_position_in_words_after_followed_by_reads_after_a_value_that_c
 	ergo._sentence(`x contains hours elapsed from p to q followed by c named by first of owner`) == {"problems": [`"followed by" can't take a "count of", a "sum of" or a "plus"`]}
 	ergo._sentence(`x contains y followed by c named by first of owner`).assertions[0].phrase.join[1] == {"terms": [{"steps": ["c", {"named_by": {"steps": ["owner", {"index": 0}]}}]}]}
 }
+
+test_a_for_item_with_no_position_reads_a_lookup_as_one_value if {
+	ergo._for_line(`obj named by $params.k as o`) == {"items": [{"pick": {"steps": ["obj", {"named_by": {"start": "params", "steps": ["k"]}}]}, "as": "o"}]}
+	ergo._s_for_line_text(ergo._for_line(`statuses named by $params.a as s, s.attestations named by $params.b as att`)) == `statuses named by $params.a as s, s.attestations named by $params.b as att`
+	ergo._s_for_line_text(ergo._for_line(`every findings as f, $params.limits named by f.severity as limit`)) == `every findings as f, $params.limits named by f.severity as limit`
+}
+
+test_a_lookup_item_takes_no_whose_no_if_any_and_no_sorted_by if {
+	ergo._for_line(`obj named by $params.k whose v is 1 as o`) == {"problems": [`a lookup names one value, so it takes no "whose"`]}
+	ergo._for_line(`obj named by $params.k, if any, as o`) == {"problems": [`a lookup names one value, so it takes no "if any"`]}
+	ergo._for_line(`every xs as x, obj named by x whose v is 1 as o`) == {"problems": [`a lookup names one value, so it takes no "whose"`]}
+	ergo._for_line(`obj named by $params.k sorted by v as o`) == {"problems": [`an item starts with "every", "some" or a position, like "last of"`]}
+}
+
+test_a_lookup_item_is_written_with_named_by_and_ends_its_path if {
+	ergo._for_line(`obj[$params.k] as o`) == {"problems": [`an item starts with "every", "some" or a position, like "last of"`]}
+	ergo._for_line(`obj[$params.k].v as o`) == {"problems": [`obj[$params.k].v: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line`]}
+	ergo._for_line(`build.config as c`) == {"problems": [`an item starts with "every", "some" or a position, like "last of"`]}
+}
