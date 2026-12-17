@@ -113,6 +113,14 @@ test_a_for_item_with_no_position_and_a_lookup_reads_into_a_lookup_of_one_value i
 	not "pick" in object.keys(check.items[0])
 }
 
+test_a_lookup_after_the_first_item_of_a_for_line_isnt_supported_yet if {
+	ergo._s_for_unsupported(ergo._for_line("every findings as f, $params.limits named by f as limit"), []) == {"a lookup after the first item isn't supported yet"}
+	ergo._s_for_unsupported(ergo._for_line("some findings as f, $params.limits named by f.severity as limit"), []) == {"a lookup after the first item isn't supported yet"}
+	ergo._s_for_unsupported(ergo._for_line("statuses named by $params.a as s, s.attestations named by $params.b as att"), []) == {"a lookup after the first item isn't supported yet"}
+	ergo._s_for_unsupported(ergo._for_line("obj named by $params.k as o, every o.xs as x"), []) == set()
+	ergo._s_for_unsupported(ergo._for_line("every xs as x, first of objs named by x as o"), []) == set()
+}
+
 test_a_pick_sorted_by_alphabetically_ignoring_the_words_keeps_the_words_in_its_model if {
 	check := ergo._s_written_check({"for": "first of owners sorted by name alphabetically ignoring case as owner", "assert": "owner exists"})
 	check.items[0].pick == {"at": 1, "from_last": false, "by": ["name"], "alphabetically": true, "ignoring": "case"}
