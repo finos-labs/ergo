@@ -28,3 +28,9 @@ test_a_first_lookup_keeps_no_read_of_its_alias_in_the_row_but_keeps_the_list_a_l
 	not ergo._lookup_kept("limit", "limit", set())
 	ergo._lookup_kept("e.hosts[]", "e", {"e.hosts"})
 }
+
+test_a_first_lookup_keeps_no_count_or_sum_read_through_its_alias if {
+	not ergo._lookup_kept("count of limit.xs", "limit", set())
+	not ergo._lookup_kept("sum of limit.xs", "limit", set())
+	ergo._lookup_kept("count of limits.xs", "limit", set())
+}
