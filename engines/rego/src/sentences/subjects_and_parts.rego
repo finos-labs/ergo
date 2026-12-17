@@ -220,7 +220,7 @@ _s_from_read_of(name, fl, subjects, chains) := object.union(
 	keep := names | object.keys(object.get(chains.parts, name, {}))
 	pc := {"own": _p_steps_of(object.get(chains.parts, name, {})), "ancestors": {a: _p_steps_of(object.get(chains.parts, a, {})) | some a in names}}
 	conds := [_s_from_filter(name, c, names, keep, pc) | some c in object.get(fl, "where", [])]
-	structure_problems := (((_s_chain_unsupported(name, fl, subjects, chains) | _s_loop(name, fl, subjects, chains)) | _s_blank_start(fl, subjects)) | _s_every_unsupported(name, fl, subjects)) | _s_from_long_keys(fl)
+	structure_problems := ((((_s_chain_unsupported(name, fl, subjects, chains) | _s_loop(name, fl, subjects, chains)) | _s_blank_start(fl, subjects)) | _s_every_unsupported(name, fl, subjects)) | _s_from_long_keys(fl)) | _s_from_parent_keys(fl, names)
 	path_problems := (_s_from_start_problems(fl) | _s_from_paths_unsupported({"path": fl.path})) | _s_elapsed_flaw({"where": object.get(fl, "where", [])})
 	whose_problems := {_whose_problem(p) | some c in conds; some p in object.get(c, "$sentence", [])} | {"whose: a condition can't be read" | count(conds) != count(object.get(fl, "where", []))}
 	problems := sort((((structure_problems | path_problems) | whose_problems) | _s_join_unsupported({"where": object.get(fl, "where", [])})))
@@ -756,7 +756,15 @@ _s_from_long_keys(fl) := {_p_long_key_text(ref) |
 	count(ref.steps) > 2
 }
 
-_s_from_parent_keys(_, _) := set()
+_s_from_parent_keys(fl, names) := {_p_long_key_text(ref) |
+	walk(object.get(fl, "where", []), [at, node])
+	_s_named_by_step(node)
+	not "named_by" in at
+	ref := node.named_by
+	not "start" in object.keys(ref)
+	count(ref.steps) == 2
+	ref.steps[0] in names
+}
 
 _p_long_key_text(ref) := concat("", ["named by ", _s_ref_text(_s_key_lifted(ref)), ": a key of more than one name isn't supported yet, unless it starts at $params or $input"])
 
