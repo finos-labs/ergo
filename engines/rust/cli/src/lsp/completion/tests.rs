@@ -1,9 +1,52 @@
-use super::{Item, at};
+use super::{Item, Kind, at};
 use crate::lsp::format::Format;
 use crate::lsp::place::{Position, Range};
 
 fn here(line: u32, character: u32) -> Position {
     Position { line, character }
+}
+
+fn offered(kind: Kind, words: &[&str], start: Position, end: Position) -> Vec<Item> {
+    words
+        .iter()
+        .map(|word| Item {
+            word: word.to_string(),
+            range: Range { start, end },
+            kind,
+        })
+        .collect()
+}
+
+#[test]
+fn the_keys_the_schema_lists_where_a_key_is_typed_are_offered_but_the_ones_written() {
+    let text = "ergo_spec: x\nrequirements:\n  r:\n    subject: d\n    re";
+    assert_eq!(
+        at(Format::Yaml, text, here(4, 6)),
+        offered(
+            Kind::Key,
+            &["checks", "description", "meta", "min_subjects", "require"],
+            here(4, 4),
+            here(4, 6)
+        )
+    );
+}
+
+#[test]
+fn the_values_the_schema_lists_after_a_key_are_offered() {
+    let text = "requirements:\n  r:\n    require: \n";
+    assert_eq!(
+        at(Format::Yaml, text, here(2, 13)),
+        offered(Kind::Value, &["every", "some"], here(2, 13), here(2, 13))
+    );
+}
+
+#[test]
+fn no_key_is_offered_in_the_middle_of_a_word_or_in_json() {
+    let text = "requirements:\n  r:\n    subject: d\n";
+    assert_eq!(words(Format::Yaml, text, 2, 4), Vec::<String>::new());
+    assert_eq!(words(Format::Yaml, text, 2, 6), Vec::<String>::new());
+    let json = "{\"requirements\": {\"r\": {\"\": 1}}}";
+    assert_eq!(words(Format::Json, json, 0, 25), Vec::<String>::new());
 }
 
 fn words(format: Format, text: &str, line: u32, character: u32) -> Vec<String> {
@@ -22,6 +65,7 @@ fn the_words_the_parser_expected_at_the_cursor_are_offered_where_the_cursor_is()
             start: here(2, 31),
             end: here(2, 31),
         },
+        kind: Kind::Word,
     };
     assert_eq!(
         at(Format::Yaml, text, here(2, 31)),
@@ -41,6 +85,7 @@ fn a_word_being_typed_is_replaced_from_where_it_starts() {
                 start: here(2, 36),
                 end: here(2, 38),
             },
+            kind: Kind::Word,
         }]
     );
 }

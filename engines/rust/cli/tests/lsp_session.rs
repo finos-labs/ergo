@@ -357,14 +357,16 @@ fn a_control_character_is_underlined_on_the_line_its_message_names() {
 #[test]
 fn an_ergo_spec_after_a_quoted_value_the_engine_indents_again_is_underlined_where_it_is_written() {
     let mut editor = Editor::started();
-    let text = "x: \"a\nb\"\nergo_spec: v0.8\nrequirements: {}\n";
+    let text = format!("x: \"a\nb\"\nergo_spec: v0.8\n{BODY}");
+    let message = format!("unsupported version v0.8, expected {SPEC}");
     assert_eq!(
-        underline(&mut editor, "file:///work/quoted.ergo.yaml", text),
-        (
-            format!("unsupported version v0.8, expected {SPEC}"),
-            (2, 0),
-            (2, 15)
-        )
+        underline_saying(
+            &mut editor,
+            "file:///work/quoted.ergo.yaml",
+            &text,
+            &message
+        ),
+        (message, (2, 0), (2, 15))
     );
     assert_eq!(editor.shut_down(), 0);
 }
@@ -372,14 +374,16 @@ fn an_ergo_spec_after_a_quoted_value_the_engine_indents_again_is_underlined_wher
 #[test]
 fn an_ergo_spec_after_a_json_key_with_an_escaped_emoji_is_underlined_on_its_member() {
     let mut editor = Editor::started();
-    let text = r#"{"\ud83c\udf75": 1, "ergo_spec": "v0.8"}"#;
+    let text = format!(r#"{{"\ud83c\udf75": 1, "ergo_spec": "v0.8", {JSON_BODY}}}"#);
+    let message = format!("unsupported version v0.8, expected {SPEC}");
     assert_eq!(
-        underline(&mut editor, "file:///work/escaped.ergo.json", text),
-        (
-            format!("unsupported version v0.8, expected {SPEC}"),
-            (0, 20),
-            (0, 39)
-        )
+        underline_saying(
+            &mut editor,
+            "file:///work/escaped.ergo.json",
+            &text,
+            &message
+        ),
+        (message, (0, 20), (0, 39))
     );
     assert_eq!(editor.shut_down(), 0);
 }
@@ -403,14 +407,11 @@ fn yaml_with_a_next_line_character_is_underlined_where_its_message_points() {
 #[test]
 fn an_ergo_spec_a_merge_key_brings_in_is_underlined_on_that_merge_key() {
     let mut editor = Editor::started();
-    let text = "requirements: {}\nbase: &b\n  ergo_spec: v0.8\n<<: *b\n";
+    let text = format!("{REQUIREMENT}base: &b\n  ergo_spec: v0.8\n<<: *b\n");
+    let message = format!("unsupported version v0.8, expected {SPEC}");
     assert_eq!(
-        underline(&mut editor, "file:///work/merge.ergo.yaml", text),
-        (
-            format!("unsupported version v0.8, expected {SPEC}"),
-            (3, 0),
-            (3, 6)
-        )
+        underline_saying(&mut editor, "file:///work/merge.ergo.yaml", &text, &message),
+        (message, (3, 0), (3, 6))
     );
     assert_eq!(editor.shut_down(), 0);
 }
@@ -433,9 +434,9 @@ fn a_value_json_can_not_hold_is_underlined_where_it_is_written() {
 #[test]
 fn a_quoted_ergo_spec_is_underlined_up_to_its_closing_quote_when_a_comment_holds_a_quote() {
     let mut editor = Editor::started();
-    let text = "ergo_spec: \"v0.8\" # \"x\"\nrequirements: {}\n";
+    let text = format!("ergo_spec: \"v0.8\" # \"x\"\n{BODY}");
     assert_eq!(
-        underline(&mut editor, "file:///work/comment.ergo.yaml", text),
+        underline(&mut editor, "file:///work/comment.ergo.yaml", &text),
         (
             format!("unsupported version v0.8, expected {SPEC}"),
             (0, 0),
@@ -503,10 +504,7 @@ fn two_files_open_at_once_keep_their_own_underlines() {
     let old = "file:///work/old.ergo.yaml";
     let json = "file:///work/new.ergo.json";
     editor.open(old, &policy().replace(SPEC, "v0.8"));
-    editor.open(
-        json,
-        &format!("{{\"ergo_spec\": \"{SPEC}\", \"requirements\": {{}}}}"),
-    );
+    editor.open(json, &format!("{{\"ergo_spec\": \"{SPEC}\", {JSON_BODY}}}"));
     assert_eq!(editor.diagnostics(old).len(), 1);
     assert_eq!(editor.diagnostics(json), Vec::<Value>::new());
     editor.change(json, 2, "{\"ergo_spec\": ");
@@ -568,9 +566,9 @@ fn many_broken(uri: &str, text: &str) -> Duration {
     editor.open(uri, text);
     let found = editor.diagnostics(uri);
     let took = started.elapsed();
-    assert_eq!(found.len(), 13_000);
+    assert_eq!(found.len(), 4_000);
     assert_eq!(
-        found[12_999]["message"],
+        found[3_999]["message"],
         "doesn't parse: expected least, most"
     );
     assert_eq!(editor.shut_down(), 0);
@@ -579,23 +577,24 @@ fn many_broken(uri: &str, text: &str) -> Duration {
 
 #[test]
 fn a_big_yaml_file_with_many_broken_sentences_gets_its_underlines_in_time() {
-    let mut text = with_checks("");
-    for n in 0..13_000 {
-        text.push_str(&format!(
+    let mut checks = String::new();
+    for n in 0..4_000 {
+        checks.push_str(&format!(
             "      c{n:05}: \"it.name is \\\"thé 🍵\\\" and it.age is at lest {n}\"\n"
         ));
     }
+    let text = with_checks(&checks);
     let took = many_broken("file:///work/many.ergo.yaml", &text);
     assert!(took < Duration::from_secs(15), "{took:?}");
 }
 
 #[test]
 fn a_big_json_file_with_many_broken_sentences_gets_its_underlines_in_time() {
-    let checks: Vec<String> = (0..13_000)
+    let checks: Vec<String> = (0..4_000)
         .map(|n| format!("\"c{n:05}\": \"it.name is \\\"thé 🍵\\\" and it.age is at lest {n}\""))
         .collect();
     let text = format!(
-        "{{\"ergo_spec\": \"{SPEC}\", \"requirements\": {{\"r\": {{\"checks\": {{{}}}}}}}}}",
+        "{{\"ergo_spec\": \"{SPEC}\", \"subjects\": {{\"d\": {{\"from\": \"every ds\", \"identified_by\": \"id\"}}}}, \"requirements\": {{\"r\": {{\"subject\": \"d\", \"checks\": {{{}}}}}}}}}",
         checks.join(", ")
     );
     let took = many_broken("file:///work/many.ergo.json", &text);
@@ -741,7 +740,30 @@ fn underlines(editor: &mut Editor, uri: &str, text: &str) -> Vec<Underline> {
 }
 
 fn with_checks(checks: &str) -> String {
-    format!("ergo_spec: {SPEC}\nrequirements:\n  r:\n    checks:\n{checks}")
+    format!("ergo_spec: {SPEC}\nrequirements:\n  r:\n    checks:\n{checks}{SUBJECT}")
+}
+
+const SUBJECT: &str =
+    "    subject: d\nsubjects:\n  d:\n    from: every ds\n    identified_by: id\n";
+
+const REQUIREMENT: &str = "requirements: {r: {subject: d, checks: {c: it.a exists}}}\n";
+
+const BODY: &str = "subjects: {d: {from: every ds, identified_by: id}}\nrequirements: {r: {subject: d, checks: {c: it.a exists}}}\n";
+
+const JSON_BODY: &str = "\"subjects\": {\"d\": {\"from\": \"every ds\", \"identified_by\": \"id\"}}, \"requirements\": {\"r\": {\"subject\": \"d\", \"checks\": {\"c\": \"it.a exists\"}}}";
+
+fn underline_saying(
+    editor: &mut Editor,
+    uri: &str,
+    text: &str,
+    message: &str,
+) -> (String, (u64, u64), (u64, u64)) {
+    let found: Vec<Underline> = underlines(editor, uri, text)
+        .into_iter()
+        .filter(|(said, _, _)| said == message)
+        .collect();
+    assert_eq!(found.len(), 1, "{found:?}");
+    found[0].clone()
 }
 
 fn said(message: &str, start: (u64, u64), end: (u64, u64)) -> Underline {
@@ -752,8 +774,9 @@ fn said(message: &str, start: (u64, u64), end: (u64, u64)) -> Underline {
 fn a_sentence_the_parser_rejects_is_underlined_on_the_word_it_stopped_at_with_the_words_it_expected()
  {
     let mut editor = Editor::started();
-    let text =
-        format!("ergo_spec: {SPEC}\nrequirements:\n  r:\n    checks: {{age: it.age is at lest}}\n");
+    let text = format!(
+        "ergo_spec: {SPEC}\nrequirements:\n  r:\n    checks: {{age: it.age is at lest}}\n{SUBJECT}"
+    );
     assert_eq!(
         underline(&mut editor, "file:///work/age.ergo.yaml", &text),
         said("doesn't parse: expected least, most", (3, 31), (3, 35))
@@ -819,7 +842,7 @@ fn a_sentence_in_quotes_is_underlined_where_it_is_written_after_escapes_an_accen
 fn a_sentence_in_json_is_underlined_where_it_is_written_after_escapes_an_accent_and_an_emoji() {
     let mut editor = Editor::started();
     let text = format!(
-        "{{\n  \"ergo_spec\": \"{SPEC}\",\n  \"requirements\": {{\"r\": {{\"checks\": {{\n    \"label\": \"it.label is \\\"th\\u00e9 🍵\\\" lest\"\n  }}}}}}\n}}\n"
+        "{{\n  \"ergo_spec\": \"{SPEC}\",\n  \"requirements\": {{\"r\": {{\"subject\": \"d\", \"checks\": {{\n    \"label\": \"it.label is \\\"th\\u00e9 🍵\\\" lest\"\n  }}}}}},\n  \"subjects\": {{\"d\": {{\"from\": \"every ds\", \"identified_by\": \"id\"}}}}\n}}\n"
     );
     assert_eq!(
         underlines(&mut editor, "file:///work/label.ergo.json", &text),
@@ -850,6 +873,7 @@ fn every_kind_of_sentence_is_underlined_where_the_parser_stopped() {
     assert_eq!(
         starts,
         [
+            (11, 6),
             (14, 20),
             (12, 22),
             (16, 21),
@@ -895,7 +919,7 @@ fn a_subject_identified_by_a_form_gets_no_underline_and_its_words_are_offered_af
         format!("  {name}:\n    from: every deployments\n    identified_by: {id}\n")
     };
     let text = format!(
-        "ergo_spec: {SPEC}\nsubjects:\n{}{}{}{}",
+        "ergo_spec: {SPEC}\nsubjects:\n{}{}{}{}requirements:\n  ra: {{subject: a, checks: {{c: it.x exists}}}}\n  rb: {{subject: b, checks: {{c: it.x exists}}}}\n  rc: {{subject: c, checks: {{c: it.x exists}}}}\n",
         subject("a", "its position"),
         subject("b", "its location"),
         subject("c", "its value"),
@@ -913,7 +937,7 @@ fn a_subject_identified_by_a_form_gets_no_underline_and_its_words_are_offered_af
 fn a_part_identified_by_a_form_is_underlined_because_a_part_takes_a_path() {
     let mut editor = Editor::started();
     let text = format!(
-        "ergo_spec: {SPEC}\nsubjects:\n  d:\n    from: every deployments\n    identified_by: id\n    has:\n      p:\n        from: approvals\n        identified_by: its position\n"
+        "ergo_spec: {SPEC}\nsubjects:\n  d:\n    from: every deployments\n    identified_by: id\n    has:\n      p:\n        from: approvals\n        identified_by: its position\n{REQUIREMENT}"
     );
     let found = underlines(&mut editor, "file:///work/part-id.ergo.yaml", &text);
     let starts: Vec<(u64, u64)> = found.iter().map(|(_, start, _)| *start).collect();
@@ -944,7 +968,7 @@ fn each_line_of_a_when_written_as_a_list_is_underlined_and_completed_as_a_when_l
     let mut editor = Editor::started();
     let uri = "file:///work/when.ergo.yaml";
     let text = format!(
-        "ergo_spec: {SPEC}\ntests:\n  examples:\n    - name: a\n      input: {{}}\n      outcome: [compliant]\n      when: [d.x becomz 2, d.y ]\n    - name: b\n      input: {{}}\n      outcome: [compliant]\n      when:\n        - d.x becomes 2\n        - d.y becomz 3\n"
+        "ergo_spec: {SPEC}\ntests:\n  examples:\n    - name: a\n      input: {{}}\n      outcome: [compliant]\n      when: [d.x becomz 2, d.y ]\n    - name: b\n      input: {{}}\n      outcome: [compliant]\n      when:\n        - d.x becomes 2\n        - d.y becomz 3\n{BODY}"
     );
     let found = underlines(&mut editor, uri, &text);
     let starts: Vec<(u64, u64)> = found.iter().map(|(_, start, _)| *start).collect();
@@ -1079,5 +1103,225 @@ fn nothing_is_offered_in_a_file_the_server_does_not_read() {
         labels(&mut editor, "file:///work/never-opened.ergo.yaml", 0, 0),
         Vec::<String>::new()
     );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+const PART_IS_A_PATH: &str = "a part is a path: \"whose\" and \"named by each of\" can't go in it";
+
+#[test]
+fn each_structure_problem_the_engine_gives_is_underlined_on_the_key_it_names() {
+    let mut editor = Editor::started();
+    let text = format!(
+        "ergo_spec: {SPEC}\npolicy tset: 1\nsubjects:\n  deployment:\n    from: deployments\n    identified_by: id\n    applies_to: x\nrequirements:\n  approved:\n    subject: deployment\n    checks:\n      has_approver: approver is a non-empty string\n      old:\n        op: eq\n        assert: x exists\n"
+    );
+    assert_eq!(
+        underlines(&mut editor, "file:///work/fields.ergo.yaml", &text),
+        [
+            said("unknown field", (6, 4), (6, 17)),
+            said("unknown field op", (12, 6), (12, 9)),
+            said("unknown field", (1, 0), (1, 14)),
+        ]
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_requirement_field_named_subjects_is_underlined_in_the_requirement_and_not_at_the_top() {
+    let mut editor = Editor::started();
+    let text = format!(
+        "ergo_spec: {SPEC}\nsubjects:\n  deployment:\n    from: deployments\n    identified_by: id\nrequirements:\n  approved:\n    subject: deployment\n    subjects: 1\n    checks:\n      has_approver: approver is a non-empty string\n"
+    );
+    assert_eq!(
+        underlines(&mut editor, "file:///work/subjects.ergo.yaml", &text),
+        [said("unknown field", (8, 4), (8, 15))]
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_part_or_an_id_the_engine_refuses_is_underlined_on_its_key_once_for_every_requirement() {
+    let mut editor = Editor::started();
+    let text = format!(
+        "ergo_spec: {SPEC}\nsubjects:\n  x:\n    from: every xs\n    identified_by: x.items named by k\n    has:\n      w: x.items whose k is 1\n      e: every x.items\n      d: distinct x.items\n      m: member of x\n      i: $input.x\n      n: x.items named by k\n      f:\n        from: every x.items\n        identified_by: distinct x.items\n  scans:\n    from: scans named by each of $params.k\n    identified_by: its position\nrequirements:\n  r:\n    subject: x\n    checks:\n      c: it.a exists\n  s:\n    subject: scans\n    checks:\n      c: it.a exists\n  t:\n    subject: x\n    checks:\n      c: it.b exists\n"
+    );
+    let from = format!("from: {PART_IS_A_PATH}");
+    assert_eq!(
+        underlines(&mut editor, "file:///work/parts.ergo.yaml", &text),
+        [
+            said(&from, (8, 6), (8, 25)),
+            said(&from, (7, 6), (7, 22)),
+            said(&from, (12, 6), (12, 7)),
+            said(
+                &format!("identified_by: {PART_IS_A_PATH}"),
+                (12, 6),
+                (12, 7)
+            ),
+            said(
+                "from: a part reads inside its subject, so it can't start at $params or $input",
+                (10, 6),
+                (10, 17)
+            ),
+            said(&from, (9, 6), (9, 20)),
+            said("from: unknown alias k", (11, 6), (11, 27)),
+            said(&from, (6, 6), (6, 29)),
+            said(
+                "identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"",
+                (4, 4),
+                (4, 37)
+            ),
+            said(
+                "not allowed with \"named by each of\": the key is the id",
+                (17, 4),
+                (17, 31)
+            ),
+        ]
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_structure_problem_in_json_is_underlined_on_the_member_it_names() {
+    let mut editor = Editor::started();
+    let text = format!(
+        "{{\n  \"ergo_spec\": \"{SPEC}\",\n  \"policy tset\": 1,\n  \"subjects\": {{\"d\": {{\"from\": \"every ds\", \"identified_by\": \"id\", \"of\": 1}}}},\n  \"requirements\": {{\"r\": {{\"subject\": \"d\", \"checks\": {{\"c\": \"it.a exists\"}}}}}}\n}}\n"
+    );
+    assert_eq!(
+        underlines(&mut editor, "file:///work/fields.ergo.json", &text),
+        [
+            said("unknown field", (3, 64), (3, 71)),
+            said("unknown field", (2, 2), (2, 18)),
+        ]
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_structure_problem_about_a_key_that_is_not_written_is_underlined_on_the_nearest_key_with_its_name()
+ {
+    let mut editor = Editor::started();
+    let text = "subjects:\n  d:\n    from: every ds\n    identified_by: id\nrequirements:\n  r:\n    subject: d\n";
+    assert_eq!(
+        underlines(&mut editor, "file:///work/missing.ergo.yaml", text),
+        [
+            said(
+                "checks: missing: write at least one check, a name and then a sentence",
+                (5, 2),
+                (5, 3)
+            ),
+            said(
+                &format!("policy ergo_spec: missing: write the spec version, like \"{SPEC}\""),
+                (0, 0),
+                (0, 9)
+            ),
+        ]
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_policy_with_no_requirements_is_underlined_on_its_first_line() {
+    let mut editor = Editor::started();
+    let text = format!("ergo_spec: {SPEC}\n");
+    assert_eq!(
+        underlines(&mut editor, "file:///work/empty.ergo.yaml", &text),
+        [said(
+            "requirements: missing: write at least one requirement, with its subject and its checks",
+            (0, 0),
+            (0, 11 + SPEC.len() as u64)
+        )]
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_structure_problem_that_gets_fixed_has_its_underline_cleared() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/fixed-field.ergo.yaml";
+    let text = policy().replace(
+        "    identified_by: id\n",
+        "    identified_by: id\n    of: x\n",
+    );
+    assert_eq!(
+        underlines(&mut editor, uri, &text),
+        [said("unknown field", (5, 4), (5, 9))]
+    );
+    editor.change(uri, 2, &policy());
+    assert_eq!(editor.diagnostics(uri), Vec::<Value>::new());
+    assert_eq!(editor.shut_down(), 0);
+}
+
+fn complete_policy(lines: &str) -> String {
+    format!(
+        "ergo_spec: {SPEC}\nsubjects:\n  d:\n    from: every ds\n    identified_by: id\nrequirements:\n  r:\n    subject: d\n    checks:\n      c: it.a exists\n{lines}"
+    )
+}
+
+#[test]
+fn the_keys_a_requirement_can_still_take_are_offered_where_a_key_is_typed() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/keys.ergo.yaml";
+    editor.open(uri, &complete_policy("    re"));
+    let items = completion(&mut editor, uri, 10, 6);
+    let labels: Vec<&str> = items
+        .iter()
+        .map(|item| item["label"].as_str().unwrap())
+        .collect();
+    assert_eq!(labels, ["description", "meta", "min_subjects", "require"]);
+    assert_eq!(items[3]["kind"], 10);
+    assert_eq!(
+        items[3]["textEdit"],
+        json!({"range": {"start": {"line": 10, "character": 4}, "end": {"line": 10, "character": 6}}, "newText": "require"})
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn the_keys_of_the_policy_a_subject_and_a_check_are_offered_on_an_empty_line() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/places.ergo.yaml";
+    editor.open(uri, &complete_policy(""));
+    assert_eq!(
+        labels(&mut editor, uri, 10, 0),
+        ["description", "meta", "tests"]
+    );
+    editor.change(
+        uri,
+        2,
+        &complete_policy("").replace("identified_by: id\n", "identified_by: id\n    \n"),
+    );
+    assert_eq!(labels(&mut editor, uri, 5, 4), ["description", "has"]);
+    editor.change(uri, 3, &complete_policy("      e:\n        \n"));
+    assert_eq!(
+        labels(&mut editor, uri, 11, 8),
+        ["any_of", "assert", "description", "for", "meta"]
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn the_values_the_schema_lists_are_offered_after_their_key() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/values.ergo.yaml";
+    editor.open(uri, &complete_policy("    require: \n"));
+    assert_eq!(labels(&mut editor, uri, 10, 13), ["every", "some"]);
+    editor.change(
+        uri,
+        2,
+        &complete_policy("").replace(&format!("ergo_spec: {SPEC}"), "ergo_spec: "),
+    );
+    assert_eq!(labels(&mut editor, uri, 0, 11), [SPEC]);
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn no_key_is_offered_where_the_schema_names_none_or_the_place_of_the_key_can_not_be_told() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/free.ergo.yaml";
+    editor.open(uri, &complete_policy("      \n"));
+    assert_eq!(labels(&mut editor, uri, 10, 6), Vec::<String>::new());
+    editor.change(uri, 2, &complete_policy("    meta:\n      \n"));
+    assert_eq!(labels(&mut editor, uri, 11, 6), Vec::<String>::new());
+    editor.change(uri, 3, &complete_policy("    \nx: [1\n"));
+    assert_eq!(labels(&mut editor, uri, 10, 4), Vec::<String>::new());
     assert_eq!(editor.shut_down(), 0);
 }

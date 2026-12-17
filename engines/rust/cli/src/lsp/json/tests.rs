@@ -1,4 +1,13 @@
-use super::value_at;
+use super::{key, value_at};
+
+#[test]
+fn a_key_spans_from_its_opening_quote_to_the_end_of_a_scalar_value_at_any_depth() {
+    let text = "{\"d\": \"🍵\", \"r\": {\"c\": \"x is 1\", \"m\": {\"a\": 1}}}";
+    assert_eq!(key(text, &["d"]), Some(1..12));
+    assert_eq!(key(text, &["r", "c"]), Some(20..33));
+    assert_eq!(key(text, &["r", "m"]), Some(35..38));
+    assert_eq!(key(text, &["r", "x"]), None);
+}
 
 #[test]
 fn a_value_spans_where_it_is_written_counted_in_bytes() {

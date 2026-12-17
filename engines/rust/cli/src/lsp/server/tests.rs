@@ -159,7 +159,7 @@ fn opening_a_policy_publishes_its_diagnostics_with_its_version() {
     let reply = only_reply(open(
         &mut server,
         "file:///a.ergo.yaml",
-        "ergo_spec: v0.8\n",
+        "ergo_spec: v0.8\nsubjects: {d: {from: every ds, identified_by: id}}\nrequirements: {r: {subject: d, checks: {c: it.a exists}}}\n",
     ));
     assert_eq!(
         reply,
@@ -197,7 +197,7 @@ fn a_change_publishes_the_diagnostics_of_the_last_full_text() {
         "textDocument/didChange",
         json!({
             "textDocument": {"uri": "file:///a.ergo.json", "version": 9},
-            "contentChanges": [{"text": "{"}, {"text": format!("{{\"ergo_spec\": \"{SPEC}\"}}")}]
+            "contentChanges": [{"text": "{"}, {"text": format!("{{\"ergo_spec\": \"{SPEC}\", \"subjects\": {{\"d\": {{\"from\": \"every ds\", \"identified_by\": \"id\"}}}}, \"requirements\": {{\"r\": {{\"subject\": \"d\", \"checks\": {{\"c\": \"it.a exists\"}}}}}}}}")}]
         }),
     ));
     assert_eq!(reply["params"]["uri"], "file:///a.ergo.json");

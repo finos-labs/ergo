@@ -107,10 +107,6 @@ impl<'a> Lines<'a> {
         }
     }
 
-    pub fn char_range(&self, start: usize, end: usize) -> Range {
-        self.range(self.byte_of_char(start), self.byte_of_char(end))
-    }
-
     pub fn rest_of_line(&self, start: usize) -> Range {
         self.range(start, line_end(self.text, start))
     }

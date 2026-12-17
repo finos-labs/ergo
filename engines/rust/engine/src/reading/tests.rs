@@ -909,7 +909,13 @@ fn the_problems_of_a_parent_belong_to_the_requirement_of_its_child() {
         "requirements": {"r": {"subject": "b", "checks": {"c": "x"}}}
     }));
     let reading = Reading::of(&policy);
-    let problems = reading.problems_of(&policy, &policy.requirements["r"]);
+    let requirement = &policy.requirements["r"];
+    let checks = crate::checks::read_checks(
+        &reading,
+        &crate::sentence_problems::Parsed::default(),
+        requirement,
+    );
+    let problems = reading.problems_of(&policy, requirement, &checks);
     assert!(problems.contains_key("subjects.art.from"));
 }
 
@@ -978,7 +984,17 @@ fn requirement_problems(subjects: Value) -> Problems {
         "subjects": subjects,
         "requirements": {"r": {"subject": "kid", "checks": {"c": "n exists"}}}
     }));
-    Reading::of(&policy).problems_of(&policy, &policy.requirements["r"])
+    let reading = Reading::of(&policy);
+    let requirement = &policy.requirements["r"];
+    reading.problems_of(
+        &policy,
+        requirement,
+        &crate::checks::read_checks(
+            &reading,
+            &crate::sentence_problems::Parsed::default(),
+            requirement,
+        ),
+    )
 }
 
 #[test]

@@ -1,4 +1,4 @@
-use super::completion::Item;
+use super::completion::{Item, Kind};
 use super::diagnostics::Diagnostic;
 use super::place::{Position, Range};
 use ergo_policy_engine::SPEC;
@@ -83,7 +83,11 @@ pub fn items(found: &[Item]) -> Value {
             .map(|item| {
                 json!({
                     "label": item.word,
-                    "kind": 14,
+                    "kind": match item.kind {
+                        Kind::Word => 14,
+                        Kind::Key => 10,
+                        Kind::Value => 12,
+                    },
                     "textEdit": {"range": range(item.range), "newText": item.word}
                 })
             })

@@ -262,3 +262,55 @@ fn a_subject_identified_by_its_x_names_what_an_id_takes_after_its() {
         ["location", "named", "position", "value"]
     );
 }
+
+#[test]
+fn each_check_and_for_line_of_the_policy_is_read_once_and_handed_out_as_it_was_read() {
+    let policy = json!({"requirements": {
+        "r": {"checks": {"c": {"for": "every xs as x", "assert": ["x exists", "x is at lest 2"]}}},
+        "s": {"checks": {"d": "x exists"}}
+    }});
+    let mut parsed = Parsed::of(&policy);
+    let mut checks: Vec<&str> = parsed.checks.keys().copied().collect();
+    checks.sort_unstable();
+    assert_eq!(checks, ["x exists", "x is at lest 2"]);
+    assert_eq!(parsed.fors.keys().collect::<Vec<_>>(), [&"every xs as x"]);
+    parsed.checks.insert("x exists", s::parse_check("y exists"));
+    parsed
+        .fors
+        .insert("every xs as x", s::parse_for("every ys as y"));
+    assert_eq!(parsed.check("x exists"), s::parse_check("y exists"));
+    assert_eq!(
+        parsed.for_line("every xs as x"),
+        s::parse_for("every ys as y")
+    );
+    assert_eq!(parsed.check("z exists"), s::parse_check("z exists"));
+}
+
+#[test]
+fn no_text_of_a_policy_is_read_again_when_the_report_and_the_problems_come_together() {
+    let policy = json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"d": {"from": "ds", "has": {"t": "tests"}, "identified_by": "its position"}},
+        "requirements": {
+            "r": {"subject": "d", "checks": {
+                "line": "approvals is at least 2",
+                "same": "approvals is at least 2",
+                "bad": "approvals is at lest 2",
+                "list": {"assert": ["x exists", "y exists", "x exists"]},
+                "options": {"any_of": {"a": ["x exists"], "b": "y is at lest 1"}},
+                "each": {"for": "each t of d.tests", "assert": "name exists"},
+                "broken": {"for": "each t in", "assert": "name exists"},
+                "dup": {"for": "each t of d.tests", "assert": ["name exists", "ok exists"]}
+            }},
+            "q": {"subject": "d", "checks": {"line": "approvals is at least 2"}}
+        }
+    });
+    FALLBACKS.with(|count| count.set(0));
+    let (_, problems) = crate::report_and_sentence_problems(
+        &json!({"ds": [{"approvals": 3, "tests": [{"name": "a"}]}]}),
+        &policy,
+        &json!({}),
+    );
+    assert!(!problems.as_array().unwrap().is_empty());
+    assert_eq!(FALLBACKS.with(|count| count.get()), 0);
+}
