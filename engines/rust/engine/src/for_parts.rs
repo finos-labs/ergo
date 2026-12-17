@@ -736,7 +736,7 @@ pub fn for_failures(
     if let Some((rest, bound)) = line.looked_up_line(ctx) {
         return for_failures(&rest, said, failed, places, &bound);
     }
-    if line.first_looks_up() || line.reads_no_lookup_root(ctx) {
+    if line.first_looks_up() {
         return Vec::new();
     }
     let (row_cause, row_inputs, message, row) =
