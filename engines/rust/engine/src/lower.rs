@@ -339,10 +339,11 @@ impl Scope {
         let names = key_names(key);
         let refused = || vec![long_key_problem(key)];
         if self.subject.as_deref() == Some(name.as_str()) {
-            if self.item && !self.rooted && names > 1 {
+            let in_clause = (self.item || self.from_line) && !self.rooted;
+            if in_clause && names > 1 {
                 return Err(refused());
             }
-            if self.item && !self.rooted && !rest.is_empty() {
+            if in_clause && !rest.is_empty() {
                 let whole = PartDef {
                     steps: Vec::new(),
                     id: None,
