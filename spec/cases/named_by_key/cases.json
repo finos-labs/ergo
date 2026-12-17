@@ -2862,7 +2862,7 @@
     ]
   },
   {
-    "description": "a key of more than one name from a field or an alias isn't supported yet, on the subject's name with two keys after it in the condition of its own from line",
+    "description": "the subject's name with two keys after it as the key of a named by, in the condition of its own from line, is the whole subject",
     "policy": {
       "ergo_spec": "{{spec}}",
       "subjects": {
@@ -2882,9 +2882,9 @@
     },
     "cases": [
       {
-        "description": "is written wrong and says so under the subject's from, with a thing whose key.z names its v in m",
+        "description": "says the subject can't name a key under the subject's from, with a thing whose key.z names its v in m",
         "rules": [
-          "sentence.path.dynamic.field",
+          "sentence.path.subject.step",
           "sentence.subject.own",
           "written_wrong.row"
         ],
@@ -2921,11 +2921,11 @@
                 "locations": [],
                 "name": "subjects.thing.from",
                 "value": [
-                  "named by thing.key.z: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                  "named by thing: thing is the whole subject, so it can't name a key"
                 ]
               }
             ],
-            "message": "subjects.thing.from: named by thing.key.z: a key of more than one name isn't supported yet, unless it starts at $params or $input",
+            "message": "subjects.thing.from: named by thing: thing is the whole subject, so it can't name a key",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -2936,9 +2936,9 @@
         ]
       },
       {
-        "description": "is written wrong and says so under the subject's from, with a thing that holds no key and no m",
+        "description": "says the subject can't name a key under the subject's from, with a thing that holds no key and no m",
         "rules": [
-          "sentence.path.dynamic.field",
+          "sentence.path.subject.step",
           "sentence.subject.own",
           "written_wrong.row"
         ],
@@ -2969,11 +2969,11 @@
                 "locations": [],
                 "name": "subjects.thing.from",
                 "value": [
-                  "named by thing.key.z: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                  "named by thing: thing is the whole subject, so it can't name a key"
                 ]
               }
             ],
-            "message": "subjects.thing.from: named by thing.key.z: a key of more than one name isn't supported yet, unless it starts at $params or $input",
+            "message": "subjects.thing.from: named by thing: thing is the whole subject, so it can't name a key",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -3241,7 +3241,7 @@
     ]
   },
   {
-    "description": "the subject's name and one key after it as the key of a named by, in the condition of its own from line, read the candidate's field",
+    "description": "the subject's name and one key after it as the key of a named by, in the condition of its own from line, is the whole subject",
     "policy": {
       "ergo_spec": "{{spec}}",
       "subjects": {
@@ -3261,11 +3261,11 @@
     },
     "cases": [
       {
-        "description": "keeps the thing whose z names its v in m and leaves out the one whose z names another value",
+        "description": "says the subject can't name a key under the subject's from, with a thing whose z names its v in m",
         "rules": [
-          "sentence.subject.own",
           "sentence.path.subject.step",
-          "sentence.path.dynamic"
+          "sentence.subject.own",
+          "written_wrong.row"
         ],
         "input": {
           "things": [
@@ -3291,129 +3291,631 @@
         },
         "results": [
           {
-            "cause": "satisfied",
-            "check": "$applies",
-            "inputs": [
-              {
-                "locations": [
-                  "/things/0/m/x"
-                ],
-                "name": "m named by thing.z",
-                "value": 1
-              },
-              {
-                "locations": [
-                  "/things/0/v"
-                ],
-                "name": "v",
-                "value": 1
-              },
-              {
-                "locations": [
-                  "/things/0/z"
-                ],
-                "name": "z",
-                "value": "x"
-              }
-            ],
-            "passed": true,
-            "requirement": "s",
-            "subject": {
-              "id": "b",
-              "type": "thing"
-            }
-          },
-          {
             "cause": "value",
-            "check": "$applies",
-            "failures": [
-              {
-                "cause": "value",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [
-                      "/things/1/m/y"
-                    ],
-                    "name": "m named by thing.z",
-                    "outcome": "usable",
-                    "value": 2
-                  },
-                  {
-                    "locations": [
-                      "/things/1/v"
-                    ],
-                    "name": "v",
-                    "outcome": "usable",
-                    "value": 1
-                  },
-                  {
-                    "locations": [
-                      "/things/1/z"
-                    ],
-                    "name": "z",
-                    "outcome": "usable",
-                    "value": "y"
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/subjects/thing/from"
-                ],
-                "message": "v is 1, and m named by thing.z is 2",
-                "name": "v equals m named by thing.z"
-              }
-            ],
+            "check": "$well_formed",
             "inputs": [
               {
-                "locations": [
-                  "/things/1/m/y"
-                ],
-                "name": "m named by thing.z",
-                "outcome": "usable",
-                "value": 2
-              },
-              {
-                "locations": [
-                  "/things/1/v"
-                ],
-                "name": "v",
-                "outcome": "usable",
+                "locations": [],
+                "name": "count(checks)",
                 "value": 1
               },
               {
-                "locations": [
-                  "/things/1/z"
-                ],
-                "name": "z",
-                "outcome": "usable",
-                "value": "y"
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.thing.from",
+                "value": [
+                  "named by thing: thing is the whole subject, so it can't name a key"
+                ]
               }
             ],
-            "message": "v is 1, and m named by thing.z is 2",
+            "message": "subjects.thing.from: named by thing: thing is the whole subject, so it can't name a key",
             "passed": false,
             "requirement": "s",
             "subject": {
-              "id": "c",
+              "id": null,
               "type": "thing"
             }
-          },
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the subject's name and a key after named by, in a plus in the condition of its own from line, is the whole subject",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things whose v is 1 plus m named by thing.k",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "says the subject can't name a key under the subject's from, with a thing whose v is 1 plus what its k names in m",
+        "rules": [
+          "sentence.path.subject.step",
+          "sentence.subject.own",
+          "written_wrong.row"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "v": 2,
+              "k": "b",
+              "m": {
+                "b": 1
+              },
+              "tvs": [
+                1
+              ],
+              "ts": [
+                {
+                  "m": {
+                    "b": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.thing.from",
+                "value": [
+                  "named by thing: thing is the whole subject, so it can't name a key"
+                ]
+              }
+            ],
+            "message": "subjects.thing.from: named by thing: thing is the whole subject, so it can't name a key",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the subject's name and a key after named by, in the path of a count of in the condition of its own from line, is the whole subject",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things whose count of ts.m named by thing.k is 1",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "says the subject can't name a key under the subject's from, with a thing whose one t holds its k in m",
+        "rules": [
+          "sentence.path.subject.step",
+          "sentence.subject.own",
+          "written_wrong.row"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "v": 2,
+              "k": "b",
+              "m": {
+                "b": 1
+              },
+              "tvs": [
+                1
+              ],
+              "ts": [
+                {
+                  "m": {
+                    "b": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.thing.from",
+                "value": [
+                  "named by thing: thing is the whole subject, so it can't name a key"
+                ]
+              }
+            ],
+            "message": "subjects.thing.from: named by thing: thing is the whole subject, so it can't name a key",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the subject's name and a key after named by, on the right of an every in the condition of its own from line, is the whole subject",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things whose every tvs is m named by thing.k",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "says the subject can't name a key under the subject's from, with a thing whose every tv is what its k names in m",
+        "rules": [
+          "sentence.path.subject.step",
+          "sentence.subject.own",
+          "written_wrong.row"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "v": 2,
+              "k": "b",
+              "m": {
+                "b": 1
+              },
+              "tvs": [
+                1
+              ],
+              "ts": [
+                {
+                  "m": {
+                    "b": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.thing.from",
+                "value": [
+                  "named by thing: thing is the whole subject, so it can't name a key"
+                ]
+              }
+            ],
+            "message": "subjects.thing.from: named by thing: thing is the whole subject, so it can't name a key",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a child subject's own name and a key after named by, in the condition of its own from line, is the whole subject",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "artifact": {
+          "from": "artifacts",
+          "identified_by": "id"
+        },
+        "t": {
+          "from": "every artifact.ts whose id is m named by t.k",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "t",
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "says the child can't name a key under the child's from, with a t whose k names its own id in m",
+        "rules": [
+          "sentence.path.subject.step",
+          "sentence.subject.own",
+          "sentence.subject.chain.parent",
+          "written_wrong.row"
+        ],
+        "input": {
+          "artifacts": [
+            {
+              "id": "a1",
+              "ts": [
+                {
+                  "id": "x",
+                  "k": "b",
+                  "m": {
+                    "b": "x"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.t.from",
+                "value": [
+                  "named by t: t is the whole subject, so it can't name a key"
+                ]
+              }
+            ],
+            "message": "subjects.t.from: named by t: t is the whole subject, so it can't name a key",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a key that holds another named by in the condition of a from line gives one problem, on a subject's own line and on a child's line",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things whose v is m named by m named by $params.k",
+          "identified_by": "id"
+        },
+        "artifact": {
+          "from": "artifacts",
+          "identified_by": "id"
+        },
+        "t": {
+          "from": "every artifact.ts whose id is m named by m named by $params.k",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "params": {
+      "k": "b"
+    },
+    "cases": [
+      {
+        "description": "is written wrong and says so once under each subject's from",
+        "rules": [
+          "sentence.path.dynamic.nested",
+          "written_wrong.row"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "v": 1
+            }
+          ],
+          "artifacts": []
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.thing.from",
+                "value": [
+                  "named by m named by $params.k: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
+              }
+            ],
+            "message": "subjects.thing.from: named by m named by $params.k: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the subject's name and one key in the path of a count of on the left of a whose read the subject's field, in a check, a for item and after and whose",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c1": "count of ts whose count of ws.m named by thing.k is 1 is 1",
+            "c2": {
+              "for": "every ts whose count of ws.m named by thing.k is 1 as t",
+              "assert": "t exists"
+            },
+            "c3": "count of fs whose v is 1 and whose count of ws.m named by thing.k is 1 is 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "passes every check when the thing's k names the m of one w",
+        "rules": [
+          "sentence.path.subject.step",
+          "sentence.resolve.clause"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "k": "b",
+              "ts": [
+                {
+                  "ws": [
+                    {
+                      "m": {
+                        "b": 1
+                      }
+                    }
+                  ]
+                }
+              ],
+              "fs": [
+                {
+                  "v": 1,
+                  "ws": [
+                    {
+                      "m": {
+                        "b": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
           {
             "cause": "satisfied",
-            "check": "c",
+            "check": "c1",
             "inputs": [
               {
                 "locations": [
-                  "/things/0/id"
+                  "/things/0/ts/0"
                 ],
-                "name": "id",
+                "name": "count of ts whose count of ws.m named by thing.k is 1",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/ts/0"
+                ],
+                "name": "ts[]",
+                "value": [
+                  {
+                    "ws": [
+                      {
+                        "m": {
+                          "b": 1
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/k"
+                ],
+                "name": "k",
                 "value": "b"
               }
             ],
             "passed": true,
             "requirement": "s",
             "subject": {
-              "id": "b",
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c2",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ts/0"
+                ],
+                "name": "ts[]",
+                "value": [
+                  {
+                    "ws": [
+                      {
+                        "m": {
+                          "b": 1
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c3",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/fs/0"
+                ],
+                "name": "count of fs whose v is 1 and whose count of ws.m named by thing.k is 1",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/fs/0"
+                ],
+                "name": "fs[]",
+                "value": [
+                  {
+                    "v": 1,
+                    "ws": [
+                      {
+                        "m": {
+                          "b": 1
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/k"
+                ],
+                "name": "k",
+                "value": "b"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
               "type": "thing"
             }
           }

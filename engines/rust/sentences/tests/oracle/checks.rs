@@ -14705,6 +14705,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "count of ts whose count of ws.m named by thing.k is 1 is 1",
+        "count of ts whose count of ws.m named by thing.k is 1 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of fs whose v is 1 and whose count of ws.m named by thing.k is 1 is 1",
+        "count of fs whose v is 1 and whose count of ws.m named by thing.k is 1 is 1",
+        &[],
+        &[],
+    ),
     ("m named by f.key is 1", "m named by f.key is 1", &[], &[]),
     (
         "m named by artifact.k is 1",
@@ -20392,6 +20404,12 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every m named by artifact.k as e",
         "every m named by artifact.k as e",
+        &[],
+        &[],
+    ),
+    (
+        "every ts whose count of ws.m named by thing.k is 1 as t",
+        "every ts whose count of ws.m named by thing.k is 1 as t",
         &[],
         &[],
     ),

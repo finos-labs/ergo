@@ -2295,6 +2295,22 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "things whose v is m named by thing.z",
         "things whose v equals m named by thing.z",
     ),
+    (
+        "things whose v is 1 plus m named by thing.k",
+        "things whose v equals 1 plus m named by thing.k",
+    ),
+    (
+        "things whose count of ts.m named by thing.k is 1",
+        "things whose count of ts.m named by thing.k is 1",
+    ),
+    (
+        "things whose every tvs is m named by thing.k",
+        "things whose every tvs equals m named by thing.k",
+    ),
+    (
+        "every artifact.ts whose id is m named by t.k",
+        "every artifact.ts whose id equals m named by t.k",
+    ),
     ("$input named by $params.j", "$input named by $params.j"),
     ("obj named by $params.a.b", "obj named by $params.a.b"),
     ("obj named by $params.k.v", "obj named by $params.k.v"),
@@ -3222,6 +3238,18 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         "x[$params.a] named by each of $params.ks",
         &[
             "named by $params.a named by each of $params.ks: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "things whose v is m named by m named by $params.k",
+        &[
+            "named by m named by $params.k: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "every artifact.ts whose id is m named by m named by $params.k",
+        &[
+            "named by m named by $params.k: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
         ],
     ),
     (
