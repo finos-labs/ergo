@@ -364,8 +364,8 @@ test_a_key_that_holds_another_named_by_is_one_problem_for_the_key_as_written if 
 	_read(`m named by $params.a named by $params.b named by $params.c is 1`) == {"problems": [`named by $params.a named by $params.b named by $params.c: a key can't hold another "named by": name the first lookup on a for line, like "for: … named by … as x"`]}
 	_read(`m named by cfg.a[$params.b] is 1`) == {"problems": [`named by cfg.a[$params.b]: a key can't hold another "named by": name the first lookup on a for line, like "for: … named by … as x"`]}
 	ergo._for_line(`every m named by $params.a named by $params.b as x`) == {"problems": [`named by $params.a named by $params.b: a key can't hold another "named by": name the first lookup on a for line, like "for: … named by … as x"`]}
-	ergo._from_line(`every x named by $params.a named by $params.b`) == {"problems": [`named by $params.a named by $params.b: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`]}
-	ergo._from_line(`things named by $params.env named by each of $params.ks`) == {"problems": [`named by $params.env named by each of $params.ks: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`]}
+	ergo._from_line(`every x named by $params.a named by $params.b`).problems == [`named by $params.a named by $params.b: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`]
+	ergo._from_line(`things named by $params.env named by each of $params.ks`).problems == [`named by $params.env named by each of $params.ks: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`]
 }
 
 test_a_step_after_a_reference_in_brackets_is_written_wrong if {
@@ -405,7 +405,7 @@ test_a_reference_in_brackets_and_positions_before_named_by_each_of_is_a_key_that
 }
 
 test_a_from_line_key_that_holds_another_named_by_says_named_by_each_of_in_the_key if {
-	ergo._from_line("xs named by k named by j named by each of ys[9]") == {"problems": [`named by k named by j named by each of item 10 of ys: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`]}
+	ergo._from_line("xs named by k named by j named by each of ys[9]").problems == [`named by k named by j named by each of item 10 of ys: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`]
 }
 
 test_a_position_in_brackets_after_a_reference_in_brackets_is_written_wrong if {
@@ -413,7 +413,7 @@ test_a_position_in_brackets_after_a_reference_in_brackets_is_written_wrong if {
 }
 
 test_a_key_that_holds_another_named_by_is_one_problem_even_when_it_starts_with_a_word_of_the_grammar if {
-	ergo._from_line("ys named by empty named by $input.q") == {"problems": [`named by empty named by $input.q: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`]}
+	ergo._from_line("ys named by empty named by $input.q").problems == [`named by empty named by $input.q: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`]
 	ergo._from_line("ys named by empty") == {"problems": ["empty can't be an alias"]}
 }
 

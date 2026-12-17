@@ -672,9 +672,9 @@ _s_has_from(def) if {
 	"from" in object.keys(def)
 }
 
-_s_keyed_id_problem(line) := {"not allowed with \"named by each of\": the key is the id"} if "named_by_each_of" in object.keys(line)
+_s_keyed_id_problem(line) := {"not allowed with \"named by each of\": the key is the id"} if "named_by_each_of" in object.keys(object.get(line, "parsed", line))
 
-_s_keyed_id_problem(line) := set() if not "named_by_each_of" in object.keys(line)
+_s_keyed_id_problem(line) := set() if not "named_by_each_of" in object.keys(object.get(line, "parsed", line))
 
 _s_field_problems(_, def, "from", _, _) := ["not a string"] if {
 	"from" in object.keys(def)
