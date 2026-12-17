@@ -200,12 +200,8 @@ fn read_form(
                             for_ok = false;
                         }
                         for item in &tree.items {
-                            let alias = match item {
-                                s::ForItem::Walk { alias, .. } | s::ForItem::Pick { alias, .. } => {
-                                    alias
-                                }
-                            };
-                            names.push(alias.clone());
+                            let alias = item.alias();
+                            names.push(alias.to_string());
                             for problem in reading.alias_clashes(subject, alias) {
                                 problems.insert(problem);
                                 for_ok = false;

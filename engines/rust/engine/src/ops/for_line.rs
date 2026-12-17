@@ -325,12 +325,14 @@ pub fn lower_for(
     let mut items = Vec::new();
     let mut bound = scope.clone();
     for (at, item) in line.items.iter().enumerate() {
-        let later = line.items[at..].iter().map(|item| match item {
-            s::ForItem::Walk { alias, .. } | s::ForItem::Pick { alias, .. } => alias.as_str(),
-        });
+        let later = line.items[at..].iter().map(s::ForItem::alias);
         let here = bound.clone().with_pending(later);
         let item_scope = here.in_item();
         let (path, whose, alias, how) = match item {
+            s::ForItem::Lookup { alias, .. } => {
+                bound = bound.with_for_alias(alias);
+                continue;
+            }
             s::ForItem::Walk {
                 quantifier,
                 path,
@@ -427,9 +429,7 @@ pub fn lower_for(
         .collect();
     let names = bound.aliases();
     let names: Vec<&str> = names.iter().map(String::as_str).collect();
-    let last_alias = line.items.last().map(|item| match item {
-        s::ForItem::Walk { alias, .. } | s::ForItem::Pick { alias, .. } => alias.clone(),
-    });
+    let last_alias = line.items.last().map(|item| item.alias().to_string());
     let mut sentences = Vec::new();
     for (assertion, place) in assertions.iter().zip(places) {
         match lower::lower_assertion(assertion, &bound) {
