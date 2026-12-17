@@ -499,6 +499,12 @@ fn compare_unfit(check: &Check, reference: &Path, value: &Value) -> bool {
 pub(crate) fn ref_unfit(checks: &[&Check], reference: &Path, value: &Value, ctx: &Ctx) -> bool {
     checks.iter().any(|check| {
         if let Check::For(line) = check {
+            if !value.is_string()
+                && line.first_looks_up()
+                && steps_key(&line.items[0].path, reference)
+            {
+                return true;
+            }
             let inner: Vec<&Check> = line
                 .sentences
                 .iter()
