@@ -126,6 +126,11 @@ test_a_lookup_after_the_first_item_is_refused_beside_an_alias_given_twice if {
 	problems == {"for: a lookup after the first item isn't supported yet", "for: x is given twice"}
 }
 
+test_a_later_lookup_written_wrong_says_only_its_own_problem_as_the_rust_engine_does if {
+	ergo._s_for_problems([], "every xs as x, obj named by x whose v is 1 as o") == {`for: a lookup names one value, so it takes no "whose"`}
+	ergo._s_for_problems([], "every xs as x, obj named by x, if any, as o") == {`for: a lookup names one value, so it takes no "if any"`}
+}
+
 test_a_pick_sorted_by_alphabetically_ignoring_the_words_keeps_the_words_in_its_model if {
 	check := ergo._s_written_check({"for": "first of owners sorted by name alphabetically ignoring case as owner", "assert": "owner exists"})
 	check.items[0].pick == {"at": 1, "from_last": false, "by": ["name"], "alphabetically": true, "ignoring": "case"}
