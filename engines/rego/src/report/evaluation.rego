@@ -93,6 +93,9 @@ _leaf_paths(leaf) := [leaf.path] if {
 _row_inputs(subj, check) := _with_key_fields(subj, check, _check_inputs(subj, check))
 
 _with_key_fields(subj, check, inputs) := inputs if {
+	is_string(check.expression)
+	not _s_may_hold_a_key(check.expression)
+} else := inputs if {
 	count(_key_fields(check)) == 0
 	not _subject_keys_apply(check, inputs)
 } else := [object.union(i, {"ergo/outcome": "unusable" | i.name in _subject_key_names(check); _markable(i)}) | some i in inputs] if count(_key_fields(check)) == 0
@@ -127,8 +130,9 @@ _key_field_twin(x, xs) if {
 }
 
 _subject_keys_apply(check, inputs) if {
-	count([x | some x in inputs; _markable(x)]) > 0
 	_may_hold_subject_keys(check)
+	some x in inputs
+	_markable(x)
 	count(_subject_key_names(check)) > 0
 }
 
@@ -140,6 +144,12 @@ _markable(i) if {
 _subject_key_names(check) := {_fk(seg) | walk(check, [_, seg]); _field_step(seg); _from_root(seg)}
 
 _may_hold_subject_keys(check) if {
+	is_string(check.expression)
+	_s_may_hold_a_key(check.expression)
+}
+
+_may_hold_subject_keys(check) if {
+	not is_string(object.get(check, "expression", null))
 	text := json.marshal(check)
 	some mark in ["\\u0003", "\"root\""]
 	contains(text, mark)
