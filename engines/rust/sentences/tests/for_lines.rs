@@ -313,3 +313,60 @@ fn a_for_line_with_an_unknown_name_reads_and_is_written_wrong() {
     let line = for_line("every items whose k is $z as i");
     assert_eq!(for_problems(&line, &[]), vec!["unknown name $z"]);
 }
+
+#[test]
+fn a_lookup_item_names_one_value_with_a_path_that_ends_with_named_by() {
+    assert_eq!(
+        for_line("obj named by $params.k as o").items,
+        vec![ForItem::Lookup {
+            path: with_steps(key("obj"), vec![named_by(rooted(Start::Params, &["k"]))]),
+            alias: "o".into(),
+            alias_place: Place::default(),
+        }]
+    );
+}
+
+#[test]
+fn a_for_line_may_hold_two_lookups_and_prints_them_as_written() {
+    let line = "statuses named by $params.a as s, s.attestations named by $params.b as att";
+    assert_eq!(for_line(line).items.len(), 2);
+    assert_eq!(printed_for(line), line);
+    assert_eq!(
+        printed_for("every findings as f, $params.limits named by f.severity as limit"),
+        "every findings as f, $params.limits named by f.severity as limit"
+    );
+}
+
+#[test]
+fn a_lookup_takes_no_whose_and_no_if_any() {
+    assert_eq!(
+        for_failure("obj named by $params.k whose v is 1 as o"),
+        vec!["a lookup names one value, so it takes no \"whose\""]
+    );
+    assert_eq!(
+        for_failure("obj named by $params.k, if any, as o"),
+        vec!["a lookup names one value, so it takes no \"if any\""]
+    );
+    assert_eq!(
+        for_failure("every xs as x, obj named by x whose v is 1 as o"),
+        vec!["a lookup names one value, so it takes no \"whose\""]
+    );
+}
+
+#[test]
+fn a_lookup_is_written_with_named_by_and_ends_its_path() {
+    assert_eq!(
+        for_failure("obj[$params.k] as o"),
+        vec!["an item starts with \"every\", \"some\" or a position, like \"last of\""]
+    );
+    assert_eq!(
+        for_failure("obj[$params.k].v as o"),
+        vec![
+            "obj[$params.k].v: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line"
+        ]
+    );
+    assert_eq!(
+        for_failure("obj named by $params.k sorted by v as o"),
+        vec!["an item starts with \"every\", \"some\" or a position, like \"last of\""]
+    );
+}
