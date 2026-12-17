@@ -2049,6 +2049,10 @@
         "s": {
           "subject": "thing",
           "checks": {
+            "bracket_lookup": {
+              "for": "obj[$params.k] as o",
+              "assert": "o is 1"
+            },
             "brackets": {
               "for": "obj[$params.k].v as o",
               "assert": "o is 1"
@@ -2079,7 +2083,7 @@
     },
     "cases": [
       {
-        "description": "is written wrong, with one problem for each check, and a plain path without a lookup stays refused as it was",
+        "description": "is written wrong, with one problem for each check, a lookup in brackets says to write it with named by, and a plain path without a lookup stays refused as it was",
         "rules": [
           "sentence.for.lookup",
           "sentence.for.line",
@@ -2108,12 +2112,19 @@
               {
                 "locations": [],
                 "name": "count(checks)",
-                "value": 6
+                "value": 7
               },
               {
                 "locations": [],
                 "name": "require",
                 "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.bracket_lookup",
+                "value": [
+                  "for: write the lookup with \"named by\", not brackets"
+                ]
               },
               {
                 "locations": [],
@@ -2158,7 +2169,7 @@
                 ]
               }
             ],
-            "message": "checks.brackets: for: obj[$params.k].v: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line; checks.if_any: for: a lookup names one value, so it takes no \"if any\"; checks.nested: for: named by $params.a named by $params.b: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"; checks.plain: for: an item starts with \"every\", \"some\" or a position, like \"last of\"; checks.unknown: for: unknown alias g; checks.whose: for: a lookup names one value, so it takes no \"whose\"",
+            "message": "checks.bracket_lookup: for: write the lookup with \"named by\", not brackets; checks.brackets: for: obj[$params.k].v: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line; checks.if_any: for: a lookup names one value, so it takes no \"if any\"; checks.nested: for: named by $params.a named by $params.b: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"; checks.plain: for: an item starts with \"every\", \"some\" or a position, like \"last of\"; checks.unknown: for: unknown alias g; checks.whose: for: a lookup names one value, so it takes no \"whose\"",
             "passed": false,
             "requirement": "s",
             "subject": {

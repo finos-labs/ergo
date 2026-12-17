@@ -1280,7 +1280,7 @@ Follows from:
 - [written_wrong.what_to_write](#written-wrong): a problem about words that can't go where they are written says what to write when the policy shows a change that keeps what they ask for.
 - [for.pick.sorted_by](semantics.md#for): `alphabetically` orders strings, and without it the order reads numbers and times.
 
-**[sentence.for.lookup]** An item MAY name one value: a path that ends with `named by <key>`, with nothing in front of it, then `as` and an alias. Its alias MUST stand for the one value the lookup finds, and never for each item of it. The key MAY read an earlier item's alias, and a later item MAY read this one. The lookup MUST end the item ([sentence.path.dynamic.end](#paths)), so a `whose` after the key MUST make the check written wrong with `for: a lookup names one value, so it takes no "whose"`, and an `if any` with `for: a lookup names one value, so it takes no "if any"`. A path with no lookup at its end and nothing in front stays as [sentence.for.line](#the-for-line) says, and an item with a position in front picks an item of what the lookup finds ([sentence.for.pick](#the-for-line)).
+**[sentence.for.lookup]** An item MAY name one value: a path that ends with `named by <key>`, with nothing in front of it, then `as` and an alias. Its alias MUST stand for the one value the lookup finds, and never for each item of it. The key MAY read an earlier item's alias, and a later item MAY read this one. The lookup MUST end the item ([sentence.path.dynamic.end](#paths)), so a `whose` after the key MUST make the check written wrong with `for: a lookup names one value, so it takes no "whose"`, and an `if any` with `for: a lookup names one value, so it takes no "if any"`. An item whose lookup is written in brackets MUST make the check written wrong with `for: write the lookup with "named by", not brackets`, though [sentence.path.brackets](#paths) makes brackets the other spelling of `named by` on other lines. A path with no lookup at its end and nothing in front stays as [sentence.for.line](#the-for-line) says, and an item with a position in front picks an item of what the lookup finds ([sentence.for.pick](#the-for-line)).
 
 Follows from:
 
@@ -1288,6 +1288,7 @@ Follows from:
 - [sentence.path.dynamic](#paths), [sentence.path.dynamic.end](#paths): the key is the whole path after `named by`, and the lookup ends the item.
 - [for.lookup](semantics.md#for): what the item reads and how it fails.
 - [for.named_by](semantics.md#for): the key reads an alias given before it.
+- [sentence.path.brackets](#paths): brackets are the other spelling of `named by` elsewhere.
 
 Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 

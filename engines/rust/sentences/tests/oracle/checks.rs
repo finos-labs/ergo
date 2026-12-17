@@ -21399,6 +21399,10 @@ pub const FOR_ERRORS: &[(&str, &[&str])] = &[
             "obj[$params.k].v: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line",
         ],
     ),
+    (
+        "obj[$params.k] as o",
+        &["write the lookup with \"named by\", not brackets"],
+    ),
 ];
 
 pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[

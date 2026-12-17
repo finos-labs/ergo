@@ -289,13 +289,16 @@ _s_dotted_path_text(p) := concat("", [".", t]) if {
 	not startswith(t, ".")
 } else := _s_path_text(p, "left")
 
-_s_pick_shape_problems(parsed) := ((((({_s_distinct_misplaced |
+_s_pick_shape_problems(parsed) := (((((({_s_distinct_misplaced |
 	some item in object.get(parsed, "items", [])
 	"pick" in object.keys(item)
 	object.get(item, "distinct", false) == true
 } | {`an item starts with "every", "some" or a position, like "last of"` |
 	some item in object.get(parsed, "items", [])
 	_s_starts_wrong(item)
+}) | {`write the lookup with "named by", not brackets` |
+	some item in object.get(parsed, "items", [])
+	_s_bracket_lookup(item)
 }) | {`"sorted by" goes after a position, like "last of", not after "every" or "some"` |
 	some item in object.get(parsed, "items", [])
 	"sorted_by" in object.keys(item)
@@ -336,7 +339,7 @@ _s_starts_wrong(item) if {
 	"sorted_by" in object.keys(item)
 }
 
-_s_starts_wrong(item) if {
+_s_bracket_lookup(item) if {
 	_s_lookup_item(item)
 	steps := item.pick.steps
 	last := steps[count(steps) - 1]

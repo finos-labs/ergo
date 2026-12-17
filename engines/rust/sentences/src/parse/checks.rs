@@ -26,6 +26,7 @@ pub(crate) const SORTED_AFTER: &str =
 pub(crate) const IF_ANY_POSITION: &str = "\"if any\" can't go with a position";
 pub(crate) const LOOKUP_WHOSE: &str = "a lookup names one value, so it takes no \"whose\"";
 pub(crate) const LOOKUP_IF_ANY: &str = "a lookup names one value, so it takes no \"if any\"";
+pub(crate) const LOOKUP_BRACKETS: &str = "write the lookup with \"named by\", not brackets";
 
 pub(crate) fn holds_lookup(path: &Path) -> bool {
     path.position.is_none()
@@ -497,10 +498,11 @@ impl Parser {
                                 if if_any {
                                     notes.push(Note::Text(LOOKUP_IF_ANY));
                                 }
-                                if sorted_by.is_some()
-                                    || matches!(path.steps.last(), Some(Step::Brackets(_)))
-                                {
+                                if sorted_by.is_some() {
                                     notes.push(Note::Text(ITEM_START));
+                                }
+                                if matches!(path.steps.last(), Some(Step::Brackets(_))) {
+                                    notes.push(Note::Text(LOOKUP_BRACKETS));
                                 }
                                 if distinct {
                                     notes.push(Note::Text(DISTINCT_PLACE));
