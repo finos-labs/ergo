@@ -27,14 +27,10 @@ _lookup_failed_in(req, check, read, subj, anchor) := row if {
 	row := _lookup_failed_row(req, check, read, subj, anchor) with input as _scope_of(req, subj)
 } else := _lookup_failed_row(req, check, read, subj, anchor)
 
-_lookup_input(check, read) := object.union(_lookup_base_input, {"ergo/names": object.union(
+_lookup_input(check, read) := object.union(input, {"ergo/names": object.union(
 	_bound(_for_names, check.items[0].as, read.value, read.locations[0]),
 	{"$lookups": {"values": {check.items[0].as: read.value}, "ats": {check.items[0].as: read.locations[0]}}},
 )})
-
-default _lookup_base_input := {}
-
-_lookup_base_input := input
 
 _lookup_found_row(req, raw, check, read, subj, anchor) := object.union(row, {"inputs": _lookup_sorted(array.concat(kept, _anchored_all(_tagged(added, check, req, subj), anchor)))}) if {
 	row := _lookup_unmarked(raw)
