@@ -691,28 +691,39 @@ fn sort_key(
 }
 
 impl For {
-    fn unread_lookup(&self, outer: &Ctx) -> (Input, Cause) {
+    fn unread_lookup(&self, outer: &Ctx) -> (Input, Cause, bool) {
         let item = &self.items[0];
         let read = path::read(&item.path, outer);
+        let before = path::read(&self.before_key(), outer);
         let state = match read.outcome {
             crate::path::Outcome::Found => crate::path::Outcome::Unusable,
             _ if self.before_key_unfit(outer) => crate::path::Outcome::Unusable,
+            crate::path::Outcome::Null
+                if read.step_unreadable && before.outcome == crate::path::Outcome::Absent =>
+            {
+                crate::path::Outcome::Absent
+            }
             other => other,
+        };
+        let at = if read.step_unreadable {
+            before.location
+        } else {
+            read.location
         };
         let entry = Input {
             name: crate::name::name(&item.path),
             value: Value::Null,
-            locations: if read.step_unreadable {
-                Vec::new()
-            } else {
-                read.location.iter().map(Location::render).collect()
-            },
+            locations: at.iter().map(Location::render).collect(),
             part: path::part_tag(&item.path, outer).map(|(name, id)| Part { name, id }),
             state,
             null_at: None,
             worked: false,
         };
-        (entry, state.cause().unwrap_or(Cause::Unusable))
+        (
+            entry,
+            state.cause().unwrap_or(Cause::Unusable),
+            !read.step_unreadable,
+        )
     }
 
     fn before_key(&self) -> Path {
@@ -2266,9 +2277,8 @@ impl For {
 
     fn lookup_failed(&self, ctx: &Ctx) -> Run {
         let outer = outer_ctx(ctx);
-        let (entry, cause) = self.unread_lookup(&outer);
+        let (entry, cause, key_read) = self.unread_lookup(&outer);
         let lookup = &self.items[0];
-        let key_read = !entry.locations.is_empty();
         let mut inputs = vec![entry];
         for reference in path::step_refs(&lookup.path) {
             let read = path::read(&reference, &outer);
@@ -2297,29 +2307,30 @@ impl For {
                 path: lookup.path.clone(),
                 missing: false,
             });
-            let mut said = vec![super::message::message(
-                &present,
-                &outer,
-                &super::run(&present, &outer),
-            )];
+            let ran = super::run(&present, &outer);
+            let key_said = super::message::message(&present, &outer, &ran);
             let before = self.before_key();
             let read = path::read(&before, &outer);
-            match read.value {
-                _ if read.outcome.cause() == Some(Cause::Absent) => {
-                    said.push(super::message::root_text(&before, &outer, Cause::Absent));
-                }
+            let before_said = match read.value {
+                _ if read.outcome.cause() == Some(Cause::Absent) => Some((
+                    Cause::Absent,
+                    super::message::root_text(&before, &outer, Cause::Absent),
+                )),
                 Some(value)
                     if read.outcome == crate::path::Outcome::Found && !value.is_object() =>
                 {
-                    said.push(super::message::isnt(
-                        &crate::name::name(&before),
-                        value,
-                        "an object",
-                    ));
+                    Some((
+                        Cause::Unusable,
+                        super::message::isnt(&crate::name::name(&before), value, "an object"),
+                    ))
                 }
-                _ => {}
+                _ => None,
+            };
+            match before_said {
+                Some((worse, text)) if worse < ran.cause => format!("{text}; {key_said}"),
+                Some((_, text)) => format!("{key_said}; {text}"),
+                None => key_said,
             }
-            said.join("; ")
         };
         let clause = Clause::root(&name, cause, text.clone());
         Run {

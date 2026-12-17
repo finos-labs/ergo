@@ -7245,7 +7245,8 @@ fn a_first_lookup_whose_key_reads_says_only_where_its_path_stops_as_an_assert_li
 }
 
 #[test]
-fn a_first_lookup_whose_key_is_missing_says_the_path_before_the_key_isnt_an_object() {
+fn a_first_lookup_whose_key_is_missing_says_first_the_worse_problem_that_the_path_before_the_key_isnt_an_object()
+ {
     let found = row_with(
         "obj named by $params.k as o",
         json!("o.v is 1"),
@@ -7254,7 +7255,7 @@ fn a_first_lookup_whose_key_is_missing_says_the_path_before_the_key_isnt_an_obje
     );
     assert_eq!(
         found["message"],
-        "$params.k is missing; obj is [1], which isn't an object"
+        "obj is [1], which isn't an object; $params.k is missing"
     );
 }
 
