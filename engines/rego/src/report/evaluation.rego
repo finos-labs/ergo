@@ -94,8 +94,8 @@ _row_inputs(subj, check) := _with_key_fields(subj, check, _check_inputs(subj, ch
 
 _with_key_fields(subj, check, inputs) := inputs if {
 	count(_key_fields(check)) == 0
-	count(_subject_key_names(check)) == 0
-} else := [_subject_key_marked(_subject_key_names(check), i) | some i in inputs] if count(_key_fields(check)) == 0
+	not _subject_keys_apply(check, inputs)
+} else := [object.union(i, {"ergo/outcome": "unusable" | i.name in _subject_key_names(check); _markable(i)}) | some i in inputs] if count(_key_fields(check)) == 0
 
 else := [i | some n in sort({x.name | some x in with_keys}); some i in with_keys; i.name == n] if {
 	check.field
@@ -126,13 +126,24 @@ _key_field_twin(x, xs) if {
 	object.remove(y, ["ergo/outcome"]) == x
 }
 
-_subject_key_names(check) := {_fk(seg) | walk(check, [_, seg]); _field_step(seg); _from_root(seg)}
+_subject_keys_apply(check, inputs) if {
+	count([x | some x in inputs; _markable(x)]) > 0
+	_may_hold_subject_keys(check)
+	count(_subject_key_names(check)) > 0
+}
 
-_subject_key_marked(names, i) := object.union(i, {"ergo/outcome": "unusable"}) if {
-	i.name in names
+_markable(i) if {
 	i.value != null
 	not is_string(i.value)
-} else := i
+}
+
+_subject_key_names(check) := {_fk(seg) | walk(check, [_, seg]); _field_step(seg); _from_root(seg)}
+
+_may_hold_subject_keys(check) if {
+	text := json.marshal(check)
+	some mark in ["\\u0003", "\"root\""]
+	contains(text, mark)
+}
 
 _names_path(entry, path) if entry.name == _input_name(path)
 
