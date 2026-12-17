@@ -20944,7 +20944,7 @@ pub const FOR_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "$params.p.\"\" named by k whose $input.i is not empty sorted by .it as x, every \"$s\" as it of",
-        &["an item starts with \"every\", \"some\" or a position, like \"last of\""],
+        &["an item ends with \"as\" and a name, like \"every pull_requests as pr\""],
     ),
     (
         ".\"a.b\" sorted by $params.p.\"é\" as j, item 0 of y as x",
@@ -21307,7 +21307,7 @@ pub const FOR_ERRORS: &[(&str, &[&str])] = &[
     ),
     (
         "x named by kk[\"s t\"] whose days elapsed from ._x-1 to y with 1 sorted by .i as l, first of .\"a.b\"[0] named by $params.k sorted by first of $input.i as l, some $params.p.q._k, if any, as k1",
-        &["an item starts with \"every\", \"some\" or a position, like \"last of\""],
+        &["doesn't parse"],
     ),
     (
         "x.y as i",
@@ -21343,6 +21343,34 @@ pub const FOR_ERRORS: &[(&str, &[&str])] = &[
         "build.config as c",
         &["an item starts with \"every\", \"some\" or a position, like \"last of\""],
     ),
+    (
+        "obj named by cfg.k whose v is 1 as o",
+        &["a lookup names one value, so it takes no \"whose\""],
+    ),
+    (
+        "obj named by cfg.k.z, if any, as o",
+        &["a lookup names one value, so it takes no \"if any\""],
+    ),
+    (
+        "obj[cfg.k].v as o",
+        &[
+            "obj[cfg.k].v: nothing can follow [cfg.k], which looks up a key: name the lookup as a part or on a for line",
+        ],
+    ),
+    (
+        "obj named by $params.k whose v is 1 as o",
+        &["a lookup names one value, so it takes no \"whose\""],
+    ),
+    (
+        "obj named by $params.k, if any, as o",
+        &["a lookup names one value, so it takes no \"if any\""],
+    ),
+    (
+        "obj[$params.k].v as o",
+        &[
+            "obj[$params.k].v: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line",
+        ],
+    ),
 ];
 
 pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
@@ -21360,20 +21388,6 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "every .cov.xs as a, every items as y",
         &["a can't be an alias"],
-    ),
-    (
-        "obj named by cfg.k whose v is 1 as o",
-        &["a lookup names one value, so it takes no \"whose\""],
-    ),
-    (
-        "obj named by cfg.k.z, if any, as o",
-        &["a lookup names one value, so it takes no \"if any\""],
-    ),
-    (
-        "obj[cfg.k].v as o",
-        &[
-            "obj[cfg.k].v: nothing can follow [cfg.k], which looks up a key: name the lookup as a part or on a for line",
-        ],
     ),
     ("some .cov.xs as a", &["a can't be an alias"]),
     ("every xs whose zz is $foo as x", &["unknown name $foo"]),
@@ -21623,20 +21637,6 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         "last of .empty[$params.k][k] as l, every \"$s\"._k as j",
         &[
             ".empty[$params.k][k]: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line",
-        ],
-    ),
-    (
-        "obj named by $params.k whose v is 1 as o",
-        &["a lookup names one value, so it takes no \"whose\""],
-    ),
-    (
-        "obj named by $params.k, if any, as o",
-        &["a lookup names one value, so it takes no \"if any\""],
-    ),
-    (
-        "obj[$params.k].v as o",
-        &[
-            "obj[$params.k].v: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line",
         ],
     ),
     (

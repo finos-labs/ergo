@@ -24,6 +24,20 @@ pub(crate) const ITEM_START: &str =
 pub(crate) const SORTED_AFTER: &str =
     r#""sorted by" goes after a position, like "last of", not after "every" or "some""#;
 pub(crate) const IF_ANY_POSITION: &str = "\"if any\" can't go with a position";
+pub(crate) const LOOKUP_WHOSE: &str = "a lookup names one value, so it takes no \"whose\"";
+pub(crate) const LOOKUP_IF_ANY: &str = "a lookup names one value, so it takes no \"if any\"";
+
+pub(crate) fn holds_lookup(path: &Path) -> bool {
+    path.position.is_none()
+        && path
+            .steps
+            .iter()
+            .any(|step| matches!(step, Step::NamedBy(_) | Step::Brackets(_)))
+}
+
+pub(crate) fn ends_with_named_by(path: &Path) -> bool {
+    matches!(path.steps.last(), Some(Step::NamedBy(_)))
+}
 pub(crate) const DISTINCT_PLACE: &str =
     "\"distinct\" goes after \"every\", \"some\", \"count of\" or \"sum of\"";
 
@@ -442,6 +456,18 @@ impl Parser {
                 }
             }
         }
+        for (path, m) in self.plain_path(i, Side::Left) {
+            if ends_with_named_by(&path)
+                && let Some((alias, alias_place, end)) = self.alias_after(m)
+            {
+                let item = ForItem::Lookup {
+                    path,
+                    alias,
+                    alias_place,
+                };
+                out.push(((item, Vec::new()), end));
+            }
+        }
         out
     }
 
@@ -463,6 +489,30 @@ impl Parser {
                                 continue;
                             };
                             let mut notes = Vec::new();
+                            if quantifier.is_none() && holds_lookup(&path) {
+                                if whose.is_some() {
+                                    notes.push(Note::Text(LOOKUP_WHOSE));
+                                    notes.push(Note::Hidden(whose.clone()));
+                                }
+                                if if_any {
+                                    notes.push(Note::Text(LOOKUP_IF_ANY));
+                                }
+                                if sorted_by.is_some()
+                                    || matches!(path.steps.last(), Some(Step::Brackets(_)))
+                                {
+                                    notes.push(Note::Text(ITEM_START));
+                                }
+                                if distinct {
+                                    notes.push(Note::Text(DISTINCT_PLACE));
+                                }
+                                let item = ForItem::Lookup {
+                                    path: path.clone(),
+                                    alias,
+                                    alias_place,
+                                };
+                                out.push(((item, notes), end));
+                                continue;
+                            }
                             let item = match (quantifier, sorted_by.clone()) {
                                 (Some(quantifier), None) => ForItem::Walk {
                                     quantifier,

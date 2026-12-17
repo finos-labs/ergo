@@ -432,6 +432,17 @@ fn starts_with_item_word(text: &str) -> bool {
         .any(|word| text.starts_with(word))
 }
 
+fn looks_like_lookup(text: &str) -> bool {
+    let named_by = text.match_indices(" named ").any(|(at, word)| {
+        let rest = text[at + word.len()..].trim_start_matches(' ');
+        rest == "by" || rest.starts_with("by ")
+    });
+    let reference = text.match_indices('[').any(|(at, _)| {
+        text[at + 1..].starts_with(|c: char| !c.is_ascii_digit() && c != '"' && c != '\'')
+    });
+    named_by || reference
+}
+
 fn for_messages(text: &str) -> Vec<String> {
     let parser = Parser::new(text, true);
     if let Some((line, _)) = parser.read_for(usize::MAX)
@@ -439,7 +450,7 @@ fn for_messages(text: &str) -> Vec<String> {
     {
         return vec!["a for line holds two items at most".to_string()];
     }
-    if !starts_with_item_word(text) {
+    if !starts_with_item_word(text) && !looks_like_lookup(text) {
         return vec![parse::ITEM_START.to_string()];
     }
     if !ends_with_as_name(text) {
