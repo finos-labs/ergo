@@ -3866,6 +3866,13 @@
                     ]
                   }
                 ]
+              },
+              {
+                "locations": [
+                  "/things/0/k"
+                ],
+                "name": "k",
+                "value": "b"
               }
             ],
             "passed": true,
