@@ -7236,7 +7236,6 @@ fn a_first_lookup_whose_key_cant_be_read_says_what_the_same_path_says_on_an_asse
 fn a_lookup_after_the_first_item_of_a_for_line_is_written_wrong() {
     for line in [
         "every ys as y, $params.q named by y as o",
-        "some ys as y, xs named by y.k as o",
         "xs named by $params.k as s, s named by $params.b as o",
     ] {
         assert_eq!(
@@ -7245,6 +7244,17 @@ fn a_lookup_after_the_first_item_of_a_for_line_is_written_wrong() {
             "{line}"
         );
     }
+}
+
+#[test]
+fn a_lookup_after_the_first_item_still_says_the_other_problems_of_its_path() {
+    assert_eq!(
+        problems("some ys as y, xs named by y.k as o"),
+        json!([
+            "for: a lookup after the first item isn't supported yet",
+            "for: named by y.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+        ])
+    );
 }
 
 #[test]
