@@ -7239,3 +7239,37 @@ fn a_later_lookup_on_params_that_are_not_given_says_the_params_once_before_any_i
     assert_eq!(found["message"], "$params.q is missing");
     assert!(found["failed_items"].as_array().is_none_or(Vec::is_empty));
 }
+
+#[test]
+fn a_first_lookup_whose_key_cant_be_read_says_what_the_same_path_says_on_an_assert_line() {
+    for (subject, params) in [
+        (json!({"obj": null}), json!({})),
+        (json!({"obj": {}}), json!({"a": null})),
+        (json!({}), json!({"k": 3})),
+    ] {
+        let line = if params.get("a").is_some() {
+            "obj named by $params.a.b as o"
+        } else {
+            "obj named by $params.k as o"
+        };
+        let plain = line.trim_end_matches(" as o").to_string() + " exists";
+        let policy = json!({
+            "ergo_spec": SPEC,
+            "subjects": {"thing": {"from": "things", "identified_by": "id"}},
+            "requirements": {"r": {"subject": "thing", "checks": {"c": plain}}}
+        });
+        let mut one = subject.clone();
+        one["id"] = json!(1);
+        let input = json!({"things": [one]});
+        let report = crate::report::keeping_stash(|| crate::report(&input, &policy, &params));
+        let wanted = report["results"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row["check"] == "c")
+            .unwrap()["message"]
+            .clone();
+        let found = row_with(line, json!("o.v is 1"), subject.clone(), params.clone());
+        assert_eq!(found["message"], wanted, "{subject} {params}");
+    }
+}
