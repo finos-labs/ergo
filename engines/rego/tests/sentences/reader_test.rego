@@ -133,6 +133,19 @@ test_a_phrase_lists_its_longer_wording_first_because_finding_a_phrase_never_goes
 
 test_the_phrase_table_has_no_more_entries_than_opas_wasm_regex_cache_takes_in_a_report_of_hundreds_of_patterns if count(ergo._s_patterns.phrases) == 29
 
+test_a_line_with_a_key_uses_the_regular_expressions_of_a_line_without_one_so_a_report_stays_within_opas_wasm_regex_cache if {
+	plain := ergo._s_patterns_for(`x is 1`)
+	keyed := ergo._s_patterns_for(`x named by k is 1`)
+	ignoring := ergo._s_patterns_for(`x is "a" ignoring case`)
+	keyed_ignoring := ergo._s_patterns_for(`x[k] is "a" ignoring case`)
+	_regexes(keyed) == _regexes(plain)
+	_regexes(keyed_ignoring) == _regexes(ignoring)
+	_regexes(ergo._s_kept_patterns_for(keyed)) == _regexes(ergo._s_kept_patterns_for(plain))
+	_regexes(ergo._s_kept_patterns_for(keyed_ignoring)) == _regexes(ergo._s_kept_patterns_for(ignoring))
+}
+
+_regexes(set) := {v | walk(object.remove(set, ["pieces"]), [_, v]); is_string(v)}
+
 test_only_a_line_with_named_or_a_bracket_reads_a_key_a_bracket_or_a_position_in_words_in_a_key_or_looks_for_their_problems_so_the_other_lines_cost_less_in_wasm if {
 	not contains(ergo._s_patterns.pieces.step, "named")
 	not contains(ergo._s_patterns.pieces.step, `\[(?:`)
