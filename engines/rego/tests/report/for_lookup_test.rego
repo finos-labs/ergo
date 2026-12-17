@@ -34,3 +34,10 @@ test_a_first_lookup_keeps_no_count_or_sum_read_through_its_alias if {
 	not ergo._lookup_kept("sum of limit.xs", "limit", set())
 	ergo._lookup_kept("count of limits.xs", "limit", set())
 }
+
+test_a_first_lookup_reads_a_parent_subjects_field_as_an_assert_line_does if {
+	path := ["$build", "cfg", {"ref": ["$$params", "env"]}]
+	read := ergo._lookup_read_in({}, {"n": 3}, path) with data.ergo_parent as {"build": {"cfg": {"prod": {"min": 2}}}} with data.ergo_params as {"env": "prod"}
+	read.cause == "satisfied"
+	read.value == {"min": 2}
+}
