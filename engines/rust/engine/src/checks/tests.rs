@@ -826,3 +826,24 @@ fn an_input_list_after_is_in_ignoring_case_with_a_bad_item_is_unfit_in_a_walk() 
         assert_eq!(input_unfit(&[&check], &input, &ctx), unfit, "{list}");
     }
 }
+
+#[test]
+fn a_key_the_subjects_name_and_a_field_give_in_a_whose_is_unfit_when_it_isnt_text() {
+    for sentence in [
+        "count of tests whose m named by t.k is 1 is 1",
+        "every tests whose m named by t.k is 1, if any, exists",
+    ] {
+        let check = first_check(one(json!({ "c": sentence })));
+        for (key, unfit) in [(json!(3), true), (json!("x"), false)] {
+            let subject = json!({"k": key, "tests": [{"m": {"x": 1}}]});
+            let params = json!({});
+            let ctx = ctx_of(&subject, &params);
+            let input = found_input("k", &key);
+            assert_eq!(
+                input_unfit(&[&check], &input, &ctx),
+                unfit,
+                "{sentence} {key}"
+            );
+        }
+    }
+}
