@@ -7374,3 +7374,24 @@ fn a_later_lookup_that_finds_nothing_leaves_its_requirement_not_met() {
         .collect();
     assert_eq!(rows, [("$well_formed", false)]);
 }
+
+#[test]
+fn a_first_lookup_whose_key_from_a_field_is_read_where_the_path_before_it_is_missing_says_what_an_assert_line_says()
+ {
+    for subject in [json!({}), json!({"z": 3}), json!({"z": null})] {
+        let wanted = plain_row("obj named by z is 1", subject.clone(), json!({}));
+        let found = row_with(
+            "obj named by z as o",
+            json!("o.v is 1"),
+            subject.clone(),
+            json!({}),
+        );
+        assert_eq!(found["cause"], wanted["cause"], "{subject}");
+        assert_eq!(found["message"], wanted["message"], "{subject}");
+        assert_eq!(
+            locations_of(&found, "obj named by z"),
+            locations_of(&wanted, "obj named by z"),
+            "{subject}"
+        );
+    }
+}
