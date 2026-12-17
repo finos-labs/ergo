@@ -938,3 +938,34 @@ fn for_failures_orders_the_clauses_of_the_row_once() {
     let orderings = clause::ORDERED.with(|seen| seen.take());
     assert_eq!(orderings.iter().filter(|at| **at == row).count(), 1);
 }
+
+#[test]
+fn a_first_lookup_alone_on_its_line_puts_the_items_a_sentence_walks_under_the_sentence() {
+    let subject = json!({"obj": {"b": {"xs": [5], "v": 3}}, "ys": [{"v": 3, "n": 2}]});
+    let params = json!({"k": "b"});
+    let line = "obj named by $params.k as o";
+    for quantifier in ["some", "every"] {
+        assert_eq!(
+            entries(
+                line,
+                json!(format!("{quantifier} o.xs is 2")),
+                subject.clone(),
+                params.clone()
+            ),
+            [
+                format!("assertion {quantifier} o.xs is 2 [value] \"\" ()"),
+                "  item item 1 of o.xs [value] \"item 1 of o.xs is 5\" (\"o.xs[0]\" \"usable\")"
+                    .to_string(),
+            ]
+        );
+    }
+    assert_eq!(
+        entries(
+            line,
+            json!("every ys whose v equals o.v is 1"),
+            subject,
+            params
+        )[0],
+        "assertion every ys whose v equals o.v is 1 [unusable] \"\" (\"o.v\" \"usable\")"
+    );
+}
