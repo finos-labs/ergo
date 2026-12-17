@@ -684,6 +684,18 @@ fn a_param_a_for_line_sentence_compares_as_a_number_is_unfit_when_it_holds_text(
 }
 
 #[test]
+fn a_param_a_for_lookup_reads_as_its_key_is_unfit_when_it_isnt_text() {
+    let check = first_check(one(
+        json!({"c": {"for": "obj named by $params.k as o", "assert": "o.v is 1"}}),
+    ));
+    let subject = json!({"obj": {"b": {"v": 1}}});
+    let params = json!({"k": 3});
+    let ctx = ctx_of(&subject, &params);
+    assert!(ref_unfit(&[&check], &param("k"), &json!(3), &ctx));
+    assert!(!ref_unfit(&[&check], &param("k"), &json!("b"), &ctx));
+}
+
+#[test]
 fn a_param_a_for_line_sentence_looks_in_is_unfit_when_it_isnt_a_list() {
     let check = first_check(one(
         json!({"c": {"for": "every xs as m", "assert": "m.v is in $params.q"}}),
