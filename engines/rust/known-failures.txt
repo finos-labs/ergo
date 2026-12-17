@@ -342,10 +342,10 @@ for_lookup / a lookup read through the alias of an earlier item names the value 
 for_lookup / a lookup read through the alias of an earlier item names the value of each item / fails as value for the finding over the days of its own entry, and names the item and limit.days
 for_lookup / a lookup read through the alias of an earlier item names the value of each item / fails as value on an empty findings, as an every does, and reads no lookup
 for_lookup / a lookup read through the alias of an earlier item names the value of each item / passes when every finding is within the days of the entry its severity names
-for_lookup / a lookup whose params hold no limits / fails as absent when $params.limits is missing, once, before any finding
+for_lookup / a lookup whose params hold no limits / fails as absent for each finding when $params.limits is missing, since the lookup reads its key from the finding
 for_lookup / a position in front of a lookup stays a pick of the list the lookup finds / a position in front picks the first item of the list the lookup finds, and passes when its v is 1
 for_lookup / a position in front of a lookup stays a pick of the list the lookup finds / a position in front picks the first item, and fails as value when its v is 2, whatever the others hold
-for_lookup / params that are not given, read through the lookup of a for line / read as missing params, as they are everywhere else: a key from $params is said once, before any item, and the whole params are read for each item
+for_lookup / params that are not given, read through the lookup of a for line / read as missing params, as they are everywhere else: the lookup reads its key from m, so it is read with each item, through $params.q as through the whole params
 for_lookup / a lookup after the first item of a for line / fails as absent when the lookup finds nothing, so a check never passes because it has no item
 ignoring / a field of the subject after contains ignoring case that isn't text, beside a for line's list that can't be read / fails as unusable and says the field and the list
 in / a count of or a sum of that is on both sides of a comparison is named once when its list is missing or null / says the list is missing once

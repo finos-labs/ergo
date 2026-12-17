@@ -723,7 +723,7 @@
     "params": {},
     "cases": [
       {
-        "description": "fails as absent when $params.limits is missing, once, before any finding",
+        "description": "fails as absent for each finding when $params.limits is missing, since the lookup reads its key from the finding",
         "rules": [
           "sentence.for.lookup",
           "for.lookup",
@@ -732,7 +732,7 @@
           "path.ref_step",
           "path.absent",
           "for.roots",
-          "for.roots.phrases",
+          "for.roots.item_names",
           "for.lookup.failures"
         ],
         "input": {
@@ -752,8 +752,49 @@
           {
             "cause": "absent",
             "check": "c",
-            "failures": [],
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.limits named by f.severity",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/findings/0/severity"
+                    ],
+                    "name": "f.severity",
+                    "outcome": "usable",
+                    "value": "high"
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "message": "$params.limits named by f.severity is missing",
+                "name": "item 1 of findings",
+                "value": {
+                  "severity": "high",
+                  "age": 5
+                }
+              }
+            ],
             "inputs": [
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.limits named by f.severity",
+                "outcome": "absent",
+                "value": null
+              },
               {
                 "locations": [
                   "/things/0/findings/0"
@@ -766,23 +807,9 @@
                     "age": 5
                   }
                 ]
-              },
-              {
-                "locations": [
-                  "$params:"
-                ],
-                "name": "$params.limits",
-                "outcome": "absent",
-                "value": null
-              },
-              {
-                "locations": [],
-                "name": "$params.limits named by f.severity",
-                "outcome": "absent",
-                "value": null
               }
             ],
-            "message": "$params.limits is missing",
+            "message": "item 1 of findings: $params.limits named by f.severity is missing",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -2163,13 +2190,13 @@
     },
     "cases": [
       {
-        "description": "read as missing params, as they are everywhere else: a key from $params is said once, before any item, and the whole params are read for each item",
+        "description": "read as missing params, as they are everywhere else: the lookup reads its key from m, so it is read with each item, through $params.q as through the whole params",
         "rules": [
           "sentence.for.lookup",
           "sentence.path.dynamic.end",
           "path.start",
           "for.roots",
-          "for.roots.phrases",
+          "for.roots.item_names",
           "for.lookup",
           "for.lookup.failures",
           "for.failed_items",
@@ -2189,18 +2216,42 @@
           {
             "cause": "absent",
             "check": "field",
-            "failures": [],
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.q named by m",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/xs/0"
+                    ],
+                    "name": "m",
+                    "outcome": "usable",
+                    "value": "a"
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/prs/0/xs/0"
+                ],
+                "message": "$params.q named by m is missing",
+                "name": "item 1 of xs",
+                "value": "a"
+              }
+            ],
             "inputs": [
               {
                 "locations": [
                   "$params:"
                 ],
-                "name": "$params.q",
-                "outcome": "absent",
-                "value": null
-              },
-              {
-                "locations": [],
                 "name": "$params.q named by m",
                 "outcome": "absent",
                 "value": null
@@ -2216,7 +2267,7 @@
                 ]
               }
             ],
-            "message": "$params.q is missing",
+            "message": "item 1 of xs: $params.q named by m is missing",
             "passed": false,
             "requirement": "r",
             "subject": {
