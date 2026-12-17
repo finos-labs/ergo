@@ -952,6 +952,7 @@ _s_for_later_lookup_written(ftext) := {concat("", ["for: ", u]) | some u in _s_f
 	count(pieces) == 2
 	items := [_s_for_item_of(a, pat) | some a in pieces]
 	count(items) == 2
+	_s_pick_shape_problems({"items": items}) == set()
 } else := set()
 
 _s_for_line_unsupported(lines, ftext) := {concat("", ["for: ", u]) | some u in _s_for_unsupported(fl, [])} | _s_lines_problems(lines) if {
