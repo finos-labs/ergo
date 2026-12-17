@@ -25,6 +25,13 @@ test_a_lookup_read_whose_key_is_a_field_of_the_subject_fails_as_that_field_does 
 	ergo._lookup_read({"severity": "high"}, path).value == 1 with data.ergo_params as {"limits": {"high": 1}}
 }
 
+test_a_lookup_read_fails_as_the_path_before_its_key_does_before_it_reads_the_key if {
+	path := ["$$params", "m", {"named_by_field": "k"}]
+	ergo._lookup_read({"k": 3}, path) == {"cause": "absent", "value": null, "locations": ["$params:"]} with data.ergo_params as {}
+	ergo._lookup_read({"k": 3}, _obj_by_k).cause == "absent" with data.ergo_params as {"k": 3}
+	ergo._lookup_read({"k": 3, "obj": {}}, _obj_by_k).cause == "unusable" with data.ergo_params as {"k": 3}
+}
+
 test_a_lookup_read_fails_as_null_when_the_entry_is_null if {
 	ergo._lookup_read({"obj": {"b": null}}, _obj_by_k).cause == "null" with data.ergo_params as {"k": "b"}
 }
