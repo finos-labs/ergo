@@ -80,7 +80,7 @@ _lookup_failed_row(check, read, subj, anchor) := {
 	read.cause != "satisfied"
 	ins := array.concat(
 		[{"name": _input_name(lookup.path), "value": null, "locations": read.locations, "outcome": read.cause}],
-		array.concat(_lookup_key_inputs(lookup.path), [_lookup_shown(i, false) | some i in _lookup_field_inputs(subj, lookup.path)]),
+		array.concat(_lookup_key_inputs(lookup.path), [object.union(i, {"outcome": _lookup_field_outcome(subj, i.name)}) | some i in _lookup_field_inputs(subj, lookup.path)]),
 	)
 }
 
@@ -120,3 +120,7 @@ _lookup_key_outcome(r) := "unusable" if {
 } else := _outcome_word(_ref_state(r))
 
 _lookup_sorted(ins) := [t[2] | some t in sort({[trim_prefix(i.name, "$"), i.locations, i] | some i in ins})]
+
+_lookup_field_outcome(subj, f) := s if s := _lookup_step_flaw(subj, {"named_by_field": f})
+
+else := "usable"

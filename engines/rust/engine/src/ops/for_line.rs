@@ -2304,6 +2304,7 @@ impl For {
         let cands = self.looked_up(0, &outer);
         let cause = cands.unreadable.unwrap_or(Cause::Unusable);
         let lookup = &self.items[0];
+        let key_read = !cands.list.locations.is_empty();
         let mut inputs = vec![cands.list];
         for reference in path::step_refs(&lookup.path) {
             let read = path::read(&reference, &outer);
@@ -2324,8 +2325,35 @@ impl For {
             });
         }
         inputs.extend(super::field_inputs(&lookup.path, ctx));
-        let text = super::message::root_text(&lookup.path, &outer, cause);
-        let clause = Clause::root(&crate::name::name(&lookup.path), cause, text.clone());
+        let name = crate::name::name(&lookup.path);
+        let text = if cause == Cause::Absent && key_read {
+            format!("{name} is missing")
+        } else {
+            let present = Check::Present(super::present::Present {
+                path: lookup.path.clone(),
+                missing: false,
+            });
+            let mut said = vec![super::message::message(
+                &present,
+                &outer,
+                &super::run(&present, &outer),
+            )];
+            let at = lookup
+                .path
+                .steps
+                .iter()
+                .position(|step| matches!(step, Step::Field(_) | Step::Ref(_)))
+                .unwrap_or(lookup.path.steps.len());
+            let before = Path {
+                start: lookup.path.start.clone(),
+                steps: lookup.path.steps[..at].to_vec(),
+            };
+            if path::read(&before, &outer).outcome.cause() == Some(Cause::Absent) {
+                said.push(super::message::root_text(&before, &outer, Cause::Absent));
+            }
+            said.join("; ")
+        };
+        let clause = Clause::root(&name, cause, text.clone());
         Run {
             verdict: Verdict { cause, inputs },
             failed_items: Vec::new(),
