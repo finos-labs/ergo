@@ -317,6 +317,14 @@ test_a_named_by_key_that_is_the_first_alias_in_the_second_lines_whose_is_read_fo
 	}
 }
 
+test_a_first_alias_key_is_said_under_the_second_lines_item_when_its_whose_filters_it_out_but_cant_decide_on_the_key if {
+	check := ergo._s_written_check({"for": "every xs as x, every es whose zz is 2 and whose zz is m named by x, if any, as e", "assert": "e.v is 1"})
+	subj := {"xs": [3], "es": [{"zz": 1}]}
+	names := {"ergo/subject": subj, "$at": {"names": {}}}
+	ergo._for_second_roots(check, subj) == [] with input as {"ergo/names": names}
+	ergo._for_said(ergo._for_row(check, subj)).message == "item 1 of xs: item 1 of es: x is 3, which isn't text" with input as {"ergo/names": names}
+}
+
 test_a_tally_root_a_key_names_in_the_lines_own_whose_is_said_once_and_under_no_item if {
 	check := ergo._s_written_check({"for": "every xs whose n is at least count of member of $params.m named by $params.k, if any, as x", "assert": "x.n exists"})
 	every xs in [[], [{"n": 5}, {"n": 1}]] {

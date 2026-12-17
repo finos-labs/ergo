@@ -337,6 +337,12 @@ test_an_items_object_a_param_key_cant_be_read_from_is_a_cause_only_when_every_ot
 	ergo._item_key_bases(w, {}) == {"absent"} with data.ergo_params as {"v": 1}
 }
 
+test_a_key_read_from_the_input_on_the_other_side_of_the_whose_leaves_an_items_object_a_param_key_cant_be_read_from_a_cause if {
+	w := ergo._s_written_check("count of xs whose m named by $params.k equals $input.n named by $params.j is 1").left.whose[0]
+	ergo._item_key_bases(w, {"m": null}) == {"null"} with data.ergo_params as {"j": "a"}
+	ergo._item_key_bases(w, {}) == {"absent"} with data.ergo_params as {"j": "a"}
+}
+
 test_a_position_after_the_subjects_name_is_unread_when_the_subject_isnt_a_list_or_its_item_isnt_text if {
 	c := {"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "\u0003pr\u0003\u00040"}]}
 	every pair in [[["a"], []], [{"a": 1}, [["pr", {"a": 1}]]], ["a", [["pr", "a"]]], [[3], [["item 1 of pr", 3]]], [[null], [["item 1 of pr", null]]], [[], [["item 1 of pr", ergo._absent]]]] {
