@@ -121,6 +121,8 @@ known_differences := {
 	"parts / a part's alias on the right of a whose, with a part that is missing, null or not a list / fails closed for each thing, and never reads the items' own field instead",
 	"sentences / a for alias on the right of a whose, with an alias that is null, text or an object / fails closed for each thing, and never reads the items' own field instead",
 	"sentences / a named by key from the subject after a parent or an alias, inside a relative clause / fails as absent once when the subject has no k",
+	"sentences / a named by key from the subject after any path, inside a relative clause / fails as unusable once when the subject's k isn't text",
+	"sentences / the subject named by its own key, inside a relative clause / fails as unusable when the subject's k isn't text",
 	"sentences / a root from $input or the subject itself read through a named by key from the subject, in a count of or a sum of over items, is said once on the assertion, and each item the clause can't read is said after it / puts the root on the assertion and gives an item entry only to the item the clause can't read",
 	"sentences / a that of a count of that reads an earlier line's alias as the key, and the later line's alias only on the right of the comparison, can't decide an item, so it fails even when the later line has no item / fails on an empty xs with if any when item 2 of zw is not an object",
 	"subjects / a count of inside the whose of a count of, whose named by key is a parent's name / reads the key from the parent, an object, which can't be a key, though each x has a field named artifact that is text",

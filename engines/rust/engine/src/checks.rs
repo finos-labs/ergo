@@ -557,7 +557,12 @@ fn field_key_unfit(checks: &[&Check], input: &crate::ops::Input) -> bool {
             .flat_map(|path| path.steps.iter())
             .any(|step| {
                 matches!(step, crate::path::Step::Field(key)
-                    if reads_the_subject(&key.start) && crate::name::name(key) == input.name)
+                    if reads_the_subject(&key.start) && crate::name::name(key) == input.name
+                        || crate::path::names_the_subject(&key.start)
+                            && crate::name::name(&crate::path::Path {
+                                start: crate::path::Start::Subject,
+                                steps: key.steps.clone(),
+                            }) == input.name)
             })
 }
 
