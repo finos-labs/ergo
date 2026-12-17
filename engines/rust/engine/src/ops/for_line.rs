@@ -333,8 +333,11 @@ pub fn lower_for(
         let here = bound.clone().with_pending(later);
         let item_scope = here.in_item();
         let (path, whose, alias, how) = match item {
-            s::ForItem::Lookup { .. } if at > 0 => {
+            s::ForItem::Lookup { path, .. } if at > 0 => {
                 problems.push(LATER_LOOKUP.to_string());
+                if let Err(found) = here.path(path) {
+                    problems.extend(found);
+                }
                 bound = bound.with_for_alias(item.alias());
                 continue;
             }
