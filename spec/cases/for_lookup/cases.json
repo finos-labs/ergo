@@ -1942,22 +1942,37 @@
             "failures": [
               {
                 "cause": "value",
-                "failures": [],
-                "inputs": [
+                "failures": [
                   {
-                    "locations": [
-                      "/things/0/objs/g/0/v"
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/objs/g/0/v"
+                        ],
+                        "name": "o.v",
+                        "outcome": "usable",
+                        "value": 2
+                      }
                     ],
-                    "name": "o.v",
-                    "outcome": "usable",
-                    "value": 2
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/objs/g/0"
+                    ],
+                    "message": "o.v is 2",
+                    "name": "item 1 of objs named by $params.k",
+                    "value": {
+                      "v": 2
+                    }
                   }
                 ],
+                "inputs": [],
                 "kind": "assertion",
                 "locations": [
                   "$policy:/requirements/s/checks/c/assert"
                 ],
-                "message": "o.v is 2",
+                "message": "",
                 "name": "o.v is 1"
               }
             ],
@@ -1973,7 +1988,7 @@
                 }
               }
             ],
-            "message": "o.v is 2",
+            "message": "item 1 of objs named by $params.k: o.v is 2",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -2148,7 +2163,7 @@
     },
     "cases": [
       {
-        "description": "read as missing params, as they are everywhere else, so the root is said once and no item reads the key",
+        "description": "read as missing params, as they are everywhere else: a key from $params is said once, before any item, and the whole params are read for each item",
         "rules": [
           "sentence.for.lookup",
           "sentence.path.dynamic.end",
@@ -2156,7 +2171,9 @@
           "for.roots",
           "for.roots.phrases",
           "for.lookup",
-          "for.lookup.failures"
+          "for.lookup.failures",
+          "for.failed_items",
+          "for.second_failures"
         ],
         "input": {
           "prs": [
@@ -2210,18 +2227,42 @@
           {
             "cause": "absent",
             "check": "whole",
-            "failures": [],
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params named by m",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/xs/0"
+                    ],
+                    "name": "m",
+                    "outcome": "usable",
+                    "value": "a"
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/prs/0/xs/0"
+                ],
+                "message": "$params named by m is missing",
+                "name": "item 1 of xs",
+                "value": "a"
+              }
+            ],
             "inputs": [
               {
                 "locations": [
                   "$params:"
                 ],
-                "name": "$params",
-                "outcome": "absent",
-                "value": null
-              },
-              {
-                "locations": [],
                 "name": "$params named by m",
                 "outcome": "absent",
                 "value": null
@@ -2237,12 +2278,654 @@
                 ]
               }
             ],
-            "message": "$params is missing",
+            "message": "item 1 of xs: $params named by m is missing",
             "passed": false,
             "requirement": "r",
             "subject": {
               "id": "p0",
               "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a first lookup reads a field of a parent subject, as the same path does on an assert line",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        },
+        "art": {
+          "from": "every build.arts",
+          "identified_by": "name"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "art",
+          "checks": {
+            "c": {
+              "for": "build.cfg named by $params.env as c",
+              "assert": "n is at least c.min"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "env": "prod"
+    },
+    "cases": [
+      {
+        "description": "passes when the art's n is at least the min of the entry its build's cfg names, and lists the lookup and n",
+        "rules": [
+          "sentence.for.lookup",
+          "for.lookup",
+          "path.ref_step",
+          "subjects.chain",
+          "for.pass",
+          "for.inputs"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "cfg": {
+                "prod": {
+                  "min": 2
+                }
+              },
+              "arts": [
+                {
+                  "name": "a1",
+                  "n": 3
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/cfg/prod"
+                ],
+                "name": "build.cfg named by $params.env",
+                "value": {
+                  "min": 2
+                }
+              },
+              {
+                "locations": [
+                  "/builds/0/arts/0/n"
+                ],
+                "name": "n",
+                "value": 3
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "a1",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent, once, when the build's cfg has no entry for the env, and names the lookup and its key",
+        "rules": [
+          "sentence.for.lookup",
+          "for.lookup",
+          "path.ref_step",
+          "subjects.chain",
+          "path.absent",
+          "for.lookup.failures",
+          "for.roots"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "cfg": {
+                "dev": {
+                  "min": 5
+                }
+              },
+              "arts": [
+                {
+                  "name": "a1",
+                  "n": 3
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/cfg"
+                ],
+                "name": "build.cfg named by $params.env",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "$params:/env"
+                ],
+                "name": "$params.env",
+                "outcome": "usable",
+                "value": "prod"
+              }
+            ],
+            "message": "build.cfg named by $params.env is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "a1",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a first lookup alone on its line, with sentences that walk a list read through its alias",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c1": {
+              "for": "obj named by $params.k as o",
+              "assert": "some o.xs is 2"
+            },
+            "c2": {
+              "for": "obj named by $params.k as o",
+              "assert": "every o.xs is 2"
+            },
+            "c3": {
+              "for": "obj named by $params.k as o",
+              "assert": "count of o.ws whose v is 1 is 1"
+            },
+            "c4": {
+              "for": "obj named by $params.k as o",
+              "assert": "every ys whose v equals o.v is 1"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "k": "b"
+    },
+    "cases": [
+      {
+        "description": "each sentence walks the list through the alias, puts each item that fails under its assertion, and the row lists the lookup",
+        "rules": [
+          "sentence.for.lookup",
+          "for.lookup",
+          "for.failed_items",
+          "for.failure_inputs",
+          "row.parts",
+          "for.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "obj": {
+                "b": {
+                  "xs": [
+                    5
+                  ],
+                  "ws": [
+                    {
+                      "v": 1
+                    },
+                    {
+                      "v": 1
+                    }
+                  ],
+                  "v": 3
+                }
+              },
+              "ys": [
+                {
+                  "v": 3
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c1",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/obj/b/xs/0"
+                        ],
+                        "name": "o.xs[0]",
+                        "outcome": "usable",
+                        "value": 5
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/obj/b/xs/0"
+                    ],
+                    "message": "item 1 of o.xs is 5",
+                    "name": "item 1 of o.xs",
+                    "value": 5
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c1/assert"
+                ],
+                "message": "",
+                "name": "some o.xs is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/obj/b"
+                ],
+                "name": "obj named by $params.k",
+                "outcome": "usable",
+                "value": {
+                  "v": 3,
+                  "ws": [
+                    {
+                      "v": 1
+                    },
+                    {
+                      "v": 1
+                    }
+                  ],
+                  "xs": [
+                    5
+                  ]
+                }
+              }
+            ],
+            "message": "item 1 of o.xs is 5",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "c2",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/obj/b/xs/0"
+                        ],
+                        "name": "o.xs[0]",
+                        "outcome": "usable",
+                        "value": 5
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/obj/b/xs/0"
+                    ],
+                    "message": "item 1 of o.xs is 5",
+                    "name": "item 1 of o.xs",
+                    "value": 5
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c2/assert"
+                ],
+                "message": "",
+                "name": "every o.xs is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/obj/b"
+                ],
+                "name": "obj named by $params.k",
+                "outcome": "usable",
+                "value": {
+                  "v": 3,
+                  "ws": [
+                    {
+                      "v": 1
+                    },
+                    {
+                      "v": 1
+                    }
+                  ],
+                  "xs": [
+                    5
+                  ]
+                }
+              }
+            ],
+            "message": "item 1 of o.xs is 5",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "c3",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/obj/b/ws/0",
+                      "/things/0/obj/b/ws/1"
+                    ],
+                    "name": "count of o.ws whose v is 1",
+                    "value": 2
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c3/assert"
+                ],
+                "message": "count of o.ws whose v is 1 is 2",
+                "name": "count of o.ws whose v is 1 is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/obj/b"
+                ],
+                "name": "obj named by $params.k",
+                "outcome": "usable",
+                "value": {
+                  "v": 3,
+                  "ws": [
+                    {
+                      "v": 1
+                    },
+                    {
+                      "v": 1
+                    }
+                  ],
+                  "xs": [
+                    5
+                  ]
+                }
+              }
+            ],
+            "message": "count of o.ws whose v is 1 is 2",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "c4",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/ys/0"
+                        ],
+                        "name": "ys[0]",
+                        "outcome": "unusable",
+                        "value": {
+                          "v": 3
+                        }
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/ys/0"
+                    ],
+                    "message": "item 1 of ys is {\"v\": 3}, which isn't a number",
+                    "name": "item 1 of ys",
+                    "value": {
+                      "v": 3
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/obj/b/v"
+                    ],
+                    "name": "o.v",
+                    "outcome": "usable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c4/assert"
+                ],
+                "message": "",
+                "name": "every ys whose v equals o.v is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/obj/b"
+                ],
+                "name": "obj named by $params.k",
+                "outcome": "usable",
+                "value": {
+                  "v": 3,
+                  "ws": [
+                    {
+                      "v": 1
+                    },
+                    {
+                      "v": 1
+                    }
+                  ],
+                  "xs": [
+                    5
+                  ]
+                }
+              },
+              {
+                "locations": [
+                  "/things/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "v": 3
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of ys is {\"v\": 3}, which isn't a number",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a lookup after the first item of a for line",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every findings as f, $params.limits named by f as limit",
+              "assert": "limit does not exist"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "limits": {
+        "a": 1
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as absent when the lookup finds nothing, so a check never passes because it has no item",
+        "rules": [
+          "sentence.for.lookup",
+          "for.lookup",
+          "for.lookup.failures",
+          "for.failed_items",
+          "path.absent"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                "b"
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/limits"
+                    ],
+                    "name": "$params.limits named by f",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/findings/0"
+                    ],
+                    "name": "f",
+                    "outcome": "usable",
+                    "value": "b"
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "message": "$params.limits named by f is missing",
+                "name": "item 1 of findings",
+                "value": "b"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/limits"
+                ],
+                "name": "$params.limits named by f",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": [
+                  "b"
+                ]
+              }
+            ],
+            "message": "item 1 of findings: $params.limits named by f is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
             }
           }
         ]

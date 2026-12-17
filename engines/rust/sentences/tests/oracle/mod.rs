@@ -2375,6 +2375,7 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "things whose v is m[thing.k]",
         "things whose v equals m named by thing.k",
     ),
+    ("every build.arts", "every build.arts"),
 ];
 
 pub const FROM_ERRORS: &[(&str, &[&str])] = &[

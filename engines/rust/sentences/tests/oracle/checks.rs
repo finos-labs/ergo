@@ -15148,6 +15148,22 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "count of o.ws whose v is 1 is 1",
+        "count of o.ws whose v is 1 is 1",
+        &[],
+        &[],
+    ),
+    ("every o.xs is 2", "every o.xs is 2", &[], &[]),
+    (
+        "every ys whose v equals o.v is 1",
+        "every ys whose v equals o.v is 1",
+        &[],
+        &[],
+    ),
+    ("limit does not exist", "limit does not exist", &[], &[]),
+    ("n is at least c.min", "n is at least c.min", &[], &[]),
+    ("some o.xs is 2", "some o.xs is 2", &[], &[]),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -20891,6 +20907,18 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every values named by cfg.key.z as v",
         "every values named by cfg.key.z as v",
+        &[],
+        &[],
+    ),
+    (
+        "build.cfg named by $params.env as c",
+        "build.cfg named by $params.env as c",
+        &[],
+        &[],
+    ),
+    (
+        "every findings as f, $params.limits named by f as limit",
+        "every findings as f, $params.limits named by f as limit",
         &[],
         &[],
     ),
