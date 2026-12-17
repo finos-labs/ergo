@@ -13,11 +13,16 @@ _looked_up_row(req, check, flaw, subj, anchor, where) := _lookup_found_row(row, 
 	read.cause == "satisfied"
 	rest := _lookup_rest(check)
 	row := _plain_row(req, rest, flaw, subj, anchor, object.union(where, {"check": rest})) with input as _lookup_input(check, read)
-} else := _lookup_failed_row(check, read, subj, anchor) if {
+} else := _lookup_failed_in(req, check, read, subj, anchor) if {
 	read := _lookup_read_in(req, subj, check.items[0].path)
 }
 
-_lookup_read_in(_, subj, path) := _lookup_read(subj, path)
+_lookup_read_in(req, subj, path) := read if {
+	_scoped(req)
+	read := _lookup_read(subj, path) with input as _scope_of(req, subj)
+} else := _lookup_read(subj, path)
+
+_lookup_failed_in(_, check, read, subj, anchor) := _lookup_failed_row(check, read, subj, anchor)
 
 _lookup_input(check, read) := object.union(_lookup_base_input, {"ergo/names": object.union(
 	_bound(_for_names, check.items[0].as, read.value, read.locations[0]),
