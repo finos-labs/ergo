@@ -471,6 +471,7 @@ test("a part named by in two places gives one message, and a part in a string or
   assert.deepEqual(one('x is "named by cov"', { cov: "a.b" }).problems, []);
   assert.deepEqual(one("x named by other is 1", { cov: "a.b" }).problems, []);
   assert.deepEqual(one("x named by cov is 1", {}).problems, []);
+  assert.deepEqual(one("x named by $params.cov is 1", { cov: "a.b" }).problems, []);
 });
 
 test("a part with a quoted dotted key stands for that key in the aliases", () => {
@@ -529,6 +530,15 @@ test("a path is written back as the sentence wrote it, whatever its position and
     const tree = readCheck(`${text} exists`);
     assert.equal(pathText(tree.assertions[0].Plain.path), text);
   }
+});
+
+test("a key that is a path after named by or in brackets is written back whole and coloured by its parts", () => {
+  for (const text of ["x named by $params.a.b", "x[$params.a.b]", "x named by k.v", 'x named by $input."a b".c']) {
+    assert.equal(pathText(readCheck(`${text} exists`).assertions[0].Plain.path), text);
+  }
+  assert.deepEqual(pairs(tokensOf("x[$params.a.b] is 1")).slice(0, 4), ["field:x", "plain:[", "ref:$params.a", "field:.b"]);
+  assert.deepEqual(pairs(treeTokens("check", readCheck("x named by k.v is 1"), "x named by k.v is 1", ["k"], "code")).slice(3), ["alias:k", "field:.v", "word:is", "number:1"]);
+  assert.match(describe("check", readCheck("x named by $params.a.b is 1"), { subjects: ["x"], subject: "x" }).join("\n"), /\$params\.a is the value of a in the params/);
 });
 
 test("the last key of a quoted text that isn't valid JSON is what is between its quotes", () => {

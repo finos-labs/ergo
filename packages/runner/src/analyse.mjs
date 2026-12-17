@@ -13,7 +13,10 @@ const partKey = (path) => lastKeyOfText(path) ?? path;
 const namedByNames = (node, out = []) => {
   if (Array.isArray(node)) node.forEach((n) => namedByNames(n, out));
   else if (node !== null && typeof node === "object") {
-    if (node.NamedBy && typeof node.NamedBy === "object" && "Name" in node.NamedBy) out.push(node.NamedBy.Name);
+    if (node.NamedBy && typeof node.NamedBy === "object") {
+      const [type, value] = typeof node.NamedBy.start === "object" ? Object.entries(node.NamedBy.start)[0] : [];
+      if (type === "Field" && !value.dot) out.push(value.key);
+    }
     Object.values(node).forEach((n) => namedByNames(n, out));
   }
   return out;

@@ -63,13 +63,16 @@ const startOf = (path) => {
 };
 
 const refOps = (ref, out, scope) => {
-  const [type, value] = variant(ref);
-  if (type === "Params") out.push(D("$params"), K(value, "ref"));
-  else if (type === "Input") out.push(D("$input"), K(value, "ref"));
-  else if (type === "Unknown") {
-    out.push(D(value.name));
-    if (value.key !== null) out.push(K(value.key, "ref"));
-  } else out.push(K(value, scope.aliases.has(value) ? "alias" : "field"));
+  const [type, value] = startOf(ref);
+  if (type === "Params") out.push(D("$params"));
+  else if (type === "Input") out.push(D("$input"));
+  else if (type === "Unknown") out.push(D(value));
+  else out.push(K(value.key, scope.aliases.has(value.key) ? "alias" : "field"));
+  const rooted = type !== "Field";
+  ref.steps.forEach((step, i) => {
+    const [name, body] = variant(step);
+    if (name === "Key") out.push(K(body, rooted && i === 0 ? "ref" : "field"));
+  });
 };
 
 const kindOfName = (path, value, scope) => {
@@ -285,14 +288,6 @@ const positionText = (position) => {
   return type === "First" ? "first of " : "last of ";
 };
 
-const referenceText = (ref) => {
-  const [type, value] = variant(ref);
-  if (type === "Params") return `$params.${keyText(value)}`;
-  if (type === "Input") return `$input.${keyText(value)}`;
-  if (type === "Unknown") return value.key === null ? value.name : `${value.name}.${keyText(value.key)}`;
-  return value;
-};
-
 /** Writes a path as a sentence writes it, like `item 2 of pr.approvers` or `xs named by $params.k`. */
 export const pathText = (path) => {
   const [type, value] = startOf(path);
@@ -300,8 +295,8 @@ export const pathText = (path) => {
   const steps = path.steps.map((step) => {
     const [name, body] = variant(step);
     if (name === "Key") return `.${keyText(body)}`;
-    if (name === "NamedBy") return ` named by ${referenceText(body)}`;
-    if (name === "Brackets") return `[${referenceText(body)}]`;
+    if (name === "NamedBy") return ` named by ${pathText(body)}`;
+    if (name === "Brackets") return `[${pathText(body)}]`;
     if (name === "BracketKey") return `[${JSON.stringify(body)}]`;
     return `[${body}]`;
   });
@@ -481,11 +476,7 @@ const refKeys = (path, out) => {
   if (type === "Input") out.add(`$input.${path.steps[0] ? keyText(variant(path.steps[0])[1]) : ""}`);
   for (const step of path.steps) {
     const [name, body] = variant(step);
-    if (name === "NamedBy" || name === "Brackets") {
-      const [kind, value] = variant(body);
-      if (kind === "Params") out.add(`$params.${keyText(value)}`);
-      if (kind === "Input") out.add(`$input.${keyText(value)}`);
-    }
+    if (name === "NamedBy" || name === "Brackets") refKeys(body, out);
   }
 };
 
@@ -658,9 +649,9 @@ export const describe = (kind, tree, ctx = {}) => {
   for (const step of paths.flatMap((p) => p.steps)) {
     const [name, body] = variant(step);
     if (name === "NamedBy" || name === "Brackets") {
-      const [type, value] = variant(body);
-      if (type === "Name" && kind === "check" && forAliases.has(value)) aliasLines.set(value, forAliases.get(value));
-      else if (type === "Name" && Object.hasOwn(parts, value)) aliasLines.set(value, `${value} is the part of the subject at ${parts[value]}.`);
+      const value = pathStarts(body);
+      if (value !== null && kind === "check" && forAliases.has(value)) aliasLines.set(value, forAliases.get(value));
+      else if (value !== null && Object.hasOwn(parts, value)) aliasLines.set(value, `${value} is the part of the subject at ${parts[value]}.`);
     }
   }
   const refs = new Set();
