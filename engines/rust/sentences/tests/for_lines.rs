@@ -357,7 +357,11 @@ fn a_lookup_takes_no_whose_and_no_if_any() {
 fn a_lookup_is_written_with_named_by_and_ends_its_path() {
     assert_eq!(
         for_failure("obj[$params.k] as o"),
-        vec!["an item starts with \"every\", \"some\" or a position, like \"last of\""]
+        vec!["write the lookup with \"named by\", not brackets"]
+    );
+    assert_eq!(
+        for_failure("every xs as x, obj[x] as o"),
+        vec!["write the lookup with \"named by\", not brackets"]
     );
     assert_eq!(
         for_failure("obj[$params.k].v as o"),

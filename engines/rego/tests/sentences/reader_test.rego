@@ -463,7 +463,8 @@ test_a_lookup_item_takes_no_whose_no_if_any_and_no_sorted_by if {
 }
 
 test_a_lookup_item_is_written_with_named_by_and_ends_its_path if {
-	ergo._for_line(`obj[$params.k] as o`) == {"problems": [`an item starts with "every", "some" or a position, like "last of"`]}
+	ergo._for_line(`obj[$params.k] as o`) == {"problems": [`write the lookup with "named by", not brackets`]}
+	ergo._for_line(`every xs as x, obj[x] as o`) == {"problems": [`write the lookup with "named by", not brackets`]}
 	ergo._for_line(`obj[$params.k].v as o`) == {"problems": [`obj[$params.k].v: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line`]}
 	ergo._for_line(`build.config as c`) == {"problems": [`an item starts with "every", "some" or a position, like "last of"`]}
 }
