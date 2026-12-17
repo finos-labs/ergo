@@ -33,13 +33,13 @@ _looked_up_last(req, check, flaw, subj, anchor, where) := _lookup_found_row(row,
 	read := _lookup_read(subj, check.items[0].path)
 }
 
-_lookup_input(check, read) := object.union(_lookup_base_input, {
-	"ergo/names": _bound(_for_names, check.items[0].as, read.value, read.locations[0]),
-	"ergo/lookups": {
+_lookup_input(check, read) := object.union(_lookup_base_input, {"ergo/names": object.union(
+	_bound(_for_names, check.items[0].as, read.value, read.locations[0]),
+	{"$lookups": {
 		"values": object.union(_held_lookups.values, {check.items[0].as: read.value}),
 		"ats": object.union(_held_lookups.ats, {check.items[0].as: read.locations[0]}),
-	},
-})
+	}},
+)})
 
 default _lookup_base_input := {}
 

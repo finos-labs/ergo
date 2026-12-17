@@ -62,4 +62,4 @@ else := {"op": "all_of", "checks": check.checks, "assertions": check.assertions,
 
 default _held_lookups := {"values": {}, "ats": {}}
 
-_held_lookups := input["ergo/lookups"]
+_held_lookups := input["ergo/names"]["$lookups"]
