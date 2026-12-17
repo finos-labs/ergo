@@ -696,6 +696,7 @@ impl For {
         let read = path::read(&item.path, outer);
         let state = match read.outcome {
             crate::path::Outcome::Found => crate::path::Outcome::Unusable,
+            _ if self.before_key_unfit(outer) => crate::path::Outcome::Unusable,
             other => other,
         };
         let entry = Input {
@@ -712,6 +713,25 @@ impl For {
             worked: false,
         };
         (entry, state.cause().unwrap_or(Cause::Unusable))
+    }
+
+    fn before_key(&self) -> Path {
+        let lookup = &self.items[0];
+        let at = lookup
+            .path
+            .steps
+            .iter()
+            .position(|step| matches!(step, Step::Field(_) | Step::Ref(_)))
+            .unwrap_or(lookup.path.steps.len());
+        Path {
+            start: lookup.path.start.clone(),
+            steps: lookup.path.steps[..at].to_vec(),
+        }
+    }
+
+    fn before_key_unfit(&self, outer: &Ctx) -> bool {
+        let read = path::read(&self.before_key(), outer);
+        read.outcome == crate::path::Outcome::Found && !read.value.is_some_and(Value::is_object)
     }
 
     fn candidates<'a>(&self, depth: usize, ctx: &Ctx<'a>) -> Cands<'a> {
@@ -2282,18 +2302,22 @@ impl For {
                 &outer,
                 &super::run(&present, &outer),
             )];
-            let at = lookup
-                .path
-                .steps
-                .iter()
-                .position(|step| matches!(step, Step::Field(_) | Step::Ref(_)))
-                .unwrap_or(lookup.path.steps.len());
-            let before = Path {
-                start: lookup.path.start.clone(),
-                steps: lookup.path.steps[..at].to_vec(),
-            };
-            if path::read(&before, &outer).outcome.cause() == Some(Cause::Absent) {
-                said.push(super::message::root_text(&before, &outer, Cause::Absent));
+            let before = self.before_key();
+            let read = path::read(&before, &outer);
+            match read.value {
+                _ if read.outcome.cause() == Some(Cause::Absent) => {
+                    said.push(super::message::root_text(&before, &outer, Cause::Absent));
+                }
+                Some(value)
+                    if read.outcome == crate::path::Outcome::Found && !value.is_object() =>
+                {
+                    said.push(super::message::isnt(
+                        &crate::name::name(&before),
+                        value,
+                        "an object",
+                    ));
+                }
+                _ => {}
             }
             said.join("; ")
         };
