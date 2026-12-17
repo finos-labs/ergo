@@ -225,6 +225,15 @@ test_a_key_that_starts_at_the_subjects_own_name_in_its_own_from_lines_condition_
 	ergo._s_from_condition_keys(ergo._from_line("every artifact.ts whose id is m named by t.k"), "t") == {"named by t: t is the whole subject, so it can't name a key"}
 }
 
+test_a_key_that_holds_another_named_by_in_a_from_lines_condition_gives_one_problem_for_the_path if {
+	ergo._s_from_condition_keys(ergo._from_line("things whose v is m named by m named by $params.k").parsed, "thing") == set()
+	ergo._s_from_condition_keys(ergo._from_line("things whose v is m named by thing named by $params.k").parsed, "thing") == set()
+	own := {"thing": {"from": "things whose v is m named by m named by $params.k", "identified_by": "id"}}
+	ergo._s_from_reads(own, ergo._p_parts(own)).thing.problems == [`named by m named by $params.k: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`]
+	child := {"artifact": {"from": "artifacts", "identified_by": "id"}, "t": {"from": "every artifact.ts whose id is m named by m named by $params.k", "identified_by": "id"}}
+	ergo._s_from_reads(child, ergo._p_parts(child)).t.problems == [`named by m named by $params.k: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`]
+}
+
 test_a_key_of_the_subjects_own_name_in_its_own_from_lines_condition_is_left_as_written_and_never_reads_the_candidate if {
 	pc := ergo._s_whose_context("thing", ergo._from_line("things whose v is m named by thing.z").where[0], {"own": {}, "ancestors": {}})
 	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "thing"}, "z"]}, pc, "s").right == ["m", {"named_by_field": "thing"}, "z"]
