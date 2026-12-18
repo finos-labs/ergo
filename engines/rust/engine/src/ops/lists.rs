@@ -7,7 +7,7 @@ use crate::lower::Scope;
 use crate::path::{self, Ctx, Outcome, Path, Start, Step, is_ref, step_refs};
 use crate::value;
 use ergo_policy_sentences as tree;
-use regex::Regex;
+use regex::{Regex, RegexBuilder};
 use serde_json::Value;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -944,7 +944,7 @@ pub fn run_contains(check: &Contains, ctx: &Ctx) -> Verdict {
 
 pub fn compiled(pattern: &Value) -> Option<Regex> {
     let text = ergo_policy_sentences::rust_pattern(pattern.as_str()?)?;
-    Regex::new(&text).ok()
+    RegexBuilder::new(&text).nest_limit(u32::MAX).build().ok()
 }
 
 pub fn run_matches(check: &Matches, ctx: &Ctx) -> Verdict {

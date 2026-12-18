@@ -819,11 +819,29 @@ fn repeats_too_much(ast: &regex_syntax::ast::Ast) -> bool {
 /// ```
 pub fn rust_pattern(pattern: &str) -> Option<String> {
     let text = Reader::new(pattern).read()?;
-    let ast = regex_syntax::ast::parse::Parser::new().parse(&text).ok()?;
-    if repeats_too_much(&ast) || regex_syntax::Parser::new().parse(&text).is_err() {
+    let limit = nest_limit(pattern)?;
+    let ast = regex_syntax::ast::parse::ParserBuilder::new()
+        .nest_limit(limit)
+        .build()
+        .parse(&text)
+        .ok()?;
+    let read = regex_syntax::ParserBuilder::new()
+        .nest_limit(limit)
+        .build()
+        .parse(&text);
+    if repeats_too_much(&ast) || read.is_err() {
         return None;
     }
     Some(text)
+}
+
+fn nest_limit(pattern: &str) -> Option<u32> {
+    use regex_syntax::ast::ErrorKind;
+    match regex_syntax::ast::parse::Parser::new().parse(pattern) {
+        Ok(_) => Some(u32::MAX),
+        Err(e) if matches!(e.kind(), ErrorKind::NestLimitExceeded(_)) => None,
+        Err(_) => Some(NEST_LIMIT as u32),
+    }
 }
 
 pub(crate) fn valid_pattern(pattern: &str) -> bool {

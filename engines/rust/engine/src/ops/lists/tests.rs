@@ -2139,6 +2139,6 @@ fn a_pattern_as_deep_as_the_regex_crate_reads_it_is_built_though_flags_wrap_its_
         format!("{}a{}", "(?:(?i:".repeat(125), ")".repeat(250)),
     ] {
         let built = compiled(&json!(pattern)).expect("built");
-        assert!(built.is_match("A"));
+        assert!(built.is_match("AB"));
     }
 }
