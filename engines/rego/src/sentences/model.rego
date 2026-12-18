@@ -1105,5 +1105,10 @@ _s_named_step(i, step, names) := concat("", ["$", step]) if {
 	step in names
 } else := {"named_by": step.named_by_field} if {
 	_field_step(step)
+	_fk_steps(step) == []
+	step.named_by_field in names
+} else := {"named_by": step.named_by_field, "steps": step.steps} if {
+	_field_step(step)
+	_fk_steps(step) != []
 	step.named_by_field in names
 } else := step
