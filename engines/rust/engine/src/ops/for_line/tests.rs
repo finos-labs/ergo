@@ -7979,3 +7979,48 @@ fn a_count_or_sum_read_through_the_alias_of_a_first_lookup_adds_nothing_to_the_r
         }
     }
 }
+
+#[test]
+fn the_key_of_a_later_lookup_that_reads_a_parent_and_no_alias_of_the_first_item_is_a_root() {
+    let scope = crate::lower::Scope::new().with_parent("build", std::collections::BTreeMap::new());
+    let lowered = |for_line: &str| {
+        let line = ergo_policy_sentences::parse_for(for_line).unwrap();
+        let tree = ergo_policy_sentences::parse_check("c is 1").unwrap();
+        match super::lower_for(&line, &tree.assertions, &["p".to_string()], &scope) {
+            Ok(crate::ops::Check::For(line)) => line,
+            other => panic!("{for_line}: {other:?}"),
+        }
+    };
+    let subject = json!({"xs": [], "m": {}});
+    let build = json!({"id": "b1"});
+    let ctx = crate::path::Ctx {
+        label: None,
+        item_by_item: false,
+        subject: crate::path::Located {
+            value: &subject,
+            location: crate::path::Location::input_root().key("arts").index(0),
+        },
+        input: &subject,
+        params: None,
+        aliases: std::collections::BTreeMap::from([(
+            "build".to_string(),
+            crate::path::Located {
+                value: &build,
+                location: crate::path::Location::input_root().key("builds").index(0),
+            },
+        )]),
+    };
+    let root = lowered("every xs as x, x.m named by build.key as c").later_root_key(&ctx);
+    assert_eq!(
+        root.map(|(outcome, text, _)| (outcome, text)),
+        Some((
+            crate::path::Outcome::Absent,
+            "build.key is missing".to_string()
+        ))
+    );
+    assert!(
+        lowered("every xs as x, build.cfg named by x.k as c")
+            .later_root_key(&ctx)
+            .is_none()
+    );
+}
