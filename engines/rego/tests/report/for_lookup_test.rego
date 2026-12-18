@@ -152,3 +152,34 @@ test_a_second_lookup_that_finds_nothing_fails_the_row_as_a_first_lookup_does_and
 	row.failures == []
 	[[i.name, i.outcome] | some i in row.inputs] == [["e.hosts named by host", "absent"], ["env", "usable"], ["host", "usable"], ["$params.envs named by env", "usable"]]
 }
+
+_later_key_row(line, subj, params) := row if {
+	row := ergo._check_row({}, ergo._s_written_check({"for": line, "assert": "att is 1"}), null, subj, "/things/0", {}) with data.ergo_params as params with input as {"ergo/names": {"ergo/subject": subj}}
+}
+
+test_a_later_lookup_whose_key_reads_no_alias_fails_once_on_the_key_before_any_item_even_on_an_empty_list if {
+	line := "every ss, if any, as s, s.atts named by $params.b as att"
+	row := _later_key_row(line, {"ss": []}, {})
+	row.cause == "absent"
+	row.message == "$params.b is missing"
+	row.failures == []
+	row.inputs == [
+		{"name": "s.atts named by $params.b", "value": null, "locations": [], "outcome": "absent"},
+		{"name": "$params.b", "value": null, "locations": ["$params:"], "outcome": "absent"},
+	]
+	_later_key_row(line, {"ss": [{"atts": {"k": 1}}, {"atts": {"k": 1}}]}, {}) == row
+	unusable := _later_key_row(line, {"ss": []}, {"b": 5})
+	[unusable.cause, unusable.message] == ["unusable", "$params.b is 5, which isn't text"]
+	_later_key_row(line, {"ss": []}, {"b": null}).message == "$params.b is null"
+}
+
+test_a_later_lookup_whose_key_is_a_field_of_the_subject_fails_once_on_that_field_before_any_item if {
+	row := _later_key_row("every ss, if any, as s, s.atts named by b as att", {"ss": [], "b": 3}, {})
+	[row.cause, row.message, row.failures] == ["unusable", "b is 3, which isn't text", []]
+	row.inputs[1] == {"name": "b", "value": 3, "locations": ["/things/0/b"], "outcome": "unusable"}
+}
+
+test_a_later_lookup_whose_key_reads_the_first_alias_is_still_read_for_each_item if {
+	row := _later_key_row("every ss, if any, as s, $params.m named by s.k as att", {"ss": []}, {})
+	row.cause == "satisfied"
+}

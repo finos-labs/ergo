@@ -7428,30 +7428,22 @@ fn a_later_lookup_is_read_for_each_item_with_the_first_alias_bound_to_that_item(
 
 #[test]
 fn a_later_lookup_whose_key_cant_be_used_puts_only_item_entries_under_failures() {
-    for (line, findings, params) in [
-        (
-            "every findings as f, f.refs named by $params.which as r",
-            json!([{"refs": {}}]),
-            json!({"which": {}}),
-        ),
-        (
-            "every findings as f, $params.refs named by f.k as r",
-            json!([{"k": ["a"]}, {"k": ["a"]}]),
-            json!({}),
-        ),
-    ] {
-        let found = later_row(line, "r.v is 1", findings, params);
-        let kinds: Vec<&Value> = found["failures"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .map(|entry| &entry["kind"])
-            .collect();
-        assert!(
-            !kinds.is_empty() && kinds.iter().all(|kind| *kind == "item"),
-            "{found}"
-        );
-    }
+    let found = later_row(
+        "every findings as f, $params.refs named by f.k as r",
+        "r.v is 1",
+        json!([{"k": ["a"]}, {"k": ["a"]}]),
+        json!({}),
+    );
+    let kinds: Vec<&Value> = found["failures"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|entry| &entry["kind"])
+        .collect();
+    assert!(
+        !kinds.is_empty() && kinds.iter().all(|kind| *kind == "item"),
+        "{found}"
+    );
 }
 
 #[test]
@@ -7877,4 +7869,80 @@ fn a_later_lookup_on_a_distinct_item_is_read_for_the_first_copy_only() {
         ),
         "{failed}"
     );
+}
+
+fn later_run(for_line: &str, assertion: &str, subject: Value, params: Value) -> Value {
+    let run = for_run(for_line, &[assertion], subject, params);
+    json!({
+        "cause": run.verdict.cause.name(),
+        "message": run.message,
+        "failed_items": run.failed_items.len(),
+        "inputs": run.verdict.inputs.iter().map(|input| json!([input.name, input.value, input.locations, format!("{:?}", input.state)])).collect::<Vec<_>>(),
+    })
+}
+
+#[test]
+fn a_later_lookup_whose_key_reads_no_alias_fails_once_on_the_key_before_any_item_even_on_an_empty_list()
+ {
+    let line = "every ss, if any, as s, s.atts named by $params.b as att";
+    let empty = later_run(line, "att is 1", json!({"ss": []}), json!({}));
+    assert_eq!(empty["cause"], "absent", "{empty}");
+    assert_eq!(empty["message"], "$params.b is missing", "{empty}");
+    assert_eq!(empty["failed_items"], 0, "{empty}");
+    assert_eq!(
+        empty["inputs"],
+        json!([
+            ["s.atts named by $params.b", null, [], "Absent"],
+            ["$params.b", null, ["$params:"], "Absent"]
+        ]),
+        "{empty}"
+    );
+    let two = later_run(
+        line,
+        "att is 1",
+        json!({"ss": [{"atts": {"k": 1}}, {"atts": {"k": 1}}]}),
+        json!({}),
+    );
+    assert_eq!(two["message"], empty["message"], "{two}");
+    assert_eq!(two["inputs"], empty["inputs"], "{two}");
+    assert_eq!(two["failed_items"], 0, "{two}");
+    let number = later_run(line, "att is 1", json!({"ss": []}), json!({"b": 5}));
+    assert_eq!(
+        [&number["cause"], &number["message"]],
+        [&json!("unusable"), &json!("$params.b is 5, which isn't text")],
+        "{number}"
+    );
+    let null = later_run(line, "att is 1", json!({"ss": []}), json!({"b": null}));
+    assert_eq!(null["message"], "$params.b is null", "{null}");
+}
+
+#[test]
+fn a_later_lookup_whose_key_is_a_field_of_the_subject_fails_once_on_that_field_before_any_item() {
+    let found = later_run(
+        "every ss, if any, as s, s.atts named by b as att",
+        "att is 1",
+        json!({"ss": [], "b": 3}),
+        json!({}),
+    );
+    assert_eq!(
+        [&found["cause"], &found["message"]],
+        [&json!("unusable"), &json!("b is 3, which isn't text")],
+        "{found}"
+    );
+    assert_eq!(
+        found["inputs"][1],
+        json!(["b", 3, ["/things/0/b"], "Unusable"]),
+        "{found}"
+    );
+}
+
+#[test]
+fn a_later_lookup_whose_key_reads_the_first_alias_is_still_read_for_each_item() {
+    let found = later_run(
+        "every ss, if any, as s, $params.m named by s.k as att",
+        "att is 1",
+        json!({"ss": []}),
+        json!({}),
+    );
+    assert_eq!(found["cause"], "satisfied", "{found}");
 }

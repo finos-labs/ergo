@@ -2568,6 +2568,54 @@ impl For {
         run
     }
 
+    /// The problem of the key of a lookup after the first item, when that
+    /// key reads no alias, like `$params.b` in
+    /// `s.attestations named by $params.b`, and can't be read: its outcome,
+    /// its text and its input.
+    pub fn later_root_key(&self, ctx: &Ctx) -> Option<(path::Outcome, String, Input)> {
+        let outer = outer_ctx(ctx);
+        self.later
+            .as_ref()?
+            .path
+            .steps
+            .iter()
+            .find_map(|step| match step {
+                Step::Ref(key) if matches!(key.start, Start::Params | Start::Input) => {
+                    super::key_base::key_flaw(key, &outer)
+                }
+                Step::Field(key) if !matches!(key.start, Start::Alias(_)) => {
+                    super::key_base::key_flaw(key, &outer)
+                }
+                _ => None,
+            })
+    }
+
+    fn later_root_key_failed(&self, ctx: &Ctx) -> Option<Run> {
+        let lookup = self.later.as_ref()?;
+        let (outcome, text, key) = self.later_root_key(ctx)?;
+        let cause = outcome.cause().unwrap_or(Cause::Unusable);
+        let entry = Input {
+            name: crate::name::name(&lookup.path),
+            value: Value::Null,
+            locations: Vec::new(),
+            part: None,
+            state: outcome,
+            null_at: None,
+            worked: false,
+        };
+        let clause = Clause::root(&entry.name, cause, text.clone());
+        Some(Run {
+            verdict: Verdict {
+                cause,
+                inputs: vec![entry, key],
+            },
+            failed_items: Vec::new(),
+            message: Some(text),
+            items: vec![clause.clone()],
+            clauses: vec![clause],
+        })
+    }
+
     fn lookup_failed(&self, ctx: &Ctx) -> Run {
         let lookup = &self.items[0];
         let (cause, inputs, text) = lookup_fault(lookup, Vec::new(), ctx);
@@ -2731,6 +2779,9 @@ impl For {
     pub fn run(&self, ctx: &Ctx) -> Run {
         if self.first_looks_up() {
             return self.run_looked_up(ctx);
+        }
+        if let Some(run) = self.later_root_key_failed(ctx) {
+            return run;
         }
         let mut run = self.run_items(ctx);
         let clauses = row_clauses(self.root_clauses(ctx), &run.items, self.sentences.len());

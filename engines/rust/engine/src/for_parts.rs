@@ -749,7 +749,7 @@ pub fn for_failures(
         }
         return for_failures(&rest, said, failed, places, &bound);
     }
-    if line.first_looks_up() {
+    if line.first_looks_up() || line.later_root_key(ctx).is_some() {
         return Vec::new();
     }
     let (row_cause, row_inputs, message, row) =

@@ -7,6 +7,15 @@ _for_looks_up_first(check) if {
 	check.items[0].q == "lookup"
 }
 
+_later_root_key(check, subj) := {"step": seg, "cause": cause} if {
+	some seg in check.later.path
+	cause := _later_root_key_flaw(subj, seg)
+}
+
+_later_root_key_flaw(_, seg) := _ref_step_flaw(seg) if seg.ref[0] in {"$$params", "$$input"}
+
+_later_root_key_flaw(subj, seg) := _lookup_step_flaw(subj, seg) if is_string(seg.named_by_field)
+
 _lookup_read(subj, path) := {"cause": "unusable", "value": null, "locations": ["$params:"]} if {
 	path[0] == "$$params"
 	_params_not_an_object

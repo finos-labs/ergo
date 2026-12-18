@@ -4,6 +4,8 @@ import rego.v1
 
 _check_row(req, check, flaw, subj, anchor, where) := _looked_up_row(req, check, flaw, subj, anchor, where) if _for_looks_up_first(check)
 
+else := _later_key_failed_row(req, check, key, subj, anchor) if key := _later_root_key(check, subj)
+
 else := _plain_row(req, check, flaw, subj, anchor, where)
 
 _plain_row(req, check, flaw, subj, anchor, where) := _parted_in(_anchored_row(_outcome(req, check, flaw, subj), anchor, subj, req, check), anchor, where)
@@ -79,6 +81,20 @@ _lookup_failed_row(req, check, read, subj, anchor) := {
 	ins := array.concat(
 		[{"name": _input_name(lookup.path), "value": null, "locations": read.locations, "outcome": read.cause}],
 		array.concat(_lookup_key_inputs(lookup.path), [object.union(i, {"outcome": _lookup_field_outcome(subj, i.name)}) | some i in _lookup_field_inputs(subj, lookup.path)]),
+	)
+}
+
+_later_key_failed_row(req, check, key, subj, anchor) := {
+	"passed": false,
+	"cause": key.cause,
+	"message": _m_key_piece(subj, key.step).text,
+	"inputs": _anchored_all(_tagged(ins, check, req, subj), anchor),
+	"failures": [],
+} if {
+	path := check.later.path
+	ins := array.concat(
+		[{"name": _for_item_name(check, path), "value": null, "locations": [], "outcome": key.cause}],
+		array.concat(_lookup_key_inputs(path), [object.union(i, {"outcome": _lookup_field_outcome(subj, i.name)}) | some i in _lookup_field_inputs(subj, path)]),
 	)
 }
 
