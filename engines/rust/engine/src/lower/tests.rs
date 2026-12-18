@@ -823,7 +823,6 @@ fn a_key_of_more_than_one_name_that_doesnt_start_at_params_or_input_is_written_w
         )]
     };
     let scope = Scope::new().with_subject("pr").with_for_alias("f");
-    assert_eq!(scope.path(&path("m named by f.key")), Err(refused("f.key")));
     assert_eq!(
         scope.in_item().path(&path("m named by pr.a.b")),
         Err(refused("pr.a.b"))
@@ -860,6 +859,28 @@ fn a_key_of_more_than_one_name_from_a_field_of_the_subject_reads_the_whole_path_
         lowered(&Scope::new().rooted(), "m named by cfg.k").steps,
         [key("m"), field(path::root(false), &[key("cfg"), key("k")])]
     );
+}
+
+#[test]
+fn a_for_alias_with_keys_after_it_reads_the_key_from_the_alias() {
+    let scope = Scope::new().with_for_alias("f");
+    for (scope, text) in [
+        (scope.clone(), "m named by f.key.z"),
+        (scope.in_item(), "m named by f.key.z"),
+        (scope.clone(), "m[f.key.z]"),
+    ] {
+        assert_eq!(
+            lowered(&scope, text).steps,
+            [
+                key("m"),
+                Step::Ref(Box::new(path::Path {
+                    start: Start::Alias("f".into()),
+                    steps: vec![key("key"), key("z")],
+                }))
+            ],
+            "{text}"
+        );
+    }
 }
 
 #[test]
