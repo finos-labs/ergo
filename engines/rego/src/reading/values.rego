@@ -260,7 +260,10 @@ else := seg if is_number(_fk(seg))
 
 else := seg if _fk_steps(seg) != []
 
-else := seg if startswith(seg.named_by_field, _subject_key)
+else := seg if {
+	startswith(seg.named_by_field, _subject_key)
+	"steps" in object.keys(seg)
+}
 
 else := _fk(seg)
 

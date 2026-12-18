@@ -1057,7 +1057,7 @@ _p_subject_key(p, pc) := [_p_own_name_key(_p_subject_key_step(step, pc.subject),
 	is_string(object.get(pc, "subject", null))
 } else := [_p_own_name_key(step, pc) | some step in p]
 
-_p_own_name_key(step, pc) := _p_subject_key_step(step, step.named_by_field) if _p_own_name_at(step, pc)
+_p_own_name_key(step, pc) := object.union({"steps": []}, _p_subject_key_step(step, step.named_by_field)) if _p_own_name_at(step, pc)
 
 else := step
 
