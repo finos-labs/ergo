@@ -5375,6 +5375,50 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("x is x.y", "x equals x.y", &[], &[]),
     ("x is y", "x equals y", &[], &[]),
+    (
+        "x does not match \"[a-z&&[b-d]]\"",
+        "x does not match \"[a-z&&[b-d]]\"",
+        &[],
+        &[],
+    ),
+    (
+        "x does not match \"\\\\x{D800}\"",
+        "x does not match '\\x{D800}'",
+        &[],
+        &[],
+    ),
+    (
+        "x matches \"(?P<1a>x)\"",
+        "x matches \"(?P<1a>x)\"",
+        &[],
+        &[],
+    ),
+    ("x matches \"(?ii)a\"", "x matches \"(?ii)a\"", &[], &[]),
+    (
+        "x matches \"[[a-c]&&[b-d]]\"",
+        "x matches \"[[a-c]&&[b-d]]\"",
+        &[],
+        &[],
+    ),
+    ("x matches \"[a-d--b]\"", "x matches \"[a-d--b]\"", &[], &[]),
+    ("x matches \"[a-z&&b]\"", "x matches \"[a-z&&b]\"", &[], &[]),
+    ("x matches \"\\\\101\"", "x matches '\\101'", &[], &[]),
+    ("x matches \"\\\\<a\"", "x matches '\\<a'", &[], &[]),
+    (
+        "x does not match \"\\\\pL{250}\"",
+        "x does not match '\\pL{250}'",
+        &[],
+        &[],
+    ),
+    (
+        "x matches \"^((a{600}){0}){2}$\"",
+        "x matches \"^((a{600}){0}){2}$\"",
+        &[],
+        &[],
+    ),
+    ("x matches \"^\\\\pL$\"", "x matches '^\\pL$'", &[], &[]),
+    ("x matches \"^a\\\\ b$\"", "x matches '^a\\ b$'", &[], &[]),
+    ("x matches \"\\\\p{Cs}\"", "x matches '\\p{Cs}'", &[], &[]),
     ("x matches \"(?i)^A\"", "x matches \"(?i)^A\"", &[], &[]),
     ("x matches \"[\\\\d-z]\"", "x matches '[\\d-z]'", &[], &[]),
     ("x matches \"\\\\Q\"", "x matches '\\Q'", &[], &[]),
@@ -16369,6 +16413,35 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
 ];
 
 pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
+    ("x matches \"\\\\C\"", &["invalid pattern \"\\\\C\""]),
+    (
+        "x matches \"\\\\p{Emoji}\"",
+        &["invalid pattern \"\\\\p{Emoji}\""],
+    ),
+    (
+        "x matches \"\\\\p{IsGreek}\"",
+        &["invalid pattern \"\\\\p{IsGreek}\""],
+    ),
+    (
+        "x matches \"\\\\p{Kirat_Rai}\"",
+        &["invalid pattern \"\\\\p{Kirat_Rai}\""],
+    ),
+    (
+        "x matches \"\\\\p{^Greek}\"",
+        &["invalid pattern \"\\\\p{^Greek}\""],
+    ),
+    (
+        "x matches \"\\\\p{greek}\"",
+        &["invalid pattern \"\\\\p{greek}\""],
+    ),
+    (
+        "x matches \"\\\\p{sc=Greek}\"",
+        &["invalid pattern \"\\\\p{sc=Greek}\""],
+    ),
+    (
+        "x matches \"\\\\u{41}\"",
+        &["invalid pattern \"\\\\u{41}\""],
+    ),
     (
         "every status that is m named by first of $params.ks of tests whose kind is \"unit\" is \"passed\"",
         &[
@@ -21914,6 +21987,9 @@ pub const PATTERNS: &[(&str, bool)] = &[
     ("\\x{10FFFF}", true),
     ("\\x{110000}", false),
     ("\\_", true),
+    ("a\\ b", true),
+    ("((a{600}){0}){2}", true),
+    ("((a{600}){0,}){2}", false),
     ("\\-", true),
     ("\\p{L}", true),
     ("\\PL", true),
@@ -21930,5 +22006,20 @@ pub const PATTERNS: &[(&str, bool)] = &[
     ("a|", true),
     ("|", true),
     ("", true),
+    ("[a-z&&b]", true),
+    ("[[a-c]&&[b-d]]", true),
+    ("\\101", true),
+    ("\\0", true),
+    ("\\x{D800}", true),
+    ("\\p{Cs}", true),
+    ("(?P<1a>x)", true),
+    ("(?ii)a", true),
+    ("a{01}", true),
+    ("\\u{41}", false),
+    ("\\p{Emoji}", false),
+    ("\\p{^Greek}", false),
+    ("\\p{greek}", false),
+    ("\\p{Any}", false),
+    ("{2}", false),
     ("\\", false),
 ];

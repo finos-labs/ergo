@@ -338,3 +338,11 @@ test_an_empty_list_after_contains_all_of_ignoring_case_is_unusable if {
 	ergo._text_right_state("includes_all", []) == "unusable"
 	ergo._list_flaw({"op": "compare", "left": ["labels"], "cmp": "not_includes_all", "right": ["wl"], "ignoring": "case"}, {"labels": ["a"], "wl": []}) == {"unusable"}
 }
+
+test_patterns_from_a_path_with_a_unicode_name_re2_does_not_list_can_not_be_used if {
+	patterns := [`\p{Greek}`, `\p{greek}`]
+	not ergo._list_right_usable("matches_any", patterns)
+	not ergo._cmp("matches_any", "α", patterns, null, null)
+	not ergo._cmp("not_matches_any", "a", patterns, null, null)
+	ergo._list_right_usable("matches_any", [`\p{Greek}`])
+}

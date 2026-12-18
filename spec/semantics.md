@@ -1653,6 +1653,8 @@ Follows from:
 
 `\D`, `\W`, `\S` and `\B` are the opposites. `(?i)` still folds case as RE2 does, so with it `\w` also matches a character outside ASCII whose case folds to one it holds, like the long s.
 
+Only what that page gives is valid, so a form it doesn't give or marks NOT SUPPORTED, like `\u{41}` or `\p{^Greek}`, MUST make the pattern invalid, a name after `\p` or `\P` MUST be a general category or a script it lists, written as there, and `&&`, `--`, `~~` and a `[` inside a class are plain characters, as RE2 reads them.
+
 Follows from:
 
 - [sentence.phrase.matches](syntax.md#phrases): a pattern written in the sentence that isn't valid is written wrong.
@@ -1669,12 +1671,15 @@ Follows from:
 
 <!-- end examples -->
 
+**[patterns.go]** Two forms MUST be read as Go's `regexp/syntax`, which `ergo.rego` runs, reads them, and not as the RE2 syntax page says. `\C`, one byte on that page, makes the pattern invalid, because a pattern runs on code points. A backslash before an ASCII character that isn't a letter or a digit, like `\ `, is that character, where the page says a punctuation character.
+
 **[patterns.list]** The patterns are a list whose items are strings or refs, or a ref to a list. When a ref ends `found` on something other than a list, or a pattern isn't a string or isn't valid, the check MUST fail with `unusable`, whatever the field holds.
 
 Follows from:
 
 - [value.ref](#values): a ref that ends anything but `found` fails the check with its outcome, whatever the field holds.
 - [patterns.syntax](#matches_any-and-not_matches_any): what a valid pattern is.
+- [patterns.go](#matches_any-and-not_matches_any): the two forms read as Go reads them.
 
 <!-- examples: patterns.list -->
 

@@ -274,7 +274,7 @@ An example keeps only the lines it is about. The `missing` lines say that no exa
 
 ## Going further
 
-Install an engine and run the policy: [Ergo with OPA](OPA.md) or [Ergo CLI](CLI.md). The [reference](REFERENCE.md) covers every field, operator and cause, including the ones this example doesn't use, and [Writing policies well](PRACTICES.md) gives advice on how to write them.
+Install an engine and run the policy: [Ergo with OPA](OPA.md) or [Ergo CLI](CLI.md). The [reference](REFERENCE.md) covers every field, operator and cause, including the ones this example doesn't use, and [Writing policies well](PRACTICES.md) gives advice on how to write them, starting from examples.
 
 ## Contributing
 

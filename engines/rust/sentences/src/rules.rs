@@ -1,7 +1,7 @@
 use crate::numbers::{
-    Decimal, above_list_position, out_of_range, too_long, unusable_number, valid_pattern,
-    written_time,
+    Decimal, above_list_position, out_of_range, too_long, unusable_number, written_time,
 };
+use crate::patterns::valid_pattern;
 use crate::print::{
     increment, json_string, key_as_written, number_text, one_line, path_with_brackets, print_path,
     print_path_as_written,

@@ -580,7 +580,7 @@ _written_patterns(v) if {
 	}
 }
 
-_written_pattern(p) if _valid_pattern(_written(p))
+_written_pattern(p) if _re2_pattern(_written(p))
 
 _nested_wrapper_problem(node) := {concat("", [_wrapper(x), " inside ", f]) |
 	node.op in _leaf_ops
@@ -641,7 +641,7 @@ _known_ref(r) if {
 _valid_patterns(v) if {
 	_value_list(v)
 	every p in v {
-		_valid_pattern(p)
+		_re2_pattern(p)
 	}
 }
 
@@ -732,11 +732,6 @@ _node_param_broken(node) if {
 	_is_ref(node.patterns)
 	v := _arg(node.patterns)
 	not _valid_patterns(v)
-}
-
-_valid_pattern(p) if {
-	is_string(p)
-	regex.is_valid(p)
 }
 
 default _op_passed(_, _) := false
