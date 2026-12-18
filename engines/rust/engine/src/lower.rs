@@ -391,6 +391,15 @@ impl Scope {
                     crate::ops::message::quoted(&format!("named by {name}"))
                 )]);
             }
+            if part.steps.iter().any(|step| matches!(step, Step::Ref(_))) {
+                return Err(vec![format!(
+                    "{} reads a part, which isn't supported yet",
+                    crate::ops::message::quoted(&format!(
+                        "named by {}",
+                        s::print_path(key, s::Side::Left, &[])
+                    ))
+                )]);
+            }
             let mut steps = rest;
             steps.extend(position_step(&key.position)?);
             return Ok(Step::Field(Box::new(path::Path {
