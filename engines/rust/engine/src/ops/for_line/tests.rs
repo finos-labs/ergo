@@ -7341,9 +7341,9 @@ fn a_later_lookup_whose_key_is_an_alias_the_first_item_gives_only_says_the_alias
 #[test]
 fn a_lookup_after_the_first_item_still_says_the_other_problems_of_its_path() {
     assert_eq!(
-        problems("some ys as y, xs named by cfg.k as o"),
+        problems("some ys as y, xs named by last of cfg as o"),
         json!([
-            "for: named by cfg.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+            "for: \"last of\" isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""
         ])
     );
 }

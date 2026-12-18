@@ -835,8 +835,7 @@ fn a_key_of_more_than_one_name_that_doesnt_start_at_params_or_input_is_written_w
 }
 
 #[test]
-fn a_key_of_more_than_one_name_from_a_field_of_the_subject_reads_the_whole_path_from_the_subject()
-{
+fn a_key_of_more_than_one_name_from_a_field_of_the_subject_reads_the_whole_path_from_the_subject() {
     let field = |start: Start, steps: &[Step]| {
         Step::Field(Box::new(path::Path {
             start,
@@ -852,7 +851,10 @@ fn a_key_of_more_than_one_name_from_a_field_of_the_subject_reads_the_whole_path_
     );
     assert_eq!(
         lowered(&Scope::new(), "m named by first of ks").steps,
-        [key("m"), field(Start::Subject, &[key("ks"), Step::Index(0)])]
+        [
+            key("m"),
+            field(Start::Subject, &[key("ks"), Step::Index(0)])
+        ]
     );
     assert_eq!(
         lowered(&Scope::new().rooted(), "m named by cfg.k").steps,

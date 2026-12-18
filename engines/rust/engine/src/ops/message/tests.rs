@@ -994,7 +994,6 @@ fn message_of(sentence: &str, subject: &Value, params: &Value) -> String {
 }
 
 #[test]
-#[ignore = "sentence.path.dynamic.field: a key of more than one name from an alias or a field is written wrong until #1074 PR B reads it"]
 fn a_key_of_two_names_whose_first_name_cant_take_a_key_says_that_name_and_not_the_check() {
     assert_eq!(
         message_of(

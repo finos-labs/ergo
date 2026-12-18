@@ -386,11 +386,9 @@ impl Scope {
                 steps,
             })));
         }
-        if names > 0 {
-            return Err(refused());
-        }
         let mut steps = vec![Step::Key(name.clone())];
         steps.extend(rest);
+        steps.extend(position_step(&key.position)?);
         Ok(Step::Field(Box::new(path::Path {
             start: if self.rooted {
                 path::root(false)
