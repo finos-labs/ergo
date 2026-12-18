@@ -218,6 +218,25 @@ fn named_by_a_part_alias_is_written_wrong() {
 }
 
 #[test]
+fn named_by_a_part_alias_and_keys_is_written_wrong_when_the_parts_path_has_a_key() {
+    let keyed = PartDef {
+        steps: vec![
+            key("conf"),
+            Step::Ref(Box::new(path::Path {
+                start: Start::Params,
+                steps: vec![key("s")],
+            })),
+        ],
+        id: None,
+    };
+    let scope = Scope::new().with_part("pc", keyed);
+    assert_eq!(
+        scope.path(&path("m named by pc.k")).unwrap_err(),
+        ["\"named by pc.k\" reads a part, which isn't supported yet"]
+    );
+}
+
+#[test]
 fn positions_become_a_last_step_counting_from_zero() {
     assert_eq!(
         lowered(&Scope::new(), "first of xs").steps,
