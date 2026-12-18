@@ -6737,6 +6737,7 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     ("v is 1", "v is 1", &[], &[]),
+    ("v is 6", "v is 6", &[], &[]),
     ("r.v is 1", "r.v is 1", &[], &[]),
     (
         "approver is not author",
@@ -20979,6 +20980,42 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "first of findings as f, f.refs named by f.k as r",
         "first of findings as f, f.refs named by f.k as r",
+        &[],
+        &[],
+    ),
+    (
+        "every distinct xs as x, $params.m named by x as v",
+        "every distinct xs as x, $params.m named by x as v",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as x, $params.m named by $params.k as v",
+        "every xs as x, $params.m named by $params.k as v",
+        &[],
+        &[],
+    ),
+    (
+        "every xs, if any, as x, $params.m named by $params.k as v",
+        "every xs, if any, as x, $params.m named by $params.k as v",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as x, $params.m named by first of x.ks as v",
+        "every xs as x, $params.m named by item 1 of x.ks as v",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as x, build.cfg named by x.k as c",
+        "every xs as x, build.cfg named by x.k as c",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as x, x.m named by build as c",
+        "every xs as x, x.m named by build as c",
         &[],
         &[],
     ),
