@@ -4,7 +4,7 @@ import rego.v1
 
 _check_row(req, check, flaw, subj, anchor, where) := _looked_up_row(req, check, flaw, subj, anchor, where) if _for_looks_up_first(check)
 
-else := _later_key_failed_row(req, check, key, subj, anchor) if key := _later_root_key(check, subj)
+else := _later_key_failed_in(req, check, key, subj, anchor) if key := _later_root_key_in(req, check, subj)
 
 else := _plain_row(req, check, flaw, subj, anchor, where)
 
@@ -84,6 +84,16 @@ _lookup_failed_row(req, check, read, subj, anchor) := {
 	)
 }
 
+_later_root_key_in(req, check, subj) := key if {
+	_scoped(req)
+	key := _later_root_key(check, subj) with input as _scope_of(req, subj)
+} else := _later_root_key(check, subj) if not _scoped(req)
+
+_later_key_failed_in(req, check, key, subj, anchor) := row if {
+	_scoped(req)
+	row := _later_key_failed_row(req, check, key, subj, anchor) with input as _scope_of(req, subj)
+} else := _later_key_failed_row(req, check, key, subj, anchor)
+
 _later_key_failed_row(req, check, key, subj, anchor) := {
 	"passed": false,
 	"cause": key.cause,
@@ -94,7 +104,7 @@ _later_key_failed_row(req, check, key, subj, anchor) := {
 	path := check.later.path
 	ins := array.concat(
 		[{"name": _for_item_name(check, path), "value": null, "locations": [], "outcome": key.cause}],
-		array.concat(_lookup_key_inputs(path), _lookup_field_outcomes(subj, path)),
+		array.concat(array.concat(_lookup_key_inputs(path), _lookup_field_outcomes(subj, path)), [_later_key_input(subj, _name_key_path(seg)) | some seg in path; _parent_key_step(seg)]),
 	)
 }
 
