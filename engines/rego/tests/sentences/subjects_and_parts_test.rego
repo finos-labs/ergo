@@ -235,12 +235,6 @@ test_a_key_that_holds_another_named_by_in_a_from_lines_condition_gives_one_probl
 	ergo._s_from_reads(child, ergo._p_parts(child)).t.problems == [`named by m named by $params.k: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`]
 }
 
-test_a_key_of_the_subjects_own_name_in_its_own_from_lines_condition_is_left_as_written_and_never_reads_the_candidate if {
-	pc := ergo._s_whose_context("thing", ergo._from_line("things whose v is m named by thing.z").where[0], {"own": {}, "ancestors": {}})
-	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "thing", "steps": ["z"]}]}, pc, "s").right == ["m", {"named_by_field": "thing", "steps": ["z"]}]
-	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["m", {"named_by_field": "thing", "steps": ["z"]}], "right": 1}, pc, "s").left == ["m", {"named_by_field": "thing", "steps": ["z"]}]
-}
-
 test_a_key_of_the_subjects_name_in_a_check_outside_a_relative_clause_is_left_as_written if {
 	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "pr", "steps": ["k"]}]}, {"subject": "pr", "own": {}}, "s").right == ["m", {"named_by_field": "pr", "steps": ["k"]}]
 }
@@ -323,4 +317,6 @@ test_a_key_that_starts_at_the_subjects_own_name_in_its_from_lines_condition_read
 	ergo._p_path(["m", {"named_by_field": "thing", "steps": ["k"]}], pc, "s") == ["m", {"named_by_field": "\u0003thing\u0003k"}]
 	ergo._p_path(["m", {"named_by_field": "thing", "steps": ["k", "z"]}], pc, "s") == ["m", {"named_by_field": "\u0003thing\u0003k", "steps": ["z"]}]
 	ergo._p_path(["m", {"named_by_field": "thing", "steps": [0]}], pc, "s") == ["m", {"named_by_field": "\u0003thing\u0003\u00040"}]
+	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "thing", "steps": ["z"]}]}, pc, "i").right == ["m", {"named_by_field": "\u0003thing\u0003z"}]
+	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["m", {"named_by_field": "thing", "steps": ["z"]}], "right": 1}, pc, "i").left == ["m", {"named_by_field": "\u0003thing\u0003z"}]
 }
