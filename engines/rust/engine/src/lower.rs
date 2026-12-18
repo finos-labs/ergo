@@ -368,11 +368,19 @@ impl Scope {
         if self.pending.contains(name) {
             return Err(vec![format!("unknown alias {name}")]);
         }
-        if self.parts.contains_key(name) {
-            return Err(vec![format!(
-                "{} reads a part, which isn't supported yet",
-                crate::ops::message::quoted(&format!("named by {name}"))
-            )]);
+        if let Some(part) = self.parts.get(name) {
+            if names == 0 {
+                return Err(vec![format!(
+                    "{} reads a part, which isn't supported yet",
+                    crate::ops::message::quoted(&format!("named by {name}"))
+                )]);
+            }
+            let mut steps = rest;
+            steps.extend(position_step(&key.position)?);
+            return Ok(Step::Field(Box::new(path::Path {
+                start: part_start(name, self.base(), part),
+                steps,
+            })));
         }
         if self.for_aliases.contains(name) || self.parents.contains_key(name) {
             let mut steps = rest;
