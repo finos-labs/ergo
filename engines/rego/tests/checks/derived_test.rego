@@ -147,6 +147,16 @@ test_a_count_fails_on_a_subject_key_of_its_whose_that_is_missing_null_or_not_tex
 	}
 }
 
+test_a_count_fails_as_null_on_a_part_key_of_its_whose_that_stops_at_null_even_when_the_list_is_empty if {
+	step := {"named_by_field": "cfg", "steps": ["k"], "root": true, "part": [`${"alias":"kp","n":1,"of":null,"old":false}`]}
+	side := {"count_of": ["xs"], "text": "count of xs whose v equals m named by kp.k", "whose": [{"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", step]}]}
+	every pair in [[{"cfg": null}, {"null"}, ["kp", null]], [{"cfg": {}}, {"absent"}, ["kp.k", ergo._absent]], [{"cfg": {"k": null}}, {"null"}, ["kp.k", null]]] {
+		thing := object.union({"xs": []}, pair[0])
+		ergo._tally(thing, side).states == pair[1] with input as {"ergo/names": {"ergo/subject": thing}}
+		ergo._root_keys_unread(side.whose[0]) == [pair[2]] with input as {"ergo/names": {"ergo/subject": thing}}
+	}
+}
+
 test_a_count_fails_as_value_on_an_empty_list_on_the_right_of_its_whose_whatever_the_items if {
 	every sentence in [
 		"count of xs whose v is in $params.cs.name is 0",
