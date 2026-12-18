@@ -402,7 +402,11 @@ _subject_keys_unread(c) := [_subject_key_unread(step, _fb({}, step)) |
 	_subject_key_unread(step, _fb({}, step))
 ]
 
-_subject_key_unread(step, subject) := [_fk_text(step), _fk_get(subject, step, _absent)] if _fk_holds(subject, step)
+_subject_key_unread(step, subject) := [_fk_stop_text(step, s.at), null] if {
+	_fk_holds(subject, step)
+	s := _fk_stop(subject, step)
+	s.value == null
+} else := [_fk_text(step), _fk_get(subject, step, _absent)] if _fk_holds(subject, step)
 
 else := [_s_key_text(_fk_base(step)), subject] if is_number(_fk(step))
 
