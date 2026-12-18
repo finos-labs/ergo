@@ -396,3 +396,26 @@ fn a_repeat_that_can_only_be_empty_does_not_count_toward_the_repeats_around_it()
         assert_eq!(rust_pattern(pattern), None, "{pattern:?}");
     }
 }
+
+fn nested(open: &str, inner: &str, close: &str, times: usize) -> String {
+    format!("{}{inner}{}", open.repeat(times), close.repeat(times))
+}
+
+#[test]
+fn a_pattern_nests_as_deep_as_go_reads_it_and_no_deeper() {
+    for pattern in [
+        nested("(", "a", ")", 999),
+        nested("(a*", "", ")", 499),
+        format!("{}a*{})", "(?:".repeat(999), ")*".repeat(998)),
+        nested("(?:", "a", ")", 100_000),
+    ] {
+        assert!(rust_pattern(&pattern).is_some(), "{}", &pattern[..20]);
+    }
+    for pattern in [
+        nested("(", "a", ")", 1000),
+        nested("(a*", "", ")", 500),
+        format!("{}a*{})", "(?:".repeat(1000), ")*".repeat(999)),
+    ] {
+        assert_eq!(rust_pattern(&pattern), None, "{}", &pattern[..20]);
+    }
+}
