@@ -52,6 +52,7 @@ dependencies = [
 name = "ergo-policy-sentences"
 version = "0.8.0-dev"
 dependencies = [
+ "regex",
  "regex-syntax",
  "serde",
  "serde_json",
