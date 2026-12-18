@@ -7331,8 +7331,7 @@ fn a_lookup_after_the_first_item_that_reads_its_own_alias_is_written_wrong() {
 }
 
 #[test]
-fn a_later_lookup_whose_key_is_an_alias_the_first_item_gives_only_says_the_alias_is_given_twice()
-{
+fn a_later_lookup_whose_key_is_an_alias_the_first_item_gives_only_says_the_alias_is_given_twice() {
     assert_eq!(
         problems("every xs as x, obj named by x as x"),
         json!(["for: x is given twice"])
