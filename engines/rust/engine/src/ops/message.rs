@@ -189,7 +189,8 @@ fn first_input(path: &Path, ctx: &Ctx) -> Option<Input> {
 
 fn long_key(key: &Path) -> bool {
     !path::is_ref(key)
-        && match key.start {
+        && match &key.start {
+            start @ Start::Part(_) if path::is_root(start) => key.steps.len() > 1,
             Start::Alias(_) | Start::Part(_) => !key.steps.is_empty(),
             _ => key.steps.len() > 1,
         }
