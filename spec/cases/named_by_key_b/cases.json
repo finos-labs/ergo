@@ -21417,7 +21417,7 @@
                 }
               }
             ],
-            "message": "",
+            "message": "item 1 of e.hosts: h.up is false",
             "passed": false,
             "requirement": "s",
             "subject": {
