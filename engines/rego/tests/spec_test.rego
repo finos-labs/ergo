@@ -464,7 +464,7 @@ known_in_re2_of_opa_wasm := {
 	"patterns / a repeat that can only match nothing doesn't count toward the repeats around it, as Go reads it / passes on an empty string",
 }
 
-_re2_of_opa_wasm if regex.is_valid(`\C`)
+_re2_of_opa_wasm if regex.is_valid(concat("", [`\`, "C"]))
 
 _known := known_differences | known_in_re2_of_opa_wasm if _re2_of_opa_wasm
 
