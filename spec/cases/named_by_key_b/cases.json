@@ -6195,7 +6195,9 @@
                 ],
                 "name": "kinds[]",
                 "value": [
-                  "b"
+                  {
+                    "z": "b"
+                  }
                 ]
               }
             ],
@@ -6402,7 +6404,9 @@
                     ],
                     "message": "$params.need named by k.z is missing",
                     "name": "item 2 of kinds",
-                    "value": "a"
+                    "value": {
+                      "z": "a"
+                    }
                   }
                 ],
                 "inputs": [],
@@ -6433,12 +6437,16 @@
                 "name": "kinds[]",
                 "outcome": "usable",
                 "value": [
-                  "b",
-                  "a"
+                  {
+                    "z": "b"
+                  },
+                  {
+                    "z": "a"
+                  }
                 ]
               }
             ],
-            "message": "",
+            "message": "item 2 of kinds: $params.need named by k.z is missing",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -6668,7 +6676,9 @@
                 ],
                 "name": "kinds[]",
                 "value": [
-                  "b"
+                  {
+                    "z": "b"
+                  }
                 ]
               }
             ],
@@ -6901,7 +6911,9 @@
                 ],
                 "name": "kinds[]",
                 "value": [
-                  "b"
+                  {
+                    "z": "b"
+                  }
                 ]
               }
             ],
@@ -7237,7 +7249,9 @@
                 ],
                 "name": "kinds[]",
                 "value": [
-                  "b"
+                  {
+                    "z": "b"
+                  }
                 ]
               }
             ],
@@ -7444,7 +7458,9 @@
                     ],
                     "message": "$params.need named by k.z is missing",
                     "name": "item 2 of kinds",
-                    "value": "a"
+                    "value": {
+                      "z": "a"
+                    }
                   }
                 ],
                 "inputs": [],
@@ -7475,12 +7491,16 @@
                 "name": "kinds[]",
                 "outcome": "usable",
                 "value": [
-                  "b",
-                  "a"
+                  {
+                    "z": "b"
+                  },
+                  {
+                    "z": "a"
+                  }
                 ]
               }
             ],
-            "message": "",
+            "message": "item 2 of kinds: $params.need named by k.z is missing",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -7710,7 +7730,9 @@
                 ],
                 "name": "kinds[]",
                 "value": [
-                  "b"
+                  {
+                    "z": "b"
+                  }
                 ]
               }
             ],
@@ -7943,7 +7965,9 @@
                 ],
                 "name": "kinds[]",
                 "value": [
-                  "b"
+                  {
+                    "z": "b"
+                  }
                 ]
               }
             ],
@@ -21609,7 +21633,7 @@
                     "locations": [
                       "/things/0/findings/0"
                     ],
-                    "message": "m named by f.key.z is 2, and f.key.z is \"b\"",
+                    "message": "m named by f.key.z is 2",
                     "name": "item 1 of findings",
                     "value": {
                       "key": {
@@ -21654,7 +21678,7 @@
                 }
               }
             ],
-            "message": "item 1 of findings: m named by f.key.z is 2, and f.key.z is \"b\"",
+            "message": "item 1 of findings: m named by f.key.z is 2",
             "passed": false,
             "requirement": "s",
             "subject": {

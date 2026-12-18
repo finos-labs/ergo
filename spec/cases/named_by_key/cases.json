@@ -1865,7 +1865,7 @@
                     "locations": [
                       "/things/0/findings/0"
                     ],
-                    "message": "m named by f.key is 2, and f.key is \"b\"",
+                    "message": "m named by f.key is 2",
                     "name": "item 1 of findings",
                     "value": {
                       "key": "b"
@@ -1906,7 +1906,7 @@
                 }
               }
             ],
-            "message": "item 1 of findings: m named by f.key is 2, and f.key is \"b\"",
+            "message": "item 1 of findings: m named by f.key is 2",
             "passed": false,
             "requirement": "s",
             "subject": {
