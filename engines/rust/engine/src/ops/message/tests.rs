@@ -1106,3 +1106,29 @@ fn a_value_message_leaves_out_a_key_of_more_than_one_name_read_through_a_for_ali
         "m named by f.key.z is 2"
     );
 }
+
+#[test]
+fn a_key_of_more_than_one_name_that_stops_at_a_null_says_the_name_that_is_null() {
+    let crate::ops::Check::Present(present) = lowered("m named by k.z exists") else {
+        panic!("not a present check");
+    };
+    let root = |subject: &Value| {
+        let ctx = crate::path::Ctx {
+            label: None,
+            item_by_item: false,
+            subject: crate::path::Located {
+                value: subject,
+                location: crate::path::Location::input_root(),
+            },
+            input: subject,
+            params: None,
+            aliases: std::collections::BTreeMap::new(),
+        };
+        super::root_text(&present.path, &ctx, crate::cause::Cause::Null)
+    };
+    assert_eq!(root(&json!({"m": {"a": 1}, "k": null})), "k is null");
+    assert_eq!(
+        root(&json!({"m": {"a": 1}, "k": {"z": null}})),
+        "k.z is null"
+    );
+}
