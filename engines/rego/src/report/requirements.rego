@@ -351,7 +351,7 @@ _subject_rows(entry, ref, req, req_name, fixed) := [row |
 			"subject": ref,
 			"check": check_name,
 		},
-		_parted_in(_anchored_row(_outcome(req, fixed.prepared[check_name], fixed.check_flaws[check_name], entry.subject), anchor, entry.subject, req, fixed.prepared[check_name]), anchor, fixed.wheres[check_name]),
+		_check_row(req, fixed.prepared[check_name], fixed.check_flaws[check_name], entry.subject, anchor, fixed.wheres[check_name]),
 	)
 ]
 

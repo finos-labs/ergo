@@ -717,7 +717,19 @@ _p_long_key_problems(lines, ftext, subject) := {_p_long_key_text(ref) |
 	some ref in _p_long_keys(_sentence(line), subject)
 } | {concat("", ["for: ", _p_long_key_text(ref)]) |
 	_p_may_hold_a_key(ftext)
-	some ref in _p_long_keys(_for_line(ftext), subject)
+	tree := _for_line(ftext)
+	some ref in _p_long_keys(tree, subject)
+	not _p_key_at_unknown_alias(tree, ref)
+}
+
+_p_key_at_unknown_alias(tree, ref) if {
+	some i, item in tree.items
+	walk(item, [_, node])
+	_s_named_by_step(node)
+	node.named_by == ref
+	some j, later in tree.items
+	j >= i
+	later.as == ref.steps[0]
 }
 
 _p_may_hold_a_key(text) if {

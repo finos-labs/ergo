@@ -184,6 +184,11 @@ test_a_key_of_more_than_one_name_from_a_field_an_alias_or_the_subject_with_two_k
 	ergo._p_long_key_problems(["x is 1"], "every findings as f, every m named by f.key as x", "thing") == {"for: named by f.key: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
 }
 
+test_a_for_key_that_starts_at_the_alias_of_its_own_or_a_later_item_is_an_unknown_alias_and_not_a_long_key if {
+	ergo._p_long_key_problems(["l is 1"], "$params.m named by g.k as l, every gs as g", "thing") == set()
+	ergo._p_long_key_problems(["l is 1"], "every gs as g, $params.m named by l.k as l", "thing") == set()
+}
+
 test_a_key_of_more_than_one_name_on_a_from_lines_path_is_written_wrong_from_three_names if {
 	ergo._s_from_long_keys(ergo._from_line("every pr.tests named by pr.a.b")) == {"named by pr.a.b: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
 	ergo._s_from_long_keys(ergo._from_line("every pr.tests named by pr.a")) == set()

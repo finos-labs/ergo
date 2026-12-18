@@ -944,14 +944,29 @@ _s_for_problems(lines, ftext) := {concat("", ["for: ", p]) | some p in object.ge
 
 _s_for_problems(lines, ftext) := _s_lines_problems(lines) if not is_string(ftext)
 
-_s_for_line_unsupported(lines, ftext) := _s_lines_problems(lines) if not "items" in object.keys(_for_line(ftext))
+_s_for_line_unsupported(lines, ftext) := _s_lines_problems(lines) | _s_for_later_lookup_written(ftext) if not "items" in object.keys(_for_line(ftext))
+
+_s_for_later_lookup_written(ftext) := {concat("", ["for: ", u]) | some u in _s_for_later_lookup_unsupported({"items": items})} if {
+	pat := _s_patterns_for(ftext)
+	pieces := _s_pieces(pat.for_items, trim_space(ftext))
+	count(pieces) == 2
+	items := [_s_for_item_of(a, pat) | some a in pieces]
+	count(items) == 2
+	_s_pick_shape_problems({"items": items}) == set()
+} else := set()
 
 _s_for_line_unsupported(lines, ftext) := {concat("", ["for: ", u]) | some u in _s_for_unsupported(fl, [])} | _s_lines_problems(lines) if {
 	fl := _for_line(ftext)
 	"items" in object.keys(fl)
 }
 
-_s_for_unsupported(fl, assertions) := (_s_for_items_unsupported(fl) | _s_for_assertions_unsupported(assertions)) | _s_for_later_names_unsupported(fl)
+_s_for_unsupported(fl, assertions) := ((_s_for_items_unsupported(fl) | _s_for_assertions_unsupported(assertions)) | _s_for_later_names_unsupported(fl)) | _s_for_later_lookup_unsupported(fl)
+
+_s_for_later_lookup_unsupported(fl) := {"a lookup after the first item isn't supported yet" |
+	some i, item in fl.items
+	i > 0
+	_s_lookup_item(item)
+}
 
 _s_for_items_unsupported(fl) := {u | some item in fl.items; some u in _s_item_unsupported(item)}
 
@@ -995,6 +1010,17 @@ _s_for_item_model(item, names) := {
 	"as": item.as,
 	"pick": object.union({"at": _s_pick_at(item.pick.position), "from_last": _s_picks_from_last(item.pick)}, object.union({"by": _s_named_key_path(_s_model_path(item.sorted_by), names) | "sorted_by" in object.keys(item)}, object.union({"alphabetically": true | object.get(item, "alphabetically", false) == true}, object.filter(item, {"ignoring"})))),
 } if "pick" in object.keys(item)
+
+_s_for_item_model(item, names) := {
+	"q": "lookup",
+	"path": _s_named_path(_s_model_path(item.pick), names),
+	"whose": [],
+	"if_any": false,
+	"as": item.as,
+} if {
+	"pick" in object.keys(item)
+	not "position" in object.keys(item.pick)
+}
 
 _s_pick_at(n) := n if is_number(n)
 

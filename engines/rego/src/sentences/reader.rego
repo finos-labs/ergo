@@ -244,6 +244,7 @@ _for_line_problems(text, pat) := ["a for line holds two items at most"] if {
 	count([a | some a in pieces; _s_for_item_of(a, pat)]) == count(pieces)
 } else := [`an item starts with "every", "some" or a position, like "last of"`] if {
 	not regex.match(`^(?:every|some|first|last|item) `, text)
+	not _s_looks_like_lookup(text)
 } else := [`an item ends with "as" and a name, like "every pull_requests as pr"`] if {
 	not regex.match(` as +[^ ,]+$`, text)
 } else := _s_problems(text, pat)
@@ -288,13 +289,16 @@ _s_dotted_path_text(p) := concat("", [".", t]) if {
 	not startswith(t, ".")
 } else := _s_path_text(p, "left")
 
-_s_pick_shape_problems(parsed) := (((({_s_distinct_misplaced |
+_s_pick_shape_problems(parsed) := (((((({_s_distinct_misplaced |
 	some item in object.get(parsed, "items", [])
 	"pick" in object.keys(item)
 	object.get(item, "distinct", false) == true
 } | {`an item starts with "every", "some" or a position, like "last of"` |
 	some item in object.get(parsed, "items", [])
-	not "position" in object.keys(object.get(item, "pick", {"position": 1}))
+	_s_starts_wrong(item)
+}) | {`write the lookup with "named by", not brackets` |
+	some item in object.get(parsed, "items", [])
+	_s_bracket_lookup(item)
 }) | {`"sorted by" goes after a position, like "last of", not after "every" or "some"` |
 	some item in object.get(parsed, "items", [])
 	"sorted_by" in object.keys(item)
@@ -302,16 +306,65 @@ _s_pick_shape_problems(parsed) := (((({_s_distinct_misplaced |
 }) | {"\"if any\" can't go with a position" |
 	some item in object.get(parsed, "items", [])
 	"pick" in object.keys(item)
+	not _s_lookup_item(item)
 	object.get(item, "if_any", false) == true
 }) | {`"sorted by" reads a field of each item` |
 	some item in object.get(parsed, "items", [])
+	not _s_lookup_item(item)
 	object.keys(item.sorted_by) & _sort_keys != set()
-}) | {concat("", [`"sorted by" reads a field of the item, not `, name, `: write ".`, name, `"`]) |
+}) | _s_lookup_problems(object.get(parsed, "items", []))) | {concat("", [`"sorted by" reads a field of the item, not `, name, `: write ".`, name, `"`]) |
 	some item in object.get(parsed, "items", [])
+	not _s_lookup_item(item)
 	object.keys(item.sorted_by) & _sort_keys == set()
 	object.get(item.sorted_by, "dot", false) != true
 	name := item.sorted_by.steps[0]
 	name in {i.as | some i in parsed.items}
+}
+
+_s_lookup_item(item) if {
+	is_object(object.get(item, "pick", null))
+	not "position" in object.keys(item.pick)
+	some step in object.get(item.pick, "steps", [])
+	_s_named_by_step(step)
+}
+
+_s_starts_wrong(item) if {
+	is_object(object.get(item, "pick", null))
+	not "position" in object.keys(item.pick)
+	not _s_lookup_item(item)
+}
+
+_s_starts_wrong(item) if {
+	_s_lookup_item(item)
+	"sorted_by" in object.keys(item)
+}
+
+_s_bracket_lookup(item) if {
+	_s_lookup_item(item)
+	steps := item.pick.steps
+	last := steps[count(steps) - 1]
+	is_object(last)
+	object.get(last, "brackets", false) == true
+}
+
+_s_lookup_problems(items) := {`a lookup names one value, so it takes no "whose"` |
+	some item in items
+	_s_lookup_item(item)
+	"where" in object.keys(item)
+} | {`a lookup names one value, so it takes no "if any"` |
+	some item in items
+	_s_lookup_item(item)
+	object.get(item, "if_any", false) == true
+}
+
+_s_looks_like_lookup(text) if {
+	contains(text, " named ")
+	regex.match(` named +by(?: |$)`, text)
+}
+
+_s_looks_like_lookup(text) if {
+	contains(text, "[")
+	regex.match(`\[[^0-9"']`, text)
 }
 
 _s_after_every(text) := m[1] if {

@@ -108252,5 +108252,135 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a for alias that holds an object, then a key of it after named by in a later item",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "a": {
+              "for": "every rows as r, every r.xs named by r.k as x",
+              "assert": "x is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the key after named by is all of r.k, so r.xs named by r.k reads the key r.k holds, and fails as unusable when it isn't text",
+        "rules": [
+          "for.named_by",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "vals": [
+                1
+              ],
+              "rows": [
+                {
+                  "k": 3,
+                  "xs": {
+                    "q": [
+                      1
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "a",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/rows/0/xs"
+                        ],
+                        "name": "r.xs named by r.k",
+                        "outcome": "unusable",
+                        "value": null
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "r.k is 3, which isn't text",
+                    "name": "r.xs named by r.k"
+                  }
+                ],
+                "inputs": [],
+                "kind": "item",
+                "locations": [
+                  "/things/0/rows/0"
+                ],
+                "message": "",
+                "name": "item 1 of rows",
+                "value": {
+                  "k": 3,
+                  "xs": {
+                    "q": [
+                      1
+                    ]
+                  }
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "r.xs named by r.k",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/rows/0"
+                ],
+                "name": "rows[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 3,
+                    "xs": {
+                      "q": [
+                        1
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of rows: r.k is 3, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

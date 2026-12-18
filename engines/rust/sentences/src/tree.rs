@@ -752,6 +752,43 @@ pub enum ForItem {
         #[cfg_attr(feature = "serde", serde(skip))]
         alias_place: Place,
     },
+    /// One value named by a lookup, like `$params.limits named by f.severity as limit`.
+    Lookup {
+        /// The path, which ends with `named by` and its key.
+        path: Path,
+        /// The name given with `as`.
+        alias: String,
+        /// Where the name given with `as` is written.
+        #[cfg_attr(feature = "serde", serde(skip))]
+        alias_place: Place,
+    },
+}
+
+impl ForItem {
+    /// The name given with `as`.
+    ///
+    /// ```
+    /// use ergo_policy_sentences::parse_for;
+    ///
+    /// let line = parse_for("every xs as x, $params.m named by x.k as m").unwrap();
+    /// assert_eq!(line.items[1].alias(), "m");
+    /// ```
+    pub fn alias(&self) -> &str {
+        match self {
+            ForItem::Walk { alias, .. }
+            | ForItem::Pick { alias, .. }
+            | ForItem::Lookup { alias, .. } => alias,
+        }
+    }
+
+    /// The path the item reads.
+    pub fn path(&self) -> &Path {
+        match self {
+            ForItem::Walk { path, .. }
+            | ForItem::Pick { path, .. }
+            | ForItem::Lookup { path, .. } => path,
+        }
+    }
 }
 
 /// The `sorted-by` rule: how a list is ordered before an item is picked.

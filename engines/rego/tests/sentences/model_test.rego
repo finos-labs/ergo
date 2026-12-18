@@ -105,6 +105,32 @@ test_model_key_step_keeps_a_name_and_reads_an_index if {
 	ergo._s_model_key_step({"index": 2}) == 2
 }
 
+test_a_for_item_with_no_position_and_a_lookup_reads_into_a_lookup_of_one_value if {
+	check := ergo._s_written_check({"for": "obj named by $params.k as o", "assert": "o.v is 1"})
+	check.items[0].q == "lookup"
+	check.items[0].as == "o"
+	check.items[0].whose == []
+	not "pick" in object.keys(check.items[0])
+}
+
+test_a_lookup_after_the_first_item_of_a_for_line_isnt_supported_yet if {
+	ergo._s_for_unsupported(ergo._for_line("every findings as f, $params.limits named by f as limit"), []) == {"a lookup after the first item isn't supported yet"}
+	ergo._s_for_unsupported(ergo._for_line("some findings as f, $params.limits named by f.severity as limit"), []) == {"a lookup after the first item isn't supported yet"}
+	ergo._s_for_unsupported(ergo._for_line("statuses named by $params.a as s, s.attestations named by $params.b as att"), []) == {"a lookup after the first item isn't supported yet"}
+	ergo._s_for_unsupported(ergo._for_line("obj named by $params.k as o, every o.xs as x"), []) == set()
+	ergo._s_for_unsupported(ergo._for_line("every xs as x, first of objs named by x as o"), []) == set()
+}
+
+test_a_lookup_after_the_first_item_is_refused_beside_an_alias_given_twice if {
+	problems := ergo._s_for_problems([], "every xs as x, obj named by $params.k as x")
+	problems == {"for: a lookup after the first item isn't supported yet", "for: x is given twice"}
+}
+
+test_a_later_lookup_written_wrong_says_only_its_own_problem_as_the_rust_engine_does if {
+	ergo._s_for_problems([], "every xs as x, obj named by x whose v is 1 as o") == {`for: a lookup names one value, so it takes no "whose"`}
+	ergo._s_for_problems([], "every xs as x, obj named by x, if any, as o") == {`for: a lookup names one value, so it takes no "if any"`}
+}
+
 test_a_pick_sorted_by_alphabetically_ignoring_the_words_keeps_the_words_in_its_model if {
 	check := ergo._s_written_check({"for": "first of owners sorted by name alphabetically ignoring case as owner", "assert": "owner exists"})
 	check.items[0].pick == {"at": 1, "from_last": false, "by": ["name"], "alphabetically": true, "ignoring": "case"}

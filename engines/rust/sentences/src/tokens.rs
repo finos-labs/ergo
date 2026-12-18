@@ -356,6 +356,12 @@ fn for_item_tokens(item: &ForItem, out: &mut Vec<Token>) {
             }
             push(out, alias_place, TokenKind::Alias);
         }
+        ForItem::Lookup {
+            path, alias_place, ..
+        } => {
+            path_tokens_of(path, out);
+            push(out, alias_place, TokenKind::Alias);
+        }
     }
 }
 

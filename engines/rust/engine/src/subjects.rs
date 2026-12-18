@@ -3101,6 +3101,41 @@ fn said_units(said: &[Vec<Piece>]) -> Vec<Clause> {
         .collect()
 }
 
+pub(crate) fn sentence_failures(
+    sentences: &[crate::ops::for_line::Sentence],
+    places: &[String],
+    ctx: &Ctx,
+) -> Vec<Failure> {
+    sentences
+        .iter()
+        .enumerate()
+        .filter_map(|(k, sentence)| {
+            let ran = ops::run_full(&sentence.check, ctx);
+            if ran.verdict.passed() {
+                return None;
+            }
+            let said = ops::message::ran_said(&ran)
+                .unwrap_or_else(|| ops::message::row_said(&sentence.check, ctx, &ran.verdict));
+            let mut inputs = outcomes(&ran.verdict.inputs, false, &[&sentence.check], ctx);
+            let extra =
+                ops::key_base::entry_inputs(&sentence.check, ctx, ran.verdict.cause, &inputs);
+            inputs.extend(extra);
+            Some(Failure::Assertion {
+                part: sentence_part(
+                    &sentence.check,
+                    &sentence.text,
+                    ran.verdict.cause,
+                    inputs,
+                    &said,
+                    ctx,
+                    true,
+                ),
+                locations: places.get(k).cloned().into_iter().collect(),
+            })
+        })
+        .collect()
+}
+
 pub(crate) fn sentence_part(
     check: &Check,
     name: &str,

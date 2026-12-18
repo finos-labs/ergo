@@ -834,13 +834,14 @@ fn for_item_text(item: &ForItem, names: &[&str], sorted_names: &[&str]) -> Strin
                 whose_text(whose, names)
             )
         }
+        ForItem::Lookup { path, alias, .. } => {
+            format!("{} as {alias}", path_text(path, Side::Left, names, false))
+        }
     }
 }
 
 fn alias_of(item: &ForItem) -> &str {
-    match item {
-        ForItem::Walk { alias, .. } | ForItem::Pick { alias, .. } => alias,
-    }
+    item.alias()
 }
 
 /// Prints one item of a `for` line as a canonical sentence.

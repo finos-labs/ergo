@@ -16,6 +16,7 @@ pub enum Spot {
     Last,
     Nth(u64),
     NthFromLast(u64),
+    Whole,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -297,6 +298,8 @@ fn reads_path(path: &Path, alias: &str) -> bool {
         })
 }
 
+const LATER_LOOKUP: &str = "a lookup after the first item isn't supported yet";
+
 fn position_of(number: &str) -> Result<u64, Vec<String>> {
     match number.parse::<u64>() {
         Ok(at) if (1..=lower::MAX_POSITION).contains(&at) => Ok(at - 1),
@@ -324,13 +327,29 @@ pub fn lower_for(
     let mut problems = Vec::new();
     let mut items = Vec::new();
     let mut bound = scope.clone();
+    let no_whose = Vec::new();
     for (at, item) in line.items.iter().enumerate() {
-        let later = line.items[at..].iter().map(|item| match item {
-            s::ForItem::Walk { alias, .. } | s::ForItem::Pick { alias, .. } => alias.as_str(),
-        });
+        let later = line.items[at..].iter().map(s::ForItem::alias);
         let here = bound.clone().with_pending(later);
         let item_scope = here.in_item();
         let (path, whose, alias, how) = match item {
+            s::ForItem::Lookup { path, .. } if at > 0 => {
+                problems.push(LATER_LOOKUP.to_string());
+                if let Err(found) = here.path(path) {
+                    problems.extend(found);
+                }
+                bound = bound.with_for_alias(item.alias());
+                continue;
+            }
+            s::ForItem::Lookup { path, alias, .. } => (
+                path,
+                &no_whose,
+                alias,
+                How::Pick {
+                    spot: Spot::Whole,
+                    sorted: None,
+                },
+            ),
             s::ForItem::Walk {
                 quantifier,
                 path,
@@ -427,9 +446,11 @@ pub fn lower_for(
         .collect();
     let names = bound.aliases();
     let names: Vec<&str> = names.iter().map(String::as_str).collect();
-    let last_alias = line.items.last().map(|item| match item {
-        s::ForItem::Walk { alias, .. } | s::ForItem::Pick { alias, .. } => alias.clone(),
-    });
+    let last_alias = line
+        .items
+        .last()
+        .filter(|item| !matches!(item, s::ForItem::Lookup { .. }))
+        .map(|item| item.alias().to_string());
     let mut sentences = Vec::new();
     for (assertion, place) in assertions.iter().zip(places) {
         match lower::lower_assertion(assertion, &bound) {
@@ -670,6 +691,60 @@ fn sort_key(
 }
 
 impl For {
+    fn unread_lookup(&self, outer: &Ctx) -> (Input, Cause, bool) {
+        let item = &self.items[0];
+        let read = path::read(&item.path, outer);
+        let before = path::read(&self.before_key(), outer);
+        let state = match read.outcome {
+            crate::path::Outcome::Found => crate::path::Outcome::Unusable,
+            _ if self.before_key_unfit(outer) => crate::path::Outcome::Unusable,
+            crate::path::Outcome::Null
+                if read.step_unreadable && before.outcome == crate::path::Outcome::Absent =>
+            {
+                crate::path::Outcome::Absent
+            }
+            other => other,
+        };
+        let at = if read.step_unreadable {
+            before.location
+        } else {
+            read.location
+        };
+        let entry = Input {
+            name: crate::name::name(&item.path),
+            value: Value::Null,
+            locations: at.iter().map(Location::render).collect(),
+            part: path::part_tag(&item.path, outer).map(|(name, id)| Part { name, id }),
+            state,
+            null_at: None,
+            worked: false,
+        };
+        (
+            entry,
+            state.cause().unwrap_or(Cause::Unusable),
+            !read.step_unreadable,
+        )
+    }
+
+    fn before_key(&self) -> Path {
+        let lookup = &self.items[0];
+        let at = lookup
+            .path
+            .steps
+            .iter()
+            .position(|step| matches!(step, Step::Field(_) | Step::Ref(_)))
+            .unwrap_or(lookup.path.steps.len());
+        Path {
+            start: lookup.path.start.clone(),
+            steps: lookup.path.steps[..at].to_vec(),
+        }
+    }
+
+    fn before_key_unfit(&self, outer: &Ctx) -> bool {
+        let read = path::read(&self.before_key(), outer);
+        read.outcome == crate::path::Outcome::Found && !read.value.is_some_and(Value::is_object)
+    }
+
     fn candidates<'a>(&self, depth: usize, ctx: &Ctx<'a>) -> Cands<'a> {
         let item = &self.items[depth];
         let outer = outer_ctx(ctx);
@@ -1055,6 +1130,7 @@ impl For {
             keys.sort_by(|a, b| compare_keys(&a.1, &b.1));
             let len = keys.len();
             let at_index = match spot {
+                Spot::Whole => (len == 1).then_some(0),
                 Spot::First => (len > 0).then_some(0),
                 Spot::Last => len.checked_sub(1),
                 Spot::Nth(n) => usize::try_from(n).ok().filter(|n| *n < len),
@@ -1100,6 +1176,7 @@ impl For {
         } else {
             let len = live.len();
             let at_index = match spot {
+                Spot::Whole => (len == 1).then_some(0),
                 Spot::First => (len > 0).then_some(0),
                 Spot::Last => len.checked_sub(1),
                 Spot::Nth(n) => usize::try_from(n).ok().filter(|n| *n < len),
@@ -2101,7 +2178,219 @@ impl For {
         texts
     }
 
+    /// For a line whose first item is a lookup that reads, the rest of the
+    /// line and the context with the lookup's alias bound to what it found.
+    pub fn looked_up_line<'a>(&self, ctx: &Ctx<'a>) -> Option<(For, Ctx<'a>)> {
+        if !self.first_looks_up() {
+            return None;
+        }
+        let lookup = &self.items[0];
+        let read = path::read(&lookup.path, &outer_ctx(ctx));
+        let (crate::path::Outcome::Found, Some(value), Some(location)) =
+            (read.outcome, read.value, read.location)
+        else {
+            return None;
+        };
+        let mut bound = ctx.clone();
+        bound
+            .aliases
+            .insert(lookup.alias.clone(), Located { value, location });
+        Some((
+            For {
+                items: self.items[1..].to_vec(),
+                sentences: self.sentences.clone(),
+            },
+            bound,
+        ))
+    }
+
+    pub fn first_looks_up(&self) -> bool {
+        matches!(
+            self.items.first().map(|item| &item.how),
+            Some(How::Pick {
+                spot: Spot::Whole,
+                ..
+            })
+        )
+    }
+
+    fn run_looked_up(&self, ctx: &Ctx) -> Run {
+        let lookup = &self.items[0];
+        let outer = outer_ctx(ctx);
+        let read = path::read(&lookup.path, &outer);
+        let (value, location) = match (read.outcome, read.value, read.location) {
+            (crate::path::Outcome::Found, Some(value), Some(location)) => (value, location),
+            _ => return self.lookup_failed(ctx),
+        };
+        let mut bound = ctx.clone();
+        bound.aliases.insert(
+            lookup.alias.clone(),
+            Located {
+                value,
+                location: location.clone(),
+            },
+        );
+        let entry = Input {
+            name: crate::name::name(&lookup.path),
+            value: value.clone(),
+            locations: vec![location.render()],
+            part: path::part_tag(&lookup.path, &outer).map(|(name, id)| Part { name, id }),
+            state: crate::path::Outcome::Found,
+            null_at: None,
+            worked: false,
+        };
+        let mut run = if self.items.len() > 1 {
+            For {
+                items: self.items[1..].to_vec(),
+                sentences: self.sentences.clone(),
+            }
+            .run(&bound)
+        } else {
+            self.run_sentences(&bound)
+        };
+        let alias = lookup.alias.as_str();
+        let lists: Vec<String> = self.items[1..]
+            .iter()
+            .map(|item| crate::name::name(&item.path))
+            .collect();
+        run.verdict.inputs.retain(|input| {
+            lists
+                .iter()
+                .any(|list| input.name.starts_with(list.as_str()))
+                || (input.name != alias
+                    && !input.name.starts_with(&format!("{alias}."))
+                    && !input.name.starts_with(&format!("{alias}[")))
+        });
+        run.verdict.inputs.push(entry);
+        run.verdict
+            .inputs
+            .extend(super::field_inputs(&lookup.path, ctx));
+        run.verdict.inputs.sort_by(|a, b| {
+            a.name
+                .trim_start_matches('$')
+                .cmp(b.name.trim_start_matches('$'))
+                .then_with(|| a.locations.cmp(&b.locations))
+        });
+        run.verdict.inputs.dedup();
+        run
+    }
+
+    fn lookup_failed(&self, ctx: &Ctx) -> Run {
+        let outer = outer_ctx(ctx);
+        let (entry, cause, key_read) = self.unread_lookup(&outer);
+        let lookup = &self.items[0];
+        let mut inputs = vec![entry];
+        for reference in path::step_refs(&lookup.path) {
+            let read = path::read(&reference, &outer);
+            let state = match (read.outcome, read.value) {
+                (crate::path::Outcome::Found, Some(value)) if !value.is_string() => {
+                    crate::path::Outcome::Unusable
+                }
+                (outcome, _) => outcome,
+            };
+            inputs.push(Input {
+                name: crate::name::name(&reference),
+                value: read.value.cloned().unwrap_or(Value::Null),
+                locations: read.location.iter().map(Location::render).collect(),
+                part: None,
+                state,
+                null_at: None,
+                worked: false,
+            });
+        }
+        inputs.extend(super::field_inputs(&lookup.path, ctx));
+        let name = crate::name::name(&lookup.path);
+        let present = Check::Present(super::present::Present {
+            path: lookup.path.clone(),
+            missing: false,
+        });
+        let ran = super::run(&present, &outer);
+        let key_said = super::message::message(&present, &outer, &ran);
+        let key_flawed = inputs[1..]
+            .iter()
+            .any(|input| input.state != crate::path::Outcome::Found);
+        let text = if key_read && !key_flawed {
+            super::message::root_text(&lookup.path, &outer, cause)
+        } else if key_read {
+            key_said
+        } else {
+            let before = self.before_key();
+            let read = path::read(&before, &outer);
+            let before_said = match read.value {
+                _ if read.outcome.cause() == Some(Cause::Absent) => Some((
+                    Cause::Absent,
+                    super::message::root_text(&before, &outer, Cause::Absent),
+                )),
+                Some(value)
+                    if read.outcome == crate::path::Outcome::Found && !value.is_object() =>
+                {
+                    Some((
+                        Cause::Unusable,
+                        super::message::isnt(&crate::name::name(&before), value, "an object"),
+                    ))
+                }
+                _ => None,
+            };
+            match before_said {
+                Some((worse, text)) if worse < ran.cause => format!("{text}; {key_said}"),
+                Some((_, text)) => format!("{key_said}; {text}"),
+                None => key_said,
+            }
+        };
+        let clause = Clause::root(&name, cause, text.clone());
+        Run {
+            verdict: Verdict { cause, inputs },
+            failed_items: Vec::new(),
+            message: Some(text),
+            items: vec![clause.clone()],
+            clauses: vec![clause],
+        }
+    }
+
+    fn run_sentences(&self, ctx: &Ctx) -> Run {
+        let fails: Vec<Sfail> = (0..self.sentences.len())
+            .filter_map(|idx| self.try_sentence(idx, ctx))
+            .collect();
+        let cause = Cause::worst(fails.iter().map(|f| f.cause)).unwrap_or(Cause::Satisfied);
+        let failed_items = fails
+            .iter()
+            .map(|f| {
+                json!({
+                    "assertion": self.sentences[f.idx].text,
+                    "cause": f.cause.name(),
+                    "inputs": f.inputs,
+                    "ergo/clauses": super::clause::to_value(&f.clauses),
+                })
+            })
+            .collect();
+        let clauses: Vec<Clause> = fails
+            .iter()
+            .flat_map(|f| {
+                f.clauses.iter().map(|clause| {
+                    clause
+                        .clone()
+                        .in_group(f.idx)
+                        .owned_by(Owner::Sentence(f.idx))
+                })
+            })
+            .collect();
+        let texts: Vec<String> = fails.iter().map(|f| f.text.clone()).collect();
+        Run {
+            verdict: Verdict {
+                cause,
+                inputs: self.subject_inputs(ctx),
+            },
+            failed_items,
+            message: (!texts.is_empty()).then(|| texts.join("; ")),
+            items: clauses.clone(),
+            clauses,
+        }
+    }
+
     pub fn run(&self, ctx: &Ctx) -> Run {
+        if self.first_looks_up() {
+            return self.run_looked_up(ctx);
+        }
         let mut run = self.run_items(ctx);
         let clauses = row_clauses(self.root_clauses(ctx), &run.items, self.sentences.len());
         let shown = super::clause::shown(&clauses);

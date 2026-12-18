@@ -18092,7 +18092,7 @@
     ]
   },
   {
-    "description": "a part whose named by key is a name with more than one key after it is written wrong, as a from line is",
+    "description": "a part whose named by key starts at a field of the subject is written wrong with more than one key after it too",
     "policy": {
       "ergo_spec": "{{spec}}",
       "subjects": {
@@ -18100,8 +18100,7 @@
           "from": "things",
           "identified_by": "id",
           "has": {
-            "found": "obj named by cfg.k.z",
-            "other": "obj named by thing.k.z"
+            "found": "obj named by cfg.k.z"
           }
         }
       },
@@ -18116,8 +18115,12 @@
     },
     "cases": [
       {
-        "description": "fails $well_formed for a field of the subject and for the subject's name, though cfg names a key whose k and z hold 1",
-        "rules": ["sentence.path.dynamic.field", "sentence.path.dynamic.end", "parts.path", "parts.written_wrong"],
+        "description": "fails $well_formed, because a part's key starts at $params or $input, though cfg names a key whose k and z hold 1",
+        "rules": [
+          "parts.path",
+          "parts.written_wrong",
+          "sentence.path.dynamic.end"
+        ],
         "input": {
           "things": [
             {
@@ -18152,18 +18155,11 @@
                 "locations": [],
                 "name": "subjects.thing.has.found",
                 "value": [
-                  "from: named by cfg.k.z: a key of more than one name isn't supported yet, unless it starts at $params or $input"
-                ]
-              },
-              {
-                "locations": [],
-                "name": "subjects.thing.has.other",
-                "value": [
-                  "from: named by thing.k.z: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+                  "from: unknown alias cfg"
                 ]
               }
             ],
-            "message": "subjects.thing.has.found: from: named by cfg.k.z: a key of more than one name isn't supported yet, unless it starts at $params or $input; subjects.thing.has.other: from: named by thing.k.z: a key of more than one name isn't supported yet, unless it starts at $params or $input",
+            "message": "subjects.thing.has.found: from: unknown alias cfg",
             "passed": false,
             "requirement": "r",
             "subject": {

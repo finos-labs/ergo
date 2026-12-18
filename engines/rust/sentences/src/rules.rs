@@ -342,9 +342,7 @@ pub(crate) fn from_base(line: &FromLine) -> BTreeSet<String> {
 }
 
 fn alias_of(item: &ForItem) -> &str {
-    match item {
-        ForItem::Walk { alias, .. } | ForItem::Pick { alias, .. } => alias,
-    }
+    item.alias()
 }
 
 fn bad_name(name: &str) -> bool {
@@ -1096,6 +1094,7 @@ impl Walk {
                     }
                 }
             }
+            ForItem::Lookup { path, .. } => self.path(path),
         }
     }
 }
@@ -1433,7 +1432,8 @@ fn for_self(line: &ForLine, aliases: &[&str]) -> BTreeSet<String> {
             .chain(line.items[..n].iter().map(alias_of))
             .collect();
         let whose = match item {
-            ForItem::Walk { whose, .. } | ForItem::Pick { whose, .. } => whose,
+            ForItem::Walk { whose, .. } | ForItem::Pick { whose, .. } => whose.as_slice(),
+            ForItem::Lookup { .. } => &[],
         };
         out.extend(whose_self(whose, &names));
     }

@@ -7080,3 +7080,318 @@ fn a_for_item_with_a_position_does_not_walk_an_input_or_a_part_that_is_a_list() 
         "satisfied"
     );
 }
+
+fn plain_row(assertion: &str, subject: Value, params: Value) -> Value {
+    let policy = json!({
+        "ergo_spec": SPEC,
+        "subjects": {"thing": {"from": "things", "identified_by": "id"}},
+        "requirements": {"r": {"subject": "thing", "checks": {"c": assertion}}}
+    });
+    let mut subject = subject;
+    subject["id"] = json!(1);
+    let input = json!({"things": [subject]});
+    let report = crate::report::keeping_stash(|| crate::report(&input, &policy, &params));
+    report["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["check"] == "c")
+        .unwrap()
+        .clone()
+}
+
+fn plain_cause(assertion: &str, subject: Value, params: Value) -> String {
+    plain_row(assertion, subject, params)["cause"]
+        .as_str()
+        .unwrap()
+        .to_string()
+}
+
+fn locations_of(row: &Value, name: &str) -> Value {
+    row["inputs"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|input| input["name"] == name)
+        .unwrap()["locations"]
+        .clone()
+}
+
+#[test]
+fn a_first_lookup_whose_key_from_the_params_cant_be_read_fails_with_the_cause_message_and_place_of_an_assert_line()
+ {
+    for (subject, params) in [
+        (json!({}), json!({"k": null})),
+        (json!({"obj": [1]}), json!({})),
+        (json!({"obj": [1]}), json!({"k": null})),
+        (json!({"obj": [1]}), json!({"k": 3})),
+        (json!({}), json!({})),
+        (json!({}), json!({"k": 3})),
+        (json!({"obj": null}), json!({})),
+        (json!({"obj": {"b": 1}}), json!({})),
+        (json!({"obj": {"b": 1}}), json!({"k": 3})),
+    ] {
+        let wanted = plain_row(
+            "obj named by $params.k is 1",
+            subject.clone(),
+            params.clone(),
+        );
+        let found = row_with(
+            "obj named by $params.k as o",
+            json!("o.v is 1"),
+            subject.clone(),
+            params.clone(),
+        );
+        assert_eq!(found["cause"], wanted["cause"], "{subject} {params}");
+        assert_eq!(found["message"], wanted["message"], "{subject} {params}");
+        assert_eq!(
+            locations_of(&found, "obj named by $params.k"),
+            locations_of(&wanted, "obj named by $params.k"),
+            "{subject} {params}"
+        );
+    }
+}
+
+#[test]
+fn a_lookup_item_gives_its_alias_the_one_value_the_lookup_finds() {
+    let line = "obj named by $params.k as o";
+    let params = json!({"k": "b"});
+    let pass = row_with(
+        line,
+        json!("o.v is 1"),
+        json!({"obj": {"b": {"v": 1}, "x": 5}}),
+        params.clone(),
+    );
+    assert_eq!(pass["cause"], "satisfied");
+    assert_eq!(
+        pass["inputs"],
+        json!([{"name": "obj named by $params.k", "value": {"v": 1}, "locations": ["/things/0/obj/b"]}])
+    );
+    let fail = row_with(
+        line,
+        json!("o.v is 1"),
+        json!({"obj": {"b": {"v": 2}}}),
+        params,
+    );
+    assert_eq!(fail["cause"], "value");
+}
+
+#[test]
+fn a_lookup_item_that_finds_a_list_stands_for_the_list_and_not_for_each_item() {
+    let found = row_with(
+        "obj named by $params.k as o",
+        json!("count of o is 2"),
+        json!({"obj": {"b": [5, 6]}}),
+        json!({"k": "b"}),
+    );
+    assert_eq!(found["cause"], "satisfied");
+}
+
+#[test]
+fn a_lookup_item_fails_as_the_same_lookup_fails_on_an_assert_line() {
+    for (subject, params) in [
+        (json!({"obj": {"x": 1}}), json!({"k": "b"})),
+        (json!({"obj": {"b": 1}}), json!({})),
+        (json!({"obj": {"b": 1}}), json!({"k": null})),
+        (json!({"obj": {"b": 1}}), json!({"k": 3})),
+        (json!({"obj": {"b": 1}}), json!({"k": ["b"]})),
+        (json!({"obj": null}), json!({"k": "b"})),
+        (json!({"obj": "text"}), json!({"k": "b"})),
+        (json!({"obj": [1]}), json!({"k": "b"})),
+        (json!({"obj": [1]}), json!({})),
+        (json!({"obj": "s"}), json!({"k": null})),
+        (json!({}), json!({"k": "b"})),
+    ] {
+        let wanted = plain_cause(
+            "obj named by $params.k is 1",
+            subject.clone(),
+            params.clone(),
+        );
+        assert!(
+            wanted != "satisfied" && wanted != "value",
+            "{subject} {params}"
+        );
+        let found = row_with(
+            "obj named by $params.k as o",
+            json!("o is 1"),
+            subject.clone(),
+            params,
+        );
+        assert_eq!(found["cause"], wanted, "{subject}");
+    }
+}
+
+#[test]
+fn a_first_lookup_whose_key_reads_says_only_where_its_path_stops_as_an_assert_line_does() {
+    for (subject, wanted) in [
+        (json!({"obj": null}), "obj is null"),
+        (
+            json!({"obj": {"b": null}}),
+            "obj named by $params.k is null",
+        ),
+        (
+            json!({"obj": "text"}),
+            "obj is \"text\", which isn't an object",
+        ),
+    ] {
+        let found = row_with(
+            "obj named by $params.k as o",
+            json!("o.v is 1"),
+            subject.clone(),
+            json!({"k": "b"}),
+        );
+        assert_eq!(found["message"], wanted, "{subject}");
+    }
+}
+
+#[test]
+fn a_first_lookup_whose_key_is_missing_says_first_the_worse_problem_that_the_path_before_the_key_isnt_an_object()
+ {
+    let found = row_with(
+        "obj named by $params.k as o",
+        json!("o.v is 1"),
+        json!({"obj": [1]}),
+        json!({}),
+    );
+    assert_eq!(
+        found["message"],
+        "obj is [1], which isn't an object; $params.k is missing"
+    );
+}
+
+#[test]
+fn a_first_lookup_item_names_no_item_so_the_message_is_the_sentence_alone() {
+    let found = row_with(
+        "obj named by $params.k as o",
+        json!("o.v is 1"),
+        json!({"obj": {"b": {"v": 2}}}),
+        json!({"k": "b"}),
+    );
+    assert_eq!(found["message"], "o.v is 2");
+    assert!(
+        found["failed_items"]
+            .as_array()
+            .is_none_or(|all| all.iter().all(|f| f.get("item").is_none()))
+    );
+}
+
+#[test]
+fn a_first_lookup_item_that_finds_nothing_says_the_lookup_once_and_lists_its_key() {
+    let found = row_with(
+        "obj named by $params.k as o",
+        json!("o.v is 1"),
+        json!({"obj": {}}),
+        json!({"k": "b"}),
+    );
+    assert_eq!(found["cause"], "absent");
+    assert_eq!(found["message"], "obj named by $params.k is missing");
+    assert_eq!(names(&found), ["obj named by $params.k", "$params.k"]);
+}
+
+#[test]
+fn a_first_lookup_whose_key_cant_be_read_says_what_the_same_path_says_on_an_assert_line() {
+    for (subject, params) in [
+        (json!({"obj": null}), json!({})),
+        (json!({"obj": {}}), json!({"a": null})),
+        (json!({}), json!({"k": 3})),
+    ] {
+        let line = if params.get("a").is_some() {
+            "obj named by $params.a.b as o"
+        } else {
+            "obj named by $params.k as o"
+        };
+        let plain = line.trim_end_matches(" as o").to_string() + " exists";
+        let policy = json!({
+            "ergo_spec": SPEC,
+            "subjects": {"thing": {"from": "things", "identified_by": "id"}},
+            "requirements": {"r": {"subject": "thing", "checks": {"c": plain}}}
+        });
+        let mut one = subject.clone();
+        one["id"] = json!(1);
+        let input = json!({"things": [one]});
+        let report = crate::report::keeping_stash(|| crate::report(&input, &policy, &params));
+        let wanted = report["results"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row["check"] == "c")
+            .unwrap()["message"]
+            .clone();
+        let found = row_with(line, json!("o.v is 1"), subject.clone(), params.clone());
+        assert_eq!(found["message"], wanted, "{subject} {params}");
+    }
+}
+
+#[test]
+fn a_lookup_after_the_first_item_of_a_for_line_is_written_wrong() {
+    for line in [
+        "every ys as y, $params.q named by y as o",
+        "xs named by $params.k as s, s named by $params.b as o",
+    ] {
+        assert_eq!(
+            problems(line),
+            json!(["for: a lookup after the first item isn't supported yet"]),
+            "{line}"
+        );
+    }
+}
+
+#[test]
+fn a_lookup_after_the_first_item_still_says_the_other_problems_of_its_path() {
+    assert_eq!(
+        problems("some ys as y, xs named by y.k as o"),
+        json!([
+            "for: a lookup after the first item isn't supported yet",
+            "for: named by y.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+        ])
+    );
+}
+
+#[test]
+fn a_later_lookup_that_finds_nothing_leaves_its_requirement_not_met() {
+    let policy = json!({
+        "ergo_spec": SPEC,
+        "subjects": {"thing": {"from": "things", "identified_by": "id"}},
+        "requirements": {"s": {"subject": "thing", "checks": {"c": {
+            "for": "every findings as f, $params.limits named by f as limit",
+            "assert": "limit does not exist"
+        }}}}
+    });
+    let input = json!({"things": [{"id": "t1", "findings": ["b"]}]});
+    let params = json!({"limits": {"a": 1}});
+    let report = crate::report::keeping_stash(|| crate::report(&input, &policy, &params));
+    assert_eq!(report["requirements"]["s"]["status"], "not_met");
+    let rows: Vec<(&str, bool)> = report["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|row| {
+            (
+                row["check"].as_str().unwrap(),
+                row["passed"].as_bool().unwrap(),
+            )
+        })
+        .collect();
+    assert_eq!(rows, [("$well_formed", false)]);
+}
+
+#[test]
+fn a_first_lookup_whose_key_from_a_field_is_read_where_the_path_before_it_is_missing_says_what_an_assert_line_says()
+ {
+    for subject in [json!({}), json!({"z": 3}), json!({"z": null})] {
+        let wanted = plain_row("obj named by z is 1", subject.clone(), json!({}));
+        let found = row_with(
+            "obj named by z as o",
+            json!("o.v is 1"),
+            subject.clone(),
+            json!({}),
+        );
+        assert_eq!(found["cause"], wanted["cause"], "{subject}");
+        assert_eq!(found["message"], wanted["message"], "{subject}");
+        assert_eq!(
+            locations_of(&found, "obj named by z"),
+            locations_of(&wanted, "obj named by z"),
+            "{subject}"
+        );
+    }
+}
