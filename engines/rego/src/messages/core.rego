@@ -343,7 +343,7 @@ _m_key_list_piece(name, f) := _m_clause("root", name, f.cause, _m_key_list_text(
 
 _m_key_piece(subj, step) := c if {
 	c := _m_key_fault_piece(subj, step)
-} else := _m_clause("root", _m_key_name(step), st, concat("", [_m_key_name_where(step, st), " is ", _m_state_word(st)])) if {
+} else := _m_clause("root", _m_key_name(step), st, concat("", [_m_key_stated(subj, step, st), " is ", _m_state_word(st)])) if {
 	st := _m_key_state(subj, step)
 	st in _no_value_states
 }
