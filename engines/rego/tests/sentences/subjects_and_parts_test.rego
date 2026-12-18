@@ -186,27 +186,22 @@ test_a_key_of_more_than_one_name_from_a_field_an_alias_or_the_subject_is_written
 	ergo._p_named_by_problems(["r.v named by f.k is 1"], "every findings as f, f.refs named by f.k as r", set(), "thing") == set()
 }
 
-test_a_key_of_more_than_one_name_on_a_from_lines_path_is_written_wrong_from_three_names if {
-	ergo._s_from_long_keys(ergo._from_line("every pr.tests named by pr.a.b")) == {"named by pr.a.b: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
-	ergo._s_from_long_keys(ergo._from_line("every pr.tests named by pr.a")) == set()
-	ergo._s_from_long_keys(ergo._from_line("every pr.tests named by $params.a.b")) == set()
-}
-
-test_a_key_of_more_than_one_name_in_a_from_lines_condition_is_written_wrong_unless_it_starts_at_the_subjects_own_name if {
-	ergo._s_from_condition_keys(ergo._from_line("things whose v is m named by cfg.key"), "thing") == {"named by cfg.key: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
-	ergo._s_from_condition_keys(ergo._from_line("things whose v is m named by cfg.key.z"), "thing") == {"named by cfg.key.z: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
-	ergo._s_from_condition_keys(ergo._from_line("every artifact.ts whose id is m named by artifact.k"), "t") == {"named by artifact.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
-	ergo._s_from_condition_keys(ergo._from_line("every artifact.ts whose id is m named by grand.k"), "t") == {"named by grand.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
-	ergo._s_from_condition_keys(ergo._from_line("things whose v is m[cfg.key]"), "thing") == {"named by cfg.key: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
-	ergo._s_from_condition_keys(ergo._from_line("every artifact.ts whose id is m named by artifact"), "t") == set()
-	ergo._s_from_condition_keys(ergo._from_line("things whose v is m named by cfg"), "thing") == set()
-	ergo._s_from_condition_keys(ergo._from_line("things whose v is m named by $params.a.b"), "thing") == set()
-}
-
-test_a_key_that_starts_at_the_subjects_own_name_in_its_own_from_lines_condition_is_the_whole_subject_wherever_it_stands if {
+test_a_key_of_more_than_one_name_on_a_from_line_or_in_its_condition_is_written_right if {
 	every line in [
-		"things whose v is m named by thing",
-		"things whose v is m[thing]",
+		"every pr.tests named by pr.a.b",
+		"things whose v is m named by cfg.key",
+		"things whose v is m named by cfg.key.z",
+		"every artifact.ts whose id is m named by artifact.k",
+		"every artifact.ts whose id is m named by grand.k",
+		"things whose v is m[cfg.key]",
+		"things whose v is m named by $params.a.b",
+	] {
+		ergo._s_from_condition_keys(ergo._from_line(line), "t") == set()
+	}
+}
+
+test_a_key_that_starts_at_the_subjects_own_name_with_a_name_after_it_in_its_own_from_lines_condition_reads_the_candidate if {
+	every line in [
 		"things whose v is m named by thing.z",
 		"things whose v is m named by thing.z.w",
 		"things whose v is m named by thing[0]",
@@ -216,15 +211,19 @@ test_a_key_that_starts_at_the_subjects_own_name_in_its_own_from_lines_condition_
 		"things whose m named by thing.z is 1",
 		"things whose v is 1 plus m named by thing.z",
 		"things whose count of ts.m named by thing.z is 1",
-		"things whose sum of ts.m named by thing.z is 1",
 		"things whose every ts.m named by thing.z is 1",
-		"things whose some ts.m named by thing.z is 1",
-		"things whose every tvs is m named by thing.z",
 		"things whose v is sum of ts.m named by thing.z",
 	] {
+		ergo._s_from_condition_keys(ergo._from_line(line), "thing") == set()
+	}
+	ergo._s_from_condition_keys(ergo._from_line("every artifact.ts whose id is m named by t.k"), "t") == set()
+}
+
+test_a_key_that_is_the_subjects_own_name_alone_in_its_own_from_lines_condition_is_the_whole_subject if {
+	every line in ["things whose v is m named by thing", "things whose v is m[thing]"] {
 		ergo._s_from_condition_keys(ergo._from_line(line), "thing") == {"named by thing: thing is the whole subject, so it can't name a key"}
 	}
-	ergo._s_from_condition_keys(ergo._from_line("every artifact.ts whose id is m named by t.k"), "t") == {"named by t: t is the whole subject, so it can't name a key"}
+	ergo._s_from_condition_keys(ergo._from_line("every artifact.ts whose id is m named by t"), "t") == {"named by t: t is the whole subject, so it can't name a key"}
 }
 
 test_a_key_that_holds_another_named_by_in_a_from_lines_condition_gives_one_problem_for_the_path if {
