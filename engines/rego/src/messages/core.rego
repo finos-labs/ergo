@@ -470,6 +470,23 @@ else := [c | some e in sort({x | walk(side, [_, x]); _side_form(x) == "elapsed"}
 
 else := []
 
+_m_long_key_clauses(subj, side) := [_m_value_piece({"name": name, "state": "value", "value": v}, subj) |
+	is_array(side)
+	some seg in side
+	[name, v] := _m_long_key(subj, seg)
+	is_string(v)
+]
+
+_m_long_key(subj, seg) := [_fk_text(seg), _fk_get(_fb(subj, seg), seg, null)] if {
+	_field_step(seg)
+	_fk_steps(seg) != []
+}
+
+_m_long_key(_, seg) := [_ns_text(seg), _ns_value(seg)] if {
+	_name_path_step(seg)
+	seg.named_by in object.keys(_parent_names)
+}
+
 _m_value_piece(s, subj) := _m_clause("root", s.name, s.state, _m_value_clause(s, subj))
 
 _m_value_clause(s, subj) := concat("", [s.name, " is ", _m_print_at(s.value, s, subj)]) if {
@@ -511,7 +528,7 @@ _m_message_pieces(check, subj, "value") := _m_pieces_once(array.concat([_m_isnt_
 	s := _m_shown(subj, sides[0])
 	s.state == "value"
 } else := clauses if {
-	clauses := _m_pieces_once([c | some side in _m_sides(check); some c in _m_value_clauses(subj, side)])
+	clauses := _m_pieces_once([c | some side in _m_sides(check); some c in array.concat(_m_value_clauses(subj, side), _m_long_key_clauses(subj, side))])
 	count(clauses) > 0
 } else := tallies if {
 	tallies := _m_tally_lists(subj, check, "value")
