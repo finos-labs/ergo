@@ -175,3 +175,8 @@ test_a_field_key_of_more_than_one_name_whose_first_name_is_an_alias_reads_the_al
 test_a_rooted_field_key_of_more_than_one_name_keeps_its_names if {
 	ergo._root_keyed_step({"named_by_field": "k", "steps": ["z"]}) == {"named_by_field": "k", "steps": ["z"], "root": true}
 }
+
+test_a_key_read_through_the_subjects_own_name_is_already_rooted if {
+	ergo._root_keyed_step({"named_by_field": "\u0003thing\u0003k"}) == {"named_by_field": "\u0003thing\u0003k"}
+	ergo._root_keyed_step({"named_by_field": "\u0003thing\u0003k", "steps": ["z"]}) == {"named_by_field": "\u0003thing\u0003k", "steps": ["z"]}
+}
