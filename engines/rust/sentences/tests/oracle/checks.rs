@@ -6738,6 +6738,8 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("v is 1", "v is 1", &[], &[]),
     ("v is 6", "v is 6", &[], &[]),
+    ("att is 1", "att is 1", &[], &[]),
+    ("count of v.tags is 2", "count of v.tags is 2", &[], &[]),
     ("r.v is 1", "r.v is 1", &[], &[]),
     (
         "approver is not author",
@@ -20998,6 +21000,42 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every xs, if any, as x, $params.m named by $params.k as v",
         "every xs, if any, as x, $params.m named by $params.k as v",
+        &[],
+        &[],
+    ),
+    (
+        "$params.m named by $params.k as v, every xs, if any, as x",
+        "$params.m named by $params.k as v, every xs, if any, as x",
+        &[],
+        &[],
+    ),
+    (
+        "every ss as s, s.atts named by $params.b as att",
+        "every ss as s, s.atts named by $params.b as att",
+        &[],
+        &[],
+    ),
+    (
+        "every ss, if any, as s, $params.m named by s.k as v",
+        "every ss, if any, as s, $params.m named by s.k as v",
+        &[],
+        &[],
+    ),
+    (
+        "every ss, if any, as s, s.atts named by $params.b as att",
+        "every ss, if any, as s, s.atts named by $params.b as att",
+        &[],
+        &[],
+    ),
+    (
+        "every ss, if any, as s, s.atts named by b as att",
+        "every ss, if any, as s, s.atts named by b as att",
+        &[],
+        &[],
+    ),
+    (
+        "some ss as s, s.atts named by $params.b as att",
+        "some ss as s, s.atts named by $params.b as att",
         &[],
         &[],
     ),

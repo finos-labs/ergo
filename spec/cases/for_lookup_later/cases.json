@@ -2782,7 +2782,7 @@
         ]
       },
       {
-        "description": "fails as absent when the input has no key, and the finding's own field named like it is never read",
+        "description": "fails as absent once, with no item entry, when the input has no key, and the finding's own field named like it is never read",
         "rules": [
           "sentence.for.lookup",
           "sentence.for.lookup.later",
@@ -2793,7 +2793,9 @@
           "path.ref_step",
           "path.absent",
           "sentence.resolve.root",
-          "for.lookup.failures"
+          "for.lookup.failures",
+          "for.lookup.later.root",
+          "for.roots"
         ],
         "input": {
           "things": [
@@ -2821,79 +2823,27 @@
             "inputs": [
               {
                 "name": "f.refs named by $input.which",
-                "outcome": "absent",
                 "value": null,
-                "locations": [
-                  "/things/0/findings/0/refs"
-                ]
+                "locations": [],
+                "outcome": "absent"
               },
               {
-                "name": "findings[]",
-                "outcome": "usable",
-                "value": [
-                  {
-                    "n": "x",
-                    "refs": {
-                      "a": {
-                        "v": 1
-                      }
-                    },
-                    "k": "a",
-                    "which": "a"
-                  }
-                ],
+                "name": "$input.which",
+                "value": null,
                 "locations": [
-                  "/things/0/findings/0"
-                ]
+                  ""
+                ],
+                "outcome": "absent"
               }
             ],
-            "message": "item 1 of findings: $input.which is missing",
+            "message": "$input.which is missing",
             "passed": false,
             "requirement": "s",
             "subject": {
               "type": "thing",
               "id": "t1"
             },
-            "failures": [
-              {
-                "cause": "absent",
-                "failures": [],
-                "inputs": [
-                  {
-                    "name": "f.refs named by $input.which",
-                    "outcome": "absent",
-                    "value": null,
-                    "locations": [
-                      "/things/0/findings/0/refs"
-                    ]
-                  },
-                  {
-                    "name": "$input.which",
-                    "outcome": "absent",
-                    "value": null,
-                    "locations": [
-                      ""
-                    ]
-                  }
-                ],
-                "kind": "item",
-                "locations": [
-                  "/things/0/findings/0"
-                ],
-                "message": "$input.which is missing",
-                "name": "item 1 of findings",
-                "value": {
-                  "n": "x",
-                  "refs": {
-                    "a": {
-                      "v": 1
-                    }
-                  },
-                  "k": "a",
-                  "which": "a"
-                }
-              }
-            ]
+            "failures": []
           }
         ]
       }
@@ -4337,6 +4287,1031 @@
             },
             "message": "$params.k is missing",
             "failures": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count read through the alias of a later lookup that reads no alias of the first item lists the lookup and not the number, with the params {\"k\": \"a\", \"m\": {\"a\": {\"tags\": [1, 2]}}}",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every xs, if any, as x, $params.m named by $params.k as v",
+              "assert": "count of v.tags is 2"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "m": {
+        "a": {
+          "tags": [
+            1,
+            2
+          ]
+        }
+      },
+      "k": "a"
+    },
+    "cases": [
+      {
+        "description": "passes on an empty list when the entry has two tags, and lists the lookup and the list only",
+        "rules": [
+          "sentence.for.lookup.later",
+          "for.lookup.later.root",
+          "for.inputs",
+          "tally.count",
+          "for.if_any"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "xs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "$params.m named by $params.k",
+                "value": {
+                  "tags": [
+                    1,
+                    2
+                  ]
+                },
+                "locations": [
+                  "$params:/m/a"
+                ]
+              },
+              {
+                "name": "xs[]",
+                "value": [],
+                "locations": []
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a later lookup whose path reads the first item's alias reads a key from the params once, before the first item, even when the list is empty, with the params {}",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every ss, if any, as s, s.atts named by $params.b as att",
+              "assert": "att is 1"
+            }
+          }
+        }
+      }
+    },
+    "params": {},
+    "cases": [
+      {
+        "description": "fails as absent when the key is missing and the list is empty, said once with no entry under failures",
+        "rules": [
+          "sentence.for.lookup.later",
+          "for.lookup.later",
+          "for.lookup.later.root",
+          "for.lookup",
+          "for.lookup.failures",
+          "for.roots",
+          "for.roots.phrases",
+          "for.if_any",
+          "path.absent"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "ss": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "s.atts named by $params.b",
+                "value": null,
+                "locations": [],
+                "outcome": "absent"
+              },
+              {
+                "name": "$params.b",
+                "value": null,
+                "locations": [
+                  "$params:"
+                ],
+                "outcome": "absent"
+              }
+            ],
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "message": "$params.b is missing",
+            "failures": []
+          }
+        ]
+      },
+      {
+        "description": "fails as absent once, with no item entry, when the key is missing and the list has two items",
+        "rules": [
+          "sentence.for.lookup.later",
+          "for.lookup.later",
+          "for.lookup.later.root",
+          "for.lookup",
+          "for.lookup.failures",
+          "for.roots",
+          "for.roots.phrases",
+          "path.absent"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "ss": [
+                {
+                  "n": "x",
+                  "atts": {
+                    "k": 1
+                  }
+                },
+                {
+                  "n": "y",
+                  "atts": {
+                    "k": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "s.atts named by $params.b",
+                "value": null,
+                "locations": [],
+                "outcome": "absent"
+              },
+              {
+                "name": "$params.b",
+                "value": null,
+                "locations": [
+                  "$params:"
+                ],
+                "outcome": "absent"
+              }
+            ],
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "message": "$params.b is missing",
+            "failures": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a later lookup whose path reads the first item's alias reads a key from the params once, before the first item, even when the list is empty, with the params {\"b\": null}",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every ss, if any, as s, s.atts named by $params.b as att",
+              "assert": "att is 1"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "b": null
+    },
+    "cases": [
+      {
+        "description": "fails as null when the key is null and the list is empty",
+        "rules": [
+          "sentence.for.lookup.later",
+          "for.lookup.later",
+          "for.lookup.later.root",
+          "for.lookup",
+          "for.lookup.failures",
+          "for.roots",
+          "for.roots.phrases",
+          "for.if_any",
+          "path.null"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "ss": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "s.atts named by $params.b",
+                "value": null,
+                "locations": [],
+                "outcome": "null"
+              },
+              {
+                "name": "$params.b",
+                "value": null,
+                "locations": [
+                  "$params:/b"
+                ],
+                "outcome": "null"
+              }
+            ],
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "message": "$params.b is null",
+            "failures": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a later lookup whose path reads the first item's alias reads a key from the params once, before the first item, even when the list is empty, with the params {\"b\": 5}",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every ss, if any, as s, s.atts named by $params.b as att",
+              "assert": "att is 1"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "b": 5
+    },
+    "cases": [
+      {
+        "description": "fails as unusable when the key isn't text and the list is empty",
+        "rules": [
+          "sentence.for.lookup.later",
+          "for.lookup.later",
+          "for.lookup.later.root",
+          "for.lookup",
+          "for.lookup.failures",
+          "for.roots",
+          "for.roots.phrases",
+          "for.if_any"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "ss": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "s.atts named by $params.b",
+                "value": null,
+                "locations": [],
+                "outcome": "unusable"
+              },
+              {
+                "name": "$params.b",
+                "value": 5,
+                "locations": [
+                  "$params:/b"
+                ],
+                "outcome": "unusable"
+              }
+            ],
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "message": "$params.b is 5, which isn't text",
+            "failures": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a later lookup whose path reads the first item's alias reads a key from the params once, before the first item, even when the list is empty, with the params {\"b\": \"k\"}",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every ss, if any, as s, s.atts named by $params.b as att",
+              "assert": "att is 1"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "b": "k"
+    },
+    "cases": [
+      {
+        "description": "passes when the key is text and the list is empty, and reads no lookup",
+        "rules": [
+          "sentence.for.lookup.later",
+          "for.lookup.later",
+          "for.lookup.later.root",
+          "for.lookup",
+          "for.lookup.failures",
+          "for.roots",
+          "for.roots.phrases",
+          "for.if_any",
+          "for.inputs.lists"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "ss": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "ss[]",
+                "value": [],
+                "locations": []
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "passes when the key is text and each item's own entry is 1, read for each item",
+        "rules": [
+          "sentence.for.lookup.later",
+          "for.lookup.later",
+          "for.lookup.later.root",
+          "for.lookup",
+          "for.lookup.failures",
+          "for.roots",
+          "for.roots.phrases",
+          "for.pass",
+          "for.inputs.lists"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "ss": [
+                {
+                  "n": "x",
+                  "atts": {
+                    "k": 1
+                  }
+                },
+                {
+                  "n": "y",
+                  "atts": {
+                    "k": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "s.atts named by $params.b",
+                "value": [
+                  1,
+                  1
+                ],
+                "locations": [
+                  "/things/0/ss/0/atts/k",
+                  "/things/0/ss/1/atts/k"
+                ]
+              },
+              {
+                "name": "ss[]",
+                "value": [
+                  {
+                    "n": "x",
+                    "atts": {
+                      "k": 1
+                    }
+                  },
+                  {
+                    "n": "y",
+                    "atts": {
+                      "k": 1
+                    }
+                  }
+                ],
+                "locations": [
+                  "/things/0/ss/0",
+                  "/things/0/ss/1"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a later lookup whose key from the params is missing fails once on the key, after an every or a some with no if any, as a first lookup does, with the params {}",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every ss as s, s.atts named by $params.b as att",
+              "assert": "att is 1"
+            }
+          }
+        }
+      }
+    },
+    "params": {},
+    "cases": [
+      {
+        "description": "fails as absent when the key is missing and the list is empty, and says only the key",
+        "rules": [
+          "sentence.for.lookup.later",
+          "for.lookup.later",
+          "for.lookup.later.root",
+          "for.lookup",
+          "for.lookup.failures",
+          "for.roots",
+          "for.roots.phrases",
+          "path.absent"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "ss": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "s.atts named by $params.b",
+                "value": null,
+                "locations": [],
+                "outcome": "absent"
+              },
+              {
+                "name": "$params.b",
+                "value": null,
+                "locations": [
+                  "$params:"
+                ],
+                "outcome": "absent"
+              }
+            ],
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "message": "$params.b is missing",
+            "failures": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a later lookup whose key from the params is missing fails once on the key after a some, even when an item would satisfy it, with the params {}",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "some ss as s, s.atts named by $params.b as att",
+              "assert": "att is 1"
+            }
+          }
+        }
+      }
+    },
+    "params": {},
+    "cases": [
+      {
+        "description": "fails as absent once, with no item entry, when the key is missing and the list has two items",
+        "rules": [
+          "sentence.for.lookup.later",
+          "for.lookup.later",
+          "for.lookup.later.root",
+          "for.lookup",
+          "for.lookup.failures",
+          "for.roots",
+          "for.roots.phrases",
+          "path.absent"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "ss": [
+                {
+                  "n": "x",
+                  "atts": {
+                    "k": 1
+                  }
+                },
+                {
+                  "n": "y",
+                  "atts": {
+                    "k": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "s.atts named by $params.b",
+                "value": null,
+                "locations": [],
+                "outcome": "absent"
+              },
+              {
+                "name": "$params.b",
+                "value": null,
+                "locations": [
+                  "$params:"
+                ],
+                "outcome": "absent"
+              }
+            ],
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "message": "$params.b is missing",
+            "failures": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a later lookup whose path reads the first item's alias reads a key that is a field of the subject once, before the first item, even when the list is empty",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every ss, if any, as s, s.atts named by b as att",
+              "assert": "att is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as absent when the subject has no such field and the list is empty",
+        "rules": [
+          "sentence.for.lookup.later",
+          "for.lookup.later",
+          "for.lookup.later.root",
+          "for.lookup",
+          "for.lookup.failures",
+          "for.roots",
+          "for.roots.phrases",
+          "for.if_any",
+          "path.absent",
+          "path.field_step"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "ss": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "s.atts named by b",
+                "value": null,
+                "locations": [],
+                "outcome": "absent"
+              },
+              {
+                "name": "b",
+                "value": null,
+                "locations": [
+                  "/things/0"
+                ],
+                "outcome": "absent"
+              }
+            ],
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "message": "b is missing",
+            "failures": []
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable when the field isn't text and the list is empty",
+        "rules": [
+          "sentence.for.lookup.later",
+          "for.lookup.later",
+          "for.lookup.later.root",
+          "for.lookup",
+          "for.lookup.failures",
+          "for.roots",
+          "for.roots.phrases",
+          "for.if_any",
+          "path.field_step"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "ss": [],
+              "b": 3
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "s.atts named by b",
+                "value": null,
+                "locations": [],
+                "outcome": "unusable"
+              },
+              {
+                "name": "b",
+                "value": 3,
+                "locations": [
+                  "/things/0/b"
+                ],
+                "outcome": "unusable"
+              }
+            ],
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "message": "b is 3, which isn't text",
+            "failures": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a later lookup whose path reads no alias and whose key reads the first item's alias is still read for each item, with the params {}",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every ss, if any, as s, $params.m named by s.k as v",
+              "assert": "v is 1"
+            }
+          }
+        }
+      }
+    },
+    "params": {},
+    "cases": [
+      {
+        "description": "passes when the list is empty, because nothing reads the alias",
+        "rules": [
+          "sentence.for.lookup.later",
+          "for.lookup.later",
+          "for.if_any",
+          "for.inputs.lists"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "ss": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "ss[]",
+                "value": [],
+                "locations": []
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent for each item when the params have no m, because the lookup reads the item's key",
+        "rules": [
+          "sentence.for.lookup.later",
+          "for.lookup.later",
+          "for.lookup.failures",
+          "for.failed_items",
+          "path.absent"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "ss": [
+                {
+                  "k": "a"
+                },
+                {
+                  "k": "b"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "$params.m named by s.k",
+                "value": null,
+                "locations": [
+                  "$params:",
+                  "$params:"
+                ],
+                "outcome": "absent"
+              },
+              {
+                "name": "ss[]",
+                "value": [
+                  {
+                    "k": "a"
+                  },
+                  {
+                    "k": "b"
+                  }
+                ],
+                "locations": [
+                  "/things/0/ss/0",
+                  "/things/0/ss/1"
+                ],
+                "outcome": "usable"
+              }
+            ],
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "message": "item 1 of ss: $params.m named by s.k is missing; item 2 of ss: $params.m named by s.k is missing",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "name": "$params.m named by s.k",
+                    "value": null,
+                    "locations": [
+                      "$params:"
+                    ],
+                    "outcome": "absent"
+                  },
+                  {
+                    "name": "s.k",
+                    "value": "a",
+                    "locations": [
+                      "/things/0/ss/0/k"
+                    ],
+                    "outcome": "usable"
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/ss/0"
+                ],
+                "message": "$params.m named by s.k is missing",
+                "name": "item 1 of ss",
+                "value": {
+                  "k": "a"
+                }
+              },
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "name": "$params.m named by s.k",
+                    "value": null,
+                    "locations": [
+                      "$params:"
+                    ],
+                    "outcome": "absent"
+                  },
+                  {
+                    "name": "s.k",
+                    "value": "b",
+                    "locations": [
+                      "/things/0/ss/1/k"
+                    ],
+                    "outcome": "usable"
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/ss/1"
+                ],
+                "message": "$params.m named by s.k is missing",
+                "name": "item 2 of ss",
+                "value": {
+                  "k": "b"
+                }
+              }
+            ]
           }
         ]
       }

@@ -3001,5 +3001,90 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a count read through the alias of a first lookup before a list lists the lookup and not the number, with the params {\"k\": \"a\", \"m\": {\"a\": {\"tags\": [1, 2]}}}",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "$params.m named by $params.k as v, every xs, if any, as x",
+              "assert": "count of v.tags is 2"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "m": {
+        "a": {
+          "tags": [
+            1,
+            2
+          ]
+        }
+      },
+      "k": "a"
+    },
+    "cases": [
+      {
+        "description": "passes on an empty list when the entry has two tags, and lists the lookup and the list only",
+        "rules": [
+          "sentence.for.lookup",
+          "for.lookup",
+          "for.inputs",
+          "tally.count",
+          "for.if_any"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "xs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "$params.m named by $params.k",
+                "value": {
+                  "tags": [
+                    1,
+                    2
+                  ]
+                },
+                "locations": [
+                  "$params:/m/a"
+                ]
+              },
+              {
+                "name": "xs[]",
+                "value": [],
+                "locations": []
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
