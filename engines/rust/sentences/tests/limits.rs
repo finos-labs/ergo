@@ -346,3 +346,31 @@ fn a_pattern_nested_250_groups_deep_is_read_and_251_deep_is_not_as_the_regex_cra
         None
     );
 }
+
+fn written_nested(open: &str, depth: usize, inner: &str) -> String {
+    format!("{}{inner}{}", open.repeat(depth), ")".repeat(depth))
+}
+
+#[test]
+fn a_pattern_as_deep_as_the_regex_crate_reads_it_is_read_though_flags_wrap_its_pieces() {
+    for pattern in [
+        written_nested("(?i:", 250, "a"),
+        format!("{}a{}", "(?i:(".repeat(125), ")".repeat(250)),
+        format!("{}a{}", "(?:(?i:".repeat(125), ")".repeat(250)),
+        written_nested("(?i:", 248, "[ab]"),
+        written_nested("(?i:", 249, "ab"),
+    ] {
+        assert!(rust_pattern(&pattern).is_some(), "{}", &pattern[..12]);
+    }
+}
+
+#[test]
+fn a_pattern_one_level_deeper_than_the_regex_crate_reads_is_not_read() {
+    for pattern in [
+        written_nested("(?i:", 251, "a"),
+        written_nested("(?i:", 249, "[ab]"),
+        written_nested("(?i:", 250, "ab"),
+    ] {
+        assert_eq!(rust_pattern(&pattern), None, "{}", &pattern[..12]);
+    }
+}
