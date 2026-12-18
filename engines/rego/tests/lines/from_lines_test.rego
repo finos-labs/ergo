@@ -257,6 +257,12 @@ test_a_path_that_reads_a_part_only_in_its_key_is_not_tagged_with_the_part if {
 	ergo._part_keyed_names({"op": "equals", "path": [ergo._p_marker("kp", 2, null, false), "cfg", "k", "m", seg], "value": 1}) == set()
 }
 
+test_a_path_from_the_subject_that_reads_a_part_only_in_its_key_is_not_tagged_with_the_part if {
+	seg := {"named_by_field": "cfg", "steps": ["k"], "root": true, "part": [ergo._p_marker("kp", 1, null, false)]}
+	right := [ergo._p_marker("", -1, null, true), "m", seg]
+	ergo._part_keyed_names({"op": "every", "path": ["xs", "v"], "check": {"op": "compare", "cmp": "eq", "left": ["x"], "right": right}}) == {"m named by kp.k"}
+}
+
 parent_key_from(req) := ["tests", {"named_by": "pr", "steps": ["a", "b"]}] if is_object(req)
 
 test_a_from_lines_key_from_a_parents_name_reads_the_parent if {
