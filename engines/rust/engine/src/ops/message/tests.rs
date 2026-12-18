@@ -1072,3 +1072,37 @@ fn a_value_message_leaves_out_a_key_of_one_name_read_from_the_candidate_of_a_fro
         "m named by k is 1"
     );
 }
+
+#[test]
+fn a_value_message_leaves_out_a_key_of_more_than_one_name_read_through_a_for_alias() {
+    let tree = ergo_policy_sentences::parse_check("m named by f.key.z is 1").unwrap();
+    let check = crate::lower::lower_assertion(
+        &tree.assertions[0],
+        &crate::lower::Scope::new().with_for_alias("f"),
+    )
+    .unwrap();
+    let subject = json!({"m": {"b": 2}});
+    let item = json!({"key": {"z": "b"}});
+    let ctx = crate::path::Ctx {
+        label: None,
+        item_by_item: false,
+        subject: crate::path::Located {
+            value: &subject,
+            location: crate::path::Location::input_root(),
+        },
+        input: &subject,
+        params: None,
+        aliases: std::collections::BTreeMap::from([(
+            "f".to_string(),
+            crate::path::Located {
+                value: &item,
+                location: crate::path::Location::input_root().key("f"),
+            },
+        )]),
+    };
+    let verdict = crate::ops::run(&check, &ctx);
+    assert_eq!(
+        super::said_text(&super::said(&check, &ctx, &verdict)),
+        "m named by f.key.z is 2"
+    );
+}
