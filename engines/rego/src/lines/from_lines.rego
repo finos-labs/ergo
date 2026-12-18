@@ -1305,6 +1305,12 @@ _tagged(inputs, check, req, subj) := [_tagged_input(i, {{"name": p.name, "id": _
 
 _keyed_entry(name, keyed) if name in keyed
 
+_keyed_entry(name, keyed) if {
+	some k in keyed
+	some form in ["count of ", "sum of ", "count of distinct ", "sum of distinct "]
+	name == concat("", [form, k])
+}
+
 _part_keyed_names(check) := {_keyed_input_name(p) |
 	contains(json.marshal(check), "\"part\"")
 	walk(check, [_, p])
