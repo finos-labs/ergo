@@ -118,3 +118,12 @@ test_a_lookups_key_of_more_than_one_name_from_a_field_is_read_through_each_name 
 	ergo._lookup_step_flaw({"severity": null}, seg) == "null"
 	[i.name | some i in ergo._lookup_field_inputs({"severity": {"z": "high"}}, ["$$params", "limits", seg])] == ["severity.z"]
 }
+
+test_a_later_lookups_key_from_a_parent_is_a_root_and_a_key_from_the_first_items_alias_is_not if {
+	parent_key := {"named_by": "build", "steps": ["key"]}
+	check := {"later": {"path": ["$x", "m", parent_key]}}
+	ergo._later_root_key(check, {}) == {"step": parent_key, "cause": "absent"} with input as {"ergo/names": {"build": {}}} with data.ergo_parent as {"build": "build"}
+	ergo._later_root_key(check, {}) == {"step": parent_key, "cause": "unusable"} with input as {"ergo/names": {"build": {"key": 3}}} with data.ergo_parent as {"build": "build"}
+	not ergo._later_root_key(check, {}) with input as {"ergo/names": {"build": {"key": "a"}}} with data.ergo_parent as {"build": "build"}
+	not ergo._later_root_key({"later": {"path": ["$x", "m", {"named_by": "x", "steps": ["k"]}]}}, {}) with input as {"ergo/names": {"x": {}}} with data.ergo_parent as {}
+}
