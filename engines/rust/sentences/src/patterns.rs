@@ -178,6 +178,7 @@ const POSIX: &[&str] = &[
 const NOTHING: &str = "[^\\x{0}-\\x{10FFFF}]";
 const ANYTHING: &str = "\\x{0}-\\x{10FFFF}";
 const MAX_REPEAT: u32 = 1000;
+const NEST_LIMIT: usize = 250;
 
 #[derive(Clone, Copy, Default)]
 struct Flags {
@@ -351,7 +352,7 @@ impl Reader {
             '(' if self.peek(1) == Some('?') => self.open_special()?,
             '(' => {
                 self.at += 1;
-                self.open(self.flags);
+                self.open(self.flags)?;
             }
             '|' => {
                 self.at += 1;
@@ -417,16 +418,20 @@ impl Reader {
         Some(false)
     }
 
-    fn open(&mut self, outer: Flags) {
+    fn open(&mut self, outer: Flags) -> Option<()> {
+        if self.groups.len() > NEST_LIMIT {
+            return None;
+        }
         self.groups.push(Group {
             outer,
             branches: Vec::new(),
             items: Vec::new(),
         });
+        Some(())
     }
 
     fn open_special(&mut self) -> Option<()> {
-        let rest: Vec<char> = self.chars[self.at..].to_vec();
+        let rest = &self.chars[self.at..];
         if rest.len() > 4 && rest[2] == 'P' && rest[3] == '=' {
             return None;
         }
@@ -440,8 +445,7 @@ impl Reader {
                 return None;
             }
             self.at += end + 1;
-            self.open(self.flags);
-            return Some(());
+            return self.open(self.flags);
         }
         let mut flags = self.flags;
         let mut on = true;
@@ -466,7 +470,7 @@ impl Reader {
                     }
                     self.at += i;
                     if c == ':' {
-                        self.open(self.flags);
+                        self.open(self.flags)?;
                     }
                     self.flags = flags;
                     return Some(());

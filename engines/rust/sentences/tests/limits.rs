@@ -334,3 +334,12 @@ fn three_hundred_thousand_groups_in_a_row_are_read_within_five_seconds() {
     let pattern = "(?:a)".repeat(300_000);
     assert!(within_seconds(5, || rust_pattern(&pattern)).is_some());
 }
+
+#[test]
+fn a_pattern_nested_250_groups_deep_is_read_and_251_deep_is_not_as_the_regex_crate_builds_it() {
+    let nested = |depth: usize| format!("{}a{}", "(?:".repeat(depth), ")".repeat(depth));
+    assert!(rust_pattern(&nested(250)).is_some());
+    assert_eq!(rust_pattern(&nested(251)), None);
+    assert!(rust_pattern(&format!("{}a{}", "(".repeat(250), ")".repeat(250))).is_some());
+    assert_eq!(rust_pattern(&format!("{}a{}", "(".repeat(251), ")".repeat(251))), None);
+}
