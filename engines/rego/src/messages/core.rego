@@ -470,6 +470,10 @@ else := [c | some e in sort({x | walk(side, [_, x]); _side_form(x) == "elapsed"}
 
 else := []
 
+_m_said_keys(subj, check, side) := [] if check.op == "present"
+
+else := _m_long_key_clauses(subj, side)
+
 _m_long_key_clauses(subj, side) := [_m_value_piece({"name": name, "state": "value", "value": v}, subj) |
 	is_array(side)
 	some seg in side
@@ -529,7 +533,7 @@ _m_message_pieces(check, subj, "value") := _m_pieces_once(array.concat([_m_isnt_
 	s := _m_shown(subj, sides[0])
 	s.state == "value"
 } else := clauses if {
-	clauses := _m_pieces_once([c | some side in _m_sides(check); some c in array.concat(_m_value_clauses(subj, side), _m_long_key_clauses(subj, side))])
+	clauses := _m_pieces_once([c | some side in _m_sides(check); some c in array.concat(_m_value_clauses(subj, side), _m_said_keys(subj, check, side))])
 	count(clauses) > 0
 } else := tallies if {
 	tallies := _m_tally_lists(subj, check, "value")
