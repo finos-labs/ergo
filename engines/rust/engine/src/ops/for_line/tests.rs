@@ -7395,3 +7395,23 @@ fn a_first_lookup_whose_key_from_a_field_is_read_where_the_path_before_it_is_mis
         );
     }
 }
+
+fn later_row(for_line: &str, assertion: &str, findings: Value, params: Value) -> Value {
+    row_with(
+        for_line,
+        json!(assertion),
+        json!({"findings": findings}),
+        params,
+    )
+}
+
+#[test]
+fn a_later_lookup_is_read_for_each_item_with_the_first_alias_bound_to_that_item() {
+    let found = later_row(
+        "every findings as f, f.refs named by $params.which as r",
+        "r.v is 1",
+        json!([{"refs": {"a": {"v": 1}}}, {"refs": {"a": {"v": 1}, "b": {"v": 2}}}]),
+        json!({"which": "a"}),
+    );
+    assert_eq!(found["cause"], "satisfied", "{found}");
+}
