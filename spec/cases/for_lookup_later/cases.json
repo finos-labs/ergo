@@ -3775,7 +3775,7 @@
     ]
   },
   {
-    "description": "a later lookup that reads no alias of the first item is a root, read once before the first item, even when the list is empty",
+    "description": "a later lookup that reads no alias of the first item is a root, read once before the first item, even when the list is empty, with the params {\"m\": {\"a\": 6}}",
     "policy": {
       "ergo_spec": "{{spec}}",
       "subjects": {
@@ -3794,6 +3794,11 @@
             }
           }
         }
+      }
+    },
+    "params": {
+      "m": {
+        "a": 6
       }
     },
     "cases": [
@@ -3815,11 +3820,6 @@
               "xs": []
             }
           ]
-        },
-        "params": {
-          "m": {
-            "a": 6
-          }
         },
         "results": [
           {
@@ -3853,7 +3853,38 @@
             "failures": []
           }
         ]
+      }
+    ]
+  },
+  {
+    "description": "a later lookup that reads no alias of the first item is a root, read once before the first item, even when the list is empty, with the params {\"k\": 5, \"m\": {\"a\": 6}}",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
       },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every xs, if any, as x, $params.m named by $params.k as v",
+              "assert": "v is 6"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "k": 5,
+      "m": {
+        "a": 6
+      }
+    },
+    "cases": [
       {
         "description": "fails as unusable when the key isn't text and the list is empty",
         "rules": [
@@ -3872,12 +3903,6 @@
               "xs": []
             }
           ]
-        },
-        "params": {
-          "m": {
-            "a": 6
-          },
-          "k": 5
         },
         "results": [
           {
@@ -3911,7 +3936,36 @@
             "failures": []
           }
         ]
+      }
+    ]
+  },
+  {
+    "description": "a later lookup that reads no alias of the first item is a root, read once before the first item, even when the list is empty, with the params {\"k\": \"a\", \"m\": {}}",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
       },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every xs, if any, as x, $params.m named by $params.k as v",
+              "assert": "v is 6"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "k": "a",
+      "m": {}
+    },
+    "cases": [
       {
         "description": "fails as absent when nothing has the key's name and the list is empty",
         "rules": [
@@ -3930,10 +3984,6 @@
               "xs": []
             }
           ]
-        },
-        "params": {
-          "m": {},
-          "k": "a"
         },
         "results": [
           {
@@ -3967,7 +4017,38 @@
             "failures": []
           }
         ]
+      }
+    ]
+  },
+  {
+    "description": "a later lookup that reads no alias of the first item is a root, read once before the first item, even when the list is empty, with the params {\"k\": \"a\", \"m\": {\"a\": 5}}",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
       },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every xs, if any, as x, $params.m named by $params.k as v",
+              "assert": "v is 6"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "k": "a",
+      "m": {
+        "a": 5
+      }
+    },
+    "cases": [
       {
         "description": "fails as value when the entry is 5 and the list is empty, because a sentence that reads no alias of the list still runs, as the same lookup does on an assert line",
         "rules": [
@@ -3984,12 +4065,6 @@
               "xs": []
             }
           ]
-        },
-        "params": {
-          "m": {
-            "a": 5
-          },
-          "k": "a"
         },
         "results": [
           {
@@ -4042,7 +4117,38 @@
             }
           }
         ]
+      }
+    ]
+  },
+  {
+    "description": "a later lookup that reads no alias of the first item is a root, read once before the first item, even when the list is empty, with the params {\"k\": \"a\", \"m\": {\"a\": 6}}",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
       },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every xs, if any, as x, $params.m named by $params.k as v",
+              "assert": "v is 6"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "k": "a",
+      "m": {
+        "a": 6
+      }
+    },
+    "cases": [
       {
         "description": "passes when the key and its entry can be read, the entry is 6 and the list is empty",
         "rules": [
@@ -4062,12 +4168,6 @@
               "xs": []
             }
           ]
-        },
-        "params": {
-          "m": {
-            "a": 6
-          },
-          "k": "a"
         },
         "results": [
           {
@@ -4099,7 +4199,7 @@
     ]
   },
   {
-    "description": "a later lookup that reads no alias of the first item, after an every with no if any, fails once on its own problem",
+    "description": "a later lookup that reads no alias of the first item, after an every with no if any, fails once on its own problem, with the params {\"m\": {\"a\": 6}}",
     "policy": {
       "ergo_spec": "{{spec}}",
       "subjects": {
@@ -4118,6 +4218,11 @@
             }
           }
         }
+      }
+    },
+    "params": {
+      "m": {
+        "a": 6
       }
     },
     "cases": [
@@ -4139,11 +4244,6 @@
               "xs": []
             }
           ]
-        },
-        "params": {
-          "m": {
-            "a": 6
-          }
         },
         "results": [
           {
@@ -4200,11 +4300,6 @@
             }
           ]
         },
-        "params": {
-          "m": {
-            "a": 6
-          }
-        },
         "results": [
           {
             "cause": "absent",
@@ -4241,7 +4336,7 @@
     ]
   },
   {
-    "description": "a later lookup on a distinct item is read for the first copy only",
+    "description": "a later lookup on a distinct item is read for the first copy only, with the params {\"m\": {\"a\": 1}}",
     "policy": {
       "ergo_spec": "{{spec}}",
       "subjects": {
@@ -4260,6 +4355,11 @@
             }
           }
         }
+      }
+    },
+    "params": {
+      "m": {
+        "a": 1
       }
     },
     "cases": [
@@ -4282,11 +4382,6 @@
               ]
             }
           ]
-        },
-        "params": {
-          "m": {
-            "a": 1
-          }
         },
         "results": [
           {
@@ -4322,7 +4417,37 @@
             }
           }
         ]
+      }
+    ]
+  },
+  {
+    "description": "a later lookup on a distinct item is read for the first copy only, with the params {\"m\": {\"b\": 1}}",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
       },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every distinct xs as x, $params.m named by x as v",
+              "assert": "v is 1"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "m": {
+        "b": 1
+      }
+    },
+    "cases": [
       {
         "description": "fails as absent once for the first copy when nothing has its name, and its item entry lists where every copy is",
         "rules": [
@@ -4343,11 +4468,6 @@
               ]
             }
           ]
-        },
-        "params": {
-          "m": {
-            "b": 1
-          }
         },
         "results": [
           {
@@ -4422,7 +4542,7 @@
     ]
   },
   {
-    "description": "a later lookup whose key reads a position of a list in the first item's alias",
+    "description": "a later lookup whose key reads a position of a list in the first item's alias, with the params {\"m\": {\"a\": 1}}",
     "policy": {
       "ergo_spec": "{{spec}}",
       "subjects": {
@@ -4441,6 +4561,11 @@
             }
           }
         }
+      }
+    },
+    "params": {
+      "m": {
+        "a": 1
       }
     },
     "cases": [
@@ -4466,11 +4591,6 @@
               ]
             }
           ]
-        },
-        "params": {
-          "m": {
-            "a": 1
-          }
         },
         "results": [
           {
@@ -4508,7 +4628,37 @@
             }
           }
         ]
+      }
+    ]
+  },
+  {
+    "description": "a later lookup whose key reads a position of a list in the first item's alias, with the params {\"m\": {\"a\": 2}}",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
       },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every xs as x, $params.m named by first of x.ks as v",
+              "assert": "v is 1"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "m": {
+        "a": 2
+      }
+    },
+    "cases": [
       {
         "description": "fails as absent when nothing has the name the first key holds, and names the lookup with the position in words",
         "rules": [
@@ -4531,11 +4681,6 @@
               ]
             }
           ]
-        },
-        "params": {
-          "m": {
-            "a": 2
-          }
         },
         "results": [
           {
