@@ -94,3 +94,16 @@ test_a_field_key_of_more_than_one_name_names_the_name_it_cant_read_past if {
 	ergo._fk_stop_text(_k_z, 1) == "k"
 	ergo._fk_stop_text({"named_by_field": "\u0003thing\u0003k", "steps": ["zs", 0]}, 2) == "thing.k.zs"
 }
+
+test_an_alias_key_of_more_than_one_name_is_a_name_step_read_name_by_name if {
+	f := {"named_by": "f", "steps": ["k", "z"]}
+	ergo._name_step(f)
+	ergo._ns_value(f) == "a" with input as {"ergo/names": {"f": {"k": {"z": "a"}}}}
+	ergo._ns_state(f) == "value" with input as {"ergo/names": {"f": {"k": {"z": "a"}}}}
+	ergo._ns_state(f) == "null" with input as {"ergo/names": {"f": {"k": null}}}
+	ergo._ns_state(f) == "unusable" with input as {"ergo/names": {"f": {"k": 3}}}
+	ergo._ns_state(f) == "absent" with input as {"ergo/names": {"f": {}}}
+	ergo._ns_text(f) == "f.k.z"
+	ergo._ns_state({"named_by": "f"}) == "unusable" with input as {"ergo/names": {"f": 3}}
+	ergo._ns_text({"named_by": "f"}) == "f"
+}
