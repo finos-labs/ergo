@@ -482,10 +482,7 @@ _m_long_key(subj, seg) := [_fk_text(seg), _fk_get(_fb(subj, seg), seg, null)] if
 	_fk_steps(seg) != []
 }
 
-_m_long_key(_, seg) := [_ns_text(seg), _ns_value(seg)] if {
-	_name_path_step(seg)
-	seg.named_by in object.keys(_parent_names)
-}
+_m_long_key(_, seg) := [_ns_text(seg), _ns_value(seg)] if _parent_key_step(seg)
 
 _m_value_piece(s, subj) := _m_clause("root", s.name, s.state, _m_value_clause(s, subj))
 

@@ -34,7 +34,7 @@ _step_key(seg) := _key(seg) if {
 
 _step_key(seg) := v if {
 	_name_step(seg)
-	v := _ns_value(seg)
+	v := _fk_get(object.get(input, "ergo/names", {}), _ns_field(seg), null)
 	is_string(v)
 }
 
@@ -49,12 +49,6 @@ _name_step(seg) if _name_path_step(seg)
 _ns_field(seg) := {"named_by_field": seg.named_by, "steps": seg.steps} if _name_path_step(seg)
 
 else := {"named_by_field": seg.named_by}
-
-_ns_names := object.get(input, "ergo/names", {})
-
-_ns_value(seg) := _fk_get(_ns_names, _ns_field(seg), _absent)
-
-_ns_state(seg) := _fk_state(_ns_names, _ns_field(seg))
 
 _ns_text(seg) := _worded_name(array.concat([seg.named_by], object.get(seg, "steps", [])))
 
@@ -154,35 +148,21 @@ _fk_get(base, seg, d) := base[_fk(seg)] if {
 
 _fk_names_read(seg) := array.concat([_fk(seg)], _fk_steps(seg))
 
-_fk_walked(base, names) := v if {
+_fk_walked(base, names) := object.get(base, names, null) if {
 	every i, k in names {
 		_fk_takes(object.get(base, array.slice(names, 0, i), null), k)
 	}
-	v := object.get(base, names, _absent)
-	v != _absent
+	_fk_has(object.get(base, array.slice(names, 0, count(names) - 1), null), names[count(names) - 1])
 }
 
-_fk_state(base, seg) := "absent" if {
-	s := _fk_stop(base, seg)
-	s.value == _absent
-} else := "null" if {
-	s := _fk_stop(base, seg)
-	s.value == null
-} else := "unusable" if _fk_stop(base, seg)
+_fk_has(x, k) if {
+	is_object(x)
+	k in object.keys(x)
+}
 
-else := "value" if is_string(_fk_get(base, seg, null))
-
-else := _key_state(_fk_get(base, seg, _absent))
-
-_fk_stop(base, seg) := {"at": i, "value": v} if {
-	names := _fk_names_read(seg)
-	i := min({j |
-		some j, k in names
-		j > 0
-		not _fk_takes(object.get(base, array.slice(names, 0, j), _absent), k)
-	})
-	v := object.get(base, array.slice(names, 0, i), _absent)
-	v != _absent
+_fk_has(x, k) if {
+	is_array(x)
+	k < count(x)
 }
 
 _fk_stop_text(seg, at) := _worded_name(array.slice(_fk_names(seg), 0, (count(_fk_names(seg)) - count(_fk_names_read(seg))) + at))

@@ -168,15 +168,19 @@ _field_paths(check) := [p |
 
 _own_key_fields(path) := [_key_field(seg) |
 	some seg in path
-	_field_step(seg)
+	_said_key_step(seg)
 ]
+
+_said_key_step(seg) if _field_step(seg)
+
+_said_key_step(seg) if _parent_key_step(seg)
 
 _key_fields(check) := sort({_key_field(seg) |
 	is_object(check)
 	some p in array.concat([object.get(check, "path", []), object.get(object.get(check, "field", {}), "path", [])], array.concat(_side_paths(object.get(check, "left", null)), _side_paths(object.get(check, "right", null))))
 	is_array(p)
 	some seg in p
-	_field_step(seg)
+	_said_key_step(seg)
 })
 
 _check_def(check, here) := _with_refs({"description": _reported_description(check), "meta": _reported_meta(check), "expression": check.expression}, check) if _s_read(check, here)

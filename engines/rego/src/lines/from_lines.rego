@@ -850,6 +850,11 @@ default _parent_names := {}
 
 _parent_names := data.ergo_parent if is_object(data.ergo_parent)
 
+_parent_key_step(seg) if {
+	_name_path_step(seg)
+	seg.named_by in object.keys(_parent_names)
+}
+
 _scoped(req) if {
 	_has_fixed(req)
 	req["ergo/fixed"].scoped == true
