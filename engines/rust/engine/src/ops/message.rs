@@ -1350,24 +1350,6 @@ pub fn joined(parts: Vec<String>) -> String {
     }
 }
 
-pub fn capped_units(parts: Vec<String>) -> Vec<String> {
-    let mut units: Vec<(String, bool)> = Vec::new();
-    for part in parts {
-        let at = units.len().saturating_sub(3);
-        if cap_note(&part).is_some()
-            && units.len() >= 3
-            && units[at..].iter().all(|(_, whole)| !whole)
-        {
-            let mut list: Vec<String> = units.drain(at..).map(|(text, _)| text).collect();
-            list.push(part);
-            units.push((list.join("; "), true));
-        } else {
-            units.push((part, false));
-        }
-    }
-    units.into_iter().map(|(text, _)| text).collect()
-}
-
 pub fn cap_note(part: &str) -> Option<usize> {
     part.strip_prefix("and ")
         .and_then(|rest| rest.strip_suffix(" more"))
@@ -1990,20 +1972,6 @@ fn key_problems(checks: &[&Check], ctx: &Ctx, listed: bool) -> Vec<Clause> {
         .collect()
 }
 
-pub fn walked_roots_ahead(
-    message: Option<String>,
-    checks: &[&Check],
-    ctx: &Ctx,
-    refs_first: &[&Check],
-) -> Option<String> {
-    let message = message?;
-    if !walks_a_root(checks, ctx) {
-        return Some(message);
-    }
-    let roots = ordered_roots(checks, ctx, refs_first);
-    Some(joined(roots_ahead(&message, &roots)))
-}
-
 /// Whether one of `checks` reads a list from outside the item whose values
 /// can't be used.
 pub fn walks_a_root(checks: &[&Check], ctx: &Ctx) -> bool {
@@ -2047,30 +2015,6 @@ pub fn ordered_roots(checks: &[&Check], ctx: &Ctx, refs_first: &[&Check]) -> Vec
 
 fn ref_first(text: &str) -> bool {
     text.starts_with('$') && (text.ends_with(" is missing") || text.ends_with(" is null"))
-}
-
-pub fn roots_ahead(message: &str, roots: &[String]) -> Vec<String> {
-    let mut rest = format!("; {message}; ");
-    for root in roots {
-        let said = regex::Regex::new(&format!(
-            r"; (?:item [0-9]+ of [^;:]+: )*{}; ",
-            regex::escape(root)
-        ))
-        .expect("a valid pattern");
-        while said.is_match(&rest) {
-            rest = said.replace(&rest, "; ").into_owned();
-        }
-    }
-    let mut out: Vec<String> = roots.to_vec();
-    for part in capped_units(
-        rest.split("; ")
-            .filter(|part| !part.is_empty())
-            .map(str::to_string)
-            .collect(),
-    ) {
-        push_new(&mut out, part);
-    }
-    out
 }
 
 fn root_texts_with(
