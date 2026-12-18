@@ -582,13 +582,24 @@ fn field_key_unfit(checks: &[&Check], input: &crate::ops::Input) -> bool {
             .flat_map(|path| path.steps.iter())
             .any(|step| {
                 matches!(step, crate::path::Step::Field(key)
-                    if reads_the_subject(&key.start) && crate::name::name(key) == input.name
+                    if (reads_the_subject(&key.start) || reads_a_parent_or_a_part(&key.start))
+                        && crate::name::name(key) == input.name
                         || crate::path::names_the_subject(&key.start)
                             && crate::name::name(&crate::path::Path {
                                 start: crate::path::Start::Subject,
                                 steps: key.steps.clone(),
                             }) == input.name)
             })
+}
+
+fn reads_a_parent_or_a_part(start: &crate::path::Start) -> bool {
+    match start {
+        crate::path::Start::Alias(alias) => alias != crate::path::OUTER,
+        crate::path::Start::Part(_) => {
+            !crate::path::is_root(start) && !crate::path::names_the_subject(start)
+        }
+        _ => false,
+    }
 }
 
 fn reads_the_subject(start: &crate::path::Start) -> bool {
