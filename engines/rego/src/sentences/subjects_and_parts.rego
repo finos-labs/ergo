@@ -990,7 +990,20 @@ _p_marker(alias, n, of, old) := concat("", ["${\"alias\":", json.marshal(alias),
 
 _p_item_mode(mode) := "i" if mode != "o"
 
-_p_path(path, pc, "s") := array.concat(array.concat([_p_marker(path[0], count(pc.own[path[0]]), null, false)], pc.own[path[0]]), array.slice(path, 1, count(path))) if {
+_p_path(path, pc, "s") := [_p_part_key_step(step, pc) | some step in _p_own_path(path, pc)]
+
+_p_part_key_step(step, pc) := {"named_by_field": own[0], "steps": array.concat(array.slice(own, 1, count(own)), step.steps), "root": true, "part": [_p_marker(step.named_by_field, count(own), null, false)]} if {
+	is_object(step)
+	object.keys(step) == {"named_by_field", "steps"}
+	own := pc.own[step.named_by_field]
+	count(own) > 0
+	is_string(own[0])
+	every s in own {
+		_p_subject_key_name(s)
+	}
+} else := step
+
+_p_own_path(path, pc) := array.concat(array.concat([_p_marker(path[0], count(pc.own[path[0]]), null, false)], pc.own[path[0]]), array.slice(path, 1, count(path))) if {
 	is_array(path)
 	count(path) > 0
 	is_string(path[0])

@@ -1271,9 +1271,21 @@ _tagging_of(req) if {
 
 _tagged(inputs, _, req, _) := inputs if not _tagging(req)
 
-_tagged(inputs, check, req, subj) := [_tagged_input(i, {{"name": p.name, "id": _part_id(p.ms, p.steps, p.read, subj)} | some p in parts; _mentions(_tag_source(i, check), p.tokens)}) | some i in inputs] if {
+_tagged(inputs, check, req, subj) := [_tagged_input(i, {{"name": p.name, "id": _part_id(p.ms, p.steps, p.read, subj)} | not i.name in keyed; some p in parts; _mentions(_tag_source(i, check), p.tokens)}) | some i in inputs] if {
 	_tagging(req)
 	parts := _check_parts(check, req)
+	keyed := _part_keyed_names(check)
+}
+
+_part_keyed_names(check) := {_input_name(p) |
+	contains(json.marshal(check), "\"part\"")
+	walk(check, [_, p])
+	is_array(p)
+	count(p) > 0
+	not _part_start(p)
+	some seg in p
+	_field_step(seg)
+	is_array(object.get(seg, "part", null))
 }
 
 _tagged_input(i, matches) := object.union(i, {"part": tag}) if {
