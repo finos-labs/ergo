@@ -1401,6 +1401,7 @@ struct Collect {
     lists: Vec<(usize, Input)>,
     seen: Vec<bool>,
     keyed: bool,
+    looked: Vec<Result<(Value, String), Input>>,
 }
 
 fn is_empty_list(list: &Input) -> bool {
@@ -1408,6 +1409,75 @@ fn is_empty_list(list: &Input) -> bool {
 }
 
 impl Collect {
+    fn look(&mut self, live: &[Live], dead: &[Dead]) {
+        let mut read: Vec<(&[Seg], Result<(Value, String), Input>)> = live
+            .iter()
+            .filter_map(|l| {
+                let then = l.then.as_ref()?;
+                Some((
+                    l.order.as_slice(),
+                    Ok((then.value.clone(), then.location.render())),
+                ))
+            })
+            .chain(
+                dead.iter()
+                    .filter(|d| d.looked)
+                    .filter_map(|d| Some((d.order.as_slice(), Err(d.inputs.first()?.clone())))),
+            )
+            .collect();
+        read.sort_by(|a, b| a.0.cmp(b.0));
+        self.looked.extend(read.into_iter().map(|(_, read)| read));
+    }
+
+    fn looked_input(&self, lookup: &Item) -> Option<Input> {
+        if self.looked.is_empty() {
+            return None;
+        }
+        let name = crate::name::name(&lookup.path);
+        let failed: Vec<&Input> = self
+            .looked
+            .iter()
+            .filter_map(|r| r.as_ref().err())
+            .collect();
+        let worst = Cause::worst(failed.iter().filter_map(|input| input.state.cause()));
+        let (value, locations, state) = match worst {
+            Some(cause) => (
+                Value::Null,
+                failed
+                    .iter()
+                    .flat_map(|input| input.locations.iter().cloned())
+                    .collect(),
+                failed
+                    .iter()
+                    .map(|input| input.state)
+                    .find(|state| state.cause() == Some(cause))
+                    .unwrap_or(crate::path::Outcome::Absent),
+            ),
+            None => (
+                Value::Array(
+                    self.looked
+                        .iter()
+                        .filter_map(|r| r.as_ref().ok().map(|(value, _)| value.clone()))
+                        .collect(),
+                ),
+                self.looked
+                    .iter()
+                    .filter_map(|r| r.as_ref().ok().map(|(_, at)| at.clone()))
+                    .collect(),
+                crate::path::Outcome::Found,
+            ),
+        };
+        Some(Input {
+            name,
+            value,
+            locations,
+            part: None,
+            state,
+            null_at: None,
+            worked: false,
+        })
+    }
+
     fn add(&mut self, depth: usize, list: Input, independent: bool) {
         self.seen[depth] = true;
         let at = self
@@ -1452,6 +1522,9 @@ impl For {
         let list_name = cands.list.name.clone();
         let independent = depth > 0 && !reads_path(&item.path, &self.items[0].alias);
         collect.add(depth, cands.list, independent);
+        if self.later_at(depth).is_some() {
+            collect.look(&cands.live, &cands.dead);
+        }
         if let Some(cause) = cands.unreadable {
             let shared = depth > 0 && !reads_path(&item.path, &self.items[0].alias);
             let dead = if !cands.dead.is_empty() {
@@ -3039,10 +3112,16 @@ impl For {
             lists: Vec::new(),
             seen: vec![false; self.items.len()],
             keyed: false,
+            looked: Vec::new(),
         };
         let level = self.level(0, ctx, &mut collect, &self.settled(ctx));
         let keyed = collect.keyed;
+        let looked = self
+            .later
+            .as_ref()
+            .and_then(|lookup| collect.looked_input(lookup));
         let mut inputs: Vec<Input> = collect.lists.into_iter().map(|(_, list)| list).collect();
+        inputs.extend(looked);
         for (depth, (item, seen)) in self.items.iter().zip(&collect.seen).enumerate() {
             if *seen {
                 continue;
