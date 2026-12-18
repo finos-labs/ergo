@@ -1907,5 +1907,84 @@
         ]
       }
     ]
+  },
+  {
+    "description": "patterns read through a ref, one of them with a Unicode name the RE2 syntax page doesn't list",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "x matches $params.ps"}}}},
+    "params": {"ps": ["\\p{Greek}", "\\p{greek}"]},
+    "cases": [
+      {
+        "description": "fails as unusable, even when another pattern matches",
+        "rules": ["patterns.syntax", "patterns.list"],
+        "input": {"things": [{"id": "t1", "x": "α"}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/x"
+                    ],
+                    "name": "x",
+                    "outcome": "usable",
+                    "value": "α"
+                  },
+                  {
+                    "locations": [
+                      "$params:/ps"
+                    ],
+                    "name": "$params.ps",
+                    "outcome": "unusable",
+                    "value": [
+                      "\\p{Greek}",
+                      "\\p{greek}"
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "$params.ps is [\"\\\\p{Greek}\", \"\\\\p{greek}\"], which isn't a list of patterns",
+                "name": "x matches $params.ps"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/x"
+                ],
+                "name": "x",
+                "outcome": "usable",
+                "value": "α"
+              },
+              {
+                "locations": [
+                  "$params:/ps"
+                ],
+                "name": "$params.ps",
+                "outcome": "unusable",
+                "value": [
+                  "\\p{Greek}",
+                  "\\p{greek}"
+                ]
+              }
+            ],
+            "message": "$params.ps is [\"\\\\p{Greek}\", \"\\\\p{greek}\"], which isn't a list of patterns",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

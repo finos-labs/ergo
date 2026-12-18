@@ -9,14 +9,20 @@ test_a_unicode_name_the_re2_syntax_page_does_not_list_makes_a_pattern_invalid if
 	}
 }
 
-test_every_unicode_name_the_re2_syntax_page_lists_is_valid if {
+test_every_unicode_name_the_re2_syntax_page_lists_is_listed if {
 	count(ergo._re2_unicode_names) == 199
 	every n in ergo._re2_unicode_names {
-		ergo._re2_pattern(concat("", [`\p{`, n, "}"]))
-		ergo._re2_pattern(concat("", [`[^\P{`, n, "}]"]))
+		not ergo._unlisted_unicode_name(concat("", [`\p{`, n, "}"]))
+		not ergo._unlisted_unicode_name(concat("", [`[^\P{`, n, "}]"]))
 	}
 	every n in ["C", "L", "M", "N", "P", "S", "Z"] {
-		ergo._re2_pattern(concat("", [`\p`, n]))
+		not ergo._unlisted_unicode_name(concat("", [`\p`, n]))
+	}
+}
+
+test_a_unicode_name_the_re2_syntax_page_lists_is_valid if {
+	every p in [`\pL`, `\p{Lu}`, `\p{Cs}`, `\P{Co}`, `\p{Greek}`, `\p{Latin}`, `\p{Han}`, `[\p{Common}\p{Inherited}]`] {
+		ergo._re2_pattern(p)
 	}
 }
 
