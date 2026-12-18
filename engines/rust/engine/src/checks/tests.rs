@@ -840,6 +840,30 @@ fn an_input_list_after_is_in_ignoring_case_with_a_bad_item_is_unfit_in_a_walk() 
 }
 
 #[test]
+fn a_counted_list_read_through_a_params_key_that_isnt_text_is_unfit() {
+    for sentence in [
+        "count of m named by $params.a.k is 2",
+        "sum of m named by $params.a.k is 2",
+    ] {
+        let check = first_check(one(json!({ "c": sentence })));
+        let subject = json!({"m": {"x": [1, 2]}});
+        for (key, unfit) in [(json!(5), true), (json!("x"), false)] {
+            let params = json!({"a": {"k": key}});
+            let ctx = ctx_of(&subject, &params);
+            assert_eq!(
+                input_unfit(
+                    &[&check],
+                    &found_input("m named by $params.a.k", &json!([])),
+                    &ctx
+                ),
+                unfit,
+                "{sentence} {key}"
+            );
+        }
+    }
+}
+
+#[test]
 fn a_key_from_a_parent_or_a_part_on_the_right_of_every_or_some_is_unfit_when_it_isnt_text() {
     let subjects = json!({"b": {"from": "bs"}, "t": {"from": "every b.ts", "has": {"kp": "cfg"}}});
     for (sentence, name) in [
