@@ -12832,7 +12832,7 @@
                 "value": "a"
               }
             ],
-            "message": "",
+            "message": "item 1 of m.a is 2",
             "passed": false,
             "requirement": "r",
             "subject": {
