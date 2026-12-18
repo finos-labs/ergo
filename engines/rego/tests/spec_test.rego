@@ -459,8 +459,6 @@ _failure_text(topic, group, c) := concat("\n", [
 
 known_in_re2_of_opa_wasm := {
 	"patterns / a letter added in Unicode 17 is a letter / passes on U+A7CE, which Unicode 17 added as a capital letter",
-	"patterns / a pattern Go reads that the Rust engine can't build in 128 MiB, a letter class repeated 4000 times / passes on a, which isn't 4000 letters",
-	"patterns / a pattern nested 1000 groups deep is written wrong, as Go reads it / fails $well_formed, which names the pattern",
 	"patterns / a repeat that can only match nothing doesn't count toward the repeats around it, as Go reads it / passes on an empty string",
 }
 

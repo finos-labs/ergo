@@ -841,5 +841,5 @@ walks / whose under every / fails as value with no failed items when whose leave
 walks / whose under some / fails as value with no failed items when whose keeps nothing
 walks / with params that aren't an object, an every, a some or a for item on an empty list still names the named by key it reads from $input / the key is a number
 patterns / a letter added in Unicode 17 is a letter / passes on U+A7CE, which Unicode 17 added as a capital letter
-patterns / a pattern Go reads that the Rust engine can't build in 128 MiB, a letter class repeated 4000 times / passes on a, which isn't 4000 letters
-patterns / a pattern Go reads that the Rust engine can't build, 100 repeats inside each other / passes on aaa
+patterns / a class of many characters repeated 250 times can be used / passes on a, which isn't 250 letters
+patterns / a pattern from $params nested 999 groups deep can be used / passes on a

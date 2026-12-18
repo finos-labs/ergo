@@ -1671,7 +1671,7 @@ Follows from:
 
 <!-- end examples -->
 
-**[patterns.go]** Where Go's `regexp/syntax`, which `ergo.rego` runs, reads a form otherwise than the RE2 syntax page, Go's reading MUST hold. `\C`, one byte on that page, makes the pattern invalid, because a pattern runs on code points. A backslash before an ASCII character that isn't a letter or a digit, like `\ `, is that character, where the page says a punctuation character. A pattern that Go refuses as nested too deeply, like 1000 groups inside each other, or as too large, is invalid.
+**[patterns.go]** Two forms MUST be read as Go's `regexp/syntax`, which `ergo.rego` runs, reads them, and not as the RE2 syntax page says. `\C`, one byte on that page, makes the pattern invalid, because a pattern runs on code points. A backslash before an ASCII character that isn't a letter or a digit, like `\ `, is that character, where the page says a punctuation character.
 
 **[patterns.list]** The patterns are a list whose items are strings or refs, or a ref to a list. When a ref ends `found` on something other than a list, or a pattern isn't a string or isn't valid, the check MUST fail with `unusable`, whatever the field holds.
 
@@ -1679,7 +1679,7 @@ Follows from:
 
 - [value.ref](#values): a ref that ends anything but `found` fails the check with its outcome, whatever the field holds.
 - [patterns.syntax](#matches_any-and-not_matches_any): what a valid pattern is.
-- [patterns.go](#matches_any-and-not_matches_any): where Go's reading of a pattern holds.
+- [patterns.go](#matches_any-and-not_matches_any): the two forms read as Go reads them.
 
 <!-- examples: patterns.list -->
 
