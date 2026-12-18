@@ -6,13 +6,22 @@ _re2_pattern(p) if {
 	is_string(p)
 	regex.is_valid(p)
 	not _unlisted_unicode_name(p)
+	not _single_byte(p)
 }
+
+_escapes(p) := regex.find_all_string_submatch_n(`\\Q(?s:.*?)(?:\\E|$)|\\[pP](\{[^}]*\}|(?s:.))|\\(?s:.)`, p, -1)
 
 _unlisted_unicode_name(p) if {
 	_may_name_unicode(p)
-	some m in regex.find_all_string_submatch_n(`\\Q(?s:.*?)(?:\\E|$)|\\[pP](\{[^}]*\}|(?s:.))|\\(?s:.)`, p, -1)
+	some m in _escapes(p)
 	m[1] != ""
 	not _unicode_name(m[1]) in _re2_unicode_names
+}
+
+_single_byte(p) if {
+	contains(p, `\C`)
+	some m in _escapes(p)
+	m[0] == `\C`
 }
 
 _may_name_unicode(p) if contains(p, `\p`)
