@@ -1429,7 +1429,7 @@ impl Collect {
         self.looked.extend(read.into_iter().map(|(_, read)| read));
     }
 
-    fn looked_input(&self, lookup: &Item) -> Option<Input> {
+    fn looked_input(&self, lookup: &Item, ctx: &Ctx) -> Option<Input> {
         if self.looked.is_empty() {
             return None;
         }
@@ -1471,7 +1471,7 @@ impl Collect {
             name,
             value,
             locations,
-            part: None,
+            part: path::part_tag(&lookup.path, &outer_ctx(ctx)).map(|(name, id)| Part { name, id }),
             state,
             null_at: None,
             worked: false,
@@ -3119,7 +3119,7 @@ impl For {
         let looked = self
             .later
             .as_ref()
-            .and_then(|lookup| collect.looked_input(lookup));
+            .and_then(|lookup| collect.looked_input(lookup, ctx));
         let mut inputs: Vec<Input> = collect.lists.into_iter().map(|(_, list)| list).collect();
         inputs.extend(looked);
         for (depth, (item, seen)) in self.items.iter().zip(&collect.seen).enumerate() {
