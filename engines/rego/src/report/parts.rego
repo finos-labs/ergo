@@ -350,6 +350,12 @@ _for_item_whose(items, f) := object.get(items[1], "whose", []) if {
 } else := object.get(items[0], "whose", [])
 
 _for_walk_entry_of(f, rec, at, first_whose, whose, where) := object.union(
+	_entry("item", f.item, f.cause, _anchored_all(_later_lookup_inputs(looked, where.check.later.path), at), [], _m_later_lookup_text(looked, where.check.later.path)),
+	{"value": f.value, "locations": f.locations},
+) if {
+	looked := f["ergo/looked"]
+	_ = [rec, first_whose, whose]
+} else := object.union(
 	_entry("item", f.item, f.cause, [], [_for_sorted_entry(x, x["ergo/sorted"], concat("; ", [_entry_text(m, f.item) | some m in rec.walk]), at) | some x in f.failed_items; x.cause == "ambiguous"], ""),
 	{"value": f.value, "locations": f.locations},
 ) if {

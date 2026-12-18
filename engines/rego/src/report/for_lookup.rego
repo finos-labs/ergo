@@ -116,6 +116,21 @@ _lookup_key_outcome(r) := "unusable" if {
 
 _lookup_sorted(ins) := [t[2] | some t in sort({[trim_prefix(i.name, "$"), i.locations, i] | some i in ins})]
 
+_later_lookup_inputs(looked, path) := array.concat(
+	[{"name": looked.read.name, "value": null, "locations": looked.read.locations, "outcome": looked.read.cause}],
+	keys,
+) if {
+	subj := object.get(looked.names, "ergo/subject", null)
+	keys := array.concat(_lookup_key_inputs(path), [_later_key_input(subj, kp) | some seg in path; kp := _alias_key_path(seg)]) with input as {"ergo/names": looked.names}
+}
+
+_later_key_input(subj, kp) := {"name": _m_aliased(i.name), "value": i.value, "locations": i.locations, "outcome": _later_key_outcome(subj, kp)} if i := _path_input(subj, kp)
+
+_later_key_outcome(subj, kp) := "unusable" if {
+	_read_state(subj, kp) == "value"
+	not is_string(_resolved(subj, kp))
+} else := _outcome_word(_read_state(subj, kp))
+
 _lookup_field_outcome(subj, f) := s if s := _lookup_step_flaw(subj, {"named_by_field": f})
 
 else := "usable"
