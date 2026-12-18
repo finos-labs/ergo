@@ -1132,3 +1132,15 @@ fn a_key_of_more_than_one_name_that_stops_at_a_null_says_the_name_that_is_null()
         "k.z is null"
     );
 }
+
+#[test]
+fn a_value_message_says_a_key_of_more_than_one_name_after_the_list_a_phrase_reads_through_it() {
+    assert_eq!(
+        message_of(
+            "x is in $params.m named by k.z",
+            &json!({"x": 1, "k": {"z": "b"}}),
+            &json!({"m": {"b": [2]}})
+        ),
+        "x is 1, and $params.m named by k.z is [2], and k.z is \"b\""
+    );
+}
