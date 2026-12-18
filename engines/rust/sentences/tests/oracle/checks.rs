@@ -20970,6 +20970,18 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "every findings as f, refs named by f.k as r",
+        "every findings as f, refs named by f.k as r",
+        &[],
+        &[],
+    ),
+    (
+        "first of findings as f, f.refs named by f.k as r",
+        "first of findings as f, f.refs named by f.k as r",
+        &[],
+        &[],
+    ),
 ];
 
 pub const FOR_ERRORS: &[(&str, &[&str])] = &[
