@@ -1961,14 +1961,6 @@
                         "name": "m named by f.key",
                         "outcome": "absent",
                         "value": null
-                      },
-                      {
-                        "locations": [
-                          "/things/0/findings/0/key"
-                        ],
-                        "name": "f.key",
-                        "outcome": "usable",
-                        "value": "zz"
                       }
                     ],
                     "kind": "item",
@@ -2070,14 +2062,6 @@
                         "name": "m named by f.key",
                         "outcome": "unusable",
                         "value": null
-                      },
-                      {
-                        "locations": [
-                          "/things/0/findings/0/key"
-                        ],
-                        "name": "f.key",
-                        "outcome": "unusable",
-                        "value": 3
                       }
                     ],
                     "kind": "item",

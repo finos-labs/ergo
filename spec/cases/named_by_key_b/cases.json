@@ -21634,7 +21634,7 @@
                 }
               }
             ],
-            "message": "",
+            "message": "item 1 of findings: m named by f.key.z is 2, and f.key.z is \"b\"",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -21692,14 +21692,6 @@
                         "name": "m named by f.key.z",
                         "outcome": "absent",
                         "value": null
-                      },
-                      {
-                        "locations": [
-                          "/things/0/findings/0/key/z"
-                        ],
-                        "name": "f.key.z",
-                        "outcome": "usable",
-                        "value": "zz"
                       }
                     ],
                     "kind": "item",
@@ -21808,14 +21800,6 @@
                         "name": "m named by f.key.z",
                         "outcome": "unusable",
                         "value": null
-                      },
-                      {
-                        "locations": [
-                          "/things/0/findings/0/key/z"
-                        ],
-                        "name": "f.key.z",
-                        "outcome": "unusable",
-                        "value": 3
                       }
                     ],
                     "kind": "item",
@@ -21946,14 +21930,6 @@
                           "/things/0/m"
                         ],
                         "name": "m named by f.key.z",
-                        "outcome": "unusable",
-                        "value": null
-                      },
-                      {
-                        "locations": [
-                          "/things/0/findings/0/key"
-                        ],
-                        "name": "f.key.z",
                         "outcome": "unusable",
                         "value": null
                       }
