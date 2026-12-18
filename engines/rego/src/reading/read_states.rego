@@ -143,13 +143,12 @@ _field_step_state(subj, path) := "not_an_object" if {
 	some i, seg in path
 	_field_step(seg)
 	_read_before_field(_resolved(subj, array.slice(path, 0, i)))
-	_fb(subj, seg)[_fk(seg)] == null
+	_fk_state(_fb(subj, seg), seg) == "null"
 } else := "unusable" if {
 	some i, seg in path
 	_field_step(seg)
 	_read_before_field(_resolved(subj, array.slice(path, 0, i)))
-	v := _fb(subj, seg)[_fk(seg)]
-	not is_string(v)
+	_fk_state(_fb(subj, seg), seg) == "unusable"
 }
 
 _first_field_step(path) := min({i | some i, seg in path; _field_step(seg)})
@@ -185,7 +184,7 @@ _tally_list_state(subj, path) := _worst_of({_walk_read_state(subj, path)} | base
 _walk_read_state(subj, path) := _worst_of(flaws) if {
 	flaws := {f | some seg in path; f := _ref_step_flaw(seg)}
 	flaws != set()
-} else := _key_state(_fk_get(_fb(subj, path[i]), path[i], _absent)) if {
+} else := _fk_state(_fb(subj, path[i]), path[i]) if {
 	i := _bad_field_at(subj, path)
 	_fk_holds(_fb(subj, path[i]), path[i])
 	_walks_before_field(subj, array.slice(path, 0, i))
