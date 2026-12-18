@@ -186,6 +186,16 @@ test_a_key_of_more_than_one_name_from_a_field_an_alias_or_the_subject_is_written
 	ergo._p_named_by_problems(["r.v named by f.k is 1"], "every findings as f, f.refs named by f.k as r", set(), {"subject": "thing"}) == set()
 }
 
+test_named_by_a_parts_alias_and_keys_is_written_wrong_when_the_parts_path_has_a_key if {
+	pc := {"subject": "thing", "own": {"pc": ["conf", {"ref": ["$$params", "s"]}], "kp": ["cfg"], "ip": ["cs", 1]}}
+	refused := {`"named by pc.k" reads a part, which isn't supported yet`}
+	ergo._p_named_by_problems(["m named by pc.k is 1"], "", {"pc", "kp", "ip"}, pc) == refused
+	ergo._p_named_by_problems(["v is 1"], "m named by pc.k as v", {"pc", "kp", "ip"}, pc) == refused
+	ergo._p_named_by_problems(["v is 1"], "every xs as x, x.m named by pc.k as v", {"pc", "kp", "ip"}, pc) == refused
+	ergo._p_named_by_problems(["count of xs whose v equals m named by pc.k is 0"], "", {"pc", "kp", "ip"}, pc) == refused
+	ergo._p_named_by_problems(["m named by kp.k is 1", "m named by ip.k is 1"], "", {"pc", "kp", "ip"}, pc) == set()
+}
+
 test_a_key_of_more_than_one_name_on_a_from_line_or_in_its_condition_is_written_right if {
 	every line in [
 		"every pr.tests named by pr.a.b",
