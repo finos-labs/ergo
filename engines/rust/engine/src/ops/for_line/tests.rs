@@ -7569,6 +7569,32 @@ fn the_row_shows_a_later_lookup_that_fails_with_no_value_and_where_it_failed() {
 }
 
 #[test]
+fn the_row_tags_a_later_lookup_read_through_a_part_with_the_part() {
+    let part = json!({"from": "things", "identified_by": "id", "has": {"cfg": "cfg"}});
+    for (cfg, wanted) in [
+        (json!({"a": {"v": 1}}), "satisfied"),
+        (json!({"b": {"v": 1}}), "absent"),
+    ] {
+        let things = json!({"things": [{"id": "t", "cfg": cfg, "findings": [{"k": "a"}]}]});
+        let found = row_from(
+            part.clone(),
+            things,
+            "every findings as f, cfg named by f.k as r",
+            "r.v is 1",
+        );
+        assert_eq!(found["cause"], wanted, "{found}");
+        let tags: Vec<&Value> = found["inputs"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|input| input["name"] == "cfg named by f.k")
+            .map(|input| &input["part"])
+            .collect();
+        assert_eq!(tags, [&json!({"name": "cfg", "id": null})], "{found}");
+    }
+}
+
+#[test]
 fn a_later_lookup_that_fails_for_one_item_fails_a_some_that_another_item_satisfies() {
     let found = later_row(
         "some findings as f, f.refs named by f.k as r",
