@@ -1041,3 +1041,34 @@ fn a_value_message_says_a_key_of_more_than_one_name_right_after_the_path_that_re
         "m named by n is 1"
     );
 }
+
+#[test]
+fn a_value_message_leaves_out_a_key_of_one_name_read_from_the_candidate_of_a_from_line() {
+    let tree = ergo_policy_sentences::parse_check("m named by k is 2").unwrap();
+    let check =
+        crate::lower::lower_assertion(&tree.assertions[0], &crate::lower::Scope::new().rooted())
+            .unwrap();
+    let subject = json!({"m": {"a": 1}, "k": "a"});
+    let ctx = crate::path::Ctx {
+        label: None,
+        item_by_item: false,
+        subject: crate::path::Located {
+            value: &subject,
+            location: crate::path::Location::input_root(),
+        },
+        input: &subject,
+        params: None,
+        aliases: std::collections::BTreeMap::from([(
+            crate::path::OUTER.to_string(),
+            crate::path::Located {
+                value: &subject,
+                location: crate::path::Location::input_root(),
+            },
+        )]),
+    };
+    let verdict = crate::ops::run(&check, &ctx);
+    assert_eq!(
+        super::said_text(&super::said(&check, &ctx, &verdict)),
+        "m named by k is 1"
+    );
+}
