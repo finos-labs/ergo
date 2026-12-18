@@ -2960,7 +2960,7 @@
                     "locations": [
                       "/things/0/values/k1/1"
                     ],
-                    "message": "v is 6",
+                    "message": "item 2 of values named by cfg.key is 6",
                     "name": "item 2 of values named by cfg.key",
                     "value": 6
                   }
@@ -2996,7 +2996,7 @@
                 ]
               }
             ],
-            "message": "item 2 of values named by cfg.key: v is 6",
+            "message": "item 2 of values named by cfg.key is 6",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -3039,18 +3039,18 @@
             "failures": [],
             "inputs": [
               {
-                "locations": [],
-                "name": "values named by cfg.key",
-                "outcome": "absent",
-                "value": null
-              },
-              {
                 "locations": [
                   "/things/0/cfg"
                 ],
                 "name": "cfg.key",
                 "outcome": "absent",
                 "value": null
+              },
+              {
+                "locations": [],
+                "name": "values named by cfg.key",
+                "outcome": "usable",
+                "value": []
               }
             ],
             "message": "cfg.key is missing",
@@ -3097,18 +3097,18 @@
             "failures": [],
             "inputs": [
               {
-                "locations": [],
-                "name": "values named by cfg.key",
-                "outcome": "unusable",
-                "value": null
-              },
-              {
                 "locations": [
                   "/things/0/cfg/key"
                 ],
                 "name": "cfg.key",
                 "outcome": "unusable",
                 "value": 3
+              },
+              {
+                "locations": [],
+                "name": "values named by cfg.key",
+                "outcome": "usable",
+                "value": []
               }
             ],
             "message": "cfg.key is 3, which isn't text",

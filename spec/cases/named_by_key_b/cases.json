@@ -22134,7 +22134,7 @@
                     "locations": [
                       "/things/0/values/k1/1"
                     ],
-                    "message": "v is 6",
+                    "message": "item 2 of values named by cfg.key.z is 6",
                     "name": "item 2 of values named by cfg.key.z",
                     "value": 6
                   }
@@ -22170,7 +22170,7 @@
                 ]
               }
             ],
-            "message": "",
+            "message": "item 2 of values named by cfg.key.z is 6",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -22216,18 +22216,18 @@
             "failures": [],
             "inputs": [
               {
-                "locations": [],
-                "name": "values named by cfg.key.z",
-                "outcome": "absent",
-                "value": null
-              },
-              {
                 "locations": [
                   "/things/0/cfg/key"
                 ],
                 "name": "cfg.key.z",
                 "outcome": "absent",
                 "value": null
+              },
+              {
+                "locations": [],
+                "name": "values named by cfg.key.z",
+                "outcome": "usable",
+                "value": []
               }
             ],
             "message": "cfg.key.z is missing",
@@ -22277,18 +22277,18 @@
             "failures": [],
             "inputs": [
               {
-                "locations": [],
-                "name": "values named by cfg.key.z",
-                "outcome": "unusable",
-                "value": null
-              },
-              {
                 "locations": [
                   "/things/0/cfg/key/z"
                 ],
                 "name": "cfg.key.z",
                 "outcome": "unusable",
                 "value": 3
+              },
+              {
+                "locations": [],
+                "name": "values named by cfg.key.z",
+                "outcome": "usable",
+                "value": []
               }
             ],
             "message": "cfg.key.z is 3, which isn't text",
@@ -22360,18 +22360,18 @@
             "failures": [],
             "inputs": [
               {
-                "locations": [],
-                "name": "values named by cfg.key.z",
-                "outcome": "absent",
-                "value": null
-              },
-              {
                 "locations": [
                   "/things/0/cfg"
                 ],
                 "name": "cfg.key.z",
                 "outcome": "absent",
                 "value": null
+              },
+              {
+                "locations": [],
+                "name": "values named by cfg.key.z",
+                "outcome": "usable",
+                "value": []
               }
             ],
             "message": "cfg.key.z is missing",
@@ -22420,18 +22420,18 @@
             "failures": [],
             "inputs": [
               {
-                "locations": [],
-                "name": "values named by cfg.key.z",
-                "outcome": "unusable",
-                "value": null
-              },
-              {
                 "locations": [
                   "/things/0/cfg/key"
                 ],
                 "name": "cfg.key.z",
                 "outcome": "unusable",
                 "value": null
+              },
+              {
+                "locations": [],
+                "name": "values named by cfg.key.z",
+                "outcome": "usable",
+                "value": []
               }
             ],
             "message": "cfg.key is 3, which isn't an object",
