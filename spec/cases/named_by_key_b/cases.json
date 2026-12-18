@@ -25154,6 +25154,13 @@
             "inputs": [
               {
                 "locations": [
+                  "/things/0/obj/b"
+                ],
+                "name": "obj named by kp.x",
+                "value": 1
+              },
+              {
+                "locations": [
                   "/things/0/cfg/k/x"
                 ],
                 "name": "kp.x",
@@ -25162,13 +25169,6 @@
                   "name": "kp"
                 },
                 "value": "b"
-              },
-              {
-                "locations": [
-                  "/things/0/obj/b"
-                ],
-                "name": "obj named by kp.x",
-                "value": 1
               }
             ],
             "passed": true,
@@ -25215,6 +25215,14 @@
                 "inputs": [
                   {
                     "locations": [
+                      "/things/0/obj"
+                    ],
+                    "name": "obj named by kp.x",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
                       "/things/0/cfg/k"
                     ],
                     "name": "kp.x",
@@ -25223,14 +25231,6 @@
                       "id": null,
                       "name": "kp"
                     },
-                    "value": null
-                  },
-                  {
-                    "locations": [
-                      "/things/0/obj"
-                    ],
-                    "name": "obj named by kp.x",
-                    "outcome": "absent",
                     "value": null
                   }
                 ],
@@ -25245,6 +25245,14 @@
             "inputs": [
               {
                 "locations": [
+                  "/things/0/obj"
+                ],
+                "name": "obj named by kp.x",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
                   "/things/0/cfg/k"
                 ],
                 "name": "kp.x",
@@ -25253,14 +25261,6 @@
                   "id": null,
                   "name": "kp"
                 },
-                "value": null
-              },
-              {
-                "locations": [
-                  "/things/0/obj"
-                ],
-                "name": "obj named by kp.x",
-                "outcome": "absent",
                 "value": null
               }
             ],
@@ -25333,17 +25333,17 @@
             "inputs": [
               {
                 "locations": [
-                  "/artifacts/0/cfg/k"
-                ],
-                "name": "artifact.cfg.k",
-                "value": "b"
-              },
-              {
-                "locations": [
                   "/artifacts/0/ts/0/m/b"
                 ],
                 "name": "m named by artifact.cfg.k",
                 "value": 1
+              },
+              {
+                "locations": [
+                  "/artifacts/0/cfg/k"
+                ],
+                "name": "artifact.cfg.k",
+                "value": "b"
               }
             ],
             "passed": true,
@@ -25393,17 +25393,17 @@
                 "inputs": [
                   {
                     "locations": [
-                      "/artifacts/0"
+                      "/artifacts/0/ts/0/m"
                     ],
-                    "name": "artifact.cfg.k",
+                    "name": "m named by artifact.cfg.k",
                     "outcome": "absent",
                     "value": null
                   },
                   {
                     "locations": [
-                      "/artifacts/0/ts/0/m"
+                      "/artifacts/0"
                     ],
-                    "name": "m named by artifact.cfg.k",
+                    "name": "artifact.cfg.k",
                     "outcome": "absent",
                     "value": null
                   }
@@ -25419,17 +25419,17 @@
             "inputs": [
               {
                 "locations": [
-                  "/artifacts/0"
+                  "/artifacts/0/ts/0/m"
                 ],
-                "name": "artifact.cfg.k",
+                "name": "m named by artifact.cfg.k",
                 "outcome": "absent",
                 "value": null
               },
               {
                 "locations": [
-                  "/artifacts/0/ts/0/m"
+                  "/artifacts/0"
                 ],
-                "name": "m named by artifact.cfg.k",
+                "name": "artifact.cfg.k",
                 "outcome": "absent",
                 "value": null
               }
