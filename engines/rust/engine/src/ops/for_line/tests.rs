@@ -7909,7 +7909,10 @@ fn a_later_lookup_whose_key_reads_no_alias_fails_once_on_the_key_before_any_item
     let number = later_run(line, "att is 1", json!({"ss": []}), json!({"b": 5}));
     assert_eq!(
         [&number["cause"], &number["message"]],
-        [&json!("unusable"), &json!("$params.b is 5, which isn't text")],
+        [
+            &json!("unusable"),
+            &json!("$params.b is 5, which isn't text")
+        ],
         "{number}"
     );
     let null = later_run(line, "att is 1", json!({"ss": []}), json!({"b": null}));
