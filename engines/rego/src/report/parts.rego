@@ -145,7 +145,7 @@ _for_free_entry(e, row, at, where, i) := _tallied_entry(e, _for_text_said(e.mess
 	_for_entry_alone(e, where, i)
 } else := e
 
-_for_entry_alone(_, where, i) if not _reads_alias_of(where.check.checks[i], {item.as | some item in where.check.items})
+_for_entry_alone(_, where, i) if not _reads_alias_of(where.check.checks[i], _for_aliases(where.check))
 
 _for_entry_alone(e, where, i) if {
 	e.failures == []
@@ -184,7 +184,7 @@ _for_assertion_base(row, at, where, t, i, a) := _policy_entry(
 	[_assertion_at(where, null, i)],
 ) if {
 	i == min({j | some j, b in where.check.assertions; b == a})
-	aliases := {item.as | some item in where.check.items}
+	aliases := _for_aliases(where.check)
 	lines := [[k, j, l] | some k, f in row.failed_items; "lines" in object.keys(t.items[k]); some j, l in f.failed_assertions; l.assertion == a]
 	items := _nested_items([_for_item_of(row, where, i, row.failed_items[k], l, t.items[k].lines[j], aliases, at) | some [k, j, l] in lines; _for_item_said(t.items[k].lines[j])])
 	causes := ({l.cause | some [_, _, l] in lines} | {l.cause | some l in t.free; l.assertion == a}) | {_for_entry_cause(object.get(t, ["said_causes", i], null), row.cause) | lines == []; not a in {l.assertion | some l in t.free}}
@@ -282,7 +282,7 @@ _for_second_of(row, where, i, f, y, text, at) := object.union(e, object.filter(y
 	e := _for_sentence_part(row, where, i, y.item, y.cause, _with_outcomes(y.inputs), text, at, bound)
 } else := object.union(_entry(_walk_kind(y.item), y.item, y.cause, _with_outcomes(y.inputs), [], text), object.filter(y, {"value", "locations"}))
 
-_for_sentence_part(row, where, i, name, cause, ins, text, at, bound) := _entry("item", name, cause, [y | some y in w.inputs; _alias_named(y.name, {it.as | some it in where.check.items})], w.failures, "") if {
+_for_sentence_part(row, where, i, name, cause, ins, text, at, bound) := _entry("item", name, cause, [y | some y in w.inputs; _alias_named(y.name, _for_aliases(where.check))], w.failures, "") if {
 	c := where.check.checks[i]
 	_walks(c)
 	c.op != "for"
