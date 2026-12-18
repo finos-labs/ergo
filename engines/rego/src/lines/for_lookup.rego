@@ -13,6 +13,9 @@ _lookup_read(subj, path) := {"cause": "unusable", "value": null, "locations": ["
 } else := {"cause": _worst_of(((flaws | _lookup_before_unfit(subj, path)) | _lookup_before_gone(subj, path))), "value": null, "locations": _path_input(subj, _lookup_before_key(path)).locations} if {
 	flaws := {f | some seg in path; f := _ref_step_flaw(seg)}
 	count(flaws) > 0
+} else := {"cause": _worst_of((flaws | _lookup_before_unfit(subj, path)) | _lookup_before_gone(subj, path)), "value": null, "locations": _path_input(subj, _lookup_before_key(path)).locations} if {
+	flaws := {f | some seg in path; _alias_key_path(seg); f := _lookup_step_flaw(subj, seg)}
+	count(flaws) > 0
 } else := {"cause": _read_state(subj, before), "value": null, "locations": _path_input(subj, before).locations} if {
 	before := _lookup_before_key(path)
 	_read_state(subj, before) != "value"
