@@ -47,9 +47,10 @@ _m_alias_key_piece(subj, kp) := _m_isnt_piece(_input_name(kp), _resolved(subj, k
 	st != "value"
 }
 
-_m_before_key_pieces(subj, path) := [_m_clause("root", _input_name(before), "absent", _message({"op": "present", "path": before}, subj, "absent"))] if {
+_m_before_key_pieces(subj, path) := [_m_clause("root", _input_name(before), st, _message({"op": "present", "path": before}, subj, st))] if {
 	before := _lookup_before_key(path)
-	_read_state(subj, before) == "absent"
+	st := _read_state(subj, before)
+	st in {"absent", "null"}
 } else := [_m_isnt_piece(_input_name(before), _resolved(subj, before), "an object", "unusable")] if {
 	_lookup_before_unfit(subj, path) == {"unusable"}
 	before := _lookup_before_key(path)
