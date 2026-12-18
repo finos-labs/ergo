@@ -382,6 +382,26 @@ impl Scope {
                 steps,
             })));
         }
+        if let Some(parts) = self.parents.get(name)
+            && names > 0
+        {
+            let mut steps = rest;
+            steps.extend(position_step(&key.position)?);
+            let start = match steps.first() {
+                Some(Step::Key(next)) if parts.contains_key(next) => {
+                    let part = &parts[next];
+                    let named = format!(
+                        "{}.{}",
+                        crate::name::parent_key_text(name),
+                        crate::name::key_text(next)
+                    );
+                    steps.remove(0);
+                    part_start(&named, Start::Alias(name.clone()), part)
+                }
+                _ => Start::Alias(name.clone()),
+            };
+            return Ok(Step::Field(Box::new(path::Path { start, steps })));
+        }
         if self.for_aliases.contains(name) || self.parents.contains_key(name) {
             let mut steps = rest;
             if self.keys_from.as_ref() == Some(name) {
