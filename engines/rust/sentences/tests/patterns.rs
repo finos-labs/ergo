@@ -376,3 +376,23 @@ fn an_escape_inside_a_class_is_read_as_re2_reads_it() {
     assert!(matches("^[]a]$", "]"));
     assert!(matches("^[^]a]$", "b"));
 }
+
+#[test]
+fn a_repeat_that_can_only_be_empty_does_not_count_toward_the_repeats_around_it() {
+    for pattern in [
+        "((a{600}){0}){2}",
+        "((a{600}){0,0}){2}",
+        "(?:(?:a{600}){0}b){2}",
+        "(?:(?:a{500}){1,}){2}",
+    ] {
+        assert!(rust_pattern(pattern).is_some(), "{pattern:?}");
+    }
+    for pattern in [
+        "((a{100}){100}){0}",
+        "((a{600}){0,}){2}",
+        "((a{600}){0,1}){2}",
+        "(?:(?:a{501}){0,}){2}",
+    ] {
+        assert_eq!(rust_pattern(pattern), None, "{pattern:?}");
+    }
+}
