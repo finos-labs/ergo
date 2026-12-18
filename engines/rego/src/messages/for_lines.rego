@@ -962,7 +962,12 @@ _for_whose_undecided(check, f, walked) if {
 	_for_whose(check.items[0], walked.items[f.path], _for_names).undecided != []
 }
 
-_for_item_kept(check, f, walked) := _m_clause("item", f.said, f.cause, concat("; ", array.slice(f.msg, count(roots), count(f.msg)))) if {
+_for_item_kept(check, f, walked) := _m_item_clause(f.said, f.cause, _m_later_lookup_pieces(looked, check.later.path)) if {
+	looked := f["ergo/looked"]
+	_ = walked
+}
+
+else := _m_clause("item", f.said, f.cause, concat("; ", array.slice(f.msg, count(roots), count(f.msg)))) if {
 	roots := f["ergo/why_roots"]
 	_ = [check, walked]
 }

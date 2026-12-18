@@ -44,9 +44,9 @@ test_a_later_lookup_whose_key_in_the_alias_cant_be_read_says_the_key_as_an_asser
 
 test_a_later_lookup_whose_key_is_a_longer_path_of_the_alias_says_where_that_path_stops if {
 	line := "every findings as f, $params.l named by f.s.z as r"
-	_later_said({"s": null}, line) == "f.s is null"
-	_later_said({"s": 3}, line) == "f.s is 3, which isn't an object"
-	_later_said({"s": {"z": 3}}, line) == "f.s.z is 3, which isn't text"
+	_later_said({"s": null}, line) == "f.s is null" with data.ergo_params as {"l": {"a": 1}}
+	_later_said({"s": 3}, line) == "f.s is 3, which isn't an object" with data.ergo_params as {"l": {"a": 1}}
+	_later_said({"s": {"z": 3}}, line) == "f.s.z is 3, which isn't text" with data.ergo_params as {"l": {"a": 1}}
 }
 
 test_a_later_lookup_whose_key_is_text_says_the_lookup_or_the_path_before_its_key if {
