@@ -823,10 +823,6 @@ fn a_key_of_more_than_one_name_that_doesnt_start_at_params_or_input_is_written_w
         )]
     };
     let scope = Scope::new().with_subject("pr").with_for_alias("f");
-    assert_eq!(
-        scope.path(&path("values named by cfg.key")),
-        Err(refused("cfg.key"))
-    );
     assert_eq!(scope.path(&path("m named by f.key")), Err(refused("f.key")));
     assert_eq!(
         scope.in_item().path(&path("m named by pr.a.b")),
@@ -836,6 +832,32 @@ fn a_key_of_more_than_one_name_that_doesnt_start_at_params_or_input_is_written_w
     assert!(scope.path(&path("m named by f")).is_ok());
     assert!(scope.in_item().path(&path("m named by pr.a")).is_ok());
     assert!(scope.path(&path("m named by $params.a.b")).is_ok());
+}
+
+#[test]
+fn a_key_of_more_than_one_name_from_a_field_of_the_subject_reads_the_whole_path_from_the_subject()
+{
+    let field = |start: Start, steps: &[Step]| {
+        Step::Field(Box::new(path::Path {
+            start,
+            steps: steps.to_vec(),
+        }))
+    };
+    assert_eq!(
+        lowered(&Scope::new(), "values named by cfg.key.z").steps,
+        [
+            key("values"),
+            field(Start::Subject, &[key("cfg"), key("key"), key("z")])
+        ]
+    );
+    assert_eq!(
+        lowered(&Scope::new(), "m named by first of ks").steps,
+        [key("m"), field(Start::Subject, &[key("ks"), Step::Index(0)])]
+    );
+    assert_eq!(
+        lowered(&Scope::new().rooted(), "m named by cfg.k").steps,
+        [key("m"), field(path::root(false), &[key("cfg"), key("k")])]
+    );
 }
 
 #[test]
