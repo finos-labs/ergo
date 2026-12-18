@@ -2215,7 +2215,7 @@
                 "locations": [
                   "/prs/0/a/b"
                 ],
-                "name": ".a.b",
+                "name": "pr.a.b",
                 "value": "x"
               }
             ],
@@ -2287,7 +2287,7 @@
                     "locations": [
                       "/prs/0/a/b"
                     ],
-                    "name": ".a.b",
+                    "name": "pr.a.b",
                     "outcome": "usable",
                     "value": "x"
                   }
@@ -2337,7 +2337,7 @@
                 "locations": [
                   "/prs/0/a/b"
                 ],
-                "name": ".a.b",
+                "name": "pr.a.b",
                 "outcome": "usable",
                 "value": "x"
               }
@@ -2409,7 +2409,7 @@
                     "locations": [
                       "/prs/0"
                     ],
-                    "name": ".a.b",
+                    "name": "pr.a.b",
                     "outcome": "absent",
                     "value": null
                   }
@@ -2459,7 +2459,7 @@
                 "locations": [
                   "/prs/0"
                 ],
-                "name": ".a.b",
+                "name": "pr.a.b",
                 "outcome": "absent",
                 "value": null
               }
@@ -2533,7 +2533,7 @@
                     "locations": [
                       "/prs/0/a/b"
                     ],
-                    "name": ".a.b",
+                    "name": "pr.a.b",
                     "outcome": "unusable",
                     "value": 3
                   }
@@ -2583,7 +2583,7 @@
                 "locations": [
                   "/prs/0/a/b"
                 ],
-                "name": ".a.b",
+                "name": "pr.a.b",
                 "outcome": "unusable",
                 "value": 3
               }
