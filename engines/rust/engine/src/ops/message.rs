@@ -2354,6 +2354,11 @@ pub fn listed_root_clauses(checks: &[&Check], ctx: &Ctx, item_keys: bool) -> Vec
     roots_with(checks, ctx, item_keys, true)
 }
 
+fn is_part_key(start: &Start) -> bool {
+    matches!(start, Start::Part(part)
+        if part.base == Start::Alias(path::OUTER.to_string()) && !path::is_root(start))
+}
+
 fn roots_with(checks: &[&Check], ctx: &Ctx, item_keys: bool, keep_lists: bool) -> Vec<Clause> {
     let reads = root_reads_with(checks, ctx, &[], &[], true)
         .map(|(_, reads)| reads)
@@ -2387,6 +2392,10 @@ fn roots_with(checks: &[&Check], ctx: &Ctx, item_keys: bool, keep_lists: bool) -
                 if matches!(&key.start, Start::Alias(alias)
                     if alias != path::OUTER && ctx.aliases.contains_key(alias)) =>
             {
+                let (outcome, text, _) = super::key_base::key_flaw(key, ctx)?;
+                Some(Clause::root(&name::name(key), outcome.cause()?, text))
+            }
+            Step::Field(key) if is_part_key(&key.start) => {
                 let (outcome, text, _) = super::key_base::key_flaw(key, ctx)?;
                 Some(Clause::root(&name::name(key), outcome.cause()?, text))
             }
