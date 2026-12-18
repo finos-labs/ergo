@@ -744,7 +744,7 @@ pub fn for_failures(
     }
     let (row_cause, row_inputs, message, row) =
         (said.cause, said.inputs, said.message, said.clauses);
-    let aliases: Vec<&str> = line.items.iter().map(|i| i.alias.as_str()).collect();
+    let aliases: Vec<&str> = line.alias_names();
     let bare = |f: &Value| {
         text(f, "cause") == "not_an_object"
             && !f.get("value").is_some_and(Value::is_object)
@@ -766,10 +766,9 @@ pub fn for_failures(
         .sentences
         .iter()
         .map(|sentence| {
-            let free = !line
-                .items
+            let free = !aliases
                 .iter()
-                .any(|it| for_line::reads_alias(&sentence.check, &it.alias));
+                .any(|alias| for_line::reads_alias(&sentence.check, alias));
             if !free {
                 return None;
             }

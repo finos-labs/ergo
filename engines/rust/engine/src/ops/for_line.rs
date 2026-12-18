@@ -974,12 +974,20 @@ impl For {
             let then = match looked {
                 Ok(then) => then,
                 Err((cause, inputs, text)) => {
+                    let said = walked.item_name_dotted(&w.item_segs);
+                    let lookup = Clause::said(cause, text.clone());
                     dead.push(Dead {
+                        told: Some(Some(Clause::item(
+                            &said,
+                            cause,
+                            String::new(),
+                            vec![lookup],
+                        ))),
                         msg: Some(text),
                         inputs,
                         looked: true,
                         order: w.item_segs.clone(),
-                        said: walked.item_name_dotted(&w.item_segs),
+                        said,
                         ..Dead::at(name.clone(), cause, w.shown(), Some(w.end_location.clone()))
                     });
                     continue;
@@ -1753,7 +1761,8 @@ impl For {
         }
     }
 
-    fn alias_names(&self) -> Vec<&str> {
+    /// The aliases the line binds, in the order it writes them.
+    pub fn alias_names(&self) -> Vec<&str> {
         self.items
             .iter()
             .chain(&self.later)
