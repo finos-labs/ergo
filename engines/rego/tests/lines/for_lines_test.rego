@@ -900,6 +900,13 @@ test_a_later_for_item_with_a_position_does_not_walk_an_input_that_is_a_list if {
 	[[f.cause, f.msg, f.value] | some f in w.fails] == [["not_an_object", "an object", [subj]]]
 }
 
+test_a_for_line_key_of_more_than_one_name_is_one_input_read_through_each_name if {
+	seg := {"named_by_field": "k", "steps": ["z"], "root": true}
+	ergo._for_key_pair({"k": {"z": 3}}, seg) == ["k.z", 3, ["~~/k/z"], "unusable"]
+	ergo._for_key_pair({"k": {"z": "a"}}, seg) == ["k.z", "a", ["~~/k/z"]]
+	ergo._for_key_pair({"k": {}}, seg) == ["k.z", null, ["~~/k"], "absent"]
+}
+
 test_a_for_line_key_from_a_field_that_isnt_text_is_an_unusable_input if {
 	t := ergo._for_key_pair({"p": 3}, "p")
 	[t[0], t[1], t[3]] == ["p", 3, "unusable"]
@@ -970,6 +977,6 @@ test_a_for_line_reads_a_root_key_of_more_than_one_name_through_each_name if {
 	ergo._for_root_key({"named_by_field": "key", "steps": ["z"], "root": true}) == [ergo._root_marker, "key", "z"]
 	ergo._for_root_key({"named_by_field": "key", "root": true}) == [ergo._root_marker, "key"]
 	check := ergo._s_written_check({"for": "every ys as y", "assert": "every xs.v equals y named by k.z"})
-	"k.z" in ergo._for_key_fields(check)
+	{"named_by_field": "k", "steps": ["z"]} in ergo._for_key_fields(check)
 	ergo._subject_key_names({"path": ["m", {"named_by_field": "key", "steps": ["z"], "root": true}]}) == {"key.z"}
 }

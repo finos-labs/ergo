@@ -1491,11 +1491,22 @@ _for_pair(subj, path) := [n, v, l] if {
 	l := _locations_of(subj, path)
 } else := [_input_name(path), null, _locations_of(subj, path), _outcome_word(_input_state(subj, path))]
 
-_for_key_pair(subj, f) := array.concat(t, ["unusable"]) if {
+_for_key_pair(subj, f) := _for_key_marked_tuple(_key_path_input(subj, f)) if _long_key_field(f)
+
+else := array.concat(t, ["unusable"]) if {
 	t := _for_pair(subj, [f])
 	count(t) == 3
 	not is_string(t[1])
 } else := _for_pair(subj, [f])
+
+_long_key_field(f) if _name_path_step(f)
+
+_long_key_field(f) if _fk_steps(f) != []
+
+_for_key_marked_tuple(i) := [i.name, i.value, i.locations, "unusable"] if {
+	i.value != null
+	not is_string(i.value)
+} else := _for_tuple(i)
 
 _for_tuple(i) := [i.name, i.value, i.locations] if i.value != null
 
@@ -1659,12 +1670,12 @@ _for_key_fields(check) := (({_key_field(seg) |
 	some item in check.items
 	some seg in item.path
 	_field_step(seg)
-} | {f | some c in check.checks; some f in _key_fields(c)}) | {_fk_said(seg) |
+} | {f | some c in check.checks; some f in _key_fields(c)}) | {_key_field(seg) |
 	some c in check.checks
 	contains(json.marshal(c), "\\u0003")
 	walk(c, [_, seg])
 	_subject_keyed_step(seg)
-}) | {_fk_said(seg) |
+}) | {_key_field(seg) |
 	some c in check.checks
 	_walks(c)
 	walk(c.check, [_, seg])
