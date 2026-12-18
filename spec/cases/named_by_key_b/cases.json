@@ -24067,17 +24067,17 @@
             "inputs": [
               {
                 "locations": [
-                  "/things/0/k"
-                ],
-                "name": "k",
-                "value": "b"
-              },
-              {
-                "locations": [
                   "/things/0/m/b"
                 ],
                 "name": "m named by thing.k",
                 "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/k"
+                ],
+                "name": "thing.k",
+                "value": "b"
               },
               {
                 "locations": [
