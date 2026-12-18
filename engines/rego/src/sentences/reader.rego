@@ -600,7 +600,13 @@ _s_list_words_of(text) := object.union(_s_distinct_of(text), {"member": true}) i
 
 _s_undistinct(text) := m[1] if {
 	m := regex.find_all_string_submatch_n(`^distinct +(\S.*)$`, text, 1)[0]
+	not _s_starts_with_named_by(m[1])
 } else := text
+
+_s_starts_with_named_by(text) if {
+	startswith(text, "named ")
+	regex.match(`^named +by(?: |$)`, text)
+}
 
 _s_distinct_of(text) := {"distinct": true} if _s_undistinct(text) != text
 
