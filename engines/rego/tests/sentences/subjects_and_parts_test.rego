@@ -115,13 +115,13 @@ _p_tally_side(text) := ergo._m_tally_parts(ergo._s_written_check(text))[0]
 
 test_a_named_by_key_from_the_subject_on_the_left_of_a_whose_reads_the_subject if {
 	keyed := ["m", {"named_by_field": "\u0003build\u0003key"}]
-	ergo._p_leaf({"op": "equals", "path": ["m", {"named_by_field": "build"}, "key"], "value": 1}, _p_build, "i").path == keyed
-	ergo._p_cond({"op": "compare", "cmp": "eq", "left": ["m", {"named_by_field": "build"}, "key"], "right": ["v"]}, _p_build, "i").left == keyed
-	ergo._p_cond({"op": "present", "path": ["m", {"named_by_field": "build"}, "key", "z"]}, _p_build, "i").path == array.concat(keyed, ["z"])
+	ergo._p_leaf({"op": "equals", "path": ["m", {"named_by_field": "build", "steps": ["key"]}], "value": 1}, _p_build, "i").path == keyed
+	ergo._p_cond({"op": "compare", "cmp": "eq", "left": ["m", {"named_by_field": "build", "steps": ["key"]}], "right": ["v"]}, _p_build, "i").left == keyed
+	ergo._p_cond({"op": "present", "path": ["m", {"named_by_field": "build", "steps": ["key", "z"]}]}, _p_build, "i").path == ["m", {"named_by_field": "\u0003build\u0003key", "steps": ["z"]}]
 }
 
 test_every_named_by_key_from_the_subject_in_a_chain_reads_the_subject_and_never_the_item if {
-	chain := ["m", {"named_by_field": "build"}, "key", {"named_by_field": "build"}, "j", "z"]
+	chain := ["m", {"named_by_field": "build", "steps": ["key"]}, {"named_by_field": "build", "steps": ["j"]}, "z"]
 	keyed := ["m", {"named_by_field": "\u0003build\u0003key"}, {"named_by_field": "\u0003build\u0003j"}, "z"]
 	ergo._p_cond({"op": "compare", "cmp": "eq", "left": ["v"], "right": chain}, _p_build, "i").right == keyed
 	ergo._p_cond({"op": "present", "path": chain}, _p_build, "i").path == keyed
@@ -248,12 +248,12 @@ test_a_key_that_holds_another_named_by_in_a_from_lines_condition_gives_one_probl
 
 test_a_key_of_the_subjects_own_name_in_its_own_from_lines_condition_is_left_as_written_and_never_reads_the_candidate if {
 	pc := ergo._s_whose_context("thing", ergo._from_line("things whose v is m named by thing.z").where[0], {"own": {}, "ancestors": {}})
-	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "thing"}, "z"]}, pc, "s").right == ["m", {"named_by_field": "thing"}, "z"]
-	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["m", {"named_by_field": "thing"}, "z"], "right": 1}, pc, "s").left == ["m", {"named_by_field": "thing"}, "z"]
+	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "thing", "steps": ["z"]}]}, pc, "s").right == ["m", {"named_by_field": "thing", "steps": ["z"]}]
+	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["m", {"named_by_field": "thing", "steps": ["z"]}], "right": 1}, pc, "s").left == ["m", {"named_by_field": "thing", "steps": ["z"]}]
 }
 
 test_a_key_of_the_subjects_name_in_a_check_outside_a_relative_clause_is_left_as_written if {
-	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "pr"}, "k"]}, {"subject": "pr", "own": {}}, "s").right == ["m", {"named_by_field": "pr"}, "k"]
+	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "pr", "steps": ["k"]}]}, {"subject": "pr", "own": {}}, "s").right == ["m", {"named_by_field": "pr", "steps": ["k"]}]
 }
 
 test_the_subjects_name_with_two_keys_outside_a_relative_clause_is_not_a_key_of_more_than_one_name if {
@@ -269,25 +269,25 @@ test_the_subjects_name_and_a_position_as_a_key_inside_a_relative_clause_reads_th
 	every key in ["pr[0]", "item 1 of pr", "first of pr"] {
 		ergo._p_part_key_problems([concat("", ["count of $input.tests whose v equals $params.m named by ", key, " is 1"])], "", {"pr"}, "pr") == set()
 	}
-	ergo._s_model_steps({"named_by": {"steps": ["pr", {"index": 0}]}}) == [{"named_by_field": "pr"}, 0]
-	ergo._p_cond({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "pr"}, 0]}, {"subject": "pr", "own": {}}, "i").right == ["m", {"named_by_field": "\u0003pr\u0003\u00040"}]
+	ergo._s_model_steps({"named_by": {"steps": ["pr", {"index": 0}]}}) == [{"named_by_field": "pr", "steps": [0]}]
+	ergo._p_cond({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "pr", "steps": [0]}]}, {"subject": "pr", "own": {}}, "i").right == ["m", {"named_by_field": "\u0003pr\u0003\u00040"}]
 }
 
 test_the_subjects_name_and_one_key_in_the_path_of_a_count_or_a_sum_on_the_left_of_a_whose_reads_the_subject if {
 	pc := {"subject": "thing", "own": {}}
 	every f in ["count_of", "sum_of"] {
-		side := {f: ["ws", "m", {"named_by_field": "thing"}, "k"], "text": "", "whose": []}
+		side := {f: ["ws", "m", {"named_by_field": "thing", "steps": ["k"]}], "text": "", "whose": []}
 		ergo._p_leaf({"op": "compare", "cmp": "eq", "left": side, "right": {"literal": 1}}, pc, "i").left[f] == ["ws", "m", {"named_by_field": "\u0003thing\u0003k"}]
-		ergo._p_leaf({"op": "compare", "cmp": "eq", "left": side, "right": {"literal": 1}}, pc, "s").left[f] == ["ws", "m", {"named_by_field": "thing"}, "k"]
+		ergo._p_leaf({"op": "compare", "cmp": "eq", "left": side, "right": {"literal": 1}}, pc, "s").left[f] == ["ws", "m", {"named_by_field": "thing", "steps": ["k"]}]
 	}
 }
 
 test_the_subjects_name_and_one_key_in_a_counts_path_on_the_left_of_the_whose_of_a_count_reads_the_subject if {
 	pc := {"subject": "thing", "own": {}}
 	every f in ["count_of", "sum_of"] {
-		side := {f: ["ws", "m", {"named_by_field": "thing"}, "k"], "text": "", "whose": []}
+		side := {f: ["ws", "m", {"named_by_field": "thing", "steps": ["k"]}], "text": "", "whose": []}
 		ergo._p_cond({"op": "compare", "cmp": "eq", "left": side, "right": {"literal": 1}}, pc, "i").left[f] == ["ws", "m", {"named_by_field": "\u0003thing\u0003k"}]
-		ergo._p_cond({"op": "compare", "cmp": "eq", "left": side, "right": {"literal": 1}}, pc, "s").left[f] == ["ws", "m", {"named_by_field": "thing"}, "k"]
+		ergo._p_cond({"op": "compare", "cmp": "eq", "left": side, "right": {"literal": 1}}, pc, "s").left[f] == ["ws", "m", {"named_by_field": "thing", "steps": ["k"]}]
 	}
 }
 

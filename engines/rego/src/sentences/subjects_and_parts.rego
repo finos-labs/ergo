@@ -1121,22 +1121,29 @@ _p_item_path(path, pc) := _p_subject_key(_p_path(_p_own_named(path), pc, "o"), p
 	path[0] in object.keys(pc.own)
 } else := _p_subject_key(_p_path(path, pc, "i"), pc)
 
-_p_subject_key(p, pc) := [_p_subject_key_step(p, j, pc.subject) | some j, _ in p; not _p_subject_key_at(p, j - 1, pc.subject)] if {
+_p_subject_key(p, pc) := [_p_subject_key_step(step, pc.subject) | some step in p] if {
 	is_string(object.get(pc, "subject", null))
 } else := p
 
-_p_subject_key_at(p, j, subject) if {
-	p[j] == {"named_by_field": subject}
-	_p_subject_key_name(p[j + 1])
+_p_subject_key_at(step, subject) if {
+	is_object(step)
+	object.keys(step) == {"named_by_field", "steps"}
+	step.named_by_field == subject
+	count(step.steps) > 0
+	_p_subject_key_name(step.steps[0])
 }
 
 _p_subject_key_name(k) if is_string(k)
 
 _p_subject_key_name(k) if is_number(k)
 
-_p_subject_key_step(p, j, subject) := {"named_by_field": concat("", [_subject_key, subject, _subject_key, _subject_key_written(p[j + 1])])} if _p_subject_key_at(p, j, subject)
+_p_subject_key_step(step, subject) := object.union({"named_by_field": concat("", [_subject_key, subject, _subject_key, _subject_key_written(step.steps[0])])}, _p_steps_after_first(step.steps)) if _p_subject_key_at(step, subject)
 
-else := p[j]
+else := step
+
+_p_steps_after_first(steps) := {"steps": array.slice(steps, 1, count(steps))} if count(steps) > 1
+
+else := {}
 
 _p_item_right(side, pc) := object.union(side, {"add": [_p_item_right_one(o, pc) | some o in side.add]}) if is_array(object.get(side, "add", null))
 
