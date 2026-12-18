@@ -12,10 +12,21 @@ _looked_up_row(req, check, flaw, subj, anchor, where) := _lookup_found_row(req, 
 	read := _lookup_read_in(req, subj, check.items[0].path)
 	read.cause == "satisfied"
 	rest := _lookup_rest(check)
-	row := _plain_row(req, rest, flaw, subj, anchor, object.union(where, {"check": rest})) with input as _lookup_input(check, read)
+	row := _second_lookup_row(req, rest, flaw, subj, anchor, object.union(where, {"check": rest})) with input as _lookup_input(check, read)
 } else := _lookup_failed_in(req, check, read, subj, anchor) if {
 	read := _lookup_read_in(req, subj, check.items[0].path)
 }
+
+_second_lookup_row(req, check, flaw, subj, anchor, where) := _lookup_found_row(req, row, check, read, subj, anchor) if {
+	_for_looks_up_first(check)
+	read := _lookup_read_in(req, subj, check.items[0].path)
+	read.cause == "satisfied"
+	rest := _lookup_rest(check)
+	row := _plain_row(req, rest, flaw, subj, anchor, object.union(where, {"check": rest})) with input as _lookup_input(check, read)
+} else := _lookup_failed_in(req, check, read, subj, anchor) if {
+	_for_looks_up_first(check)
+	read := _lookup_read_in(req, subj, check.items[0].path)
+} else := _plain_row(req, check, flaw, subj, anchor, where)
 
 _lookup_read_in(req, subj, path) := read if {
 	_scoped(req)
