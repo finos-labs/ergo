@@ -22531,6 +22531,20 @@
                     "v": 2
                   }
                 ]
+              },
+              {
+                "locations": [
+                  "$params:/m/x"
+                ],
+                "name": "$params.m named by pr.a.b.z",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/prs/0/a/b/z"
+                ],
+                "name": ".a.b.z",
+                "value": "x"
               }
             ],
             "passed": true,
@@ -22591,6 +22605,22 @@
                     ],
                     "name": "count of tests whose v equals $params.m named by pr.a.b.z",
                     "value": 2
+                  },
+                  {
+                    "locations": [
+                      "$params:/m/x"
+                    ],
+                    "name": "$params.m named by pr.a.b.z",
+                    "outcome": "usable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/a/b/z"
+                    ],
+                    "name": ".a.b.z",
+                    "outcome": "usable",
+                    "value": "x"
                   }
                 ],
                 "kind": "assertion",
@@ -22625,6 +22655,22 @@
                     "v": 1
                   }
                 ]
+              },
+              {
+                "locations": [
+                  "$params:/m/x"
+                ],
+                "name": "$params.m named by pr.a.b.z",
+                "outcome": "usable",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/prs/0/a/b/z"
+                ],
+                "name": ".a.b.z",
+                "outcome": "usable",
+                "value": "x"
               }
             ],
             "message": "count of tests whose v equals $params.m named by pr.a.b.z is 2",
@@ -22685,9 +22731,17 @@
                   },
                   {
                     "locations": [
+                      "$params:/m"
+                    ],
+                    "name": "$params.m named by pr.a.b.z",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
                       "/prs/0"
                     ],
-                    "name": "pr.a.b.z",
+                    "name": ".a.b.z",
                     "outcome": "absent",
                     "value": null
                   }
@@ -22727,9 +22781,17 @@
               },
               {
                 "locations": [
+                  "$params:/m"
+                ],
+                "name": "$params.m named by pr.a.b.z",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
                   "/prs/0"
                 ],
-                "name": "pr.a.b.z",
+                "name": ".a.b.z",
                 "outcome": "absent",
                 "value": null
               }
@@ -22796,9 +22858,17 @@
                   },
                   {
                     "locations": [
+                      "$params:/m"
+                    ],
+                    "name": "$params.m named by pr.a.b.z",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
                       "/prs/0/a/b/z"
                     ],
-                    "name": "pr.a.b.z",
+                    "name": ".a.b.z",
                     "outcome": "unusable",
                     "value": 3
                   }
@@ -22838,9 +22908,17 @@
               },
               {
                 "locations": [
+                  "$params:/m"
+                ],
+                "name": "$params.m named by pr.a.b.z",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
                   "/prs/0/a/b/z"
                 ],
-                "name": "pr.a.b.z",
+                "name": ".a.b.z",
                 "outcome": "unusable",
                 "value": 3
               }
@@ -22934,9 +23012,17 @@
                   },
                   {
                     "locations": [
+                      "$params:/m"
+                    ],
+                    "name": "$params.m named by pr.a.b.z",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
                       "/prs/0/a/b"
                     ],
-                    "name": "pr.a.b.z",
+                    "name": ".a.b.z",
                     "outcome": "unusable",
                     "value": null
                   }
@@ -22976,9 +23062,17 @@
               },
               {
                 "locations": [
+                  "$params:/m"
+                ],
+                "name": "$params.m named by pr.a.b.z",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
                   "/prs/0/a/b"
                 ],
-                "name": "pr.a.b.z",
+                "name": ".a.b.z",
                 "outcome": "unusable",
                 "value": null
               }

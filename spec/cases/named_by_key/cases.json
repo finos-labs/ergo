@@ -2203,6 +2203,20 @@
                     "v": 2
                   }
                 ]
+              },
+              {
+                "locations": [
+                  "$params:/m/x"
+                ],
+                "name": "$params.m named by pr.a.b",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/prs/0/a/b"
+                ],
+                "name": ".a.b",
+                "value": "x"
               }
             ],
             "passed": true,
@@ -2260,6 +2274,22 @@
                     ],
                     "name": "count of tests whose v equals $params.m named by pr.a.b",
                     "value": 2
+                  },
+                  {
+                    "locations": [
+                      "$params:/m/x"
+                    ],
+                    "name": "$params.m named by pr.a.b",
+                    "outcome": "usable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/a/b"
+                    ],
+                    "name": ".a.b",
+                    "outcome": "usable",
+                    "value": "x"
                   }
                 ],
                 "kind": "assertion",
@@ -2294,6 +2324,22 @@
                     "v": 1
                   }
                 ]
+              },
+              {
+                "locations": [
+                  "$params:/m/x"
+                ],
+                "name": "$params.m named by pr.a.b",
+                "outcome": "usable",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/prs/0/a/b"
+                ],
+                "name": ".a.b",
+                "outcome": "usable",
+                "value": "x"
               }
             ],
             "message": "count of tests whose v equals $params.m named by pr.a.b is 2",
@@ -2353,9 +2399,17 @@
                   },
                   {
                     "locations": [
+                      "$params:/m"
+                    ],
+                    "name": "$params.m named by pr.a.b",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
                       "/prs/0"
                     ],
-                    "name": "pr.a.b",
+                    "name": ".a.b",
                     "outcome": "absent",
                     "value": null
                   }
@@ -2395,9 +2449,17 @@
               },
               {
                 "locations": [
+                  "$params:/m"
+                ],
+                "name": "$params.m named by pr.a.b",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
                   "/prs/0"
                 ],
-                "name": "pr.a.b",
+                "name": ".a.b",
                 "outcome": "absent",
                 "value": null
               }
@@ -2461,9 +2523,17 @@
                   },
                   {
                     "locations": [
+                      "$params:/m"
+                    ],
+                    "name": "$params.m named by pr.a.b",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
                       "/prs/0/a/b"
                     ],
-                    "name": "pr.a.b",
+                    "name": ".a.b",
                     "outcome": "unusable",
                     "value": 3
                   }
@@ -2503,9 +2573,17 @@
               },
               {
                 "locations": [
+                  "$params:/m"
+                ],
+                "name": "$params.m named by pr.a.b",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
                   "/prs/0/a/b"
                 ],
-                "name": "pr.a.b",
+                "name": ".a.b",
                 "outcome": "unusable",
                 "value": 3
               }
