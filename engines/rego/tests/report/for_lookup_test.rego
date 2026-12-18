@@ -133,3 +133,14 @@ test_a_later_lookup_item_tags_its_lookup_with_the_part_the_row_tags_it_with if {
 	ergo._for_looked_parts(e, {"ergo/looked": {}}, ins).inputs == [{"name": "cfg named by f.k", "part": {"id": null, "name": "cfg"}}, {"name": "f.k"}]
 	ergo._for_looked_parts(e, {}, ins) == e
 }
+
+_two_lookups := ergo._s_written_check({"for": "$params.envs named by env as e, e.hosts named by host as h", "assert": "h.up is true"})
+
+test_a_second_lookup_that_finds_nothing_fails_the_row_as_a_first_lookup_does_and_names_that_lookup if {
+	params := {"envs": {"prod": {"hosts": {"h1": {"up": true}}}}}
+	row := ergo._looked_up_row({}, _two_lookups, null, {"env": "prod", "host": "h9"}, "/things/0", {}) with input as {"ergo/names": {}} with data.ergo_params as params
+	row.cause == "absent"
+	row.message == "e.hosts named by host is missing"
+	row.failures == []
+	[[i.name, i.outcome] | some i in row.inputs] == [["e.hosts named by host", "absent"], ["env", "usable"], ["host", "usable"], ["$params.envs named by env", "usable"]]
+}
