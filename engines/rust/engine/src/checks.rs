@@ -500,8 +500,10 @@ pub(crate) fn ref_unfit(checks: &[&Check], reference: &Path, value: &Value, ctx:
     checks.iter().any(|check| {
         if let Check::For(line) = check {
             if !value.is_string()
-                && line.first_looks_up()
-                && steps_key(&line.items[0].path, reference)
+                && line
+                    .lookup_paths()
+                    .into_iter()
+                    .any(|path| steps_key(path, reference))
             {
                 return true;
             }

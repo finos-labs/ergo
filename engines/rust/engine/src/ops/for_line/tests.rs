@@ -7323,26 +7323,27 @@ fn a_first_lookup_whose_key_cant_be_read_says_what_the_same_path_says_on_an_asse
 }
 
 #[test]
-fn a_lookup_after_the_first_item_of_a_for_line_is_written_wrong() {
-    for line in [
-        "every ys as y, $params.q named by y as o",
-        "xs named by $params.k as s, s named by $params.b as o",
-    ] {
-        assert_eq!(
-            problems(line),
-            json!(["for: a lookup after the first item isn't supported yet"]),
-            "{line}"
-        );
-    }
+fn a_lookup_after_the_first_item_that_reads_its_own_alias_is_written_wrong() {
+    assert_eq!(
+        problems("every ys as y, xs named by o as o"),
+        json!(["for: unknown alias o"])
+    );
+}
+
+#[test]
+fn a_later_lookup_whose_key_is_an_alias_the_first_item_gives_only_says_the_alias_is_given_twice() {
+    assert_eq!(
+        problems("every xs as x, obj named by x as x"),
+        json!(["for: x is given twice"])
+    );
 }
 
 #[test]
 fn a_lookup_after_the_first_item_still_says_the_other_problems_of_its_path() {
     assert_eq!(
-        problems("some ys as y, xs named by y.k as o"),
+        problems("some ys as y, xs named by cfg.k as o"),
         json!([
-            "for: a lookup after the first item isn't supported yet",
-            "for: named by y.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+            "for: named by cfg.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"
         ])
     );
 }
@@ -7372,7 +7373,16 @@ fn a_later_lookup_that_finds_nothing_leaves_its_requirement_not_met() {
             )
         })
         .collect();
-    assert_eq!(rows, [("$well_formed", false)]);
+    assert_eq!(
+        rows,
+        [
+            ("$well_formed", true),
+            ("$min_subjects", true),
+            ("$unique_ids", true),
+            ("c", false)
+        ]
+    );
+    assert_eq!(report["results"][3]["cause"], "absent");
 }
 
 #[test]
@@ -7393,5 +7403,579 @@ fn a_first_lookup_whose_key_from_a_field_is_read_where_the_path_before_it_is_mis
             locations_of(&wanted, "obj named by z"),
             "{subject}"
         );
+    }
+}
+
+fn later_row(for_line: &str, assertion: &str, findings: Value, params: Value) -> Value {
+    row_with(
+        for_line,
+        json!(assertion),
+        json!({"findings": findings}),
+        params,
+    )
+}
+
+#[test]
+fn a_later_lookup_is_read_for_each_item_with_the_first_alias_bound_to_that_item() {
+    let found = later_row(
+        "every findings as f, f.refs named by $params.which as r",
+        "r.v is 1",
+        json!([{"refs": {"a": {"v": 1}}}, {"refs": {"a": {"v": 1}, "b": {"v": 2}}}]),
+        json!({"which": "a"}),
+    );
+    assert_eq!(found["cause"], "satisfied", "{found}");
+}
+
+#[test]
+fn a_later_lookup_whose_key_cant_be_used_puts_only_item_entries_under_failures() {
+    let found = later_row(
+        "every findings as f, $params.refs named by f.k as r",
+        "r.v is 1",
+        json!([{"k": ["a"]}, {"k": ["a"]}]),
+        json!({}),
+    );
+    let kinds: Vec<&Value> = found["failures"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|entry| &entry["kind"])
+        .collect();
+    assert!(
+        !kinds.is_empty() && kinds.iter().all(|kind| *kind == "item"),
+        "{found}"
+    );
+}
+
+#[test]
+fn a_later_lookup_whose_alias_key_reads_an_item_that_isnt_an_object_fails_as_not_an_object_beside_a_list_before_its_key()
+ {
+    let found = row_with(
+        "every findings as f, refs named by f.k as r",
+        json!("r.v is 1"),
+        json!({"findings": [1], "refs": [1]}),
+        json!({}),
+    );
+    assert_eq!(found["cause"], "not_an_object", "{found}");
+    assert_eq!(
+        found["message"],
+        "item 1 of findings: f is 1, which isn't an object; refs is [1], which isn't an object",
+        "{found}"
+    );
+}
+
+#[test]
+fn a_later_lookup_whose_path_starts_at_input_is_a_ref_of_the_check() {
+    let policy = json!({
+        "ergo_spec": SPEC,
+        "subjects": {"thing": {"from": "things", "identified_by": "id"}},
+        "requirements": {"r": {"subject": "thing", "checks": {"c": {
+            "for": "every findings as f, $input.refs named by f.k as r",
+            "assert": "r.v is 1"
+        }}}}
+    });
+    let input = json!({"things": [{"id": 1, "findings": [{"k": "a"}]}], "refs": {"a": {"v": 1}}});
+    let report = crate::report::keeping_stash(|| crate::report(&input, &policy, &json!({})));
+    assert_eq!(
+        report["requirements"]["r"]["checks"]["c"]["$refs"],
+        json!([{"name": "$input.refs", "value": {"a": {"v": 1}}, "outcome": "usable", "locations": ["/refs"]}]),
+        "{report}"
+    );
+}
+
+#[test]
+fn a_later_lookup_whose_key_from_params_isnt_text_lists_the_key_as_unusable_in_the_refs() {
+    let policy = json!({
+        "ergo_spec": SPEC,
+        "subjects": {"thing": {"from": "things", "identified_by": "id"}},
+        "requirements": {"r": {"subject": "thing", "checks": {"c": {
+            "for": "every findings as f, f.refs named by $params.which as r",
+            "assert": "r.v is 1"
+        }}}}
+    });
+    let input = json!({"things": [{"id": 1, "findings": [{"refs": {}}]}]});
+    let report =
+        crate::report::keeping_stash(|| crate::report(&input, &policy, &json!({"which": true})));
+    assert_eq!(
+        report["requirements"]["r"]["checks"]["c"]["$refs"],
+        json!([{"name": "$params.which", "value": true, "outcome": "unusable", "locations": ["$params:/which"]}]),
+        "{report}"
+    );
+}
+
+#[test]
+fn a_lookup_after_a_first_lookup_whose_key_from_params_isnt_text_lists_the_key_as_unusable_in_the_refs()
+ {
+    let policy = json!({
+        "ergo_spec": SPEC,
+        "subjects": {"thing": {"from": "things", "identified_by": "id"}},
+        "requirements": {"r": {"subject": "thing", "checks": {"c": {
+            "for": "$params.sets named by set as f, f.refs named by $params.which as r",
+            "assert": "r.v is 1"
+        }}}}
+    });
+    let input = json!({"things": [{"id": 1, "set": "a"}]});
+    let params = json!({"sets": {"a": {"refs": {}}}, "which": 3});
+    let report = crate::report::keeping_stash(|| crate::report(&input, &policy, &params));
+    let which: Vec<&Value> = report["requirements"]["r"]["checks"]["c"]["$refs"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|entry| entry["name"] == "$params.which")
+        .collect();
+    assert_eq!(
+        which,
+        [
+            &json!({"name": "$params.which", "value": 3, "outcome": "unusable", "locations": ["$params:/which"]})
+        ],
+        "{report}"
+    );
+}
+
+#[test]
+fn a_later_lookup_after_an_item_with_a_position_is_read_for_the_picked_item_only() {
+    let line = "first of findings as f, f.refs named by f.k as r";
+    let passing = later_row(
+        line,
+        "r.v is 1",
+        json!([{"k": "a", "refs": {"a": {"v": 1}}}, {"k": "a", "refs": {}}]),
+        json!({}),
+    );
+    assert_eq!(passing["cause"], "satisfied", "{passing}");
+    let failing = later_row(
+        line,
+        "r.v is 1",
+        json!([{"k": "a", "refs": {}}, {"k": "a", "refs": {"a": {"v": 1}}}]),
+        json!({}),
+    );
+    assert_eq!(
+        failing["message"], "item 1 of findings: f.refs named by f.k is missing",
+        "{failing}"
+    );
+}
+
+#[test]
+fn a_later_lookup_reads_its_key_from_a_field_of_the_first_alias_for_each_item() {
+    let line = "every findings as f, f.refs named by f.k as r";
+    let passing = later_row(
+        line,
+        "r.v is 1",
+        json!([
+            {"k": "a", "refs": {"a": {"v": 1}, "b": {"v": 9}}},
+            {"k": "b", "refs": {"a": {"v": 7}, "b": {"v": 1}}}
+        ]),
+        json!({}),
+    );
+    assert_eq!(passing["cause"], "satisfied", "{passing}");
+    let failing = later_row(
+        line,
+        "r.v is 1",
+        json!([
+            {"k": "b", "refs": {"a": {"v": 1}, "b": {"v": 9}}},
+            {"k": "b", "refs": {"a": {"v": 7}, "b": {"v": 1}}}
+        ]),
+        json!({}),
+    );
+    assert_eq!(
+        failing["message"], "item 1 of findings: r.v is 9",
+        "{failing}"
+    );
+}
+
+#[test]
+fn a_field_missing_from_what_a_later_lookup_found_is_said_under_its_item_not_as_a_root() {
+    let found = later_row(
+        "every findings as f, $params.limits named by f.severity as limit",
+        "f.age is at most limit.days",
+        json!([{"severity": "none", "age": 5}]),
+        json!({"limits": {"none": {}}}),
+    );
+    assert_eq!(
+        found["message"], "item 1 of findings: limit.days is missing",
+        "{found}"
+    );
+}
+
+#[test]
+fn a_later_lookup_that_fails_fails_its_item_with_what_the_lookup_says_and_nothing_about_the_assertion()
+ {
+    let found = later_row(
+        "every findings as f, f.refs named by f.k as r",
+        "r.v is 1",
+        json!([{"k": "a", "refs": {"b": {"v": 1}}}, {"k": "b", "refs": {"b": {"v": 1}}}]),
+        json!({}),
+    );
+    assert_eq!(found["cause"], "absent", "{found}");
+    assert_eq!(
+        found["message"], "item 1 of findings: f.refs named by f.k is missing",
+        "{found}"
+    );
+    let kinds: Vec<&Value> = found["failures"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|entry| &entry["kind"])
+        .collect();
+    assert_eq!(kinds, [&json!("item")], "{found}");
+}
+
+#[test]
+fn the_item_entry_of_a_later_lookup_that_fails_holds_the_lookup_and_its_key_as_inputs() {
+    let found = later_row(
+        "every findings as f, f.refs named by f.k as r",
+        "r.v is 1",
+        json!([{"k": "a", "refs": {"b": {"v": 1}}}]),
+        json!({}),
+    );
+    assert_eq!(
+        found["failures"][0]["inputs"],
+        json!([
+            {
+                "name": "f.refs named by f.k",
+                "value": null,
+                "locations": ["/things/0/findings/0/refs"],
+                "outcome": "absent"
+            },
+            {
+                "name": "f.k",
+                "value": "a",
+                "locations": ["/things/0/findings/0/k"],
+                "outcome": "usable"
+            }
+        ]),
+        "{found}"
+    );
+    assert_eq!(found["failures"][0]["failures"], json!([]), "{found}");
+}
+
+#[test]
+fn the_row_shows_what_a_later_lookup_found_for_each_item_in_list_order() {
+    let found = later_row(
+        "every findings as f, f.refs named by f.k as r",
+        "r.v is 1",
+        json!([{"k": "b", "refs": {"b": {"v": 1}}}, {"k": "a", "refs": {"a": {"v": 2}}}]),
+        json!({}),
+    );
+    let entry: Vec<&Value> = found["inputs"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|input| input["name"] == "f.refs named by f.k")
+        .collect();
+    assert_eq!(
+        entry,
+        [&json!({
+            "name": "f.refs named by f.k",
+            "value": [{"v": 1}, {"v": 2}],
+            "locations": ["/things/0/findings/0/refs/b", "/things/0/findings/1/refs/a"],
+            "outcome": "usable"
+        })],
+        "{found}"
+    );
+}
+
+#[test]
+fn the_row_shows_a_later_lookup_that_fails_with_no_value_and_where_it_failed() {
+    let found = later_row(
+        "every findings as f, f.refs named by f.k as r",
+        "r.v is 1",
+        json!([
+            {"k": "b", "refs": {"b": {"v": 1}}},
+            {"k": "a", "refs": {"b": {"v": 1}}},
+            {"k": "a", "refs": null}
+        ]),
+        json!({}),
+    );
+    let entry: Vec<&Value> = found["inputs"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|input| input["name"] == "f.refs named by f.k")
+        .collect();
+    assert_eq!(
+        entry,
+        [&json!({
+            "name": "f.refs named by f.k",
+            "value": null,
+            "locations": ["/things/0/findings/1/refs", "/things/0/findings/2/refs"],
+            "outcome": "absent"
+        })],
+        "{found}"
+    );
+}
+
+#[test]
+fn the_row_tags_a_later_lookup_read_through_a_part_with_the_part() {
+    let part = json!({"from": "things", "identified_by": "id", "has": {"cfg": "cfg"}});
+    for (cfg, wanted) in [
+        (json!({"a": {"v": 1}}), "satisfied"),
+        (json!({"b": {"v": 1}}), "absent"),
+    ] {
+        let things = json!({"things": [{"id": "t", "cfg": cfg, "findings": [{"k": "a"}]}]});
+        let found = row_from(
+            part.clone(),
+            things,
+            "every findings as f, cfg named by f.k as r",
+            "r.v is 1",
+        );
+        assert_eq!(found["cause"], wanted, "{found}");
+        let tags: Vec<&Value> = found["inputs"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|input| input["name"] == "cfg named by f.k")
+            .map(|input| &input["part"])
+            .collect();
+        assert_eq!(tags, [&json!({"name": "cfg", "id": null})], "{found}");
+    }
+}
+
+#[test]
+fn a_later_lookup_that_fails_for_one_item_fails_a_some_that_another_item_satisfies() {
+    let found = later_row(
+        "some findings as f, f.refs named by f.k as r",
+        "r.v is 1",
+        json!([{"k": "a", "refs": {"b": {"v": 1}}}, {"k": "a", "refs": {"a": {"v": 1}}}]),
+        json!({}),
+    );
+    assert_eq!(found["cause"], "absent", "{found}");
+    assert_eq!(
+        found["message"], "item 1 of findings: f.refs named by f.k is missing",
+        "{found}"
+    );
+}
+
+fn lower_problems(for_line: &str, scope: &crate::lower::Scope) -> Vec<String> {
+    let line = ergo_policy_sentences::parse_for(for_line).unwrap();
+    let tree = ergo_policy_sentences::parse_check("c is 1").unwrap();
+    match super::lower_for(&line, &tree.assertions, &["p".to_string()], scope) {
+        Ok(_) => Vec::new(),
+        Err(problems) => problems,
+    }
+}
+
+#[test]
+fn a_lookup_after_the_first_item_that_reads_a_parent_subject_is_written_wrong_for_now() {
+    let scope = crate::lower::Scope::new().with_parent("build", std::collections::BTreeMap::new());
+    let refused = "for: a lookup after the first item that reads the parent subject build isn't supported yet".to_string();
+    for line in [
+        "every xs as x, build.cfg named by x.k as c",
+        "every xs as x, x.m named by build as c",
+        "$params.m named by $params.k as e, build.cfg named by $params.j as c",
+    ] {
+        assert!(lower_problems(line, &scope).contains(&refused), "{line}");
+    }
+}
+
+#[test]
+fn a_first_lookup_that_reads_a_parent_subject_and_a_later_lookup_that_reads_a_field_are_written_right()
+ {
+    let scope = crate::lower::Scope::new().with_parent("build", std::collections::BTreeMap::new());
+    for line in [
+        "build.cfg named by $params.k as c",
+        "every xs as x, .build.cfg named by x.k as c",
+        "every xs as x, x.m named by $params.k as c",
+    ] {
+        assert_eq!(lower_problems(line, &scope), Vec::<String>::new(), "{line}");
+    }
+}
+
+fn for_row_said(for_line: &str, assertion: &str, subject: Value, params: Value) -> String {
+    let line = ergo_policy_sentences::parse_for(for_line).unwrap();
+    let tree = ergo_policy_sentences::parse_check(assertion).unwrap();
+    let crate::ops::Check::For(line) = super::lower_for(
+        &line,
+        &tree.assertions,
+        &["p".to_string()],
+        &crate::lower::Scope::new(),
+    )
+    .unwrap() else {
+        panic!("{for_line} is not a for line");
+    };
+    let input = json!({"things": [subject]});
+    let ctx = crate::path::Ctx {
+        label: None,
+        item_by_item: false,
+        subject: crate::path::Located {
+            value: &input["things"][0],
+            location: crate::path::Location::input_root().key("things").index(0),
+        },
+        input: &input,
+        params: Some(&params),
+        aliases: std::collections::BTreeMap::new(),
+    };
+    let run = line.run(&ctx);
+    format!("{:?} {:?} {:?}", run.verdict, run.message, run.failed_items)
+}
+
+#[test]
+fn a_later_lookup_that_reads_no_alias_of_the_first_item_is_read_once_as_a_root_even_when_the_list_is_empty()
+ {
+    assert!(
+        for_row_said(
+            "every xs, if any, as x, $params.m named by $params.k as v",
+            "v is 6",
+            json!({"xs": []}),
+            json!({"m": {"a": 6}}),
+        )
+        .contains("Some(\"$params.k is missing\")")
+    );
+    for (xs, params) in [
+        (json!([]), json!({"m": {"a": 6}, "k": "a"})),
+        (json!([]), json!({"m": {"a": 5}, "k": "a"})),
+        (json!([]), json!({"m": {"a": 6}})),
+        (json!([]), json!({"m": {"a": 6}, "k": 5})),
+        (json!([]), json!({"m": {"a": 6}, "k": null})),
+        (json!([]), json!({"m": {}, "k": "a"})),
+        (json!([1, 2]), json!({"m": {}, "k": "a"})),
+        (json!([1, 2]), json!({"m": {"a": 5}, "k": "a"})),
+    ] {
+        for quantifier in ["every xs", "every xs, if any,", "some xs"] {
+            let later = format!("{quantifier} as x, $params.m named by $params.k as v");
+            let first = format!("$params.m named by $params.k as v, {quantifier} as x");
+            assert_eq!(
+                for_row_said(&later, "v is 6", json!({"xs": xs}), params.clone()),
+                for_row_said(&first, "v is 6", json!({"xs": xs}), params.clone()),
+                "{later} {xs} {params}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_later_lookup_on_a_distinct_item_is_read_for_the_first_copy_only() {
+    let line = "every distinct xs as x, $params.m named by x as v";
+    let passed = for_row_said(
+        line,
+        "v is 1",
+        json!({"xs": ["a", "a"]}),
+        json!({"m": {"a": 1}}),
+    );
+    assert_eq!(passed.matches("$params:/m/a").count(), 1, "{passed}");
+    let failed = for_row_said(
+        line,
+        "v is 1",
+        json!({"xs": ["a", "b", "a"]}),
+        json!({"m": {"b": 1}}),
+    );
+    assert!(
+        failed.contains("Some(\"item 1 of xs: $params.m named by x is missing\")"),
+        "{failed}"
+    );
+    let verdict = failed.split(" Some(").next().unwrap_or_default();
+    assert_eq!(verdict.matches("\"$params:/m\"").count(), 1, "{failed}");
+    assert!(
+        failed.contains(
+            "\"locations\": Array [String(\"/things/0/xs/0\"), String(\"/things/0/xs/2\")]"
+        ),
+        "{failed}"
+    );
+}
+
+fn later_run(for_line: &str, assertion: &str, subject: Value, params: Value) -> Value {
+    let run = for_run(for_line, &[assertion], subject, params);
+    json!({
+        "cause": run.verdict.cause.name(),
+        "message": run.message,
+        "failed_items": run.failed_items.len(),
+        "inputs": run.verdict.inputs.iter().map(|input| json!([input.name, input.value, input.locations, format!("{:?}", input.state)])).collect::<Vec<_>>(),
+    })
+}
+
+#[test]
+fn a_later_lookup_whose_key_reads_no_alias_fails_once_on_the_key_before_any_item_even_on_an_empty_list()
+ {
+    let line = "every ss, if any, as s, s.atts named by $params.b as att";
+    let empty = later_run(line, "att is 1", json!({"ss": []}), json!({}));
+    assert_eq!(empty["cause"], "absent", "{empty}");
+    assert_eq!(empty["message"], "$params.b is missing", "{empty}");
+    assert_eq!(empty["failed_items"], 0, "{empty}");
+    assert_eq!(
+        empty["inputs"],
+        json!([
+            ["s.atts named by $params.b", null, [], "Absent"],
+            ["$params.b", null, ["$params:"], "Absent"]
+        ]),
+        "{empty}"
+    );
+    let two = later_run(
+        line,
+        "att is 1",
+        json!({"ss": [{"atts": {"k": 1}}, {"atts": {"k": 1}}]}),
+        json!({}),
+    );
+    assert_eq!(two["message"], empty["message"], "{two}");
+    assert_eq!(two["inputs"], empty["inputs"], "{two}");
+    assert_eq!(two["failed_items"], 0, "{two}");
+    let number = later_run(line, "att is 1", json!({"ss": []}), json!({"b": 5}));
+    assert_eq!(
+        [&number["cause"], &number["message"]],
+        [
+            &json!("unusable"),
+            &json!("$params.b is 5, which isn't text")
+        ],
+        "{number}"
+    );
+    let null = later_run(line, "att is 1", json!({"ss": []}), json!({"b": null}));
+    assert_eq!(null["message"], "$params.b is null", "{null}");
+}
+
+#[test]
+fn a_later_lookup_whose_key_is_a_field_of_the_subject_fails_once_on_that_field_before_any_item() {
+    let found = later_run(
+        "every ss, if any, as s, s.atts named by b as att",
+        "att is 1",
+        json!({"ss": [], "b": 3}),
+        json!({}),
+    );
+    assert_eq!(
+        [&found["cause"], &found["message"]],
+        [&json!("unusable"), &json!("b is 3, which isn't text")],
+        "{found}"
+    );
+    assert_eq!(
+        found["inputs"][1],
+        json!(["b", 3, ["/things/0/b"], "Unusable"]),
+        "{found}"
+    );
+}
+
+#[test]
+fn a_later_lookup_whose_key_reads_the_first_alias_is_still_read_for_each_item() {
+    let found = later_run(
+        "every ss, if any, as s, $params.m named by s.k as att",
+        "att is 1",
+        json!({"ss": []}),
+        json!({}),
+    );
+    assert_eq!(found["cause"], "satisfied", "{found}");
+}
+
+#[test]
+fn a_count_or_sum_read_through_the_alias_of_a_first_lookup_adds_nothing_to_the_rows_inputs() {
+    let params = json!({"m": {"a": {"tags": [1, 2]}}, "k": "a"});
+    for line in [
+        "every xs, if any, as x, $params.m named by $params.k as v",
+        "$params.m named by $params.k as v, every xs, if any, as x",
+    ] {
+        for (assertion, cause) in [
+            ("count of v.tags is 2", "satisfied"),
+            ("sum of v.tags is 4", "value"),
+        ] {
+            for xs in [json!([]), json!([1])] {
+                let found = later_run(line, assertion, json!({"xs": xs}), params.clone());
+                assert_eq!(found["cause"], cause, "{line} {assertion} {found}");
+                let names: Vec<&Value> = found["inputs"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|input| &input[0])
+                    .collect();
+                assert_eq!(
+                    names,
+                    [&json!("$params.m named by $params.k"), &json!("xs[]")],
+                    "{line} {assertion} {found}"
+                );
+            }
+        }
     }
 }

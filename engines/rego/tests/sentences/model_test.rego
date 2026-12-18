@@ -113,17 +113,33 @@ test_a_for_item_with_no_position_and_a_lookup_reads_into_a_lookup_of_one_value i
 	not "pick" in object.keys(check.items[0])
 }
 
-test_a_lookup_after_the_first_item_of_a_for_line_isnt_supported_yet if {
-	ergo._s_for_unsupported(ergo._for_line("every findings as f, $params.limits named by f as limit"), []) == {"a lookup after the first item isn't supported yet"}
-	ergo._s_for_unsupported(ergo._for_line("some findings as f, $params.limits named by f.severity as limit"), []) == {"a lookup after the first item isn't supported yet"}
-	ergo._s_for_unsupported(ergo._for_line("statuses named by $params.a as s, s.attestations named by $params.b as att"), []) == {"a lookup after the first item isn't supported yet"}
-	ergo._s_for_unsupported(ergo._for_line("obj named by $params.k as o, every o.xs as x"), []) == set()
-	ergo._s_for_unsupported(ergo._for_line("every xs as x, first of objs named by x as o"), []) == set()
+test_a_lookup_after_the_first_item_of_a_for_line_is_written_right if {
+	ergo._s_for_unsupported(ergo._for_line("every findings as f, $params.limits named by f as limit"), []) == set()
+	ergo._s_for_unsupported(ergo._for_line("some findings as f, $params.limits named by f.severity as limit"), []) == set()
+	ergo._s_for_unsupported(ergo._for_line("statuses named by $params.a as s, s.attestations named by $params.b as att"), []) == set()
+	ergo._s_for_problems([], "every findings as f, f.refs named by f.k as r") == set()
 }
 
-test_a_lookup_after_the_first_item_is_refused_beside_an_alias_given_twice if {
-	problems := ergo._s_for_problems([], "every xs as x, obj named by $params.k as x")
-	problems == {"for: a lookup after the first item isn't supported yet", "for: x is given twice"}
+test_a_lookup_after_the_first_item_with_an_alias_given_twice_says_only_that if {
+	ergo._s_for_problems([], "every xs as x, obj named by $params.k as x") == {"for: x is given twice"}
+}
+
+test_a_lookup_after_a_walked_first_item_goes_in_later_and_reads_its_key_from_the_whole_path_of_the_alias if {
+	check := ergo._s_written_check({"for": "every findings as f, f.refs named by f.k.z as r", "assert": "r.v is 1"})
+	[item.as | some item in check.items] == ["f"]
+	check.later == {"q": "lookup", "as": "r", "path": ["$f", "refs", {"named_by": "f", "steps": ["k", "z"]}], "whose": [], "if_any": false}
+	check.expression == "for every findings as f, f.refs named by f.k.z as r: r.v is 1"
+}
+
+test_a_lookup_after_the_first_item_whose_key_is_the_alias_alone_reads_the_alias if {
+	check := ergo._s_written_check({"for": "every findings as f, $params.limits named by f as l", "assert": "l is 1"})
+	check.later.path == ["$$params", "limits", {"named_by": "f"}]
+}
+
+test_a_lookup_after_a_first_lookup_stays_an_item_of_the_line if {
+	check := ergo._s_written_check({"for": "$params.envs named by env as e, e.hosts named by host as h", "assert": "h.up is true"})
+	[item.q | some item in check.items] == ["lookup", "lookup"]
+	not "later" in object.keys(check)
 }
 
 test_a_later_lookup_written_wrong_says_only_its_own_problem_as_the_rust_engine_does if {
@@ -134,4 +150,18 @@ test_a_later_lookup_written_wrong_says_only_its_own_problem_as_the_rust_engine_d
 test_a_pick_sorted_by_alphabetically_ignoring_the_words_keeps_the_words_in_its_model if {
 	check := ergo._s_written_check({"for": "first of owners sorted by name alphabetically ignoring case as owner", "assert": "owner exists"})
 	check.items[0].pick == {"at": 1, "from_last": false, "by": ["name"], "alphabetically": true, "ignoring": "case"}
+}
+
+test_a_lookup_after_the_first_item_that_reads_no_alias_of_it_is_read_first_as_a_root if {
+	check := ergo._s_written_check({"for": "every xs, if any, as x, $params.m named by $params.k as v", "assert": "v is 6"})
+	[item.as | some item in check.items] == ["v", "x"]
+	[item.q | some item in check.items] == ["lookup", "every"]
+	check.items[1].if_any == true
+	not "later" in object.keys(check)
+	check.expression == "for every xs, if any, as x, $params.m named by $params.k as v: v is 6"
+}
+
+test_a_lookup_after_the_first_item_that_reads_its_alias_in_the_path_or_the_key_stays_later if {
+	ergo._s_written_check({"for": "every xs as x, x.m named by $params.k as v", "assert": "v is 6"}).later.as == "v"
+	ergo._s_written_check({"for": "every xs as x, cfg named by x.k as v", "assert": "v is 6"}).later.as == "v"
 }

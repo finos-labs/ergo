@@ -784,9 +784,9 @@ _walk_mark(i, walked) := "[]" if i in walked
 
 _walk_mark(i, walked) := "" if not i in walked
 
-_s_check_for(lines, ftext, wording, problems, parts) := object.union(wording, {
+_s_check_for(lines, ftext, wording, problems, parts) := object.union(object.union(wording, _s_for_later(items)), {
 	"op": "for",
-	"items": [_s_for_item_model(item, {earlier.as | some earlier in array.slice(fl.items, 0, i)}) | some i, item in items],
+	"items": _s_for_models(items),
 	"checks": [_s_named_model_leaf(_s_model(a), names) | some a in marked],
 	"assertions": texts,
 	"expression": concat("", ["for ", _s_for_line_text({"items": items}), ": ", concat(" and ", texts)]),

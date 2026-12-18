@@ -15,6 +15,8 @@ build() {
   echo 'const p={ergo_spec:"v0.1"},s={title:"Name the check",spec:"v0.1"};' > "$dir/public/js/tutorial/main.abc.js"
   printf '%s\n' '<pre class="code"><code>{<span class="k">"a"</span>: 1}</code></pre>' '<pre class="code"><code><span class="k">ergo_spec</span>: v0.1' 'subjects: {}</code></pre>' > "$dir/public/index.html"
   echo '<a href="/playground/">Playground</a>' >> "$dir/public/index.html"
+  mkdir -p "$dir/public/.well-known"
+  printf '%s\n' 'Contact: https://github.com/finos-labs/ergo/security/advisories/new' 'Contact: mailto:security@finos.org' 'Expires: 2099-01-01T00:00:00Z' > "$dir/public/.well-known/security.txt"
   mkdir -p "$dir/site/layouts" "$dir/site/content" "$dir/site/assets/css" "$dir/public/tutorial" "$dir/public/css"
   echo '<div class="tut" data-wasm="{{ . }}" data-step></div>' > "$dir/site/layouts/tutorial.html"
   printf -- '---\ntitle: "Learn Ergo"\n---\n' > "$dir/site/content/tutorial.md"
@@ -155,6 +157,22 @@ mkdir -p "$dir/public/docs"
 echo '<a href="/docs/">Docs</a>' > "$dir/public/docs/index.html"
 fits "the playground page is missing"
 
+build
+rm "$dir/public/.well-known/security.txt"
+fails "the build has no .well-known/security.txt"
+
+build
+printf '%s\n' 'Contact: mailto:security@kosli.com' 'Expires: 2099-01-01T00:00:00Z' > "$dir/public/.well-known/security.txt"
+fails "security.txt has no Contact line for security@finos.org"
+
+build
+printf '%s\n' 'Contact: mailto:security@finos.org' > "$dir/public/.well-known/security.txt"
+fails "security.txt has no Expires line"
+
+build
+printf '%s\n' 'Contact: mailto:security@finos.org' 'Expires: 2020-01-01T00:00:00Z' > "$dir/public/.well-known/security.txt"
+fails "security.txt has expired"
+
 
 docs_page() {
   mkdir -p "$dir/public/docs/$1"
@@ -176,6 +194,18 @@ fails "the build has no docs/getting-started/ page, and site/prepared/repo has R
 build
 docs_page opa rego-v0.1.0 OPA.md
 fails "the build has a docs/opa/ page, and site/prepared/repo has no OPA.md"
+
+build
+docs_page practices rego-v0.1.0 PRACTICES.md
+fails "the build has a docs/practices/ page, and site/prepared/repo has no PRACTICES.md"
+
+build
+mkdir -p "$dir/site/prepared/repo"
+touch "$dir/site/prepared/repo/README.md" "$dir/site/prepared/repo/REFERENCE.md" "$dir/site/prepared/repo/PRACTICES.md"
+docs_page getting-started rego-v0.1.0 README.md
+docs_page reference rego-v0.1.0 REFERENCE.md
+docs_page practices rego-v0.1.0 PRACTICES.md
+fits "the practices page links to its own release"
 
 build
 echo '{"source": "spec-v0.1", "rego": "0.1.0", "rust": "0.1.0", "spec": "0.1", "ergo_spec": "v0.1", "opa": "rego-v0.1.0", "cli": "rust-v0.1.0"}' > "$dir/site/prepared/data/release.json"

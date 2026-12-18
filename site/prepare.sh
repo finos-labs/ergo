@@ -116,6 +116,9 @@ if [ "$mode" = release ]; then
   else
     echo "$tag has no site/data/examples.yaml, so the home page's examples come from this working tree"
   fi
+  if git cat-file -e "$tag:PRACTICES.md" 2> /dev/null; then
+    paths="$paths PRACTICES.md"
+  fi
   mkdir "$dir/tag"
   git archive --output "$dir/tag.tar" "$tag" $paths
   tar -x -f "$dir/tag.tar" -C "$dir/tag"
@@ -141,8 +144,8 @@ if [ "$mode" = release ]; then
   }
   docs_version=$version
   [ "$docs_tag" = "$ergo_tag" ] || docs_version=$(rego_version_of "$docs_tag" | sed 's/-dev$//')
-  for file in README.md REFERENCE.md; do
-    [ -z "$docs_version" ] || undev "$docs_version" "$dir/tag/$file"
+  for file in README.md REFERENCE.md PRACTICES.md; do
+    [ -z "$docs_version" ] || [ ! -f "$dir/tag/$file" ] || undev "$docs_version" "$dir/tag/$file"
   done
   docs=$dir/tag
   source=$tag
@@ -167,7 +170,7 @@ fi
 
 mkdir -p "$prepared/repo"
 cp "$docs/README.md" "$docs/REFERENCE.md" "$prepared/repo/"
-for file in OPA.md CLI.md; do
+for file in OPA.md CLI.md PRACTICES.md; do
   [ ! -f "$docs/$file" ] || cp "$docs/$file" "$prepared/repo/"
 done
 (cd "$docs" && find examples -type f) > "$dir/examples.txt"

@@ -428,7 +428,7 @@ _assertion_children(node, names) := array.concat([[node.check, ["check"], "asser
 	is_array(node.whose)
 }
 
-_assertion_check_children(node, names) := [[c, ["checks", i], "assertion", (names | _for_item_names(node.items, count(node.items)))] | some i, c in node.checks]
+_assertion_check_children(node, names) := [[c, ["checks", i], "assertion", (names | _for_item_names(array.concat(node.items, [l | l := node.later]), count(node.items) + count([1 | node.later])))] | some i, c in node.checks]
 
 _assertion_whose_children(node, names) := [[c, ["items", i, "whose", j], "assertion", (names | _for_item_names(node.items, i))] | some i, item in node.items; some j, c in item.whose]
 
@@ -517,6 +517,7 @@ _wording_problem(node) := (({"invalid description" |
 }
 
 _op_fields := object.union(_required_fields, {
+	"for": {"items", "checks", "assertions", "later"},
 	"compare": {"left", "right", "cmp", "within", "ignoring"},
 	"in": {"path", "values", "ignoring"},
 	"not_in": {"path", "values", "ignoring"},

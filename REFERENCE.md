@@ -2198,7 +2198,7 @@ picks `a1`, the commit with the latest `timestamp`, wherever it is in the list, 
 - In the `whose` of the second line it is different: a `named by` key that is the first line's alias is read for each item of the first list even when the second list has no item. With `for: every xs as x, every es whose zz is m named by x, if any, as e` and `assert: e.v is 1`, `xs` holding `[3]` and `es` holding `[]`, the check fails as `unusable` with `item 1 of xs: x is 3, which isn't text`, and with `xs` holding `[null]` as `null` with `item 1 of xs: x is null`. With `es` missing or `null` it says that list first, `es is missing; item 1 of xs: x is 3, which isn't text` or `es is null; item 1 of xs: x is 3, which isn't text`, and fails as `unusable`.
 - A field of the picked item is read through its name, `last_commit.author_username`. In a sentence, `last of commits.author_username` would be the last of a list at `commits.author_username`.
 
-A `for` line can also start with a lookup that names one value: a path that ends with `named by <key>`, with nothing in front, then `as` and an alias. The alias stands for the value the lookup finds, and that value is never walked, even when it is a list. The key is one name, like a field of the subject, or a path that starts at `$params` or `$input`. With this `input.json`:
+A `for` line can also start with a lookup that names one value: a path that ends with `named by <key>`, with nothing in front, then `as` and an alias. The alias stands for the value the lookup finds, and that value is never walked, even when it is a list. The key is one name, like a field of the subject, or a path that starts at `$params` or `$input`. In the second item it can also be a path that starts at the first item's alias, like `f.k`, when the first item isn't a lookup. With this `input.json`:
 
 <!-- ergo-run: for-lookup role=file path=input.json -->
 ```json
@@ -2250,7 +2250,7 @@ prints:
 - `f2` has no entry for `low`, so the check fails once as `absent`, before the sentence runs, with nothing under `failures`. A key that is missing or isn't text fails the same way, as `absent`, `null` or `unusable`.
 - A lookup takes no `whose`, `if any` or `sorted by`, and it ends the item, so `obj named by $params.k whose v is 1 as o` is written wrong with `for: a lookup names one value, so it takes no "whose"`. A position in front, like `first of objs named by $params.k as o`, picks an item of what the lookup finds.
 - A lookup written only in brackets, `obj[$params.k] as o`, is written wrong with `for: write the lookup with "named by", not brackets`.
-- Only the first item can be a lookup for now. A later item can read its alias, but a lookup after the first item, like the one in this `policy.yaml`, is written wrong:
+- The second item can be a lookup too. It is read once for each item the first item keeps, with the first alias standing for that item, and its key can be a field of that alias, like `every findings as f, f.refs named by f.k as r`. An item whose lookup finds nothing fails with the lookup's cause, under `every` and `some` alike, and its `item` entry lists the lookup and its key. A second lookup that reads no alias of the first item, like `every xs as x, $params.m named by $params.k as v`, is read once, before the first item, as a first lookup is, so a key it can't read fails the check even when the list is empty. So is a key that reads no alias of the first item, like `$params.b` in `every ss as s, s.atts named by $params.b as att`, even when the path reads the first alias: a key it can't read fails the check once, before any item. A second lookup that reads a parent subject is written wrong for now with `for: a lookup after the first item that reads the parent subject <name> isn't supported yet`. A third item can't be a lookup. With this `policy.yaml`:
 
 <!-- ergo-run: for-lookup-later role=file path=policy.yaml normalise=ergo_spec -->
 ```yaml
@@ -2266,13 +2266,13 @@ requirements:
         assert: limit.days is at most 30
 ```
 
-<!-- ergo-run: for-lookup-later role=command run=`opa eval -d ergo.rego -d policy.yaml --format raw '[r.message | some r in data.ergo.report({"scans": [{"id": "s1", "severities": ["high"]}]}, object.filter(data, ["ergo_spec", "subjects", "requirements"]), {}).results; r.check == "$well_formed"]'` -->
+<!-- ergo-run: for-lookup-later role=command run=`opa eval -d ergo.rego -d policy.yaml --format raw '[{"cause": r.cause, "message": r.message} | some r in data.ergo.report({"scans": [{"id": "s1", "severities": ["high", "low"]}]}, object.filter(data, ["ergo_spec", "subjects", "requirements"]), {"limits": {"high": {"days": 7}}}).results; r.check == "within_limit"]'` -->
 
-Its `$well_formed` row says:
+and the params `{"limits": {"high": {"days": 7}}}`, a scan with the severities `["high", "low"]` passes for `high` and fails as `absent` for `low`, which has no entry:
 
 <!-- ergo-run: for-lookup-later role=output -->
 ```json
-["checks.within_limit: for: a lookup after the first item isn't supported yet"]
+[{"cause":"absent","message":"item 2 of severities: $params.limits named by s is missing"}]
 ```
 
 `count of`, `sum of` and `plus` work out a number to compare. With this input:
@@ -2904,7 +2904,7 @@ and the check's `$refs` entry is `{"locations": ["$params:/regions"], "name": "$
 
 ### Finding the evidence for a failed row
 
-A failed row says why in two places: its `message`, for a person, and its `failures`, for a tool that builds audit evidence. To find the evidence for a failed row, read `failures` from the entry down:
+A failed row says why in two places: its `message`, for a person, and its `failures`, for a tool that builds compliance evidence. To find the evidence for a failed row, read `failures` from the entry down:
 
 1. Each entry is a part that failed: an `option` of an `any_of`, an `assertion` (a sentence), an `item` of a list that was walked, or a `list` that couldn't be walked. The entries under it are what failed inside it, and an entry with `failures` `[]` is a place where the check really failed. An entry whose text all comes from the entries under it, like an option, has the `message` `""`.
 2. An entry's `inputs` are what that part read, each with its `name`, `value`, `locations` and `outcome`. `locations` are where, as [Where a value was read](#where-a-value-was-read) says, and `outcome` says which input to blame: `absent` and `null` are evidence that isn't there, `unusable` is a value of the wrong kind for the check, and `usable` is a value that was fine.

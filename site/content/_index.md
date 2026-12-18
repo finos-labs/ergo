@@ -3,7 +3,7 @@ title: "Ergo - An open language for explainable policies."
 
 hero:
   title: An open language for explainable policies.
-  lede: ==ergo== is an open source language for writing policies that explain themselves. Instead of a yes or no, every decision returns an audit report of what was checked, and why it passed or failed. Run your policies on Open Policy Agent with `ergo.rego`, or with the `ergo` CLI.
+  lede: ==ergo== is an open source language for writing policies that explain themselves. Instead of a yes or no, every decision returns a compliance report of what was checked, and why it passed or failed. Run your policies on Open Policy Agent with `ergo.rego`, or with the `ergo` CLI.
   primary: Learn Ergo
   secondary: Get started
   verdict: d-3 is out of scope. d-2 was never approved... and the report says so.

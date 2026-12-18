@@ -20243,6 +20243,21 @@
             "inputs": [
               {
                 "locations": [
+                  "$params:/limits/high",
+                  "$params:/limits/low"
+                ],
+                "name": "$params.limits named by f.severity.z",
+                "value": [
+                  {
+                    "days": 7
+                  },
+                  {
+                    "days": 30
+                  }
+                ]
+              },
+              {
+                "locations": [
                   "/things/0/findings/0",
                   "/things/0/findings/1"
                 ],
@@ -20259,21 +20274,6 @@
                       "z": "low"
                     },
                     "age": 20
-                  }
-                ]
-              },
-              {
-                "locations": [
-                  "$params:/limits/high",
-                  "$params:/limits/low"
-                ],
-                "name": "$params.limits named by f.severity.z",
-                "value": [
-                  {
-                    "days": 7
-                  },
-                  {
-                    "days": 30
                   }
                 ]
               }
@@ -20375,6 +20375,22 @@
             "inputs": [
               {
                 "locations": [
+                  "$params:/limits/high",
+                  "$params:/limits/low"
+                ],
+                "name": "$params.limits named by f.severity.z",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "days": 7
+                  },
+                  {
+                    "days": 30
+                  }
+                ]
+              },
+              {
+                "locations": [
                   "/things/0/findings/0",
                   "/things/0/findings/1"
                 ],
@@ -20394,25 +20410,9 @@
                     "age": 40
                   }
                 ]
-              },
-              {
-                "locations": [
-                  "$params:/limits/high",
-                  "$params:/limits/low"
-                ],
-                "name": "$params.limits named by f.severity.z",
-                "outcome": "usable",
-                "value": [
-                  {
-                    "days": 7
-                  },
-                  {
-                    "days": 30
-                  }
-                ]
               }
             ],
-            "message": "",
+            "message": "item 2 of findings: f.age is 40, and limit.days is 30",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -20494,6 +20494,14 @@
             "inputs": [
               {
                 "locations": [
+                  "$params:/limits"
+                ],
+                "name": "$params.limits named by f.severity.z",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
                   "/things/0/findings/0"
                 ],
                 "name": "findings[]",
@@ -20506,14 +20514,6 @@
                     "age": 5
                   }
                 ]
-              },
-              {
-                "locations": [
-                  "$params:/limits"
-                ],
-                "name": "$params.limits named by f.severity.z",
-                "outcome": "absent",
-                "value": null
               }
             ],
             "message": "item 1 of findings: $params.limits named by f.severity.z is missing",
@@ -20607,6 +20607,16 @@
             "inputs": [
               {
                 "locations": [
+                  "$params:/limits/none"
+                ],
+                "name": "$params.limits named by f.severity.z",
+                "outcome": "usable",
+                "value": [
+                  {}
+                ]
+              },
+              {
+                "locations": [
                   "/things/0/findings/0"
                 ],
                 "name": "findings[]",
@@ -20618,16 +20628,6 @@
                     },
                     "age": 5
                   }
-                ]
-              },
-              {
-                "locations": [
-                  "$params:/limits/none"
-                ],
-                "name": "$params.limits named by f.severity.z",
-                "outcome": "usable",
-                "value": [
-                  {}
                 ]
               }
             ],
@@ -20715,6 +20715,14 @@
             "inputs": [
               {
                 "locations": [
+                  "$params:/limits"
+                ],
+                "name": "$params.limits named by f.severity.z",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
                   "/things/0/findings/0"
                 ],
                 "name": "findings[]",
@@ -20727,14 +20735,6 @@
                     "age": 5
                   }
                 ]
-              },
-              {
-                "locations": [
-                  "$params:/limits"
-                ],
-                "name": "$params.limits named by f.severity.z",
-                "outcome": "null",
-                "value": null
               }
             ],
             "message": "item 1 of findings: f.severity.z is null",
@@ -20820,6 +20820,14 @@
             "inputs": [
               {
                 "locations": [
+                  "$params:/limits"
+                ],
+                "name": "$params.limits named by f.severity.z",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
                   "/things/0/findings/0"
                 ],
                 "name": "findings[]",
@@ -20832,14 +20840,6 @@
                     "age": 5
                   }
                 ]
-              },
-              {
-                "locations": [
-                  "$params:/limits"
-                ],
-                "name": "$params.limits named by f.severity.z",
-                "outcome": "unusable",
-                "value": null
               }
             ],
             "message": "item 1 of findings: f.severity.z is 3, which isn't text",
@@ -21019,6 +21019,14 @@
             "inputs": [
               {
                 "locations": [
+                  "$params:/limits"
+                ],
+                "name": "$params.limits named by f.severity.z",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
                   "/things/0/findings/0"
                 ],
                 "name": "findings[]",
@@ -21029,14 +21037,6 @@
                     "age": 5
                   }
                 ]
-              },
-              {
-                "locations": [
-                  "$params:/limits"
-                ],
-                "name": "$params.limits named by f.severity.z",
-                "outcome": "null",
-                "value": null
               }
             ],
             "message": "item 1 of findings: f.severity is null",
@@ -21119,6 +21119,14 @@
             "inputs": [
               {
                 "locations": [
+                  "$params:/limits"
+                ],
+                "name": "$params.limits named by f.severity.z",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
                   "/things/0/findings/0"
                 ],
                 "name": "findings[]",
@@ -21129,14 +21137,6 @@
                     "age": 5
                   }
                 ]
-              },
-              {
-                "locations": [
-                  "$params:/limits"
-                ],
-                "name": "$params.limits named by f.severity.z",
-                "outcome": "unusable",
-                "value": null
               }
             ],
             "message": "item 1 of findings: f.severity is 3, which isn't an object",

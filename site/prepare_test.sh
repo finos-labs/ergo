@@ -313,10 +313,22 @@ says site/prepared/source rego-v0.11.0
 says site/prepared/data/release.json '{"source": "rego-v0.11.0", "rego": "0.11.0", "rust": "0.5.0", "spec": "0.1", "ergo_spec": "v0.1", "opa": "rego-v0.11.0", "cli": "rust-v0.5.0"}'
 has site/prepared/repo/OPA.md
 has site/prepared/repo/CLI.md
+lacks site/prepared/repo/PRACTICES.md
 consistent
 FAKE_RELEASES="rego-v0.1.0 rust-v0.5.0 spec-v0.1" FAKE_ASSET_VERSION=0.1.0 FAKE_ASSET_SPEC=v0.1 site/prepare.sh > /dev/null
 old_layout rego-v0.1.0 0.1.0 0.5.0
-git tag --delete spec-v0.2 rego-v0.11.0 rust-v0.5.0 > /dev/null
+lacks site/prepared/repo/PRACTICES.md
+printf '%s\n' '# Practices' 'expected ergo.rego 0.12.0-dev' > PRACTICES.md
+git add PRACTICES.md
+git -c user.name=test -c user.email=test@example.com -c commit.gpgSign=false commit --quiet --message "the practices page"
+git -c tag.gpgSign=false -c tag.forceSignAnnotated=false tag rego-v0.12.0
+FAKE_RELEASES="rego-v0.12.0 rust-v0.5.0 spec-v0.1" FAKE_ASSET_VERSION=0.12.0 FAKE_ASSET_SPEC=v0.1 site/prepare.sh > /dev/null
+says site/prepared/source rego-v0.12.0
+says site/prepared/repo/PRACTICES.md '# Practices
+expected ergo.rego 0.12.0'
+FAKE_RELEASES="rego-v0.11.0 rust-v0.5.0 spec-v0.1" FAKE_ASSET_VERSION=0.11.0 FAKE_ASSET_SPEC=v0.1 site/prepare.sh > /dev/null
+lacks site/prepared/repo/PRACTICES.md
+git tag --delete spec-v0.2 rego-v0.11.0 rego-v0.12.0 rust-v0.5.0 > /dev/null
 git tag --delete spec-v0.1 > /dev/null
 (FAKE_RELEASES="rego-v0.10.0 spec-v0.1"; FAKE_ASSET_VERSION=0.10.0; expected="There's no spec-v0.1 tag here. Fetch the tags with: git fetch --tags"; fails)
 (expected="There's no spec-vX.Y tag here. Fetch the tags with: git fetch --tags"; fails --working-tree)

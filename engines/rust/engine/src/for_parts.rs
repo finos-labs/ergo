@@ -681,6 +681,16 @@ fn dead_entry(line: &For, f: &Value, ctx: &Ctx) -> Option<Failure> {
             locations: vec![text(sorted, "at")],
         });
     }
+    if let Some(Value::Array(inputs)) = f.get("ergo/inputs") {
+        return Some(item(
+            name.clone(),
+            cause_of(f),
+            inputs.clone(),
+            Vec::new(),
+            entry_text(&said, &said_name(f)),
+            f,
+        ));
+    }
     if crate::parts::is_item(&name) {
         Some(item(
             name.clone(),
@@ -739,12 +749,12 @@ pub fn for_failures(
         }
         return for_failures(&rest, said, failed, places, &bound);
     }
-    if line.first_looks_up() {
+    if line.first_looks_up() || line.later_root_key(ctx).is_some() {
         return Vec::new();
     }
     let (row_cause, row_inputs, message, row) =
         (said.cause, said.inputs, said.message, said.clauses);
-    let aliases: Vec<&str> = line.items.iter().map(|i| i.alias.as_str()).collect();
+    let aliases: Vec<&str> = line.alias_names();
     let bare = |f: &Value| {
         text(f, "cause") == "not_an_object"
             && !f.get("value").is_some_and(Value::is_object)
@@ -766,10 +776,9 @@ pub fn for_failures(
         .sentences
         .iter()
         .map(|sentence| {
-            let free = !line
-                .items
+            let free = !aliases
                 .iter()
-                .any(|it| for_line::reads_alias(&sentence.check, &it.alias));
+                .any(|alias| for_line::reads_alias(&sentence.check, alias));
             if !free {
                 return None;
             }
@@ -1166,7 +1175,19 @@ pub fn for_failures(
             continue;
         }
         let clause = piece.text.as_str();
+        let looked_said = |clause: &str| {
+            failed.iter().any(|f| {
+                let said = text(f, "ergo/text");
+                f.get("ergo/looked") == Some(&Value::Bool(true))
+                    && clause
+                        .strip_prefix(&format!("{}: ", text(f, "item")))
+                        .map_or(clauses(&said).contains(&clause), |rest| {
+                            clauses(&said).contains(&rest)
+                        })
+            })
+        };
         if let Some(middle) = &first_reads
+            && !looked_said(clause)
             && crate::parts::is_item(clause)
             && clause.contains(middle.as_str())
             && (clause.ends_with(" is missing")
@@ -1197,6 +1218,7 @@ pub fn for_failures(
             || walk_broke.iter().any(|t| t == clause)
             || sorted_said.iter().any(|t| t == clause)
             || free_said.iter().any(|t| t == clause)
+            || looked_said(clause)
         {
             continue;
         }
