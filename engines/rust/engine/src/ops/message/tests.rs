@@ -1144,3 +1144,15 @@ fn a_value_message_says_a_key_of_more_than_one_name_after_the_list_a_phrase_read
         "x is 1, and $params.m named by k.z is [2], and k.z is \"b\""
     );
 }
+
+#[test]
+fn an_exists_message_leaves_out_a_key_of_more_than_one_name_as_it_does_a_key_of_one_name() {
+    assert_eq!(
+        message_of(
+            "$params.m named by k.z exists",
+            &json!({"k": {"z": "x"}}),
+            &json!({"m": {}})
+        ),
+        "$params.m named by k.z is missing"
+    );
+}
