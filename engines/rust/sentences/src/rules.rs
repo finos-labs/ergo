@@ -1242,6 +1242,7 @@ pub(crate) const THAT_OF: &str = "a \"that\" in front of the list can't have \"o
 
 fn path_holds_of(path: &Path) -> bool {
     path.position.is_some()
+        || path.places.position.range().is_some()
         || path.steps.iter().any(|step| match step {
             Step::NamedBy(key) | Step::Brackets(key) => path_holds_of(key),
             _ => false,

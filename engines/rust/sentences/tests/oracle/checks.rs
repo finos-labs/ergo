@@ -14619,12 +14619,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
-        "every status that is m named by first of $params.ks of tests whose kind is \"unit\" is \"passed\"",
-        "every status that equals m named by item 1 of $params.ks of tests whose kind is \"unit\" is \"passed\"",
-        &[],
-        &[],
-    ),
-    (
         "every v of xs named by first of $params.k is 1",
         "every xs named by item 1 of $params.k.v is 1",
         &[],
@@ -14938,18 +14932,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every m named by k.z is 1",
         "every m named by k.z is 1",
-        &[],
-        &[],
-    ),
-    (
-        "every status that is m named by first of ks of tests whose kind is \"unit\" is \"passed\"",
-        "every status that equals m named by item 1 of ks of tests whose kind is \"unit\" is \"passed\"",
-        &[],
-        &[],
-    ),
-    (
-        "every status that is m named by item 2 of $params.ks of tests whose kind is \"unit\" is \"passed\"",
-        "every status that equals m named by item 2 of $params.ks of tests whose kind is \"unit\" is \"passed\"",
         &[],
         &[],
     ),
@@ -16374,6 +16356,24 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
 ];
 
 pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
+    (
+        "every status that is m named by first of $params.ks of tests whose kind is \"unit\" is \"passed\"",
+        &[
+            "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line",
+        ],
+    ),
+    (
+        "every status that is m named by first of ks of tests whose kind is \"unit\" is \"passed\"",
+        &[
+            "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line",
+        ],
+    ),
+    (
+        "every status that is m named by item 2 of $params.ks of tests whose kind is \"unit\" is \"passed\"",
+        &[
+            "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line",
+        ],
+    ),
     (
         "every cost that is at least count of $params.allowed of tests is 1",
         &[
