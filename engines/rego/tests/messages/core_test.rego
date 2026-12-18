@@ -316,3 +316,7 @@ test_a_value_message_says_a_key_read_through_the_subjects_own_name_after_the_pat
 	subj := {"z": "y", "m": {"y": 2}}
 	[ergo._m_piece_text(c) | some c in ergo._m_long_key_clauses(subj, ["m", {"named_by_field": "\u0003thing\u0003z"}])] == [`thing.z is "y"`] with input as {"ergo/names": {"ergo/subject": subj}}
 }
+
+test_a_value_message_of_exists_leaves_out_a_key_of_more_than_one_name if {
+	_message_of("$params.m named by k.z exists", {"k": {"z": "x"}}, "value", {}) == "$params.m named by k.z is missing"
+}
