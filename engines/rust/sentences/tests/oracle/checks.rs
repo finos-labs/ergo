@@ -10769,6 +10769,12 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "every xs.v equals m named by kp.k",
+        "every xs.v equals m named by kp.k",
+        &[],
+        &[],
+    ),
+    (
         "k ends with $input named by $params.k",
         "k ends with $input named by $params.k",
         &[],

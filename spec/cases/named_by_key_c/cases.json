@@ -3137,5 +3137,246 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a part's alias and a key after it, after named by, on the right of an every, reads the part's key once for the subject",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id",
+          "has": {
+            "kp": "cfg"
+          }
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": "every xs.v equals m named by kp.k"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "passes when every item's v is the entry the part's k names, and tags only the part's key with the part",
+        "rules": [
+          "sentence.path.dynamic.first",
+          "sentence.path.part",
+          "parts.swap",
+          "parts.tag",
+          "sentence.path.dynamic",
+          "path.field_step",
+          "walk.every"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "m": {
+                "a": 1
+              },
+              "xs": [
+                {
+                  "v": 1
+                },
+                {
+                  "v": 1
+                }
+              ],
+              "cfg": {
+                "k": "a"
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/cfg/k"
+                ],
+                "name": "kp.k",
+                "part": {
+                  "id": null,
+                  "name": "kp"
+                },
+                "value": "a"
+              },
+              {
+                "locations": [
+                  "/things/0/m/a"
+                ],
+                "name": "m named by kp.k",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0/v",
+                  "/things/0/xs/1/v"
+                ],
+                "name": "xs[].v",
+                "value": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value for the item whose v isn't the entry the part's k names",
+        "rules": [
+          "sentence.path.dynamic.first",
+          "sentence.path.part",
+          "parts.swap",
+          "parts.tag",
+          "sentence.path.dynamic",
+          "path.field_step",
+          "walk.every",
+          "message.value"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "m": {
+                "a": 1,
+                "b": 2
+              },
+              "xs": [
+                {
+                  "v": 1
+                },
+                {
+                  "v": 2
+                }
+              ],
+              "cfg": {
+                "k": "b"
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/xs/0/v"
+                        ],
+                        "name": "xs[0].v",
+                        "outcome": "usable",
+                        "value": 1
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/xs/0"
+                    ],
+                    "message": "v is 1, and m named by kp.k is 2, and kp.k is \"b\"",
+                    "name": "item 1 of xs",
+                    "value": {
+                      "v": 1
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/cfg/k"
+                    ],
+                    "name": "kp.k",
+                    "outcome": "usable",
+                    "part": {
+                      "id": null,
+                      "name": "kp"
+                    },
+                    "value": "b"
+                  },
+                  {
+                    "locations": [
+                      "/things/0/m/b"
+                    ],
+                    "name": "m named by kp.k",
+                    "outcome": "usable",
+                    "value": 2
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "",
+                "name": "every xs.v equals m named by kp.k"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/cfg/k"
+                ],
+                "name": "kp.k",
+                "outcome": "usable",
+                "part": {
+                  "id": null,
+                  "name": "kp"
+                },
+                "value": "b"
+              },
+              {
+                "locations": [
+                  "/things/0/m/b"
+                ],
+                "name": "m named by kp.k",
+                "outcome": "usable",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0/v",
+                  "/things/0/xs/1/v"
+                ],
+                "name": "xs[].v",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            "message": "item 1 of xs: v is 1, and m named by kp.k is 2, and kp.k is \"b\"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
