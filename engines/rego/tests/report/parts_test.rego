@@ -552,5 +552,12 @@ test_a_for_lines_key_from_the_subject_that_cant_be_read_is_the_keys_own_problem 
 	ergo._for_field_key_texts({"ergo/subj": {"cfg": {}}}, check) == ["cfg.key is missing"]
 	ergo._for_field_key_texts({"ergo/subj": {"cfg": {"key": 3}}}, check) == ["cfg.key is 3, which isn't text"]
 	ergo._for_field_key_texts({"ergo/subj": {"cfg": {"key": "k1"}}}, check) == []
-	ergo._for_field_key_texts({"ergo/subj": {}}, {"items": [{"path": ["values", {"named_by_field": "key"}]}]}) == ["key is missing"]
+	ergo._for_field_key_texts({"ergo/subj": {"values": {}}}, {"items": [{"path": ["values", {"named_by_field": "key"}]}]}) == ["key is missing"]
+}
+
+test_a_for_lines_key_from_the_subject_after_a_walked_list_keeps_its_list_entry if {
+	check := {"items": [{"path": ["rows", "w", {"named_by_field": "p"}]}]}
+	ergo._for_field_key_texts({"ergo/subj": {"rows": [{"w": {"k": "xy"}}]}}, check) == []
+	alias := {"items": [{"path": ["rows"]}, {"path": ["r", "xs", {"named_by_field": "p"}]}]}
+	ergo._for_field_key_texts({"ergo/subj": {"rows": [{"xs": {"k": [1]}}]}}, alias) == []
 }
