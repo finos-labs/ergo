@@ -5375,6 +5375,36 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("x is x.y", "x equals x.y", &[], &[]),
     ("x is y", "x equals y", &[], &[]),
+    (
+        "x does not match \"[a-z&&[b-d]]\"",
+        "x does not match \"[a-z&&[b-d]]\"",
+        &[],
+        &[],
+    ),
+    (
+        "x does not match \"\\\\x{D800}\"",
+        "x does not match '\\x{D800}'",
+        &[],
+        &[],
+    ),
+    (
+        "x matches \"(?P<1a>x)\"",
+        "x matches \"(?P<1a>x)\"",
+        &[],
+        &[],
+    ),
+    ("x matches \"(?ii)a\"", "x matches \"(?ii)a\"", &[], &[]),
+    (
+        "x matches \"[[a-c]&&[b-d]]\"",
+        "x matches \"[[a-c]&&[b-d]]\"",
+        &[],
+        &[],
+    ),
+    ("x matches \"[a-d--b]\"", "x matches \"[a-d--b]\"", &[], &[]),
+    ("x matches \"[a-z&&b]\"", "x matches \"[a-z&&b]\"", &[], &[]),
+    ("x matches \"\\\\101\"", "x matches '\\101'", &[], &[]),
+    ("x matches \"\\\\<a\"", "x matches '\\<a'", &[], &[]),
+    ("x matches \"\\\\p{Cs}\"", "x matches '\\p{Cs}'", &[], &[]),
     ("x matches \"(?i)^A\"", "x matches \"(?i)^A\"", &[], &[]),
     ("x matches \"[\\\\d-z]\"", "x matches '[\\d-z]'", &[], &[]),
     ("x matches \"\\\\Q\"", "x matches '\\Q'", &[], &[]),
@@ -15167,6 +15197,34 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
+    (
+        "x matches \"\\\\p{Emoji}\"",
+        &["invalid pattern \"\\\\p{Emoji}\""],
+    ),
+    (
+        "x matches \"\\\\p{IsGreek}\"",
+        &["invalid pattern \"\\\\p{IsGreek}\""],
+    ),
+    (
+        "x matches \"\\\\p{Kirat_Rai}\"",
+        &["invalid pattern \"\\\\p{Kirat_Rai}\""],
+    ),
+    (
+        "x matches \"\\\\p{^Greek}\"",
+        &["invalid pattern \"\\\\p{^Greek}\""],
+    ),
+    (
+        "x matches \"\\\\p{greek}\"",
+        &["invalid pattern \"\\\\p{greek}\""],
+    ),
+    (
+        "x matches \"\\\\p{sc=Greek}\"",
+        &["invalid pattern \"\\\\p{sc=Greek}\""],
+    ),
+    (
+        "x matches \"\\\\u{41}\"",
+        &["invalid pattern \"\\\\u{41}\""],
+    ),
     (
         "sum of seconds of tests whose kind is \"unit\" is at most 15",
         &["\"seconds\" is a word of the grammar: write \".seconds\""],

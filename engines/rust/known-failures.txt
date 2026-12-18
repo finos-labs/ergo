@@ -655,6 +655,26 @@ parts / a param on the right side of a whose with plus / reads the param, and no
 parts / a part whose named by key is $params and a key under text fails as unusable, because a lookup ends its path / fails as unusable and says $params.k when it holds text, though obj holds b and then v, as the path written out does
 parts / a part whose named by key starts at a field of the subject is written wrong with more than one key after it too / fails $well_formed, because a part's key starts at $params or $input, though cfg names a key whose k and z hold 1
 parts / the same check written with an alias and with the path it stands for / gives the same rows when the part is missing, null or a string
+patterns / \< is the character <, not the start of a word / fails as value on a
+patterns / \p{Emoji} names a property RE2 doesn't list, so the pattern is written wrong / fails $well_formed on "a"
+patterns / \p{Emoji} names a property RE2 doesn't list, so the pattern is written wrong / fails $well_formed on "☺"
+patterns / \p{IsGreek} isn't a name RE2 lists, so the pattern is written wrong / fails $well_formed, which names the pattern
+patterns / \p{Kirat_Rai} isn't a script RE2 lists, so the pattern is written wrong / fails $well_formed, which names the pattern
+patterns / \p{greek} isn't a name RE2 lists, which writes Greek, so the pattern is written wrong / fails $well_formed, which names the pattern
+patterns / \p{sc=Greek} isn't a name RE2 lists, so the pattern is written wrong / fails $well_formed, which names the pattern
+patterns / \u{41} isn't RE2 syntax, so the pattern is written wrong / fails $well_formed on "A"
+patterns / \u{41} isn't RE2 syntax, so the pattern is written wrong / fails $well_formed on "B"
+patterns / a [ inside a class is a character, and the class ends at the first ], as RE2 reads it / fails as value on b, because there is no nested class to intersect
+patterns / a class with && in it reads && as two characters, as RE2 does / passes on &
+patterns / a class with && in it reads && as two characters, as RE2 does / passes on a letter outside b, because && doesn't take the intersection
+patterns / a class with -- in it reads the second - as the start of a range, as RE2 does / passes on b, because -- doesn't take the difference
+patterns / a flag may be written twice / passes on A
+patterns / a group name may start with a digit / passes on x
+patterns / a surrogate written as a hex code is valid and matches no text / passes on any text
+patterns / an octal escape of three digits is one character / fails as value on B
+patterns / an octal escape of three digits is one character / passes on A, which \101 is
+patterns / does not match with a [ inside a class, read as RE2 reads it / passes on c, because the pattern needs a ] after the class
+patterns / the surrogate category Cs is valid and matches no text / fails as value on any text
 requirements / a child subject of the whole input when it is a list / reads the child under each item, though the items aren't all of one type
 requirements / a from line that is named by a param and then picks a position, with the param as text / fails min_subjects as unusable because a position needs a list, so the old reading of a text param no longer finds a subject
 requirements / a from line that is the input named by a param, at a list, without every / fails min_subjects as unusable and lists the read as $input named by the key, after the count
