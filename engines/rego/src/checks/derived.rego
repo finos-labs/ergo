@@ -383,14 +383,18 @@ _tally_keep_states(subj, kside, lw) := (_tally_alone_states(subj, kside, lw) | _
 _whose_root_key_states(side) := {_key_state(x[1]) | some c in side.whose; some x in _root_keys_unread(c)}
 
 _root_keys_unread(c) := array.concat(
-	[[_ns_text(step), v] |
+	[_name_key_unread(step) |
 		some step in sort({x | walk(c, [_, x]); _name_step(x)})
-		v := _ns_value(step)
-		v != _absent
-		not is_string(v)
+		step.named_by in object.keys(_ns_names)
+		_ns_state(step) != "value"
 	],
 	_subject_keys_unread(c),
 )
+
+_name_key_unread(step) := [_fk_stop_text(f, s.at), s.value] if {
+	f := _ns_field(step)
+	s := _fk_stop(_ns_names, f)
+} else := [_ns_text(step), _ns_value(step)]
 
 _subject_keys_unread(c) := [_subject_key_unread(step, _fb({}, step)) |
 	some step in sort({x | walk(c, [_, x]); _field_step(x); _from_root(x)})
