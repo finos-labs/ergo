@@ -546,3 +546,11 @@ test_a_value_that_a_time_comparison_cant_use_is_unusable_though_a_time_check_say
 	row := {"passed": false, "cause": "unusable", "message": kind.message, "inputs": kind.inputs, "failures": [kind, compare]}
 	[[i.name, i.outcome] | some i in ergo._said_outcomes(row).inputs] == [["due", "unusable"]]
 }
+
+test_a_for_lines_key_from_the_subject_that_cant_be_read_is_the_keys_own_problem if {
+	check := {"items": [{"path": ["values", {"named_by_field": "cfg", "steps": ["key"]}]}]}
+	ergo._for_field_key_texts({"ergo/subj": {"cfg": {}}}, check) == ["cfg.key is missing"]
+	ergo._for_field_key_texts({"ergo/subj": {"cfg": {"key": 3}}}, check) == ["cfg.key is 3, which isn't text"]
+	ergo._for_field_key_texts({"ergo/subj": {"cfg": {"key": "k1"}}}, check) == []
+	ergo._for_field_key_texts({"ergo/subj": {}}, {"items": [{"path": ["values", {"named_by_field": "key"}]}]}) == ["key is missing"]
+}
