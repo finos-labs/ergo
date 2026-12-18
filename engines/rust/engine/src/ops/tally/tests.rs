@@ -1510,6 +1510,40 @@ fn a_part_key_in_a_whose_is_read_before_any_item_so_it_fails_on_an_empty_list() 
     }
 }
 
+#[test]
+fn a_root_of_a_whose_read_through_a_part_key_is_listed_with_the_key_after_the_list() {
+    let input = json!({"things": [{"id": "t", "cfg": {"k": "a"}, "xs": [{"v": 1}, {"v": 5}]}]});
+    let params = json!({"m": {"a": 1}});
+    for sentence in [
+        "count of xs whose v equals $params.m named by kp.k is 1",
+        "count of xs.v that equals $params.m named by kp.k is 1",
+    ] {
+        let tree = s::parse_check(sentence).unwrap();
+        let check = crate::lower::lower_assertion(&tree.assertions[0], &part_kp()).unwrap();
+        let ctx = Ctx {
+            label: None,
+            item_by_item: false,
+            subject: Located {
+                value: &input["things"][0],
+                location: Location::input_root().key("things").index(0),
+            },
+            input: &input,
+            params: Some(&params),
+            aliases: BTreeMap::new(),
+        };
+        let names: Vec<String> = crate::ops::run(&check, &ctx)
+            .inputs
+            .into_iter()
+            .map(|input| input.name)
+            .collect();
+        assert_eq!(
+            names[2..],
+            ["$params.m named by kp.k", "kp.k"],
+            "{sentence}"
+        );
+    }
+}
+
 fn rows_with_own_x() -> Value {
     let item = |n: u64, v: u64| json!({"n": n, "v": v, "x": {"z": [1, 1, 1]}});
     json!({"things": [{"id": "t", "p": {"z": [1]}, "xs": [item(1, 1), item(1, 1), item(3, 5)]}]})
