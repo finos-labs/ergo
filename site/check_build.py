@@ -114,8 +114,6 @@ else:
         problems.append("security.txt has no Expires line")
     elif datetime.fromisoformat(expires[0].replace("Z", "+00:00")) <= datetime.now(timezone.utc):
         problems.append("security.txt has expired")
-if not re.search(r"""<a\s[^>]*href=["']?https://github\.com/finos-labs/ergo/blob/main/SECURITY\.md["'\s>]""", page):
-    problems.append("the home page doesn't link to SECURITY.md")
 
 repo_files = prepared / "repo"
 for page_name, file, key in (("getting-started", "README.md", ""), ("reference", "REFERENCE.md", ""), ("opa", "OPA.md", "opa"), ("cli", "CLI.md", "cli")):

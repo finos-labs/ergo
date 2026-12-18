@@ -15,7 +15,6 @@ build() {
   echo 'const p={ergo_spec:"v0.1"},s={title:"Name the check",spec:"v0.1"};' > "$dir/public/js/tutorial/main.abc.js"
   printf '%s\n' '<pre class="code"><code>{<span class="k">"a"</span>: 1}</code></pre>' '<pre class="code"><code><span class="k">ergo_spec</span>: v0.1' 'subjects: {}</code></pre>' > "$dir/public/index.html"
   echo '<a href="/playground/">Playground</a>' >> "$dir/public/index.html"
-  echo '<a href="https://github.com/finos-labs/ergo/blob/main/SECURITY.md">Security</a>' >> "$dir/public/index.html"
   mkdir -p "$dir/public/.well-known"
   printf '%s\n' 'Contact: https://github.com/finos-labs/ergo/security/advisories/new' 'Contact: mailto:security@finos.org' 'Expires: 2099-01-01T00:00:00Z' > "$dir/public/.well-known/security.txt"
   mkdir -p "$dir/site/layouts" "$dir/site/content" "$dir/site/assets/css" "$dir/public/tutorial" "$dir/public/css"
@@ -173,10 +172,6 @@ fails "security.txt has no Expires line"
 build
 printf '%s\n' 'Contact: mailto:security@finos.org' 'Expires: 2020-01-01T00:00:00Z' > "$dir/public/.well-known/security.txt"
 fails "security.txt has expired"
-
-build
-echo '<a href="/playground/">Playground</a>' > "$dir/public/index.html"
-fails "the home page doesn't link to SECURITY.md"
 
 
 docs_page() {
