@@ -844,3 +844,11 @@ test_a_key_read_from_an_input_that_is_a_list_is_listed_as_not_an_object_whatever
 	path := ["$$input", 0, "m", {"ref": ["$$input", "k"]}]
 	ergo._key_flaw_entries(path) == [{"name": "$input.k", "value": null, "locations": [""], "outcome": "not_an_object"}] with data.ergo_document as [{"k": "x"}]
 }
+
+test_a_from_line_says_its_key_from_a_parents_name_when_it_cant_be_read if {
+	req := {"subject": "test"}
+	ergo._m_from_parent_key_texts(req) == ["pr.a.b is missing"] with data.ergo_parent as {"pr": {"a": {}}} with ergo._from_of as parent_key_from
+	ergo._m_from_parent_key_texts(req) == ["pr.a.b is 3, which isn't text"] with data.ergo_parent as {"pr": {"a": {"b": 3}}} with ergo._from_of as parent_key_from
+	ergo._m_from_parent_key_texts(req) == ["pr.a is 3, which isn't an object"] with data.ergo_parent as {"pr": {"a": 3}} with ergo._from_of as parent_key_from
+	ergo._m_from_parent_key_texts(req) == [] with data.ergo_parent as {"pr": {"a": {"b": "x"}}} with ergo._from_of as parent_key_from
+}

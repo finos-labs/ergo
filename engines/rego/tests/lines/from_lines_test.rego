@@ -274,3 +274,10 @@ test_a_from_lines_key_from_a_parents_name_that_cant_be_read_makes_the_from_line_
 	ergo._from_unreadable(req) with data.ergo_parent as {"pr": {"a": {"b": 3}}} with ergo._from_of as parent_key_from
 	not ergo._from_unreadable(req) with data.ergo_parent as {"pr": {"a": {"b": "x"}}} with ergo._from_of as parent_key_from
 }
+
+test_a_from_lines_key_from_a_parents_name_is_a_field_key_said_with_the_parents_name if {
+	f := ergo._parent_key_field({"named_by": "pr", "steps": ["a", "b"]})
+	ergo._fk_text(f) == "pr.a.b"
+	ergo._fk_get({"a": {"b": "x"}}, f, null) == "x"
+	ergo._fk_stop_text(f, 1) == "pr.a"
+}
