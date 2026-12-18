@@ -709,55 +709,7 @@ _p_aliases(req, parts) := {alias | some alias, _ in object.get(parts.effective, 
 
 _p_aliases(req, _) := set() if not is_string(object.get(req, "subject", null))
 
-_p_named_by_problems(lines, ftext, aliases, subject) := _p_part_key_problems(lines, ftext, aliases, subject) | _p_long_key_problems(lines, ftext, subject)
-
-_p_long_key_problems(lines, ftext, subject) := {_p_long_key_text(ref) |
-	some line in lines
-	_p_may_hold_a_key(line)
-	some ref in _p_long_keys(_sentence(line), subject)
-} | {concat("", ["for: ", _p_long_key_text(ref)]) |
-	_p_may_hold_a_key(ftext)
-	tree := _for_line(ftext)
-	some ref in _p_long_keys(tree, subject)
-	not _p_key_at_unknown_alias(tree, ref)
-}
-
-_p_key_at_unknown_alias(tree, ref) if {
-	some i, item in tree.items
-	walk(item, [_, node])
-	_s_named_by_step(node)
-	node.named_by == ref
-	some j, later in tree.items
-	j >= i
-	later.as == ref.steps[0]
-}
-
-_p_may_hold_a_key(text) if {
-	is_string(text)
-	contains(text, "named ")
-}
-
-_p_may_hold_a_key(text) if {
-	is_string(text)
-	contains(text, "[")
-}
-
-_p_long_keys(tree, subject) := {ref |
-	walk(tree, [at, node])
-	_s_named_by_step(node)
-	not "named_by" in at
-	ref := node.named_by
-	not "start" in object.keys(ref)
-	_p_long_key(ref, subject, _p_clause(at))
-	not _p_later_alias_key(tree, at, ref)
-}
-
-_p_later_alias_key(tree, at, ref) if {
-	at[0] == "items"
-	at[1] == 1
-	_s_later_lookup(tree.items)
-	ref.steps[0] == tree.items[0].as
-}
+_p_named_by_problems(lines, ftext, aliases, subject) := _p_part_key_problems(lines, ftext, aliases, subject)
 
 _p_long_key(ref, subject, _) if {
 	count(ref.steps) > 1
@@ -816,22 +768,14 @@ _p_part_key_problems(lines, ftext, aliases, subject) := {_p_named_by_message(ref
 	ref := object.get(node, "named_by", {"start": ""})
 	not "start" in object.keys(ref)
 	ref.steps[0] in aliases
-	not _p_subject_keyed(at, ref, subject)
-	not _p_long_key(ref, subject, _p_clause(at))
+	_p_key_reads_whole(at, ref, subject)
 }
 
-_p_subject_keyed(at, ref, subject) if {
+_p_key_reads_whole(_, ref, _) if count(ref.steps) == 1
+
+_p_key_reads_whole(at, ref, subject) if {
 	ref.steps[0] == subject
-	_p_in_clause(at)
-	count(ref.steps) == 2
-	_p_one_key_step(ref.steps[1])
-}
-
-_p_one_key_step(step) if is_string(step)
-
-_p_one_key_step(step) if {
-	is_object(step)
-	is_number(object.get(step, "index", null))
+	not _p_in_clause(at)
 }
 
 _p_in_clause(at) if "where" in at
