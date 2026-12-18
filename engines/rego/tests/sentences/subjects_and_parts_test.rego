@@ -312,3 +312,9 @@ test_a_key_that_starts_at_the_subjects_own_name_in_its_from_lines_condition_read
 	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "thing", "steps": ["z"]}]}, pc, "i").right == ["m", {"named_by_field": "\u0003thing\u0003z", "steps": []}]
 	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["m", {"named_by_field": "thing", "steps": ["z"]}], "right": 1}, pc, "i").left == ["m", {"named_by_field": "\u0003thing\u0003z", "steps": []}]
 }
+
+test_a_key_of_more_than_one_name_from_the_parents_name_in_a_from_line_reads_the_parent if {
+	subjects := {"pr": {"from": "prs", "identified_by": "id"}, "test": {"from": "every pr.tests named by pr.a.b", "identified_by": "id"}}
+	ergo._s_source("test", ergo._from_line("every pr.tests named by pr.a.b"), subjects, {}).from == ["tests", {"named_by": "pr", "steps": ["a", "b"]}]
+	ergo._s_source("test", ergo._from_line("every pr.tests named by k.z"), subjects, {}).from == ["tests", {"named_by_field": "k", "steps": ["z"]}]
+}

@@ -256,3 +256,12 @@ test_a_path_that_reads_a_part_only_in_its_key_is_not_tagged_with_the_part if {
 	ergo._part_keyed_names({"op": "equals", "path": ["obj", seg], "value": 1}) == {"obj named by kp.x"}
 	ergo._part_keyed_names({"op": "equals", "path": [ergo._p_marker("kp", 2, null, false), "cfg", "k", "m", seg], "value": 1}) == set()
 }
+
+test_a_from_lines_key_from_a_parents_name_reads_the_parent if {
+	req := {"from": ["tests", {"named_by": "pr", "steps": ["a", "b"]}]}
+	ergo._from_keys(req) == ["tests", "x"] with data.ergo_parent as {"pr": {"a": {"b": "x"}}}
+	not ergo._from_keys(req) with data.ergo_parent as {"pr": {"a": {}}}
+	ergo._from_cause({"tests": {}}, req) == "absent" with data.ergo_parent as {"pr": {"a": {}}}
+	ergo._from_cause({"tests": {}}, req) == "unusable" with data.ergo_parent as {"pr": {"a": {"b": 3}}}
+	ergo._from_cause({"tests": {}}, req) == "null" with data.ergo_parent as {"pr": {"a": null}}
+}
