@@ -1659,12 +1659,12 @@ _for_key_fields(check) := (({_key_field(seg) |
 	some item in check.items
 	some seg in item.path
 	_field_step(seg)
-} | {f | some c in check.checks; some f in _key_fields(c)}) | {_fk(seg) |
+} | {f | some c in check.checks; some f in _key_fields(c)}) | {_fk_said(seg) |
 	some c in check.checks
 	contains(json.marshal(c), "\\u0003")
 	walk(c, [_, seg])
 	_subject_keyed_step(seg)
-}) | {_fk(seg) |
+}) | {_fk_said(seg) |
 	some c in check.checks
 	_walks(c)
 	walk(c.check, [_, seg])

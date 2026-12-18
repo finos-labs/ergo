@@ -141,7 +141,7 @@ _markable(i) if {
 	not is_string(i.value)
 }
 
-_subject_key_names(check) := {_fk(seg) | walk(check, [_, seg]); _field_step(seg); _from_root(seg)}
+_subject_key_names(check) := {_fk_said(seg) | walk(check, [_, seg]); _field_step(seg); _from_root(seg)}
 
 _may_hold_subject_keys(check) if {
 	is_string(check.expression)

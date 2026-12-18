@@ -799,7 +799,7 @@ _for_keyed_path(_, p) if _alias_start(p)
 
 _for_keyed_path(at, _) if at[count(at) - 1] in _tally_forms
 
-_for_root_key(step) := [_root_marker, _fk(step)] if {
+_for_root_key(step) := array.concat([_root_marker], _fk_names_read(step)) if {
 	_field_step(step)
 	step.root == true
 }
