@@ -132,7 +132,8 @@ _later_lookup_inputs(looked, path) := array.concat(
 	keys,
 ) if {
 	subj := object.get(looked.names, "ergo/subject", null)
-	keys := array.concat(_lookup_key_inputs(path), [_later_key_input(subj, kp) | some seg in path; kp := _alias_key_path(seg)]) with input as {"ergo/names": looked.names}
+	fields := [object.union(i, {"outcome": _lookup_field_outcome(subj, i.name)}) | some i in _lookup_field_inputs(subj, path)]
+	keys := array.concat(array.concat(_lookup_key_inputs(path), fields), [_later_key_input(subj, kp) | some seg in path; kp := _alias_key_path(seg)]) with input as {"ergo/names": looked.names}
 }
 
 _later_key_input(subj, kp) := {"name": _m_aliased(i.name), "value": i.value, "locations": i.locations, "outcome": _later_key_outcome(subj, kp)} if i := _path_input(subj, kp)

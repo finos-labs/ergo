@@ -116,7 +116,7 @@ test_a_later_lookup_that_fails_lists_a_key_from_the_params_as_a_first_lookup_doe
 test_a_later_lookup_that_fails_lists_a_key_that_is_a_field_of_the_subject_as_the_rule_says if {
 	path := ergo._s_written_check({"for": "every findings as f, f.refs named by pick as r", "assert": "r.v is 1"}).later.path
 	names := object.union(ergo._bound({}, "f", {"refs": {}}, "/f/0"), {"ergo/subject": {"pick": 3}})
-	read := object.union(ergo._lookup_read({}, path), {"name": "L"}) with input as {"ergo/names": names}
+	read := object.union(ergo._lookup_read({"pick": 3}, path), {"name": "L"}) with input as {"ergo/names": names}
 	ins := ergo._later_lookup_inputs({"read": read, "names": names}, path)
 	[[i.name, i.value, i.outcome] | some i in ins] == [["L", null, "unusable"], ["pick", 3, "unusable"]]
 }
