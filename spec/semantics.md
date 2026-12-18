@@ -1653,6 +1653,8 @@ Follows from:
 
 `\D`, `\W`, `\S` and `\B` are the opposites. `(?i)` still folds case as RE2 does, so with it `\w` also matches a character outside ASCII whose case folds to one it holds, like the long s.
 
+Only what that page gives is valid, so a form it doesn't give or marks NOT SUPPORTED, like `\u{41}` or `\p{^Greek}`, MUST make the pattern invalid, a name after `\p` or `\P` MUST be a general category or a script it lists, written as there, and `&&`, `--`, `~~` and a `[` inside a class are plain characters, as RE2 reads them.
+
 Follows from:
 
 - [sentence.phrase.matches](syntax.md#phrases): a pattern written in the sentence that isn't valid is written wrong.
