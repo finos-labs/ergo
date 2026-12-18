@@ -1814,7 +1814,7 @@
         ]
       },
       {
-        "description": "fails as value, and says the key, when the entry it names is 2",
+        "description": "fails as value, and says the value it compared, when the entry it names is 2",
         "rules": [
           "sentence.path.dynamic",
           "sentence.path.dynamic.end",
