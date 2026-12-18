@@ -20922,6 +20922,54 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "$params.envs named by env as e, e.hosts named by host as h",
+        "$params.envs named by env as e, e.hosts named by host as h",
+        &[],
+        &[],
+    ),
+    (
+        "every findings as f, cfg named by f.k as r",
+        "every findings as f, cfg named by f.k as r",
+        &[],
+        &[],
+    ),
+    (
+        "every findings as f, f.refs named by $input.which as r",
+        "every findings as f, f.refs named by $input.which as r",
+        &[],
+        &[],
+    ),
+    (
+        "every findings as f, f.refs named by $params.which as r",
+        "every findings as f, f.refs named by $params.which as r",
+        &[],
+        &[],
+    ),
+    (
+        "every findings as f, f.refs named by f.k as r",
+        "every findings as f, f.refs named by f.k as r",
+        &[],
+        &[],
+    ),
+    (
+        "every findings whose kept is true as f, f.refs named by f.k as r",
+        "every findings whose kept is true as f, f.refs named by f.k as r",
+        &[],
+        &[],
+    ),
+    (
+        "every findings, if any, as f, f.refs named by f.k as r",
+        "every findings, if any, as f, f.refs named by f.k as r",
+        &[],
+        &[],
+    ),
+    (
+        "some findings as f, f.refs named by f.k as r",
+        "some findings as f, f.refs named by f.k as r",
+        &[],
+        &[],
+    ),
 ];
 
 pub const FOR_ERRORS: &[(&str, &[&str])] = &[

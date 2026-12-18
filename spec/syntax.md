@@ -1292,6 +1292,13 @@ Follows from:
 
 Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 
+**[sentence.for.lookup.later]** The second item of a `for` line MAY be a lookup, whatever the first item is, a lookup included. Its path MAY start at the first item's alias, like `s.attestations named by $params.b as att`, or at `$params`, `$input`, a field of the subject or a part's alias, and its key MAY be read from the first item's alias or from any of those, as [sentence.path.dynamic.first](#paths) says. Nothing follows the key ([sentence.path.dynamic.end](#paths)), so no field of the value is written after it: the alias is. A lookup MUST NOT be the second item when it reads an alias given after it, as [sentence.for.line](#the-for-line) says for any item, and a third item stays refused.
+
+Follows from:
+
+- [sentence.for.lookup](#the-for-line): the item and what it must not hold.
+- [for.lookup.later](semantics.md#for): what a lookup after the first item reads and how it fails.
+
 **[sentence.for.comma]** On a `for` line, a `, ` followed by `every`, `some` or a position MUST start the next item, because a value can't start with one of them, so a `, ` between values MUST NOT end an item.
 
 **[sentence.for.assert]** A check with a `for` line MAY have several assertions, in a list under `assert` or joined with `and`, and they MUST be tried together for the items of the line.

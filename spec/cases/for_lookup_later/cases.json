@@ -1,0 +1,3243 @@
+[
+  {
+    "description": "a lookup after the first item whose path starts at the alias of the first item and whose key is a field of that item",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every findings as f, f.refs named by f.k as r",
+              "assert": "r.v is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "passes when the entry each finding's own key names, read in the finding's own refs, has v 1",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "sentence.for.line",
+          "for.walk",
+          "for.pass",
+          "for.inputs",
+          "for.inputs.lists"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "n": "x",
+                  "refs": {
+                    "a": {
+                      "v": 1
+                    },
+                    "b": {
+                      "v": 9
+                    }
+                  },
+                  "k": "a"
+                },
+                {
+                  "n": "y",
+                  "refs": {
+                    "a": {
+                      "v": 7
+                    },
+                    "b": {
+                      "v": 1
+                    }
+                  },
+                  "k": "b"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "findings[]",
+                "value": [
+                  {
+                    "n": "x",
+                    "refs": {
+                      "a": {
+                        "v": 1
+                      },
+                      "b": {
+                        "v": 9
+                      }
+                    },
+                    "k": "a"
+                  },
+                  {
+                    "n": "y",
+                    "refs": {
+                      "a": {
+                        "v": 7
+                      },
+                      "b": {
+                        "v": 1
+                      }
+                    },
+                    "k": "b"
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0",
+                  "/things/0/findings/1"
+                ]
+              },
+              {
+                "name": "f.refs named by f.k",
+                "value": [
+                  {
+                    "v": 1
+                  },
+                  {
+                    "v": 1
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0/refs/a",
+                  "/things/0/findings/1/refs/b"
+                ]
+              }
+            ],
+            "message": "",
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value for the finding whose own entry has v 2, and names that finding and r.v, not the other",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "for.failed_items",
+          "for.try",
+          "message.value"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "n": "x",
+                  "refs": {
+                    "a": {
+                      "v": 1
+                    }
+                  },
+                  "k": "a"
+                },
+                {
+                  "n": "y",
+                  "refs": {
+                    "b": {
+                      "v": 2
+                    }
+                  },
+                  "k": "b"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": "x",
+                    "refs": {
+                      "a": {
+                        "v": 1
+                      }
+                    },
+                    "k": "a"
+                  },
+                  {
+                    "n": "y",
+                    "refs": {
+                      "b": {
+                        "v": 2
+                      }
+                    },
+                    "k": "b"
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0",
+                  "/things/0/findings/1"
+                ]
+              },
+              {
+                "name": "f.refs named by f.k",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "v": 1
+                  },
+                  {
+                    "v": 2
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0/refs/a",
+                  "/things/0/findings/1/refs/b"
+                ]
+              }
+            ],
+            "message": "item 2 of findings: r.v is 2",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "name": "r.v",
+                        "outcome": "usable",
+                        "value": 2,
+                        "locations": [
+                          "/things/0/findings/1/refs/b/v"
+                        ]
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/findings/1"
+                    ],
+                    "message": "r.v is 2",
+                    "name": "item 2 of findings",
+                    "value": {
+                      "n": "y",
+                      "refs": {
+                        "b": {
+                          "v": 2
+                        }
+                      },
+                      "k": "b"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert"
+                ],
+                "message": "",
+                "name": "r.v is 1"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "names every finding that fails, in list order, each with the v of its own entry",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "for.failed_items",
+          "for.try",
+          "message.value",
+          "problems.all_said",
+          "problems.item_order"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "n": "x",
+                  "refs": {
+                    "a": {
+                      "v": 3
+                    }
+                  },
+                  "k": "a"
+                },
+                {
+                  "n": "y",
+                  "refs": {
+                    "b": {
+                      "v": 2
+                    }
+                  },
+                  "k": "b"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": "x",
+                    "refs": {
+                      "a": {
+                        "v": 3
+                      }
+                    },
+                    "k": "a"
+                  },
+                  {
+                    "n": "y",
+                    "refs": {
+                      "b": {
+                        "v": 2
+                      }
+                    },
+                    "k": "b"
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0",
+                  "/things/0/findings/1"
+                ]
+              },
+              {
+                "name": "f.refs named by f.k",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "v": 3
+                  },
+                  {
+                    "v": 2
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0/refs/a",
+                  "/things/0/findings/1/refs/b"
+                ]
+              }
+            ],
+            "message": "item 1 of findings: r.v is 3; item 2 of findings: r.v is 2",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "name": "r.v",
+                        "outcome": "usable",
+                        "value": 3,
+                        "locations": [
+                          "/things/0/findings/0/refs/a/v"
+                        ]
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/findings/0"
+                    ],
+                    "message": "r.v is 3",
+                    "name": "item 1 of findings",
+                    "value": {
+                      "n": "x",
+                      "refs": {
+                        "a": {
+                          "v": 3
+                        }
+                      },
+                      "k": "a"
+                    }
+                  },
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "name": "r.v",
+                        "outcome": "usable",
+                        "value": 2,
+                        "locations": [
+                          "/things/0/findings/1/refs/b/v"
+                        ]
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/findings/1"
+                    ],
+                    "message": "r.v is 2",
+                    "name": "item 2 of findings",
+                    "value": {
+                      "n": "y",
+                      "refs": {
+                        "b": {
+                          "v": 2
+                        }
+                      },
+                      "k": "b"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert"
+                ],
+                "message": "",
+                "name": "r.v is 1"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the refs of the finding has no entry for its key, and names the lookup and the key",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "path.ref_step",
+          "path.absent",
+          "for.lookup.failures",
+          "for.failed_items"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "n": "x",
+                  "refs": {
+                    "b": {
+                      "v": 1
+                    }
+                  },
+                  "k": "a"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": "x",
+                    "refs": {
+                      "b": {
+                        "v": 1
+                      }
+                    },
+                    "k": "a"
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0"
+                ]
+              },
+              {
+                "name": "f.refs named by f.k",
+                "outcome": "absent",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0/refs"
+                ]
+              }
+            ],
+            "message": "item 1 of findings: f.refs named by f.k is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "name": "f.refs named by f.k",
+                    "outcome": "absent",
+                    "value": null,
+                    "locations": [
+                      "/things/0/findings/0/refs"
+                    ]
+                  },
+                  {
+                    "name": "f.k",
+                    "outcome": "usable",
+                    "value": "a",
+                    "locations": [
+                      "/things/0/findings/0/k"
+                    ]
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "message": "f.refs named by f.k is missing",
+                "name": "item 1 of findings",
+                "value": {
+                  "n": "x",
+                  "refs": {
+                    "b": {
+                      "v": 1
+                    }
+                  },
+                  "k": "a"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the key of the finding is missing, and a lookup never finds something by default",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "path.ref_step",
+          "path.absent",
+          "for.lookup.failures",
+          "for.named_by"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "n": "x",
+                  "refs": {
+                    "a": {
+                      "v": 1
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": "x",
+                    "refs": {
+                      "a": {
+                        "v": 1
+                      }
+                    }
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0"
+                ]
+              },
+              {
+                "name": "f.refs named by f.k",
+                "outcome": "absent",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0/refs"
+                ]
+              }
+            ],
+            "message": "item 1 of findings: f.k is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "name": "f.refs named by f.k",
+                    "outcome": "absent",
+                    "value": null,
+                    "locations": [
+                      "/things/0/findings/0/refs"
+                    ]
+                  },
+                  {
+                    "name": "f.k",
+                    "outcome": "absent",
+                    "value": null,
+                    "locations": [
+                      "/things/0/findings/0"
+                    ]
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "message": "f.k is missing",
+                "name": "item 1 of findings",
+                "value": {
+                  "n": "x",
+                  "refs": {
+                    "a": {
+                      "v": 1
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "fails as null when the key of the finding is null",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "path.ref_step",
+          "path.null",
+          "for.lookup.failures",
+          "for.named_by"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "n": "x",
+                  "refs": {
+                    "a": {
+                      "v": 1
+                    }
+                  },
+                  "k": null
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": "x",
+                    "refs": {
+                      "a": {
+                        "v": 1
+                      }
+                    },
+                    "k": null
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0"
+                ]
+              },
+              {
+                "name": "f.refs named by f.k",
+                "outcome": "null",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0/refs"
+                ]
+              }
+            ],
+            "message": "item 1 of findings: f.k is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "name": "f.refs named by f.k",
+                    "outcome": "null",
+                    "value": null,
+                    "locations": [
+                      "/things/0/findings/0/refs"
+                    ]
+                  },
+                  {
+                    "name": "f.k",
+                    "outcome": "null",
+                    "value": null,
+                    "locations": [
+                      "/things/0/findings/0/k"
+                    ]
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "message": "f.k is null",
+                "name": "item 1 of findings",
+                "value": {
+                  "n": "x",
+                  "refs": {
+                    "a": {
+                      "v": 1
+                    }
+                  },
+                  "k": null
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable when the key of the finding is a number, which is never read as a position",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "path.ref_step",
+          "for.lookup.failures",
+          "for.named_by"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "n": "x",
+                  "refs": {
+                    "a": {
+                      "v": 1
+                    }
+                  },
+                  "k": 3
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": "x",
+                    "refs": {
+                      "a": {
+                        "v": 1
+                      }
+                    },
+                    "k": 3
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0"
+                ]
+              },
+              {
+                "name": "f.refs named by f.k",
+                "outcome": "unusable",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0/refs"
+                ]
+              }
+            ],
+            "message": "item 1 of findings: f.k is 3, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "name": "f.refs named by f.k",
+                    "outcome": "unusable",
+                    "value": null,
+                    "locations": [
+                      "/things/0/findings/0/refs"
+                    ]
+                  },
+                  {
+                    "name": "f.k",
+                    "outcome": "unusable",
+                    "value": 3,
+                    "locations": [
+                      "/things/0/findings/0/k"
+                    ]
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "message": "f.k is 3, which isn't text",
+                "name": "item 1 of findings",
+                "value": {
+                  "n": "x",
+                  "refs": {
+                    "a": {
+                      "v": 1
+                    }
+                  },
+                  "k": 3
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable when the key of the finding is a list",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "path.ref_step",
+          "for.lookup.failures",
+          "for.named_by"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "n": "x",
+                  "refs": {
+                    "a": {
+                      "v": 1
+                    }
+                  },
+                  "k": [
+                    "a"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": "x",
+                    "refs": {
+                      "a": {
+                        "v": 1
+                      }
+                    },
+                    "k": [
+                      "a"
+                    ]
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0"
+                ]
+              },
+              {
+                "name": "f.refs named by f.k",
+                "outcome": "unusable",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0/refs"
+                ]
+              }
+            ],
+            "message": "item 1 of findings: f.k is [\"a\"], which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "name": "f.refs named by f.k",
+                    "outcome": "unusable",
+                    "value": null,
+                    "locations": [
+                      "/things/0/findings/0/refs"
+                    ]
+                  },
+                  {
+                    "name": "f.k",
+                    "outcome": "unusable",
+                    "value": [
+                      "a"
+                    ],
+                    "locations": [
+                      "/things/0/findings/0/k"
+                    ]
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "message": "f.k is [\"a\"], which isn't text",
+                "name": "item 1 of findings",
+                "value": {
+                  "n": "x",
+                  "refs": {
+                    "a": {
+                      "v": 1
+                    }
+                  },
+                  "k": [
+                    "a"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the finding has no refs, so the lookup has nothing to read its key in",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "path.ref_step",
+          "path.absent",
+          "for.lookup.failures"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "n": "x",
+                  "k": "a"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": "x",
+                    "k": "a"
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0"
+                ]
+              },
+              {
+                "name": "f.refs named by f.k",
+                "outcome": "absent",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0"
+                ]
+              }
+            ],
+            "message": "item 1 of findings: f.refs is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "name": "f.refs named by f.k",
+                    "outcome": "absent",
+                    "value": null,
+                    "locations": [
+                      "/things/0/findings/0"
+                    ]
+                  },
+                  {
+                    "name": "f.k",
+                    "outcome": "usable",
+                    "value": "a",
+                    "locations": [
+                      "/things/0/findings/0/k"
+                    ]
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "message": "f.refs is missing",
+                "name": "item 1 of findings",
+                "value": {
+                  "n": "x",
+                  "k": "a"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "fails as null when the refs of the finding is null",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "path.ref_step",
+          "path.null",
+          "for.lookup.failures"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "n": "x",
+                  "k": "a",
+                  "refs": null
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": "x",
+                    "k": "a",
+                    "refs": null
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0"
+                ]
+              },
+              {
+                "name": "f.refs named by f.k",
+                "outcome": "null",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0/refs"
+                ]
+              }
+            ],
+            "message": "item 1 of findings: f.refs is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "name": "f.refs named by f.k",
+                    "outcome": "null",
+                    "value": null,
+                    "locations": [
+                      "/things/0/findings/0/refs"
+                    ]
+                  },
+                  {
+                    "name": "f.k",
+                    "outcome": "usable",
+                    "value": "a",
+                    "locations": [
+                      "/things/0/findings/0/k"
+                    ]
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "message": "f.refs is null",
+                "name": "item 1 of findings",
+                "value": {
+                  "n": "x",
+                  "k": "a",
+                  "refs": null
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "fails as not_an_object when the refs of the finding is text, which can't take a key",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "path.ref_step",
+          "path.not_an_object",
+          "for.lookup.failures"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "n": "x",
+                  "k": "a",
+                  "refs": "s"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": "x",
+                    "k": "a",
+                    "refs": "s"
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0"
+                ]
+              },
+              {
+                "name": "f.refs named by f.k",
+                "outcome": "not_an_object",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0/refs"
+                ]
+              }
+            ],
+            "message": "item 1 of findings: f.refs is \"s\", which isn't an object",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [
+                  {
+                    "name": "f.refs named by f.k",
+                    "outcome": "not_an_object",
+                    "value": null,
+                    "locations": [
+                      "/things/0/findings/0/refs"
+                    ]
+                  },
+                  {
+                    "name": "f.k",
+                    "outcome": "usable",
+                    "value": "a",
+                    "locations": [
+                      "/things/0/findings/0/k"
+                    ]
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "message": "f.refs is \"s\", which isn't an object",
+                "name": "item 1 of findings",
+                "value": {
+                  "n": "x",
+                  "k": "a",
+                  "refs": "s"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "fails as not_an_object when the refs of the finding is a list, and the key is never read as a position",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "path.ref_step",
+          "path.not_an_object",
+          "for.lookup.failures"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "n": "x",
+                  "k": "a",
+                  "refs": [
+                    1
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": "x",
+                    "k": "a",
+                    "refs": [
+                      1
+                    ]
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0"
+                ]
+              },
+              {
+                "name": "f.refs named by f.k",
+                "outcome": "not_an_object",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0/refs"
+                ]
+              }
+            ],
+            "message": "item 1 of findings: f.refs is [1], which isn't an object",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [
+                  {
+                    "name": "f.refs named by f.k",
+                    "outcome": "not_an_object",
+                    "value": null,
+                    "locations": [
+                      "/things/0/findings/0/refs"
+                    ]
+                  },
+                  {
+                    "name": "f.k",
+                    "outcome": "usable",
+                    "value": "a",
+                    "locations": [
+                      "/things/0/findings/0/k"
+                    ]
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "message": "f.refs is [1], which isn't an object",
+                "name": "item 1 of findings",
+                "value": {
+                  "n": "x",
+                  "k": "a",
+                  "refs": [
+                    1
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "names each finding whose lookup fails, even when two findings have the same name and the same key",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "path.absent",
+          "for.lookup.failures",
+          "for.failed_items",
+          "problems.all_said",
+          "problems.item_order"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "n": "x",
+                  "refs": {
+                    "b": {
+                      "v": 1
+                    }
+                  },
+                  "k": "a"
+                },
+                {
+                  "n": "x",
+                  "refs": {
+                    "b": {
+                      "v": 1
+                    }
+                  },
+                  "k": "a"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": "x",
+                    "refs": {
+                      "b": {
+                        "v": 1
+                      }
+                    },
+                    "k": "a"
+                  },
+                  {
+                    "n": "x",
+                    "refs": {
+                      "b": {
+                        "v": 1
+                      }
+                    },
+                    "k": "a"
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0",
+                  "/things/0/findings/1"
+                ]
+              },
+              {
+                "name": "f.refs named by f.k",
+                "outcome": "absent",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0/refs",
+                  "/things/0/findings/1/refs"
+                ]
+              }
+            ],
+            "message": "item 1 of findings: f.refs named by f.k is missing; item 2 of findings: f.refs named by f.k is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "name": "f.refs named by f.k",
+                    "outcome": "absent",
+                    "value": null,
+                    "locations": [
+                      "/things/0/findings/0/refs"
+                    ]
+                  },
+                  {
+                    "name": "f.k",
+                    "outcome": "usable",
+                    "value": "a",
+                    "locations": [
+                      "/things/0/findings/0/k"
+                    ]
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "message": "f.refs named by f.k is missing",
+                "name": "item 1 of findings",
+                "value": {
+                  "n": "x",
+                  "refs": {
+                    "b": {
+                      "v": 1
+                    }
+                  },
+                  "k": "a"
+                }
+              },
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "name": "f.refs named by f.k",
+                    "outcome": "absent",
+                    "value": null,
+                    "locations": [
+                      "/things/0/findings/1/refs"
+                    ]
+                  },
+                  {
+                    "name": "f.k",
+                    "outcome": "usable",
+                    "value": "a",
+                    "locations": [
+                      "/things/0/findings/1/k"
+                    ]
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/findings/1"
+                ],
+                "message": "f.refs named by f.k is missing",
+                "name": "item 2 of findings",
+                "value": {
+                  "n": "x",
+                  "refs": {
+                    "b": {
+                      "v": 1
+                    }
+                  },
+                  "k": "a"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "fails as value on an empty list, as an every does, and reads no lookup",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "sentence.for.fail",
+          "for.walk",
+          "for.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": [],
+                "locations": []
+              }
+            ],
+            "message": "findings is []",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "name": "findings",
+                    "outcome": "usable",
+                    "value": [],
+                    "locations": [
+                      "/things/0/findings"
+                    ]
+                  }
+                ],
+                "kind": "list",
+                "message": "findings is []",
+                "name": "findings"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a later lookup on a line with if any",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every findings, if any, as f, f.refs named by f.k as r",
+              "assert": "r.v is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "passes on an empty list because of if any, and reads no lookup",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "sentence.for.line",
+          "for.walk",
+          "for.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "findings[]",
+                "value": [],
+                "locations": []
+              }
+            ],
+            "message": "",
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "still fails a lookup that finds nothing when the list isn't empty, so if any never lets a missing entry pass",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "path.absent",
+          "for.lookup.failures"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "n": "x",
+                  "refs": {
+                    "b": {
+                      "v": 1
+                    }
+                  },
+                  "k": "a"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": "x",
+                    "refs": {
+                      "b": {
+                        "v": 1
+                      }
+                    },
+                    "k": "a"
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0"
+                ]
+              },
+              {
+                "name": "f.refs named by f.k",
+                "outcome": "absent",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0/refs"
+                ]
+              }
+            ],
+            "message": "item 1 of findings: f.refs named by f.k is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "name": "f.refs named by f.k",
+                    "outcome": "absent",
+                    "value": null,
+                    "locations": [
+                      "/things/0/findings/0/refs"
+                    ]
+                  },
+                  {
+                    "name": "f.k",
+                    "outcome": "usable",
+                    "value": "a",
+                    "locations": [
+                      "/things/0/findings/0/k"
+                    ]
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "message": "f.refs named by f.k is missing",
+                "name": "item 1 of findings",
+                "value": {
+                  "n": "x",
+                  "refs": {
+                    "b": {
+                      "v": 1
+                    }
+                  },
+                  "k": "a"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a later lookup on a line whose first item has a whose",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every findings whose kept is true as f, f.refs named by f.k as r",
+              "assert": "r.v is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "reads the lookup only for the findings the whose keeps, so a finding it drops with no refs doesn't fail",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "sentence.for.line",
+          "for.walk",
+          "for.pass",
+          "for.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "n": "x",
+                  "kept": false,
+                  "k": "a"
+                },
+                {
+                  "n": "y",
+                  "refs": {
+                    "a": {
+                      "v": 1
+                    }
+                  },
+                  "k": "a",
+                  "kept": true
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "findings[]",
+                "value": [
+                  {
+                    "n": "y",
+                    "refs": {
+                      "a": {
+                        "v": 1
+                      }
+                    },
+                    "k": "a",
+                    "kept": true
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/1"
+                ]
+              },
+              {
+                "name": "f.refs named by f.k",
+                "value": [
+                  {
+                    "v": 1
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/1/refs/a"
+                ]
+              }
+            ],
+            "message": "",
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent for a finding the whose keeps when it has no refs",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "sentence.for.line",
+          "path.absent",
+          "for.lookup.failures"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "n": "x",
+                  "kept": true,
+                  "k": "a"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": "x",
+                    "kept": true,
+                    "k": "a"
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0"
+                ]
+              },
+              {
+                "name": "f.refs named by f.k",
+                "outcome": "absent",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0"
+                ]
+              }
+            ],
+            "message": "item 1 of findings: f.refs is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "name": "f.refs named by f.k",
+                    "outcome": "absent",
+                    "value": null,
+                    "locations": [
+                      "/things/0/findings/0"
+                    ]
+                  },
+                  {
+                    "name": "f.k",
+                    "outcome": "usable",
+                    "value": "a",
+                    "locations": [
+                      "/things/0/findings/0/k"
+                    ]
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "message": "f.refs is missing",
+                "name": "item 1 of findings",
+                "value": {
+                  "n": "x",
+                  "kept": true,
+                  "k": "a"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a later lookup on a some line",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "some findings as f, f.refs named by f.k as r",
+              "assert": "r.v is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails when the lookup of one finding finds nothing, even when another finding would satisfy the some",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "sentence.for.line",
+          "path.absent",
+          "for.lookup.failures",
+          "for.failed_items",
+          "for.try"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "n": "x",
+                  "refs": {
+                    "b": {
+                      "v": 1
+                    }
+                  },
+                  "k": "a"
+                },
+                {
+                  "n": "y",
+                  "refs": {
+                    "a": {
+                      "v": 1
+                    }
+                  },
+                  "k": "a"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": "x",
+                    "refs": {
+                      "b": {
+                        "v": 1
+                      }
+                    },
+                    "k": "a"
+                  },
+                  {
+                    "n": "y",
+                    "refs": {
+                      "a": {
+                        "v": 1
+                      }
+                    },
+                    "k": "a"
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0",
+                  "/things/0/findings/1"
+                ]
+              },
+              {
+                "name": "f.refs named by f.k",
+                "outcome": "absent",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0/refs"
+                ]
+              }
+            ],
+            "message": "item 1 of findings: f.refs named by f.k is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "name": "f.refs named by f.k",
+                    "outcome": "absent",
+                    "value": null,
+                    "locations": [
+                      "/things/0/findings/0/refs"
+                    ]
+                  },
+                  {
+                    "name": "f.k",
+                    "outcome": "usable",
+                    "value": "a",
+                    "locations": [
+                      "/things/0/findings/0/k"
+                    ]
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "message": "f.refs named by f.k is missing",
+                "name": "item 1 of findings",
+                "value": {
+                  "n": "x",
+                  "refs": {
+                    "b": {
+                      "v": 1
+                    }
+                  },
+                  "k": "a"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a later lookup whose path starts at a part's alias",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id",
+          "has": {
+            "cfg": "cfg"
+          }
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every findings as f, cfg named by f.k as r",
+              "assert": "r.v is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "reads a path that starts at a part's alias for each finding, and passes when the entry its key names has v 1",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "sentence.path.part",
+          "sentence.for.line",
+          "for.pass",
+          "for.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "cfg": {
+                "a": {
+                  "v": 1
+                }
+              },
+              "findings": [
+                {
+                  "n": "x",
+                  "k": "a"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "findings[]",
+                "value": [
+                  {
+                    "n": "x",
+                    "k": "a"
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0"
+                ]
+              },
+              {
+                "name": "cfg named by f.k",
+                "value": [
+                  {
+                    "v": 1
+                  }
+                ],
+                "locations": [
+                  "/things/0/cfg/a"
+                ]
+              }
+            ],
+            "message": "",
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent for a finding when the part has no entry for its key, and names the lookup as written",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "sentence.path.part",
+          "path.absent",
+          "for.lookup.failures"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "cfg": {
+                "b": {
+                  "v": 1
+                }
+              },
+              "findings": [
+                {
+                  "n": "x",
+                  "k": "a"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": "x",
+                    "k": "a"
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0"
+                ]
+              },
+              {
+                "name": "cfg named by f.k",
+                "outcome": "absent",
+                "value": null,
+                "locations": [
+                  "/things/0/cfg"
+                ]
+              }
+            ],
+            "message": "item 1 of findings: cfg named by f.k is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "name": "cfg named by f.k",
+                    "outcome": "absent",
+                    "value": null,
+                    "locations": [
+                      "/things/0/cfg"
+                    ]
+                  },
+                  {
+                    "name": "f.k",
+                    "outcome": "usable",
+                    "value": "a",
+                    "locations": [
+                      "/things/0/findings/0/k"
+                    ]
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "message": "cfg named by f.k is missing",
+                "name": "item 1 of findings",
+                "value": {
+                  "n": "x",
+                  "k": "a"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a later lookup whose key is read from the params",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every findings as f, f.refs named by $params.which as r",
+              "assert": "r.v is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "reads a key from the params for each finding's own refs, and passes",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "sentence.for.line",
+          "for.pass",
+          "for.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "n": "x",
+                  "refs": {
+                    "a": {
+                      "v": 1
+                    }
+                  },
+                  "k": "z"
+                },
+                {
+                  "n": "y",
+                  "refs": {
+                    "a": {
+                      "v": 1
+                    }
+                  },
+                  "k": "z"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "findings[]",
+                "value": [
+                  {
+                    "n": "x",
+                    "refs": {
+                      "a": {
+                        "v": 1
+                      }
+                    },
+                    "k": "z"
+                  },
+                  {
+                    "n": "y",
+                    "refs": {
+                      "a": {
+                        "v": 1
+                      }
+                    },
+                    "k": "z"
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0",
+                  "/things/0/findings/1"
+                ]
+              },
+              {
+                "name": "f.refs named by $params.which",
+                "value": [
+                  {
+                    "v": 1
+                  },
+                  {
+                    "v": 1
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0/refs/a",
+                  "/things/0/findings/1/refs/a"
+                ]
+              }
+            ],
+            "message": "",
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value for the finding whose entry has v 2, and names that finding only",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "for.failed_items",
+          "message.value"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "n": "x",
+                  "refs": {
+                    "a": {
+                      "v": 1
+                    }
+                  },
+                  "k": "z"
+                },
+                {
+                  "n": "y",
+                  "refs": {
+                    "a": {
+                      "v": 2
+                    }
+                  },
+                  "k": "z"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": "x",
+                    "refs": {
+                      "a": {
+                        "v": 1
+                      }
+                    },
+                    "k": "z"
+                  },
+                  {
+                    "n": "y",
+                    "refs": {
+                      "a": {
+                        "v": 2
+                      }
+                    },
+                    "k": "z"
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0",
+                  "/things/0/findings/1"
+                ]
+              },
+              {
+                "name": "f.refs named by $params.which",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "v": 1
+                  },
+                  {
+                    "v": 2
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0/refs/a",
+                  "/things/0/findings/1/refs/a"
+                ]
+              }
+            ],
+            "message": "item 2 of findings: r.v is 2",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "name": "r.v",
+                        "outcome": "usable",
+                        "value": 2,
+                        "locations": [
+                          "/things/0/findings/1/refs/a/v"
+                        ]
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/findings/1"
+                    ],
+                    "message": "r.v is 2",
+                    "name": "item 2 of findings",
+                    "value": {
+                      "n": "y",
+                      "refs": {
+                        "a": {
+                          "v": 2
+                        }
+                      },
+                      "k": "z"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert"
+                ],
+                "message": "",
+                "name": "r.v is 1"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "params": {
+      "which": "a"
+    }
+  },
+  {
+    "description": "a later lookup whose key is read from the input",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every findings as f, f.refs named by $input.which as r",
+              "assert": "r.v is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "reads a key from the input for each finding's own refs, and passes",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "sentence.for.line",
+          "for.pass",
+          "for.inputs"
+        ],
+        "input": {
+          "which": "a",
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "n": "x",
+                  "refs": {
+                    "a": {
+                      "v": 1
+                    }
+                  },
+                  "k": "z"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "findings[]",
+                "value": [
+                  {
+                    "n": "x",
+                    "refs": {
+                      "a": {
+                        "v": 1
+                      }
+                    },
+                    "k": "z"
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0"
+                ]
+              },
+              {
+                "name": "f.refs named by $input.which",
+                "value": [
+                  {
+                    "v": 1
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0/refs/a"
+                ]
+              }
+            ],
+            "message": "",
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the input has no key, and the finding's own field named like it is never read",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "path.ref_step",
+          "path.absent",
+          "sentence.resolve.root",
+          "for.lookup.failures"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "n": "x",
+                  "refs": {
+                    "a": {
+                      "v": 1
+                    }
+                  },
+                  "k": "a",
+                  "which": "a"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": "x",
+                    "refs": {
+                      "a": {
+                        "v": 1
+                      }
+                    },
+                    "k": "a",
+                    "which": "a"
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0"
+                ]
+              },
+              {
+                "name": "f.refs named by $input.which",
+                "outcome": "absent",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0/refs"
+                ]
+              }
+            ],
+            "message": "item 1 of findings: $input.which is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "name": "f.refs named by $input.which",
+                    "outcome": "absent",
+                    "value": null,
+                    "locations": [
+                      "/things/0/findings/0/refs"
+                    ]
+                  },
+                  {
+                    "name": "$input.which",
+                    "outcome": "absent",
+                    "value": null,
+                    "locations": [
+                      "/"
+                    ]
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "message": "$input.which is missing",
+                "name": "item 1 of findings",
+                "value": {
+                  "n": "x",
+                  "refs": {
+                    "a": {
+                      "v": 1
+                    }
+                  },
+                  "k": "a",
+                  "which": "a"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a first lookup, then a second lookup that reads a path from its alias",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "$params.envs named by env as e, e.hosts named by host as h",
+              "assert": "h.up is true"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "passes when the second lookup reads its path from the first lookup's alias and finds a host that is up",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "sentence.for.line",
+          "for.pass",
+          "for.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "env": "prod",
+              "host": "h1"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "env",
+                "value": "prod",
+                "locations": [
+                  "/things/0/env"
+                ]
+              },
+              {
+                "name": "$params.envs named by env",
+                "value": {
+                  "hosts": {
+                    "h1": {
+                      "up": true
+                    },
+                    "h2": {
+                      "up": false
+                    }
+                  }
+                },
+                "locations": [
+                  "$params:/envs/prod"
+                ]
+              },
+              {
+                "name": "e.hosts named by host",
+                "value": {
+                  "up": true
+                },
+                "locations": [
+                  "$params:/envs/prod/hosts/h1"
+                ]
+              },
+              {
+                "name": "host",
+                "value": "h1",
+                "locations": [
+                  "/things/0/host"
+                ]
+              }
+            ],
+            "message": "",
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value when the host the second lookup finds is down",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "for.failed_items",
+          "message.value"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "env": "prod",
+              "host": "h2"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "env",
+                "outcome": "usable",
+                "value": "prod",
+                "locations": [
+                  "/things/0/env"
+                ]
+              },
+              {
+                "name": "$params.envs named by env",
+                "outcome": "usable",
+                "value": {
+                  "hosts": {
+                    "h1": {
+                      "up": true
+                    },
+                    "h2": {
+                      "up": false
+                    }
+                  }
+                },
+                "locations": [
+                  "$params:/envs/prod"
+                ]
+              },
+              {
+                "name": "e.hosts named by host",
+                "outcome": "usable",
+                "value": {
+                  "up": false
+                },
+                "locations": [
+                  "$params:/envs/prod/hosts/h2"
+                ]
+              },
+              {
+                "name": "host",
+                "outcome": "usable",
+                "value": "h2",
+                "locations": [
+                  "/things/0/host"
+                ]
+              }
+            ],
+            "message": "h.up is false",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "name": "h.up",
+                    "outcome": "usable",
+                    "value": false,
+                    "locations": [
+                      "$params:/envs/prod/hosts/h2/up"
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert"
+                ],
+                "message": "h.up is false",
+                "name": "h.up is true"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the second lookup finds no host for the subject's host field, and names that lookup",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "path.absent",
+          "for.lookup.failures",
+          "for.roots"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "env": "prod",
+              "host": "h9"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "e.hosts named by host",
+                "outcome": "absent",
+                "value": null,
+                "locations": [
+                  "$params:/envs/prod/hosts"
+                ]
+              },
+              {
+                "name": "host",
+                "outcome": "usable",
+                "value": "h9",
+                "locations": [
+                  "/things/0/host"
+                ]
+              },
+              {
+                "name": "env",
+                "outcome": "usable",
+                "value": "prod",
+                "locations": [
+                  "/things/0/env"
+                ]
+              },
+              {
+                "name": "$params.envs named by env",
+                "outcome": "usable",
+                "value": {
+                  "hosts": {
+                    "h1": {
+                      "up": true
+                    },
+                    "h2": {
+                      "up": false
+                    }
+                  }
+                },
+                "locations": [
+                  "$params:/envs/prod"
+                ]
+              }
+            ],
+            "message": "e.hosts named by host is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "failures": []
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the first lookup finds nothing, and the second lookup is never read",
+        "rules": [
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.path.dynamic",
+          "sentence.path.dynamic.end",
+          "path.absent",
+          "for.lookup.failures",
+          "for.roots"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "env": "dev",
+              "host": "h1"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "$params.envs named by env",
+                "outcome": "absent",
+                "value": null,
+                "locations": [
+                  "$params:/envs"
+                ]
+              },
+              {
+                "name": "env",
+                "outcome": "usable",
+                "value": "dev",
+                "locations": [
+                  "/things/0/env"
+                ]
+              }
+            ],
+            "message": "$params.envs named by env is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "failures": []
+          }
+        ]
+      }
+    ],
+    "params": {
+      "envs": {
+        "prod": {
+          "hosts": {
+            "h1": {
+              "up": true
+            },
+            "h2": {
+              "up": false
+            }
+          }
+        }
+      }
+    }
+  }
+]

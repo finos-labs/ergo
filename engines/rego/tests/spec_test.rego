@@ -292,6 +292,35 @@ known_differences := {
 	"for_lookup / a position in front of a lookup stays a pick of the list the lookup finds / a position in front picks the first item, and fails as value when its v is 2, whatever the others hold",
 	"for_lookup / params that are not given, read through the lookup of a for line / read as missing params, as they are everywhere else: the lookup reads its key from m, so it is read with each item, through $params.q as through the whole params",
 	"for_lookup / a lookup after the first item of a for line / fails as absent when the lookup finds nothing, so a check never passes because it has no item",
+	"for_lookup_later / a first lookup, then a second lookup that reads a path from its alias / fails as absent when the first lookup finds nothing, and the second lookup is never read",
+	"for_lookup_later / a first lookup, then a second lookup that reads a path from its alias / fails as absent when the second lookup finds no host for the subject's host field, and names that lookup",
+	"for_lookup_later / a first lookup, then a second lookup that reads a path from its alias / fails as value when the host the second lookup finds is down",
+	"for_lookup_later / a first lookup, then a second lookup that reads a path from its alias / passes when the second lookup reads its path from the first lookup's alias and finds a host that is up",
+	"for_lookup_later / a later lookup on a line whose first item has a whose / fails as absent for a finding the whose keeps when it has no refs",
+	"for_lookup_later / a later lookup on a line whose first item has a whose / reads the lookup only for the findings the whose keeps, so a finding it drops with no refs doesn't fail",
+	"for_lookup_later / a later lookup on a line with if any / passes on an empty list because of if any, and reads no lookup",
+	"for_lookup_later / a later lookup on a line with if any / still fails a lookup that finds nothing when the list isn't empty, so if any never lets a missing entry pass",
+	"for_lookup_later / a later lookup on a some line / fails when the lookup of one finding finds nothing, even when another finding would satisfy the some",
+	"for_lookup_later / a later lookup whose key is read from the input / fails as absent when the input has no key, and the finding's own field named like it is never read",
+	"for_lookup_later / a later lookup whose key is read from the input / reads a key from the input for each finding's own refs, and passes",
+	"for_lookup_later / a later lookup whose key is read from the params / fails as value for the finding whose entry has v 2, and names that finding only",
+	"for_lookup_later / a later lookup whose key is read from the params / reads a key from the params for each finding's own refs, and passes",
+	"for_lookup_later / a later lookup whose path starts at a part's alias / fails as absent for a finding when the part has no entry for its key, and names the lookup as written",
+	"for_lookup_later / a later lookup whose path starts at a part's alias / reads a path that starts at a part's alias for each finding, and passes when the entry its key names has v 1",
+	"for_lookup_later / a lookup after the first item whose path starts at the alias of the first item and whose key is a field of that item / fails as absent when the finding has no refs, so the lookup has nothing to read its key in",
+	"for_lookup_later / a lookup after the first item whose path starts at the alias of the first item and whose key is a field of that item / fails as absent when the key of the finding is missing, and a lookup never finds something by default",
+	"for_lookup_later / a lookup after the first item whose path starts at the alias of the first item and whose key is a field of that item / fails as absent when the refs of the finding has no entry for its key, and names the lookup and the key",
+	"for_lookup_later / a lookup after the first item whose path starts at the alias of the first item and whose key is a field of that item / fails as not_an_object when the refs of the finding is a list, and the key is never read as a position",
+	"for_lookup_later / a lookup after the first item whose path starts at the alias of the first item and whose key is a field of that item / fails as not_an_object when the refs of the finding is text, which can't take a key",
+	"for_lookup_later / a lookup after the first item whose path starts at the alias of the first item and whose key is a field of that item / fails as null when the key of the finding is null",
+	"for_lookup_later / a lookup after the first item whose path starts at the alias of the first item and whose key is a field of that item / fails as null when the refs of the finding is null",
+	"for_lookup_later / a lookup after the first item whose path starts at the alias of the first item and whose key is a field of that item / fails as unusable when the key of the finding is a list",
+	"for_lookup_later / a lookup after the first item whose path starts at the alias of the first item and whose key is a field of that item / fails as unusable when the key of the finding is a number, which is never read as a position",
+	"for_lookup_later / a lookup after the first item whose path starts at the alias of the first item and whose key is a field of that item / fails as value for the finding whose own entry has v 2, and names that finding and r.v, not the other",
+	"for_lookup_later / a lookup after the first item whose path starts at the alias of the first item and whose key is a field of that item / fails as value on an empty list, as an every does, and reads no lookup",
+	"for_lookup_later / a lookup after the first item whose path starts at the alias of the first item and whose key is a field of that item / names each finding whose lookup fails, even when two findings have the same name and the same key",
+	"for_lookup_later / a lookup after the first item whose path starts at the alias of the first item and whose key is a field of that item / names every finding that fails, in list order, each with the v of its own entry",
+	"for_lookup_later / a lookup after the first item whose path starts at the alias of the first item and whose key is a field of that item / passes when the entry each finding's own key names, read in the finding's own refs, has v 1",
 	"named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as absent when cfg has no k",
 	"named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as absent when the key names a field the subject doesn't have",
 	"named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as null when cfg.k is null",
@@ -475,7 +504,7 @@ _case_names(topic) := {concat(" / ", [topic, group.description, c.description]) 
 
 test_every_known_difference_names_a_case if known_differences - union({_case_names(topic) | some topic, _ in data.spec.cases}) == set()
 
-_tested_topics := {"any_of", "compare", "compare_time", "contains", "date_time", "deep_walks", "derived", "distinct", "equals", "field_named_by", "field_of", "for", "for_lookup", "ids", "ignoring", "in", "list_items", "list_starts", "members", "messages", "missing", "named_by_key", "named_by_key_b", "non_empty_string", "parts", "patterns", "present", "range", "requirements", "row_parts", "sentences", "subject_name", "subjects", "that", "walks"}
+_tested_topics := {"any_of", "compare", "compare_time", "contains", "date_time", "deep_walks", "derived", "distinct", "equals", "field_named_by", "field_of", "for", "for_lookup", "for_lookup_later", "ids", "ignoring", "in", "list_items", "list_starts", "members", "messages", "missing", "named_by_key", "named_by_key_b", "non_empty_string", "parts", "patterns", "present", "range", "requirements", "row_parts", "sentences", "subject_name", "subjects", "that", "walks"}
 
 test_every_folder_of_cases_has_a_test_of_its_own if {t | some t, _ in data.spec.cases} == _tested_topics
 
@@ -790,6 +819,11 @@ test_the_row_parts_cases_pass if {
 test_the_for_lookup_cases_pass if {
 	_topic_failures("for_lookup") == _known_in("for_lookup")
 	_compiled_differences("for_lookup") == set()
+}
+
+test_the_for_lookup_later_cases_pass if {
+	_topic_failures("for_lookup_later") == _known_in("for_lookup_later")
+	_compiled_differences("for_lookup_later") == set()
 }
 
 test_the_named_by_key_b_cases_pass if {

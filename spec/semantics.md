@@ -2972,6 +2972,14 @@ Follows from:
 
 - [sentence.for.lookup](syntax.md#the-for-line): how the item is written.
 
+**[for.lookup.later]** A lookup after the first item MUST be read once for each value its path or key reads from the first item's alias, with the alias standing for that item's value only, and the sentences MUST read the lookup's alias for that item only. A lookup that reads the first item's alias and can't be read for an item MUST fail the check for that item with the outcome [for.lookup](#for) gives, even when it is read for every other item and when a `some` would be satisfied by another, and the row MUST name each item it failed for, in list order, as [for.failed_items](#for) says. A first list that is empty MUST fail as an `every` does, or pass with `if any`, and no lookup is read. A `whose` on the first item keeps its items before any lookup is read, so an item it drops never fails one. Two items with the same name or the same key are two items, and each is read and named on its own. A key from `$params` or `$input` is a root ([for.roots](#for)), and a key from a field of the first item's alias is read for each item. A first lookup gives one value, so the second is read once, for that value.
+
+Follows from:
+
+- [sentence.for.lookup.later](syntax.md#the-for-line): how the item is written.
+- [for.lookup](#for), [for.lookup.failures](#for): the outcomes of a lookup that fails.
+- [problems.all_said](#which-problems-a-message-says), [problems.item_order](#which-problems-a-message-says): every failed item is said, in list order.
+
 **[for.lookup.failures]** A lookup that fails for an item of the first list SHOULD put that item's `item` entry on the row, holding the lookup and its key as inputs and nothing under it, as for a path that ended at a missing value ([for.second_failures](#for)). A lookup that doesn't read an earlier alias is a root ([for.roots](#for)), said once, with no entry under `failures`.
 
 Follows from:
