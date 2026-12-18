@@ -1,24 +1,214 @@
 # Writing policies well
 
-This page gives advice on writing a policy that is easy to read and easy to trust. The [reference](REFERENCE.md) says what every field and operator does. This page says which one to pick, and shows the report each choice gives, as `ergo.rego` prints it.
+This page gives advice on writing Ergo policies that are easy to read and easy to trust. It starts with examples, because a policy is easiest to get right when you write what it must say before you write it. Then it covers how to name what you check and how to look values up. The [reference](REFERENCE.md) says what every field and operator does. This page says which one to pick, and shows what Ergo prints for each choice.
 
-- [Name what you check, then check it](#name-what-you-check-then-check-it)
-- [A part gives one value for each subject](#a-part-gives-one-value-for-each-subject)
-- [A lookup with a key that changes for each subject](#a-lookup-with-a-key-that-changes-for-each-subject)
-- [What happens when the key is wrong](#what-happens-when-the-key-is-wrong)
-- [Brackets with a key are written wrong](#brackets-with-a-key-are-written-wrong)
+- [Start from examples](#start-from-examples-experimental)
+- [Name what you check](#name-what-you-check)
+- [Lookups with `named by`](#lookups-with-named-by)
 
-## Name what you check, then check it
+## Start from examples (experimental)
 
-A check reads best when it says one thing about one value. So first say where the value is, then say what it must be. Ergo gives you three places to say where:
+Examples come first because they say what the policy must do, in words that a control owner can read before any policy exists. They also guard the policy: when a later change breaks a decision, an example fails at once, and you don't find out from a report that nobody reads.
+
+An example is an input and the verdict you expect for it, written in the words a report uses, like `deployment d2 fails scan_complete`. A policy carries its examples under `tests`, and `ergo test` runs them, from 0.5.0 of the `ergo` command. [The reference](REFERENCE.md#examples) has the form of an example, and [the `ergo` page](CLI.md#test-a-policy-with-examples-experimental) shows more of what `ergo test` prints, including `--vary`, which runs each input again with changes that must not matter, like a list in another order. The work goes in three steps:
+
+1. Red: write an example first. The example fails, because the policy doesn't say that yet.
+2. Green: change the policy until the example passes.
+3. Refactor: change how the policy reads, not what it decides, and keep the examples green.
+
+The running example is a requirement: a deployment passes when its scan from `trivy` is complete. Each deployment has `scans`, an object with one entry for each tool. There are three deployments: `d1` has a complete scan from `trivy`, `d2` has a scan that failed, and `d3` has no scan from `trivy`, only one from `grype`. The policy is in `scans.ergo.yaml`. Give a policy a name that says what it is for, and not `policy.yaml`.
+
+### Red: write the example and see it fail
+
+Here the first try at the check is wrong on purpose, because it forgets the tool name:
+
+<!-- ergo-run: practices-red,practices-green,practices-refactor,practices-params-red,practices-params-green role=file path=scans.ergo.yaml normalise=ergo_spec -->
+```yaml
+ergo_spec: v0.10-dev
+subjects:
+  deployment:
+    from: deployments
+    identified_by: id
+requirements:
+  scanned:
+    subject: deployment
+    checks:
+      scan_complete: scans.status is "COMPLETE"
+
+tests:
+  examples:
+    - name: only a complete scan from trivy passes
+      input:
+        deployments:
+          - {id: d1, scans: {trivy: {status: COMPLETE}}}
+          - {id: d2, scans: {trivy: {status: FAILED}}}
+          - {id: d3, scans: {grype: {status: COMPLETE}}}
+      outcome:
+        - scanned:
+            - deployment d1 passes scan_complete
+            - deployment d2 fails scan_complete
+            - deployment d3 fails scan_complete
+```
+
+<!-- ergo-run: practices-red role=command run=`code=0; ergo test scans.ergo.yaml || code=$?; test $code -eq 1` -->
+
+`ergo test scans.ergo.yaml` prints, and exits 1:
+
+<!-- ergo-run: practices-red role=output -->
+```
+failed: only a complete scan from trivy passes
+  the report says deployment d1 fails scan_complete with cause absent because scans.status is missing
+  expected:
+    - scanned:
+        - deployment d1 passes scan_complete
+        - deployment d2 fails scan_complete
+        - deployment d3 fails scan_complete
+  actual:
+    - scanned:
+        - deployment d1 fails scan_complete because scans.status is missing
+        - deployment d2 fails scan_complete
+        - deployment d3 fails scan_complete
+1 example: 0 passed, 1 failed
+```
+
+The `failed` line is the example. Under it, Ergo says what the report says that the example doesn't, then prints the lines the example expected and the lines the report has. `d1` fails because `scans.status` is missing: the status is one step down, under `trivy`.
+
+### Green: make it pass
+
+Name the tool in the check:
+
+```yaml
+      scan_complete: scans.trivy.status is "COMPLETE"
+```
+
+<!-- ergo-run: practices-green role=command run=`sed -i.bak 's|scans.status is|scans.trivy.status is|' scans.ergo.yaml; code=0; ergo test scans.ergo.yaml || code=$?; test $code -eq 0` -->
+
+`ergo test scans.ergo.yaml` prints, and exits 0:
+
+<!-- ergo-run: practices-green role=output -->
+```
+passed: only a complete scan from trivy passes
+1 example: 1 passed, 0 failed
+```
+
+The three deployments pass, fail and fail for the reason you wrote down, so the example is true of the policy.
+
+### What the examples give you
+
+- They say what the policy means, in a form that a reader who doesn't write policies can check. Read the outcome lines to the person who owns the requirement and ask if they say what was meant.
+- They keep it that way. If a later change makes `d2` pass, the example fails and `ergo test` exits 1.
+- Write the pass, the fail and the edge, like `d1`, `d2` and `d3`. The edge is the input that is easy to forget: a missing value, an empty list or a value at the limit. Give each example a name that says what it shows, so a failed line tells you what broke.
+- When every example passes, `ergo test` also lists each check that no example shows passing, or none shows failing, as `missing`, and exits 1 for it.
+
+## Name what you check
+
+Once the examples are green, change the policy and run them again. This is the refactor step, and it changes how the policy reads, never what it decides. A check reads best when it says one thing about one value, so first say where the value is, then say what it must be. Ergo gives you three places to say where:
 
 - A part gives one value for each subject, like the scan of a deployment.
 - A `for` line gives a value that depends on the item it is about, like the limit for a severity.
 - A subject, or a child subject, gives a list to go through, with one row for each item.
 
-This section covers the first two, and the lookups that both of them use. `named by` is the word for a lookup: `scans named by $params.scanner` finds the entry of `scans` whose key is the text in `$params.scanner`.
+In the running example, `scans.trivy.status` says where the value is and what it must be in one go. Give `scans.trivy` a name with `has`, and the check reads like the requirement:
 
-## A part gives one value for each subject
+```yaml
+    has:
+      scan: scans.trivy
+...
+      scan_complete: scan.status is "COMPLETE"
+```
+
+<!-- ergo-run: practices-refactor role=command run=`sed -i.bak 's|scans.status is|scans.trivy.status is|' scans.ergo.yaml; perl -pi -e 's|scans\.trivy\.status is|scan.status is|; $_ .= "    has:\n      scan: scans.trivy\n" if /^    identified_by/' scans.ergo.yaml; code=0; ergo test scans.ergo.yaml || code=$?; test $code -eq 0` -->
+
+`ergo test scans.ergo.yaml` prints, and exits 0:
+
+<!-- ergo-run: practices-refactor role=output -->
+```
+passed: only a complete scan from trivy passes
+1 example: 1 passed, 0 failed
+```
+
+The output is the same as before, so the examples say the policy still means the same. The next sections cover the first two places, and the lookups that both of them use.
+
+## Lookups with `named by`
+
+`named by` is the word for a lookup: `scans named by $params.scanner` finds the entry of `scans` whose key is the text in `$params.scanner`.
+
+The loop works the same way for a new need. Say the tool should not be fixed to `trivy` but come from the params, so a team can change it without changing the policy. Add an example with its own `params` at the end of the file, and keep the old policy:
+
+<!-- ergo-run: practices-params-red role=file path=extra.yaml -->
+```yaml
+    - name: the scanner comes from the params
+      params: {tools: {scan: grype}}
+      input:
+        deployments:
+          - {id: d1, scans: {trivy: {status: COMPLETE}}}
+          - {id: d3, scans: {grype: {status: COMPLETE}}}
+      outcome:
+        - scanned:
+            - deployment d1 fails scan_complete
+            - deployment d3 passes scan_complete
+```
+
+<!-- ergo-run: practices-params-red role=command run=`sed -i.bak 's|scans.status is|scans.trivy.status is|' scans.ergo.yaml; perl -pi -e 's|scans\.trivy\.status is|scan.status is|; $_ .= "    has:\n      scan: scans.trivy\n" if /^    identified_by/' scans.ergo.yaml; cat extra.yaml >> scans.ergo.yaml; code=0; ergo test scans.ergo.yaml || code=$?; test $code -eq 1` -->
+
+`ergo test scans.ergo.yaml` prints, and exits 1:
+
+<!-- ergo-run: practices-params-red role=output -->
+```
+passed: only a complete scan from trivy passes
+failed: the scanner comes from the params
+  the report says deployment d1 passes scan_complete
+    scan.status is "COMPLETE"
+  the report says deployment d3 fails scan_complete with cause absent because scan.status is missing
+  expected:
+    - scanned:
+        - deployment d1 fails scan_complete
+        - deployment d3 passes scan_complete
+  actual:
+    - scanned:
+        - deployment d1 passes scan_complete
+        - deployment d3 fails scan_complete because scan.status is missing
+2 examples: 1 passed, 1 failed
+```
+
+The first example still passes, and the second fails the way you expected it to: with `grype` as the scanner, `d1` must fail and `d3` must pass, but the policy still reads `trivy`. Now give the part a lookup, and set `tests.params` for the examples that set no params of their own:
+
+```yaml
+    has:
+      scan: scans named by $params.tools.scan
+...
+tests:
+  params: {tools: {scan: trivy}}
+```
+
+<!-- ergo-run: practices-params-green role=file path=extra.yaml -->
+```yaml
+    - name: the scanner comes from the params
+      params: {tools: {scan: grype}}
+      input:
+        deployments:
+          - {id: d1, scans: {trivy: {status: COMPLETE}}}
+          - {id: d3, scans: {grype: {status: COMPLETE}}}
+      outcome:
+        - scanned:
+            - deployment d1 fails scan_complete
+            - deployment d3 passes scan_complete
+```
+
+<!-- ergo-run: practices-params-green role=command run=`sed -i.bak 's|scans.status is|scans.trivy.status is|' scans.ergo.yaml; perl -pi -e 's|scans\.trivy\.status is|scan.status is|; $_ .= "    has:\n      scan: scans named by \$params.tools.scan\n" if /^    identified_by/; $_ .= "  params: {tools: {scan: trivy}}\n" if /^tests:/' scans.ergo.yaml; cat extra.yaml >> scans.ergo.yaml; code=0; ergo test scans.ergo.yaml || code=$?; test $code -eq 0` -->
+
+`ergo test scans.ergo.yaml` prints, and exits 0:
+
+<!-- ergo-run: practices-params-green role=output -->
+```
+passed: only a complete scan from trivy passes
+passed: the scanner comes from the params
+2 examples: 2 passed, 0 failed
+```
+
+From here the examples run `ergo.rego` with `opa`, and the sections above ran `ergo test`. The two engines give the same verdicts and causes, but the message text can differ in places, and these outputs come from `ergo.rego`. The sections below show the report for each kind of lookup, and what happens when the key is wrong.
+
+### A part gives one value for each subject
 
 Use a part when every subject needs the same lookup and your checks read what it finds. The part names the lookup once, and each check reads a field of it. With this `input.json`:
 
@@ -38,9 +228,9 @@ this `params.json`:
 {"tools": {"scan": "trivy"}}
 ```
 
-and this `policy.yaml`:
+and this `scans.ergo.yaml`:
 
-<!-- ergo-run: practices-part role=file path=policy.yaml normalise=ergo_spec -->
+<!-- ergo-run: practices-part role=file path=scans.ergo.yaml normalise=ergo_spec -->
 ```yaml
 ergo_spec: v0.10-dev
 subjects:
@@ -60,7 +250,7 @@ this command:
 
 <!-- ergo-run: practices-part role=command -->
 ```sh
-opa eval -d ergo.rego -d policy.yaml -d params.json -i input.json --format raw \
+opa eval -d ergo.rego -d scans.ergo.yaml -d params.json -i input.json --format raw \
   '[{"id": r.subject.id, "cause": r.cause, "message": object.get(r, "message", null)} |
     some r in data.ergo.report(input, object.filter(data, ["ergo_spec", "subjects", "requirements"]), {"tools": data.tools}).results
     r.check == "scan_complete"]'
@@ -79,7 +269,7 @@ prints:
 - To read a field of what a lookup finds, give the lookup a name with `has`, as the policy does, and read the field of that name: `scan.status`.
 - A part's key starts at `$params` or `$input`. A key that depends on each subject is the next section.
 
-## A lookup with a key that changes for each subject
+### A lookup with a key that changes for each subject
 
 Sometimes the key is a field of the item you check, like a limit that depends on the severity of each finding. A part can't do that, because its key starts at `$params` or `$input`. Write a `for` line that starts with the lookup instead. The line gives the one value the lookup finds a name, called an alias, and the check reads fields of that alias.
 
@@ -97,7 +287,7 @@ Sometimes the key is a field of the item you check, like a limit that depends on
 {"limits": {"critical": {"days": 1}, "high": {"days": 5}}}
 ```
 
-<!-- ergo-run: practices-for role=file path=policy.yaml normalise=ergo_spec -->
+<!-- ergo-run: practices-for role=file path=vulns.ergo.yaml normalise=ergo_spec -->
 ```yaml
 ergo_spec: v0.10-dev
 subjects:
@@ -115,7 +305,7 @@ requirements:
 
 <!-- ergo-run: practices-for role=command -->
 ```sh
-opa eval -d ergo.rego -d policy.yaml -d params.json -i input.json --format raw \
+opa eval -d ergo.rego -d vulns.ergo.yaml -d params.json -i input.json --format raw \
   '[{"id": r.subject.id, "cause": r.cause, "message": object.get(r, "message", null)} |
     some r in data.ergo.report(input, object.filter(data, ["ergo_spec", "subjects", "requirements"]), {"limits": data.limits}).results
     r.check == "within_limit"]'
@@ -133,7 +323,7 @@ prints:
 - `v-3` fails as `absent`, because the limits have no entry for `unknown`. A finding with no limit never passes by accident.
 - The lookup must be the first item of the `for` line, and it names one value, so it takes no `whose` and no `if any`. [The `for` line](REFERENCE.md#checks) in the reference says the rest.
 
-## What happens when the key is wrong
+### What happens when the key is wrong
 
 A lookup that can't be read fails the check, and a check never passes because of it. With the policy of the first example, `scans named by $params.tools.scan`, the cause depends on what the key is:
 
@@ -157,7 +347,7 @@ With `{"tools": {"scan": 3}}` as `params.json`, the same policy and input give:
 {"deployments": [{"id": "d1", "scans": {"trivy": {"status": "COMPLETE"}}}]}
 ```
 
-<!-- ergo-run: practices-bad-key role=file path=policy.yaml normalise=ergo_spec -->
+<!-- ergo-run: practices-bad-key role=file path=scans.ergo.yaml normalise=ergo_spec -->
 ```yaml
 ergo_spec: v0.10-dev
 subjects:
@@ -175,7 +365,7 @@ requirements:
 
 <!-- ergo-run: practices-bad-key role=command -->
 ```sh
-opa eval -d ergo.rego -d policy.yaml -d params.json -i input.json --format raw \
+opa eval -d ergo.rego -d scans.ergo.yaml -d params.json -i input.json --format raw \
   '[{"id": r.subject.id, "cause": r.cause, "message": object.get(r, "message", null)} |
     some r in data.ergo.report(input, object.filter(data, ["ergo_spec", "subjects", "requirements"]), {"tools": data.tools}).results
     r.check == "scan_complete"]'
@@ -198,7 +388,7 @@ The lookup on a `for` line reads `$params.limits` first, so the whole object can
 ]}
 ```
 
-<!-- ergo-run: practices-for-bad role=file path=policy.yaml normalise=ergo_spec -->
+<!-- ergo-run: practices-for-bad role=file path=vulns.ergo.yaml normalise=ergo_spec -->
 ```yaml
 ergo_spec: v0.10-dev
 subjects:
@@ -217,7 +407,7 @@ requirements:
 <!-- ergo-run: practices-for-bad role=command -->
 ```sh
 for p in '{}' '{"limits": [1]}'; do
-  opa eval -d ergo.rego -d policy.yaml -i input.json --format raw \
+  opa eval -d ergo.rego -d vulns.ergo.yaml -i input.json --format raw \
     "[{\"id\": r.subject.id, \"cause\": r.cause, \"message\": object.get(r, \"message\", null)} |
       some r in data.ergo.report(input, object.filter(data, [\"ergo_spec\", \"subjects\", \"requirements\"]), $p).results
       r.check == \"within_limit\"]"
@@ -237,7 +427,7 @@ prints, from `ergo.rego`:
 
 Every subject fails, and none passes. With no `limits`, the cause is `absent`, and with a value that isn't an object, like `[1]` or `"x"`, it is `unusable`. Both engines give these causes and messages.
 
-## Brackets with a key are written wrong
+### Brackets with a key are written wrong
 
 Brackets with a key in them, like `scans[$params.tools.scan]`, are another way to write `named by`, and a lookup ends its path in both. So a step after them, like `scans[$params.tools.scan].status`, is written wrong, and Ergo doesn't guess what you meant. The `$well_formed` row of the requirement fails, so the requirement is not met, and its message says what to do: name the lookup as a part, or on a `for` line, and read the field of that.
 
@@ -251,7 +441,7 @@ Brackets with a key in them, like `scans[$params.tools.scan]`, are another way t
 {"tools": {"scan": "trivy"}}
 ```
 
-<!-- ergo-run: practices-brackets role=file path=policy.yaml normalise=ergo_spec -->
+<!-- ergo-run: practices-brackets role=file path=scans.ergo.yaml normalise=ergo_spec -->
 ```yaml
 ergo_spec: v0.10-dev
 subjects:
@@ -267,7 +457,7 @@ requirements:
 
 <!-- ergo-run: practices-brackets role=command -->
 ```sh
-opa eval -d ergo.rego -d policy.yaml -d params.json -i input.json --format raw \
+opa eval -d ergo.rego -d scans.ergo.yaml -d params.json -i input.json --format raw \
   '[r.message |
     some r in data.ergo.report(input, object.filter(data, ["ergo_spec", "subjects", "requirements"]), {"tools": data.tools}).results
     r.check == "$well_formed"
