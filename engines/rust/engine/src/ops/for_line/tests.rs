@@ -7513,6 +7513,62 @@ fn the_item_entry_of_a_later_lookup_that_fails_holds_the_lookup_and_its_key_as_i
 }
 
 #[test]
+fn the_row_shows_what_a_later_lookup_found_for_each_item_in_list_order() {
+    let found = later_row(
+        "every findings as f, f.refs named by f.k as r",
+        "r.v is 1",
+        json!([{"k": "b", "refs": {"b": {"v": 1}}}, {"k": "a", "refs": {"a": {"v": 2}}}]),
+        json!({}),
+    );
+    let entry: Vec<&Value> = found["inputs"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|input| input["name"] == "f.refs named by f.k")
+        .collect();
+    assert_eq!(
+        entry,
+        [&json!({
+            "name": "f.refs named by f.k",
+            "value": [{"v": 1}, {"v": 2}],
+            "locations": ["/things/0/findings/0/refs/b", "/things/0/findings/1/refs/a"],
+            "outcome": "usable"
+        })],
+        "{found}"
+    );
+}
+
+#[test]
+fn the_row_shows_a_later_lookup_that_fails_with_no_value_and_where_it_failed() {
+    let found = later_row(
+        "every findings as f, f.refs named by f.k as r",
+        "r.v is 1",
+        json!([
+            {"k": "b", "refs": {"b": {"v": 1}}},
+            {"k": "a", "refs": {"b": {"v": 1}}},
+            {"k": "a", "refs": null}
+        ]),
+        json!({}),
+    );
+    let entry: Vec<&Value> = found["inputs"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|input| input["name"] == "f.refs named by f.k")
+        .collect();
+    assert_eq!(
+        entry,
+        [&json!({
+            "name": "f.refs named by f.k",
+            "value": null,
+            "locations": ["/things/0/findings/1/refs", "/things/0/findings/2/refs"],
+            "outcome": "absent"
+        })],
+        "{found}"
+    );
+}
+
+#[test]
 fn a_later_lookup_that_fails_for_one_item_fails_a_some_that_another_item_satisfies() {
     let found = later_row(
         "some findings as f, f.refs named by f.k as r",
