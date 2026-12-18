@@ -218,7 +218,11 @@ _m_key_fault_piece(subj, step) := _m_clause("root", _fk_text(step), "unusable", 
 	p[0] == "unusable"
 }
 
-_m_fk_problem(base, step) := ["absent", concat("", [_fk_text(step), " is missing"])] if {
+_m_fk_problem(base, step) := ["unusable", _m_isnt(_s_key_text(_fk_base(step)), base, _m_holder(_fk(step)))] if {
+	startswith(step.named_by_field, _subject_key)
+	base != null
+	not _fk_takes(base, _fk(step))
+} else := ["absent", concat("", [_fk_text(step), " is missing"])] if {
 	_fk_state(base, step) == "absent"
 } else := ["null", concat("", [_fk_stop_text(step, stop.at), " is null"])] if {
 	stop := _fk_stop(base, step)
