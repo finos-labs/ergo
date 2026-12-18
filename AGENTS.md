@@ -11,6 +11,7 @@ Ergo is a Rego library that turns policy evaluation into a structured report. Us
 - `spec/` is the spec Ergo implements: what each check means as named rules, the syntax, JSON Schemas for a policy and a report, and cases that pin the rules down. `spec/README.md` explains it.
 - `engines/rego/tests/spec_test.rego` runs every case in `spec/cases` against `ergo.rego`.
 - `README.md` says what Ergo is and walks a new user through a first policy and its report, the same for both engines.
+- `PRACTICES.md` is advice on writing a policy well, one section at a time: where a value is looked up, and when to use a part or a `for` line. Every policy and report in it runs in CI, like those in `REFERENCE.md`, and it follows `main`.
 - `OPA.md` is the page for `ergo.rego`: install, how to run it with OPA, Wasm, numbers, `ergo.compile`. `CLI.md` is the page for the `ergo` command: install, how to run it, exit codes, how it reads YAML.
 - `REFERENCE.md` describes every field, operator, cause and report entry of the language, the same for both engines.
 - `GLOSSARY.md` says what the words the code uses mean (subject, entry, item, root, focus, problem, fault, cause), the same for both engines, and lists where the code doesn't use them the same way yet.

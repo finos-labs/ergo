@@ -12,6 +12,7 @@ swept_paths=(
   engines/rego/src
   engines/rust/engine
   REFERENCE.md
+  PRACTICES.md
   OPA.md
   spec
   packages

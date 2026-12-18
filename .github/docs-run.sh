@@ -16,7 +16,7 @@ release_note() {
 
 if [ "$#" -eq 0 ]; then
   cd "$here"
-  set -- OPA.md REFERENCE.md README.md CLI.md
+  set -- OPA.md REFERENCE.md PRACTICES.md README.md CLI.md
 fi
 
 tab=$(printf '\t')
