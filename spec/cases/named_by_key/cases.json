@@ -5618,7 +5618,7 @@
                 "locations": [
                   "$policy:/subjects/thing/from"
                 ],
-                "message": "v is 1, and m named by thing.z is 2",
+                "message": "v is 1, and m named by thing.z is 2, and thing.z is \"y\"",
                 "name": "v equals m named by thing.z"
               }
             ],
@@ -5648,7 +5648,7 @@
                 "value": 1
               }
             ],
-            "message": "v is 1, and m named by thing.z is 2",
+            "message": "v is 1, and m named by thing.z is 2, and thing.z is \"y\"",
             "passed": false,
             "requirement": "s",
             "subject": {
