@@ -965,3 +965,11 @@ test_a_later_lookup_on_a_distinct_item_is_listed_for_the_first_copy_only if {
 	ins := ergo._for_outer_of(check, {"xs": ["a", "a"]}, {}).inputs with data.ergo_params as {"m": {"a": 1}}
 	[[i.value, i.locations] | some i in ins; i.name == "$params.m named by x"] == [[[1], ["$params:/m/a"]]]
 }
+
+test_a_for_line_reads_a_root_key_of_more_than_one_name_through_each_name if {
+	ergo._for_root_key({"named_by_field": "key", "steps": ["z"], "root": true}) == [ergo._root_marker, "key", "z"]
+	ergo._for_root_key({"named_by_field": "key", "root": true}) == [ergo._root_marker, "key"]
+	check := ergo._s_written_check({"for": "every ys as y", "assert": "every xs.v equals y named by k.z"})
+	"k.z" in ergo._for_key_fields(check)
+	ergo._subject_key_names({"path": ["m", {"named_by_field": "key", "steps": ["z"], "root": true}]}) == {"key.z"}
+}
