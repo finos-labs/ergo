@@ -657,6 +657,15 @@ _root_read_state(subj, p) := _worst_of(states) if {
 	some step in p
 	_field_step(step)
 	_from_root(step)
+} else := _worst_of(states) if {
+	states := {s |
+		some step in p
+		_name_step(step)
+		step.named_by in object.keys(_ns_names)
+		s := _ns_state(step)
+		s != "value"
+	}
+	count(states) > 0
 } else := _ref_state([_ref_key_seg(seg) | some seg in p]) if {
 	_builtin(p)
 	some seg in p
