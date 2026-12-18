@@ -307,3 +307,11 @@ test_a_from_line_whose_key_holds_another_named_by_still_says_an_id_is_not_allowe
 test_a_from_line_whose_key_holds_another_named_by_still_says_its_id_is_missing if {
 	ergo._s_missing_id_problem("x", {"from": "m named by $params.a named by $params.b"}, {}, {"x": ergo._from_line("m named by $params.a named by $params.b")}) == {ergo._s_missing_id}
 }
+
+test_a_later_lookup_that_starts_at_a_part_reads_the_part_as_the_first_item_does if {
+	pc := {"own": {"cfg": ["cfg"]}, "ancestors": {}}
+	m := ergo._s_written_check({"for": "every findings as f, cfg named by f.k as r", "assert": "r.v is 1"})
+	marked := ergo._p_smodel(m, pc)
+	marked.later.path == [ergo._p_marker("cfg", 1, null, false), "cfg", {"named_by": "f", "steps": ["k"]}]
+	marked.items[0].path == ["findings"]
+}
