@@ -15,6 +15,9 @@ build() {
   echo 'const p={ergo_spec:"v0.1"},s={title:"Name the check",spec:"v0.1"};' > "$dir/public/js/tutorial/main.abc.js"
   printf '%s\n' '<pre class="code"><code>{<span class="k">"a"</span>: 1}</code></pre>' '<pre class="code"><code><span class="k">ergo_spec</span>: v0.1' 'subjects: {}</code></pre>' > "$dir/public/index.html"
   echo '<a href="/playground/">Playground</a>' >> "$dir/public/index.html"
+  echo '<a href="https://github.com/finos-labs/ergo/blob/main/SECURITY.md">Security</a>' >> "$dir/public/index.html"
+  mkdir -p "$dir/public/.well-known"
+  printf '%s\n' 'Contact: https://github.com/finos-labs/ergo/security/advisories/new' 'Contact: mailto:security@finos.org' 'Expires: 2027-12-15T00:00:00Z' > "$dir/public/.well-known/security.txt"
   mkdir -p "$dir/site/layouts" "$dir/site/content" "$dir/site/assets/css" "$dir/public/tutorial" "$dir/public/css"
   echo '<div class="tut" data-wasm="{{ . }}" data-step></div>' > "$dir/site/layouts/tutorial.html"
   printf -- '---\ntitle: "Learn Ergo"\n---\n' > "$dir/site/content/tutorial.md"
@@ -154,6 +157,22 @@ build
 mkdir -p "$dir/public/docs"
 echo '<a href="/docs/">Docs</a>' > "$dir/public/docs/index.html"
 fits "the playground page is missing"
+
+build
+rm "$dir/public/.well-known/security.txt"
+fails "the build has no .well-known/security.txt"
+
+build
+printf '%s\n' 'Contact: mailto:security@kosli.com' 'Expires: 2027-12-15T00:00:00Z' > "$dir/public/.well-known/security.txt"
+fails "security.txt has no Contact line for security@finos.org"
+
+build
+printf '%s\n' 'Contact: mailto:security@finos.org' > "$dir/public/.well-known/security.txt"
+fails "security.txt has no Expires line"
+
+build
+echo '<a href="/playground/">Playground</a>' > "$dir/public/index.html"
+fails "the home page doesn't link to SECURITY.md"
 
 
 docs_page() {
