@@ -780,7 +780,7 @@ fn repeat_fits(ast: &regex_syntax::ast::Ast, left: u32) -> bool {
             Some((_, Some(0))) => true,
             Some((min, max)) => {
                 let m = max.unwrap_or(min);
-                m <= left && repeat_fits(&r.ast, if m > 0 { left / m } else { left })
+                m <= left && repeat_fits(&r.ast, left.checked_div(m).unwrap_or(left))
             }
             None => repeat_fits(&r.ast, left),
         },
