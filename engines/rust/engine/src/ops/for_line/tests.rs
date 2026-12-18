@@ -7504,7 +7504,9 @@ fn a_lookup_after_a_first_lookup_whose_key_from_params_isnt_text_lists_the_key_a
         .collect();
     assert_eq!(
         which,
-        [&json!({"name": "$params.which", "value": 3, "outcome": "unusable", "locations": ["$params:/which"]})],
+        [
+            &json!({"name": "$params.which", "value": 3, "outcome": "unusable", "locations": ["$params:/which"]})
+        ],
         "{report}"
     );
 }

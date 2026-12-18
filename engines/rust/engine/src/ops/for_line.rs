@@ -2409,6 +2409,25 @@ impl For {
         ))
     }
 
+    /// The paths of the items that name one value, like
+    /// `$params.limits named by f.severity`.
+    pub fn lookup_paths(&self) -> Vec<&Path> {
+        self.items
+            .iter()
+            .chain(&self.later)
+            .filter(|item| {
+                matches!(
+                    item.how,
+                    How::Pick {
+                        spot: Spot::Whole,
+                        ..
+                    }
+                )
+            })
+            .map(|item| &item.path)
+            .collect()
+    }
+
     pub fn first_looks_up(&self) -> bool {
         matches!(
             self.items.first().map(|item| &item.how),
