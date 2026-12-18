@@ -1012,3 +1012,28 @@ fn a_key_of_two_names_whose_first_name_cant_take_a_key_says_that_name_and_not_th
         "cfg is \"t\", which isn't an object"
     );
 }
+
+#[test]
+fn a_value_message_says_a_key_of_more_than_one_name_right_after_the_path_that_reads_it() {
+    let subject = json!({"m": {"a": 1}, "k": {"z": "a"}, "n": 2, "ns": [1, 2]});
+    assert_eq!(
+        message_of("m named by k.z is 2", &subject, &json!({})),
+        "m named by k.z is 1, and k.z is \"a\""
+    );
+    assert_eq!(
+        message_of("m named by k.z is n", &subject, &json!({})),
+        "m named by k.z is 1, and k.z is \"a\", and n is 2"
+    );
+    assert_eq!(
+        message_of("n is m named by k.z", &subject, &json!({})),
+        "n is 2, and m named by k.z is 1, and k.z is \"a\""
+    );
+    assert_eq!(
+        message_of("sum of ns is m named by k.z", &subject, &json!({})),
+        "sum of ns is 3, and m named by k.z is 1, and k.z is \"a\""
+    );
+    assert_eq!(
+        message_of("m named by n is 2", &json!({"m": {"a": 1}, "n": "a"}), &json!({})),
+        "m named by n is 1"
+    );
+}
