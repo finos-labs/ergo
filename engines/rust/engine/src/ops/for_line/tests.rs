@@ -7483,6 +7483,33 @@ fn a_later_lookup_whose_key_from_params_isnt_text_lists_the_key_as_unusable_in_t
 }
 
 #[test]
+fn a_lookup_after_a_first_lookup_whose_key_from_params_isnt_text_lists_the_key_as_unusable_in_the_refs()
+ {
+    let policy = json!({
+        "ergo_spec": SPEC,
+        "subjects": {"thing": {"from": "things", "identified_by": "id"}},
+        "requirements": {"r": {"subject": "thing", "checks": {"c": {
+            "for": "$params.sets named by set as f, f.refs named by $params.which as r",
+            "assert": "r.v is 1"
+        }}}}
+    });
+    let input = json!({"things": [{"id": 1, "set": "a"}]});
+    let params = json!({"sets": {"a": {"refs": {}}}, "which": 3});
+    let report = crate::report::keeping_stash(|| crate::report(&input, &policy, &params));
+    let which: Vec<&Value> = report["requirements"]["r"]["checks"]["c"]["$refs"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|entry| entry["name"] == "$params.which")
+        .collect();
+    assert_eq!(
+        which,
+        [&json!({"name": "$params.which", "value": 3, "outcome": "unusable", "locations": ["$params:/which"]})],
+        "{report}"
+    );
+}
+
+#[test]
 fn a_later_lookup_after_an_item_with_a_position_is_read_for_the_picked_item_only() {
     let line = "first of findings as f, f.refs named by f.k as r";
     let passing = later_row(
