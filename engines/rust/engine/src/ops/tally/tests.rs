@@ -2618,7 +2618,6 @@ fn derived_left(check: &Check) -> &Derived {
 }
 
 #[test]
-#[ignore = "sentence.path.dynamic.field: a key of more than one name from an alias or a field is written wrong until #1074 PR B reads it"]
 fn a_count_reads_a_hidden_alias_when_a_ref_step_of_its_list_names_it() {
     let scope = Scope::new().with_for_alias("g");
     let check = lowered_in(&scope, "count of xs named by g.k is 1");
@@ -4066,7 +4065,6 @@ fn a_tally_of_a_field_of_the_items_a_whose_keeps_over_a_list_that_is_missing_nul
 }
 
 #[test]
-#[ignore = "sentence.path.dynamic.field: a key of more than one name from an alias or a field is written wrong until #1074 PR B reads it"]
 fn a_whose_or_that_that_reads_the_line_alias_only_as_the_key_of_a_ref_on_the_right_of_is_in_reads_the_alias()
  {
     let scope = Scope::new().with_for_alias("x");
