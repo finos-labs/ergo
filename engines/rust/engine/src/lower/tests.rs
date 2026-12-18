@@ -1022,6 +1022,17 @@ fn a_key_that_starts_at_the_subjects_own_name_on_its_own_from_line_reads_the_can
 }
 
 #[test]
+fn a_key_read_through_the_subjects_own_name_in_an_item_of_its_from_line_keeps_the_name() {
+    let scope = Scope::new().with_subject("thing").for_from_line().in_item();
+    let Some(Step::Field(found)) = scope.path(&path("m named by thing.k")).unwrap().steps.pop()
+    else {
+        panic!("not a field step");
+    };
+    assert!(!path::names_the_subject(&found.start));
+    assert_eq!(crate::name::name(&found), "thing.k");
+}
+
+#[test]
 fn the_subjects_name_with_keys_outside_a_relative_clause_and_a_from_line_is_the_whole_subject() {
     let scope = Scope::new().with_subject("thing");
     for text in ["m named by thing.z", "m named by thing.z.w"] {

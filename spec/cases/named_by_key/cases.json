@@ -4662,7 +4662,7 @@
                 "locations": [
                   "$policy:/subjects/thing/from"
                 ],
-                "message": "v is 1, and m named by cfg.key is 2",
+                "message": "v is 1, and m named by cfg.key is 2, and cfg.key is \"y\"",
                 "name": "v equals m named by cfg.key"
               }
             ],
@@ -4692,7 +4692,7 @@
                 "outcome": "usable"
               }
             ],
-            "message": "v is 1, and m named by cfg.key is 2",
+            "message": "v is 1, and m named by cfg.key is 2, and cfg.key is \"y\"",
             "passed": false,
             "requirement": "s",
             "subject": {
