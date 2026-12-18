@@ -438,7 +438,7 @@ _s_kept_list(word, text, conds, pat) := object.union(object.union({word: list, "
 	field := _s_unlifted_path_of(m[2], pat)
 	distinct := {"distinct": true | m[1] != ""}
 	front_where := _s_where_of(trim_left(m[3], " "), pat)
-	fronts := {"field_of_where": w | some w in front_where}
+	fronts := {"field_of_where": _s_worded_key_conds(w, m[3]) | some w in front_where}
 	_s_kept_whose(conds, object.get(fronts, "field_of_where", []), field)
 } else := object.union(object.union({word: _s_path_of(concat(".", [m[4], trim_prefix(m[2], ".")]), pat)}, {"distinct": true | m[1] != ""}), _s_where_of(trim_left(m[3], " "), pat)) if {
 	conds == ""
@@ -446,6 +446,11 @@ _s_kept_list(word, text, conds, pat) := object.union(object.union({word: list, "
 	_s_field_name(m[2])
 	not regex.match(`^(?:item +[1-9][0-9]*(?: +from +last)?|first|last) +of +`, m[4])
 }
+
+_s_worded_key_conds(conds, text) := [object.union(c, {"worded_key": true}) | some c in conds] if {
+	some words in [" named by first of ", " named by item "]
+	contains(text, words)
+} else := conds
 
 _s_field_name(text) if not regex.match(`^member(?:[.\[ ]|$)`, text)
 
