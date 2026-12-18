@@ -717,7 +717,7 @@ _p_aliases(req, parts) := {alias | some alias, _ in object.get(parts.effective, 
 
 _p_aliases(req, _) := set() if not is_string(object.get(req, "subject", null))
 
-_p_named_by_problems(lines, ftext, aliases, subject) := _p_part_key_problems(lines, ftext, aliases, subject)
+_p_named_by_problems(lines, ftext, aliases, pc) := _p_part_key_problems(lines, ftext, aliases, object.get(pc, "subject", null))
 
 _s_from_long_keys(fl) := {_p_long_key_text(ref) |
 	walk(fl, [at, node])

@@ -128,13 +128,13 @@ _s_named_model_leaf(m, names) := _s_named(m, names) if not m.op in _walk_ops
 
 _s_written_check(check) := _p_written(check, set(), set(), _p_context({}, {}, _p_no_parts))
 
-_p_plain_check_problems(check, aliases, pc) := ((_s_form_problems(check) | _p_named_by_problems(_s_lines(check.assert), "", aliases, object.get(pc, "subject", null))) | _p_part_walk_problems(_s_lines(check.assert), "", pc)) | _p_subject_follow_problems(check, _s_lines(check.assert), "", pc)
+_p_plain_check_problems(check, aliases, pc) := ((_s_form_problems(check) | _p_named_by_problems(_s_lines(check.assert), "", aliases, pc)) | _p_part_walk_problems(_s_lines(check.assert), "", pc)) | _p_subject_follow_problems(check, _s_lines(check.assert), "", pc)
 
 _p_for_check_problems(check, aliases, pc) := (_p_for_form_problems(check, aliases, pc) | _p_part_walk_problems(_s_lines(check.assert), check.for, pc)) | _p_subject_follow_problems(check, _s_lines(check.assert), check.for, pc)
 
-_p_for_form_problems(check, aliases, pc) := (_s_form_problems(check) | _p_for_clash(check, pc)) | _p_named_by_problems(_s_lines(check.assert), object.get(check, "for", ""), aliases, object.get(pc, "subject", null))
+_p_for_form_problems(check, aliases, pc) := (_s_form_problems(check) | _p_for_clash(check, pc)) | _p_named_by_problems(_s_lines(check.assert), object.get(check, "for", ""), aliases, pc)
 
-_p_written(check, aliases, parents, pc) := _s_check_mixed([check], {}, ((_p_named_by_problems([check], "", aliases, object.get(pc, "subject", null)) | _p_part_walk_problems([check], "", pc)) | _p_subject_follow_problems(check, [check], "", pc)), aliases | parents) if is_string(check)
+_p_written(check, aliases, parents, pc) := _s_check_mixed([check], {}, ((_p_named_by_problems([check], "", aliases, pc) | _p_part_walk_problems([check], "", pc)) | _p_subject_follow_problems(check, [check], "", pc)), aliases | parents) if is_string(check)
 
 _p_written(check, aliases, parents, pc) := _s_check_mixed(_s_lines(check.assert), object.filter(check, _check_note_fields), _p_plain_check_problems(check, aliases, pc), aliases | parents) if {
 	_s_assert_form(check)
@@ -181,7 +181,7 @@ _s_any_of(check, aliases, names, pc) := object.union(object.filter(check, _check
 	"expression": _one_of([[_text(nm), _option_text(nm, texts, texts)] | some nm in _names(options); texts := [p[1] | some p in pairs; p[2] == nm]]),
 }) if {
 	count(_s_any_of_problems(check)) == 0
-	options := {nm: _s_check_mixed(_s_lines(o), {}, ((_p_named_by_problems(_s_lines(o), "", aliases, object.get(pc, "subject", null)) | _p_part_walk_problems(_s_lines(o), "", pc)) | _p_subject_follow_problems(o, _s_lines(o), "", pc)), names) | some nm, o in check.any_of}
+	options := {nm: _s_check_mixed(_s_lines(o), {}, ((_p_named_by_problems(_s_lines(o), "", aliases, pc) | _p_part_walk_problems(_s_lines(o), "", pc)) | _p_subject_follow_problems(o, _s_lines(o), "", pc)), names) | some nm, o in check.any_of}
 	every m in options {
 		not "$sentence" in object.keys(m)
 	}
@@ -237,7 +237,7 @@ _s_options_problems(options, aliases, names, pc) := {concat("", ["option ", _tex
 	some nm, o in options
 	_s_option_written(o)
 	o != []
-	m := _s_check_mixed(_s_lines(o), {}, ((_p_named_by_problems(_s_lines(o), "", aliases, object.get(pc, "subject", null)) | _p_part_walk_problems(_s_lines(o), "", pc)) | _p_subject_follow_problems(o, _s_lines(o), "", pc)), names)
+	m := _s_check_mixed(_s_lines(o), {}, ((_p_named_by_problems(_s_lines(o), "", aliases, pc) | _p_part_walk_problems(_s_lines(o), "", pc)) | _p_subject_follow_problems(o, _s_lines(o), "", pc)), names)
 	some p in object.get(m, "$sentence", [])
 } if is_object(options)
 

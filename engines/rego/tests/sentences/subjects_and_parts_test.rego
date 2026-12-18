@@ -179,11 +179,11 @@ test_the_subjects_name_at_the_start_of_a_named_by_key_is_never_a_path_that_follo
 }
 
 test_a_key_of_more_than_one_name_from_a_field_an_alias_or_the_subject_is_written_right_in_a_check if {
-	ergo._p_named_by_problems(["values named by cfg.key is 6", "m named by cfg.k.z is 1", "m[cfg.key] is 1"], "", set(), "thing") == set()
-	ergo._p_named_by_problems(["count of tests whose v equals $params.m named by pr.a.b is 1"], "", set(), "pr") == set()
-	ergo._p_named_by_problems(["x is 1"], "every findings as f, every m named by f.key as x", set(), "thing") == set()
-	ergo._p_named_by_problems(["r is 1"], "every findings as f, refs named by cfg.k as r", set(), "thing") == set()
-	ergo._p_named_by_problems(["r.v named by f.k is 1"], "every findings as f, f.refs named by f.k as r", set(), "thing") == set()
+	ergo._p_named_by_problems(["values named by cfg.key is 6", "m named by cfg.k.z is 1", "m[cfg.key] is 1"], "", set(), {"subject": "thing"}) == set()
+	ergo._p_named_by_problems(["count of tests whose v equals $params.m named by pr.a.b is 1"], "", set(), {"subject": "pr"}) == set()
+	ergo._p_named_by_problems(["x is 1"], "every findings as f, every m named by f.key as x", set(), {"subject": "thing"}) == set()
+	ergo._p_named_by_problems(["r is 1"], "every findings as f, refs named by cfg.k as r", set(), {"subject": "thing"}) == set()
+	ergo._p_named_by_problems(["r.v named by f.k is 1"], "every findings as f, f.refs named by f.k as r", set(), {"subject": "thing"}) == set()
 }
 
 test_a_key_of_more_than_one_name_on_a_from_line_or_in_its_condition_is_written_right if {
