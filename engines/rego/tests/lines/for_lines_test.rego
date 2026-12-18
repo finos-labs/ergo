@@ -959,3 +959,9 @@ test_the_later_alias_is_an_alias_of_the_line if {
 	ergo._for_alias_marks(_later_check) == {"$f", "$r"}
 	ergo._for_reads_an_alias(_later_check, {"op": "equals", "path": ["$r", "v"], "value": 1})
 }
+
+test_a_later_lookup_on_a_distinct_item_is_listed_for_the_first_copy_only if {
+	check := ergo._s_written_check({"for": "every distinct xs as x, $params.m named by x as v", "assert": "v is 1"})
+	ins := ergo._for_outer_of(check, {"xs": ["a", "a"]}, {}).inputs with data.ergo_params as {"m": {"a": 1}}
+	[[i.value, i.locations] | some i in ins; i.name == "$params.m named by x"] == [[[1], ["$params:/m/a"]]]
+}

@@ -7848,3 +7848,33 @@ fn a_later_lookup_that_reads_no_alias_of_the_first_item_is_read_once_as_a_root_e
         }
     }
 }
+
+#[test]
+fn a_later_lookup_on_a_distinct_item_is_read_for_the_first_copy_only() {
+    let line = "every distinct xs as x, $params.m named by x as v";
+    let passed = for_row_said(
+        line,
+        "v is 1",
+        json!({"xs": ["a", "a"]}),
+        json!({"m": {"a": 1}}),
+    );
+    assert_eq!(passed.matches("$params:/m/a").count(), 1, "{passed}");
+    let failed = for_row_said(
+        line,
+        "v is 1",
+        json!({"xs": ["a", "b", "a"]}),
+        json!({"m": {"b": 1}}),
+    );
+    assert!(
+        failed.contains("Some(\"item 1 of xs: $params.m named by x is missing\")"),
+        "{failed}"
+    );
+    let verdict = failed.split(" Some(").next().unwrap_or_default();
+    assert_eq!(verdict.matches("\"$params:/m\"").count(), 1, "{failed}");
+    assert!(
+        failed.contains(
+            "\"locations\": Array [String(\"/things/0/xs/0\"), String(\"/things/0/xs/2\")]"
+        ),
+        "{failed}"
+    );
+}

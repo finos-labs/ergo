@@ -580,6 +580,7 @@ struct Dead {
     sorted: Option<Value>,
     inputs: Vec<Input>,
     looked: bool,
+    copies: Vec<String>,
 }
 
 impl Dead {
@@ -587,6 +588,7 @@ impl Dead {
         Dead {
             inputs: Vec::new(),
             looked: false,
+            copies: Vec::new(),
             wants_object: false,
             raw: None,
             bare: None,
@@ -617,6 +619,7 @@ impl Dead {
         Dead {
             inputs: Vec::new(),
             looked: false,
+            copies: Vec::new(),
             wants_object: failure.wants_object,
             bare: None,
             msg: None,
@@ -654,11 +657,17 @@ impl Dead {
             sorted: self.sorted.clone(),
             inputs: self.inputs.clone(),
             looked: self.looked,
+            copies: self.copies.clone(),
         }
     }
 
     fn plain(&self) -> Value {
-        let locations: Vec<String> = self.location.iter().map(Location::render).collect();
+        let locations: Vec<String> = self
+            .location
+            .iter()
+            .map(Location::render)
+            .chain(self.copies.iter().cloned())
+            .collect();
         json!({
             "path": self.path,
             "item": self.name,
@@ -669,7 +678,12 @@ impl Dead {
     }
 
     fn json(&self, assertions: Vec<Value>, inner: Vec<Value>) -> Value {
-        let locations: Vec<String> = self.location.iter().map(Location::render).collect();
+        let locations: Vec<String> = self
+            .location
+            .iter()
+            .map(Location::render)
+            .chain(self.copies.iter().cloned())
+            .collect();
         let mut entry = json!({
             "path": self.path,
             "item": self.name,
@@ -894,6 +908,8 @@ impl For {
         let from_list = walked.failures.len();
         let mut live = Vec::new();
         let mut kept = 0;
+        let mut looked_copies: std::collections::BTreeMap<String, Option<usize>> =
+            std::collections::BTreeMap::new();
         let mut at = outer.clone();
         let emptied: Vec<bool> = item
             .whose
@@ -1008,7 +1024,19 @@ impl For {
                 location: w.end_location.clone(),
             });
             let picks = matches!(item.how, How::Pick { .. });
+            let copy = at_end
+                .as_ref()
+                .filter(|_| item.distinct && !picks && self.later_at(depth).is_some())
+                .map(|found| crate::value::copy_key(found.value));
+            let first_copy = copy
+                .as_ref()
+                .and_then(|key| looked_copies.get(key).copied());
+            if let Some(Some(at)) = first_copy {
+                dead[at].copies.push(w.end_location.render());
+                continue;
+            }
             let looked = match (&at_end, self.later_at(depth).filter(|_| !picks)) {
+                _ if first_copy.is_some() => Ok(None),
                 (Some(found), Some(lookup)) => {
                     let mut bound = ctx.clone();
                     bound.aliases.insert(item.alias.clone(), found.clone());
@@ -1017,8 +1045,16 @@ impl For {
                 _ => Ok(None),
             };
             let then = match looked {
-                Ok(then) => then,
+                Ok(then) => {
+                    if let Some(key) = copy {
+                        looked_copies.entry(key).or_insert(None);
+                    }
+                    then
+                }
                 Err((cause, inputs, text)) => {
+                    if let Some(key) = copy {
+                        looked_copies.insert(key, Some(dead.len()));
+                    }
                     let said = walked.item_name_dotted(&w.item_segs);
                     let lookup = Clause::said(cause, text.clone());
                     dead.push(Dead {

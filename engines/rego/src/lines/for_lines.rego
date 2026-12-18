@@ -528,7 +528,7 @@ _for_outer_of(check, subj, names) := {"cause": w.unread, "inputs": _for_inputs(c
 	fails := array.concat(array.concat([object.union(f, {"lines": []}) | some f in w.fails], [object.union(f, {"lines": []}) | some f in _walk_stop(w)]), [j.failure | some j in judged; j.failure != null])
 	cause := _for_verdict(item, w, judged, fails)
 	failed := _for_failed(check, cause, _for_shared(check, fails, pre, names))
-	inputs := _for_with_later(_for_inputs(check, subj, names, item, w), _for_later_input(check, raw))
+	inputs := _for_with_later(_for_inputs(check, subj, names, item, w), _for_later_input(check, judged))
 }
 
 _for_with_later(ins, []) := ins

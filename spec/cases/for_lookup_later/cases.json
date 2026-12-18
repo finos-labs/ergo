@@ -4239,5 +4239,186 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a later lookup on a distinct item is read for the first copy only",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every distinct xs as x, $params.m named by x as v",
+              "assert": "v is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "passes and lists what the lookup found once, for the first copy",
+        "rules": [
+          "sentence.for.lookup.later",
+          "for.lookup.later",
+          "for.distinct",
+          "for.pass",
+          "for.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "xs": [
+                "a",
+                "a"
+              ]
+            }
+          ]
+        },
+        "params": {
+          "m": {
+            "a": 1
+          }
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/m/a"
+                ],
+                "name": "$params.m named by x",
+                "value": [
+                  1
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "value": [
+                  "a",
+                  "a"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent once for the first copy when nothing has its name, and its item entry lists where every copy is",
+        "rules": [
+          "sentence.for.lookup.later",
+          "for.lookup.later",
+          "for.distinct",
+          "for.lookup.failures",
+          "path.absent"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "xs": [
+                "a",
+                "b",
+                "a"
+              ]
+            }
+          ]
+        },
+        "params": {
+          "m": {
+            "b": 1
+          }
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/m"
+                    ],
+                    "name": "$params.m named by x",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/xs/0"
+                    ],
+                    "name": "x",
+                    "outcome": "usable",
+                    "value": "a"
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/2"
+                ],
+                "message": "$params.m named by x is missing",
+                "name": "item 1 of xs",
+                "value": "a"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/m"
+                ],
+                "name": "$params.m named by x",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1",
+                  "/things/0/xs/2"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  "a",
+                  "b",
+                  "a"
+                ]
+              }
+            ],
+            "message": "item 1 of xs: $params.m named by x is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
