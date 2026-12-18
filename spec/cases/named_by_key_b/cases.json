@@ -14065,7 +14065,7 @@
         ],
         "expressions": {
           "s": {
-            "c": "some files.owner equals artifact.atts named by k"
+            "c": "some files.owner equals artifact.atts named by k.z"
           }
         }
       },
@@ -14309,7 +14309,7 @@
         ],
         "expressions": {
           "s": {
-            "c": "some files.owner equals artifact.atts named by k"
+            "c": "some files.owner equals artifact.atts named by k.z"
           }
         }
       }
