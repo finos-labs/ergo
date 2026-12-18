@@ -129,3 +129,12 @@ test_a_walked_part_list_after_is_in_ignoring_case_is_judged_per_item_like_a_walk
 	not ergo._text_walked_ref(object.union(leaf, {"cmp": "includes"}), ergo._as_subject_part(part))
 	not ergo._text_walked_ref(leaf, ["v"])
 }
+
+test_a_path_with_a_field_key_of_more_than_one_name_reads_as_the_key_does if {
+	path := ["m", {"named_by_field": "k", "steps": ["z"]}]
+	ergo._path_read_state({"k": {"z": "a"}, "m": {"a": 1}}, path) == "value"
+	ergo._path_read_state({"k": {"z": 3}, "m": {}}, path) == "unusable"
+	ergo._path_read_state({"k": 3, "m": {}}, path) == "unusable"
+	ergo._path_read_state({"k": null, "m": {}}, path) == "null"
+	ergo._path_read_state({"k": {}, "m": {}}, path) == "absent"
+}
