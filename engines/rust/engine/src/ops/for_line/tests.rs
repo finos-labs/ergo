@@ -7751,3 +7751,38 @@ fn a_later_lookup_that_fails_for_one_item_fails_a_some_that_another_item_satisfi
         "{found}"
     );
 }
+
+fn lower_problems(for_line: &str, scope: &crate::lower::Scope) -> Vec<String> {
+    let line = ergo_policy_sentences::parse_for(for_line).unwrap();
+    let tree = ergo_policy_sentences::parse_check("c is 1").unwrap();
+    match super::lower_for(&line, &tree.assertions, &["p".to_string()], scope) {
+        Ok(_) => Vec::new(),
+        Err(problems) => problems,
+    }
+}
+
+#[test]
+fn a_lookup_after_the_first_item_that_reads_a_parent_subject_is_written_wrong_for_now() {
+    let scope = crate::lower::Scope::new().with_parent("build", std::collections::BTreeMap::new());
+    let refused = "for: a lookup after the first item that reads the parent subject build isn't supported yet".to_string();
+    for line in [
+        "every xs as x, build.cfg named by x.k as c",
+        "every xs as x, x.m named by build as c",
+        "$params.m named by $params.k as e, build.cfg named by $params.j as c",
+    ] {
+        assert!(lower_problems(line, &scope).contains(&refused), "{line}");
+    }
+}
+
+#[test]
+fn a_first_lookup_that_reads_a_parent_subject_and_a_later_lookup_that_reads_a_field_are_written_right()
+ {
+    let scope = crate::lower::Scope::new().with_parent("build", std::collections::BTreeMap::new());
+    for line in [
+        "build.cfg named by $params.k as c",
+        "every xs as x, .build.cfg named by x.k as c",
+        "every xs as x, x.m named by $params.k as c",
+    ] {
+        assert_eq!(lower_problems(line, &scope), Vec::<String>::new(), "{line}");
+    }
+}

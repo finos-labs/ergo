@@ -855,6 +855,28 @@ _p_for_clash(check, pc) := {concat("", [item.as, " can't be an alias: it's a sub
 
 _p_for_clash(check, _) := set() if not is_string(object.get(check, "for", ""))
 
+_p_for_later_parent(check, pc) := {concat("", ["for: a lookup after the first item that reads the parent subject ", a, " isn't supported yet"]) |
+	some i, item in _p_for_items(check)
+	i > 0
+	_s_lookup_item(item)
+	some a in object.keys(pc.ancestors)
+	_p_item_reads_name(item.pick, a)
+}
+
+_p_item_reads_name(pick, a) if _p_starts_at_name(pick, a)
+
+_p_item_reads_name(pick, a) if {
+	walk(pick, [_, node])
+	_s_named_by_step(node)
+	_p_starts_at_name(node.named_by, a)
+}
+
+_p_starts_at_name(path, a) if {
+	object.get(path, "dot", false) != true
+	not "start" in object.keys(path)
+	path.steps[0] == a
+}
+
 _p_for_items(check) := object.get(_for_line(check.for), "items", []) if is_string(check.for)
 
 _p_subject_follow_problems(check, lines, ftext, pc) := {_p_follow_text(written, pc) |

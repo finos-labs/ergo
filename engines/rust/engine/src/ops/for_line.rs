@@ -9,6 +9,7 @@ use crate::path::{self, Ctx, Located, Location, OUTER, Path, Start, Step};
 use ergo_policy_sentences as s;
 use serde_json::{Value, json};
 use std::cmp::Ordering;
+use std::collections::BTreeSet;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Spot {
@@ -299,6 +300,22 @@ fn reads_path(path: &Path, alias: &str) -> bool {
         })
 }
 
+fn parents_read(path: &s::Path, parents: &[String]) -> BTreeSet<String> {
+    let starts_at = |path: &s::Path| match &path.start {
+        s::Start::Field { key, dot: false } | s::Start::Quoted(key) => {
+            parents.contains(key).then(|| key.clone())
+        }
+        _ => None,
+    };
+    starts_at(path)
+        .into_iter()
+        .chain(path.steps.iter().filter_map(|step| match step {
+            s::Step::NamedBy(key) | s::Step::Brackets(key) => starts_at(key),
+            _ => None,
+        }))
+        .collect()
+}
+
 fn position_of(number: &str) -> Result<u64, Vec<String>> {
     match number.parse::<u64>() {
         Ok(at) if (1..=lower::MAX_POSITION).contains(&at) => Ok(at - 1),
@@ -337,6 +354,15 @@ pub fn lower_for(
             .filter(|alias| !given.contains(alias));
         let here = bound.clone().with_pending(later);
         let item_scope = here.in_item();
+        if let s::ForItem::Lookup { path, .. } = item
+            && at > 0
+        {
+            problems.extend(parents_read(path, &here.parent_names()).into_iter().map(|parent| {
+                format!(
+                    "a lookup after the first item that reads the parent subject {parent} isn't supported yet"
+                )
+            }));
+        }
         let (path, whose, alias, how) = match item {
             s::ForItem::Lookup { path, alias, .. } if at > 0 && !first_looks_up => {
                 match here

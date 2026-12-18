@@ -315,3 +315,18 @@ test_a_later_lookup_that_starts_at_a_part_reads_the_part_as_the_first_item_does 
 	marked.later.path == [ergo._p_marker("cfg", 1, null, false), "cfg", {"named_by": "f", "steps": ["k"]}]
 	marked.items[0].path == ["findings"]
 }
+
+test_a_lookup_after_the_first_item_that_reads_a_parent_subject_is_written_wrong_for_now if {
+	pc := {"own": {}, "subject": "art", "ancestors": {"build": {}}, "subjects": ["art", "build"], "part_owners": {}}
+	refused := "for: a lookup after the first item that reads the parent subject build isn't supported yet"
+	refused in ergo._p_for_check_problems({"for": "every xs as x, build.cfg named by x.k as c", "assert": "c is 1"}, set(), pc)
+	refused in ergo._p_for_check_problems({"for": "every xs as x, x.m named by build as c", "assert": "c is 1"}, set(), pc)
+	refused in ergo._p_for_check_problems({"for": "$params.m named by $params.k as e, build.cfg named by $params.j as c", "assert": "c is 1"}, set(), pc)
+}
+
+test_a_first_lookup_that_reads_a_parent_subject_and_a_later_lookup_that_reads_a_field_are_written_right if {
+	pc := {"own": {}, "subject": "art", "ancestors": {"build": {}}, "subjects": ["art", "build"], "part_owners": {}}
+	ergo._p_for_check_problems({"for": "build.cfg named by $params.k as c", "assert": "c is 1"}, set(), pc) == set()
+	ergo._p_for_check_problems({"for": "every xs as x, .build.cfg named by x.k as c", "assert": "c is 1"}, set(), pc) == set()
+	ergo._p_for_check_problems({"for": "every xs as x, x.m named by $params.k as c", "assert": "c is 1"}, set(), pc) == set()
+}
