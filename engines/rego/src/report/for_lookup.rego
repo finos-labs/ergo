@@ -52,7 +52,7 @@ _lookup_found_row(req, raw, check, read, subj, anchor) := object.union(row, {"in
 	kept := [i | some i in row.inputs; _lookup_kept(i.name, lookup.as, lists)]
 	added := [_lookup_shown(i, row.passed) | some i in array.concat(
 		[{"name": _input_name(lookup.path), "value": read.value, "locations": read.locations}],
-		_lookup_field_inputs(subj, lookup.path),
+		array.concat(_lookup_field_inputs(subj, lookup.path), _lookup_parent_key_inputs(subj, lookup.path)),
 	)]
 }
 
@@ -80,7 +80,7 @@ _lookup_failed_row(req, check, read, subj, anchor) := {
 	read.cause != "satisfied"
 	ins := array.concat(
 		[{"name": _input_name(lookup.path), "value": null, "locations": read.locations, "outcome": read.cause}],
-		array.concat(_lookup_key_inputs(lookup.path), _lookup_field_outcomes(subj, lookup.path)),
+		array.concat(array.concat(_lookup_key_inputs(lookup.path), _lookup_field_outcomes(subj, lookup.path)), _lookup_parent_key_inputs(subj, lookup.path)),
 	)
 }
 
@@ -105,7 +105,7 @@ _later_key_failed_row(req, check, key, subj, anchor) := {
 	path := check.later.path
 	ins := array.concat(
 		[{"name": _for_item_name(check, path), "value": null, "locations": [], "outcome": key.cause}],
-		array.concat(array.concat(_lookup_key_inputs(path), _lookup_field_outcomes(subj, path)), [_later_key_input(subj, _name_key_path(seg)) | some seg in path; _parent_key_step(seg)]),
+		array.concat(array.concat(_lookup_key_inputs(path), _lookup_field_outcomes(subj, path)), _lookup_parent_key_inputs(subj, path)),
 	)
 }
 
@@ -133,6 +133,8 @@ _lookup_names_alias(name, alias) if startswith(name, concat("", [alias, "."]))
 _lookup_shown(i, true) := {"name": i.name, "value": i.value, "locations": i.locations}
 
 _lookup_shown(i, false) := {"name": i.name, "value": i.value, "locations": i.locations, "outcome": "usable"}
+
+_lookup_parent_key_inputs(subj, path) := [_later_key_input(subj, _name_key_path(seg)) | some seg in path; _parent_key_step(seg)]
 
 _lookup_field_inputs(subj, path) := [_lookup_field_input(subj, seg) | some seg in path; _lookup_field_seg(seg)]
 
