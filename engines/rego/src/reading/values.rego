@@ -260,6 +260,8 @@ else := seg if is_number(_fk(seg))
 
 else := seg if _fk_steps(seg) != []
 
+else := seg if startswith(seg.named_by_field, _subject_key)
+
 else := _fk(seg)
 
 _key_path_input(subj, f) := object.union(_path_input(subj, _name_key_path(f)), {"name": _ns_text(f)}) if _name_path_step(f)

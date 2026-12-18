@@ -973,7 +973,10 @@ _p_item_mode(mode) := "i" if mode != "o"
 
 _p_path(path, pc, "s") := [_p_part_key_step(step, pc) | some step in _p_own_path(path, pc)]
 
-_p_part_key_step(step, pc) := {"named_by_field": own[0], "steps": array.concat(array.slice(own, 1, count(own)), step.steps), "root": true, "part": [_p_marker(step.named_by_field, count(own), null, false)]} if {
+_p_part_key_step(step, pc) := _p_subject_key_step(step, step.named_by_field) if {
+	is_object(step)
+	pc.own[step.named_by_field] == []
+} else := {"named_by_field": own[0], "steps": array.concat(array.slice(own, 1, count(own)), step.steps), "root": true, "part": [_p_marker(step.named_by_field, count(own), null, false)]} if {
 	is_object(step)
 	object.keys(step) == {"named_by_field", "steps"}
 	own := pc.own[step.named_by_field]
