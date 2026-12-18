@@ -339,7 +339,7 @@ impl Scope {
         let names = key_names(key);
         if self.subject.as_deref() == Some(name.as_str()) {
             let in_clause = self.item && !self.rooted && !self.from_line;
-            if in_clause && names > 0 {
+            if (in_clause || self.from_line) && names > 0 {
                 let whole = PartDef {
                     steps: Vec::new(),
                     id: None,
