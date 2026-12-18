@@ -76,6 +76,21 @@
             "check": "c",
             "inputs": [
               {
+                "name": "f.refs named by f.k",
+                "value": [
+                  {
+                    "v": 1
+                  },
+                  {
+                    "v": 1
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0/refs/a",
+                  "/things/0/findings/1/refs/b"
+                ]
+              },
+              {
                 "name": "findings[]",
                 "value": [
                   {
@@ -107,24 +122,8 @@
                   "/things/0/findings/0",
                   "/things/0/findings/1"
                 ]
-              },
-              {
-                "name": "f.refs named by f.k",
-                "value": [
-                  {
-                    "v": 1
-                  },
-                  {
-                    "v": 1
-                  }
-                ],
-                "locations": [
-                  "/things/0/findings/0/refs/a",
-                  "/things/0/findings/1/refs/b"
-                ]
               }
             ],
-            "message": "",
             "passed": true,
             "requirement": "s",
             "subject": {
@@ -180,6 +179,22 @@
             "check": "c",
             "inputs": [
               {
+                "name": "f.refs named by f.k",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "v": 1
+                  },
+                  {
+                    "v": 2
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0/refs/a",
+                  "/things/0/findings/1/refs/b"
+                ]
+              },
+              {
                 "name": "findings[]",
                 "outcome": "usable",
                 "value": [
@@ -205,22 +220,6 @@
                 "locations": [
                   "/things/0/findings/0",
                   "/things/0/findings/1"
-                ]
-              },
-              {
-                "name": "f.refs named by f.k",
-                "outcome": "usable",
-                "value": [
-                  {
-                    "v": 1
-                  },
-                  {
-                    "v": 2
-                  }
-                ],
-                "locations": [
-                  "/things/0/findings/0/refs/a",
-                  "/things/0/findings/1/refs/b"
                 ]
               }
             ],
@@ -325,6 +324,22 @@
             "check": "c",
             "inputs": [
               {
+                "name": "f.refs named by f.k",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "v": 3
+                  },
+                  {
+                    "v": 2
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0/refs/a",
+                  "/things/0/findings/1/refs/b"
+                ]
+              },
+              {
                 "name": "findings[]",
                 "outcome": "usable",
                 "value": [
@@ -350,22 +365,6 @@
                 "locations": [
                   "/things/0/findings/0",
                   "/things/0/findings/1"
-                ]
-              },
-              {
-                "name": "f.refs named by f.k",
-                "outcome": "usable",
-                "value": [
-                  {
-                    "v": 3
-                  },
-                  {
-                    "v": 2
-                  }
-                ],
-                "locations": [
-                  "/things/0/findings/0/refs/a",
-                  "/things/0/findings/1/refs/b"
                 ]
               }
             ],
@@ -489,6 +488,14 @@
             "check": "c",
             "inputs": [
               {
+                "name": "f.refs named by f.k",
+                "outcome": "absent",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0/refs"
+                ]
+              },
+              {
                 "name": "findings[]",
                 "outcome": "usable",
                 "value": [
@@ -504,14 +511,6 @@
                 ],
                 "locations": [
                   "/things/0/findings/0"
-                ]
-              },
-              {
-                "name": "f.refs named by f.k",
-                "outcome": "absent",
-                "value": null,
-                "locations": [
-                  "/things/0/findings/0/refs"
                 ]
               }
             ],
@@ -601,6 +600,14 @@
             "check": "c",
             "inputs": [
               {
+                "name": "f.refs named by f.k",
+                "outcome": "absent",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0/refs"
+                ]
+              },
+              {
                 "name": "findings[]",
                 "outcome": "usable",
                 "value": [
@@ -615,14 +622,6 @@
                 ],
                 "locations": [
                   "/things/0/findings/0"
-                ]
-              },
-              {
-                "name": "f.refs named by f.k",
-                "outcome": "absent",
-                "value": null,
-                "locations": [
-                  "/things/0/findings/0/refs"
                 ]
               }
             ],
@@ -712,6 +711,14 @@
             "check": "c",
             "inputs": [
               {
+                "name": "f.refs named by f.k",
+                "outcome": "null",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0/refs"
+                ]
+              },
+              {
                 "name": "findings[]",
                 "outcome": "usable",
                 "value": [
@@ -727,14 +734,6 @@
                 ],
                 "locations": [
                   "/things/0/findings/0"
-                ]
-              },
-              {
-                "name": "f.refs named by f.k",
-                "outcome": "null",
-                "value": null,
-                "locations": [
-                  "/things/0/findings/0/refs"
                 ]
               }
             ],
@@ -824,6 +823,14 @@
             "check": "c",
             "inputs": [
               {
+                "name": "f.refs named by f.k",
+                "outcome": "unusable",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0/refs"
+                ]
+              },
+              {
                 "name": "findings[]",
                 "outcome": "usable",
                 "value": [
@@ -839,14 +846,6 @@
                 ],
                 "locations": [
                   "/things/0/findings/0"
-                ]
-              },
-              {
-                "name": "f.refs named by f.k",
-                "outcome": "unusable",
-                "value": null,
-                "locations": [
-                  "/things/0/findings/0/refs"
                 ]
               }
             ],
@@ -938,6 +937,14 @@
             "check": "c",
             "inputs": [
               {
+                "name": "f.refs named by f.k",
+                "outcome": "unusable",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0/refs"
+                ]
+              },
+              {
                 "name": "findings[]",
                 "outcome": "usable",
                 "value": [
@@ -955,14 +962,6 @@
                 ],
                 "locations": [
                   "/things/0/findings/0"
-                ]
-              },
-              {
-                "name": "f.refs named by f.k",
-                "outcome": "unusable",
-                "value": null,
-                "locations": [
-                  "/things/0/findings/0/refs"
                 ]
               }
             ],
@@ -1051,6 +1050,14 @@
             "check": "c",
             "inputs": [
               {
+                "name": "f.refs named by f.k",
+                "outcome": "absent",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0"
+                ]
+              },
+              {
                 "name": "findings[]",
                 "outcome": "usable",
                 "value": [
@@ -1062,17 +1069,9 @@
                 "locations": [
                   "/things/0/findings/0"
                 ]
-              },
-              {
-                "name": "f.refs named by f.k",
-                "outcome": "absent",
-                "value": null,
-                "locations": [
-                  "/things/0/findings/0"
-                ]
               }
             ],
-            "message": "item 1 of findings: f.refs is missing",
+            "message": "item 1 of findings: f.refs named by f.k is missing",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -1105,7 +1104,7 @@
                 "locations": [
                   "/things/0/findings/0"
                 ],
-                "message": "f.refs is missing",
+                "message": "f.refs named by f.k is missing",
                 "name": "item 1 of findings",
                 "value": {
                   "n": "x",
@@ -1149,6 +1148,14 @@
             "check": "c",
             "inputs": [
               {
+                "name": "f.refs named by f.k",
+                "outcome": "null",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0/refs"
+                ]
+              },
+              {
                 "name": "findings[]",
                 "outcome": "usable",
                 "value": [
@@ -1160,14 +1167,6 @@
                 ],
                 "locations": [
                   "/things/0/findings/0"
-                ]
-              },
-              {
-                "name": "f.refs named by f.k",
-                "outcome": "null",
-                "value": null,
-                "locations": [
-                  "/things/0/findings/0/refs"
                 ]
               }
             ],
@@ -1217,7 +1216,7 @@
         ]
       },
       {
-        "description": "fails as not_an_object when the refs of the finding is text, which can't take a key",
+        "description": "fails as unusable when the refs of the finding is text, which can't take a key",
         "rules": [
           "sentence.for.lookup",
           "sentence.for.lookup.later",
@@ -1245,9 +1244,17 @@
         },
         "results": [
           {
-            "cause": "not_an_object",
+            "cause": "unusable",
             "check": "c",
             "inputs": [
+              {
+                "name": "f.refs named by f.k",
+                "outcome": "unusable",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0/refs"
+                ]
+              },
               {
                 "name": "findings[]",
                 "outcome": "usable",
@@ -1261,14 +1268,6 @@
                 "locations": [
                   "/things/0/findings/0"
                 ]
-              },
-              {
-                "name": "f.refs named by f.k",
-                "outcome": "not_an_object",
-                "value": null,
-                "locations": [
-                  "/things/0/findings/0/refs"
-                ]
               }
             ],
             "message": "item 1 of findings: f.refs is \"s\", which isn't an object",
@@ -1280,12 +1279,12 @@
             },
             "failures": [
               {
-                "cause": "not_an_object",
+                "cause": "unusable",
                 "failures": [],
                 "inputs": [
                   {
                     "name": "f.refs named by f.k",
-                    "outcome": "not_an_object",
+                    "outcome": "unusable",
                     "value": null,
                     "locations": [
                       "/things/0/findings/0/refs"
@@ -1317,7 +1316,7 @@
         ]
       },
       {
-        "description": "fails as not_an_object when the refs of the finding is a list, and the key is never read as a position",
+        "description": "fails as unusable when the refs of the finding is a list, and the key is never read as a position",
         "rules": [
           "sentence.for.lookup",
           "sentence.for.lookup.later",
@@ -1347,9 +1346,17 @@
         },
         "results": [
           {
-            "cause": "not_an_object",
+            "cause": "unusable",
             "check": "c",
             "inputs": [
+              {
+                "name": "f.refs named by f.k",
+                "outcome": "unusable",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0/refs"
+                ]
+              },
               {
                 "name": "findings[]",
                 "outcome": "usable",
@@ -1365,14 +1372,6 @@
                 "locations": [
                   "/things/0/findings/0"
                 ]
-              },
-              {
-                "name": "f.refs named by f.k",
-                "outcome": "not_an_object",
-                "value": null,
-                "locations": [
-                  "/things/0/findings/0/refs"
-                ]
               }
             ],
             "message": "item 1 of findings: f.refs is [1], which isn't an object",
@@ -1384,12 +1383,12 @@
             },
             "failures": [
               {
-                "cause": "not_an_object",
+                "cause": "unusable",
                 "failures": [],
                 "inputs": [
                   {
                     "name": "f.refs named by f.k",
-                    "outcome": "not_an_object",
+                    "outcome": "unusable",
                     "value": null,
                     "locations": [
                       "/things/0/findings/0/refs"
@@ -1470,6 +1469,15 @@
             "check": "c",
             "inputs": [
               {
+                "name": "f.refs named by f.k",
+                "outcome": "absent",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0/refs",
+                  "/things/0/findings/1/refs"
+                ]
+              },
+              {
                 "name": "findings[]",
                 "outcome": "usable",
                 "value": [
@@ -1495,15 +1503,6 @@
                 "locations": [
                   "/things/0/findings/0",
                   "/things/0/findings/1"
-                ]
-              },
-              {
-                "name": "f.refs named by f.k",
-                "outcome": "absent",
-                "value": null,
-                "locations": [
-                  "/things/0/findings/0/refs",
-                  "/things/0/findings/1/refs"
                 ]
               }
             ],
@@ -1712,7 +1711,6 @@
                 "locations": []
               }
             ],
-            "message": "",
             "passed": true,
             "requirement": "s",
             "subject": {
@@ -1758,6 +1756,14 @@
             "check": "c",
             "inputs": [
               {
+                "name": "f.refs named by f.k",
+                "outcome": "absent",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0/refs"
+                ]
+              },
+              {
                 "name": "findings[]",
                 "outcome": "usable",
                 "value": [
@@ -1773,14 +1779,6 @@
                 ],
                 "locations": [
                   "/things/0/findings/0"
-                ]
-              },
-              {
-                "name": "f.refs named by f.k",
-                "outcome": "absent",
-                "value": null,
-                "locations": [
-                  "/things/0/findings/0/refs"
                 ]
               }
             ],
@@ -1902,8 +1900,24 @@
             "check": "c",
             "inputs": [
               {
+                "name": "f.refs named by f.k",
+                "value": [
+                  {
+                    "v": 1
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/1/refs/a"
+                ]
+              },
+              {
                 "name": "findings[]",
                 "value": [
+                  {
+                    "n": "x",
+                    "kept": false,
+                    "k": "a"
+                  },
                   {
                     "n": "y",
                     "refs": {
@@ -1916,22 +1930,11 @@
                   }
                 ],
                 "locations": [
+                  "/things/0/findings/0",
                   "/things/0/findings/1"
-                ]
-              },
-              {
-                "name": "f.refs named by f.k",
-                "value": [
-                  {
-                    "v": 1
-                  }
-                ],
-                "locations": [
-                  "/things/0/findings/1/refs/a"
                 ]
               }
             ],
-            "message": "",
             "passed": true,
             "requirement": "s",
             "subject": {
@@ -1974,6 +1977,14 @@
             "check": "c",
             "inputs": [
               {
+                "name": "f.refs named by f.k",
+                "outcome": "absent",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0"
+                ]
+              },
+              {
                 "name": "findings[]",
                 "outcome": "usable",
                 "value": [
@@ -1986,17 +1997,9 @@
                 "locations": [
                   "/things/0/findings/0"
                 ]
-              },
-              {
-                "name": "f.refs named by f.k",
-                "outcome": "absent",
-                "value": null,
-                "locations": [
-                  "/things/0/findings/0"
-                ]
               }
             ],
-            "message": "item 1 of findings: f.refs is missing",
+            "message": "item 1 of findings: f.refs named by f.k is missing",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -2029,7 +2032,7 @@
                 "locations": [
                   "/things/0/findings/0"
                 ],
-                "message": "f.refs is missing",
+                "message": "f.refs named by f.k is missing",
                 "name": "item 1 of findings",
                 "value": {
                   "n": "x",
@@ -2114,6 +2117,14 @@
             "check": "c",
             "inputs": [
               {
+                "name": "f.refs named by f.k",
+                "outcome": "absent",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0/refs"
+                ]
+              },
+              {
                 "name": "findings[]",
                 "outcome": "usable",
                 "value": [
@@ -2139,14 +2150,6 @@
                 "locations": [
                   "/things/0/findings/0",
                   "/things/0/findings/1"
-                ]
-              },
-              {
-                "name": "f.refs named by f.k",
-                "outcome": "absent",
-                "value": null,
-                "locations": [
-                  "/things/0/findings/0/refs"
                 ]
               }
             ],
@@ -2265,6 +2268,21 @@
             "check": "c",
             "inputs": [
               {
+                "name": "cfg named by f.k",
+                "part": {
+                  "id": null,
+                  "name": "cfg"
+                },
+                "value": [
+                  {
+                    "v": 1
+                  }
+                ],
+                "locations": [
+                  "/things/0/cfg/a"
+                ]
+              },
+              {
                 "name": "findings[]",
                 "value": [
                   {
@@ -2275,20 +2293,8 @@
                 "locations": [
                   "/things/0/findings/0"
                 ]
-              },
-              {
-                "name": "cfg named by f.k",
-                "value": [
-                  {
-                    "v": 1
-                  }
-                ],
-                "locations": [
-                  "/things/0/cfg/a"
-                ]
               }
             ],
-            "message": "",
             "passed": true,
             "requirement": "s",
             "subject": {
@@ -2335,6 +2341,18 @@
             "check": "c",
             "inputs": [
               {
+                "name": "cfg named by f.k",
+                "part": {
+                  "id": null,
+                  "name": "cfg"
+                },
+                "outcome": "absent",
+                "value": null,
+                "locations": [
+                  "/things/0/cfg"
+                ]
+              },
+              {
                 "name": "findings[]",
                 "outcome": "usable",
                 "value": [
@@ -2345,14 +2363,6 @@
                 ],
                 "locations": [
                   "/things/0/findings/0"
-                ]
-              },
-              {
-                "name": "cfg named by f.k",
-                "outcome": "absent",
-                "value": null,
-                "locations": [
-                  "/things/0/cfg"
                 ]
               }
             ],
@@ -2370,6 +2380,10 @@
                 "inputs": [
                   {
                     "name": "cfg named by f.k",
+                    "part": {
+                      "id": null,
+                      "name": "cfg"
+                    },
                     "outcome": "absent",
                     "value": null,
                     "locations": [
@@ -2471,6 +2485,21 @@
             "check": "c",
             "inputs": [
               {
+                "name": "f.refs named by $params.which",
+                "value": [
+                  {
+                    "v": 1
+                  },
+                  {
+                    "v": 1
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0/refs/a",
+                  "/things/0/findings/1/refs/a"
+                ]
+              },
+              {
                 "name": "findings[]",
                 "value": [
                   {
@@ -2496,24 +2525,8 @@
                   "/things/0/findings/0",
                   "/things/0/findings/1"
                 ]
-              },
-              {
-                "name": "f.refs named by $params.which",
-                "value": [
-                  {
-                    "v": 1
-                  },
-                  {
-                    "v": 1
-                  }
-                ],
-                "locations": [
-                  "/things/0/findings/0/refs/a",
-                  "/things/0/findings/1/refs/a"
-                ]
               }
             ],
-            "message": "",
             "passed": true,
             "requirement": "s",
             "subject": {
@@ -2568,6 +2581,22 @@
             "check": "c",
             "inputs": [
               {
+                "name": "f.refs named by $params.which",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "v": 1
+                  },
+                  {
+                    "v": 2
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0/refs/a",
+                  "/things/0/findings/1/refs/a"
+                ]
+              },
+              {
                 "name": "findings[]",
                 "outcome": "usable",
                 "value": [
@@ -2593,22 +2622,6 @@
                 "locations": [
                   "/things/0/findings/0",
                   "/things/0/findings/1"
-                ]
-              },
-              {
-                "name": "f.refs named by $params.which",
-                "outcome": "usable",
-                "value": [
-                  {
-                    "v": 1
-                  },
-                  {
-                    "v": 2
-                  }
-                ],
-                "locations": [
-                  "/things/0/findings/0/refs/a",
-                  "/things/0/findings/1/refs/a"
                 ]
               }
             ],
@@ -2731,6 +2744,17 @@
             "check": "c",
             "inputs": [
               {
+                "name": "f.refs named by $input.which",
+                "value": [
+                  {
+                    "v": 1
+                  }
+                ],
+                "locations": [
+                  "/things/0/findings/0/refs/a"
+                ]
+              },
+              {
                 "name": "findings[]",
                 "value": [
                   {
@@ -2746,20 +2770,8 @@
                 "locations": [
                   "/things/0/findings/0"
                 ]
-              },
-              {
-                "name": "f.refs named by $input.which",
-                "value": [
-                  {
-                    "v": 1
-                  }
-                ],
-                "locations": [
-                  "/things/0/findings/0/refs/a"
-                ]
               }
             ],
-            "message": "",
             "passed": true,
             "requirement": "s",
             "subject": {
@@ -2808,6 +2820,14 @@
             "check": "c",
             "inputs": [
               {
+                "name": "f.refs named by $input.which",
+                "outcome": "absent",
+                "value": null,
+                "locations": [
+                  "/things/0/findings/0/refs"
+                ]
+              },
+              {
                 "name": "findings[]",
                 "outcome": "usable",
                 "value": [
@@ -2824,14 +2844,6 @@
                 ],
                 "locations": [
                   "/things/0/findings/0"
-                ]
-              },
-              {
-                "name": "f.refs named by $input.which",
-                "outcome": "absent",
-                "value": null,
-                "locations": [
-                  "/things/0/findings/0/refs"
                 ]
               }
             ],
@@ -2860,7 +2872,7 @@
                     "outcome": "absent",
                     "value": null,
                     "locations": [
-                      "/"
+                      ""
                     ]
                   }
                 ],
@@ -2938,10 +2950,26 @@
             "check": "c",
             "inputs": [
               {
+                "name": "e.hosts named by host",
+                "value": {
+                  "up": true
+                },
+                "locations": [
+                  "$params:/envs/prod/hosts/h1"
+                ]
+              },
+              {
                 "name": "env",
                 "value": "prod",
                 "locations": [
                   "/things/0/env"
+                ]
+              },
+              {
+                "name": "host",
+                "value": "h1",
+                "locations": [
+                  "/things/0/host"
                 ]
               },
               {
@@ -2959,25 +2987,8 @@
                 "locations": [
                   "$params:/envs/prod"
                 ]
-              },
-              {
-                "name": "e.hosts named by host",
-                "value": {
-                  "up": true
-                },
-                "locations": [
-                  "$params:/envs/prod/hosts/h1"
-                ]
-              },
-              {
-                "name": "host",
-                "value": "h1",
-                "locations": [
-                  "/things/0/host"
-                ]
               }
             ],
-            "message": "",
             "passed": true,
             "requirement": "s",
             "subject": {
@@ -3014,11 +3025,29 @@
             "check": "c",
             "inputs": [
               {
+                "name": "e.hosts named by host",
+                "outcome": "usable",
+                "value": {
+                  "up": false
+                },
+                "locations": [
+                  "$params:/envs/prod/hosts/h2"
+                ]
+              },
+              {
                 "name": "env",
                 "outcome": "usable",
                 "value": "prod",
                 "locations": [
                   "/things/0/env"
+                ]
+              },
+              {
+                "name": "host",
+                "outcome": "usable",
+                "value": "h2",
+                "locations": [
+                  "/things/0/host"
                 ]
               },
               {
@@ -3036,24 +3065,6 @@
                 },
                 "locations": [
                   "$params:/envs/prod"
-                ]
-              },
-              {
-                "name": "e.hosts named by host",
-                "outcome": "usable",
-                "value": {
-                  "up": false
-                },
-                "locations": [
-                  "$params:/envs/prod/hosts/h2"
-                ]
-              },
-              {
-                "name": "host",
-                "outcome": "usable",
-                "value": "h2",
-                "locations": [
-                  "/things/0/host"
                 ]
               }
             ],
@@ -3125,19 +3136,19 @@
                 ]
               },
               {
-                "name": "host",
-                "outcome": "usable",
-                "value": "h9",
-                "locations": [
-                  "/things/0/host"
-                ]
-              },
-              {
                 "name": "env",
                 "outcome": "usable",
                 "value": "prod",
                 "locations": [
                   "/things/0/env"
+                ]
+              },
+              {
+                "name": "host",
+                "outcome": "usable",
+                "value": "h9",
+                "locations": [
+                  "/things/0/host"
                 ]
               },
               {
