@@ -48,3 +48,25 @@ test_a_key_that_is_a_path_of_an_alias_is_named_as_written if {
 	ergo._input_name(["$f", "refs", _f_k_z]) == "$f.refs named by f.k.z"
 	ergo._input_name(["$$params", "m", {"named_by": "f", "steps": ["ks", 1]}]) == "$params.m named by item 2 of f.ks"
 }
+
+_k_z := {"named_by_field": "k", "steps": ["z"]}
+
+test_a_field_key_of_more_than_one_name_is_a_field_step if {
+	ergo._field_step(_k_z)
+	ergo._field_step(object.union(_k_z, {"root": true}))
+}
+
+test_a_field_key_of_more_than_one_name_reads_each_name_in_turn if {
+	ergo._fk_get({"k": {"z": "a"}}, _k_z, null) == "a"
+	ergo._fk_get({"k": {"zs": ["a", "b"]}}, {"named_by_field": "k", "steps": ["zs", 1]}, null) == "b"
+	every base in [{}, {"k": null}, {"k": {}}, {"k": "z"}, {"k": ["z"]}, {"k": {"0": "a"}}] {
+		ergo._fk_get(base, _k_z, null) == null
+	}
+	ergo._fk_get({"k": {"0": "a"}}, {"named_by_field": "k", "steps": [0]}, null) == null
+}
+
+test_a_field_key_of_more_than_one_name_is_named_as_written if {
+	ergo._fk_text(_k_z) == "k.z"
+	ergo._fk_text({"named_by_field": "k", "steps": ["zs", 1]}) == "item 2 of k.zs"
+	ergo._fk_text({"named_by_field": "\u0003thing\u0003k", "steps": ["z"]}) == "thing.k.z"
+}

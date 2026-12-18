@@ -178,22 +178,12 @@ test_the_subjects_name_at_the_start_of_a_named_by_key_is_never_a_path_that_follo
 	ergo._p_subject_follow_problems({"assert": text}, [text], "", {"subject": "pr"}) == {`pr named by pr.k: nothing can follow pr, which means the subject: for a field called pr, write ".pr named by pr.k"`}
 }
 
-test_a_key_of_more_than_one_name_from_a_field_an_alias_or_the_subject_with_two_keys_is_written_wrong if {
-	ergo._p_long_key_problems(["values named by cfg.key is 6"], "", "thing") == {"named by cfg.key: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
-	ergo._p_long_key_problems(["count of tests whose v equals $params.m named by pr.a.b is 1"], "", "pr") == {"named by pr.a.b: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
-	ergo._p_long_key_problems(["x is 1"], "every findings as f, every m named by f.key as x", "thing") == {"for: named by f.key: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
-}
-
-test_a_key_of_more_than_one_name_from_the_first_alias_is_written_right_only_in_a_lookup_after_the_first_item if {
-	ergo._p_long_key_problems(["r is 1"], "every findings as f, f.refs named by f.k.z as r", "thing") == set()
-	ergo._p_long_key_problems(["r is 1"], "every findings as f, refs named by cfg.k as r", "thing") == {"for: named by cfg.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
-	ergo._p_long_key_problems(["r.v is 1"], "every findings as f, f.refs named by f.k as r", "thing") == set()
-	ergo._p_long_key_problems(["r.v named by f.k is 1"], "every findings as f, f.refs named by f.k as r", "thing") == {"named by f.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
-}
-
-test_a_for_key_that_starts_at_the_alias_of_its_own_or_a_later_item_is_an_unknown_alias_and_not_a_long_key if {
-	ergo._p_long_key_problems(["l is 1"], "$params.m named by g.k as l, every gs as g", "thing") == set()
-	ergo._p_long_key_problems(["l is 1"], "every gs as g, $params.m named by l.k as l", "thing") == set()
+test_a_key_of_more_than_one_name_from_a_field_an_alias_or_the_subject_is_written_right_in_a_check if {
+	ergo._p_named_by_problems(["values named by cfg.key is 6", "m named by cfg.k.z is 1", "m[cfg.key] is 1"], "", set(), "thing") == set()
+	ergo._p_named_by_problems(["count of tests whose v equals $params.m named by pr.a.b is 1"], "", set(), "pr") == set()
+	ergo._p_named_by_problems(["x is 1"], "every findings as f, every m named by f.key as x", set(), "thing") == set()
+	ergo._p_named_by_problems(["r is 1"], "every findings as f, refs named by cfg.k as r", set(), "thing") == set()
+	ergo._p_named_by_problems(["r.v named by f.k is 1"], "every findings as f, f.refs named by f.k as r", set(), "thing") == set()
 }
 
 test_a_key_of_more_than_one_name_on_a_from_lines_path_is_written_wrong_from_three_names if {
@@ -256,11 +246,6 @@ test_a_key_of_the_subjects_name_in_a_check_outside_a_relative_clause_is_left_as_
 	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "pr", "steps": ["k"]}]}, {"subject": "pr", "own": {}}, "s").right == ["m", {"named_by_field": "pr", "steps": ["k"]}]
 }
 
-test_the_subjects_name_with_two_keys_outside_a_relative_clause_is_not_a_key_of_more_than_one_name if {
-	ergo._p_long_key_problems(["m named by thing.key.z is 1", "m[thing.key.z] is 1"], "", "thing") == set()
-	ergo._p_long_key_problems(["x is 1"], "every m named by thing.key.z as x", "thing") == set()
-}
-
 test_a_key_of_more_than_one_name_says_only_that_it_isnt_supported_and_not_that_it_reads_the_whole_subject if {
 	ergo._p_part_key_problems(["count of tests whose v equals $params.m named by pr.a.b is 1"], "", {"pr"}, "pr") == set()
 }
@@ -289,10 +274,6 @@ test_the_subjects_name_and_one_key_in_a_counts_path_on_the_left_of_the_whose_of_
 		ergo._p_cond({"op": "compare", "cmp": "eq", "left": side, "right": {"literal": 1}}, pc, "i").left[f] == ["ws", "m", {"named_by_field": "\u0003thing\u0003k"}]
 		ergo._p_cond({"op": "compare", "cmp": "eq", "left": side, "right": {"literal": 1}}, pc, "s").left[f] == ["ws", "m", {"named_by_field": "thing", "steps": ["k"]}]
 	}
-}
-
-test_a_key_of_one_name_the_subject_with_one_key_or_a_key_from_params_stays if {
-	ergo._p_long_key_problems(["values named by k is 6", "count of tests whose v equals $params.m named by pr.a is 1", "m named by $params.a.b is 1"], "", "pr") == set()
 }
 
 test_a_part_whose_key_is_a_name_with_more_than_one_key_after_it_is_written_wrong_as_a_from_line_is if {
