@@ -7754,15 +7754,15 @@ fn lower_problems(for_line: &str, scope: &crate::lower::Scope) -> Vec<String> {
 }
 
 #[test]
-fn a_lookup_after_the_first_item_that_reads_a_parent_subject_is_written_wrong_for_now() {
+fn a_lookup_after_the_first_item_that_reads_a_parent_subject_is_written_right() {
     let scope = crate::lower::Scope::new().with_parent("build", std::collections::BTreeMap::new());
-    let refused = "for: a lookup after the first item that reads the parent subject build isn't supported yet".to_string();
     for line in [
         "every xs as x, build.cfg named by x.k as c",
         "every xs as x, x.m named by build as c",
+        "every xs as x, x.m named by build.key as c",
         "$params.m named by $params.k as e, build.cfg named by $params.j as c",
     ] {
-        assert!(lower_problems(line, &scope).contains(&refused), "{line}");
+        assert_eq!(lower_problems(line, &scope), Vec::<String>::new(), "{line}");
     }
 }
 
