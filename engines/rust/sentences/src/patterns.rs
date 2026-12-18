@@ -759,26 +759,45 @@ impl Reader {
     }
 }
 
-fn repeats_too_much(ast: &regex_syntax::ast::Ast, left: u32) -> bool {
-    use regex_syntax::ast::{Ast, RepetitionKind, RepetitionRange};
+fn bounds(r: &regex_syntax::ast::Repetition) -> Option<(u32, Option<u32>)> {
+    use regex_syntax::ast::{RepetitionKind, RepetitionRange};
+    match &r.op.kind {
+        RepetitionKind::Range(RepetitionRange::Exactly(n)) => Some((*n, Some(*n))),
+        RepetitionKind::Range(RepetitionRange::AtLeast(n)) => Some((*n, None)),
+        RepetitionKind::Range(RepetitionRange::Bounded(a, b)) => Some((*a, Some(*b))),
+        _ => None,
+    }
+}
+
+fn repeat_fits(ast: &regex_syntax::ast::Ast, left: u32) -> bool {
+    use regex_syntax::ast::Ast;
+    match ast {
+        Ast::Repetition(r) => match bounds(r) {
+            Some((_, Some(0))) => true,
+            Some((min, max)) => {
+                let m = max.unwrap_or(min);
+                m <= left && repeat_fits(&r.ast, if m > 0 { left / m } else { left })
+            }
+            None => repeat_fits(&r.ast, left),
+        },
+        Ast::Group(g) => repeat_fits(&g.ast, left),
+        Ast::Concat(c) => c.asts.iter().all(|a| repeat_fits(a, left)),
+        Ast::Alternation(a) => a.asts.iter().all(|x| repeat_fits(x, left)),
+        _ => true,
+    }
+}
+
+fn repeats_too_much(ast: &regex_syntax::ast::Ast) -> bool {
+    use regex_syntax::ast::Ast;
     match ast {
         Ast::Repetition(r) => {
-            let count = match &r.op.kind {
-                RepetitionKind::Range(
-                    RepetitionRange::Exactly(n) | RepetitionRange::AtLeast(n),
-                ) => Some(*n),
-                RepetitionKind::Range(RepetitionRange::Bounded(_, b)) => Some(*b),
-                _ => None,
-            };
-            match count {
-                Some(m) if m > left => true,
-                Some(m) if m > 0 => repeats_too_much(&r.ast, left / m),
-                _ => repeats_too_much(&r.ast, left),
-            }
+            let checked =
+                bounds(r).is_some_and(|(min, max)| min >= 2 || max.is_some_and(|m| m >= 2));
+            (checked && !repeat_fits(ast, MAX_REPEAT)) || repeats_too_much(&r.ast)
         }
-        Ast::Group(g) => repeats_too_much(&g.ast, left),
-        Ast::Concat(c) => c.asts.iter().any(|a| repeats_too_much(a, left)),
-        Ast::Alternation(a) => a.asts.iter().any(|x| repeats_too_much(x, left)),
+        Ast::Group(g) => repeats_too_much(&g.ast),
+        Ast::Concat(c) => c.asts.iter().any(repeats_too_much),
+        Ast::Alternation(a) => a.asts.iter().any(repeats_too_much),
         _ => false,
     }
 }
@@ -797,7 +816,7 @@ fn repeats_too_much(ast: &regex_syntax::ast::Ast, left: u32) -> bool {
 pub fn rust_pattern(pattern: &str) -> Option<String> {
     let text = Reader::new(pattern).read()?;
     let ast = regex_syntax::ast::parse::Parser::new().parse(&text).ok()?;
-    if repeats_too_much(&ast, MAX_REPEAT) || regex_syntax::Parser::new().parse(&text).is_err() {
+    if repeats_too_much(&ast) || regex_syntax::Parser::new().parse(&text).is_err() {
         return None;
     }
     Some(text)
