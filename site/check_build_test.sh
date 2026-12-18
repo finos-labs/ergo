@@ -196,6 +196,18 @@ docs_page opa rego-v0.1.0 OPA.md
 fails "the build has a docs/opa/ page, and site/prepared/repo has no OPA.md"
 
 build
+docs_page practices rego-v0.1.0 PRACTICES.md
+fails "the build has a docs/practices/ page, and site/prepared/repo has no PRACTICES.md"
+
+build
+mkdir -p "$dir/site/prepared/repo"
+touch "$dir/site/prepared/repo/README.md" "$dir/site/prepared/repo/REFERENCE.md" "$dir/site/prepared/repo/PRACTICES.md"
+docs_page getting-started rego-v0.1.0 README.md
+docs_page reference rego-v0.1.0 REFERENCE.md
+docs_page practices rego-v0.1.0 PRACTICES.md
+fits "the practices page links to its own release"
+
+build
 echo '{"source": "spec-v0.1", "rego": "0.1.0", "rust": "0.1.0", "spec": "0.1", "ergo_spec": "v0.1", "opa": "rego-v0.1.0", "cli": "rust-v0.1.0"}' > "$dir/site/prepared/data/release.json"
 mkdir -p "$dir/site/prepared/repo"
 touch "$dir/site/prepared/repo/README.md" "$dir/site/prepared/repo/REFERENCE.md" "$dir/site/prepared/repo/OPA.md" "$dir/site/prepared/repo/CLI.md"

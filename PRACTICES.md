@@ -1,6 +1,6 @@
 # Writing policies well
 
-This page gives advice on writing a policy that is easy to read and easy to trust. The [reference](REFERENCE.md) says what every field and operator does. This page says which one to pick, and shows the report each choice gives. It grows one section at a time.
+This page gives advice on writing a policy that is easy to read and easy to trust. The [reference](REFERENCE.md) says what every field and operator does. This page says which one to pick, and shows the report each choice gives, as `ergo.rego` prints it.
 
 - [Name what you check, then check it](#name-what-you-check-then-check-it)
 - [A part gives one value for each subject](#a-part-gives-one-value-for-each-subject)
@@ -14,7 +14,7 @@ A check reads best when it says one thing about one value. So first say where th
 
 - A part gives one value for each subject, like the scan of a deployment.
 - A `for` line gives a value that depends on the item it is about, like the limit for a severity.
-- A subject, or a child subject, gives a list to walk, with one row for each item.
+- A subject, or a child subject, gives a list to go through, with one row for each item.
 
 This section covers the first two, and the lookups that both of them use. `named by` is the word for a lookup: `scans named by $params.scanner` finds the entry of `scans` whose key is the text in `$params.scanner`.
 
@@ -73,7 +73,7 @@ prints:
 [{"cause":"satisfied","id":"d1","message":null},{"cause":"value","id":"d2","message":"scan.status is \"FAILED\", and $params.tools.scan is \"trivy\""},{"cause":"absent","id":"d3","message":"scan.status is missing"}]
 ```
 
-- `d1` passes. `d2` fails as `value`, and its message names the key it used. `d3` has no scan from `trivy`, so it fails as `absent`.
+- `d1` passes. `d2` fails as `value`, and in `ergo.rego` its message names the key it used. `d3` has no scan from `trivy`, so it fails as `absent`.
 - The key is everything written after `named by`, up to the end of the path. Here it is `$params.tools.scan`, so Ergo reads `$params.tools.scan`, finds `"trivy"`, and looks for that key in `scans`.
 - Nothing can follow a lookup. `scans named by $params.tools.scan.status` doesn't read the field `status` of the scan. It reads the key that `$params.tools.scan.status` holds.
 - To read a field of what a lookup finds, give the lookup a name with `has`, as the policy does, and read the field of that name: `scan.status`.
@@ -186,7 +186,56 @@ opa eval -d ergo.rego -d policy.yaml -d params.json -i input.json --format raw \
 [{"cause":"unusable","id":"d1","message":"$params.tools.scan is 3, which isn't text"}]
 ```
 
-The message names the key that Ergo could not use, so you know to fix the params and not the policy. The same causes hold for the lookup on a `for` line: a key that is missing, `null` or not text fails the check, and so does a lookup that finds nothing.
+The cause is the same in the Rego engine and the Rust engine, and so is the verdict. The text of the message is not: the outputs on this page come from `ergo.rego`, which names the key it used, like `$params.tools.scan is 3, which isn't text`, so you know to fix the params and not the policy. The Rust engine gives a shorter message today, like `scan.status is missing`. The same causes hold for the lookup on a `for` line: a key that is missing, `null` or not text fails the check, and so does a lookup that finds nothing.
+
+The lookup on a `for` line reads `$params.limits` first, so the whole object can be wrong too. With the policy and the input of the `for` example (the findings `v-1` and `v-2`), and the params `{}`, then `{"limits": [1]}`, this command:
+
+<!-- ergo-run: practices-for-bad role=file path=input.json -->
+```json
+{"vulns": [
+  {"id": "v-1", "severity": "high", "age_days": 3},
+  {"id": "v-2", "severity": "critical", "age_days": 2}
+]}
+```
+
+<!-- ergo-run: practices-for-bad role=file path=policy.yaml normalise=ergo_spec -->
+```yaml
+ergo_spec: v0.10-dev
+subjects:
+  vuln:
+    from: vulns
+    identified_by: id
+requirements:
+  fixed_in_time:
+    subject: vuln
+    checks:
+      within_limit:
+        for: $params.limits named by severity as limit
+        assert: age_days is at most limit.days
+```
+
+<!-- ergo-run: practices-for-bad role=command -->
+```sh
+for p in '{}' '{"limits": [1]}'; do
+  opa eval -d ergo.rego -d policy.yaml -i input.json --format raw \
+    "[{\"id\": r.subject.id, \"cause\": r.cause, \"message\": object.get(r, \"message\", null)} |
+      some r in data.ergo.report(input, object.filter(data, [\"ergo_spec\", \"subjects\", \"requirements\"]), $p).results
+      r.check == \"within_limit\"]"
+  echo
+done
+```
+
+prints, from `ergo.rego`:
+
+<!-- ergo-run: practices-for-bad role=output -->
+```json
+[{"cause":"absent","id":"v-1","message":"$params.limits named by severity is missing"},{"cause":"absent","id":"v-2","message":"$params.limits named by severity is missing"}]
+
+[{"cause":"unusable","id":"v-1","message":"$params.limits is [1], which isn't an object"},{"cause":"unusable","id":"v-2","message":"$params.limits is [1], which isn't an object"}]
+
+```
+
+Every subject fails, and none passes. With no `limits`, the cause is `absent`, and with a value that isn't an object, like `[1]` or `"x"`, it is `unusable`. Both engines give these causes and messages.
 
 ## Brackets with a key are written wrong
 
