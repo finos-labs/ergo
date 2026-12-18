@@ -7444,6 +7444,25 @@ fn a_later_lookup_whose_alias_key_reads_an_item_that_isnt_an_object_fails_as_not
 }
 
 #[test]
+fn a_later_lookup_whose_path_starts_at_input_is_a_ref_of_the_check() {
+    let policy = json!({
+        "ergo_spec": SPEC,
+        "subjects": {"thing": {"from": "things", "identified_by": "id"}},
+        "requirements": {"r": {"subject": "thing", "checks": {"c": {
+            "for": "every findings as f, $input.refs named by f.k as r",
+            "assert": "r.v is 1"
+        }}}}
+    });
+    let input = json!({"things": [{"id": 1, "findings": [{"k": "a"}]}], "refs": {"a": {"v": 1}}});
+    let report = crate::report::keeping_stash(|| crate::report(&input, &policy, &json!({})));
+    assert_eq!(
+        report["requirements"]["r"]["checks"]["c"]["$refs"],
+        json!([{"name": "$input.refs", "value": {"a": {"v": 1}}, "outcome": "usable", "locations": ["/refs"]}]),
+        "{report}"
+    );
+}
+
+#[test]
 fn a_later_lookup_after_an_item_with_a_position_is_read_for_the_picked_item_only() {
     let line = "first of findings as f, f.refs named by f.k as r";
     let passing = later_row(
