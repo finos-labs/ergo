@@ -2552,6 +2552,7 @@ impl For {
     /// its text and its input.
     pub fn later_root_key(&self, ctx: &Ctx) -> Option<(path::Outcome, String, Input)> {
         let outer = outer_ctx(ctx);
+        let first = &self.items.first()?.alias;
         self.later
             .as_ref()?
             .path
@@ -2561,7 +2562,7 @@ impl For {
                 Step::Ref(key) if matches!(key.start, Start::Params | Start::Input) => {
                     super::key_base::key_flaw(key, &outer)
                 }
-                Step::Field(key) if !matches!(key.start, Start::Alias(_)) => {
+                Step::Field(key) if !path_mentions_alias(key, first) => {
                     super::key_base::key_flaw(key, &outer)
                 }
                 _ => None,
