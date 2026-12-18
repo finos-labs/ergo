@@ -70,3 +70,27 @@ test_a_field_key_of_more_than_one_name_is_named_as_written if {
 	ergo._fk_text({"named_by_field": "k", "steps": ["zs", 1]}) == "item 2 of k.zs"
 	ergo._fk_text({"named_by_field": "\u0003thing\u0003k", "steps": ["z"]}) == "thing.k.z"
 }
+
+test_a_field_key_of_more_than_one_name_takes_the_state_of_the_first_name_it_cant_read_past if {
+	ergo._fk_state({"k": {"z": "a"}}, _k_z) == "value"
+	ergo._fk_state({"k": {"z": 3}}, _k_z) == "unusable"
+	ergo._fk_state({"k": {"z": null}}, _k_z) == "null"
+	ergo._fk_state({"k": {}}, _k_z) == "absent"
+	ergo._fk_state({}, _k_z) == "absent"
+	ergo._fk_state({"k": null}, _k_z) == "null"
+	ergo._fk_state({"k": 3}, _k_z) == "unusable"
+	ergo._fk_state({"k": ["z"]}, _k_z) == "unusable"
+	ergo._fk_state({"k": "a"}, {"named_by_field": "k"}) == "value"
+	ergo._fk_state({"k": 3}, {"named_by_field": "k"}) == "unusable"
+}
+
+test_a_field_key_of_more_than_one_name_names_the_name_it_cant_read_past if {
+	ergo._fk_stop({"k": null}, _k_z) == {"at": 1, "value": null}
+	ergo._fk_stop({"k": 3}, _k_z) == {"at": 1, "value": 3}
+	ergo._fk_stop({"k": {"zs": {}}}, {"named_by_field": "k", "steps": ["zs", 0]}) == {"at": 2, "value": {}}
+	not ergo._fk_stop({}, _k_z)
+	not ergo._fk_stop({"k": {}}, _k_z)
+	not ergo._fk_stop({"k": {"z": null}}, _k_z)
+	ergo._fk_stop_text(_k_z, 1) == "k"
+	ergo._fk_stop_text({"named_by_field": "\u0003thing\u0003k", "steps": ["zs", 0]}, 2) == "thing.k.zs"
+}
