@@ -199,7 +199,7 @@ fn long_key(key: &Path) -> bool {
 fn with_long_keys(path: &Path, ctx: &Ctx) -> Vec<Input> {
     let mut out: Vec<Input> = first_input(path, ctx).into_iter().collect();
     for step in &path.steps {
-        if let Step::Field(key) | Step::Ref(key) = step
+        if let Step::Field(key) = step
             && long_key(key)
         {
             out.extend(first_input(key, ctx));
