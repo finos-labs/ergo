@@ -63,3 +63,33 @@ test_the_rest_of_a_line_after_a_first_lookup_is_the_later_items_or_else_the_sent
 	later := object.union(one, {"items": [{"q": "lookup", "as": "o"}, {"q": "every", "as": "h", "path": ["$o", "hosts"]}]})
 	ergo._lookup_rest(later).items == [{"q": "every", "as": "h", "path": ["$o", "hosts"]}]
 }
+
+_refs_by_f_k := ["$f", "refs", {"named_by": "f", "steps": ["k"]}]
+
+_with_f(f) := {"ergo/names": ergo._bound({}, "f", f, "/f/0")}
+
+test_a_later_lookup_read_finds_the_entry_the_key_of_the_alias_names_in_the_alias if {
+	ergo._lookup_read({}, _refs_by_f_k) == {"cause": "satisfied", "value": {"v": 1}, "locations": ["/f/0/refs/a"]} with input as _with_f({"k": "a", "refs": {"a": {"v": 1}}})
+	ergo._lookup_read({}, _refs_by_f_k) == {"cause": "absent", "value": null, "locations": ["/f/0/refs"]} with input as _with_f({"k": "a", "refs": {"b": {"v": 1}}})
+}
+
+test_a_later_lookup_read_fails_as_its_key_in_the_alias_does_at_the_place_before_the_key if {
+	every t in [[{}, "absent"], [{"k": null}, "null"], [{"k": 3}, "unusable"], [{"k": ["a"]}, "unusable"]] {
+		ergo._lookup_read({}, _refs_by_f_k) == {"cause": t[1], "value": null, "locations": ["/f/0/refs"]} with input as _with_f(object.union(t[0], {"refs": {"a": {"v": 1}}}))
+	}
+}
+
+test_a_later_lookup_read_fails_as_the_path_before_the_key_does_when_the_key_is_text if {
+	ergo._lookup_read({}, _refs_by_f_k) == {"cause": "absent", "value": null, "locations": ["/f/0"]} with input as _with_f({"k": "a"})
+	ergo._lookup_read({}, _refs_by_f_k) == {"cause": "null", "value": null, "locations": ["/f/0/refs"]} with input as _with_f({"k": "a", "refs": null})
+	ergo._lookup_read({}, _refs_by_f_k) == {"cause": "unusable", "value": null, "locations": ["/f/0/refs"]} with input as _with_f({"k": "a", "refs": "s"})
+	ergo._lookup_read({}, _refs_by_f_k) == {"cause": "unusable", "value": null, "locations": ["/f/0/refs"]} with input as _with_f({"k": "a", "refs": [1]})
+}
+
+test_a_later_lookup_read_whose_key_is_a_longer_path_of_the_alias_fails_as_that_path_does if {
+	path := ["$$params", "limits", {"named_by": "f", "steps": ["s", "z"]}]
+	ergo._lookup_read({}, path).cause == "null" with input as _with_f({"s": null}) with data.ergo_params as {"limits": {"a": 1}}
+	ergo._lookup_read({}, path).cause == "unusable" with input as _with_f({"s": 3}) with data.ergo_params as {"limits": {"a": 1}}
+	ergo._lookup_read({}, path).cause == "absent" with input as _with_f({"s": {}}) with data.ergo_params as {"limits": {"a": 1}}
+	ergo._lookup_read({}, path) == {"cause": "satisfied", "value": 1, "locations": ["$params:/limits/a"]} with input as _with_f({"s": {"z": "a"}}) with data.ergo_params as {"limits": {"a": 1}}
+}
