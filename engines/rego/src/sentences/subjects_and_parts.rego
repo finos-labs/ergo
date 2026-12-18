@@ -780,14 +780,6 @@ _p_for_clash(check, pc) := {concat("", [item.as, " can't be an alias: it's a sub
 
 _p_for_clash(check, _) := set() if not is_string(object.get(check, "for", ""))
 
-_p_for_later_parent(check, pc) := {concat("", ["for: a lookup after the first item that reads the parent subject ", a, " isn't supported yet"]) |
-	some i, item in _p_for_items(check)
-	i > 0
-	_s_lookup_item(item)
-	some a in object.keys(pc.ancestors)
-	_p_item_reads_name(item.pick, a)
-}
-
 _p_item_reads_name(pick, a) if _p_starts_at_name(pick, a)
 
 _p_item_reads_name(pick, a) if {
