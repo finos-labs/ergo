@@ -183,3 +183,12 @@ test_a_later_lookup_whose_key_reads_the_first_alias_is_still_read_for_each_item 
 	row := _later_key_row("every ss, if any, as s, $params.m named by s.k as att", {"ss": []}, {})
 	row.cause == "satisfied"
 }
+
+test_a_later_lookup_whose_key_reads_params_that_arent_an_object_fails_once_on_the_params_as_a_first_lookup_does if {
+	row := _later_key_row("every ss, if any, as s, s.atts named by $params.b as att", {"ss": []}, [1]) with data.ergo_unreadable as [{"name": "$params", "value": ["not an object"]}]
+	[row.cause, row.message, row.failures] == ["unusable", "$params is [1], which isn't an object", []]
+	row.inputs == [
+		{"name": "s.atts named by $params.b", "value": null, "locations": [], "outcome": "unusable"},
+		{"name": "$params.b", "value": null, "locations": ["$params:"], "outcome": "unusable"},
+	]
+}

@@ -87,7 +87,7 @@ _lookup_failed_row(req, check, read, subj, anchor) := {
 _later_key_failed_row(req, check, key, subj, anchor) := {
 	"passed": false,
 	"cause": key.cause,
-	"message": _m_key_piece(subj, key.step).text,
+	"message": _m_later_key_text(subj, key.step),
 	"inputs": _anchored_all(_tagged(ins, check, req, subj), anchor),
 	"failures": [],
 } if {

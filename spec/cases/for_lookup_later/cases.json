@@ -4829,6 +4829,83 @@
     ]
   },
   {
+    "description": "a later lookup whose path reads the first item's alias reads a key from the params once, before the first item, even when the list is empty, with the params [1], which aren't an object",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every ss, if any, as s, s.atts named by $params.b as att",
+              "assert": "att is 1"
+            }
+          }
+        }
+      }
+    },
+    "params": [
+      1
+    ],
+    "cases": [
+      {
+        "description": "fails as unusable once, as a first lookup does, when the params aren't an object and the list is empty",
+        "rules": [
+          "sentence.for.lookup.later",
+          "for.lookup.later.root",
+          "for.lookup",
+          "for.lookup.failures",
+          "for.roots.phrases",
+          "path.start"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "ss": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "inputs": [
+              {
+                "name": "s.atts named by $params.b",
+                "value": null,
+                "locations": [],
+                "outcome": "unusable"
+              },
+              {
+                "name": "$params.b",
+                "value": null,
+                "locations": [
+                  "$params:"
+                ],
+                "outcome": "unusable"
+              }
+            ],
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t1"
+            },
+            "message": "$params is [1], which isn't an object",
+            "failures": []
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a later lookup whose key from the params is missing fails once on the key, after an every or a some with no if any, as a first lookup does, with the params {}",
     "policy": {
       "ergo_spec": "{{spec}}",

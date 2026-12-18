@@ -55,3 +55,8 @@ _m_before_key_pieces(subj, path) := [_m_clause("root", _input_name(before), st, 
 	_lookup_before_unfit(subj, path) == {"unusable"}
 	before := _lookup_before_key(path)
 } else := []
+
+_m_later_key_text(subj, seg) := _message({"op": "present", "path": seg.ref}, subj, "unusable") if {
+	seg.ref[0] == "$$params"
+	_params_not_an_object
+} else := _m_key_piece(subj, seg).text
