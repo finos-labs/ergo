@@ -973,10 +973,9 @@ _p_item_mode(mode) := "i" if mode != "o"
 
 _p_path(path, pc, "s") := [_p_part_key_step(step, pc) | some step in _p_own_path(path, pc)]
 
-_p_part_key_step(step, pc) := _p_subject_key_step(step, step.named_by_field) if {
-	is_object(step)
-	pc.own[step.named_by_field] == []
-} else := {"named_by_field": own[0], "steps": array.concat(array.slice(own, 1, count(own)), step.steps), "root": true, "part": [_p_marker(step.named_by_field, count(own), null, false)]} if {
+_p_part_key_step(step, pc) := _p_own_name_key(step, pc) if _p_own_name_at(step, pc)
+
+else := {"named_by_field": own[0], "steps": array.concat(array.slice(own, 1, count(own)), step.steps), "root": true, "part": [_p_marker(step.named_by_field, count(own), null, false)]} if {
 	is_object(step)
 	object.keys(step) == {"named_by_field", "steps"}
 	own := pc.own[step.named_by_field]
@@ -1062,9 +1061,19 @@ _p_item_path(path, pc) := _p_subject_key(_p_path(_p_own_named(path), pc, "o"), p
 	path[0] in object.keys(pc.own)
 } else := _p_subject_key(_p_path(path, pc, "i"), pc)
 
-_p_subject_key(p, pc) := [_p_subject_key_step(step, pc.subject) | some step in p] if {
+_p_subject_key(p, pc) := [_p_own_name_key(_p_subject_key_step(step, pc.subject), pc) | some step in p] if {
 	is_string(object.get(pc, "subject", null))
-} else := p
+} else := [_p_own_name_key(step, pc) | some step in p]
+
+_p_own_name_key(step, pc) := _p_subject_key_step(step, step.named_by_field) if _p_own_name_at(step, pc)
+
+else := step
+
+_p_own_name_at(step, pc) if {
+	is_object(step)
+	is_string(object.get(step, "named_by_field", null))
+	object.get(pc, ["own", step.named_by_field], null) == []
+}
 
 _p_subject_key_at(step, subject) if {
 	is_object(step)
