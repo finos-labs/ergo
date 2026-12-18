@@ -793,8 +793,7 @@ _has_root_field(x) if {
 	walk(x, [at, s])
 	not "meta" in at
 	not "literal" in at
-	is_object(s)
-	object.keys(s) == {"named_by_field", "root"}
+	_field_step(s)
 	s.root == true
 }
 
@@ -804,7 +803,8 @@ _has_root_field(x) if {
 	not "meta" in at
 	not "literal" in at
 	_subject_keyed_step(s)
-	object.keys(s) == {"named_by_field"}
+	_field_step(s)
+	not "root" in object.keys(s)
 }
 
 _names_subject_in(req) if {
