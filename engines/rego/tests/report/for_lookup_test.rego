@@ -126,3 +126,10 @@ test_a_later_lookup_item_says_what_its_lookup_found_and_lists_its_inputs if {
 	[i.name | some i in e.inputs] == ["L", "f.k"]
 	e.failures == []
 }
+
+test_a_later_lookup_item_tags_its_lookup_with_the_part_the_row_tags_it_with if {
+	e := {"inputs": [{"name": "cfg named by f.k"}, {"name": "f.k"}]}
+	ins := [{"name": "cfg named by f.k", "part": {"id": null, "name": "cfg"}}]
+	ergo._for_looked_parts(e, {"ergo/looked": {}}, ins).inputs == [{"name": "cfg named by f.k", "part": {"id": null, "name": "cfg"}}, {"name": "f.k"}]
+	ergo._for_looked_parts(e, {}, ins) == e
+}
