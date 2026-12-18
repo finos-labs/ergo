@@ -22,3 +22,7 @@ test_a_first_lookup_whose_key_cant_be_read_says_the_worse_problem_first_and_the_
 test_a_first_lookup_whose_key_from_a_field_is_missing_says_the_path_before_the_key_isnt_an_object if {
 	_lookup_said({"obj": [1]}, "obj named by z as o", {}) == "obj is [1], which isn't an object; z is missing"
 }
+
+test_a_first_lookup_whose_key_from_a_field_is_missing_says_the_key_and_not_the_lookup_is_missing if {
+	_lookup_said({"obj": {"b": 1}}, "obj named by z as o", {}) == "z is missing"
+}
