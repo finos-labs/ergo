@@ -179,6 +179,8 @@ const NOTHING: &str = "[^\\x{0}-\\x{10FFFF}]";
 const ANYTHING: &str = "\\x{0}-\\x{10FFFF}";
 const MAX_REPEAT: u64 = 1000;
 const MAX_HEIGHT: u64 = 1000;
+const MAX_SIZE: u64 = (128 << 20) / 40;
+const MAX_RUNES: u64 = (128 << 20) / 4;
 
 #[derive(Clone, Copy, Default)]
 struct Flags {
@@ -506,7 +508,7 @@ impl Reader {
     }
 
     fn made(node: Node) -> Option<Node> {
-        (node.height <= MAX_HEIGHT).then_some(node)
+        (node.height <= MAX_HEIGHT && node.size <= MAX_SIZE).then_some(node)
     }
 
     fn push(&mut self, text: impl Into<String>, node: Node) {
@@ -975,6 +977,29 @@ impl Reader {
     }
 }
 
+struct Runes(u64);
+
+impl regex_syntax::hir::Visitor for Runes {
+    type Output = u64;
+    type Err = ();
+
+    fn finish(self) -> Result<u64, ()> {
+        Ok(self.0)
+    }
+
+    fn visit_pre(&mut self, hir: &regex_syntax::hir::Hir) -> Result<(), ()> {
+        use regex_syntax::hir::{Class, HirKind};
+        let runes = match hir.kind() {
+            HirKind::Literal(literal) => String::from_utf8_lossy(&literal.0).chars().count(),
+            HirKind::Class(Class::Unicode(class)) => 2 * class.ranges().len(),
+            HirKind::Class(Class::Bytes(class)) => 2 * class.ranges().len(),
+            _ => 0,
+        };
+        self.0 = self.0.saturating_add(runes as u64);
+        if self.0 > MAX_RUNES { Err(()) } else { Ok(()) }
+    }
+}
+
 /// Gives a `matches` pattern as the `regex` crate should read it, or `None` when it is not valid.
 ///
 /// A pattern is read as RE2 syntax, as the RE2 syntax page documents it and as Go's `regexp/syntax` reads it, which `ergo.rego` uses. A Unicode class must use a name that page lists, written as it is there. The result reads `\d`, `\w`, `\s` and `\b` as ASCII only, as RE2 does, and spells out every flag, so it doesn't depend on how the `regex` crate reads a form RE2 doesn't have.
@@ -988,11 +1013,12 @@ impl Reader {
 /// ```
 pub fn rust_pattern(pattern: &str) -> Option<String> {
     let text = Reader::new(pattern).read()?;
-    regex_syntax::ParserBuilder::new()
+    let hir = regex_syntax::ParserBuilder::new()
         .nest_limit(u32::MAX)
         .build()
         .parse(&text)
         .ok()?;
+    regex_syntax::hir::visit(&hir, Runes(0)).ok()?;
     Some(text)
 }
 
