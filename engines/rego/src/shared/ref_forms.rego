@@ -65,6 +65,19 @@ _field_step(seg) if {
 	is_string(seg.named_by_field)
 }
 
+_field_step(seg) if {
+	is_object(seg)
+	object.keys(seg) in {{"named_by_field", "steps"}, {"named_by_field", "steps", "root"}}
+	is_string(seg.named_by_field)
+	is_array(seg.steps)
+}
+
+_fk_steps(seg) := object.get(seg, "steps", [])
+
+_fk_names(seg) := array.concat([_fk_base(seg), _fk(seg)], _fk_steps(seg)) if startswith(seg.named_by_field, _subject_key)
+
+else := array.concat([_fk(seg)], _fk_steps(seg))
+
 _has_field_step(path) if {
 	is_array(path)
 	some seg in path
@@ -100,7 +113,9 @@ else := seg.named_by_field
 
 _fk_base(seg) := split(seg.named_by_field, _subject_key)[1]
 
-_fk_text(seg) := concat("", ["item ", format_int(_fk(seg) + 1, 10), " of ", _s_key_text(_fk_base(seg))]) if {
+_fk_text(seg) := _worded_name(_fk_names(seg)) if _fk_steps(seg) != []
+
+else := concat("", ["item ", format_int(_fk(seg) + 1, 10), " of ", _s_key_text(_fk_base(seg))]) if {
 	startswith(seg.named_by_field, _subject_key)
 	is_number(_fk(seg))
 } else := concat(".", [_s_key_text(_fk_base(seg)), _s_key_text(_fk(seg))]) if startswith(seg.named_by_field, _subject_key)
@@ -117,9 +132,58 @@ _fk_holds(base, seg) if {
 	is_number(_fk(seg))
 }
 
-_fk_get(base, seg, d) := base[_fk(seg)] if _fk_holds(base, seg)
+_fk_get(base, seg, d) := base[_fk(seg)] if {
+	_fk_holds(base, seg)
+	_fk_steps(seg) == []
+} else := v if {
+	_fk_holds(base, seg)
+	v := _fk_walked(base, _fk_names_read(seg))
+} else := d
 
-else := d
+_fk_names_read(seg) := array.concat([_fk(seg)], _fk_steps(seg))
+
+_fk_walked(base, names) := v if {
+	every i, k in names {
+		_fk_takes(object.get(base, array.slice(names, 0, i), null), k)
+	}
+	v := object.get(base, names, _absent)
+	v != _absent
+}
+
+_fk_state(base, seg) := "absent" if {
+	s := _fk_stop(base, seg)
+	s.value == _absent
+} else := "null" if {
+	s := _fk_stop(base, seg)
+	s.value == null
+} else := "unusable" if _fk_stop(base, seg)
+
+else := "value" if is_string(_fk_get(base, seg, null))
+
+else := _key_state(_fk_get(base, seg, _absent))
+
+_fk_stop(base, seg) := {"at": i, "value": v} if {
+	names := _fk_names_read(seg)
+	i := min({j |
+		some j, k in names
+		j > 0
+		not _fk_takes(object.get(base, array.slice(names, 0, j), _absent), k)
+	})
+	v := object.get(base, array.slice(names, 0, i), _absent)
+	v != _absent
+}
+
+_fk_stop_text(seg, at) := _worded_name(array.slice(_fk_names(seg), 0, count(_fk_names(seg)) - count(_fk_names_read(seg)) + at))
+
+_fk_takes(x, k) if {
+	is_object(x)
+	is_string(k)
+}
+
+_fk_takes(x, k) if {
+	is_array(x)
+	is_number(k)
+}
 
 _from_root(seg) if seg.root == true
 
