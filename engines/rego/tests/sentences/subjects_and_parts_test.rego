@@ -306,9 +306,9 @@ test_a_key_of_more_than_one_name_from_a_part_reads_the_part_path_on_the_subject 
 
 test_a_key_that_starts_at_the_subjects_own_name_in_its_from_lines_condition_reads_the_candidate if {
 	pc := {"own": {"thing": []}, "ancestors": {}}
-	ergo._p_path(["m", {"named_by_field": "thing", "steps": ["k"]}], pc, "s") == ["m", {"named_by_field": "\u0003thing\u0003k"}]
+	ergo._p_path(["m", {"named_by_field": "thing", "steps": ["k"]}], pc, "s") == ["m", {"named_by_field": "\u0003thing\u0003k", "steps": []}]
 	ergo._p_path(["m", {"named_by_field": "thing", "steps": ["k", "z"]}], pc, "s") == ["m", {"named_by_field": "\u0003thing\u0003k", "steps": ["z"]}]
-	ergo._p_path(["m", {"named_by_field": "thing", "steps": [0]}], pc, "s") == ["m", {"named_by_field": "\u0003thing\u0003\u00040"}]
-	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "thing", "steps": ["z"]}]}, pc, "i").right == ["m", {"named_by_field": "\u0003thing\u0003z"}]
-	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["m", {"named_by_field": "thing", "steps": ["z"]}], "right": 1}, pc, "i").left == ["m", {"named_by_field": "\u0003thing\u0003z"}]
+	ergo._p_path(["m", {"named_by_field": "thing", "steps": [0]}], pc, "s") == ["m", {"named_by_field": "\u0003thing\u0003\u00040", "steps": []}]
+	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "thing", "steps": ["z"]}]}, pc, "i").right == ["m", {"named_by_field": "\u0003thing\u0003z", "steps": []}]
+	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["m", {"named_by_field": "thing", "steps": ["z"]}], "right": 1}, pc, "i").left == ["m", {"named_by_field": "\u0003thing\u0003z", "steps": []}]
 }
