@@ -105,10 +105,13 @@ _s_parent_named(written, model, names) := _s_named_model(model, names) if {
 
 _s_named_model(m, names) := object.union(m, {"checks": [_s_named_model_leaf(c, names) | some c in m.checks]}) if m.op in _group_ops
 
-_s_named_model(m, names) := object.union(m, {
-	"checks": [_s_named_model_leaf(c, names) | some c in m.checks],
-	"items": [object.union(item, {"path": _s_named_path(item.path, names), "whose": [_s_named(c, names) | some c in item.whose]}) | some item in m.items],
-}) if m.op == "for"
+_s_named_model(m, names) := object.union(
+	object.union(m, {
+		"checks": [_s_named_model_leaf(c, names) | some c in m.checks],
+		"items": [object.union(item, {"path": _s_named_path(item.path, names), "whose": [_s_named(c, names) | some c in item.whose]}) | some item in m.items],
+	}),
+	{"later": object.union(m.later, {"path": _s_named_path(m.later.path, names)}) | is_array(object.get(object.get(m, "later", {}), "path", null))},
+) if m.op == "for"
 
 _s_named_model(m, names) := _s_named_model_leaf(m, names) if not m.op in _non_leaf_ops
 
