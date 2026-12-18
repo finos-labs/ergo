@@ -16,6 +16,8 @@ _later_root_key_flaw(_, seg) := _ref_step_flaw(seg) if seg.ref[0] in {"$$params"
 
 _later_root_key_flaw(subj, seg) := _lookup_step_flaw(subj, seg) if is_string(seg.named_by_field)
 
+_later_root_key_flaw(subj, seg) := _lookup_step_flaw(subj, seg) if _parent_key_step(seg)
+
 _lookup_read(subj, path) := {"cause": "unusable", "value": null, "locations": ["$params:"]} if {
 	path[0] == "$$params"
 	_params_not_an_object
