@@ -2902,7 +2902,7 @@ and the check's `$refs` entry is `{"locations": ["$params:/regions"], "name": "$
 
 ### Finding the evidence for a failed row
 
-A failed row says why in two places: its `message`, for a person, and its `failures`, for a tool that builds audit evidence. To find the evidence for a failed row, read `failures` from the entry down:
+A failed row says why in two places: its `message`, for a person, and its `failures`, for a tool that builds compliance evidence. To find the evidence for a failed row, read `failures` from the entry down:
 
 1. Each entry is a part that failed: an `option` of an `any_of`, an `assertion` (a sentence), an `item` of a list that was walked, or a `list` that couldn't be walked. The entries under it are what failed inside it, and an entry with `failures` `[]` is a place where the check really failed. An entry whose text all comes from the entries under it, like an option, has the `message` `""`.
 2. An entry's `inputs` are what that part read, each with its `name`, `value`, `locations` and `outcome`. `locations` are where, as [Where a value was read](#where-a-value-was-read) says, and `outcome` says which input to blame: `absent` and `null` are evidence that isn't there, `unusable` is a value of the wrong kind for the check, and `usable` is a value that was fine.
