@@ -177,10 +177,7 @@ const POSIX: &[&str] = &[
 
 const NOTHING: &str = "[^\\x{0}-\\x{10FFFF}]";
 const ANYTHING: &str = "\\x{0}-\\x{10FFFF}";
-const MAX_REPEAT: u64 = 1000;
-const MAX_HEIGHT: u64 = 1000;
-const MAX_SIZE: u64 = (128 << 20) / 40;
-const MAX_RUNES: u64 = (128 << 20) / 4;
+const MAX_REPEAT: u32 = 1000;
 
 #[derive(Clone, Copy, Default)]
 struct Flags {
@@ -190,224 +187,25 @@ struct Flags {
     lazy: bool,
 }
 
-#[derive(Clone, Copy, PartialEq)]
-enum Shape {
-    Leaf,
-    Class,
-    Literal(bool),
-    Concat(u64),
-    Alternate(u64),
-}
-
-#[derive(Clone, Copy)]
-struct Node {
-    shape: Shape,
-    height: u64,
-    size: u64,
-    repeats: u64,
-}
-
-impl Node {
-    fn leaf(shape: Shape) -> Node {
-        Node {
-            shape,
-            height: 1,
-            size: 1,
-            repeats: 0,
-        }
-    }
-
-    fn class_like(self) -> bool {
-        match self.shape {
-            Shape::Class => true,
-            Shape::Literal(_) => self.size == 1,
-            _ => false,
-        }
-    }
-
-    fn captured(self) -> Node {
-        Node {
-            shape: Shape::Leaf,
-            height: self.height + 1,
-            size: self.size.saturating_add(2),
-            repeats: self.repeats,
-        }
-    }
-}
-
-fn concat(nodes: impl IntoIterator<Item = Node>) -> Node {
-    let mut merged: Vec<Node> = Vec::new();
-    for node in nodes {
-        match (merged.last_mut(), node.shape) {
-            (Some(last), Shape::Literal(fold)) if last.shape == Shape::Literal(fold) => {
-                last.size = last.size.saturating_add(node.size);
-            }
-            _ => merged.push(node),
-        }
-    }
-    if merged.len() <= 1 {
-        return merged.pop().unwrap_or(Node::leaf(Shape::Leaf));
-    }
-    let mut parts = 0;
-    let mut below = 0;
-    let mut size: u64 = 0;
-    let mut repeats = 0;
-    for node in merged {
-        let (count, height) = match node.shape {
-            Shape::Concat(count) => (count, node.height - 1),
-            _ => (1, node.height),
-        };
-        parts += count;
-        below = below.max(height);
-        size = size.saturating_add(node.size);
-        repeats = repeats.max(node.repeats);
-    }
-    Node {
-        shape: Shape::Concat(parts),
-        height: below + 1,
-        size: size.max(1),
-        repeats,
-    }
-}
-
-fn alternate(branches: Vec<Node>) -> Node {
-    if branches.len() == 1 {
-        return branches[0];
-    }
-    let mut parts: u64 = 0;
-    let mut below = 0;
-    let mut size: u64 = 0;
-    let mut repeats = 0;
-    let mut in_class = false;
-    for node in branches {
-        repeats = repeats.max(node.repeats);
-        if node.class_like() {
-            if !in_class {
-                parts += 1;
-                size = size.saturating_add(1);
-                below = below.max(1);
-            }
-            in_class = true;
-            continue;
-        }
-        in_class = false;
-        let (count, height, own) = match node.shape {
-            Shape::Alternate(count) => (count, node.height - 1, node.size - (count - 1)),
-            _ => (1, node.height, node.size),
-        };
-        parts += count;
-        below = below.max(height);
-        size = size.saturating_add(own);
-    }
-    if parts == 1 {
-        return Node::leaf(Shape::Class);
-    }
-    Node {
-        shape: Shape::Alternate(parts),
-        height: below + 1,
-        size: size.saturating_add(parts - 1),
-        repeats,
-    }
-}
-
-#[derive(Clone, Copy)]
-enum Times {
-    Star,
-    Plus,
-    Quest,
-    Range(u32, Option<u32>),
-}
-
-impl Times {
-    fn text(self) -> String {
-        match self {
-            Times::Star => "*".to_string(),
-            Times::Plus => "+".to_string(),
-            Times::Quest => "?".to_string(),
-            Times::Range(min, None) => format!("{{{min},}}"),
-            Times::Range(min, Some(max)) if max == min => format!("{{{min}}}"),
-            Times::Range(min, Some(max)) => format!("{{{min},{max}}}"),
-        }
-    }
-
-    fn node(self, sub: Node) -> Option<Node> {
-        let (size, repeats) = match self {
-            Times::Star => (sub.size.saturating_add(2), sub.repeats),
-            Times::Plus | Times::Quest => (sub.size.saturating_add(1), sub.repeats),
-            Times::Range(min, max) => {
-                let (low, high) = (u64::from(min), max.map(u64::from));
-                let size = match high {
-                    None if low == 0 => sub.size.saturating_add(2),
-                    None => low.saturating_mul(sub.size).saturating_add(1),
-                    Some(high) => high.saturating_mul(sub.size).saturating_add(high - low),
-                };
-                let repeats = match high.unwrap_or(low) {
-                    _ if high == Some(0) => 0,
-                    0 => sub.repeats,
-                    most => most.max(most.saturating_mul(sub.repeats)),
-                };
-                if (low >= 2 || high.is_some_and(|h| h >= 2)) && repeats > MAX_REPEAT {
-                    return None;
-                }
-                (size, repeats)
-            }
-        };
-        Some(Node {
-            shape: Shape::Leaf,
-            height: sub.height + 1,
-            size: size.max(1),
-            repeats,
-        })
-    }
-}
-
 struct Item {
     text: String,
     whole: bool,
-    node: Node,
 }
 
 struct Group {
     outer: Flags,
-    capture: bool,
     branches: Vec<String>,
-    nodes: Vec<Node>,
     items: Vec<Item>,
 }
 
-impl Group {
-    fn new(outer: Flags, capture: bool) -> Group {
-        Group {
-            outer,
-            capture,
-            branches: Vec::new(),
-            nodes: Vec::new(),
-            items: Vec::new(),
-        }
-    }
-
-    fn end_branch(&mut self) -> Node {
-        self.branches
-            .push(self.items.iter().map(|item| item.text.as_str()).collect());
-        let node = concat(self.items.drain(..).map(|item| item.node));
-        self.nodes.push(node);
-        node
-    }
+fn joined(items: &[Item]) -> String {
+    items.iter().map(|item| item.text.as_str()).collect()
 }
 
-fn whole(text: impl Into<String>, node: Node) -> Item {
+fn whole(text: impl Into<String>) -> Item {
     Item {
         text: text.into(),
         whole: true,
-        node,
-    }
-}
-
-fn edge(text: String) -> Item {
-    Item {
-        text,
-        whole: false,
-        node: Node::leaf(Shape::Leaf),
     }
 }
 
@@ -492,7 +290,11 @@ impl Reader {
             chars: pattern.chars().collect(),
             at: 0,
             flags: Flags::default(),
-            groups: vec![Group::new(Flags::default(), false)],
+            groups: vec![Group {
+                outer: Flags::default(),
+                branches: Vec::new(),
+                items: Vec::new(),
+            }],
             last_repeat: false,
         }
     }
@@ -507,35 +309,26 @@ impl Reader {
             .expect("the outer group is never closed")
     }
 
-    fn made(node: Node) -> Option<Node> {
-        (node.height <= MAX_HEIGHT && node.size <= MAX_SIZE).then_some(node)
-    }
-
-    fn push(&mut self, text: impl Into<String>, node: Node) {
+    fn push(&mut self, text: impl Into<String>) {
         let folded = self.flags.fold;
         let text = text.into();
         let text = if folded { format!("(?i:{text})") } else { text };
-        self.group().items.push(whole(text, node));
+        self.group().items.push(whole(text));
     }
 
     fn push_char(&mut self, c: u32) {
-        let node = Node::leaf(Shape::Literal(self.flags.fold));
         if surrogate(c) {
-            self.group().items.push(whole(NOTHING, node));
+            self.group().items.push(whole(NOTHING));
         } else {
-            self.push(character(c), node);
+            self.push(character(c));
         }
     }
 
     fn push_unicode(&mut self, set: Unicode) {
-        let node = Node::leaf(Shape::Class);
         match set {
-            Unicode::Set(text) => self.push(text, node),
-            Unicode::Nothing => self.group().items.push(whole(NOTHING, node)),
-            Unicode::Anything => self
-                .group()
-                .items
-                .push(whole(format!("[{ANYTHING}]"), node)),
+            Unicode::Set(text) => self.push(text),
+            Unicode::Nothing => self.group().items.push(whole(NOTHING)),
+            Unicode::Anything => self.group().items.push(whole(format!("[{ANYTHING}]"))),
         }
     }
 
@@ -548,8 +341,7 @@ impl Reader {
             return None;
         }
         let mut outer = self.groups.pop()?;
-        Self::made(outer.end_branch())?;
-        Self::made(alternate(outer.nodes))?;
+        outer.branches.push(joined(&outer.items));
         Some(outer.branches.join("|"))
     }
 
@@ -559,12 +351,14 @@ impl Reader {
             '(' if self.peek(1) == Some('?') => self.open_special()?,
             '(' => {
                 self.at += 1;
-                self.open(self.flags, true);
+                self.open(self.flags);
             }
             '|' => {
                 self.at += 1;
-                let branch = self.group().end_branch();
-                Self::made(branch)?;
+                let group = self.group();
+                let branch = joined(&group.items);
+                group.branches.push(branch);
+                group.items.clear();
             }
             ')' => {
                 self.at += 1;
@@ -572,14 +366,10 @@ impl Reader {
                     return None;
                 }
                 let mut group = self.groups.pop()?;
-                Self::made(group.end_branch())?;
-                let mut node = Self::made(alternate(group.nodes))?;
-                if group.capture {
-                    node = Self::made(node.captured())?;
-                }
+                group.branches.push(joined(&group.items));
                 self.flags = group.outer;
                 let text = format!("(?:{})", group.branches.join("|"));
-                self.group().items.push(whole(text, node));
+                self.group().items.push(whole(text));
             }
             '^' | '$' => {
                 self.at += 1;
@@ -588,7 +378,7 @@ impl Reader {
                 } else {
                     c.to_string()
                 };
-                self.group().items.push(edge(text));
+                self.group().items.push(Item { text, whole: false });
             }
             '.' => {
                 self.at += 1;
@@ -597,9 +387,7 @@ impl Reader {
                 } else {
                     "."
                 };
-                self.group()
-                    .items
-                    .push(whole(text, Node::leaf(Shape::Class)));
+                self.group().items.push(whole(text));
             }
             '[' => {
                 let class = self.class()?;
@@ -607,12 +395,7 @@ impl Reader {
             }
             '*' | '+' | '?' => {
                 self.at += 1;
-                let times = match c {
-                    '*' => Times::Star,
-                    '+' => Times::Plus,
-                    _ => Times::Quest,
-                };
-                self.repeat(times)?;
+                self.repeat(c.to_string())?;
                 return Some(true);
             }
             '{' => match self.repeat_count()? {
@@ -634,12 +417,16 @@ impl Reader {
         Some(false)
     }
 
-    fn open(&mut self, outer: Flags, capture: bool) {
-        self.groups.push(Group::new(outer, capture));
+    fn open(&mut self, outer: Flags) {
+        self.groups.push(Group {
+            outer,
+            branches: Vec::new(),
+            items: Vec::new(),
+        });
     }
 
     fn open_special(&mut self) -> Option<()> {
-        let rest = &self.chars[self.at..];
+        let rest: Vec<char> = self.chars[self.at..].to_vec();
         if rest.len() > 4 && rest[2] == 'P' && rest[3] == '=' {
             return None;
         }
@@ -653,7 +440,7 @@ impl Reader {
                 return None;
             }
             self.at += end + 1;
-            self.open(self.flags, true);
+            self.open(self.flags);
             return Some(());
         }
         let mut flags = self.flags;
@@ -679,7 +466,7 @@ impl Reader {
                     }
                     self.at += i;
                     if c == ':' {
-                        self.open(self.flags, false);
+                        self.open(self.flags);
                     }
                     self.flags = flags;
                     return Some(());
@@ -690,7 +477,7 @@ impl Reader {
         }
     }
 
-    fn repeat(&mut self, times: Times) -> Option<()> {
+    fn repeat(&mut self, op: String) -> Option<()> {
         let mut lazy = false;
         if self.peek(0) == Some('?') {
             self.at += 1;
@@ -701,7 +488,6 @@ impl Reader {
         }
         let lazy = lazy != self.flags.lazy;
         let item = self.group().items.pop()?;
-        let node = Self::made(times.node(item.node)?)?;
         let base = if item.whole {
             item.text
         } else {
@@ -709,9 +495,8 @@ impl Reader {
         };
         let mark = if lazy { "?" } else { "" };
         self.group().items.push(Item {
-            text: format!("{base}{}{mark}", times.text()),
+            text: format!("{base}{op}{mark}"),
             whole: false,
-            node,
         });
         Some(())
     }
@@ -732,7 +517,7 @@ impl Reader {
         Some(value)
     }
 
-    fn repeat_count(&mut self) -> Option<Option<Times>> {
+    fn repeat_count(&mut self) -> Option<Option<String>> {
         let mut at = self.at + 1;
         let Some(min) = self.number(&mut at) else {
             return Some(None);
@@ -759,11 +544,14 @@ impl Reader {
             Some(max) => Some(max?),
             None => None,
         };
-        let over = |n: u32| u64::from(n) > MAX_REPEAT;
-        if over(min) || max.is_some_and(|m| over(m) || m < min) {
+        if min > MAX_REPEAT || max.is_some_and(|m| m > MAX_REPEAT || m < min) {
             return None;
         }
-        Some(Some(Times::Range(min, max)))
+        Some(Some(match max {
+            None => format!("{{{min},}}"),
+            Some(max) if max == min => format!("{{{min}}}"),
+            Some(max) => format!("{{{min},{max}}}"),
+        }))
     }
 
     fn escape(&mut self) -> Option<()> {
@@ -771,11 +559,17 @@ impl Reader {
         match next {
             'A' | 'z' => {
                 self.at += 2;
-                self.group().items.push(edge(format!("\\{next}")));
+                self.group().items.push(Item {
+                    text: format!("\\{next}"),
+                    whole: false,
+                });
             }
             'b' | 'B' => {
                 self.at += 2;
-                self.group().items.push(edge(format!("(?-u:\\{next})")));
+                self.group().items.push(Item {
+                    text: format!("(?-u:\\{next})"),
+                    whole: false,
+                });
             }
             'C' => return None,
             'Q' => {
@@ -797,7 +591,7 @@ impl Reader {
             _ => match perl_class(next) {
                 Some(set) => {
                     self.at += 2;
-                    self.push(set, Node::leaf(Shape::Class));
+                    self.push(set);
                 }
                 None => {
                     let c = self.escaped()?;
@@ -903,7 +697,7 @@ impl Reader {
         Some(Some(format!("[:{inner}:]")))
     }
 
-    fn class(&mut self) -> Option<(String, bool)> {
+    fn class(&mut self) -> Option<String> {
         self.at += 1;
         let negated = self.peek(0) == Some('^');
         if negated {
@@ -911,7 +705,6 @@ impl Reader {
         }
         let mut parts = String::new();
         let mut first = true;
-        let mut ranges = Vec::new();
         loop {
             let c = self.peek(0)?;
             if c == ']' && !first {
@@ -920,7 +713,6 @@ impl Reader {
             first = false;
             if let Some(posix) = self.posix()? {
                 parts.push_str(&format!("[{posix}]"));
-                ranges.push(None);
                 continue;
             }
             if c == '\\' && matches!(self.peek(1), Some('p' | 'P')) {
@@ -929,7 +721,6 @@ impl Reader {
                     Unicode::Nothing => {}
                     Unicode::Anything => parts.push_str(ANYTHING),
                 }
-                ranges.push(None);
                 continue;
             }
             if c == '\\'
@@ -937,7 +728,6 @@ impl Reader {
             {
                 self.at += 2;
                 parts.push_str(set);
-                ranges.push(None);
                 continue;
             }
             let lo = self.class_char()?;
@@ -950,53 +740,65 @@ impl Reader {
                 }
             }
             parts.push_str(&range(lo, hi));
-            ranges.push(Some((lo, hi)));
         }
         self.at += 1;
-        let one = !negated && matches!(ranges[..], [Some((lo, hi))] if lo == hi);
-        let text = match (parts.is_empty(), negated) {
+        Some(match (parts.is_empty(), negated) {
             (true, false) => NOTHING.to_string(),
             (true, true) => format!("[{ANYTHING}]"),
             (false, false) => format!("[{parts}]"),
             (false, true) => format!("[^{parts}]"),
-        };
-        Some((text, one))
+        })
     }
 
-    fn push_class(&mut self, (class, one): (String, bool)) {
-        let node = Node::leaf(if one && !self.flags.fold {
-            Shape::Literal(false)
-        } else {
-            Shape::Class
-        });
+    fn push_class(&mut self, class: String) {
         if class == NOTHING {
-            self.group().items.push(whole(NOTHING, node));
+            self.group().items.push(whole(NOTHING));
         } else {
-            self.push(class, node);
+            self.push(class);
         }
     }
 }
 
-struct Runes(u64);
-
-impl regex_syntax::hir::Visitor for Runes {
-    type Output = u64;
-    type Err = ();
-
-    fn finish(self) -> Result<u64, ()> {
-        Ok(self.0)
+fn bounds(r: &regex_syntax::ast::Repetition) -> Option<(u32, Option<u32>)> {
+    use regex_syntax::ast::{RepetitionKind, RepetitionRange};
+    match &r.op.kind {
+        RepetitionKind::Range(RepetitionRange::Exactly(n)) => Some((*n, Some(*n))),
+        RepetitionKind::Range(RepetitionRange::AtLeast(n)) => Some((*n, None)),
+        RepetitionKind::Range(RepetitionRange::Bounded(a, b)) => Some((*a, Some(*b))),
+        _ => None,
     }
+}
 
-    fn visit_pre(&mut self, hir: &regex_syntax::hir::Hir) -> Result<(), ()> {
-        use regex_syntax::hir::{Class, HirKind};
-        let runes = match hir.kind() {
-            HirKind::Literal(literal) => String::from_utf8_lossy(&literal.0).chars().count(),
-            HirKind::Class(Class::Unicode(class)) => 2 * class.ranges().len(),
-            HirKind::Class(Class::Bytes(class)) => 2 * class.ranges().len(),
-            _ => 0,
-        };
-        self.0 = self.0.saturating_add(runes as u64);
-        if self.0 > MAX_RUNES { Err(()) } else { Ok(()) }
+fn repeat_fits(ast: &regex_syntax::ast::Ast, left: u32) -> bool {
+    use regex_syntax::ast::Ast;
+    match ast {
+        Ast::Repetition(r) => match bounds(r) {
+            Some((_, Some(0))) => true,
+            Some((min, max)) => {
+                let m = max.unwrap_or(min);
+                m <= left && repeat_fits(&r.ast, if m > 0 { left / m } else { left })
+            }
+            None => repeat_fits(&r.ast, left),
+        },
+        Ast::Group(g) => repeat_fits(&g.ast, left),
+        Ast::Concat(c) => c.asts.iter().all(|a| repeat_fits(a, left)),
+        Ast::Alternation(a) => a.asts.iter().all(|x| repeat_fits(x, left)),
+        _ => true,
+    }
+}
+
+fn repeats_too_much(ast: &regex_syntax::ast::Ast) -> bool {
+    use regex_syntax::ast::Ast;
+    match ast {
+        Ast::Repetition(r) => {
+            let checked =
+                bounds(r).is_some_and(|(min, max)| min >= 2 || max.is_some_and(|m| m >= 2));
+            (checked && !repeat_fits(ast, MAX_REPEAT)) || repeats_too_much(&r.ast)
+        }
+        Ast::Group(g) => repeats_too_much(&g.ast),
+        Ast::Concat(c) => c.asts.iter().any(repeats_too_much),
+        Ast::Alternation(a) => a.asts.iter().any(repeats_too_much),
+        _ => false,
     }
 }
 
@@ -1013,12 +815,10 @@ impl regex_syntax::hir::Visitor for Runes {
 /// ```
 pub fn rust_pattern(pattern: &str) -> Option<String> {
     let text = Reader::new(pattern).read()?;
-    let hir = regex_syntax::ParserBuilder::new()
-        .nest_limit(u32::MAX)
-        .build()
-        .parse(&text)
-        .ok()?;
-    regex_syntax::hir::visit(&hir, Runes(0)).ok()?;
+    let ast = regex_syntax::ast::parse::Parser::new().parse(&text).ok()?;
+    if repeats_too_much(&ast) || regex_syntax::Parser::new().parse(&text).is_err() {
+        return None;
+    }
     Some(text)
 }
 

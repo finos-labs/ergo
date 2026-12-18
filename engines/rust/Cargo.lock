@@ -44,7 +44,6 @@ version = "0.8.0-dev"
 dependencies = [
  "ergo-policy-sentences",
  "regex",
- "regex-syntax",
  "saphyr-parser",
  "serde_json",
 ]

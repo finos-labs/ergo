@@ -2130,36 +2130,3 @@ fn contains_of_ignoring_case_fails_as_unusable_first_on_values_that_are_empty_or
         Cause::NotAnObject
     );
 }
-
-#[test]
-fn a_deep_pattern_or_a_large_class_repeated_up_to_the_limit_can_be_used() {
-    let deep = format!("{}a{}", "(".repeat(999), ")".repeat(999));
-    let repeated = format!("{}a*{})", "(?:".repeat(99), ")*".repeat(98));
-    for pattern in [
-        r"\pL{250}",
-        r"(\pL{100}){10}",
-        r"[\pL\pN]{1000}",
-        r"(?i)(\pL|\pN){500}",
-        &deep,
-        &repeated,
-    ] {
-        assert!(
-            compiled(&json!(pattern)).is_some(),
-            "{}",
-            pattern.chars().take(12).collect::<String>()
-        );
-    }
-    assert_eq!(
-        matches(json!("a"), json!([r"\pL{250}"]), true),
-        Cause::Satisfied
-    );
-    assert_eq!(matches(json!("a"), json!([deep]), false), Cause::Satisfied);
-}
-
-#[test]
-fn a_pattern_too_large_or_nested_too_deeply_to_build_fails_as_unusable() {
-    let repeated = format!("{}a*{})", "(?:".repeat(100), ")*".repeat(99));
-    for pattern in [r"\pL{1000}".repeat(4), repeated] {
-        assert_eq!(matches(json!("a"), json!([pattern]), true), Cause::Unusable);
-    }
-}
