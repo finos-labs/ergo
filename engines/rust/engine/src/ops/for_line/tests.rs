@@ -7459,3 +7459,26 @@ fn a_field_missing_from_what_a_later_lookup_found_is_said_under_its_item_not_as_
         "{found}"
     );
 }
+
+#[test]
+fn a_later_lookup_that_fails_fails_its_item_with_what_the_lookup_says_and_nothing_about_the_assertion()
+ {
+    let found = later_row(
+        "every findings as f, f.refs named by f.k as r",
+        "r.v is 1",
+        json!([{"k": "a", "refs": {"b": {"v": 1}}}, {"k": "b", "refs": {"b": {"v": 1}}}]),
+        json!({}),
+    );
+    assert_eq!(found["cause"], "absent", "{found}");
+    assert_eq!(
+        found["message"], "item 1 of findings: f.refs named by f.k is missing",
+        "{found}"
+    );
+    let kinds: Vec<&Value> = found["failures"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|entry| &entry["kind"])
+        .collect();
+    assert_eq!(kinds, [&json!("item")], "{found}");
+}
