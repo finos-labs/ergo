@@ -138,3 +138,11 @@ test_a_path_with_a_field_key_of_more_than_one_name_reads_as_the_key_does if {
 	ergo._path_read_state({"k": null, "m": {}}, path) == "null"
 	ergo._path_read_state({"k": {}, "m": {}}, path) == "absent"
 }
+
+test_a_path_with_an_alias_key_of_more_than_one_name_is_absent_when_a_name_of_the_key_is if {
+	path := ["m", {"named_by": "a", "steps": ["cfg", "k"]}]
+	ergo._name_step_state(path) == "absent" with input as {"ergo/names": {"a": {}}}
+	ergo._name_step_state(path) == "null" with input as {"ergo/names": {"a": {"cfg": null}}}
+	ergo._name_step_state(path) == "unusable" with input as {"ergo/names": {"a": {"cfg": 3}}}
+	ergo._name_step_state(["m", {"named_by": "a"}]) == "unusable" with input as {"ergo/names": {}}
+}
