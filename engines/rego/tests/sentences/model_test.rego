@@ -187,3 +187,9 @@ test_a_later_lookup_reads_a_parents_name_as_the_parent if {
 	k := {"op": "for", "checks": [], "items": [], "later": {"path": ["x", "m", {"named_by_field": "build", "steps": ["key"]}]}}
 	ergo._s_named_model(k, {"build"}).later.path == ["x", "m", {"named_by": "build", "steps": ["key"]}]
 }
+
+test_a_later_lookup_that_reads_a_parent_subject_is_written_right if {
+	pc := {"own": {}, "ancestors": {"build": {}}, "part_owners": {}, "subjects": {"build", "art"}, "subject": "art"}
+	ergo._p_for_form_problems({"for": "every xs as x, build.cfg named by x.k as c", "assert": "c is 1"}, set(), pc) == set()
+	ergo._p_for_form_problems({"for": "every xs as x, x.m named by build.key as c", "assert": "c is 1"}, set(), pc) == set()
+}
