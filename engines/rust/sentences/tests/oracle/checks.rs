@@ -10775,6 +10775,12 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "every xs.v equals m named by build.k",
+        "every xs.v equals m named by build.k",
+        &[],
+        &[],
+    ),
+    (
         "k ends with $input named by $params.k",
         "k ends with $input named by $params.k",
         &[],
@@ -14800,6 +14806,7 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     ("h.up is true", "h.up is true", &[], &[]),
+    ("l.d is 1", "l.d is 1", &[], &[]),
     ("id is 1", "id is 1", &[], &[]),
     ("l is 1", "l is 1", &[], &[]),
     ("o is 1", "o is 1", &[], &[]),
@@ -17951,6 +17958,12 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "$params.limits named by severity.z as limit",
         "$params.limits named by severity.z as limit",
+        &[],
+        &[],
+    ),
+    (
+        "$params.lim named by build.k as l",
+        "$params.lim named by build.k as l",
         &[],
         &[],
     ),

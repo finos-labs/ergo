@@ -2049,6 +2049,337 @@
     ]
   },
   {
+    "description": "a parent's name followed by a key, after named by, is listed in the row's inputs on the right of an every and on a for line",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        },
+        "art": {
+          "from": "every build.arts",
+          "identified_by": "name"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "art",
+          "checks": {
+            "c": "every xs.v equals m named by build.k",
+            "d": {
+              "for": "$params.lim named by build.k as l",
+              "assert": "l.d is 1"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "lim": {
+        "a": {
+          "d": 1
+        },
+        "b": {
+          "d": 2
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "passes and lists build.k beside the entry it names",
+        "rules": [
+          "sentence.path.dynamic.first",
+          "sentence.path.dynamic",
+          "parts.where.parent",
+          "path.field_step.inputs",
+          "walk.every",
+          "for.lookup"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "k": "a",
+              "arts": [
+                {
+                  "name": "x",
+                  "m": {
+                    "a": 1
+                  },
+                  "xs": [
+                    {
+                      "v": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/k"
+                ],
+                "name": "build.k",
+                "value": "a"
+              },
+              {
+                "locations": [
+                  "/builds/0/arts/0/m/a"
+                ],
+                "name": "m named by build.k",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/builds/0/arts/0/xs/0/v"
+                ],
+                "name": "xs[].v",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "x",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "d",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/k"
+                ],
+                "name": "build.k",
+                "value": "a"
+              },
+              {
+                "locations": [
+                  "$params:/lim/a"
+                ],
+                "name": "$params.lim named by build.k",
+                "value": {
+                  "d": 1
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "x",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value and lists build.k beside the entry it names",
+        "rules": [
+          "sentence.path.dynamic.first",
+          "sentence.path.dynamic",
+          "parts.where.parent",
+          "path.field_step.inputs",
+          "walk.every",
+          "for.lookup",
+          "message.value"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "k": "b",
+              "arts": [
+                {
+                  "name": "x",
+                  "m": {
+                    "a": 1,
+                    "b": 2
+                  },
+                  "xs": [
+                    {
+                      "v": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/builds/0/arts/0/xs/0/v"
+                        ],
+                        "name": "xs[0].v",
+                        "outcome": "usable",
+                        "value": 1
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/builds/0/arts/0/xs/0"
+                    ],
+                    "message": "v is 1, and m named by build.k is 2, and build.k is \"b\"",
+                    "name": "item 1 of xs",
+                    "value": {
+                      "v": 1
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/k"
+                    ],
+                    "name": "build.k",
+                    "outcome": "usable",
+                    "value": "b"
+                  },
+                  {
+                    "locations": [
+                      "/builds/0/arts/0/m/b"
+                    ],
+                    "name": "m named by build.k",
+                    "outcome": "usable",
+                    "value": 2
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "",
+                "name": "every xs.v equals m named by build.k"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/k"
+                ],
+                "name": "build.k",
+                "outcome": "usable",
+                "value": "b"
+              },
+              {
+                "locations": [
+                  "/builds/0/arts/0/m/b"
+                ],
+                "name": "m named by build.k",
+                "outcome": "usable",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/builds/0/arts/0/xs/0/v"
+                ],
+                "name": "xs[].v",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "message": "item 1 of xs: v is 1, and m named by build.k is 2, and build.k is \"b\"",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "x",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "d",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/lim/b/d"
+                    ],
+                    "name": "l.d",
+                    "outcome": "usable",
+                    "value": 2
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/d/assert"
+                ],
+                "message": "l.d is 2",
+                "name": "l.d is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/k"
+                ],
+                "name": "build.k",
+                "outcome": "usable",
+                "value": "b"
+              },
+              {
+                "locations": [
+                  "$params:/lim/b"
+                ],
+                "name": "$params.lim named by build.k",
+                "outcome": "usable",
+                "value": {
+                  "d": 2
+                }
+              }
+            ],
+            "message": "l.d is 2",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "x",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a key from a field of the subject with a name after it, read on an assert line, that can't name an entry",
     "policy": {
       "ergo_spec": "{{spec}}",
