@@ -83,3 +83,46 @@ test_a_first_lookup_takes_the_alias_marker_out_of_every_entry_at_every_level if 
 	deep := row.failures[0].failures[0].failures[0].failures[0]
 	[deep.name, deep.message, deep.inputs[0].name] == ["o.v", "o.v is 2", "o.v"]
 }
+
+_later_looked(f, line, params) := looked if {
+	path := ergo._s_written_check({"for": line, "assert": "r.v is 1"}).later.path
+	names := ergo._bound({}, "f", f, "/f/0")
+	read := object.union(ergo._lookup_read({}, path), {"name": "L"}) with input as {"ergo/names": names} with data.ergo_params as params
+	looked := {"read": read, "names": names}
+}
+
+_later_entry_ins(f, line, params) := ins if {
+	looked := _later_looked(f, line, params)
+	ins := ergo._later_lookup_inputs(looked, ergo._s_written_check({"for": line, "assert": "r.v is 1"}).later.path) with data.ergo_params as params
+}
+
+test_a_later_lookup_that_fails_lists_the_lookup_then_its_key_read_in_the_alias if {
+	line := "every findings as f, f.refs named by f.k as r"
+	_later_entry_ins({"k": "a", "refs": {}}, line, {}) == [
+		{"name": "L", "value": null, "locations": ["/f/0/refs"], "outcome": "absent"},
+		{"name": "f.k", "value": "a", "locations": ["/f/0/k"], "outcome": "usable"},
+	]
+	_later_entry_ins({"k": 3, "refs": {}}, line, {})[1] == {"name": "f.k", "value": 3, "locations": ["/f/0/k"], "outcome": "unusable"}
+	_later_entry_ins({"k": null, "refs": {}}, line, {})[1] == {"name": "f.k", "value": null, "locations": ["/f/0/k"], "outcome": "null"}
+	_later_entry_ins({"refs": {}}, line, {})[1] == {"name": "f.k", "value": null, "locations": ["/f/0"], "outcome": "absent"}
+}
+
+test_a_later_lookup_that_fails_lists_a_key_from_the_params_as_a_first_lookup_does if {
+	ins := _later_entry_ins({"refs": {}}, "every findings as f, f.refs named by $params.w as r", {"w": 3})
+	ins[1] == {"name": "$params.w", "value": 3, "locations": ["$params:/w"], "outcome": "unusable"}
+	count(ins) == 2
+}
+
+test_a_later_lookup_item_says_what_its_lookup_found_and_lists_its_inputs if {
+	looked := _later_looked({"refs": {}}, "every findings as f, f.refs named by f.k as r", {})
+	check := ergo._s_written_check({"for": "every findings as f, f.refs named by f.k as r", "assert": "r.v is 1"})
+	f := {"item": "item 1 of findings", "cause": "absent", "value": {"refs": {}}, "locations": ["/f/0"], "ergo/looked": looked}
+	e := ergo._for_walk_entry_of(f, {"walk": ["x"], "inner": []}, "", [], [], {"check": check})
+	e.message == "f.k is missing"
+	e.kind == "item"
+	e.cause == "absent"
+	e.value == {"refs": {}}
+	e.locations == ["/f/0"]
+	[i.name | some i in e.inputs] == ["L", "f.k"]
+	e.failures == []
+}
