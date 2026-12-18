@@ -7323,26 +7323,19 @@ fn a_first_lookup_whose_key_cant_be_read_says_what_the_same_path_says_on_an_asse
 }
 
 #[test]
-fn a_lookup_after_the_first_item_of_a_for_line_is_written_wrong() {
-    for line in [
-        "every ys as y, $params.q named by y as o",
-        "xs named by $params.k as s, s named by $params.b as o",
-    ] {
-        assert_eq!(
-            problems(line),
-            json!(["for: a lookup after the first item isn't supported yet"]),
-            "{line}"
-        );
-    }
+fn a_lookup_after_the_first_item_that_reads_its_own_alias_is_written_wrong() {
+    assert_eq!(
+        problems("every ys as y, xs named by o as o"),
+        json!(["for: unknown alias o"])
+    );
 }
 
 #[test]
 fn a_lookup_after_the_first_item_still_says_the_other_problems_of_its_path() {
     assert_eq!(
-        problems("some ys as y, xs named by y.k as o"),
+        problems("some ys as y, xs named by cfg.k as o"),
         json!([
-            "for: a lookup after the first item isn't supported yet",
-            "for: named by y.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+            "for: named by cfg.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"
         ])
     );
 }
@@ -7372,7 +7365,16 @@ fn a_later_lookup_that_finds_nothing_leaves_its_requirement_not_met() {
             )
         })
         .collect();
-    assert_eq!(rows, [("$well_formed", false)]);
+    assert_eq!(
+        rows,
+        [
+            ("$well_formed", true),
+            ("$min_subjects", true),
+            ("$unique_ids", true),
+            ("c", false)
+        ]
+    );
+    assert_eq!(report["results"][3]["cause"], "absent");
 }
 
 #[test]
