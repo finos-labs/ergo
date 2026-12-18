@@ -267,3 +267,10 @@ test_a_from_lines_key_from_a_parents_name_reads_the_parent if {
 	ergo._from_cause({"tests": {}}, req) == "unusable" with data.ergo_parent as {"pr": {"a": {"b": 3}}} with ergo._from_of as parent_key_from
 	ergo._from_cause({"tests": {}}, req) == "null" with data.ergo_parent as {"pr": {"a": null}} with ergo._from_of as parent_key_from
 }
+
+test_a_from_lines_key_from_a_parents_name_that_cant_be_read_makes_the_from_line_unreadable if {
+	req := {"subject": "test"}
+	ergo._from_unreadable(req) with data.ergo_parent as {"pr": {"a": {}}} with ergo._from_of as parent_key_from
+	ergo._from_unreadable(req) with data.ergo_parent as {"pr": {"a": {"b": 3}}} with ergo._from_of as parent_key_from
+	not ergo._from_unreadable(req) with data.ergo_parent as {"pr": {"a": {"b": "x"}}} with ergo._from_of as parent_key_from
+}
