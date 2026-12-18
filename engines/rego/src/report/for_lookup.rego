@@ -85,6 +85,7 @@ _lookup_failed_row(req, check, read, subj, anchor) := {
 }
 
 _later_root_key_in(req, check, subj) := key if {
+	is_object(object.get(check, "later", null))
 	_scoped(req)
 	key := _later_root_key(check, subj) with input as _scope_of(req, subj)
 } else := _later_root_key(check, subj) if not _scoped(req)
