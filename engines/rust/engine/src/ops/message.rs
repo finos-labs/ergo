@@ -1987,18 +1987,21 @@ pub fn ordered_roots(checks: &[&Check], ctx: &Ctx, refs_first: &[&Check]) -> Vec
     let mut rest: Vec<String> = Vec::new();
     for check in checks {
         let counted = refs_first.iter().any(|c| std::ptr::eq(*c, *check));
-        let mut texts: Vec<String> = root_texts_with(&[check], ctx, &[], &[], true)
-            .map(|(_, texts)| texts)
-            .unwrap_or_default();
+        let mut reads: Vec<(String, bool)> = root_reads_with(&[check], ctx, &[], &[], true)
+            .map(|(_, reads)| reads)
+            .unwrap_or_default()
+            .into_iter()
+            .map(|(text, said)| (text, said.iter().any(missing_ref)))
+            .collect();
         for path in lists::right_paths(check) {
             if reads_from_a_root(path)
                 && let Some((_, text)) = lists::walked_root_fault(check, path, ctx)
             {
-                texts.push(text);
+                reads.push((text, false));
             }
         }
-        for text in texts {
-            if counted && ref_first(&text) {
+        for (text, missing) in reads {
+            if counted && missing {
                 first.push(text);
             } else {
                 rest.push(text);
@@ -2013,8 +2016,11 @@ pub fn ordered_roots(checks: &[&Check], ctx: &Ctx, refs_first: &[&Check]) -> Vec
     out
 }
 
-fn ref_first(text: &str) -> bool {
-    text.starts_with('$') && (text.ends_with(" is missing") || text.ends_with(" is null"))
+fn missing_ref(clause: &Clause) -> bool {
+    clause.kind == clause::Kind::Root
+        && clause.said.is_empty()
+        && clause.name.starts_with('$')
+        && matches!(clause.cause, Cause::Absent | Cause::Null)
 }
 
 fn root_texts_with(

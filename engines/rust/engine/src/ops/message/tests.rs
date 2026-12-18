@@ -1,3 +1,5 @@
+use crate::cause::Cause;
+use crate::ops::clause::Clause;
 use serde_json::{Value, json};
 
 fn lowered(sentence: &str) -> super::Check {
@@ -1012,4 +1014,32 @@ fn a_key_of_two_names_whose_first_name_cant_take_a_key_says_that_name_and_not_th
         ),
         "cfg is \"t\", which isn't an object"
     );
+}
+
+#[test]
+fn a_missing_or_null_params_or_input_root_is_said_first_by_a_count() {
+    let root = |name: &str, cause: Cause| Clause::root(name, cause, format!("{name} is missing"));
+    assert!(super::missing_ref(&root("$params.xs", Cause::Absent)));
+    assert!(super::missing_ref(&root("$input.xs", Cause::Null)));
+    assert!(!super::missing_ref(&root("xs", Cause::Absent)));
+    assert!(!super::missing_ref(&root("$params.xs", Cause::Unusable)));
+}
+
+#[test]
+fn a_params_list_whose_items_are_missing_is_not_said_first_by_a_count() {
+    let item = Clause::item(
+        "item 1 of $params.xs",
+        Cause::Absent,
+        "item 1 of $params.xs is missing".to_string(),
+        Vec::new(),
+    );
+    let listed = Clause {
+        said: vec![item],
+        ..Clause::root(
+            "$params.xs",
+            Cause::Absent,
+            "item 1 of $params.xs is missing".to_string(),
+        )
+    };
+    assert!(!super::missing_ref(&listed));
 }
