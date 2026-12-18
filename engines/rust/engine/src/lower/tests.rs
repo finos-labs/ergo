@@ -863,6 +863,16 @@ fn a_key_of_more_than_one_name_from_a_field_of_the_subject_reads_the_whole_path_
 }
 
 #[test]
+fn a_part_alias_with_a_key_after_it_reads_the_key_from_the_part() {
+    let lowered = lowered(&scope(), "m named by cov.x.z");
+    let Some(Step::Field(found)) = lowered.steps.get(1) else {
+        panic!("{lowered:?}");
+    };
+    assert_eq!(found.start, scope().path(&path("cov")).unwrap().start);
+    assert_eq!(found.steps, [key("x"), key("z")]);
+}
+
+#[test]
 fn a_parent_subjects_name_with_a_key_after_it_is_a_key_of_more_than_one_name() {
     let refused = vec![
         "named by artifact.k: a key of more than one name isn't supported yet, unless it starts at $params or $input".to_string(),
