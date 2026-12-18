@@ -245,3 +245,8 @@ test_a_name_mentions_a_part_by_its_exact_text_at_any_place_it_appears if {
 	ergo._mentions("nothing here", ["x", "here"])
 	not ergo._mentions("d", ["dd"])
 }
+
+test_a_rooted_field_key_of_more_than_one_name_reads_the_root if {
+	ergo._has_root_field([{"named_by_field": "k", "steps": ["z"], "root": true}])
+	ergo._has_root_field([{"named_by_field": "\u0003t\u0003k", "steps": ["z"]}])
+}
