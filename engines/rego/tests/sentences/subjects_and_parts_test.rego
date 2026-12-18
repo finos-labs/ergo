@@ -318,3 +318,11 @@ test_a_key_of_more_than_one_name_from_the_parents_name_in_a_from_line_reads_the_
 	ergo._s_source("test", ergo._from_line("every pr.tests named by pr.a.b"), subjects, {}).from == ["tests", {"named_by": "pr", "steps": ["a", "b"]}]
 	ergo._s_source("test", ergo._from_line("every pr.tests named by k.z"), subjects, {}).from == ["tests", {"named_by_field": "k", "steps": ["z"]}]
 }
+
+test_a_part_alias_with_a_key_after_it_on_the_item_side_of_a_walk_reads_the_part if {
+	pc := {"own": {"kp": ["cfg"]}, "ancestors": {}}
+	part := {"named_by_field": "cfg", "steps": ["k"], "root": true, "part": [ergo._p_marker("kp", 1, null, false)]}
+	ergo._p_subject_key(["m", {"named_by_field": "kp", "steps": ["k"], "root": true}], pc) == ["m", part]
+	ergo._p_subject_key(["m", {"named_by_field": "kp", "steps": ["k"]}], pc) == ["m", part]
+	ergo._p_subject_key(["m", {"named_by_field": "k", "steps": ["z"], "root": true}], pc) == ["m", {"named_by_field": "k", "steps": ["z"], "root": true}]
+}
