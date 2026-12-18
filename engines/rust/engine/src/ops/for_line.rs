@@ -339,11 +339,7 @@ pub fn lower_for(
         let item_scope = here.in_item();
         let (path, whose, alias, how) = match item {
             s::ForItem::Lookup { path, alias, .. } if at > 0 && !first_looks_up => {
-                match here
-                    .clone()
-                    .with_keys_from(line.items[0].alias())
-                    .path(path)
-                {
+                match here.path(path) {
                     Ok(path) => {
                         later_lookup = Some(Item {
                             how: How::Pick {

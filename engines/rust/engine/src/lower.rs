@@ -73,7 +73,6 @@ pub struct Scope {
     pending: BTreeSet<String>,
     subject: Option<String>,
     rooted: bool,
-    keys_from: Option<String>,
 }
 
 fn not_a_position(number: &str) -> Vec<String> {
@@ -296,13 +295,6 @@ impl Scope {
 
     pub fn with_for_alias(mut self, alias: &str) -> Scope {
         self.for_aliases.insert(alias.to_string());
-        self
-    }
-
-    /// The same scope, where a key may read fields of the `for` alias
-    /// `alias`, like `named by f.k`.
-    pub fn with_keys_from(mut self, alias: &str) -> Scope {
-        self.keys_from = Some(alias.to_string());
         self
     }
 
