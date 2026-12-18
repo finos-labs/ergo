@@ -192,3 +192,11 @@ test_a_later_lookup_whose_key_reads_params_that_arent_an_object_fails_once_on_th
 		{"name": "$params.b", "value": null, "locations": ["$params:"], "outcome": "unusable"},
 	]
 }
+
+test_a_lookups_key_of_more_than_one_name_from_a_field_has_the_outcome_of_its_read if {
+	path := ["$$params", "limits", {"named_by_field": "severity", "steps": ["z"]}]
+	[[i.name, i.outcome] | some i in ergo._lookup_field_outcomes({"severity": {"z": 3}}, path)] == [["severity.z", "unusable"]]
+	[[i.name, i.outcome] | some i in ergo._lookup_field_outcomes({"severity": {"z": "high"}}, path)] == [["severity.z", "usable"]]
+	[[i.name, i.outcome] | some i in ergo._lookup_field_outcomes({"severity": {"z": null}}, path)] == [["severity.z", "null"]]
+	[[i.name, i.outcome] | some i in ergo._lookup_field_outcomes({"k": 3}, ["$$params", "m", {"named_by_field": "k"}])] == [["k", "unusable"]]
+}
