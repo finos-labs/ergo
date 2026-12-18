@@ -479,8 +479,12 @@ _m_long_key_clauses(subj, side) := [_m_value_piece({"name": name, "state": "valu
 
 _m_long_key(subj, seg) := [_fk_text(seg), _fk_get(_fb(subj, seg), seg, null)] if {
 	_field_step(seg)
-	_fk_steps(seg) != []
+	_m_said_key(seg)
 }
+
+_m_said_key(seg) if _fk_steps(seg) != []
+
+_m_said_key(seg) if startswith(seg.named_by_field, _subject_key)
 
 _m_long_key(_, seg) := [_ns_text(seg), _ns_value(seg)] if _parent_key_step(seg)
 
