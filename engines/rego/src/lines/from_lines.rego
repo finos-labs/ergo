@@ -588,6 +588,10 @@ _from_parent_key_states(req) := {s |
 	s != "value"
 }
 
+_from_parent_keys(req) := [seg | some seg in _from_path(req); _parent_key_step(seg); _fk_state(_parent_names, _ns_field(seg)) != "value"]
+
+_parent_key_field(seg) := {"named_by_field": seg.steps[0], "steps": array.slice(seg.steps, 1, count(seg.steps)), "root": true, "part": [_p_marker(seg.named_by, 0, null, false)]}
+
 _from_unreadable(_) if _unreadable_input
 
 _from_unreadable(req) if {

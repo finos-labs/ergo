@@ -386,7 +386,7 @@ _m_from_row(doc, req, row) := object.union(row, _m_from_message(doc, req, row.pa
 _ms_parted(_, _, row) := row if row.passed == true
 
 _ms_parted(doc, req, row) := object.union(row, {
-	"inputs": _once(array.concat(array.concat(row.inputs, _ms_key_reads(req)), array.concat([x | some e in es; e.kind == "list"; some x in e.inputs], _ms_path_reads(doc, req)))),
+	"inputs": _once(array.concat(array.concat(array.concat(row.inputs, _ms_key_reads(req)), _ms_parent_key_reads(doc, req)), array.concat([x | some e in es; e.kind == "list"; some x in e.inputs], _ms_path_reads(doc, req)))),
 	"failures": es,
 }) if {
 	row.passed == false
@@ -413,6 +413,17 @@ else := concat("", [_m_from_root(req), " named by ", _ref_label(p[0].ref)]) if {
 } else := concat(".", [_m_from_root(req), name]) if _chained(req)
 
 else := name
+
+_ms_parent_key_reads(doc, req) := [{"name": _fk_text(f), "value": _ms_parent_key_value(i.value, s), "locations": [replace(l, "~~", _doc_at) | some l in i.locations], "outcome": _outcome_word(s)} |
+	some seg in _from_parent_keys(req)
+	f := _parent_key_field(seg)
+	s := _fk_state(_parent_names, _ns_field(seg))
+	i := _path_input(doc, _fk_names_read(f))
+]
+
+_ms_parent_key_value(v, s) := null if s in _no_value_states
+
+else := v
 
 _ms_key_reads(req) := _key_flaw_entries(p) if {
 	p := _from_path(req)
