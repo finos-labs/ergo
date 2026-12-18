@@ -1,8 +1,9 @@
 {{ $docs := slice
   (dict "file" "repo/README.md" "name" "README.md" "path" "getting-started" "title" "Getting started" "weight" 1 "ref" "")
   (dict "file" "repo/REFERENCE.md" "name" "REFERENCE.md" "path" "reference" "title" "Reference" "weight" 2 "ref" "")
-  (dict "file" "repo/OPA.md" "name" "OPA.md" "path" "opa" "title" "Ergo with OPA" "weight" 3 "ref" "opa" "optional" true)
-  (dict "file" "repo/CLI.md" "name" "CLI.md" "path" "cli" "title" "Ergo CLI" "weight" 4 "ref" "cli" "optional" true)
+  (dict "file" "repo/PRACTICES.md" "name" "PRACTICES.md" "path" "practices" "title" "Writing policies well" "weight" 3 "ref" "" "optional" true)
+  (dict "file" "repo/OPA.md" "name" "OPA.md" "path" "opa" "title" "Ergo with OPA" "weight" 4 "ref" "opa" "optional" true)
+  (dict "file" "repo/CLI.md" "name" "CLI.md" "path" "cli" "title" "Ergo CLI" "weight" 5 "ref" "cli" "optional" true)
 }}
 {{ $built := dict }}
 {{ range $docs }}
@@ -14,7 +15,7 @@
     {{ $md := .Content }}
     {{ $md = replaceRE `^# [^\n]*\n+` "" $md 1 }}
     {{ $md = replaceRE `(?m)^## Getting started\n+` "" $md 1 }}
-    {{ range $file := slice "OPA.md" "CLI.md" }}
+    {{ range $file := slice "OPA.md" "CLI.md" "PRACTICES.md" }}
       {{ if not (index $built $file) }}
         {{ $md = replaceRE (printf `\[([^\]]*)\]\(%s(#[^)]*)?\)` (replace $file "." `\.`)) "${1}" $md }}
       {{ end }}
@@ -23,6 +24,7 @@
     {{ $md = replaceRE `\(README\.md(#[^)]*)?\)` "(../getting-started/${1})" $md }}
     {{ $md = replaceRE `\(OPA\.md(#[^)]*)?\)` "(../opa/${1})" $md }}
     {{ $md = replaceRE `\(CLI\.md(#[^)]*)?\)` "(../cli/${1})" $md }}
+    {{ $md = replaceRE `\(PRACTICES\.md(#[^)]*)?\)` "(../practices/${1})" $md }}
     {{ $md = replace $md "(LICENSE)" (printf "(%s/blob/main/LICENSE)" site.Params.repo) }}
     {{ $.AddPage (dict
       "path" $doc.path
