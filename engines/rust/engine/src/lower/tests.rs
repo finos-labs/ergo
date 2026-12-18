@@ -958,15 +958,9 @@ fn from_line_problems(name: &str, line: &str) -> BTreeSet<String> {
 }
 
 #[test]
-fn a_key_that_starts_at_the_subjects_own_name_on_its_own_from_line_is_the_whole_subject_wherever_it_stands()
+fn a_key_that_starts_at_the_subjects_own_name_on_its_own_from_line_reads_the_candidate_wherever_it_stands()
  {
-    let whole = |name: &str| {
-        BTreeSet::from([format!(
-            "named by {name}: {name} is the whole subject, so it can't name a key"
-        )])
-    };
     for line in [
-        "things whose v is m named by thing",
         "things whose v is m named by thing.z",
         "things whose v is m named by thing.z.w",
         "things whose v is m named by thing[0]",
@@ -982,12 +976,29 @@ fn a_key_that_starts_at_the_subjects_own_name_on_its_own_from_line_is_the_whole_
         "things whose every tvs is m named by thing.z",
         "things whose v is sum of ts.m named by thing.z",
     ] {
-        assert_eq!(from_line_problems("thing", line), whole("thing"), "{line}");
+        assert_eq!(from_line_problems("thing", line), BTreeSet::new(), "{line}");
     }
     assert_eq!(
-        from_line_problems("t", "every artifact.ts whose id is m named by t.k"),
-        whole("t")
+        from_line_problems("t", "every artifact.ts whose id is m named by t.k.z"),
+        BTreeSet::new()
     );
+    assert_eq!(
+        from_line_problems("thing", "things whose v is m named by thing"),
+        BTreeSet::from([
+            "named by thing: thing is the whole subject, so it can't name a key".to_string()
+        ])
+    );
+    let scope = Scope::new().with_subject("thing").for_from_line();
+    let Some(Step::Field(found)) = scope
+        .path(&path("m named by thing.z.w"))
+        .unwrap()
+        .steps
+        .pop()
+    else {
+        panic!("not a field step");
+    };
+    assert_eq!(crate::name::name(&found), "thing.z.w");
+    assert_eq!(found.steps, [key("z"), key("w")]);
 }
 
 #[test]
