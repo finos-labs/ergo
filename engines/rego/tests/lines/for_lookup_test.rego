@@ -86,6 +86,12 @@ test_a_later_lookup_read_fails_as_the_path_before_the_key_does_when_the_key_is_t
 	ergo._lookup_read({}, _refs_by_f_k) == {"cause": "unusable", "value": null, "locations": ["/f/0/refs"]} with input as _with_f({"k": "a", "refs": [1]})
 }
 
+test_a_later_lookup_read_whose_key_in_the_alias_and_the_path_before_it_both_fail_takes_the_worse_cause if {
+	ergo._lookup_read({}, _refs_by_f_k) == {"cause": "unusable", "value": null, "locations": ["/f/0"]} with input as _with_f({"k": 3})
+	ergo._lookup_read({}, _refs_by_f_k) == {"cause": "absent", "value": null, "locations": ["/f/0"]} with input as _with_f({"k": null})
+	ergo._lookup_read({}, _refs_by_f_k) == {"cause": "absent", "value": null, "locations": ["/f/0"]} with input as _with_f({})
+}
+
 test_a_later_lookup_read_whose_key_is_a_longer_path_of_the_alias_fails_as_that_path_does if {
 	path := ["$$params", "limits", {"named_by": "f", "steps": ["s", "z"]}]
 	ergo._lookup_read({}, path).cause == "null" with input as _with_f({"s": null}) with data.ergo_params as {"limits": {"a": 1}}
