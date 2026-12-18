@@ -25075,6 +25075,16 @@
             "inputs": [
               {
                 "locations": [
+                  "/things/0/m"
+                ],
+                "name": "m",
+                "value": {
+                  "a": 1,
+                  "b": 2
+                }
+              },
+              {
+                "locations": [
                   "/things/0/ys/0"
                 ],
                 "name": "ys[]",
@@ -25083,16 +25093,6 @@
                     "key": "a"
                   }
                 ]
-              },
-              {
-                "locations": [
-                  "/things/0/m"
-                ],
-                "name": "m",
-                "value": {
-                  "a": 1,
-                  "b": 2
-                }
               }
             ],
             "passed": true,
@@ -25160,7 +25160,7 @@
                     "locations": [
                       "/things/0/ys/0"
                     ],
-                    "message": "m named by cfg.key is 2, and cfg.key is \"b\"",
+                    "message": "m named by cfg.key is 2",
                     "name": "item 1 of ys",
                     "value": {
                       "key": "b"
@@ -25179,6 +25179,17 @@
             "inputs": [
               {
                 "locations": [
+                  "/things/0/m"
+                ],
+                "name": "m",
+                "outcome": "usable",
+                "value": {
+                  "a": 1,
+                  "b": 2
+                }
+              },
+              {
+                "locations": [
                   "/things/0/ys/0"
                 ],
                 "name": "ys[]",
@@ -25188,20 +25199,9 @@
                     "key": "b"
                   }
                 ]
-              },
-              {
-                "locations": [
-                  "/things/0/m"
-                ],
-                "name": "m",
-                "outcome": "usable",
-                "value": {
-                  "a": 1,
-                  "b": 2
-                }
               }
             ],
-            "message": "",
+            "message": "item 1 of ys: m named by cfg.key is 2",
             "passed": false,
             "requirement": "s",
             "subject": {
