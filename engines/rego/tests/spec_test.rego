@@ -282,8 +282,6 @@ known_differences := {
 	"for / a named by key that is an alias of the for line is read before any item of the counted list, so it fails on an empty list too / fails as unusable when the key x.k isn't text, even with es empty, because the key is read before any item",
 	"for_lookup / a position in front of a lookup stays a pick of the list the lookup finds / a position in front picks the first item of the list the lookup finds, and passes when its v is 1",
 	"for_lookup / a position in front of a lookup stays a pick of the list the lookup finds / a position in front picks the first item, and fails as value when its v is 2, whatever the others hold",
-	"for_lookup_later / a lookup after the first item whose path starts at the alias of the first item and whose key is a field of that item / fails as not_an_object when the refs of the finding is a list, and the key is never read as a position",
-	"for_lookup_later / a lookup after the first item whose path starts at the alias of the first item and whose key is a field of that item / fails as not_an_object when the refs of the finding is text, which can't take a key",
 	"named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as absent when cfg has no k",
 	"named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as absent when the key names a field the subject doesn't have",
 	"named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as null when cfg.k is null",
