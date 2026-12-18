@@ -75,7 +75,7 @@ _step_name(i, p) := concat("", [" named by ", _fk_text(p)]) if {
 	_field_step(p)
 }
 
-_step_name(i, p) := concat("", [" named by ", _name_path_text(p)]) if {
+_step_name(i, p) := concat("", [" named by ", _plain_steps_name(array.concat([p.named_by], p.steps))]) if {
 	i > 0
 	_name_path_step(p)
 }

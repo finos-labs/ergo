@@ -920,6 +920,10 @@ _for_later_read(check, subj, bound, wh) := object.union(read, {"name": name}) if
 	name := _for_input_name(_input_name(check.later.path), {check.items[0].as}) with input as {"ergo/names": bound}
 } else := null
 
+_for_rest(e) := e.r if is_object(e.iv)
+
+else := []
+
 _for_later_bound(_, bound, null) := bound
 
 _for_then_kept(failure, then) := object.union(failure, {"then": then}) if {
