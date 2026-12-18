@@ -1057,10 +1057,12 @@ _p_parent_path(path, pc) := array.concat(array.concat([_p_marker(path[1], count(
 
 _p_smodel(m, pc) := object.union(m, {"checks": [_p_sleaf(c, pc) | some c in m.checks]}) if m.op in _group_ops
 
-_p_smodel(m, pc) := object.union(m, {
+_p_smodel(m, pc) := object.union(object.union(m, {
 	"checks": [_p_sleaf(c, pc) | some c in m.checks],
-	"items": [object.union(item, {"path": _p_path(item.path, pc, "s"), "whose": [_p_leaf(c, pc, "i") | some c in item.whose]}) | some item in m.items],
-}) if m.op == "for"
+	"items": [_p_for_item(item, pc) | some item in m.items],
+}), {"later": _p_for_item(m.later, pc) | "later" in object.keys(m)}) if m.op == "for"
+
+_p_for_item(item, pc) := object.union(item, {"path": _p_path(item.path, pc, "s"), "whose": [_p_leaf(c, pc, "i") | some c in item.whose]})
 
 _p_smodel(m, pc) := _p_sleaf(m, pc) if not m.op in _non_leaf_ops
 
