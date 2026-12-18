@@ -7427,6 +7427,23 @@ fn a_later_lookup_is_read_for_each_item_with_the_first_alias_bound_to_that_item(
 }
 
 #[test]
+fn a_later_lookup_whose_alias_key_reads_an_item_that_isnt_an_object_fails_as_not_an_object_beside_a_list_before_its_key()
+ {
+    let found = row_with(
+        "every findings as f, refs named by f.k as r",
+        json!("r.v is 1"),
+        json!({"findings": [1], "refs": [1]}),
+        json!({}),
+    );
+    assert_eq!(found["cause"], "not_an_object", "{found}");
+    assert_eq!(
+        found["message"],
+        "item 1 of findings: f is 1, which isn't an object; refs is [1], which isn't an object",
+        "{found}"
+    );
+}
+
+#[test]
 fn a_later_lookup_after_an_item_with_a_position_is_read_for_the_picked_item_only() {
     let line = "first of findings as f, f.refs named by f.k as r";
     let passing = later_row(
