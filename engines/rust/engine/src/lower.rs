@@ -404,11 +404,7 @@ impl Scope {
         }
         if self.for_aliases.contains(name) || self.parents.contains_key(name) {
             let mut steps = rest;
-            if self.keys_from.as_ref() == Some(name) {
-                steps.extend(position_step(&key.position)?);
-            } else if names > 0 {
-                return Err(refused());
-            }
+            steps.extend(position_step(&key.position)?);
             return Ok(Step::Ref(Box::new(path::Path {
                 start: Start::Alias(name.clone()),
                 steps,
