@@ -311,3 +311,8 @@ test_a_value_message_says_a_field_key_of_more_than_one_name_right_after_the_path
 	_message_of("sum of ns is m named by k.z", subj, "value", {}) == `sum of ns is 1, and m named by k.z is 1, and k.z is "a"`
 	_message_of("m named by k is n", {"k": "a", "m": {"a": 1}, "n": 2}, "value", {}) == "m named by k is 1, and n is 2"
 }
+
+test_a_value_message_says_a_key_read_through_the_subjects_own_name_after_the_path_that_reads_it if {
+	subj := {"z": "y", "m": {"y": 2}}
+	[ergo._m_piece_text(c) | some c in ergo._m_long_key_clauses(subj, ["m", {"named_by_field": "\u0003thing\u0003z"}])] == [`thing.z is "y"`] with input as {"ergo/names": {"ergo/subject": subj}}
+}
