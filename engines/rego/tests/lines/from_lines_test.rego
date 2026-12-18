@@ -263,6 +263,12 @@ test_a_path_from_the_subject_that_reads_a_part_only_in_its_key_is_not_tagged_wit
 	ergo._part_keyed_names({"op": "every", "path": ["xs", "v"], "check": {"op": "compare", "cmp": "eq", "left": ["x"], "right": right}}) == {"m named by kp.k"}
 }
 
+test_a_later_lookup_through_an_alias_that_reads_a_part_only_in_its_key_is_not_tagged_with_the_part if {
+	seg := {"named_by_field": "conf", "steps": ["k"], "root": true, "part": [ergo._p_marker("pc", 1, null, false)]}
+	check := {"op": "for", "items": [{"as": "x", "path": ["xs"], "q": "every", "whose": []}], "later": {"as": "v", "path": ["$x", "m", seg], "q": "lookup", "whose": []}, "checks": [{"op": "equals", "path": ["$v"], "value": 1}]}
+	"x.m named by pc.k" in ergo._part_keyed_names(check)
+}
+
 parent_key_from(req) := ["tests", {"named_by": "pr", "steps": ["a", "b"]}] if is_object(req)
 
 test_a_from_lines_key_from_a_parents_name_reads_the_parent if {
