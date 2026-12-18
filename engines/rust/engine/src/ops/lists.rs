@@ -7,7 +7,7 @@ use crate::lower::Scope;
 use crate::path::{self, Ctx, Outcome, Path, Start, Step, is_ref, step_refs};
 use crate::value;
 use ergo_policy_sentences as tree;
-use regex::Regex;
+use regex::{Regex, RegexBuilder};
 use serde_json::Value;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -942,9 +942,52 @@ pub fn run_contains(check: &Contains, ctx: &Ctx) -> Verdict {
     })
 }
 
+const PATTERN_SIZE_LIMIT: usize = 128 << 20;
+const PATTERN_DEPTH_LIMIT: usize = 100;
+
+struct Depth {
+    now: usize,
+    most: usize,
+}
+
+impl regex_syntax::hir::Visitor for Depth {
+    type Output = usize;
+    type Err = ();
+
+    fn finish(self) -> Result<usize, ()> {
+        Ok(self.most)
+    }
+
+    fn visit_pre(&mut self, _: &regex_syntax::hir::Hir) -> Result<(), ()> {
+        self.now += 1;
+        self.most = self.most.max(self.now);
+        Ok(())
+    }
+
+    fn visit_post(&mut self, _: &regex_syntax::hir::Hir) -> Result<(), ()> {
+        self.now -= 1;
+        Ok(())
+    }
+}
+
+fn shallow(text: &str) -> Option<()> {
+    let hir = regex_syntax::ParserBuilder::new()
+        .nest_limit(u32::MAX)
+        .build()
+        .parse(text)
+        .ok()?;
+    let depth = regex_syntax::hir::visit(&hir, Depth { now: 0, most: 0 }).ok()?;
+    (depth <= PATTERN_DEPTH_LIMIT).then_some(())
+}
+
 pub fn compiled(pattern: &Value) -> Option<Regex> {
     let text = ergo_policy_sentences::rust_pattern(pattern.as_str()?)?;
-    Regex::new(&text).ok()
+    shallow(&text)?;
+    RegexBuilder::new(&text)
+        .nest_limit(u32::MAX)
+        .size_limit(PATTERN_SIZE_LIMIT)
+        .build()
+        .ok()
 }
 
 pub fn run_matches(check: &Matches, ctx: &Ctx) -> Verdict {

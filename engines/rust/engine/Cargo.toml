@@ -13,5 +13,6 @@ categories = ["development-tools"]
 [dependencies]
 ergo-policy-sentences = { path = "../sentences", version = "0.8.0-dev" }
 regex = "1"
+regex-syntax = { version = "0.8", default-features = false, features = ["unicode"] }
 saphyr-parser = "0.4"
 serde_json = { version = "1", features = ["arbitrary_precision"] }
