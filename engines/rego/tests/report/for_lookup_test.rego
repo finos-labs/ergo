@@ -200,3 +200,18 @@ test_a_lookups_key_of_more_than_one_name_from_a_field_has_the_outcome_of_its_rea
 	[[i.name, i.outcome] | some i in ergo._lookup_field_outcomes({"severity": {"z": null}}, path)] == [["severity.z", "null"]]
 	[[i.name, i.outcome] | some i in ergo._lookup_field_outcomes({"k": 3}, ["$$params", "m", {"named_by_field": "k"}])] == [["k", "unusable"]]
 }
+
+test_a_later_lookups_key_from_a_parent_that_cant_be_read_fails_the_row_once_and_names_the_key if {
+	key := {"named_by": "build", "steps": ["key"]}
+	check := {"op": "for", "items": [{"as": "x", "path": ["xs"], "q": "every"}], "later": {"as": "c", "path": ["$x", "m", key], "q": "lookup"}, "checks": []}
+	row := ergo._later_key_failed_row({}, check, {"step": key, "cause": "absent"}, {"xs": []}, "") with input as {"ergo/names": {"build": {}}} with data.ergo_parent as {"build": "build"}
+	row.message == "build.key is missing"
+	[[i.name, i.outcome] | some i in row.inputs] == [["x.m named by build.key", "absent"], ["build.key", "absent"]]
+}
+
+test_a_later_lookups_key_from_a_parent_is_read_in_the_scope_of_the_row if {
+	key := {"named_by": "build", "steps": ["key"]}
+	check := {"later": {"path": ["$x", "m", key]}}
+	ergo._later_root_key_in({}, check, {}) == {"step": key, "cause": "absent"} with ergo._scoped as true with ergo._scope_of as {"ergo/names": {"build": {}}} with data.ergo_parent as {"build": "build"}
+	not ergo._later_root_key_in({}, check, {}) with ergo._scoped as true with ergo._scope_of as {"ergo/names": {"build": {"key": "a"}}} with data.ergo_parent as {"build": "build"}
+}
