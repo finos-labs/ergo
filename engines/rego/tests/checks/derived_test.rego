@@ -95,6 +95,24 @@ test_a_count_fails_on_a_parents_name_used_as_a_key_of_its_whose_even_when_the_li
 	ergo._tally({"es": []}, side).states == {"unusable"} with input as {"ergo/names": {"pr": pr}}
 }
 
+_count_keyed_by_name_path(name, steps) := {"count_of": ["es"], "text": "count of es whose zz equals m named by a key", "whose": [{"op": "compare", "cmp": "eq", "left": ["zz"], "right": ["m", {"named_by": name, "steps": steps}]}]}
+
+test_a_count_fails_on_a_key_of_more_than_one_name_from_a_name_that_is_missing_or_stops_at_null_even_when_the_list_is_empty if {
+	every row in [
+		["build", ["k"], {}, {"absent"}],
+		["build", ["cfg", "k"], {}, {"absent"}],
+		["build", ["cfg", "k"], {"cfg": {}}, {"absent"}],
+		["build", ["cfg", "k"], {"cfg": null}, {"null"}],
+		["build", ["cfg", "k"], {"cfg": {"k": null}}, {"null"}],
+		["build", ["cfg", "k"], {"cfg": 3}, {"unusable"}],
+		["build", ["cfg", "k"], {"cfg": {"k": "a"}}, set()],
+		["y", ["k"], {}, {"absent"}],
+	] {
+		[name, steps, value, states] := row
+		ergo._tally({"es": []}, _count_keyed_by_name_path(name, steps)).states == states with input as {"ergo/names": {name: value}}
+	}
+}
+
 test_a_named_by_key_that_isnt_a_name_adds_nothing_before_the_items if {
 	every side in [
 		_count_keyed_by_name("k"),
