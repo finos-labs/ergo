@@ -1476,6 +1476,40 @@ fn part_x() -> Scope {
     )
 }
 
+fn part_kp() -> Scope {
+    Scope::new().with_part(
+        "kp",
+        crate::lower::PartDef {
+            steps: vec![Step::Key("cfg".into())],
+            id: None,
+        },
+    )
+}
+
+#[test]
+fn a_part_key_in_a_whose_is_read_before_any_item_so_it_fails_on_an_empty_list() {
+    for sentence in [
+        "count of xs whose v equals m named by kp.k is 0",
+        "sum of n of xs whose v equals m named by kp.k is 0",
+        "count of xs whose m named by kp.k exists is 0",
+    ] {
+        for (cfg, cause) in [
+            (json!({}), Cause::Absent),
+            (json!({"k": null}), Cause::Null),
+            (json!(null), Cause::Null),
+            (json!({"k": ["a"]}), Cause::Unusable),
+            (json!({"k": "a"}), Cause::Satisfied),
+        ] {
+            let input = json!({"things": [{"id": "t", "cfg": cfg, "xs": []}]});
+            assert_eq!(
+                verdict_in(&part_kp(), sentence, &input, &[]).cause,
+                cause,
+                "{sentence} with cfg {cfg}"
+            );
+        }
+    }
+}
+
 fn rows_with_own_x() -> Value {
     let item = |n: u64, v: u64| json!({"n": n, "v": v, "x": {"z": [1, 1, 1]}});
     json!({"things": [{"id": "t", "p": {"z": [1]}, "xs": [item(1, 1), item(1, 1), item(3, 5)]}]})
