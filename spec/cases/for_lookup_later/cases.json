@@ -3807,6 +3807,7 @@
         "rules": [
           "sentence.for.lookup.later",
           "for.lookup.later",
+          "for.lookup.later.root",
           "for.lookup",
           "for.lookup.failures",
           "for.roots",
@@ -3890,6 +3891,7 @@
         "rules": [
           "sentence.for.lookup.later",
           "for.lookup.later",
+          "for.lookup.later.root",
           "for.lookup",
           "for.lookup.failures",
           "for.roots",
@@ -3971,6 +3973,7 @@
         "rules": [
           "sentence.for.lookup.later",
           "for.lookup.later",
+          "for.lookup.later.root",
           "for.lookup",
           "for.lookup.failures",
           "for.roots",
@@ -4054,6 +4057,7 @@
         "rules": [
           "sentence.for.lookup.later",
           "for.lookup.later",
+          "for.lookup.later.root",
           "for.lookup",
           "for.roots",
           "for.if_any"
@@ -4154,6 +4158,7 @@
         "rules": [
           "sentence.for.lookup.later",
           "for.lookup.later",
+          "for.lookup.later.root",
           "for.lookup",
           "for.lookup.failures",
           "for.roots",
@@ -4231,6 +4236,7 @@
         "rules": [
           "sentence.for.lookup.later",
           "for.lookup.later",
+          "for.lookup.later.root",
           "for.lookup",
           "for.lookup.failures",
           "for.roots",
@@ -4283,6 +4289,7 @@
         "rules": [
           "sentence.for.lookup.later",
           "for.lookup.later",
+          "for.lookup.later.root",
           "for.lookup",
           "for.lookup.failures",
           "for.roots",
