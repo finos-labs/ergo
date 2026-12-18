@@ -1175,7 +1175,19 @@ pub fn for_failures(
             continue;
         }
         let clause = piece.text.as_str();
+        let looked_said = |clause: &str| {
+            failed.iter().any(|f| {
+                let said = text(f, "ergo/text");
+                f.get("ergo/looked") == Some(&Value::Bool(true))
+                    && clause
+                        .strip_prefix(&format!("{}: ", text(f, "item")))
+                        .map_or(clauses(&said).contains(&clause), |rest| {
+                            clauses(&said).contains(&rest)
+                        })
+            })
+        };
         if let Some(middle) = &first_reads
+            && !looked_said(clause)
             && crate::parts::is_item(clause)
             && clause.contains(middle.as_str())
             && (clause.ends_with(" is missing")
@@ -1206,6 +1218,7 @@ pub fn for_failures(
             || walk_broke.iter().any(|t| t == clause)
             || sorted_said.iter().any(|t| t == clause)
             || free_said.iter().any(|t| t == clause)
+            || looked_said(clause)
         {
             continue;
         }

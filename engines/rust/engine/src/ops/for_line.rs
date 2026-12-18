@@ -4176,6 +4176,9 @@ impl For {
         if dead.cause != Cause::Ambiguous {
             out["ergo/text"] = json!(self.dead_text(dead).replace(FREE, ""));
         }
+        if dead.looked {
+            out["ergo/looked"] = json!(true);
+        }
         out
     }
 
