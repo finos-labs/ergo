@@ -64,3 +64,12 @@ test_a_later_lookup_whose_key_and_the_path_before_it_both_fail_says_both_the_wor
 	_later_said({"k": 3, "refs": "s"}, line) == `f.k is 3, which isn't text; f.refs is "s", which isn't an object`
 	_later_said({}, line) == "f.k is missing; f.refs is missing"
 }
+
+test_a_later_lookup_that_fails_on_two_counts_says_them_as_one_clause_under_its_item if {
+	line := "every findings as f, f.refs named by f.k as r"
+	check := ergo._s_written_check({"for": line, "assert": "r.v is 1"})
+	names := ergo._bound({}, "f", {"k": 3}, "/f/0")
+	read := ergo._lookup_read({}, check.later.path) with input as {"ergo/names": names}
+	c := ergo._for_item_kept(check, {"said": "item 1 of findings", "cause": "unusable", "ergo/looked": {"read": read, "names": names}}, {})
+	[x.text | some x in c.said] == ["f.k is 3, which isn't text; f.refs is missing"]
+}
