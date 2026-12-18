@@ -330,7 +330,11 @@ pub fn lower_for(
     let no_whose = Vec::new();
     let first_looks_up = matches!(line.items.first(), Some(s::ForItem::Lookup { .. }));
     for (at, item) in line.items.iter().enumerate() {
-        let later = line.items[at..].iter().map(s::ForItem::alias);
+        let given: Vec<&str> = line.items[..at].iter().map(s::ForItem::alias).collect();
+        let later = line.items[at..]
+            .iter()
+            .map(s::ForItem::alias)
+            .filter(|alias| !given.contains(alias));
         let here = bound.clone().with_pending(later);
         let item_scope = here.in_item();
         let (path, whose, alias, how) = match item {
