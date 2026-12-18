@@ -7427,6 +7427,34 @@ fn a_later_lookup_is_read_for_each_item_with_the_first_alias_bound_to_that_item(
 }
 
 #[test]
+fn a_later_lookup_whose_key_cant_be_used_puts_only_item_entries_under_failures() {
+    for (line, findings, params) in [
+        (
+            "every findings as f, f.refs named by $params.which as r",
+            json!([{"refs": {}}]),
+            json!({"which": {}}),
+        ),
+        (
+            "every findings as f, $params.refs named by f.k as r",
+            json!([{"k": ["a"]}, {"k": ["a"]}]),
+            json!({}),
+        ),
+    ] {
+        let found = later_row(line, "r.v is 1", findings, params);
+        let kinds: Vec<&Value> = found["failures"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|entry| &entry["kind"])
+            .collect();
+        assert!(
+            !kinds.is_empty() && kinds.iter().all(|kind| *kind == "item"),
+            "{found}"
+        );
+    }
+}
+
+#[test]
 fn a_later_lookup_whose_alias_key_reads_an_item_that_isnt_an_object_fails_as_not_an_object_beside_a_list_before_its_key()
  {
     let found = row_with(
