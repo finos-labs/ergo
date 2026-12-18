@@ -120,7 +120,7 @@ else := e.kind
 
 _for_row_breaks(row, t, at, where) := array.concat(
 	[_entry(w[0], w[1], _for_entry_cause(w[3], row.cause), [i | some i in _with_outcomes(row.inputs); _list_read_of(i.name, w[1])], [], w[2]) | some w in t.walk],
-	[object.union(e, {"cause": _for_entry_cause(object.get(t, ["own", k], null), e.cause)}) | some k, f in row.failed_items; rec := t.items[k]; "walk" in object.keys(rec); e := _for_walk_entry(f, _tie_texts(row, t, f, rec), at, where)],
+	[object.union(e, {"cause": _for_entry_cause(object.get(t, ["own", k], null), e.cause)}) | some k, f in row.failed_items; rec := t.items[k]; "walk" in object.keys(rec); e := _for_looked_parts(_for_walk_entry(f, _tie_texts(row, t, f, rec), at, where), f, row.inputs)],
 )
 
 _for_entry_cause(own, _) := own if own != null
@@ -1821,6 +1821,10 @@ _tally_level_text(text, names) := _entry_text(rest, names[count(names) - 1]) if 
 _item_input_name(p) := _with_dot(_steps_name(p), _dot_kept(p)) if _has_parents
 
 else := _steps_name(p)
+
+_for_looked_parts(e, f, ins) := object.union(e, {"inputs": [_with_row_part(x, ins) | some x in e.inputs]}) if "ergo/looked" in object.keys(f)
+
+else := e
 
 _with_row_part(x, ins) := object.union(x, {"part": ps[0]}) if {
 	not x.part
