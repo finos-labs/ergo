@@ -816,21 +816,24 @@ fn a_field_of_the_items_a_whose_keeps_names_every_other_problem_of_its_check_too
 }
 
 #[test]
-fn a_key_of_more_than_one_name_that_doesnt_start_at_params_or_input_is_written_wrong() {
-    let refused = |key: &str| {
-        vec![format!(
-            "named by {key}: a key of more than one name isn't supported yet, unless it starts at $params or $input"
-        )]
+fn the_subjects_name_with_keys_after_it_in_a_relative_clause_reads_the_key_from_the_subject() {
+    let scope = Scope::new().with_subject("pr").in_item();
+    let read = |text: &str| match scope.path(&path(text)).unwrap().steps.get(1) {
+        Some(Step::Field(found)) => (**found).clone(),
+        other => panic!("{text:?} gives {other:?}"),
     };
-    let scope = Scope::new().with_subject("pr").with_for_alias("f");
+    let one = read("m named by pr.a");
+    let three = read("m named by pr.a.b.z");
+    assert_eq!(three.start, one.start);
+    assert_eq!(three.steps, [key("a"), key("b"), key("z")]);
     assert_eq!(
-        scope.in_item().path(&path("m named by pr.a.b")),
-        Err(refused("pr.a.b"))
+        Scope::new()
+            .with_subject("pr")
+            .path(&path("m named by pr.a.b")),
+        Err(vec![
+            "named by pr: pr is the whole subject, so it can't name a key".to_string()
+        ])
     );
-    assert!(scope.path(&path("values named by k")).is_ok());
-    assert!(scope.path(&path("m named by f")).is_ok());
-    assert!(scope.in_item().path(&path("m named by pr.a")).is_ok());
-    assert!(scope.path(&path("m named by $params.a.b")).is_ok());
 }
 
 #[test]
