@@ -457,7 +457,20 @@ _failure_text(topic, group, c) := concat("\n", [
 	json.marshal_with_options(_report(group, c), {"pretty": true}),
 ])
 
-_known_in(topic) := known_differences & _case_names(topic)
+known_in_re2_of_opa_wasm := {
+	"patterns / a letter added in Unicode 17 is a letter / passes on U+A7CE, which Unicode 17 added as a capital letter",
+	"patterns / a pattern Go reads that the Rust engine can't build in 128 MiB, a letter class repeated 4000 times / passes on a, which isn't 4000 letters",
+	"patterns / a pattern nested 1000 groups deep is written wrong, as Go reads it / fails $well_formed, which names the pattern",
+	"patterns / a repeat that can only match nothing doesn't count toward the repeats around it, as Go reads it / passes on an empty string",
+}
+
+_re2_of_opa_wasm if regex.is_valid(`\C`)
+
+_known := known_differences | known_in_re2_of_opa_wasm if _re2_of_opa_wasm
+
+_known := known_differences if not _re2_of_opa_wasm
+
+_known_in(topic) := _known & _case_names(topic)
 
 _compiled_differences(topic) := _differences_compiled(topic, _topic_cases(topic))
 
@@ -473,7 +486,7 @@ _case_names(topic) := {concat(" / ", [topic, group.description, c.description]) 
 	some c in group.cases
 }
 
-test_every_known_difference_names_a_case if known_differences - union({_case_names(topic) | some topic, _ in data.spec.cases}) == set()
+test_every_known_difference_names_a_case if (known_differences | known_in_re2_of_opa_wasm) - union({_case_names(topic) | some topic, _ in data.spec.cases}) == set()
 
 _tested_topics := {"any_of", "compare", "compare_time", "contains", "date_time", "deep_walks", "derived", "distinct", "equals", "field_named_by", "field_of", "for", "for_lookup", "ids", "ignoring", "in", "list_items", "list_starts", "members", "messages", "missing", "named_by_key", "named_by_key_b", "non_empty_string", "parts", "patterns", "present", "range", "requirements", "row_parts", "sentences", "subject_name", "subjects", "that", "walks"}
 
@@ -831,7 +844,7 @@ _case_part(topic, n, parts) := [object.union(group, {"cases": cases}) |
 	count(cases) > 0
 ]
 
-_case_part_passes(topic, n, parts) if _failures(topic, _case_part(topic, n, parts)) == known_differences & {concat(" / ", [topic, group.description, c.description]) |
+_case_part_passes(topic, n, parts) if _failures(topic, _case_part(topic, n, parts)) == _known & {concat(" / ", [topic, group.description, c.description]) |
 	some group in _case_part(topic, n, parts)
 	some c in group.cases
 }
@@ -846,13 +859,13 @@ _dealt_part(topic, n, parts) := [object.union(group, {"cases": cases}) |
 
 _dealt_part_passes(topic, n, parts) if {
 	groups := _dealt_part(topic, n, parts)
-	_failures(topic, groups) == known_differences & {concat(" / ", [topic, group.description, c.description]) |
+	_failures(topic, groups) == _known & {concat(" / ", [topic, group.description, c.description]) |
 		some group in groups
 		some c in group.cases
 	}
 }
 
-_part_passes(topic, n, parts) if _failures(topic, _part(topic, n, parts)) == known_differences & {concat(" / ", [topic, group.description, c.description]) |
+_part_passes(topic, n, parts) if _failures(topic, _part(topic, n, parts)) == _known & {concat(" / ", [topic, group.description, c.description]) |
 	some group in _part(topic, n, parts)
 	some c in group.cases
 }
@@ -1245,6 +1258,11 @@ test_a_known_difference_that_passes_fails_its_folder if {
 	}]}
 	_topic_failures("topic") == set() with data.spec.cases as cases
 	_known_in("topic") == {"topic / group / case"} with data.spec.cases as cases with known_differences as {"topic / group / case", "other / g / c"}
+}
+
+test_a_case_known_in_the_re2_of_opa_wasm_is_known_only_where_re2_reads_a_single_byte if {
+	_known == known_differences | known_in_re2_of_opa_wasm with _re2_of_opa_wasm as true
+	_known == known_differences with _re2_of_opa_wasm as false
 }
 
 _wrapped_compile(policy) := {"wrapped": policy}
