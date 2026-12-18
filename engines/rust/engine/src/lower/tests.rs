@@ -873,20 +873,27 @@ fn a_part_alias_with_a_key_after_it_reads_the_key_from_the_part() {
 }
 
 #[test]
-fn a_parent_subjects_name_with_a_key_after_it_is_a_key_of_more_than_one_name() {
-    let refused = vec![
-        "named by artifact.k: a key of more than one name isn't supported yet, unless it starts at $params or $input".to_string(),
-    ];
+fn a_parent_subjects_name_with_keys_after_it_reads_the_key_from_the_parent() {
     let scope = scope();
+    let field_of = |scope: &Scope, text: &str| match scope.path(&path(text)).unwrap().steps.get(1) {
+        Some(Step::Field(found)) => (**found).clone(),
+        other => panic!("{text:?} gives {other:?}"),
+    };
+    for (scope, text) in [
+        (scope.clone(), "m named by artifact.cfg.k"),
+        (scope.clone(), "m[artifact.cfg.k]"),
+        (scope.in_item(), "m named by artifact.cfg.k"),
+    ] {
+        let found = field_of(&scope, text);
+        assert_eq!(found.start, Start::Alias("artifact".into()), "{text}");
+        assert_eq!(found.steps, [key("cfg"), key("k")], "{text}");
+    }
+    let through_part = field_of(&scope, "m named by artifact.att.n");
     assert_eq!(
-        scope.path(&path("m named by artifact.k")),
-        Err(refused.clone())
+        through_part.start,
+        scope.path(&path("artifact.att")).unwrap().start
     );
-    assert_eq!(scope.path(&path("m[artifact.k]")), Err(refused.clone()));
-    assert_eq!(
-        scope.in_item().path(&path("m named by artifact.k")),
-        Err(refused)
-    );
+    assert_eq!(through_part.steps, [key("n")]);
     assert!(scope.path(&path("m named by artifact")).is_ok());
 }
 
