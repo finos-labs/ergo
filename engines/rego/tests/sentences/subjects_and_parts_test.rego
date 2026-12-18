@@ -311,3 +311,10 @@ test_a_first_lookup_that_reads_a_parent_subject_and_a_later_lookup_that_reads_a_
 	ergo._p_for_check_problems({"for": "every xs as x, .build.cfg named by x.k as c", "assert": "c is 1"}, set(), pc) == set()
 	ergo._p_for_check_problems({"for": "every xs as x, x.m named by $params.k as c", "assert": "c is 1"}, set(), pc) == set()
 }
+
+test_a_key_of_more_than_one_name_from_a_part_reads_the_part_path_on_the_subject if {
+	pc := {"subject": "thing", "own": {"kp": ["cfg", "k"], "kf": ["xs", 0]}, "ancestors": {}, "part_owners": {}, "subjects": {"thing"}}
+	ergo._p_path(["obj", {"named_by_field": "kp", "steps": ["x"]}], pc, "s") == ["obj", {"named_by_field": "cfg", "steps": ["k", "x"], "root": true, "part": [ergo._p_marker("kp", 2, null, false)]}]
+	ergo._p_path(["obj", {"named_by_field": "kf", "steps": ["x"]}], pc, "s") == ["obj", {"named_by_field": "xs", "steps": [0, "x"], "root": true, "part": [ergo._p_marker("kf", 2, null, false)]}]
+	ergo._p_path(["obj", {"named_by_field": "cfg", "steps": ["x"]}], pc, "s") == ["obj", {"named_by_field": "cfg", "steps": ["x"]}]
+}
