@@ -62,10 +62,12 @@ _cause_of_outcome(o) := o if o != "missing"
 _for_failures_raw(row, at, where, t) := _for_failures_of(row, at, where, t, array.concat(array.concat([x[1] | some x in _for_key_flaws(where.check); not _key_said_in_item(row, x[1])], [e.message | some e in _key_list_parts(row, at)]), _for_field_key_texts(row, where.check)))
 
 _for_field_key_texts(row, check) := [p[1] |
+	subj := object.get(row, "ergo/subj", null)
 	some item in check.items
-	some seg in item.path
+	some i, seg in item.path
 	_field_step(seg)
-	p := _m_fk_problem(_fb(object.get(row, "ergo/subj", null), seg), seg)
+	is_object(object.get(subj, array.slice(item.path, 0, i), null))
+	p := _m_fk_problem(_fb(subj, seg), seg)
 ]
 
 _key_said_in_item(row, k) if contains(row.message, concat("", [": ", k]))
