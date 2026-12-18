@@ -187,6 +187,26 @@ fn first_input(path: &Path, ctx: &Ctx) -> Option<Input> {
     read_path(path, ctx).inputs.into_iter().next()
 }
 
+fn long_key(key: &Path) -> bool {
+    !path::is_ref(key)
+        && match key.start {
+            Start::Alias(_) | Start::Part(_) => !key.steps.is_empty(),
+            _ => key.steps.len() > 1,
+        }
+}
+
+fn with_long_keys(path: &Path, ctx: &Ctx) -> Vec<Input> {
+    let mut out: Vec<Input> = first_input(path, ctx).into_iter().collect();
+    for step in &path.steps {
+        if let Step::Field(key) | Step::Ref(key) = step
+            && long_key(key)
+        {
+            out.extend(first_input(key, ctx));
+        }
+    }
+    out
+}
+
 fn sources(check: &Check, ctx: &Ctx, verdict: &Verdict) -> Vec<Input> {
     match check {
         Check::Compare(compare) => [&compare.left, &compare.right]
@@ -199,7 +219,7 @@ fn sources(check: &Check, ctx: &Ctx, verdict: &Verdict) -> Vec<Input> {
             .collect(),
         _ => match single_path(check) {
             Some(path) => {
-                let mut out: Vec<Input> = first_input(path, ctx).into_iter().collect();
+                let mut out = with_long_keys(path, ctx);
                 let mut own = path::step_refs(path);
                 own.sort_by_key(name::name);
                 own.dedup();
@@ -1395,7 +1415,7 @@ fn join_text(side: &Side) -> String {
 
 fn plain_side_inputs(side: &Side, ctx: &Ctx) -> Vec<Input> {
     match side {
-        Side::Path(_) => read_side(side, ctx).inputs.into_iter().take(1).collect(),
+        Side::Path(path) => with_long_keys(path, ctx),
         Side::Value(_) => Vec::new(),
         Side::Join(pieces) => {
             let read = read_side(side, ctx);

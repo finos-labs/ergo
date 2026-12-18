@@ -1033,7 +1033,11 @@ fn a_value_message_says_a_key_of_more_than_one_name_right_after_the_path_that_re
         "sum of ns is 3, and m named by k.z is 1, and k.z is \"a\""
     );
     assert_eq!(
-        message_of("m named by n is 2", &json!({"m": {"a": 1}, "n": "a"}), &json!({})),
+        message_of(
+            "m named by n is 2",
+            &json!({"m": {"a": 1}, "n": "a"}),
+            &json!({})
+        ),
         "m named by n is 1"
     );
 }
