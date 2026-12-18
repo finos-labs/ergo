@@ -7445,3 +7445,17 @@ fn a_later_lookup_reads_its_key_from_a_field_of_the_first_alias_for_each_item() 
         "{failing}"
     );
 }
+
+#[test]
+fn a_field_missing_from_what_a_later_lookup_found_is_said_under_its_item_not_as_a_root() {
+    let found = later_row(
+        "every findings as f, $params.limits named by f.severity as limit",
+        "f.age is at most limit.days",
+        json!([{"severity": "none", "age": 5}]),
+        json!({"limits": {"none": {}}}),
+    );
+    assert_eq!(
+        found["message"], "item 1 of findings: limit.days is missing",
+        "{found}"
+    );
+}

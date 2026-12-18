@@ -67,7 +67,7 @@ impl For {
 
     pub fn refs(&self) -> Vec<Path> {
         let mut refs = Vec::new();
-        for item in &self.items {
+        for item in self.items.iter().chain(&self.later) {
             refs.extend(path::step_refs(&item.path));
             for check in &item.whose {
                 refs.extend(check.refs());
@@ -335,7 +335,11 @@ pub fn lower_for(
         let item_scope = here.in_item();
         let (path, whose, alias, how) = match item {
             s::ForItem::Lookup { path, alias, .. } if at > 0 && !first_looks_up => {
-                match here.path(path) {
+                match here
+                    .clone()
+                    .with_keys_from(line.items[0].alias())
+                    .path(path)
+                {
                     Ok(path) => {
                         later_lookup = Some(Item {
                             how: How::Pick {
@@ -2045,7 +2049,7 @@ impl For {
     }
 
     fn subject_inputs(&self, ctx: &Ctx) -> Vec<Input> {
-        let hidden: Vec<&str> = self.items.iter().map(|i| i.alias.as_str()).collect();
+        let hidden: Vec<&str> = self.alias_names();
         let hides = |path: &Path| matches!(&path.start, Start::Alias(name) if hidden.contains(&name.as_str()));
         let mut inputs = Vec::new();
         let mut paths: Vec<&Path> = Vec::new();
@@ -2733,8 +2737,8 @@ impl For {
             _ => super::message::row_said(&sentence.check, ctx, &ran.verdict),
         };
         let mut line = ctx.clone();
-        for item in &self.items {
-            line.aliases.remove(&item.alias);
+        for alias in self.alias_names() {
+            line.aliases.remove(alias);
         }
         let mut seen: Vec<Clause> = sentence_roots_said(&sentence.check, &outer_ctx(&line))
             .into_iter()
@@ -2751,9 +2755,9 @@ impl For {
             }
         }
         let whole = !self
-            .items
-            .iter()
-            .any(|item| reads_alias(&sentence.check, &item.alias));
+            .alias_names()
+            .into_iter()
+            .any(|alias| reads_alias(&sentence.check, alias));
         let mut clauses: Vec<Clause> = Vec::new();
         for group in super::message::unsaid_clauses(&said, &mut seen) {
             let mut texts: Vec<String> = Vec::new();
@@ -3489,9 +3493,9 @@ impl For {
     fn is_free(&self, fail: &Sfail) -> bool {
         !fail.reads_last
             && !self
-                .items
-                .iter()
-                .any(|item| reads_alias(&self.sentences[fail.idx].check, &item.alias))
+                .alias_names()
+                .into_iter()
+                .any(|alias| reads_alias(&self.sentences[fail.idx].check, alias))
     }
 
     fn dead_clause(&self, dead: &Dead, ctx: &Ctx) -> Clause {
@@ -3710,9 +3714,9 @@ impl For {
 
     fn reads_no_alias(&self, sentence: &Sentence) -> bool {
         !self
-            .items
-            .iter()
-            .any(|item| reads_alias(&sentence.check, &item.alias))
+            .alias_names()
+            .into_iter()
+            .any(|alias| reads_alias(&sentence.check, alias))
     }
 
     fn sentence_group(&self, at: usize) -> usize {

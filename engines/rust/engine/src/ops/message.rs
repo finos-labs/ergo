@@ -1273,7 +1273,7 @@ fn params_paths<'a>(check: &'a Check, out: &mut Vec<&'a Path>) {
             }
         }
         Check::For(line) => {
-            for item in &line.items {
+            for item in line.items.iter().chain(&line.later) {
                 with_steps(&item.path, out);
                 for inner in &item.whose {
                     params_paths(inner, out);
