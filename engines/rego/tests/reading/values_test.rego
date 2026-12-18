@@ -56,3 +56,9 @@ test_the_input_of_a_field_key_of_more_than_one_name_is_read_at_its_whole_path if
 	ergo._key_path_input({"cfg": 3}, ergo._key_field(key)) == {"name": "cfg.k", "value": null, "locations": ["~~/cfg"], "ergo/outcome": "unusable"}
 	ergo._key_path_input({}, ergo._key_field(key)) == {"name": "cfg.k", "value": null, "locations": ["~~"], "ergo/outcome": "absent"}
 }
+
+test_a_key_read_through_the_subjects_own_name_is_an_input_named_with_the_subjects_name if {
+	key := {"named_by_field": "\u0003thing\u0003k"}
+	ergo._key_path_input({"k": "b"}, ergo._key_field(key)) == {"name": "thing.k", "value": "b", "locations": ["~~/k"]}
+	ergo._key_path_input({}, ergo._key_field(key)) == {"name": "thing.k", "value": null, "locations": ["~~"], "ergo/outcome": "absent"}
+}
