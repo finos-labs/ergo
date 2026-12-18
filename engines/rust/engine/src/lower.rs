@@ -337,20 +337,18 @@ impl Scope {
         };
         let rest = key_steps(key)?;
         let names = key_names(key);
-        let refused = || vec![long_key_problem(key)];
         if self.subject.as_deref() == Some(name.as_str()) {
             let in_clause = self.item && !self.rooted && !self.from_line;
-            if in_clause && names > 1 {
-                return Err(refused());
-            }
-            if in_clause && !rest.is_empty() {
+            if in_clause && names > 0 {
                 let whole = PartDef {
                     steps: Vec::new(),
                     id: None,
                 };
+                let mut steps = rest;
+                steps.extend(position_step(&key.position)?);
                 return Ok(Step::Field(Box::new(path::Path {
                     start: part_start(name, self.base(), &whole),
-                    steps: rest,
+                    steps,
                 })));
             }
             return Err(vec![format!(
