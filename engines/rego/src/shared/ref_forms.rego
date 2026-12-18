@@ -185,7 +185,7 @@ _fk_stop(base, seg) := {"at": i, "value": v} if {
 	v != _absent
 }
 
-_fk_stop_text(seg, at) := _worded_name(array.slice(_fk_names(seg), 0, count(_fk_names(seg)) - count(_fk_names_read(seg)) + at))
+_fk_stop_text(seg, at) := _worded_name(array.slice(_fk_names(seg), 0, (count(_fk_names(seg)) - count(_fk_names_read(seg))) + at))
 
 _fk_takes(x, k) if {
 	is_object(x)
