@@ -2,5 +2,5 @@ Contact: https://github.com/finos-labs/ergo/security/advisories/new
 Contact: mailto:security@finos.org
 Expires: {{ (now.AddDate 0 11 0).UTC.Format "2006-01-02T15:04:05Z" }}
 Preferred-Languages: en
-Canonical: https://ergo.finos.org/.well-known/security.txt
+Canonical: {{ .Permalink }}
 Policy: https://github.com/finos-labs/ergo/blob/main/SECURITY.md

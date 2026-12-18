@@ -4,6 +4,6 @@ url: /.well-known/security.txt
 outputs: [SecurityTxt]
 sitemap:
   disable: true
-_build:
+build:
   list: never
 ---
