@@ -43,3 +43,12 @@ test_a_pattern_that_is_not_text_or_that_re2_rejects_is_not_valid if {
 		not ergo._re2_pattern(p)
 	}
 }
+
+test_a_single_byte_escape_makes_a_pattern_invalid_even_where_re2_reads_it if {
+	every p in [`\C`, `a\C`, `[\C]`, `\Q\E\C`, `\\\C`] {
+		ergo._single_byte(p)
+	}
+	every p in [`\\C`, `\QC\E`, `\Q\C\E`, `\Q\C`, `C`, `\pC`, `\p{C}`, `[\\C]`] {
+		not ergo._single_byte(p)
+	}
+}
