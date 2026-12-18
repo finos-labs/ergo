@@ -681,6 +681,16 @@ fn dead_entry(line: &For, f: &Value, ctx: &Ctx) -> Option<Failure> {
             locations: vec![text(sorted, "at")],
         });
     }
+    if let Some(Value::Array(inputs)) = f.get("ergo/inputs") {
+        return Some(item(
+            name.clone(),
+            cause_of(f),
+            inputs.clone(),
+            Vec::new(),
+            entry_text(&said, &said_name(f)),
+            f,
+        ));
+    }
     if crate::parts::is_item(&name) {
         Some(item(
             name.clone(),

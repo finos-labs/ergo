@@ -645,6 +645,13 @@ impl Dead {
         if !inner.is_empty() {
             entry["failed_items"] = Value::Array(inner);
         }
+        if !self.inputs.is_empty() {
+            entry["ergo/inputs"] = self
+                .inputs
+                .iter()
+                .map(|input| crate::parts::with_outcome(input, false))
+                .collect();
+        }
         entry
     }
 }
@@ -967,7 +974,7 @@ impl For {
                 (Some(found), Some(lookup)) => {
                     let mut bound = ctx.clone();
                     bound.aliases.insert(item.alias.clone(), found.clone());
-                    looked_up(lookup, &bound)
+                    looked_up(lookup, &item.alias, &bound)
                 }
                 _ => Ok(None),
             };
@@ -2361,7 +2368,7 @@ impl For {
 
     fn lookup_failed(&self, ctx: &Ctx) -> Run {
         let lookup = &self.items[0];
-        let (cause, inputs, text) = lookup_fault(lookup, ctx);
+        let (cause, inputs, text) = lookup_fault(lookup, Vec::new(), ctx);
         let name = crate::name::name(&lookup.path);
         let clause = Clause::root(&name, cause, text.clone());
         Run {
@@ -2376,23 +2383,44 @@ impl For {
 
 type LookupFault = (Cause, Vec<Input>, String);
 
-fn looked_up<'a>(lookup: &Item, ctx: &Ctx<'a>) -> Result<Option<Located<'a>>, LookupFault> {
+fn looked_up<'a>(
+    lookup: &Item,
+    alias: &str,
+    ctx: &Ctx<'a>,
+) -> Result<Option<Located<'a>>, LookupFault> {
     let read = path::read(&lookup.path, &outer_ctx(ctx));
     match (read.outcome, read.value, read.location) {
         (crate::path::Outcome::Found, Some(value), Some(location)) => {
             Ok(Some(Located { value, location }))
         }
-        _ => Err(lookup_fault(lookup, ctx)),
+        _ => Err(lookup_fault(lookup, alias_keys(lookup, alias), ctx)),
     }
 }
 
+/// The keys of `lookup` that read the alias `alias`, like `f.k` in
+/// `f.refs named by f.k`.
+fn alias_keys(lookup: &Item, alias: &str) -> Vec<Path> {
+    lookup
+        .path
+        .steps
+        .iter()
+        .filter_map(|step| match step {
+            Step::Ref(key) if matches!(&key.start, Start::Alias(name) if name == alias) => {
+                Some((**key).clone())
+            }
+            _ => None,
+        })
+        .collect()
+}
+
 /// Why `lookup` can't be read in `ctx`: its cause, the inputs that say it,
-/// the lookup first, and the text of the problem.
-fn lookup_fault(lookup: &Item, ctx: &Ctx) -> (Cause, Vec<Input>, String) {
+/// the lookup first, then its keys from `$params` or `$input` and the keys
+/// in `keys`, and the text of the problem.
+fn lookup_fault(lookup: &Item, keys: Vec<Path>, ctx: &Ctx) -> (Cause, Vec<Input>, String) {
     let outer = outer_ctx(ctx);
     let (entry, cause, key_read) = unread_lookup(lookup, &outer);
     let mut inputs = vec![entry];
-    for reference in path::step_refs(&lookup.path) {
+    for reference in path::step_refs(&lookup.path).into_iter().chain(keys) {
         let read = path::read(&reference, &outer);
         let state = match (read.outcome, read.value) {
             (crate::path::Outcome::Found, Some(value)) if !value.is_string() => {
