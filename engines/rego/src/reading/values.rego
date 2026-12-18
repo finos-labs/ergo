@@ -256,9 +256,11 @@ else := _read_outcome(subj, path, {"name": _input_name(path), "value": _value_at
 
 _key_field(seg) := seg if is_number(_fk(seg))
 
+else := seg if _fk_steps(seg) != []
+
 else := _fk(seg)
 
-_key_path_input(subj, f) := object.union(_path_input(subj, [_fk(f)]), {"name": _fk_text(f)}) if is_object(f)
+_key_path_input(subj, f) := object.union(_path_input(subj, _fk_names_read(f)), {"name": _fk_text(f)}) if is_object(f)
 
 else := _path_input(subj, [f])
 
