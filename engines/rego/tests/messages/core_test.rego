@@ -320,3 +320,8 @@ test_a_value_message_says_a_key_read_through_the_subjects_own_name_after_the_pat
 test_a_value_message_of_exists_leaves_out_a_key_of_more_than_one_name if {
 	_message_of("$params.m named by k.z exists", {"k": {"z": "x"}}, "value", {}) == "$params.m named by k.z is missing"
 }
+
+test_a_key_of_more_than_one_name_that_stops_at_a_null_says_the_name_that_is_null_beside_another_null if {
+	_message_of("m named by k.z is null", {"k": null, "m": null}, "null", {}) == "k is null; m is null"
+	ergo._m_key_piece({"k": null}, {"named_by_field": "k", "steps": ["z"]}).text == "k is null"
+}
