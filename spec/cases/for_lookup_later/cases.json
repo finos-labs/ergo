@@ -3250,5 +3250,228 @@
         }
       }
     }
+  },
+  {
+    "description": "a later lookup on a line whose first item picks one finding",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "first of findings as f, f.refs named by f.k as r",
+              "assert": "r.v is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "reads the lookup for the picked finding only, so a later finding whose refs has no entry for its key never fails, and passes",
+        "rules": [
+          "sentence.for.pick",
+          "for.pick",
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.for.line",
+          "for.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "n": "x",
+                  "k": "a",
+                  "refs": {
+                    "a": {
+                      "v": 1
+                    }
+                  }
+                },
+                {
+                  "n": "y",
+                  "k": "a",
+                  "refs": {}
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/findings/0/refs/a"
+                ],
+                "name": "f.refs named by f.k",
+                "value": [
+                  {
+                    "v": 1
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "name": "item 1 of findings",
+                "value": {
+                  "k": "a",
+                  "n": "x",
+                  "refs": {
+                    "a": {
+                      "v": 1
+                    }
+                  }
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value when the entry of the picked finding has v 2, and names only that finding, whatever the others hold",
+        "rules": [
+          "sentence.for.pick",
+          "for.pick",
+          "sentence.for.lookup",
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "sentence.for.line",
+          "for.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                {
+                  "n": "x",
+                  "k": "a",
+                  "refs": {
+                    "a": {
+                      "v": 2
+                    }
+                  }
+                },
+                {
+                  "n": "y",
+                  "k": "a",
+                  "refs": {}
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/findings/0/refs/a/v"
+                        ],
+                        "name": "r.v",
+                        "outcome": "usable",
+                        "value": 2
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/findings/0"
+                    ],
+                    "message": "r.v is 2",
+                    "name": "item 1 of findings",
+                    "value": {
+                      "k": "a",
+                      "n": "x",
+                      "refs": {
+                        "a": {
+                          "v": 2
+                        }
+                      }
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert"
+                ],
+                "message": "",
+                "name": "r.v is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/findings/0/refs/a"
+                ],
+                "name": "f.refs named by f.k",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "v": 2
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "name": "item 1 of findings",
+                "outcome": "usable",
+                "value": {
+                  "k": "a",
+                  "n": "x",
+                  "refs": {
+                    "a": {
+                      "v": 2
+                    }
+                  }
+                }
+              }
+            ],
+            "message": "item 1 of findings: r.v is 2",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
