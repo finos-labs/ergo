@@ -1297,11 +1297,13 @@ _tagging_of(req) if {
 
 _tagged(inputs, _, req, _) := inputs if not _tagging(req)
 
-_tagged(inputs, check, req, subj) := [_tagged_input(i, {{"name": p.name, "id": _part_id(p.ms, p.steps, p.read, subj)} | not i.name in keyed; some p in parts; _mentions(_tag_source(i, check), p.tokens)}) | some i in inputs] if {
+_tagged(inputs, check, req, subj) := [_tagged_input(i, {{"name": p.name, "id": _part_id(p.ms, p.steps, p.read, subj)} | not _keyed_entry(i.name, keyed); some p in parts; _mentions(_tag_source(i, check), p.tokens)}) | some i in inputs] if {
 	_tagging(req)
 	parts := _check_parts(check, req)
 	keyed := _part_keyed_names(check)
 }
+
+_keyed_entry(name, keyed) if name in keyed
 
 _part_keyed_names(check) := {_keyed_input_name(p) |
 	contains(json.marshal(check), "\"part\"")
