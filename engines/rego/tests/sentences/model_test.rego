@@ -151,3 +151,17 @@ test_a_pick_sorted_by_alphabetically_ignoring_the_words_keeps_the_words_in_its_m
 	check := ergo._s_written_check({"for": "first of owners sorted by name alphabetically ignoring case as owner", "assert": "owner exists"})
 	check.items[0].pick == {"at": 1, "from_last": false, "by": ["name"], "alphabetically": true, "ignoring": "case"}
 }
+
+test_a_lookup_after_the_first_item_that_reads_no_alias_of_it_is_read_first_as_a_root if {
+	check := ergo._s_written_check({"for": "every xs, if any, as x, $params.m named by $params.k as v", "assert": "v is 6"})
+	[item.as | some item in check.items] == ["v", "x"]
+	[item.q | some item in check.items] == ["lookup", "every"]
+	check.items[1].if_any == true
+	not "later" in object.keys(check)
+	check.expression == "for every xs, if any, as x, $params.m named by $params.k as v: v is 6"
+}
+
+test_a_lookup_after_the_first_item_that_reads_its_alias_in_the_path_or_the_key_stays_later if {
+	ergo._s_written_check({"for": "every xs as x, x.m named by $params.k as v", "assert": "v is 6"}).later.as == "v"
+	ergo._s_written_check({"for": "every xs as x, cfg named by x.k as v", "assert": "v is 6"}).later.as == "v"
+}

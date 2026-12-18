@@ -490,16 +490,22 @@ pub fn lower_for(
         .into_iter()
         .map(|problem| crate::lower::in_place("for: ", &problem))
         .collect();
+    let rooted = later_lookup.take_if(|lookup| {
+        items
+            .first()
+            .is_some_and(|first| !reads_path(&lookup.path, &first.alias))
+    });
     let names = bound.aliases();
     let names: Vec<&str> = names.iter().map(String::as_str).collect();
-    let last_alias = match &later_lookup {
-        Some(_) => items.last().map(|item| item.alias.clone()),
-        None => line
+    let last_alias = match (&later_lookup, &rooted) {
+        (Some(_), _) | (_, Some(_)) => items.last().map(|item| item.alias.clone()),
+        (None, None) => line
             .items
             .last()
             .filter(|item| !matches!(item, s::ForItem::Lookup { .. }))
             .map(|item| item.alias().to_string()),
     };
+    items.splice(0..0, rooted);
     let mut sentences = Vec::new();
     for (assertion, place) in assertions.iter().zip(places) {
         match lower::lower_assertion(assertion, &bound) {

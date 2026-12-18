@@ -959,11 +959,20 @@ _s_later_lookup(items) if {
 	not _s_lookup_item(items[0])
 }
 
-_s_for_models(items) := [_s_for_item_model(items[0], set())] if _s_later_lookup(items)
+_s_rooted_lookup(items) if {
+	_s_later_lookup(items)
+	not _p_item_reads_name(items[1].pick, items[0].as)
+}
+
+_s_for_models(items) := [_s_for_item_model(items[1], set()), _s_for_item_model(items[0], set())] if _s_rooted_lookup(items)
+
+else := [_s_for_item_model(items[0], set())] if _s_later_lookup(items)
 
 else := [_s_for_item_model(item, {earlier.as | some earlier in array.slice(items, 0, i)}) | some i, item in items]
 
-_s_for_later(items) := {"later": _s_later_lookup_model(items[1], items[0].as)} if _s_later_lookup(items)
+_s_for_later(items) := {} if _s_rooted_lookup(items)
+
+else := {"later": _s_later_lookup_model(items[1], items[0].as)} if _s_later_lookup(items)
 
 else := {}
 

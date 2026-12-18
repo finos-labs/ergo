@@ -7786,3 +7786,65 @@ fn a_first_lookup_that_reads_a_parent_subject_and_a_later_lookup_that_reads_a_fi
         assert_eq!(lower_problems(line, &scope), Vec::<String>::new(), "{line}");
     }
 }
+
+fn for_row_said(for_line: &str, assertion: &str, subject: Value, params: Value) -> String {
+    let line = ergo_policy_sentences::parse_for(for_line).unwrap();
+    let tree = ergo_policy_sentences::parse_check(assertion).unwrap();
+    let crate::ops::Check::For(line) = super::lower_for(
+        &line,
+        &tree.assertions,
+        &["p".to_string()],
+        &crate::lower::Scope::new(),
+    )
+    .unwrap() else {
+        panic!("{for_line} is not a for line");
+    };
+    let input = json!({"things": [subject]});
+    let ctx = crate::path::Ctx {
+        label: None,
+        item_by_item: false,
+        subject: crate::path::Located {
+            value: &input["things"][0],
+            location: crate::path::Location::input_root().key("things").index(0),
+        },
+        input: &input,
+        params: Some(&params),
+        aliases: std::collections::BTreeMap::new(),
+    };
+    let run = line.run(&ctx);
+    format!("{:?} {:?} {:?}", run.verdict, run.message, run.failed_items)
+}
+
+#[test]
+fn a_later_lookup_that_reads_no_alias_of_the_first_item_is_read_once_as_a_root_even_when_the_list_is_empty()
+ {
+    assert!(
+        for_row_said(
+            "every xs, if any, as x, $params.m named by $params.k as v",
+            "v is 6",
+            json!({"xs": []}),
+            json!({"m": {"a": 6}}),
+        )
+        .contains("Some(\"$params.k is missing\")")
+    );
+    for (xs, params) in [
+        (json!([]), json!({"m": {"a": 6}, "k": "a"})),
+        (json!([]), json!({"m": {"a": 5}, "k": "a"})),
+        (json!([]), json!({"m": {"a": 6}})),
+        (json!([]), json!({"m": {"a": 6}, "k": 5})),
+        (json!([]), json!({"m": {"a": 6}, "k": null})),
+        (json!([]), json!({"m": {}, "k": "a"})),
+        (json!([1, 2]), json!({"m": {}, "k": "a"})),
+        (json!([1, 2]), json!({"m": {"a": 5}, "k": "a"})),
+    ] {
+        for quantifier in ["every xs", "every xs, if any,", "some xs"] {
+            let later = format!("{quantifier} as x, $params.m named by $params.k as v");
+            let first = format!("$params.m named by $params.k as v, {quantifier} as x");
+            assert_eq!(
+                for_row_said(&later, "v is 6", json!({"xs": xs}), params.clone()),
+                for_row_said(&first, "v is 6", json!({"xs": xs}), params.clone()),
+                "{later} {xs} {params}"
+            );
+        }
+    }
+}
