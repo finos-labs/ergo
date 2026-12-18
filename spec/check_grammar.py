@@ -83,6 +83,7 @@ EXTRA = [
     ("for-line", "t.u[1] as i"),
     ("for-line", "every t as x, t[0] as i"),
     ("for-line", "every t as x, t.u[1] as i"),
+    ("for-line", "$params.m named by first of $params.ks as v"),
     ("check", "x is 1 plus days elapsed from p to q"),
     ("check", "every xs whose days elapsed from p to q is 1 is not empty"),
     ("check", 'x is "\\ud800"'),
