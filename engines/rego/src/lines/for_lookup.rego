@@ -10,7 +10,7 @@ _for_looks_up_first(check) if {
 _lookup_read(subj, path) := {"cause": "unusable", "value": null, "locations": ["$params:"]} if {
 	path[0] == "$$params"
 	_params_not_an_object
-} else := {"cause": _worst_of(((flaws | _lookup_before_unfit(subj, path)) | _lookup_before_gone(subj, path))), "value": null, "locations": _path_input(subj, _lookup_before_key(path)).locations} if {
+} else := {"cause": _worst_of(((flaws | _lookup_before_unfit(subj, path)) | (_lookup_before_gone(subj, path) - {"not_an_object"}))), "value": null, "locations": _path_input(subj, _lookup_before_key(path)).locations} if {
 	flaws := {f | some seg in path; f := _ref_step_flaw(seg)}
 	count(flaws) > 0
 } else := {"cause": _worst_of(((flaws | _lookup_before_unfit(subj, path)) | _lookup_before_gone(subj, path))), "value": null, "locations": _path_input(subj, _lookup_before_key(path)).locations} if {
