@@ -127,7 +127,7 @@ _lookup_field_inputs(subj, path) := [i |
 	some seg in path
 	f := seg.named_by_field
 	is_string(f)
-	i := object.remove(_path_input(subj, [f]), _input_stash_keys)
+	i := object.remove(_key_path_input(subj, _key_field(seg)), _input_stash_keys)
 ]
 
 _lookup_key_inputs(path) := [{"name": _ref_label(r), "value": _ref_shown(r), "locations": _ref_locations(r), "outcome": _lookup_key_outcome(r)} |
