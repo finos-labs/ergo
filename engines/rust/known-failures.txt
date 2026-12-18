@@ -578,7 +578,6 @@ named_by_key_b / a key whose first name is both a for alias and a field of the s
 named_by_key_b / a lookup as the first item, with its key read from a field of the subject (key severity.z: one more name, z, after severity) / fails as absent when limits has no entry for the severity.z, and the sentence is not run
 named_by_key_b / a lookup as the first item, with its key read from a field of the subject (key severity.z: one more name, z, after severity) / fails as value, and says both numbers, when the age is over the days
 named_by_key_b / a lookup as the first item, with its key read from a field of the subject (key severity.z: one more name, z, after severity) / passes when the age is within the days of the entry the subject's severity.z names
-named_by_key_b / a lookup read through the alias of an earlier item names the value of each item (key f.severity.z: one more name, z, after f.severity) / fails as value for the finding over the days of its own entry, and names the item and limit.days
 named_by_key_b / a lookup, then an every over the value it finds (key env.z: one more name, z, after env) / fails as absent when envs has no entry for the env.z, and the second item is never walked
 named_by_key_b / a lookup, then an every over the value it finds (key env.z: one more name, z, after env) / fails as value, and names the host of the entry, when a host is down
 named_by_key_b / a lookup, then an every over the value it finds (key env.z: one more name, z, after env) / passes when every host of the entry the subject's env.z names is up
