@@ -220,9 +220,9 @@ test_a_first_lookup_lists_its_key_from_a_parent_whether_it_finds_an_entry_or_not
 	key := {"named_by": "build", "steps": ["k"]}
 	check := {"op": "for", "items": [{"as": "l", "path": ["$$params", "lim", key], "q": "lookup"}], "checks": []}
 	names := {"ergo/names": {"build": {"k": "a"}}}
-	failed := ergo._lookup_failed_row({}, check, {"cause": "null", "value": null, "locations": ["$params:/lim/a"]}, {}, "") with input as names with data.ergo_parent as {"build": "build"}
+	failed := ergo._lookup_failed_row({}, check, {"cause": "null", "value": null, "locations": ["$params:/lim/a"]}, {}, "") with input as names with data.ergo_parent as names["ergo/names"]
 	[[i.name, i.value, i.outcome] | some i in failed.inputs] == [["$params.lim named by build.k", null, "null"], ["build.k", "a", "usable"]]
-	found := ergo._lookup_found_row({}, {"passed": true, "inputs": []}, check, {"cause": "satisfied", "value": {"d": 1}, "locations": ["$params:/lim/a"]}, {}, "") with input as names with data.ergo_parent as {"build": "build"}
+	found := ergo._lookup_found_row({}, {"passed": true, "inputs": []}, check, {"cause": "satisfied", "value": {"d": 1}, "locations": ["$params:/lim/a"]}, {}, "") with input as names with data.ergo_parent as names["ergo/names"]
 	[[i.name, i.value] | some i in found.inputs] == [["build.k", "a"], ["$params.lim named by build.k", {"d": 1}]]
 }
 
