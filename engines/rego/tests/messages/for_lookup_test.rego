@@ -63,6 +63,7 @@ test_a_later_lookup_whose_key_and_the_path_before_it_both_fail_says_both_the_wor
 	_later_said({"refs": "s"}, line) == `f.refs is "s", which isn't an object; f.k is missing`
 	_later_said({"k": 3, "refs": "s"}, line) == `f.k is 3, which isn't text; f.refs is "s", which isn't an object`
 	_later_said({}, line) == "f.k is missing; f.refs is missing"
+	_later_said({"k": {}, "refs": null}, line) == "f.k is {}, which isn't text; f.refs is null"
 }
 
 test_a_later_lookup_that_fails_on_two_counts_says_them_as_one_clause_under_its_item if {
