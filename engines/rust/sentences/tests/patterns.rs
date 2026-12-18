@@ -419,3 +419,21 @@ fn a_pattern_nests_as_deep_as_go_reads_it_and_no_deeper() {
         assert_eq!(rust_pattern(&pattern), None, "{}", &pattern[..20]);
     }
 }
+
+#[test]
+fn a_pattern_go_finds_too_large_is_invalid() {
+    assert!(rust_pattern(&"a{1000}".repeat(3355)).is_some());
+    assert_eq!(rust_pattern(&"a{1000}".repeat(3356)), None);
+    assert!(rust_pattern(&"(a{1000}){0}".repeat(4000)).is_some());
+    assert!(rust_pattern(&format!("(?:{}){{0}}", "a{1000}".repeat(3355))).is_some());
+    assert_eq!(
+        rust_pattern(&format!("(?:{}){{0}}", "a{1000}".repeat(3356))),
+        None
+    );
+}
+
+#[test]
+fn a_pattern_whose_classes_hold_too_many_characters_for_go_is_invalid() {
+    assert!(rust_pattern(&"\\p{Greek}".repeat(466_033)).is_some());
+    assert_eq!(rust_pattern(&"\\p{Greek}".repeat(466_034)), None);
+}
