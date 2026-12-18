@@ -113,6 +113,14 @@ test_a_count_fails_on_a_key_of_more_than_one_name_from_a_name_that_is_missing_or
 	}
 }
 
+test_a_count_takes_only_the_cause_of_a_key_from_a_name_that_a_root_of_its_whose_is_read_through if {
+	side := {"count_of": ["es"], "text": "count of es whose zz equals $params.m named by build.k", "whose": [{"op": "compare", "cmp": "eq", "left": ["zz"], "right": ["$$params", "m", {"named_by": "build", "steps": ["k"]}]}]}
+	every row in [[[{"zz": 1}], {}, {"absent"}], [[], {}, {"absent"}], [[{"zz": 1}], {"k": null}, {"null"}], [[], {"k": null}, {"null"}], [[{"zz": 1}], {"k": 3}, {"unusable"}]] {
+		[es, build, states] := row
+		ergo._tally({"es": es}, side).states == states with input as {"ergo/names": {"build": build}} with data.ergo_params as {"m": {"a": 1}}
+	}
+}
+
 test_a_named_by_key_that_isnt_a_name_adds_nothing_before_the_items if {
 	every side in [
 		_count_keyed_by_name("k"),
