@@ -57,7 +57,19 @@ _lookup_step_flaw(subj, seg) := "unusable" if {
 	is_string(f)
 	s := _read_state(subj, [f])
 	s != "value"
+} else := "unusable" if {
+	kp := _alias_key_path(seg)
+	_read_state(subj, kp) == "value"
+	not is_string(_resolved(subj, kp))
+} else := s if {
+	kp := _alias_key_path(seg)
+	s := _read_state(subj, kp)
+	s != "value"
 }
+
+_alias_key_path(seg) := [concat("", ["$", seg.named_by])] if _name_step(seg)
+
+_alias_key_path(seg) := _name_key_path(seg) if _name_path_step(seg)
 
 _lookup_rest(check) := object.union(check, {"items": array.slice(check.items, 1, count(check.items))}) if count(check.items) > 1
 
