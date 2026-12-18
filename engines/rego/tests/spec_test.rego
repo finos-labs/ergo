@@ -414,6 +414,41 @@ known_differences := {
 	"named_by_key_b / is null on a path whose named by key is a field that is null (key k.z: one more name, z, after k, which is missing, null or not an object) / fails as null, because a field that can't be read never lets a check pass, while a null value on the path passes",
 	"named_by_key_b / named by a field (key k.z: one more name, z, after k) / the subject's field picks the key, in a one-line every too, inside a whose the item's does, and a for name hides a field with the same name",
 	"named_by_key_b / named by a field (key k.z: one more name, z, after k, which is missing, null or not an object) / the subject's field picks the key, in a one-line every too, inside a whose the item's does, and a for name hides a field with the same name",
+	"named_by_key_c / a later lookup whose path starts at a parent subject reads the parent's field, and its key reads the first item's alias / passes when the entry the item's k names in the parent's cfg is 1",
+	"named_by_key_c / a later lookup whose path starts at a parent subject reads the parent's field, and its key reads the first item's alias / fails as value when the entry the item's k names is 2",
+	"named_by_key_c / a later lookup whose path starts at a parent subject reads the parent's field, and its key reads the first item's alias / fails as absent for the item whose k names no entry, and names only that item",
+	"named_by_key_c / a later lookup whose path starts at a parent subject reads the parent's field, and its key reads the first item's alias / fails as absent for the item when the parent has no cfg",
+	"named_by_key_c / a later lookup whose path starts at a parent subject reads the parent's field, and its key reads the first item's alias / fails as unusable for the item whose k isn't text",
+	"named_by_key_c / a later lookup whose key is a field of a parent subject reads no alias of the first item, so it is a root, read once before the first item / passes when the entry the parent's key names in the item's m is 1",
+	"named_by_key_c / a later lookup whose key is a field of a parent subject reads no alias of the first item, so it is a root, read once before the first item / fails as value for the item when the entry the parent's key names is 2",
+	"named_by_key_c / a later lookup whose key is a field of a parent subject reads no alias of the first item, so it is a root, read once before the first item / fails as absent once, with no item, when the parent has no key, even when the list is empty",
+	"named_by_key_c / a later lookup whose key is a field of a parent subject reads no alias of the first item, so it is a root, read once before the first item / fails as unusable once, with no item, when the parent's key isn't text",
+	"named_by_key_c / a later lookup whose key is a field of a parent subject reads no alias of the first item, so it is a root, read once before the first item / fails as null once, with no item, when the parent's key is null",
+	"named_by_key_c / a later lookup whose key is a field of a parent subject reads no alias of the first item, so it is a root, read once before the first item / fails as absent for the item whose m has no entry for the parent's key",
+	"named_by_key_c / a later lookup whose key reads a field of the alias of a first item that is a lookup / passes when the host the first entry's host names is up",
+	"named_by_key_c / a later lookup whose key reads a field of the alias of a first item that is a lookup / fails as value when the host the first entry's host names is down",
+	"named_by_key_c / a later lookup whose key reads a field of the alias of a first item that is a lookup / fails as unusable once when the first entry's host isn't text",
+	"named_by_key_c / a later lookup whose key is a field of the subject, with a name after it, is a root, read once before the first item / passes when the entry the subject's cfg.k names in the item's m is 1",
+	"named_by_key_c / a later lookup whose key is a field of the subject, with a name after it, is a root, read once before the first item / fails as value for the item when the entry the subject's cfg.k names is 2",
+	"named_by_key_c / a later lookup whose key is a field of the subject, with a name after it, is a root, read once before the first item / fails as absent once, with no item, when cfg has no k, even when the list is empty",
+	"named_by_key_c / a later lookup whose key is a field of the subject, with a name after it, is a root, read once before the first item / fails as unusable once, with no item, when cfg.k isn't text",
+	"named_by_key_c / a later lookup whose key is a field of the subject, with a name after it, is a root, read once before the first item / fails as unusable once, with no item, when cfg.k is a list",
+	"named_by_key_c / a later lookup whose key is a field of the subject, with a name after it, is a root, read once before the first item / fails as null once, with no item, when cfg.k is null",
+	"named_by_key_c / a later lookup whose key is a field of a grandparent subject reads the grandparent / passes when the entry the grandparent's k names in the item's m is 1",
+	"named_by_key_c / a later lookup whose key is a field of a grandparent subject reads the grandparent / fails as absent once, with no item, when the grandparent has no k",
+	"named_by_key_c / a parent's name followed by a key, after named by, reads the parent and shadows a field of the subject with the same name / reads the parent's k and passes, though the art has a field called build whose k names the entry 2",
+	"named_by_key_c / a parent's name followed by a key, after named by, reads the parent and shadows a field of the subject with the same name / reads the parent's k and fails as value when it names the entry 2, though the art's own build.k names the entry 1",
+	"named_by_key_c / a key from a field of the subject with a name after it, read on an assert line, that can't name an entry / fails as null when cfg.k is null",
+	"named_by_key_c / a key from a field of the subject with a name after it, read on an assert line, that can't name an entry / fails as unusable when cfg.k is a list, and says it isn't text",
+	"named_by_key_c / a key from a field of the subject with a name after it, read on an assert line, that can't name an entry / fails as unusable when cfg.k is an object, and says it isn't text",
+	"named_by_key_c / a key from a field of the subject with a name after it, read on an assert line, that can't name an entry / fails as unusable when cfg.k is true, and says it isn't text",
+	"named_by_key_c / a key from a field of the subject with a name after it names an entry that is null or of the wrong type / fails as null when the entry the key names is null",
+	"named_by_key_c / a key from a field of the subject with a name after it names an entry that is null or of the wrong type / fails as unusable when the entry the key names is text, and the sentence compares it with a number",
+	"named_by_key_c / a key from a field of the subject with a name after it, on the right of a sum of / passes when the numbers add up to the entry the key names",
+	"named_by_key_c / a key from a field of the subject with a name after it, on the right of a sum of / fails as value when they don't, and says the key",
+	"named_by_key_c / a part's alias and a key after it, after named by, that can't name an entry / fails as null when the part's x is null",
+	"named_by_key_c / a part's alias and a key after it, after named by, that can't name an entry / fails as unusable when the part's x is a list, and says it isn't text",
+	"named_by_key_c / a part's alias and a key after it, after named by, that can't name an entry / fails as unusable when the part's x is a number, and says it isn't text",
 	"parts / a part whose named by key starts at a field of the subject is written wrong with more than one key after it too / fails $well_formed, because a part's key starts at $params or $input, though cfg names a key whose k and z hold 1",
 }
 
@@ -456,7 +491,7 @@ _case_names(topic) := {concat(" / ", [topic, group.description, c.description]) 
 
 test_every_known_difference_names_a_case if known_differences - union({_case_names(topic) | some topic, _ in data.spec.cases}) == set()
 
-_tested_topics := {"any_of", "compare", "compare_time", "contains", "date_time", "deep_walks", "derived", "distinct", "equals", "field_named_by", "field_of", "for", "for_lookup", "for_lookup_later", "ids", "ignoring", "in", "list_items", "list_starts", "members", "messages", "missing", "named_by_key", "named_by_key_b", "non_empty_string", "parts", "patterns", "present", "range", "requirements", "row_parts", "sentences", "subject_name", "subjects", "that", "walks"}
+_tested_topics := {"any_of", "compare", "compare_time", "contains", "date_time", "deep_walks", "derived", "distinct", "equals", "field_named_by", "field_of", "for", "for_lookup", "for_lookup_later", "ids", "ignoring", "in", "list_items", "list_starts", "members", "messages", "missing", "named_by_key", "named_by_key_b", "named_by_key_c", "non_empty_string", "parts", "patterns", "present", "range", "requirements", "row_parts", "sentences", "subject_name", "subjects", "that", "walks"}
 
 test_every_folder_of_cases_has_a_test_of_its_own if {t | some t, _ in data.spec.cases} == _tested_topics
 
@@ -781,6 +816,11 @@ test_the_for_lookup_later_cases_pass if {
 test_the_named_by_key_b_cases_pass if {
 	_topic_failures("named_by_key_b") == _known_in("named_by_key_b")
 	_compiled_differences("named_by_key_b") == set()
+}
+
+test_the_named_by_key_c_cases_pass if {
+	_topic_failures("named_by_key_c") == _known_in("named_by_key_c")
+	_compiled_differences("named_by_key_c") == set()
 }
 
 test_the_ids_cases_pass_part_1_of_4 if _dealt_part_passes("ids", 0, 4)

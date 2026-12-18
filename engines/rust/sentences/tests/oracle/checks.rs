@@ -15167,6 +15167,19 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ("limit does not exist", "limit does not exist", &[], &[]),
     ("n is at least c.min", "n is at least c.min", &[], &[]),
     ("some o.xs is 2", "some o.xs is 2", &[], &[]),
+    (
+        "m named by build.k is 1",
+        "m named by build.k is 1",
+        &[],
+        &[],
+    ),
+    ("m named by cfg.k is 1", "m named by cfg.k is 1", &[], &[]),
+    (
+        "sum of ns is m named by cfg.k",
+        "sum of ns equals m named by cfg.k",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -21054,6 +21067,30 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every xs as x, x.m named by build as c",
         "every xs as x, x.m named by build as c",
+        &[],
+        &[],
+    ),
+    (
+        "$params.envs named by env as e, $params.hosts named by e.host as h",
+        "$params.envs named by env as e, $params.hosts named by e.host as h",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as x, x.m named by build.k as c",
+        "every xs as x, x.m named by build.k as c",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as x, x.m named by build.key as c",
+        "every xs as x, x.m named by build.key as c",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as x, x.m named by cfg.k as c",
+        "every xs as x, x.m named by cfg.k as c",
         &[],
         &[],
     ),
