@@ -52,7 +52,7 @@ _lookup_found_row(req, raw, check, read, subj, anchor) := object.union(row, {"in
 	kept := [i | some i in row.inputs; _lookup_kept(i.name, lookup.as, lists)]
 	added := [_lookup_shown(i, row.passed) | some i in array.concat(
 		[{"name": _input_name(lookup.path), "value": read.value, "locations": read.locations}],
-		array.concat(_lookup_field_inputs(subj, lookup.path), _lookup_parent_key_inputs(subj, lookup.path)),
+		array.concat(_lookup_field_inputs(subj, lookup.path), _lookup_parent_key_inputs_in(req, subj, lookup.path)),
 	)]
 }
 
@@ -133,6 +133,13 @@ _lookup_names_alias(name, alias) if startswith(name, concat("", [alias, "."]))
 _lookup_shown(i, true) := {"name": i.name, "value": i.value, "locations": i.locations}
 
 _lookup_shown(i, false) := {"name": i.name, "value": i.value, "locations": i.locations, "outcome": "usable"}
+
+_lookup_parent_key_inputs_in(req, subj, path) := ins if {
+	some seg in path
+	_parent_key_step(seg)
+	_scoped(req)
+	ins := _lookup_parent_key_inputs(subj, path) with input as _scope_of(req, subj)
+} else := _lookup_parent_key_inputs(subj, path)
 
 _lookup_parent_key_inputs(subj, path) := [_later_key_input(subj, _name_key_path(seg)) | some seg in path; _parent_key_step(seg)]
 
