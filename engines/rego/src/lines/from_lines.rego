@@ -1308,10 +1308,15 @@ _part_keyed_names(check) := {_input_name(p) |
 	walk(check, [_, p])
 	is_array(p)
 	count(p) > 0
-	not _part_start(p)
+	not _part_path(p)
 	some seg in p
 	_field_step(seg)
 	is_array(object.get(seg, "part", null))
+}
+
+_part_path(p) if {
+	_part_start(p)
+	not startswith(p[0], "${\"alias\":\"\",")
 }
 
 _tagged_input(i, matches) := object.union(i, {"part": tag}) if {
