@@ -599,6 +599,12 @@ _from_unreadable(req) if {
 }
 
 _from_unreadable(req) if {
+	some seg in _from_path(req)
+	_parent_key_step(seg)
+	not _from_step_key(seg)
+}
+
+_from_unreadable(req) if {
 	step := _each_step(req)
 	_is_ref(step.keys)
 	not _listed_keys(step)
