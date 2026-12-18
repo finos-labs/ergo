@@ -1802,7 +1802,10 @@ fn key_text(step: &Step, ctx: &Ctx) -> Option<String> {
         }
         (Outcome::Found, _) => None,
         (Outcome::Absent, _) => Some(format!("{} is missing", name::name(key))),
-        (Outcome::Null, _) => Some(format!("{} is null", name::name(key))),
+        (Outcome::Null, _) => Some(format!(
+            "{} is null",
+            super::null_step_name(key, ctx).unwrap_or_else(|| name::name(key))
+        )),
         _ => {
             let present = Check::Present(super::present::Present {
                 path: (**key).clone(),
