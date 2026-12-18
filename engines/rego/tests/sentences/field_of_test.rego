@@ -117,6 +117,9 @@ test_a_that_in_front_of_the_list_with_of_on_its_right_side_is_written_wrong if {
 		`count of n that is not sum of member of m of tests whose kind is "unit" is 1`,
 		`every status that is first of build.allowed of tests is "passed"`,
 		`every n that is item 2 of ys followed by "a" of tests is "a"`,
+		`every status that is m named by first of $params.ks of tests whose kind is "unit" is "passed"`,
+		`every status that is m named by first of ks of tests whose kind is "unit" is "passed"`,
+		`every status that is m named by item 2 of $params.ks of tests whose kind is "unit" is "passed"`,
 	] {
 		ergo._sentence(text) == {"problems": [_that_of]}
 	}
@@ -124,6 +127,8 @@ test_a_that_in_front_of_the_list_with_of_on_its_right_side_is_written_wrong if {
 		`every status that is not "skipped" of tests whose kind is "unit" is "passed"`,
 		`every status that is one of "a", "b" of tests whose kind is "unit" is "passed"`,
 		`every status of tests whose kind is first of build.kinds is "passed"`,
+		`every status that is m named by ks[0] of tests whose kind is "unit" is "passed"`,
+		`every status that is m named by $params.ks[1] of tests whose kind is "unit" is "passed"`,
 	] {
 		"assertions" in object.keys(ergo._sentence(text))
 	}
