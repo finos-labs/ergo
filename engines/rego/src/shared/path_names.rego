@@ -75,6 +75,11 @@ _step_name(i, p) := concat("", [" named by ", _fk_text(p)]) if {
 	_field_step(p)
 }
 
+_step_name(i, p) := concat("", [" named by ", _name_path_text(p)]) if {
+	i > 0
+	_name_path_step(p)
+}
+
 _step_name(i, p) := concat("", [_step_dot(i), _segment_name(p)]) if {
 	not _nameable_step(p)
 	not _is_ref(p)
@@ -89,6 +94,11 @@ _name_step_after(i, p) if {
 _name_step_after(i, p) if {
 	i > 0
 	_field_step(p)
+}
+
+_name_step_after(i, p) if {
+	i > 0
+	_name_path_step(p)
 }
 
 _nameable_step(p) if is_string(p)

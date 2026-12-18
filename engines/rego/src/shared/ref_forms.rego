@@ -29,6 +29,7 @@ _step_key(seg) := _key(seg) if {
 	not _is_ref(seg)
 	not _name_step(seg)
 	not _field_step(seg)
+	not _name_path_step(seg)
 }
 
 _step_key(seg) := v if {
@@ -37,11 +38,32 @@ _step_key(seg) := v if {
 	is_string(v)
 }
 
+_step_key(seg) := v if {
+	_name_path_step(seg)
+	v := object.get(input["ergo/names"], array.concat([seg.named_by], seg.steps), null)
+	is_string(v)
+}
+
 _name_step(seg) if {
 	is_object(seg)
 	object.keys(seg) == {"named_by"}
 	is_string(seg.named_by)
 }
+
+_name_path_step(seg) if {
+	is_object(seg)
+	object.keys(seg) == {"named_by", "steps"}
+	is_string(seg.named_by)
+	is_array(seg.steps)
+}
+
+_name_key_path(seg) := array.concat([concat("", ["$", seg.named_by])], seg.steps)
+
+_name_path_text(seg) := concat("", array.concat([_s_key_text(seg.named_by)], [_name_path_step_text(k) | some k in seg.steps]))
+
+_name_path_step_text(k) := concat("", [".", _s_key_text(k)]) if is_string(k)
+
+_name_path_step_text(k) := concat("", ["[", format_int(k, 10), "]"]) if is_number(k)
 
 _field_step(seg) if {
 	is_object(seg)
