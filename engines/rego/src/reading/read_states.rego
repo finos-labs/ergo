@@ -253,6 +253,11 @@ _name_step_state(path) := "null" if {
 	some step in path
 	_name_step(step)
 	_ns_state(step) == "null"
+} else := "absent" if {
+	_has_name_step(path)
+	some step in path
+	_name_path_step(step)
+	_ns_state(step) == "absent"
 } else := "unusable" if {
 	_has_name_step(path)
 	some step in path
