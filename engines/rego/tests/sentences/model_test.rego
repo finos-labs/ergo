@@ -165,3 +165,9 @@ test_a_lookup_after_the_first_item_that_reads_its_alias_in_the_path_or_the_key_s
 	ergo._s_written_check({"for": "every xs as x, x.m named by $params.k as v", "assert": "v is 6"}).later.as == "v"
 	ergo._s_written_check({"for": "every xs as x, cfg named by x.k as v", "assert": "v is 6"}).later.as == "v"
 }
+
+test_a_field_key_of_more_than_one_name_whose_first_name_is_an_alias_reads_the_alias if {
+	ergo._s_named_path(["m", {"named_by_field": "f", "steps": ["k", 0]}], {"f"}) == ["m", {"named_by": "f", "steps": ["k", 0]}]
+	ergo._s_named_path(["m", {"named_by_field": "g", "steps": ["k"]}], {"f"}) == ["m", {"named_by_field": "g", "steps": ["k"]}]
+	ergo._s_written_check({"for": "every kinds as k", "assert": "$params.need named by k.z exists"}).checks[0].path == ["$$params", "need", {"named_by": "k", "steps": ["z"]}]
+}
