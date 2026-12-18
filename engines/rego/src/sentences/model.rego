@@ -62,7 +62,10 @@ _rooted_side(p) := array.concat([_root_marker], _root_fields(p)) if {
 
 _root_fields(p) := [_root_keyed_step(step) | some step in p]
 
-_root_keyed_step(step) := object.union(step, {"root": true}) if _field_step(step)
+_root_keyed_step(step) := object.union(step, {"root": true}) if {
+	_field_step(step)
+	not _from_root(step)
+}
 
 else := step
 
