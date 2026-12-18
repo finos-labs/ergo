@@ -33,7 +33,7 @@ _each_step_of(req) := step if {
 	count(f) > 0
 	step := f[count(f) - 1]
 	is_object(step)
-	not _is_ref(step)
+	"each_as" in object.keys(step)
 }
 
 default _stepped(_) := false
@@ -43,7 +43,7 @@ _stepped(req) if {
 	is_array(f)
 	some seg in f
 	is_object(seg)
-	not _is_ref(seg)
+	"each_as" in object.keys(seg)
 }
 
 default _from_well_formed(_) := false
@@ -571,8 +571,21 @@ else := []
 _from_keys(req) := ks if {
 	p := _from_path(req)
 	is_array(p)
-	ks := [_step_key(seg) | some seg in p]
+	ks := [_from_step_key(seg) | some seg in p]
 	count(ks) == count(p)
+}
+
+_from_step_key(seg) := v if {
+	_parent_key_step(seg)
+	v := _fk_get(_parent_names, _ns_field(seg), null)
+	is_string(v)
+} else := _step_key(seg) if not _parent_key_step(seg)
+
+_from_parent_key_states(req) := {s |
+	some seg in _from_path(req)
+	_parent_key_step(seg)
+	s := _fk_state(_parent_names, _ns_field(seg))
+	s != "value"
 }
 
 _from_unreadable(_) if _unreadable_input
@@ -605,6 +618,9 @@ _from_cause(doc, req) := "unusable" if {
 } else := _worst_of({f | some f in flaws} | _key_base_causes(doc, _from_path(req), "list")) if {
 	flaws := _from_path_flaws(req)
 	count(flaws) > 0
+} else := _worst_of(states) if {
+	states := _from_parent_key_states(req)
+	count(states) > 0
 } else := _worst_of(unread) if {
 	unread := {_ref_state(r) | some r in _keys_refs(_each_step(req))} - {"value"}
 	count(unread) > 0
