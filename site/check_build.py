@@ -4,6 +4,7 @@ import pathlib
 import re
 import subprocess
 import sys
+from datetime import datetime, timezone
 
 public = pathlib.Path(sys.argv[1])
 site = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else pathlib.Path(__file__).parent)
@@ -108,8 +109,11 @@ else:
     security_lines = security_txt.read_text(errors="replace").splitlines()
     if "Contact: mailto:security@finos.org" not in security_lines:
         problems.append("security.txt has no Contact line for security@finos.org")
-    if not any(line.startswith("Expires: ") for line in security_lines):
+    expires = [line[len("Expires: "):] for line in security_lines if line.startswith("Expires: ")]
+    if not expires:
         problems.append("security.txt has no Expires line")
+    elif datetime.fromisoformat(expires[0].replace("Z", "+00:00")) <= datetime.now(timezone.utc):
+        problems.append("security.txt has expired")
 if not re.search(r"""<a\s[^>]*href=["']?https://github\.com/finos-labs/ergo/blob/main/SECURITY\.md["'\s>]""", page):
     problems.append("the home page doesn't link to SECURITY.md")
 

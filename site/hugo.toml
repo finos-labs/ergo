@@ -52,3 +52,12 @@ disableKinds = ["taxonomy", "term", "rss"]
   [[module.mounts]]
     source = "prepared/examples"
     target = "assets/examples"
+
+[mediaTypes."text/plain"]
+  suffixes = ["txt"]
+
+[outputFormats.SecurityTxt]
+  mediaType = "text/plain"
+  baseName = "security"
+  isPlainText = true
+  notAlternative = true
