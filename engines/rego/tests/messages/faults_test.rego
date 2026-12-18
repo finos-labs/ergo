@@ -143,3 +143,10 @@ test_a_field_key_of_more_than_one_name_says_the_name_it_cant_read_past if {
 	ergo._m_key_fault_pieces({"k": {"z": 3}}, check) == [ergo._m_clause("root", "k.z", "unusable", "k.z is 3, which isn't text")]
 	ergo._m_key_fault_pieces({"k": {"z": "a"}}, check) == []
 }
+
+test_a_position_of_the_subjects_own_name_on_a_subject_that_isnt_a_list_says_the_subject_isnt_a_list if {
+	step := {"named_by_field": "\u0003thing\u0003\u00040"}
+	ergo._m_fk_problem({"id": "t1"}, step) == ["unusable", `thing is {"id": "t1"}, which isn't a list`]
+	ergo._m_fk_problem({"id": "t1"}, {"named_by_field": "\u0003thing\u0003k"}) == ["absent", "thing.k is missing"]
+	ergo._m_fk_problem([], step) == ["absent", "item 1 of thing is missing"]
+}
