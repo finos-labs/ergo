@@ -341,5 +341,8 @@ fn a_pattern_nested_250_groups_deep_is_read_and_251_deep_is_not_as_the_regex_cra
     assert!(rust_pattern(&nested(250)).is_some());
     assert_eq!(rust_pattern(&nested(251)), None);
     assert!(rust_pattern(&format!("{}a{}", "(".repeat(250), ")".repeat(250))).is_some());
-    assert_eq!(rust_pattern(&format!("{}a{}", "(".repeat(251), ")".repeat(251))), None);
+    assert_eq!(
+        rust_pattern(&format!("{}a{}", "(".repeat(251), ")".repeat(251))),
+        None
+    );
 }
