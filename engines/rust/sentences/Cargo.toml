@@ -19,4 +19,5 @@ serde = { version = "1", features = ["derive"], optional = true }
 regex-syntax = { version = "0.8", default-features = false, features = ["unicode"] }
 
 [dev-dependencies]
+regex = "1"
 serde_json = { version = "1", features = ["arbitrary_precision"] }

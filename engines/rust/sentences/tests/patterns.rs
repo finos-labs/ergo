@@ -164,3 +164,235 @@ fn a_pattern_re2_rejects_has_no_rust_text() {
         assert_eq!(rust_pattern(pattern), None, "{pattern:?}");
     }
 }
+
+fn matches(pattern: &str, text: &str) -> bool {
+    let rust = rust_pattern(pattern).unwrap_or_else(|| panic!("{pattern:?} is valid RE2"));
+    regex::Regex::new(&rust).unwrap().is_match(text)
+}
+
+#[test]
+fn set_operations_in_a_class_are_characters_as_re2_reads_them() {
+    assert!(matches("^[a-z&&b]$", "a"));
+    assert!(matches("^[a-z&&b]$", "&"));
+    assert!(matches("^[a-d--b]$", "b"));
+    assert!(matches("^[a-d--b]$", "-"));
+    assert!(!matches("^[a-d--b]$", "x"));
+    assert!(matches("^[a-z~~m]$", "a"));
+    assert!(matches("^[a-z~~m]$", "~"));
+}
+
+#[test]
+fn a_bracket_inside_a_class_is_a_character_and_the_first_closing_bracket_ends_it() {
+    assert!(matches("^[a-z&&[b-d]]$", "a]"));
+    assert!(matches("^[a-z&&[b-d]]$", "[]"));
+    assert!(!matches("[a-z&&[b-d]]", "c"));
+    assert!(matches("^[[a-c]&&[b-d]]$", "a&&b]"));
+    assert!(!matches("[[a-c]&&[b-d]]", "b"));
+    assert!(matches("^[[:alpha:]&&[a-f]]$", "g]"));
+    assert!(!matches("[[:alpha:]&&[a-f]]", "f"));
+    assert!(!matches("[[:alpha:]--[g-z]]", "a"));
+}
+
+#[test]
+fn an_octal_escape_of_up_to_three_digits_is_one_character() {
+    assert!(matches("^\\101$", "A"));
+    assert!(matches("^\\1012$", "A2"));
+    assert!(matches("^\\0$", "\0"));
+    assert!(matches("^\\12$", "\n"));
+    assert!(matches("^[\\101-\\103]$", "B"));
+    for pattern in ["\\1", "\\8", "\\18"] {
+        assert_eq!(rust_pattern(pattern), None, "{pattern:?}");
+    }
+}
+
+#[test]
+fn a_surrogate_is_valid_and_matches_no_text() {
+    for pattern in [
+        "\\x{D800}",
+        "\\x{DFFF}",
+        "\\p{Cs}",
+        "[\\x{D800}-\\x{DFFF}]",
+        "[\\p{Cs}]",
+    ] {
+        assert!(
+            !matches(pattern, "a\u{FFFD}\u{E000}\u{D7FF}"),
+            "{pattern:?}"
+        );
+    }
+    for pattern in [
+        "^[^\\x{D800}]$",
+        "^\\P{Cs}$",
+        "^[\\x{D7FF}-\\x{E000}]$",
+        "^[a\\x{D800}]$",
+    ] {
+        assert!(
+            matches(pattern, "\u{E000}") || matches(pattern, "a"),
+            "{pattern:?}"
+        );
+    }
+    assert!(matches("^[\\x{D7FF}-\\x{E000}]$", "\u{D7FF}"));
+    assert!(matches("^[\\x{D7FF}-\\x{E000}]$", "\u{E000}"));
+}
+
+#[test]
+fn only_the_unicode_names_re2_lists_are_valid_as_written() {
+    for pattern in [
+        "\\u{41}",
+        "\\u0041",
+        "\\p{Emoji}",
+        "\\p{Alphabetic}",
+        "\\p{White_Space}",
+        "\\p{IsGreek}",
+        "\\p{sc=Greek}",
+        "\\p{Script=Greek}",
+        "\\p{scx=Greek}",
+        "\\p{gc=Lu}",
+        "\\p{general_category=Lu}",
+        "\\P{IsGreek}",
+        "\\p{^Greek}",
+        "\\P{^Greek}",
+        "\\p{greek}",
+        "\\p{Letter}",
+        "\\p{Any}",
+        "\\p{ASCII}",
+        "\\p{Cn}",
+        "\\p{LC}",
+        "\\p{Kirat_Rai}",
+        "\\p{Tolong_Siki}",
+        "\\pl",
+        "\\pX",
+        "[\\p{Emoji}]",
+        "[\\p{^Greek}]",
+    ] {
+        assert_eq!(rust_pattern(pattern), None, "{pattern:?}");
+    }
+    for pattern in [
+        "\\pL",
+        "\\p{L}",
+        "\\p{Lu}",
+        "\\PN",
+        "\\p{Greek}",
+        "\\P{Greek}",
+        "\\p{Kawi}",
+        "\\p{Nag_Mundari}",
+        "\\p{Common}",
+        "\\p{Inherited}",
+        "\\p{Zanabazar_Square}",
+        "[\\p{Greek}a]",
+        "[^\\P{Greek}]",
+    ] {
+        assert!(rust_pattern(pattern).is_some(), "{pattern:?}");
+    }
+}
+
+#[test]
+fn a_script_holds_the_characters_of_that_script_only() {
+    assert!(matches("\\p{Greek}", "\u{3B1}"));
+    assert!(!matches("\\p{Greek}", "\u{342}"));
+    assert!(matches("\\p{Inherited}", "\u{342}"));
+}
+
+#[test]
+fn an_escaped_punctuation_mark_is_that_character() {
+    assert!(matches("^\\<a\\>$", "<a>"));
+    assert!(!matches("\\<a", "a"));
+    assert!(matches("^\\_$", "_"));
+    for pattern in [
+        "\\e", "\\cA", "\\N{x}", "\\K", "\\R", "\\X", "\\h", "\\G", "\\é",
+    ] {
+        assert_eq!(rust_pattern(pattern), None, "{pattern:?}");
+    }
+}
+
+#[test]
+fn group_names_and_flags_are_read_as_re2_reads_them() {
+    assert!(matches("(?P<1a>x)", "x"));
+    assert!(matches("(?P<a>x)(?<a>y)", "xy"));
+    assert!(matches("(?ii)a", "A"));
+    assert!(!matches("(?i-i)a", "A"));
+    assert!(matches("^(?)a$", "a"));
+    assert!(matches("^(?i:a)a$", "Aa"));
+    assert!(!matches("^(?i:a)a$", "AA"));
+    assert!(matches("^(a(?i)b)B$", "abB"));
+    assert!(!matches("^(a(?i)b)B$", "abb"));
+    for pattern in [
+        "(?P<a.b>x)",
+        "(?P<é>x)",
+        "(?P<>x)",
+        "(?-)a",
+        "(?i-)a",
+        "(?--i)a",
+        "(?P=n)",
+        "(?'n'a)",
+    ] {
+        assert_eq!(rust_pattern(pattern), None, "{pattern:?}");
+    }
+}
+
+#[test]
+fn a_repeat_after_a_flag_group_repeats_what_comes_before_the_group() {
+    assert!(matches("^a(?i)*$", ""));
+    assert!(matches("^a(?i)*$", "aa"));
+    assert!(!matches("^a(?i)*$", "A"));
+    assert!(matches("^a*(?i)*$", "aaa"));
+    assert_eq!(
+        regex::Regex::new(&rust_pattern("a(?U)+").unwrap())
+            .unwrap()
+            .find("aaa")
+            .unwrap()
+            .as_str(),
+        "a"
+    );
+    for pattern in ["(?i)*", "\\Q\\E*", "{2}", "x|{2}", "({2})"] {
+        assert_eq!(rust_pattern(pattern), None, "{pattern:?}");
+    }
+}
+
+#[test]
+fn a_brace_with_a_leading_zero_is_a_character() {
+    assert!(matches("^a{01}$", "a{01}"));
+    assert!(matches("^a{1,02}$", "a{1,02}"));
+    assert_eq!(rust_pattern("a{99999999999}"), None);
+}
+
+#[test]
+fn an_escape_inside_a_class_is_read_as_re2_reads_it() {
+    assert!(matches("^[\\x41-\\x43]$", "B"));
+    assert!(matches("^[\\-]$", "-"));
+    for pattern in [
+        "[\\Qa]",
+        "[\\b]",
+        "[\\A]",
+        "[\\z]",
+        "[[:foo:]]",
+        "[[:a]b:]]",
+        "[a-\\d]",
+        "[]",
+        "[^]",
+    ] {
+        assert_eq!(rust_pattern(pattern), None, "{pattern:?}");
+    }
+    assert!(matches("^[[:^alpha:]]$", "1"));
+    assert!(matches("^[]a]$", "]"));
+    assert!(matches("^[^]a]$", "b"));
+}
+
+#[test]
+fn a_repeat_that_can_only_be_empty_does_not_count_toward_the_repeats_around_it() {
+    for pattern in [
+        "((a{600}){0}){2}",
+        "((a{600}){0,0}){2}",
+        "(?:(?:a{600}){0}b){2}",
+        "(?:(?:a{500}){1,}){2}",
+    ] {
+        assert!(rust_pattern(pattern).is_some(), "{pattern:?}");
+    }
+    for pattern in [
+        "((a{100}){100}){0}",
+        "((a{600}){0,}){2}",
+        "((a{600}){0,1}){2}",
+        "(?:(?:a{501}){0,}){2}",
+    ] {
+        assert_eq!(rust_pattern(pattern), None, "{pattern:?}");
+    }
+}
