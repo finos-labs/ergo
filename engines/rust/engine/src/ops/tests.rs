@@ -104,6 +104,32 @@ fn a_field_step_gives_the_field_as_an_entry_after_the_path_and_null_where_it_is_
 }
 
 #[test]
+fn a_field_step_whose_key_is_read_through_a_part_tags_the_key_with_the_part() {
+    let input = json!({});
+    let subject = json!({"cfg": {"k": {"x": "b"}}, "obj": {"b": 1}});
+    let path = Path {
+        start: path::Start::Subject,
+        steps: vec![
+            key("obj"),
+            Step::Field(Box::new(Path {
+                start: path::Start::Part(Box::new(PartStart {
+                    name: "kp".into(),
+                    base: path::Start::Subject,
+                    steps: vec![key("cfg"), key("k")],
+                    id: None,
+                })),
+                steps: vec![key("x")],
+            })),
+        ],
+    };
+    let inputs = read_path(&path, &ctx(&subject, &input)).inputs;
+    assert_eq!(
+        inputs[1].to_json(),
+        json!({"name": "kp.x", "value": "b", "locations": ["/s/cfg/k/x"], "part": {"name": "kp", "id": null}})
+    );
+}
+
+#[test]
 fn a_field_step_whose_key_isnt_text_gives_the_key_as_an_unusable_entry() {
     let input = json!({});
     let subject = json!({"key": 3, "values": {}});
