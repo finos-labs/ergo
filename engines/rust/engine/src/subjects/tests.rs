@@ -3172,3 +3172,30 @@ fn keys_named_by_each_of_of_one_type_beside_missing_keys_give_no_note() {
     let segs = [crate::ops::walk::Seg::Key("scans".to_string())];
     assert!(super::keyed_types(&entries, &empty, &segs, "$input", false).is_empty());
 }
+
+#[test]
+fn a_from_lines_keys_are_its_refs_and_the_keys_it_reads_from_an_ancestor() {
+    use crate::path::{Path, Start, Step};
+    let key = |start: Start, steps: &[&str]| Path {
+        start,
+        steps: steps.iter().map(|k| Step::Key(k.to_string())).collect(),
+    };
+    let from_parent = key(Start::Alias("pr".into()), &["a", "b"]);
+    let path = Path {
+        start: Start::Alias("pr".into()),
+        steps: vec![
+            Step::Key("tests".into()),
+            Step::Field(Box::new(from_parent.clone())),
+        ],
+    };
+    assert_eq!(super::source_keys(&path), [from_parent]);
+    let from_params = key(Start::Params, &["k"]);
+    let path = Path {
+        start: Start::Input,
+        steps: vec![
+            Step::Key("tests".into()),
+            Step::Ref(Box::new(from_params.clone())),
+        ],
+    };
+    assert_eq!(super::source_keys(&path), [from_params]);
+}
