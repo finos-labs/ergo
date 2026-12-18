@@ -20412,7 +20412,7 @@
                 ]
               }
             ],
-            "message": "",
+            "message": "item 2 of findings: f.age is 40, and limit.days is 30",
             "passed": false,
             "requirement": "s",
             "subject": {
