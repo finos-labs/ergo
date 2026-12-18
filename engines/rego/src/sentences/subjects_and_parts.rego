@@ -717,7 +717,20 @@ _p_aliases(req, parts) := {alias | some alias, _ in object.get(parts.effective, 
 
 _p_aliases(req, _) := set() if not is_string(object.get(req, "subject", null))
 
-_p_named_by_problems(lines, ftext, aliases, pc) := _p_part_key_problems(lines, ftext, aliases, object.get(pc, "subject", null))
+_p_named_by_problems(lines, ftext, aliases, pc) := _p_part_key_problems(lines, ftext, aliases, object.get(pc, "subject", null)) | _p_keyed_part_problems(lines, ftext, aliases, pc)
+
+_p_keyed_part_problems(lines, ftext, aliases, pc) := {_p_named_by_message(_s_ref_text(_s_key_lifted(ref)), null) |
+	aliases != set()
+	some tree in array.concat([_sentence(line) | some line in lines; is_string(line)], [_for_line(ftext) | is_string(ftext)])
+	walk(tree, [_, node])
+	is_object(node)
+	ref := object.get(node, "named_by", {"start": ""})
+	not "start" in object.keys(ref)
+	count(ref.steps) > 1
+	ref.steps[0] in aliases
+	some step in object.get(pc, ["own", ref.steps[0]], [])
+	not _p_subject_key_name(step)
+}
 
 _s_from_long_keys(fl) := {_p_long_key_text(ref) |
 	walk(fl, [at, node])
