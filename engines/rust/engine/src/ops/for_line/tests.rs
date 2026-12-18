@@ -7482,3 +7482,32 @@ fn a_later_lookup_that_fails_fails_its_item_with_what_the_lookup_says_and_nothin
         .collect();
     assert_eq!(kinds, [&json!("item")], "{found}");
 }
+
+#[test]
+fn the_item_entry_of_a_later_lookup_that_fails_holds_the_lookup_and_its_key_as_inputs() {
+    let found = later_row(
+        "every findings as f, f.refs named by f.k as r",
+        "r.v is 1",
+        json!([{"k": "a", "refs": {"b": {"v": 1}}}]),
+        json!({}),
+    );
+    assert_eq!(
+        found["failures"][0]["inputs"],
+        json!([
+            {
+                "name": "f.refs named by f.k",
+                "value": null,
+                "locations": ["/things/0/findings/0/refs"],
+                "outcome": "absent"
+            },
+            {
+                "name": "f.k",
+                "value": "a",
+                "locations": ["/things/0/findings/0/k"],
+                "outcome": "usable"
+            }
+        ]),
+        "{found}"
+    );
+    assert_eq!(found["failures"][0]["failures"], json!([]), "{found}");
+}
