@@ -180,3 +180,10 @@ test_a_key_read_through_the_subjects_own_name_is_already_rooted if {
 	ergo._root_keyed_step({"named_by_field": "\u0003thing\u0003k"}) == {"named_by_field": "\u0003thing\u0003k"}
 	ergo._root_keyed_step({"named_by_field": "\u0003thing\u0003k", "steps": ["z"]}) == {"named_by_field": "\u0003thing\u0003k", "steps": ["z"]}
 }
+
+test_a_later_lookup_reads_a_parents_name_as_the_parent if {
+	m := {"op": "for", "checks": [], "items": [], "later": {"path": ["build", "cfg", {"named_by": "x", "steps": ["k"]}]}}
+	ergo._s_named_model(m, {"build"}).later.path == ["$build", "cfg", {"named_by": "x", "steps": ["k"]}]
+	k := {"op": "for", "checks": [], "items": [], "later": {"path": ["x", "m", {"named_by_field": "build", "steps": ["key"]}]}}
+	ergo._s_named_model(k, {"build"}).later.path == ["x", "m", {"named_by": "build", "steps": ["key"]}]
+}
