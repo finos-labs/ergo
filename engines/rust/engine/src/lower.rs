@@ -367,8 +367,13 @@ impl Scope {
                 };
                 let mut steps = rest;
                 steps.extend(position_step(&key.position)?);
+                let base = if self.from_line && self.item {
+                    path::root(false)
+                } else {
+                    self.base()
+                };
                 return Ok(Step::Field(Box::new(path::Path {
-                    start: part_start(name, self.base(), &whole),
+                    start: part_start(name, base, &whole),
                     steps,
                 })));
             }
