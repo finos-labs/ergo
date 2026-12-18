@@ -15198,34 +15198,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     (
-        "x matches \"\\\\p{Emoji}\"",
-        &["invalid pattern \"\\\\p{Emoji}\""],
-    ),
-    (
-        "x matches \"\\\\p{IsGreek}\"",
-        &["invalid pattern \"\\\\p{IsGreek}\""],
-    ),
-    (
-        "x matches \"\\\\p{Kirat_Rai}\"",
-        &["invalid pattern \"\\\\p{Kirat_Rai}\""],
-    ),
-    (
-        "x matches \"\\\\p{^Greek}\"",
-        &["invalid pattern \"\\\\p{^Greek}\""],
-    ),
-    (
-        "x matches \"\\\\p{greek}\"",
-        &["invalid pattern \"\\\\p{greek}\""],
-    ),
-    (
-        "x matches \"\\\\p{sc=Greek}\"",
-        &["invalid pattern \"\\\\p{sc=Greek}\""],
-    ),
-    (
-        "x matches \"\\\\u{41}\"",
-        &["invalid pattern \"\\\\u{41}\""],
-    ),
-    (
         "sum of seconds of tests whose kind is \"unit\" is at most 15",
         &["\"seconds\" is a word of the grammar: write \".seconds\""],
     ),
@@ -16416,6 +16388,34 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
 ];
 
 pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
+    (
+        "x matches \"\\\\p{Emoji}\"",
+        &["invalid pattern \"\\\\p{Emoji}\""],
+    ),
+    (
+        "x matches \"\\\\p{IsGreek}\"",
+        &["invalid pattern \"\\\\p{IsGreek}\""],
+    ),
+    (
+        "x matches \"\\\\p{Kirat_Rai}\"",
+        &["invalid pattern \"\\\\p{Kirat_Rai}\""],
+    ),
+    (
+        "x matches \"\\\\p{^Greek}\"",
+        &["invalid pattern \"\\\\p{^Greek}\""],
+    ),
+    (
+        "x matches \"\\\\p{greek}\"",
+        &["invalid pattern \"\\\\p{greek}\""],
+    ),
+    (
+        "x matches \"\\\\p{sc=Greek}\"",
+        &["invalid pattern \"\\\\p{sc=Greek}\""],
+    ),
+    (
+        "x matches \"\\\\u{41}\"",
+        &["invalid pattern \"\\\\u{41}\""],
+    ),
     (
         "every cost that is at least count of $params.allowed of tests is 1",
         &[
@@ -21797,5 +21797,20 @@ pub const PATTERNS: &[(&str, bool)] = &[
     ("a|", true),
     ("|", true),
     ("", true),
+    ("[a-z&&b]", true),
+    ("[[a-c]&&[b-d]]", true),
+    ("\\101", true),
+    ("\\0", true),
+    ("\\x{D800}", true),
+    ("\\p{Cs}", true),
+    ("(?P<1a>x)", true),
+    ("(?ii)a", true),
+    ("a{01}", true),
+    ("\\u{41}", false),
+    ("\\p{Emoji}", false),
+    ("\\p{^Greek}", false),
+    ("\\p{greek}", false),
+    ("\\p{Any}", false),
+    ("{2}", false),
     ("\\", false),
 ];
