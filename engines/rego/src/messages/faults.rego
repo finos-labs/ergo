@@ -206,18 +206,23 @@ _m_key_fault_piece(_, step) := _m_isnt_piece(step.named_by, v, "text", "unusable
 	not is_string(v)
 }
 
-_m_key_fault_piece(subj, step) := _m_clause("root", _fk_text(step), "unusable", _m_isnt(_fk_stop_text(step, stop.at), stop.value, _m_holder(_fk_names_read(step)[stop.at]))) if {
+_m_key_fault_piece(subj, step) := _m_clause("root", _fk_text(step), "unusable", p[1]) if {
 	_field_step(step)
 	is_object(subj)
-	stop := _fk_stop(_fb(subj, step), step)
-	stop.value != null
-} else := _m_isnt_piece(_fk_text(step), v, "text", "unusable") if {
-	_field_step(step)
-	is_object(subj)
-	_fk_state(_fb(subj, step), step) == "unusable"
-	v := _fk_get(_fb(subj, step), step, null)
-	v != null
+	p := _m_fk_problem(_fb(subj, step), step)
+	p[0] == "unusable"
 }
+
+_m_fk_problem(base, step) := ["absent", concat("", [_fk_text(step), " is missing"])] if _fk_state(base, step) == "absent"
+
+else := ["null", concat("", [_fk_stop_text(step, stop.at), " is null"])] if {
+	stop := _fk_stop(base, step)
+	stop.value == null
+} else := ["null", concat("", [_fk_text(step), " is null"])] if _fk_state(base, step) == "null"
+
+else := ["unusable", _m_isnt(_fk_stop_text(step, stop.at), stop.value, _m_holder(_fk_names_read(step)[stop.at]))] if stop := _fk_stop(base, step)
+
+else := ["unusable", _m_isnt(_fk_text(step), _fk_get(base, step, null), "text")] if _fk_state(base, step) == "unusable"
 
 _m_blocked(subj, check) := [c |
 	some s in _m_sources(subj, check)

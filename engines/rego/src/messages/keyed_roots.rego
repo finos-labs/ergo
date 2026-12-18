@@ -126,8 +126,4 @@ _keyed_item_text(_, []) := ""
 
 _keyed_item_text(name, own) := concat("", [name, ": ", concat(", and ", own)]) if own != []
 
-_keyed_key(item, step) := ["absent", concat("", [_fk_text(step), " is missing"])] if not _fk(step) in object.keys(item)
-
-else := ["null", concat("", [_fk_text(step), " is null"])] if item[_fk(step)] == null
-
-else := ["unusable", _m_isnt(_fk_text(step), item[_fk(step)], "text")] if not is_string(item[_fk(step)])
+_keyed_key(item, step) := _m_fk_problem(item, step)

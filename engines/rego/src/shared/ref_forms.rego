@@ -74,6 +74,10 @@ _field_step(seg) if {
 
 _fk_steps(seg) := object.get(seg, "steps", [])
 
+_fk_said(seg) := _fk_text(seg) if _fk_steps(seg) != []
+
+else := _fk(seg)
+
 _fk_names(seg) := array.concat([_fk_base(seg), _fk(seg)], _fk_steps(seg)) if startswith(seg.named_by_field, _subject_key)
 
 else := array.concat([_fk(seg)], _fk_steps(seg))

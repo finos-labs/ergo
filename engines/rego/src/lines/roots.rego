@@ -638,13 +638,13 @@ _root_list_state(subj, p, lists) := _any_read_state(subj, array.slice(shown, 0, 
 } else := _root_read_state(subj, p)
 
 _root_read_state(subj, p) := _worst_of(states) if {
-	states := {_key_state(v) |
+	states := {v |
 		some step in p
 		_field_step(step)
 		_from_root(step)
 		_fk_holds(_fb({}, step), step)
-		v := _fk_get(_fb({}, step), step, _absent)
-		not is_string(v)
+		v := _fk_state(_fb({}, step), step)
+		v != "value"
 	}
 	count(states) > 0
 } else := _root_keyed_state(resolved) if {
@@ -681,9 +681,11 @@ _bound_name_key(seg) := v if {
 	is_string(v)
 }
 
-_root_key_seg(seg) := _fb({}, seg)[_fk(seg)] if {
+_root_key_seg(seg) := v if {
 	_field_step(seg)
 	_from_root(seg)
+	v := _fk_get(_fb({}, seg), seg, _absent)
+	v != _absent
 } else := _ref_key_seg(seg)
 
 _root_keyed_state(p) := _ref_state(p) if _builtin(p)

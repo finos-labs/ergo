@@ -904,7 +904,7 @@ _keyed_walk_entry(x, check, row) := object.union(x, {"inputs": reads}) if {
 	reads := [r | some d in check.whose; some y in _walk_sides_paths(d); is_array(y[0]); some r in _keyed_walk_side_reads(x, y[0], ip)]
 } else := x
 
-_keyed_walk_side_reads(x, p, ip) := array.concat([i | some i in x.inputs; i.name == _input_name(_as_subject_part(p))], [_walk_item_read(x, [_fk(seg)], ip, true) | some seg in p; _item_key_step(seg)]) if {
+_keyed_walk_side_reads(x, p, ip) := array.concat([i | some i in x.inputs; i.name == _input_name(_as_subject_part(p))], [_walk_item_read(x, _fk_names_read(seg), ip, true) | some seg in p; _item_key_step(seg)]) if {
 	_walk_outside(p)
 	_item_keyed(p)
 } else := [] if _walk_outside(p)
@@ -1705,7 +1705,7 @@ else := [_plain_item_read_of(e, q, w) | some q in _tally_item_paths(p)]
 
 _plain_item_read_of(e, q, w) := {"name": _input_name(array.concat(e.i, q)), "value": _tally_read_value(e.iv, q), "locations": [_item_read_at(w, e, q)], "outcome": _tally_read_outcome(e.iv, q, "usable")}
 
-_key_step_read(e, seg, w) := {"name": _input_name(array.concat(e.i, [_fk(seg)])), "value": _tally_read_value(e.iv, [_fk(seg)]), "locations": [_item_read_at(w, e, [_fk(seg)])], "outcome": _key_read_outcome(_probe(e.iv, [_fk(seg)]))}
+_key_step_read(e, seg, w) := {"name": _input_name(array.concat(e.i, _fk_names_read(seg))), "value": _tally_read_value(e.iv, _fk_names_read(seg)), "locations": [_item_read_at(w, e, _fk_names_read(seg))], "outcome": _key_read_outcome(_probe(e.iv, _fk_names_read(seg)))}
 
 _key_read_outcome(v) := "usable" if is_string(v)
 
@@ -1713,7 +1713,7 @@ else := _key_state(v)
 
 _keyed_outside_read(e, p, subj) := {"name": _input_name(_as_subject_part(p)), "value": null, "locations": [_unread_pointer(subj, base)], "outcome": _key_read_outcome(bad[0])} if {
 	shown := _as_subject_part(p)
-	bad := [v | some seg in shown; _item_key_step(seg); v := _probe(e.iv, [_fk(seg)]); not is_string(v)]
+	bad := [v | some seg in shown; _item_key_step(seg); v := _probe(e.iv, _fk_names_read(seg)); not is_string(v)]
 	bad != []
 	i := min({j | some j, seg in shown; _item_key_step(seg)})
 	base := array.slice(shown, 0, i)
@@ -1721,15 +1721,15 @@ _keyed_outside_read(e, p, subj) := {"name": _input_name(_as_subject_part(p)), "v
 	resolved := [_keyed_step(e, seg) | some seg in _as_subject_part(p)]
 }
 
-_keyed_step(e, seg) := _probe(e.iv, [_fk(seg)]) if _item_key_step(seg)
+_keyed_step(e, seg) := _probe(e.iv, _fk_names_read(seg)) if _item_key_step(seg)
 
 else := seg
 
-_tally_item_paths(p) := array.concat([p | not _walk_outside(p)], [[_fk(seg)] | some seg in p; _item_key_step(seg)])
+_tally_item_paths(p) := array.concat([p | not _walk_outside(p)], [_fk_names_read(seg) | some seg in p; _item_key_step(seg)])
 
 _item_key_step(seg) if {
-	is_object(seg)
-	object.keys(seg) == {"named_by_field"}
+	_field_step(seg)
+	not "root" in object.keys(seg)
 	not _from_root(seg)
 }
 

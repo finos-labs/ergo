@@ -474,9 +474,10 @@ _keyed_focus_value(e) := e.iv if e.r == []
 
 else := e.v if not e.v in {_absent, _unusable_mark}
 
-_keyed_key_state(item, p) := _key_state(object.get(item, _fk(_keyed_item_step(p)), _absent)) if {
+_keyed_key_state(item, p) := s if {
 	is_object(item)
-	not is_string(object.get(item, _fk(_keyed_item_step(p)), null))
+	s := _fk_state(item, _keyed_item_step(p))
+	s != "value"
 } else := "satisfied"
 
 _keyed_item_at(p) := min({i |

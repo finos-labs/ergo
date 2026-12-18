@@ -925,20 +925,20 @@ _m_keyed_off(subj, c, cause) := ks if {
 	ks != []
 } else := _m_off_item(subj, c, cause)
 
-_m_root_key_text(step, cause) := concat("", [_fk_text(step), " is ", _m_state_word(cause)]) if {
+_m_root_key_text(step, cause) := p[1] if {
 	cause in _no_value_states
 	_fk_holds(_fb({}, step), step)
-	_key_state(_fk_get(_fb({}, step), step, _absent)) == cause
+	p := _m_fk_problem(_fb({}, step), step)
+	p[0] == cause
 } else := _m_isnt(_s_key_text(_fk_base(step)), base, "a list") if {
 	cause == "unusable"
 	is_number(_fk(step))
 	base := _fb({}, step)
 	not is_array(base)
-} else := _m_isnt(_fk_text(step), v, "text") if {
+} else := p[1] if {
 	cause == "unusable"
-	v := _fb({}, step)[_fk(step)]
-	v != null
-	not is_string(v)
+	p := _m_fk_problem(_fb({}, step), step)
+	p[0] == "unusable"
 }
 
 _m_off_item(subj, c, "unusable") := _once(array.concat(
