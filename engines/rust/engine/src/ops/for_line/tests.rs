@@ -7946,3 +7946,33 @@ fn a_later_lookup_whose_key_reads_the_first_alias_is_still_read_for_each_item() 
     );
     assert_eq!(found["cause"], "satisfied", "{found}");
 }
+
+#[test]
+fn a_count_or_sum_read_through_the_alias_of_a_first_lookup_adds_nothing_to_the_rows_inputs() {
+    let params = json!({"m": {"a": {"tags": [1, 2]}}, "k": "a"});
+    for line in [
+        "every xs, if any, as x, $params.m named by $params.k as v",
+        "$params.m named by $params.k as v, every xs, if any, as x",
+    ] {
+        for (assertion, cause) in [
+            ("count of v.tags is 2", "satisfied"),
+            ("sum of v.tags is 4", "value"),
+        ] {
+            for xs in [json!([]), json!([1])] {
+                let found = later_run(line, assertion, json!({"xs": xs}), params.clone());
+                assert_eq!(found["cause"], cause, "{line} {assertion} {found}");
+                let names: Vec<&Value> = found["inputs"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|input| &input[0])
+                    .collect();
+                assert_eq!(
+                    names,
+                    [&json!("$params.m named by $params.k"), &json!("xs[]")],
+                    "{line} {assertion} {found}"
+                );
+            }
+        }
+    }
+}

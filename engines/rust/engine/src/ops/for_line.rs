@@ -2547,12 +2547,16 @@ impl For {
             .map(|item| crate::name::name(&item.path))
             .collect();
         run.verdict.inputs.retain(|input| {
+            let read = ["count of ", "sum of "]
+                .iter()
+                .find_map(|tally| input.name.strip_prefix(tally))
+                .unwrap_or(&input.name);
             lists
                 .iter()
                 .any(|list| input.name.starts_with(list.as_str()))
-                || (input.name != alias
-                    && !input.name.starts_with(&format!("{alias}."))
-                    && !input.name.starts_with(&format!("{alias}[")))
+                || (read != alias
+                    && !read.starts_with(&format!("{alias}."))
+                    && !read.starts_with(&format!("{alias}[")))
         });
         run.verdict.inputs.push(entry);
         run.verdict
