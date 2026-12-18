@@ -196,15 +196,19 @@ fn long_key(key: &Path) -> bool {
         }
 }
 
+fn long_key_inputs(path: &Path, ctx: &Ctx) -> Vec<Input> {
+    path.steps
+        .iter()
+        .filter_map(|step| match step {
+            Step::Field(key) if long_key(key) => first_input(key, ctx),
+            _ => None,
+        })
+        .collect()
+}
+
 fn with_long_keys(path: &Path, ctx: &Ctx) -> Vec<Input> {
     let mut out: Vec<Input> = first_input(path, ctx).into_iter().collect();
-    for step in &path.steps {
-        if let Step::Field(key) = step
-            && long_key(key)
-        {
-            out.extend(first_input(key, ctx));
-        }
-    }
+    out.extend(long_key_inputs(path, ctx));
     out
 }
 
@@ -228,6 +232,9 @@ fn sources(check: &Check, ctx: &Ctx, verdict: &Verdict) -> Vec<Input> {
                     out.extend(first_input(&reference, ctx));
                 }
                 out.extend(lists::right_inputs(check, ctx));
+                for right in lists::right_paths(check) {
+                    out.extend(long_key_inputs(right, ctx));
+                }
                 out
             }
             None => verdict.inputs.clone(),
