@@ -385,7 +385,7 @@ _m_for_empty(check, subj, cause) := cs if {
 
 _m_unbound_name(check, s) := _input_name(array.concat([{"plain": substring(s.side[0], 1, -1)}], array.slice(s.side, 1, count(s.side)))) if {
 	s.state == "absent"
-	s.side[0] in {concat("", ["$", item.as]) | some item in check.items}
+	s.side[0] in _for_alias_marks(check)
 } else := s.name
 
 _m_narrows(_, item) if count(object.get(item, "whose", [])) > 0
@@ -962,7 +962,12 @@ _for_whose_undecided(check, f, walked) if {
 	_for_whose(check.items[0], walked.items[f.path], _for_names).undecided != []
 }
 
-_for_item_kept(check, f, walked) := _m_clause("item", f.said, f.cause, concat("; ", array.slice(f.msg, count(roots), count(f.msg)))) if {
+_for_item_kept(check, f, walked) := _m_item_clause(f.said, f.cause, [_m_clause("root", _m_aliased(_input_name(check.later.path)), f.cause, _m_later_lookup_text(looked, check.later.path))]) if {
+	looked := f["ergo/looked"]
+	_ = walked
+}
+
+else := _m_clause("item", f.said, f.cause, concat("; ", array.slice(f.msg, count(roots), count(f.msg)))) if {
 	roots := f["ergo/why_roots"]
 	_ = [check, walked]
 }
@@ -1065,7 +1070,7 @@ _for_walked_items(check) := {"w": w, "items": {_failed_name(e.i, d): e | some e 
 	d := _for_dotted(check)
 }
 
-_for_item_bound(check, f, walked) := _bound(_for_names, check.items[0].as, e.v, _walk_at(walked.w, e)) if e := walked.items[f.path]
+_for_item_bound(check, f, walked) := _for_later_bound(check, _bound(_for_names, check.items[0].as, e.v, _walk_at(walked.w, e)), object.get(f, "ergo/then", null)) if e := walked.items[f.path]
 
 _for_item_sentences(check, f, names, roots) := _for_in_list_order([y | some i, x in said; y := _for_new_parts(x, array.slice(said, 0, i))]) if {
 	said := _once([_for_whole_list(x) |

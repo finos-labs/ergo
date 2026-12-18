@@ -296,7 +296,7 @@ _for_conds_said(subj, cs) := [x | some c in cs; some x in array.concat(_m_cond_r
 _said_by_text(xs) := [[y[1], y[0]] | some y in sort([[x[1], x[0]] | some x in xs])]
 
 _for_unbound(check, names) := object.union(object.remove(names, aliases), {"$at": object.union(at, {"names": object.remove(object.get(at, "names", {}), aliases)})}) if {
-	aliases := [item.as | some item in check.items]
+	aliases := [a | some a in _for_aliases(check)]
 	at := object.get(names, "$at", {})
 }
 
@@ -458,9 +458,13 @@ _for_free_line(check, l) if {
 }
 
 _for_reads_an_alias(check, c) if {
-	some item in check.items
-	_reads_name(c, item.as)
+	some a in _for_aliases(check)
+	_reads_name(c, a)
 }
+
+_for_aliases(check) := {item.as | some item in check.items} | {check.later.as | "later" in object.keys(check)}
+
+_for_alias_marks(check) := {concat("", ["$", a]) | some a in _for_aliases(check)}
 
 _for_outer(check, subj, names) := object.union(_for_outer_of(_for_after_first(check), subj, names), {"inputs": _for_inputs(check, subj, names, check.items[0], w), "said_items": [check.items[1]]}) if {
 	count(check.items) == 2
@@ -524,8 +528,12 @@ _for_outer_of(check, subj, names) := {"cause": w.unread, "inputs": _for_inputs(c
 	fails := array.concat(array.concat([object.union(f, {"lines": []}) | some f in w.fails], [object.union(f, {"lines": []}) | some f in _walk_stop(w)]), [j.failure | some j in judged; j.failure != null])
 	cause := _for_verdict(item, w, judged, fails)
 	failed := _for_failed(check, cause, _for_shared(check, fails, pre, names))
-	inputs := _for_inputs(check, subj, names, item, w)
+	inputs := _for_with_later(_for_inputs(check, subj, names, item, w), _for_later_input(check, judged))
 }
+
+_for_with_later(ins, []) := ins
+
+_for_with_later(ins, [x]) := array.concat(array.concat([i | some i in ins; i.name < x.name], [x]), [i | some i in ins; i.name >= x.name])
 
 _for_passed_items(item, w, raw) := {w.items[k].i | some k, j in raw; j.passed} if item.q == "some"
 
@@ -893,9 +901,52 @@ _for_from_first(check) if {
 	step.named_by == check.items[0].as
 }
 
-_for_judge_outer(check, subj, names, item, e, wh, pre, known, w) := {"passed": res.passed, "kept": wh.kept, "failure": _for_why(true, item, e, names, wh, _for_failure(e, wh.undecided, wh.kept, res, w)), "lines": res.lines} if {
-	res := _for_outer_next(check, subj, _bound(names, item.as, e.v, _walk_at(w, e)), wh.undecided, wh.kept, pre, known)
+_for_judge_outer(check, subj, names, item, e, wh, pre, known, w) := _for_judged_outer(check, subj, names, item, e, wh, pre, known, w, bound, _for_later_read(check, subj, bound, wh)) if {
+	bound := _bound(names, item.as, e.v, _walk_at(w, e))
 }
+
+_for_judged_outer(check, subj, names, item, e, wh, pre, known, w, bound, then) := {"passed": false, "kept": true, "failure": _for_looked_failure(e, w, then, bound), "lines": [], "then": then} if {
+	then != null
+	then.cause != "satisfied"
+} else := {"passed": res.passed, "kept": wh.kept, "failure": _for_then_kept(_for_why(true, item, e, names, wh, _for_failure(e, wh.undecided, wh.kept, res, w)), then), "lines": res.lines, "then": then} if {
+	res := _for_outer_next(check, subj, _for_later_bound(check, bound, then), wh.undecided, wh.kept, pre, known)
+}
+
+_for_later_read(check, subj, bound, wh) := object.union(read, {"name": name}) if {
+	"later" in object.keys(check)
+	wh.undecided == []
+	wh.kept
+	read := _lookup_read(subj, check.later.path) with input as {"ergo/names": bound}
+	name := _for_input_name(_input_name(check.later.path), {check.items[0].as}) with input as {"ergo/names": bound}
+} else := null
+
+_for_rest(e) := e.r if is_object(e.iv)
+
+else := []
+
+_for_later_bound(_, bound, null) := bound
+
+_for_then_kept(failure, then) := object.union(failure, {"then": then}) if {
+	failure != null
+	then != null
+} else := failure
+
+_for_later_bound(check, bound, then) := _bound(bound, check.later.as, then.value, then.locations[0]) if then != null
+
+_for_looked_failure(e, w, then, bound) := {"path": e.i, "item": e.i, "rest": _for_rest(e), "cause": then.cause, "value": _walk_value(e.v, e, at), "lines": [], "inner": [], "at": at, "lv": _item_levels(w, e), "looked": {"read": then, "names": bound}} if at := _walk_at(w, e)
+
+_for_later_input(check, raw) := [{"name": reads[0].name, "value": [r.value | some r in reads], "locations": [l | some r in reads; some l in r.locations]}] if {
+	"later" in object.keys(check)
+	reads := [j.then | some j in raw; j.then != null]
+	reads != []
+	every r in reads {
+		r.cause == "satisfied"
+	}
+} else := [{"name": failed[0].name, "value": null, "locations": [l | some r in failed; some l in r.locations], "ergo/outcome": _worst_of({r.cause | some r in failed})}] if {
+	"later" in object.keys(check)
+	failed := [j.then | some j in raw; j.then != null; j.then.cause != "satisfied"]
+	failed != []
+} else := []
 
 _for_judge_inner(check, subj, names, item, e, w, known) := {"passed": res.passed, "kept": wh.kept, "failure": _for_why(false, item, e, names, wh, _for_failure(e, wh.undecided, wh.kept, res, w)), "lines": res.lines} if {
 	wh := _for_whose(item, e, names)
@@ -1291,7 +1342,7 @@ _for_line_reads(check, c, inputs) := array.concat([r | some i in inputs; r := _f
 
 _for_line_reads(check, c, inputs) := [_for_renamed(check, i) | some i in inputs] if not _walks(c)
 
-_for_renamed(check, i) := object.union(i, {"name": _for_input_name(i.name, {item.as | some item in check.items})})
+_for_renamed(check, i) := object.union(i, {"name": _for_input_name(i.name, _for_aliases(check))})
 
 _for_key_marked(check, i) := object.union(i, {"ergo/outcome": "unusable"}) if {
 	i.name in _for_key_fields(check)
@@ -1350,17 +1401,21 @@ _name_read(x, name) if {
 	x.named_by == name
 }
 
-_for_item_name(check, p) := _input_name(array.concat([substring(p[0], 1, -1)], array.slice(p, 1, count(p)))) if p[0] in {concat("", ["$", item.as]) | some item in check.items}
+_for_item_name(check, p) := _input_name(array.concat([substring(p[0], 1, -1)], array.slice(p, 1, count(p)))) if p[0] in _for_alias_marks(check)
 
 else := _failed_name(p, _for_dotted(check))
 
-_m_for_item_name(check, p) := _for_item_name(check, p) if p[0] in {concat("", ["$", item.as]) | some item in check.items}
+_m_for_item_name(check, p) := _for_item_name(check, p) if p[0] in _for_alias_marks(check)
 
-_m_for_item_name(check, p) := _m_item_name(p, _for_dotted(check)) if not p[0] in {concat("", ["$", item.as]) | some item in check.items}
+_m_for_item_name(check, p) := _m_item_name(p, _for_dotted(check)) if not p[0] in _for_alias_marks(check)
 
 _for_verdict(item, w, judged, fails) := _walk_stop(w)[0].cause if {
 	w.walked == set()
 	count(_walk_stop(w)) > 0
+} else := _walk_worst(fails) if {
+	some j in judged
+	j.failure != null
+	"looked" in object.keys(j.failure)
 } else := _walk_verdict(item.q, item.if_any == true, judged, fails)
 
 _for_dotted(check) := _dotted_roots([item.path | some item in check.items])
@@ -1410,7 +1465,7 @@ _for_failed_base(check, f) := {
 	"bare": _m_rest_named(_m_for_item_name(check, f.item), f),
 }
 
-_for_failed_flags(f) := object.union(object.union(object.union(object.union({"msg": f.why | "why" in object.keys(f)}, {"raw": f.raw | "raw" in object.keys(f)}), {"hoisted": true | object.get(f, "hoisted", false) == true}), {"whose_of": f.whose_of | "whose_of" in object.keys(f)}), object.union(object.union(_fail_levels(f), {"ergo/sorted": f.sorted | "sorted" in object.keys(f)}), object.union({"wants": f.msg | object.get(f, "msg", "") == "an object"}, {"ergo/why_roots": f.why_roots | "why_roots" in object.keys(f)})))
+_for_failed_flags(f) := object.union(object.union(object.union(object.union({"msg": f.why | "why" in object.keys(f)}, {"raw": f.raw | "raw" in object.keys(f)}), {"hoisted": true | object.get(f, "hoisted", false) == true}), object.union({"whose_of": f.whose_of | "whose_of" in object.keys(f)}, object.union({"ergo/looked": f.looked | "looked" in object.keys(f)}, {"ergo/then": f.then | "then" in object.keys(f)}))), object.union(object.union(_fail_levels(f), {"ergo/sorted": f.sorted | "sorted" in object.keys(f)}), object.union({"wants": f.msg | object.get(f, "msg", "") == "an object"}, {"ergo/why_roots": f.why_roots | "why_roots" in object.keys(f)})))
 
 _fail_levels(f) := {"ergo/levels": f.lv} if {
 	"lv" in object.keys(f)
@@ -1511,7 +1566,7 @@ _for_input_pairs(check, subj, names, item, w) := (((((((((({object.get(w, "input
 	not _walks(c)
 	some p in _for_read_paths(c)
 	_starts_at_name(p)
-	not p[0] in {concat("", ["$", item.as]) | some item in check.items}
+	not p[0] in _for_alias_marks(check)
 	not _for_listed(subj, c, p)
 	shown := _before_later_names(p)
 }) | {_for_tuple(i) |
@@ -1574,14 +1629,14 @@ _for_read_paths(c) := array.concat(
 	],
 )
 
-_for_alias_path(check, p) if p[0] in {concat("", ["$", item.as]) | some item in check.items}
+_for_alias_path(check, p) if p[0] in _for_alias_marks(check)
 
 _for_alias_path(_, p) if _has_name_step(p)
 
 _before_alias_name(check, subj, p) := shown if {
 	_has_name_step(p)
 	_starts_at_name(p)
-	not p[0] in {concat("", ["$", item.as]) | some item in check.items}
+	not p[0] in _for_alias_marks(check)
 	shown := _before_later_names(p)
 	not _through_list(subj, shown)
 }
@@ -1589,7 +1644,7 @@ _before_alias_name(check, subj, p) := shown if {
 _before_alias_name(check, subj, p) := shown if {
 	_has_name_step(p)
 	not _starts_at_name(p)
-	not p[0] in {concat("", ["$", item.as]) | some item in check.items}
+	not p[0] in _for_alias_marks(check)
 	shown := _before_names(p)
 	not _through_list(subj, shown)
 }
@@ -1750,9 +1805,9 @@ _tally_parts(side) := [side] if _basic_form(side) in _tally_forms
 
 _tally_parts(side) := [o | some o in side.add; _basic_form(o) in _tally_forms] if _side_form(side) == "add"
 
-_for_list_name(check, path, walked) := substring(_walk_name(path, walked), 1, -1) if path[0] in {concat("", ["$", item.as]) | some item in check.items}
+_for_list_name(check, path, walked) := substring(_walk_name(path, walked), 1, -1) if path[0] in _for_alias_marks(check)
 
-_for_list_name(check, path, walked) := _walk_name(path, walked) if not path[0] in {concat("", ["$", item.as]) | some item in check.items}
+_for_list_name(check, path, walked) := _walk_name(path, walked) if not path[0] in _for_alias_marks(check)
 
 _starts_at_name(p) if {
 	_off_subject(p)

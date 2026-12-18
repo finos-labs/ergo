@@ -280,18 +280,8 @@ known_differences := {
 	"field_of / a tally of a field in front of a list whose whose reads the for line's alias, under a for line with if any whose list is empty, has nothing to check and passes / envs is empty, so no item reads the alias or a path named by it, and each check passes with the row showing the line's list, the list the whose walks and the right side",
 	"for / a key read from the item at m.k when the item is null or when m.k isn't text / names the null item once, then the item whose key isn't text",
 	"for / a named by key that is an alias of the for line is read before any item of the counted list, so it fails on an empty list too / fails as unusable when the key x.k isn't text, even with es empty, because the key is read before any item",
-	"for_lookup / a lookup read through the alias of an earlier item names the value of each item / fails as absent limit.days when the entry has no days",
-	"for_lookup / a lookup read through the alias of an earlier item names the value of each item / fails as absent when limits has no entry for the severity of a finding, and names the lookup and the finding",
-	"for_lookup / a lookup read through the alias of an earlier item names the value of each item / fails as null when f.severity is null",
-	"for_lookup / a lookup read through the alias of an earlier item names the value of each item / fails as unusable when f.severity is a number",
-	"for_lookup / a lookup read through the alias of an earlier item names the value of each item / fails as value for the finding over the days of its own entry, and names the item and limit.days",
-	"for_lookup / a lookup read through the alias of an earlier item names the value of each item / fails as value on an empty findings, as an every does, and reads no lookup",
-	"for_lookup / a lookup read through the alias of an earlier item names the value of each item / passes when every finding is within the days of the entry its severity names",
-	"for_lookup / a lookup whose params hold no limits / fails as absent for each finding when $params.limits is missing, since the lookup reads its key from the finding",
 	"for_lookup / a position in front of a lookup stays a pick of the list the lookup finds / a position in front picks the first item of the list the lookup finds, and passes when its v is 1",
 	"for_lookup / a position in front of a lookup stays a pick of the list the lookup finds / a position in front picks the first item, and fails as value when its v is 2, whatever the others hold",
-	"for_lookup / params that are not given, read through the lookup of a for line / read as missing params, as they are everywhere else: the lookup reads its key from m, so it is read with each item, through $params.q as through the whole params",
-	"for_lookup / a lookup after the first item of a for line / fails as absent when the lookup finds nothing, so a check never passes because it has no item",
 	"named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as absent when cfg has no k",
 	"named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as absent when the key names a field the subject doesn't have",
 	"named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as null when cfg.k is null",
@@ -384,15 +374,6 @@ known_differences := {
 	"named_by_key_b / a lookup as the first item, with its key read from a field of the subject (key severity.z: one more name, z, after severity) / fails as absent when limits has no entry for the severity.z, and the sentence is not run",
 	"named_by_key_b / a lookup as the first item, with its key read from a field of the subject (key severity.z: one more name, z, after severity) / fails as value, and says both numbers, when the age is over the days",
 	"named_by_key_b / a lookup as the first item, with its key read from a field of the subject (key severity.z: one more name, z, after severity) / passes when the age is within the days of the entry the subject's severity.z names",
-	"named_by_key_b / a lookup read through the alias of an earlier item names the value of each item (key f.severity.z: one more name, z, after f.severity) / fails as absent limit.days when the entry has no days",
-	"named_by_key_b / a lookup read through the alias of an earlier item names the value of each item (key f.severity.z: one more name, z, after f.severity) / fails as absent when limits has no entry for the severity of a finding, and names the lookup and the finding",
-	"named_by_key_b / a lookup read through the alias of an earlier item names the value of each item (key f.severity.z: one more name, z, after f.severity) / fails as null when f.severity.z is null",
-	"named_by_key_b / a lookup read through the alias of an earlier item names the value of each item (key f.severity.z: one more name, z, after f.severity) / fails as unusable when f.severity.z is a number",
-	"named_by_key_b / a lookup read through the alias of an earlier item names the value of each item (key f.severity.z: one more name, z, after f.severity) / fails as value for the finding over the days of its own entry, and names the item and limit.days",
-	"named_by_key_b / a lookup read through the alias of an earlier item names the value of each item (key f.severity.z: one more name, z, after f.severity) / fails as value on an empty findings, as an every does, and reads no lookup",
-	"named_by_key_b / a lookup read through the alias of an earlier item names the value of each item (key f.severity.z: one more name, z, after f.severity) / passes when every finding is within the days of the entry its severity names",
-	"named_by_key_b / a lookup read through the alias of an earlier item names the value of each item (key f.severity.z: one more name, z, after f.severity, which is missing, null or not an object) / fails as null when f.severity is null",
-	"named_by_key_b / a lookup read through the alias of an earlier item names the value of each item (key f.severity.z: one more name, z, after f.severity, which is missing, null or not an object) / fails as unusable when f.severity is a number",
 	"named_by_key_b / a lookup, then an every over the value it finds (key env.z: one more name, z, after env) / fails as absent when envs has no entry for the env.z, and the second item is never walked",
 	"named_by_key_b / a lookup, then an every over the value it finds (key env.z: one more name, z, after env) / fails as value, and names the host of the entry, when a host is down",
 	"named_by_key_b / a lookup, then an every over the value it finds (key env.z: one more name, z, after env) / passes when every host of the entry the subject's env.z names is up",
@@ -475,7 +456,7 @@ _case_names(topic) := {concat(" / ", [topic, group.description, c.description]) 
 
 test_every_known_difference_names_a_case if known_differences - union({_case_names(topic) | some topic, _ in data.spec.cases}) == set()
 
-_tested_topics := {"any_of", "compare", "compare_time", "contains", "date_time", "deep_walks", "derived", "distinct", "equals", "field_named_by", "field_of", "for", "for_lookup", "ids", "ignoring", "in", "list_items", "list_starts", "members", "messages", "missing", "named_by_key", "named_by_key_b", "non_empty_string", "parts", "patterns", "present", "range", "requirements", "row_parts", "sentences", "subject_name", "subjects", "that", "walks"}
+_tested_topics := {"any_of", "compare", "compare_time", "contains", "date_time", "deep_walks", "derived", "distinct", "equals", "field_named_by", "field_of", "for", "for_lookup", "for_lookup_later", "ids", "ignoring", "in", "list_items", "list_starts", "members", "messages", "missing", "named_by_key", "named_by_key_b", "non_empty_string", "parts", "patterns", "present", "range", "requirements", "row_parts", "sentences", "subject_name", "subjects", "that", "walks"}
 
 test_every_folder_of_cases_has_a_test_of_its_own if {t | some t, _ in data.spec.cases} == _tested_topics
 
@@ -790,6 +771,11 @@ test_the_row_parts_cases_pass if {
 test_the_for_lookup_cases_pass if {
 	_topic_failures("for_lookup") == _known_in("for_lookup")
 	_compiled_differences("for_lookup") == set()
+}
+
+test_the_for_lookup_later_cases_pass if {
+	_topic_failures("for_lookup_later") == _known_in("for_lookup_later")
+	_compiled_differences("for_lookup_later") == set()
 }
 
 test_the_named_by_key_b_cases_pass if {

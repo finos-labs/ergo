@@ -24,6 +24,13 @@ test_the_contains_ops_take_the_ignoring_words if {
 	}
 }
 
+test_a_for_check_may_hold_a_later_lookup_whose_alias_its_sentences_read if {
+	check := ergo._s_written_check({"for": "every findings as f, f.refs named by f.k as r", "assert": "r.v is 1"})
+	ergo._unknown_fields_problem(check, true) == set()
+	ergo._check_problems(check, set(), true) == set()
+	ergo._missing_fields_problem(object.remove(check, ["later"])) == set()
+}
+
 test_a_walk_with_a_field_in_front_of_its_list_has_no_unknown_field if {
 	node := ergo._s_model(ergo._sentence(`every status of tests whose kind is "unit" is "passed"`).assertions[0])
 	ergo._unknown_fields_problem(node, true) == set()

@@ -2972,7 +2972,22 @@ Follows from:
 
 - [sentence.for.lookup](syntax.md#the-for-line): how the item is written.
 
-**[for.lookup.failures]** A lookup that fails for an item of the first list SHOULD put that item's `item` entry on the row, holding the lookup and its key as inputs and nothing under it, as for a path that ended at a missing value ([for.second_failures](#for)). A lookup that doesn't read an earlier alias is a root ([for.roots](#for)), said once, with no entry under `failures`.
+**[for.lookup.later]** A lookup after the first item MUST be read once for each value its path or key reads from the first item's alias, with the alias standing for that item's value only, and the sentences MUST read the lookup's alias for that item only. A lookup that reads the first item's alias and can't be read for an item, apart from a root key ([for.lookup.later.root](#for)), MUST fail the check for that item with the outcome [for.lookup](#for) gives, even when it is read for every other item and when a `some` would be satisfied by another, and the row MUST name each item it failed for, in list order, as [for.failed_items](#for) says. A first list that is empty MUST fail as an `every` does, or pass with `if any`, and no lookup that reads its alias is read. A `whose` on the first item keeps its items before any lookup is read, so an item it drops never fails one. Two items with the same name or key are two items, each read and named on its own. A key that reads the first item's alias is read for each item. A first lookup gives one value, so the second is read once, for that value. With `distinct`, it is read for the first copy only ([for.distinct](#for)).
+
+Follows from:
+
+- [sentence.for.lookup.later](syntax.md#the-for-line): how the item is written.
+- [for.lookup](#for), [for.lookup.failures](#for): the outcomes of a lookup that fails.
+- [problems.all_said](#which-problems-a-message-says), [problems.item_order](#which-problems-a-message-says): every failed item is said, in list order.
+
+**[for.lookup.later.root]** The key of a lookup after the first item that reads no alias of the first item, like `$params.b` in `s.attestations named by $params.b`, is a root ([for.roots](#for)), whatever its path reads, and it MUST be read once, before the first item, as a first lookup's key is ([for.lookup](#for)). So a key that is missing, `null` or not text MUST fail the check once, with no `item` entry, even when the first list is empty, with or without `if any`. A lookup that reads no alias of the first item at all is read whole that way, so one that finds nothing fails the check once too, and a sentence that reads no alias of the first item runs on an empty list as [for.if_any](#for) says. A path that reads the alias is read for each item, and not when the list is empty.
+
+Follows from:
+
+- [for.roots](#for), [for.roots.phrases](#for): a root is read once, even when the list is empty.
+- [for.lookup.failures](#for): a lookup that reads no earlier alias is said once, with no entry under `failures`.
+
+**[for.lookup.failures]** A lookup that fails for an item of the first list SHOULD put that item's `item` entry on the row, holding the lookup and its key as inputs and nothing under it, as for a path that ended at a missing value ([for.second_failures](#for)). A lookup that doesn't read an earlier alias, and a key that reads none, is a root ([for.roots](#for)), said once, with no entry under `failures`.
 
 Follows from:
 

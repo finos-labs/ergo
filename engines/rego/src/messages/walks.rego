@@ -435,10 +435,6 @@ _m_named_fail(f) := _m_isnt(f.path, f.value, object.get(f, "wants", _m_walk_kind
 
 _m_named_fail(f) := _m_isnt(f.path, f.value, "an object") if f.cause == "not_an_object"
 
-_for_rest(e) := e.r if is_object(e.iv)
-
-else := []
-
 _m_rest_named(name, f) := concat("", [name, ": ", _plain_steps_name(f.rest)]) if count(object.get(f, "rest", [])) > 0
 
 else := name

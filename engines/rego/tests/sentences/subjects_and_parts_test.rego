@@ -184,6 +184,13 @@ test_a_key_of_more_than_one_name_from_a_field_an_alias_or_the_subject_with_two_k
 	ergo._p_long_key_problems(["x is 1"], "every findings as f, every m named by f.key as x", "thing") == {"for: named by f.key: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
 }
 
+test_a_key_of_more_than_one_name_from_the_first_alias_is_written_right_only_in_a_lookup_after_the_first_item if {
+	ergo._p_long_key_problems(["r is 1"], "every findings as f, f.refs named by f.k.z as r", "thing") == set()
+	ergo._p_long_key_problems(["r is 1"], "every findings as f, refs named by cfg.k as r", "thing") == {"for: named by cfg.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
+	ergo._p_long_key_problems(["r.v is 1"], "every findings as f, f.refs named by f.k as r", "thing") == set()
+	ergo._p_long_key_problems(["r.v named by f.k is 1"], "every findings as f, f.refs named by f.k as r", "thing") == {"named by f.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
+}
+
 test_a_for_key_that_starts_at_the_alias_of_its_own_or_a_later_item_is_an_unknown_alias_and_not_a_long_key if {
 	ergo._p_long_key_problems(["l is 1"], "$params.m named by g.k as l, every gs as g", "thing") == set()
 	ergo._p_long_key_problems(["l is 1"], "every gs as g, $params.m named by l.k as l", "thing") == set()
@@ -299,4 +306,27 @@ test_a_from_line_whose_key_holds_another_named_by_still_says_an_id_is_not_allowe
 
 test_a_from_line_whose_key_holds_another_named_by_still_says_its_id_is_missing if {
 	ergo._s_missing_id_problem("x", {"from": "m named by $params.a named by $params.b"}, {}, {"x": ergo._from_line("m named by $params.a named by $params.b")}) == {ergo._s_missing_id}
+}
+
+test_a_later_lookup_that_starts_at_a_part_reads_the_part_as_the_first_item_does if {
+	pc := {"own": {"cfg": ["cfg"]}, "ancestors": {}}
+	m := ergo._s_written_check({"for": "every findings as f, cfg named by f.k as r", "assert": "r.v is 1"})
+	marked := ergo._p_smodel(m, pc)
+	marked.later.path == [ergo._p_marker("cfg", 1, null, false), "cfg", {"named_by": "f", "steps": ["k"]}]
+	marked.items[0].path == ["findings"]
+}
+
+test_a_lookup_after_the_first_item_that_reads_a_parent_subject_is_written_wrong_for_now if {
+	pc := {"own": {}, "subject": "art", "ancestors": {"build": {}}, "subjects": ["art", "build"], "part_owners": {}}
+	refused := "for: a lookup after the first item that reads the parent subject build isn't supported yet"
+	refused in ergo._p_for_check_problems({"for": "every xs as x, build.cfg named by x.k as c", "assert": "c is 1"}, set(), pc)
+	refused in ergo._p_for_check_problems({"for": "every xs as x, x.m named by build as c", "assert": "c is 1"}, set(), pc)
+	refused in ergo._p_for_check_problems({"for": "$params.m named by $params.k as e, build.cfg named by $params.j as c", "assert": "c is 1"}, set(), pc)
+}
+
+test_a_first_lookup_that_reads_a_parent_subject_and_a_later_lookup_that_reads_a_field_are_written_right if {
+	pc := {"own": {}, "subject": "art", "ancestors": {"build": {}}, "subjects": ["art", "build"], "part_owners": {}}
+	ergo._p_for_check_problems({"for": "build.cfg named by $params.k as c", "assert": "c is 1"}, set(), pc) == set()
+	ergo._p_for_check_problems({"for": "every xs as x, .build.cfg named by x.k as c", "assert": "c is 1"}, set(), pc) == set()
+	ergo._p_for_check_problems({"for": "every xs as x, x.m named by $params.k as c", "assert": "c is 1"}, set(), pc) == set()
 }

@@ -83,3 +83,112 @@ test_a_first_lookup_takes_the_alias_marker_out_of_every_entry_at_every_level if 
 	deep := row.failures[0].failures[0].failures[0].failures[0]
 	[deep.name, deep.message, deep.inputs[0].name] == ["o.v", "o.v is 2", "o.v"]
 }
+
+_later_looked(f, line, params) := looked if {
+	path := ergo._s_written_check({"for": line, "assert": "r.v is 1"}).later.path
+	names := ergo._bound({}, "f", f, "/f/0")
+	read := object.union(ergo._lookup_read({}, path), {"name": "L"}) with input as {"ergo/names": names} with data.ergo_params as params
+	looked := {"read": read, "names": names}
+}
+
+_later_entry_ins(f, line, params) := ins if {
+	looked := _later_looked(f, line, params)
+	ins := ergo._later_lookup_inputs(looked, ergo._s_written_check({"for": line, "assert": "r.v is 1"}).later.path) with data.ergo_params as params
+}
+
+test_a_later_lookup_that_fails_lists_the_lookup_then_its_key_read_in_the_alias if {
+	line := "every findings as f, f.refs named by f.k as r"
+	_later_entry_ins({"k": "a", "refs": {}}, line, {}) == [
+		{"name": "L", "value": null, "locations": ["/f/0/refs"], "outcome": "absent"},
+		{"name": "f.k", "value": "a", "locations": ["/f/0/k"], "outcome": "usable"},
+	]
+	_later_entry_ins({"k": 3, "refs": {}}, line, {})[1] == {"name": "f.k", "value": 3, "locations": ["/f/0/k"], "outcome": "unusable"}
+	_later_entry_ins({"k": null, "refs": {}}, line, {})[1] == {"name": "f.k", "value": null, "locations": ["/f/0/k"], "outcome": "null"}
+	_later_entry_ins({"refs": {}}, line, {})[1] == {"name": "f.k", "value": null, "locations": ["/f/0"], "outcome": "absent"}
+}
+
+test_a_later_lookup_that_fails_lists_a_key_from_the_params_as_a_first_lookup_does if {
+	ins := _later_entry_ins({"refs": {}}, "every findings as f, f.refs named by $params.w as r", {"w": 3})
+	ins[1] == {"name": "$params.w", "value": 3, "locations": ["$params:/w"], "outcome": "unusable"}
+	count(ins) == 2
+}
+
+test_a_later_lookup_that_fails_lists_a_key_that_is_a_field_of_the_subject_as_the_rule_says if {
+	path := ergo._s_written_check({"for": "every findings as f, f.refs named by pick as r", "assert": "r.v is 1"}).later.path
+	names := object.union(ergo._bound({}, "f", {"refs": {}}, "/f/0"), {"ergo/subject": {"pick": 3}})
+	read := object.union(ergo._lookup_read({"pick": 3}, path), {"name": "L"}) with input as {"ergo/names": names}
+	ins := ergo._later_lookup_inputs({"read": read, "names": names}, path)
+	[[i.name, i.value, i.outcome] | some i in ins] == [["L", null, "unusable"], ["pick", 3, "unusable"]]
+}
+
+test_a_later_lookup_item_says_what_its_lookup_found_and_lists_its_inputs if {
+	looked := _later_looked({"refs": {}}, "every findings as f, f.refs named by f.k as r", {})
+	check := ergo._s_written_check({"for": "every findings as f, f.refs named by f.k as r", "assert": "r.v is 1"})
+	f := {"item": "item 1 of findings", "cause": "absent", "value": {"refs": {}}, "locations": ["/f/0"], "ergo/looked": looked}
+	e := ergo._for_walk_entry_of(f, {"walk": ["x"], "inner": []}, "", [], [], {"check": check})
+	e.message == "f.k is missing"
+	e.kind == "item"
+	e.cause == "absent"
+	e.value == {"refs": {}}
+	e.locations == ["/f/0"]
+	[i.name | some i in e.inputs] == ["L", "f.k"]
+	e.failures == []
+}
+
+test_a_later_lookup_item_tags_its_lookup_with_the_part_the_row_tags_it_with if {
+	e := {"inputs": [{"name": "cfg named by f.k"}, {"name": "f.k"}]}
+	ins := [{"name": "cfg named by f.k", "part": {"id": null, "name": "cfg"}}]
+	ergo._for_looked_parts(e, {"ergo/looked": {}}, ins).inputs == [{"name": "cfg named by f.k", "part": {"id": null, "name": "cfg"}}, {"name": "f.k"}]
+	ergo._for_looked_parts(e, {}, ins) == e
+}
+
+_two_lookups := ergo._s_written_check({"for": "$params.envs named by env as e, e.hosts named by host as h", "assert": "h.up is true"})
+
+test_a_second_lookup_that_finds_nothing_fails_the_row_as_a_first_lookup_does_and_names_that_lookup if {
+	params := {"envs": {"prod": {"hosts": {"h1": {"up": true}}}}}
+	row := ergo._looked_up_row({}, _two_lookups, null, {"env": "prod", "host": "h9"}, "/things/0", {}) with input as {"ergo/names": {}} with data.ergo_params as params
+	row.cause == "absent"
+	row.message == "e.hosts named by host is missing"
+	row.failures == []
+	[[i.name, i.outcome] | some i in row.inputs] == [["e.hosts named by host", "absent"], ["env", "usable"], ["host", "usable"], ["$params.envs named by env", "usable"]]
+}
+
+_later_key_row(line, subj, params) := row if {
+	row := ergo._check_row({}, ergo._s_written_check({"for": line, "assert": "att is 1"}), null, subj, "/things/0", {}) with data.ergo_params as params with input as {"ergo/names": {"ergo/subject": subj}}
+}
+
+test_a_later_lookup_whose_key_reads_no_alias_fails_once_on_the_key_before_any_item_even_on_an_empty_list if {
+	line := "every ss, if any, as s, s.atts named by $params.b as att"
+	row := _later_key_row(line, {"ss": []}, {})
+	row.cause == "absent"
+	row.message == "$params.b is missing"
+	row.failures == []
+	row.inputs == [
+		{"name": "s.atts named by $params.b", "value": null, "locations": [], "outcome": "absent"},
+		{"name": "$params.b", "value": null, "locations": ["$params:"], "outcome": "absent"},
+	]
+	_later_key_row(line, {"ss": [{"atts": {"k": 1}}, {"atts": {"k": 1}}]}, {}) == row
+	unusable := _later_key_row(line, {"ss": []}, {"b": 5})
+	[unusable.cause, unusable.message] == ["unusable", "$params.b is 5, which isn't text"]
+	_later_key_row(line, {"ss": []}, {"b": null}).message == "$params.b is null"
+}
+
+test_a_later_lookup_whose_key_is_a_field_of_the_subject_fails_once_on_that_field_before_any_item if {
+	row := _later_key_row("every ss, if any, as s, s.atts named by b as att", {"ss": [], "b": 3}, {})
+	[row.cause, row.message, row.failures] == ["unusable", "b is 3, which isn't text", []]
+	row.inputs[1] == {"name": "b", "value": 3, "locations": ["/things/0/b"], "outcome": "unusable"}
+}
+
+test_a_later_lookup_whose_key_reads_the_first_alias_is_still_read_for_each_item if {
+	row := _later_key_row("every ss, if any, as s, $params.m named by s.k as att", {"ss": []}, {})
+	row.cause == "satisfied"
+}
+
+test_a_later_lookup_whose_key_reads_params_that_arent_an_object_fails_once_on_the_params_as_a_first_lookup_does if {
+	row := _later_key_row("every ss, if any, as s, s.atts named by $params.b as att", {"ss": []}, [1]) with data.ergo_unreadable as [{"name": "$params", "value": ["not an object"]}]
+	[row.cause, row.message, row.failures] == ["unusable", "$params is [1], which isn't an object", []]
+	row.inputs == [
+		{"name": "s.atts named by $params.b", "value": null, "locations": [], "outcome": "unusable"},
+		{"name": "$params.b", "value": null, "locations": ["$params:"], "outcome": "unusable"},
+	]
+}

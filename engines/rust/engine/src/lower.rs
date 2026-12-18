@@ -73,6 +73,7 @@ pub struct Scope {
     pending: BTreeSet<String>,
     subject: Option<String>,
     rooted: bool,
+    keys_from: Option<String>,
 }
 
 fn not_a_position(number: &str) -> Vec<String> {
@@ -298,6 +299,13 @@ impl Scope {
         self
     }
 
+    /// The same scope, where a key may read fields of the `for` alias
+    /// `alias`, like `named by f.k`.
+    pub fn with_keys_from(mut self, alias: &str) -> Scope {
+        self.keys_from = Some(alias.to_string());
+        self
+    }
+
     #[cfg(test)]
     pub fn parts(&self) -> &BTreeMap<String, PartDef> {
         &self.parts
@@ -367,12 +375,15 @@ impl Scope {
             )]);
         }
         if self.for_aliases.contains(name) || self.parents.contains_key(name) {
-            if names > 0 {
+            let mut steps = rest;
+            if self.keys_from.as_ref() == Some(name) {
+                steps.extend(position_step(&key.position)?);
+            } else if names > 0 {
                 return Err(refused());
             }
             return Ok(Step::Ref(Box::new(path::Path {
                 start: Start::Alias(name.clone()),
-                steps: rest,
+                steps,
             })));
         }
         if names > 0 {

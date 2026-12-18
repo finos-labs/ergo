@@ -410,6 +410,12 @@ impl Check {
                 })
                 .chain(
                     check
+                        .later
+                        .iter()
+                        .flat_map(|lookup| own(vec![&lookup.path], false)),
+                )
+                .chain(
+                    check
                         .sentences
                         .iter()
                         .flat_map(|sentence| sentence.check.read_refs()),
