@@ -739,6 +739,7 @@ fn unread_lookup(item: &Item, outer: &Ctx) -> (Input, Cause, bool) {
     let before = path::read(&before_key(item), outer);
     let state = match read.outcome {
         crate::path::Outcome::Found => crate::path::Outcome::Unusable,
+        crate::path::Outcome::NotAnObject => crate::path::Outcome::NotAnObject,
         _ if before_key_unfit(item, outer) => crate::path::Outcome::Unusable,
         crate::path::Outcome::Null
             if read.step_unreadable && before.outcome == crate::path::Outcome::Absent =>
@@ -2533,6 +2534,14 @@ fn alias_keys(lookup: &Item, alias: &str) -> Vec<Path> {
 fn lookup_fault(lookup: &Item, keys: Vec<Path>, ctx: &Ctx) -> (Cause, Vec<Input>, String) {
     let outer = outer_ctx(ctx);
     let (entry, cause, key_read) = unread_lookup(lookup, &outer);
+    let alias_unfit = keys.iter().find_map(|key| match &key.start {
+        Start::Alias(name) => ctx
+            .aliases
+            .get(name)
+            .filter(|at| !at.value.is_object())
+            .map(|at| super::message::isnt(name, at.value, "an object")),
+        _ => None,
+    });
     let mut inputs = vec![entry];
     for reference in path::step_refs(&lookup.path).into_iter().chain(keys) {
         let read = path::read(&reference, &outer);
@@ -2558,7 +2567,7 @@ fn lookup_fault(lookup: &Item, keys: Vec<Path>, ctx: &Ctx) -> (Cause, Vec<Input>
         missing: false,
     });
     let ran = super::run(&present, &outer);
-    let key_said = super::message::message(&present, &outer, &ran);
+    let key_said = alias_unfit.unwrap_or_else(|| super::message::message(&present, &outer, &ran));
     let key_flawed = inputs[1..]
         .iter()
         .any(|input| input.state != crate::path::Outcome::Found);
