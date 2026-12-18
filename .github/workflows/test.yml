@@ -48,7 +48,7 @@ jobs:
         run: |
           .github/docs-run_test.sh
           .github/docs-run-release_test.sh
-          .github/docs-run-release.sh OPA.md REFERENCE.md PRACTICES.md
+          .github/docs-run-release.sh OPA.md REFERENCE.md
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Check Ergo compiles where input is checked against a closed schema
@@ -350,7 +350,7 @@ jobs:
         run: |
           chmod +x "$RUNNER_TEMP/ergo-bin/ergo"
           .github/build-ergo.sh
-          ERGO_BIN="$RUNNER_TEMP/ergo-bin/ergo" .github/docs-run-release.sh CLI.md README.md
+          ERGO_BIN="$RUNNER_TEMP/ergo-bin/ergo" .github/docs-run-release.sh CLI.md README.md PRACTICES.md
       - name: Check the home page's ergo test output by running it
         run: |
           export ERGO_BIN="$RUNNER_TEMP/ergo-bin/ergo"
