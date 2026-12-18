@@ -922,13 +922,33 @@ fn a_parent_subjects_name_with_keys_after_it_reads_the_key_from_the_parent() {
 }
 
 #[test]
-fn a_from_line_key_of_a_subjects_name_and_two_keys_is_written_wrong() {
+fn a_from_line_key_reads_an_ancestor_by_its_name_and_any_other_name_is_an_unknown_alias() {
+    let ancestors = ["pr".to_string()];
+    let from_pr = |steps: Vec<Step>| {
+        Step::Field(Box::new(path::Path {
+            start: Start::Alias("pr".into()),
+            steps,
+        }))
+    };
     assert_eq!(
-        keyed_steps(&path("pr.tests named by pr.a.b")),
-        Err(vec![
-            "named by pr.a.b: a key of more than one name isn't supported yet, unless it starts at $params or $input".to_string()
-        ])
+        keyed_steps(&path("pr.tests named by pr.a.b"), &ancestors),
+        Ok(vec![key("tests"), from_pr(vec![key("a"), key("b")])])
     );
+    assert_eq!(
+        keyed_steps(&path("pr.tests named by pr.a"), &ancestors),
+        Ok(vec![key("tests"), from_pr(vec![key("a")])])
+    );
+    for text in [
+        "obj named by cfg.k.z",
+        "obj named by cfg.k",
+        "obj named by cfg",
+    ] {
+        assert_eq!(
+            keyed_steps(&path(text), &[]),
+            Err(vec!["unknown alias cfg".to_string()]),
+            "{text}"
+        );
+    }
 }
 
 fn from_line_problems(name: &str, line: &str) -> BTreeSet<String> {
