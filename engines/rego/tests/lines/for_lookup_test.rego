@@ -93,6 +93,13 @@ test_a_later_lookup_read_whose_key_in_the_alias_and_the_path_before_it_both_fail
 	ergo._lookup_read({}, _refs_by_f_k).cause == "unusable" with input as _with_f({"refs": "s"})
 }
 
+test_a_later_lookup_read_whose_root_key_fails_through_an_alias_that_isnt_an_object_fails_as_the_key_does_as_an_assert_line_does if {
+	path := ergo._s_written_check({"for": "every findings as f, f.refs named by $input.which as r", "assert": "r.v is 1"}).later.path
+	ergo._lookup_read({}, path).cause == "unusable" with input as _with_f("s") with data.ergo_document as {"which": {}}
+	ergo._lookup_read({}, path).cause == "absent" with input as _with_f("s") with data.ergo_document as {}
+	ergo._lookup_read({}, path).cause == "not_an_object" with input as _with_f("s") with data.ergo_document as {"which": "a"}
+}
+
 test_a_later_lookup_read_whose_key_is_a_longer_path_of_the_alias_fails_as_that_path_does if {
 	path := ["$$params", "limits", {"named_by": "f", "steps": ["s", "z"]}]
 	ergo._lookup_read({}, path).cause == "null" with input as _with_f({"s": null}) with data.ergo_params as {"limits": {"a": 1}}
