@@ -3709,5 +3709,2818 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a part's alias and a key after it, after named by in the whose of a count or a for line, is read once before any item, so it fails on an empty list too",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id",
+          "has": {
+            "kp": "cfg"
+          }
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "count": "count of xs whose v equals m named by kp.k is 0",
+            "exists": "count of xs whose m named by kp.k exists is 0",
+            "for": {
+              "for": "every xs whose v equals m named by kp.k, if any, as x",
+              "assert": "x is an object"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails every check as absent when cfg has no k, with xs empty",
+        "rules": [
+          "tally.whose",
+          "for.roots.phrases",
+          "sentence.path.dynamic.first",
+          "sentence.path.dynamic",
+          "sentence.path.part"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "cfg": {},
+              "xs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of xs whose v equals m named by kp.k",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/cfg"
+                    ],
+                    "name": "kp.k",
+                    "outcome": "absent",
+                    "part": {
+                      "id": null,
+                      "name": "kp"
+                    },
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/count"
+                ],
+                "message": "kp.k is missing",
+                "name": "count of xs whose v equals m named by kp.k is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of xs whose v equals m named by kp.k",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/cfg"
+                ],
+                "name": "kp.k",
+                "outcome": "absent",
+                "part": {
+                  "id": null,
+                  "name": "kp"
+                },
+                "value": null
+              }
+            ],
+            "message": "kp.k is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "exists",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of xs whose m named by kp.k exists",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/cfg"
+                    ],
+                    "name": "kp.k",
+                    "outcome": "absent",
+                    "part": {
+                      "id": null,
+                      "name": "kp"
+                    },
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/exists"
+                ],
+                "message": "kp.k is missing",
+                "name": "count of xs whose m named by kp.k exists is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of xs whose m named by kp.k exists",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/cfg"
+                ],
+                "name": "kp.k",
+                "outcome": "absent",
+                "part": {
+                  "id": null,
+                  "name": "kp"
+                },
+                "value": null
+              }
+            ],
+            "message": "kp.k is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "for",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "xs[]",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "kp.k is missing",
+                "name": "xs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "kp.k is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails every check as null when cfg.k is null, with xs empty",
+        "rules": [
+          "tally.whose",
+          "for.roots.phrases",
+          "sentence.path.dynamic.first",
+          "sentence.path.dynamic",
+          "sentence.path.part"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "cfg": {
+                "k": null
+              },
+              "xs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of xs whose v equals m named by kp.k",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/cfg/k"
+                    ],
+                    "name": "kp.k",
+                    "outcome": "null",
+                    "part": {
+                      "id": null,
+                      "name": "kp"
+                    },
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/count"
+                ],
+                "message": "kp.k is null",
+                "name": "count of xs whose v equals m named by kp.k is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of xs whose v equals m named by kp.k",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/cfg/k"
+                ],
+                "name": "kp.k",
+                "outcome": "null",
+                "part": {
+                  "id": null,
+                  "name": "kp"
+                },
+                "value": null
+              }
+            ],
+            "message": "kp.k is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "exists",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of xs whose m named by kp.k exists",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/cfg/k"
+                    ],
+                    "name": "kp.k",
+                    "outcome": "null",
+                    "part": {
+                      "id": null,
+                      "name": "kp"
+                    },
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/exists"
+                ],
+                "message": "kp.k is null",
+                "name": "count of xs whose m named by kp.k exists is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of xs whose m named by kp.k exists",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/cfg/k"
+                ],
+                "name": "kp.k",
+                "outcome": "null",
+                "part": {
+                  "id": null,
+                  "name": "kp"
+                },
+                "value": null
+              }
+            ],
+            "message": "kp.k is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "for",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "xs[]",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "kp.k is null",
+                "name": "xs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "kp.k is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails every check as null, and names the part, when cfg is null, with xs empty",
+        "rules": [
+          "tally.whose",
+          "for.roots.phrases",
+          "sentence.path.dynamic.first",
+          "sentence.path.dynamic",
+          "sentence.path.part"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "cfg": null,
+              "xs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of xs whose v equals m named by kp.k",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/cfg"
+                    ],
+                    "name": "kp.k",
+                    "outcome": "null",
+                    "part": {
+                      "id": null,
+                      "name": "kp"
+                    },
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/count"
+                ],
+                "message": "kp is null",
+                "name": "count of xs whose v equals m named by kp.k is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of xs whose v equals m named by kp.k",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/cfg"
+                ],
+                "name": "kp.k",
+                "outcome": "null",
+                "part": {
+                  "id": null,
+                  "name": "kp"
+                },
+                "value": null
+              }
+            ],
+            "message": "kp is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "exists",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of xs whose m named by kp.k exists",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/cfg"
+                    ],
+                    "name": "kp.k",
+                    "outcome": "null",
+                    "part": {
+                      "id": null,
+                      "name": "kp"
+                    },
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/exists"
+                ],
+                "message": "kp is null",
+                "name": "count of xs whose m named by kp.k exists is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of xs whose m named by kp.k exists",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/cfg"
+                ],
+                "name": "kp.k",
+                "outcome": "null",
+                "part": {
+                  "id": null,
+                  "name": "kp"
+                },
+                "value": null
+              }
+            ],
+            "message": "kp is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "for",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "xs[]",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "kp is null",
+                "name": "xs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "kp is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails every check as unusable when cfg.k isn't text, with xs empty",
+        "rules": [
+          "tally.whose",
+          "for.roots.phrases",
+          "sentence.path.dynamic.first",
+          "sentence.path.dynamic",
+          "sentence.path.part"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "cfg": {
+                "k": [
+                  "a"
+                ]
+              },
+              "xs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of xs whose v equals m named by kp.k",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/cfg/k"
+                    ],
+                    "name": "kp.k",
+                    "outcome": "unusable",
+                    "part": {
+                      "id": null,
+                      "name": "kp"
+                    },
+                    "value": [
+                      "a"
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/count"
+                ],
+                "message": "kp.k is [\"a\"], which isn't text",
+                "name": "count of xs whose v equals m named by kp.k is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of xs whose v equals m named by kp.k",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/cfg/k"
+                ],
+                "name": "kp.k",
+                "outcome": "unusable",
+                "part": {
+                  "id": null,
+                  "name": "kp"
+                },
+                "value": [
+                  "a"
+                ]
+              }
+            ],
+            "message": "kp.k is [\"a\"], which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "exists",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of xs whose m named by kp.k exists",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/cfg/k"
+                    ],
+                    "name": "kp.k",
+                    "outcome": "unusable",
+                    "part": {
+                      "id": null,
+                      "name": "kp"
+                    },
+                    "value": [
+                      "a"
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/exists"
+                ],
+                "message": "kp.k is [\"a\"], which isn't text",
+                "name": "count of xs whose m named by kp.k exists is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of xs whose m named by kp.k exists",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/cfg/k"
+                ],
+                "name": "kp.k",
+                "outcome": "unusable",
+                "part": {
+                  "id": null,
+                  "name": "kp"
+                },
+                "value": [
+                  "a"
+                ]
+              }
+            ],
+            "message": "kp.k is [\"a\"], which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "for",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "xs[]",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "kp.k is [\"a\"], which isn't text",
+                "name": "xs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "kp.k is [\"a\"], which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "passes every check when cfg.k is text and xs is empty",
+        "rules": [
+          "tally.whose",
+          "for.roots.phrases",
+          "sentence.path.dynamic.first",
+          "sentence.path.dynamic",
+          "sentence.path.part"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "cfg": {
+                "k": "a"
+              },
+              "xs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "count",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of xs whose v equals m named by kp.k",
+                "value": 0
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/cfg/k"
+                ],
+                "name": "kp.k",
+                "part": {
+                  "id": null,
+                  "name": "kp"
+                },
+                "value": "a"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "exists",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of xs whose m named by kp.k exists",
+                "value": 0
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/cfg/k"
+                ],
+                "name": "kp.k",
+                "part": {
+                  "id": null,
+                  "name": "kp"
+                },
+                "value": "a"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "for",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a parent's name and keys after it, after named by in the whose of a count or a for line, is read once before any item, so it fails on an empty list too",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        },
+        "art": {
+          "from": "every build.arts",
+          "identified_by": "name"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "art",
+          "checks": {
+            "count": "count of xs whose v equals m named by build.cfg.k is 0",
+            "exists": "count of xs whose m named by build.cfg.k exists is 0",
+            "for": {
+              "for": "every xs whose v equals m named by build.cfg.k, if any, as x",
+              "assert": "x is an object"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails every check as absent when the build has no cfg, with xs empty",
+        "rules": [
+          "tally.whose",
+          "for.roots.phrases",
+          "sentence.path.dynamic.first",
+          "sentence.path.dynamic"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "arts": [
+                {
+                  "name": "a1",
+                  "xs": []
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of xs whose v equals m named by build.cfg.k",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/count"
+                ],
+                "message": "build.cfg.k is missing",
+                "name": "count of xs whose v equals m named by build.cfg.k is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of xs whose v equals m named by build.cfg.k",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "build.cfg.k is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "a1",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "exists",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of xs whose m named by build.cfg.k exists",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/exists"
+                ],
+                "message": "build.cfg.k is missing",
+                "name": "count of xs whose m named by build.cfg.k exists is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of xs whose m named by build.cfg.k exists",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "build.cfg.k is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "a1",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "for",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "xs[]",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "build.cfg.k is missing",
+                "name": "xs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "build.cfg.k is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "a1",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails every check as absent when the build's cfg has no k, with xs empty",
+        "rules": [
+          "tally.whose",
+          "for.roots.phrases",
+          "sentence.path.dynamic.first",
+          "sentence.path.dynamic"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "cfg": {},
+              "arts": [
+                {
+                  "name": "a1",
+                  "xs": []
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of xs whose v equals m named by build.cfg.k",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/count"
+                ],
+                "message": "build.cfg.k is missing",
+                "name": "count of xs whose v equals m named by build.cfg.k is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of xs whose v equals m named by build.cfg.k",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "build.cfg.k is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "a1",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "exists",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of xs whose m named by build.cfg.k exists",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/exists"
+                ],
+                "message": "build.cfg.k is missing",
+                "name": "count of xs whose m named by build.cfg.k exists is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of xs whose m named by build.cfg.k exists",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "build.cfg.k is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "a1",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "for",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "xs[]",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "build.cfg.k is missing",
+                "name": "xs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "build.cfg.k is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "a1",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails every check as null, and names build.cfg, when the build's cfg is null, with xs empty",
+        "rules": [
+          "tally.whose",
+          "for.roots.phrases",
+          "sentence.path.dynamic.first",
+          "sentence.path.dynamic"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "cfg": null,
+              "arts": [
+                {
+                  "name": "a1",
+                  "xs": []
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of xs whose v equals m named by build.cfg.k",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/count"
+                ],
+                "message": "build.cfg is null",
+                "name": "count of xs whose v equals m named by build.cfg.k is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of xs whose v equals m named by build.cfg.k",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "build.cfg is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "a1",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "exists",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of xs whose m named by build.cfg.k exists",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/exists"
+                ],
+                "message": "build.cfg is null",
+                "name": "count of xs whose m named by build.cfg.k exists is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of xs whose m named by build.cfg.k exists",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "build.cfg is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "a1",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "for",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "xs[]",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "build.cfg is null",
+                "name": "xs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "build.cfg is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "a1",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          }
+        ]
+      },
+      {
+        "description": "passes every check when build.cfg.k is text and xs is empty",
+        "rules": [
+          "tally.whose",
+          "for.roots.phrases",
+          "sentence.path.dynamic.first",
+          "sentence.path.dynamic"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "cfg": {
+                "k": "a"
+              },
+              "arts": [
+                {
+                  "name": "a1",
+                  "xs": []
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "count",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of xs whose v equals m named by build.cfg.k",
+                "value": 0
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "a1",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "exists",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of xs whose m named by build.cfg.k exists",
+                "value": 0
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "a1",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "for",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "a1",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "an alias of a for line and a key after it, after named by in the whose of a count under that line, is read once for the line's item, before any item of the counted list, so it fails on an empty list too",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "count": {
+              "for": "every ys as y",
+              "assert": "count of xs whose v equals m named by y.k is 0"
+            },
+            "exists": {
+              "for": "every ys as y",
+              "assert": "count of xs whose m named by y.k exists is 0"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails every check as absent when the item of ys has no k, with xs empty",
+        "rules": [
+          "tally.whose",
+          "for.roots.phrases",
+          "sentence.path.dynamic.first",
+          "sentence.path.dynamic",
+          "for.roots"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "ys": [
+                {}
+              ],
+              "xs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [],
+                        "name": "count of xs whose v equals m named by y.k",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/ys/0"
+                    ],
+                    "message": "y.k is missing",
+                    "name": "item 1 of ys",
+                    "value": {}
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/count/assert"
+                ],
+                "message": "",
+                "name": "count of xs whose v equals m named by y.k is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  {}
+                ]
+              }
+            ],
+            "message": "item 1 of ys: y.k is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "exists",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [],
+                        "name": "count of xs whose m named by y.k exists",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/ys/0"
+                    ],
+                    "message": "y.k is missing",
+                    "name": "item 1 of ys",
+                    "value": {}
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/exists/assert"
+                ],
+                "message": "",
+                "name": "count of xs whose m named by y.k exists is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  {}
+                ]
+              }
+            ],
+            "message": "item 1 of ys: y.k is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "passes every check when the item's k is text and xs is empty",
+        "rules": [
+          "tally.whose",
+          "for.roots.phrases",
+          "sentence.path.dynamic.first",
+          "sentence.path.dynamic",
+          "for.roots"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "ys": [
+                {
+                  "k": "a"
+                }
+              ],
+              "xs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "count",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/ys/0"
+                ],
+                "name": "ys[]",
+                "value": [
+                  {
+                    "k": "a"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "exists",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/ys/0"
+                ],
+                "name": "ys[]",
+                "value": [
+                  {
+                    "k": "a"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a part's alias and a key after it, after named by in the whose of a sum of a field, is read once before any item, so it fails on an empty list too",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id",
+          "has": {
+            "kp": "cfg"
+          }
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "sum": "sum of n of xs whose v equals m named by kp.k is 0"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails the check as absent when cfg has no k, with xs empty",
+        "rules": [
+          "tally.whose",
+          "for.roots.phrases",
+          "sentence.path.dynamic.first",
+          "sentence.path.dynamic",
+          "sentence.path.part"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "cfg": {},
+              "xs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "sum",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "sum of n of xs whose v equals m named by kp.k",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/cfg"
+                    ],
+                    "name": "kp.k",
+                    "outcome": "absent",
+                    "part": {
+                      "id": null,
+                      "name": "kp"
+                    },
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/sum"
+                ],
+                "message": "kp.k is missing",
+                "name": "sum of n of xs whose v equals m named by kp.k is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "sum of n of xs whose v equals m named by kp.k",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "n of xs whose v equals m named by kp.k",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/cfg"
+                ],
+                "name": "kp.k",
+                "outcome": "absent",
+                "part": {
+                  "id": null,
+                  "name": "kp"
+                },
+                "value": null
+              }
+            ],
+            "message": "kp.k is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails the check as null when cfg.k is null, with xs empty",
+        "rules": [
+          "tally.whose",
+          "for.roots.phrases",
+          "sentence.path.dynamic.first",
+          "sentence.path.dynamic",
+          "sentence.path.part"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "cfg": {
+                "k": null
+              },
+              "xs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "sum",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "sum of n of xs whose v equals m named by kp.k",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/cfg/k"
+                    ],
+                    "name": "kp.k",
+                    "outcome": "null",
+                    "part": {
+                      "id": null,
+                      "name": "kp"
+                    },
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/sum"
+                ],
+                "message": "kp.k is null",
+                "name": "sum of n of xs whose v equals m named by kp.k is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "sum of n of xs whose v equals m named by kp.k",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "n of xs whose v equals m named by kp.k",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/cfg/k"
+                ],
+                "name": "kp.k",
+                "outcome": "null",
+                "part": {
+                  "id": null,
+                  "name": "kp"
+                },
+                "value": null
+              }
+            ],
+            "message": "kp.k is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails the check as null, and names the part, when cfg is null, with xs empty",
+        "rules": [
+          "tally.whose",
+          "for.roots.phrases",
+          "sentence.path.dynamic.first",
+          "sentence.path.dynamic",
+          "sentence.path.part"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "cfg": null,
+              "xs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "sum",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "sum of n of xs whose v equals m named by kp.k",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/cfg"
+                    ],
+                    "name": "kp.k",
+                    "outcome": "null",
+                    "part": {
+                      "id": null,
+                      "name": "kp"
+                    },
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/sum"
+                ],
+                "message": "kp is null",
+                "name": "sum of n of xs whose v equals m named by kp.k is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "sum of n of xs whose v equals m named by kp.k",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "n of xs whose v equals m named by kp.k",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/cfg"
+                ],
+                "name": "kp.k",
+                "outcome": "null",
+                "part": {
+                  "id": null,
+                  "name": "kp"
+                },
+                "value": null
+              }
+            ],
+            "message": "kp is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails the check as unusable when cfg.k isn't text, with xs empty",
+        "rules": [
+          "tally.whose",
+          "for.roots.phrases",
+          "sentence.path.dynamic.first",
+          "sentence.path.dynamic",
+          "sentence.path.part"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "cfg": {
+                "k": [
+                  "a"
+                ]
+              },
+              "xs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "sum",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "sum of n of xs whose v equals m named by kp.k",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/cfg/k"
+                    ],
+                    "name": "kp.k",
+                    "outcome": "unusable",
+                    "part": {
+                      "id": null,
+                      "name": "kp"
+                    },
+                    "value": [
+                      "a"
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/sum"
+                ],
+                "message": "kp.k is [\"a\"], which isn't text",
+                "name": "sum of n of xs whose v equals m named by kp.k is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "sum of n of xs whose v equals m named by kp.k",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "n of xs whose v equals m named by kp.k",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/cfg/k"
+                ],
+                "name": "kp.k",
+                "outcome": "unusable",
+                "part": {
+                  "id": null,
+                  "name": "kp"
+                },
+                "value": [
+                  "a"
+                ]
+              }
+            ],
+            "message": "kp.k is [\"a\"], which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "passes the check when cfg.k is text and xs is empty",
+        "rules": [
+          "tally.whose",
+          "for.roots.phrases",
+          "sentence.path.dynamic.first",
+          "sentence.path.dynamic",
+          "sentence.path.part"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "cfg": {
+                "k": "a"
+              },
+              "xs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "sum",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "sum of n of xs whose v equals m named by kp.k",
+                "value": 0
+              },
+              {
+                "locations": [],
+                "name": "n of xs whose v equals m named by kp.k",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/cfg/k"
+                ],
+                "name": "kp.k",
+                "part": {
+                  "id": null,
+                  "name": "kp"
+                },
+                "value": "a"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a parent's name and keys after it, after named by in the whose of a sum of a field, is read once before any item, so it fails on an empty list too",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        },
+        "art": {
+          "from": "every build.arts",
+          "identified_by": "name"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "art",
+          "checks": {
+            "sum": "sum of n of xs whose v equals m named by build.cfg.k is 0"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails the check as absent when the build has no cfg, with xs empty",
+        "rules": [
+          "tally.whose",
+          "for.roots.phrases",
+          "sentence.path.dynamic.first",
+          "sentence.path.dynamic"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "arts": [
+                {
+                  "name": "a1",
+                  "xs": []
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "sum",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "sum of n of xs whose v equals m named by build.cfg.k",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/sum"
+                ],
+                "message": "build.cfg.k is missing",
+                "name": "sum of n of xs whose v equals m named by build.cfg.k is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "sum of n of xs whose v equals m named by build.cfg.k",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "n of xs whose v equals m named by build.cfg.k",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "build.cfg.k is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "a1",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails the check as absent when the build's cfg has no k, with xs empty",
+        "rules": [
+          "tally.whose",
+          "for.roots.phrases",
+          "sentence.path.dynamic.first",
+          "sentence.path.dynamic"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "cfg": {},
+              "arts": [
+                {
+                  "name": "a1",
+                  "xs": []
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "sum",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "sum of n of xs whose v equals m named by build.cfg.k",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/sum"
+                ],
+                "message": "build.cfg.k is missing",
+                "name": "sum of n of xs whose v equals m named by build.cfg.k is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "sum of n of xs whose v equals m named by build.cfg.k",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "n of xs whose v equals m named by build.cfg.k",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "build.cfg.k is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "a1",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails the check as null, and names build.cfg, when the build's cfg is null, with xs empty",
+        "rules": [
+          "tally.whose",
+          "for.roots.phrases",
+          "sentence.path.dynamic.first",
+          "sentence.path.dynamic"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "cfg": null,
+              "arts": [
+                {
+                  "name": "a1",
+                  "xs": []
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "sum",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "sum of n of xs whose v equals m named by build.cfg.k",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/sum"
+                ],
+                "message": "build.cfg is null",
+                "name": "sum of n of xs whose v equals m named by build.cfg.k is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "sum of n of xs whose v equals m named by build.cfg.k",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "n of xs whose v equals m named by build.cfg.k",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "build.cfg is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "a1",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          }
+        ]
+      },
+      {
+        "description": "passes the check when build.cfg.k is text and xs is empty",
+        "rules": [
+          "tally.whose",
+          "for.roots.phrases",
+          "sentence.path.dynamic.first",
+          "sentence.path.dynamic"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "cfg": {
+                "k": "a"
+              },
+              "arts": [
+                {
+                  "name": "a1",
+                  "xs": []
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "sum",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "sum of n of xs whose v equals m named by build.cfg.k",
+                "value": 0
+              },
+              {
+                "locations": [],
+                "name": "n of xs whose v equals m named by build.cfg.k",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "a1",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "an alias of a for line and a key after it, after named by in the whose of a sum of a field under that line, is read once for the line's item, before any item of the counted list, so it fails on an empty list too",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "sum": {
+              "for": "every ys as y",
+              "assert": "sum of n of xs whose v equals m named by y.k is 0"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails the check as absent when the item of ys has no k, with xs empty",
+        "rules": [
+          "tally.whose",
+          "for.roots.phrases",
+          "sentence.path.dynamic.first",
+          "sentence.path.dynamic",
+          "for.roots"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "ys": [
+                {}
+              ],
+              "xs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "sum",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [],
+                        "name": "sum of n of xs whose v equals m named by y.k",
+                        "value": null
+                      },
+                      {
+                        "locations": [],
+                        "name": "n of xs whose v equals m named by y.k",
+                        "outcome": "usable",
+                        "value": []
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/ys/0"
+                    ],
+                    "message": "y.k is missing",
+                    "name": "item 1 of ys",
+                    "value": {}
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "xs[]",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/sum/assert"
+                ],
+                "message": "",
+                "name": "sum of n of xs whose v equals m named by y.k is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  {}
+                ]
+              }
+            ],
+            "message": "item 1 of ys: y.k is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "passes the check when the item's k is text and xs is empty",
+        "rules": [
+          "tally.whose",
+          "for.roots.phrases",
+          "sentence.path.dynamic.first",
+          "sentence.path.dynamic",
+          "for.roots"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "ys": [
+                {
+                  "k": "a"
+                }
+              ],
+              "xs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "sum",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/things/0/ys/0"
+                ],
+                "name": "ys[]",
+                "value": [
+                  {
+                    "k": "a"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a part whose path has a named by key, read through named by its alias and a key after it, is written wrong for now",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id",
+          "has": {
+            "pc": "conf named by $params.s"
+          }
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "plain": "m named by pc.k is 1"
+          }
+        }
+      }
+    },
+    "params": {
+      "s": "e1"
+    },
+    "cases": [
+      {
+        "description": "is written wrong, with the key as written, though the part reads fine",
+        "rules": [
+          "sentence.path.part",
+          "parts.path"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "conf": {
+                "e1": {
+                  "k": "a"
+                }
+              },
+              "m": {
+                "a": 1
+              },
+              "xs": [
+                {
+                  "m": {
+                    "a": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.plain",
+                "value": [
+                  "\"named by pc.k\" reads a part, which isn't supported yet"
+                ]
+              }
+            ],
+            "message": "checks.plain: \"named by pc.k\" reads a part, which isn't supported yet",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

@@ -471,9 +471,6 @@ named_by_key / a field named by a key that is a path of two names reads the subj
 named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as unusable when cfg.k isn't text
 named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as value, and says the key, when the field the key names holds another value
 named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / passes when the field the key names is the value, and the subject's own k stays unread
-named_by_key / a key from $params that is a boolean, after named by (key $params.a.b: not text) / fails as unusable in an every, a count, a followed by piece, brackets and a for line
-named_by_key / a key from $params that is a list, after named by (key $params.a.b: not text) / fails as unusable in an every, a count, a followed by piece, brackets and a for line
-named_by_key / a key from $params that is an object, after named by (key $params.a.b: not text) / fails as unusable in an every, a count, a followed by piece, brackets and a for line
 named_by_key / a key from $params that is null, after named by (key $params.a.b: first name null) / fails as null in an every, a count, a followed by piece, brackets and a for line
 named_by_key / a key from $params that is null, after named by (key $params.a.b: last name null) / fails as null in an every, a count, a followed by piece, brackets and a for line
 named_by_key / a key from $params that is text, after named by (key $params.a.b: first name is text) / fails as unusable in an every, a count, a followed by piece, brackets and a for line
@@ -523,19 +520,9 @@ sentences / a for alias that holds anything but a string, after named by / fails
 sentences / a for alias's field read through the item's own key in the whose of a one-line every under the for line reads the key from each item, not from the subject / passes when each test's key names a list in y.m that holds its v, though the subject has no key
 sentences / a for line item that reads a null before a named by field / fails as null whatever the field holds, and failed_items names the null, as the item does without the field, whether it reads the first alias or not
 sentences / a for line whose check reads a path with named by a field of the subject / lists the whole path and the field among the row's inputs, sorted by name, and after the path in each failed assertion
-sentences / a key from $input that isn't a string, after named by / a boolean key fails as unusable
-sentences / a key from $input that isn't a string, after named by / a key of 0 fails as unusable and never reads a list position
-sentences / a key from $input that isn't a string, after named by / a key of 1.0 fails as unusable and never reads a list position
-sentences / a key from $input that isn't a string, after named by / a list key fails as unusable
 sentences / a key from $input that isn't a string, after named by / a missing key fails as absent
 sentences / a key from $input that isn't a string, after named by / a null key fails as null
-sentences / a key from $input that isn't a string, after named by / a number key fails as unusable and never reads a list position, so m with [5, 1] and k 1 fails and doesn't read 1
-sentences / a key from $input that isn't a string, after named by / an object key fails as unusable
-sentences / a key from $params that is a boolean, after named by / fails as unusable in an every, a count, a followed by piece, brackets and a for line
-sentences / a key from $params that is a list, after named by / fails as unusable in an every, a count, a followed by piece, brackets and a for line
-sentences / a key from $params that is an object, after named by / fails as unusable in an every, a count, a followed by piece, brackets and a for line
 sentences / a key from $params that is null, after named by / fails as null in an every, a count, a followed by piece, brackets and a for line
-sentences / a key from $params that isn't a string, after named by / a number, a boolean, an object or a list fails as unusable, null as null and a missing key as absent, in a comparison, an every, a count, a followed by piece, brackets and a for line, and a number never reads a list position, so m named by $params.k1 with m [5, 1] fails and doesn't read 1; a string key reads an object and fails as unusable on a list
 sentences / a key from the subject that can't be read, in a relative clause / names the key when it can't be read, alone when the param is missing the same way, the param too when the key is null, and the list as well when it isn't a list
 sentences / a key the params don't have, after named by / fails as absent in an every, a count, a followed by piece, brackets and a for line
 sentences / a list of the params on the right of every with many items that can't be read / joins the first three with ; and says how many more

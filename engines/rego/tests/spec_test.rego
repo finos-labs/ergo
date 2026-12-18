@@ -264,6 +264,15 @@ known_differences := {
 	"row_parts / a count whose reads a null root through a key the item holds at key.z, a path of two names, says the root once on the assertion and each item that can't give the key as an entry / the root is null, one item has no key.z and one has a null key",
 	"named_by_key_b / $refs list the path before named by, with its whole value (key k.z: one more name, z, after k) / lists the path before named by with its whole value, where it was read, and the rows don't change",
 	"named_by_key_b / a key of more than one name from a field of the subject, on a for line (key cfg.key.z: one more name, z, after cfg.key) / fails as value for the item that isn't 5, and names it",
+	"named_by_key_c / a parent's name and keys after it, after named by in the whose of a sum of a field, is read once before any item, so it fails on an empty list too / fails the check as absent when the build has no cfg, with xs empty",
+	"named_by_key_c / a parent's name and keys after it, after named by in the whose of a sum of a field, is read once before any item, so it fails on an empty list too / fails the check as absent when the build's cfg has no k, with xs empty",
+	"named_by_key_c / a parent's name and keys after it, after named by in the whose of a sum of a field, is read once before any item, so it fails on an empty list too / fails the check as null, and names build.cfg, when the build's cfg is null, with xs empty",
+	"named_by_key_c / a part's alias and a key after it, after named by in the whose of a sum of a field, is read once before any item, so it fails on an empty list too / fails the check as absent when cfg has no k, with xs empty",
+	"named_by_key_c / a part's alias and a key after it, after named by in the whose of a sum of a field, is read once before any item, so it fails on an empty list too / fails the check as null when cfg.k is null, with xs empty",
+	"named_by_key_c / a part's alias and a key after it, after named by in the whose of a sum of a field, is read once before any item, so it fails on an empty list too / fails the check as null, and names the part, when cfg is null, with xs empty",
+	"named_by_key_c / a part's alias and a key after it, after named by in the whose of a sum of a field, is read once before any item, so it fails on an empty list too / fails the check as unusable when cfg.k isn't text, with xs empty",
+	"named_by_key_c / a part's alias and a key after it, after named by in the whose of a sum of a field, is read once before any item, so it fails on an empty list too / passes the check when cfg.k is text and xs is empty",
+	"named_by_key_c / an alias of a for line and a key after it, after named by in the whose of a sum of a field under that line, is read once for the line's item, before any item of the counted list, so it fails on an empty list too / fails the check as absent when the item of ys has no k, with xs empty",
 	"parts / a part whose named by key starts at a field of the subject is written wrong with more than one key after it too / fails $well_formed, because a part's key starts at $params or $input, though cfg names a key whose k and z hold 1",
 }
 
