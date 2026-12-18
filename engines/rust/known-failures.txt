@@ -478,6 +478,10 @@ named_by_key / a key from $params that is null, after named by (key $params.a.b:
 named_by_key / a key from $params that is null, after named by (key $params.a.b: last name null) / fails as null in an every, a count, a followed by piece, brackets and a for line
 named_by_key / a key from $params that is text, after named by (key $params.a.b: first name is text) / fails as unusable in an every, a count, a followed by piece, brackets and a for line
 named_by_key / a key of more than one name from a field of the subject, on a for line / fails as value for the item that isn't 5, and names it
+named_by_key / a key of more than one name from the subject's name inside a whose / fails as absent, once, when pr has no a
+named_by_key / a key of more than one name from the subject's name inside a whose / fails as unusable, once, when pr.a.b isn't text
+named_by_key / a key of more than one name from the subject's name inside a whose / fails as value, with the count, when two tests equal the entry
+named_by_key / a key of more than one name from the subject's name inside a whose / reads pr.a.b once, as the key, and counts the tests whose v equals the entry it names
 named_by_key / a key the params don't have, after named by (key $params.a.b: first name missing) / fails as absent in an every, a count, a followed by piece, brackets and a for line
 named_by_key / a key the params don't have, after named by (key $params.a.b: last name missing) / fails as absent in an every, a count, a followed by piece, brackets and a for line
 named_by_key / the subject's name and one key in the path of a count of on the left of a whose read the subject's field, in a check, a for item and after and whose / passes every check when the thing's k names the m of one w
@@ -487,6 +491,11 @@ named_by_key_b / a count whose whose reads a root outside the item through a key
 named_by_key_b / a count whose whose reads a root outside the item through a key the item holds says each item's own problems after the root, and stops after three problems (key key.z: one more name, z, after key) / the root is null and the item's key.z and field print with a semicolon and a comma
 named_by_key_b / a count whose whose reads a root outside the item through a key the item holds says each item's own problems after the root, and stops after three problems (key key.z: one more name, z, after key, which is missing, null or not an object) / the root is 3 and four items each have a problem, so the last one is counted
 named_by_key_b / a key of more than one name from a field of the subject, on a for line (key cfg.key.z: one more name, z, after cfg.key) / fails as value for the item that isn't 5, and names it
+named_by_key_b / a key of more than one name from the subject's name inside a whose (key pr.a.b.z: one more name, z, after pr.a.b) / fails as absent, once, when pr has no a
+named_by_key_b / a key of more than one name from the subject's name inside a whose (key pr.a.b.z: one more name, z, after pr.a.b) / fails as unusable, once, when pr.a.b.z isn't text
+named_by_key_b / a key of more than one name from the subject's name inside a whose (key pr.a.b.z: one more name, z, after pr.a.b) / fails as value, with the count, when two tests equal the entry
+named_by_key_b / a key of more than one name from the subject's name inside a whose (key pr.a.b.z: one more name, z, after pr.a.b) / reads pr.a.b.z once, as the key, and counts the tests whose v equals the entry it names
+named_by_key_b / a key of more than one name from the subject's name inside a whose (key pr.a.b.z: one more name, z, after pr.a.b, which is missing, null or not an object) / fails as unusable, once, when pr.a.b isn't text
 named_by_key_b / a named by on the right of every that can't be read (key k.z: one more name, z, after k) / names the key that is null, as the plain check does, when m is null too
 named_by_key_b / a named by on the right of every that can't be read (key k.z: one more name, z, after k, which is missing, null or not an object) / names the key that is null, as the plain check does, when m is null too
 parts / a count of or sum of a parent's part on the right side of a whose, alone and in a plus / counts the parent's part, not the parent's field of the same name, so a part with too many items fails
