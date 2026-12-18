@@ -144,6 +144,10 @@ _m_key_stated(subj, step, cause) := _fk_stop_text(step, stop.at) if {
 	_field_step(step)
 	is_object(subj)
 	stop := _fk_stop(_fb(subj, step), step)
+} else := _fk_stop_text(_ns_field(step), stop.at) if {
+	cause == "null"
+	_name_path_step(step)
+	stop := _fk_stop(_ns_names, _ns_field(step))
 } else := _m_key_name_where(step, cause)
 
 _m_key_name_where(step, "null") := _m_key_name_where_null(step)
@@ -162,9 +166,13 @@ _null_stop_before(subj, p, i) if {
 _m_key_state(_, step) := _ref_state(step.ref) if _is_ref(step)
 
 _m_key_state(_, step) := "null" if {
-	is_object(step)
-	object.keys(step) == {"named_by"}
-	input["ergo/names"][step.named_by] == null
+	_name_step(step)
+	_ns_state(step) == "null"
+}
+
+_m_key_state(_, step) := "absent" if {
+	_name_path_step(step)
+	_ns_state(step) == "absent"
 }
 
 _m_key_state(subj, step) := s if {
@@ -176,7 +184,7 @@ _m_key_state(subj, step) := s if {
 
 _m_key_name(step) := _ref_name(step.ref) if _is_ref(step)
 
-_m_key_name(step) := step.named_by if object.keys(step) == {"named_by"}
+_m_key_name(step) := _ns_text(step) if _name_step(step)
 
 _m_key_name(step) := _fk_text(step) if _field_step(step)
 
@@ -197,13 +205,10 @@ _m_key_fault_piece(_, step) := _m_isnt_piece(_ref_name(step.ref), v, "text", "un
 	not is_string(v)
 }
 
-_m_key_fault_piece(_, step) := _m_isnt_piece(step.named_by, v, "text", "unusable") if {
-	is_object(step)
-	object.keys(step) == {"named_by"}
-	is_string(step.named_by)
-	v := input["ergo/names"][step.named_by]
-	v != null
-	not is_string(v)
+_m_key_fault_piece(_, step) := _m_clause("root", _ns_text(step), "unusable", p[1]) if {
+	_name_step(step)
+	p := _m_fk_problem(_ns_names, _ns_field(step))
+	p[0] == "unusable"
 }
 
 _m_key_fault_piece(subj, step) := _m_clause("root", _fk_text(step), "unusable", p[1]) if {
@@ -316,10 +321,8 @@ _m_step_key(_, step) := k if {
 }
 
 _m_step_key(_, step) := k if {
-	is_object(step)
-	object.keys(step) == {"named_by"}
-	is_string(step.named_by)
-	k := input["ergo/names"][step.named_by]
+	_name_step(step)
+	k := _ns_value(step)
 	is_string(k)
 }
 

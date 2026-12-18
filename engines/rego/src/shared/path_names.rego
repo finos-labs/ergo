@@ -69,6 +69,7 @@ _step_name(i, p) := concat("", [" named by ", _ref_name(p.ref)]) if {
 _step_name(i, p) := concat("", [" named by ", _s_key_text(p.named_by)]) if {
 	i > 0
 	_name_step(p)
+	not _name_path_step(p)
 }
 
 _step_name(i, p) := concat("", [" named by ", _fk_text(p)]) if {

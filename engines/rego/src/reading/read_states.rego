@@ -252,12 +252,12 @@ _name_step_state(path) := "null" if {
 	_has_name_step(path)
 	some step in path
 	_name_step(step)
-	input["ergo/names"][step.named_by] == null
+	_ns_state(step) == "null"
 } else := "unusable" if {
 	_has_name_step(path)
 	some step in path
 	_name_step(step)
-	not is_string(input["ergo/names"][step.named_by])
+	_ns_state(step) != "value"
 }
 
 _path_read_state(subj, path) := "null" if {

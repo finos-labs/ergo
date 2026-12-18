@@ -34,13 +34,7 @@ _step_key(seg) := _key(seg) if {
 
 _step_key(seg) := v if {
 	_name_step(seg)
-	v := input["ergo/names"][seg.named_by]
-	is_string(v)
-}
-
-_step_key(seg) := v if {
-	_name_path_step(seg)
-	v := object.get(input["ergo/names"], array.concat([seg.named_by], seg.steps), null)
+	v := _ns_value(seg)
 	is_string(v)
 }
 
@@ -49,6 +43,20 @@ _name_step(seg) if {
 	object.keys(seg) == {"named_by"}
 	is_string(seg.named_by)
 }
+
+_name_step(seg) if _name_path_step(seg)
+
+_ns_field(seg) := {"named_by_field": seg.named_by, "steps": seg.steps} if _name_path_step(seg)
+
+else := {"named_by_field": seg.named_by}
+
+_ns_names := object.get(input, "ergo/names", {})
+
+_ns_value(seg) := _fk_get(_ns_names, _ns_field(seg), _absent)
+
+_ns_state(seg) := _fk_state(_ns_names, _ns_field(seg))
+
+_ns_text(seg) := _worded_name(array.concat([seg.named_by], object.get(seg, "steps", [])))
 
 _name_path_step(seg) if {
 	is_object(seg)

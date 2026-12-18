@@ -383,9 +383,10 @@ _tally_keep_states(subj, kside, lw) := (_tally_alone_states(subj, kside, lw) | _
 _whose_root_key_states(side) := {_key_state(x[1]) | some c in side.whose; some x in _root_keys_unread(c)}
 
 _root_keys_unread(c) := array.concat(
-	[[name, v] |
-		some name in sort({step.named_by | walk(c, [_, step]); _name_step(step)})
-		v := input["ergo/names"][name]
+	[[_ns_text(step), v] |
+		some step in sort({x | walk(c, [_, x]); _name_step(x)})
+		v := _ns_value(step)
+		v != _absent
 		not is_string(v)
 	],
 	_subject_keys_unread(c),

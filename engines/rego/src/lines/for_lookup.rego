@@ -79,7 +79,10 @@ _lookup_step_flaw(subj, seg) := "unusable" if {
 	s != "value"
 }
 
-_alias_key_path(seg) := [concat("", ["$", seg.named_by])] if _name_step(seg)
+_alias_key_path(seg) := [concat("", ["$", seg.named_by])] if {
+	_name_step(seg)
+	not _name_path_step(seg)
+}
 
 _alias_key_path(seg) := _name_key_path(seg) if _name_path_step(seg)
 

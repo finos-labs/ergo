@@ -571,7 +571,7 @@ _m_unread_names(path, subj, f) := {"msg": ms} if {
 	ms != []
 } else := {}
 
-_m_step_name(seg, _) := [seg.named_by, object.get(input, ["ergo/names", seg.named_by], _absent)] if _name_step(seg)
+_m_step_name(seg, _) := [_ns_text(seg), _ns_value(seg)] if _name_step(seg)
 
 _m_step_name(seg, subj) := [_fk_said(seg), _fk_get(_fb(subj, seg), seg, _absent)] if {
 	_field_step(seg)

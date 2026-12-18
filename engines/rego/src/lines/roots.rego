@@ -677,7 +677,7 @@ _keyed_ref_seg(seg) if _bound_name_key(seg)
 
 _bound_name_key(seg) := v if {
 	_name_step(seg)
-	v := input["ergo/names"][seg.named_by]
+	v := _ns_value(seg)
 	is_string(v)
 }
 
@@ -804,7 +804,7 @@ _for_root_key(step) := [_root_marker, _fk(step)] if {
 	step.root == true
 }
 
-_for_root_key(step) := [concat("", ["$", step.named_by])] if {
+_for_root_key(step) := _alias_key_path(step) if {
 	_name_step(step)
 	not startswith(step.named_by, "$")
 }
@@ -965,7 +965,7 @@ _keyed_read_before(step) if {
 
 _keyed_read_before(step) if {
 	_name_step(step)
-	is_string(object.get(object.get(input, "ergo/names", {}), step.named_by, null))
+	is_string(_ns_value(step))
 }
 
 _keyed_plain_end(p) := min({i | some i, step in p; i > 0; not is_string(step)})
