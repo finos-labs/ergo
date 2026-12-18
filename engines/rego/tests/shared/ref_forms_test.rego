@@ -29,3 +29,22 @@ test_a_key_of_the_subject_holds_a_key_only_in_a_list_for_a_position_and_an_objec
 	ergo._fk_get({}, {"named_by_field": "\u0003pr\u0003k"}, ergo._absent) == ergo._absent
 	ergo._fk_get(3, {"named_by_field": "\u0003pr\u0003k"}, ergo._absent) == ergo._absent
 }
+
+_f_k_z := {"named_by": "f", "steps": ["k", "z"]}
+
+test_a_key_that_is_a_path_of_an_alias_reads_the_text_at_that_path_in_the_alias if {
+	ergo._step_key(_f_k_z) == "a" with input as {"ergo/names": {"f": {"k": {"z": "a"}}}}
+	ergo._step_key({"named_by": "f", "steps": ["ks", 1]}) == "b" with input as {"ergo/names": {"f": {"ks": ["a", "b"]}}}
+}
+
+test_a_key_that_is_a_path_of_an_alias_gives_no_key_when_the_path_holds_no_text if {
+	every f in [{}, {"k": null}, {"k": {"z": null}}, {"k": {"z": 3}}, {"k": {"z": ["a"]}}, {"k": "a"}, {"k": ["a"]}] {
+		not ergo._step_key(_f_k_z) with input as {"ergo/names": {"f": f}}
+	}
+	not ergo._step_key(_f_k_z) with input as {"ergo/names": {}}
+}
+
+test_a_key_that_is_a_path_of_an_alias_is_named_as_written if {
+	ergo._input_name(["$f", "refs", _f_k_z]) == "$f.refs named by f.k.z"
+	ergo._input_name(["$$params", "m", {"named_by": "f", "steps": ["ks", 1]}]) == "$params.m named by f.ks[1]"
+}
