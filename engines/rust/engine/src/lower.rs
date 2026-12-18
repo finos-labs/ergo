@@ -151,14 +151,27 @@ fn key_names(key: &s::Path) -> usize {
     key.steps.len() + usize::from(key.position.is_some())
 }
 
-fn long_key_problem(key: &s::Path) -> String {
-    format!(
-        "named by {}: a key of more than one name isn't supported yet, unless it starts at $params or $input",
-        s::print_path(key, s::Side::Left, &[])
-    )
+fn ancestor_key(key: &s::Path, ancestors: &[String]) -> Option<Result<Step, Vec<String>>> {
+    let s::Start::Field {
+        key: name,
+        dot: false,
+    } = &key.start
+    else {
+        return None;
+    };
+    if !ancestors.contains(name) {
+        return None;
+    }
+    Some(key_steps(key).and_then(|mut steps| {
+        steps.extend(position_step(&key.position)?);
+        Ok(Step::Field(Box::new(path::Path {
+            start: Start::Alias(name.clone()),
+            steps,
+        })))
+    }))
 }
 
-pub fn keyed_steps(path: &s::Path) -> Result<Vec<Step>, Vec<String>> {
+pub fn keyed_steps(path: &s::Path, ancestors: &[String]) -> Result<Vec<Step>, Vec<String>> {
     let mut steps = Vec::new();
     let mut problems = Vec::new();
     for step in &path.steps {
@@ -171,12 +184,20 @@ pub fn keyed_steps(path: &s::Path) -> Result<Vec<Step>, Vec<String>> {
             s::Step::NamedBy(key) | s::Step::Brackets(key) => match rooted_key(key) {
                 Some(Ok(key)) => steps.push(Step::Ref(Box::new(key))),
                 Some(Err(found)) => problems.extend(found),
-                None => match &key.start {
-                    s::Start::Unknown(name) => problems.push(format!("{UNKNOWN_NAME}{name}")),
-                    s::Start::Field { .. } if key_names(key) > 1 => {
-                        problems.push(long_key_problem(key))
+                None => match (ancestor_key(key, ancestors), &key.start) {
+                    (Some(Ok(step)), _) => steps.push(step),
+                    (Some(Err(found)), _) => problems.extend(found),
+                    (None, s::Start::Unknown(name)) => {
+                        problems.push(format!("{UNKNOWN_NAME}{name}"))
                     }
-                    _ => problems.push(format!(
+                    (
+                        None,
+                        s::Start::Field {
+                            key: name,
+                            dot: false,
+                        },
+                    ) => problems.push(format!("unknown alias {name}")),
+                    (None, _) => problems.push(format!(
                         "unknown alias {}",
                         key.bare_name().unwrap_or_default()
                     )),
@@ -214,7 +235,7 @@ pub fn part_steps(path: &s::Path) -> Result<Vec<Step>, Vec<String>> {
         s::Start::Unknown(name) => return Err(vec![format!("{UNKNOWN_NAME}{name}")]),
     };
     let mut steps = vec![first];
-    steps.extend(keyed_steps(path)?);
+    steps.extend(keyed_steps(path, &[])?);
     Ok(steps)
 }
 
