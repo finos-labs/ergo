@@ -7511,3 +7511,18 @@ fn the_item_entry_of_a_later_lookup_that_fails_holds_the_lookup_and_its_key_as_i
     );
     assert_eq!(found["failures"][0]["failures"], json!([]), "{found}");
 }
+
+#[test]
+fn a_later_lookup_that_fails_for_one_item_fails_a_some_that_another_item_satisfies() {
+    let found = later_row(
+        "some findings as f, f.refs named by f.k as r",
+        "r.v is 1",
+        json!([{"k": "a", "refs": {"b": {"v": 1}}}, {"k": "a", "refs": {"a": {"v": 1}}}]),
+        json!({}),
+    );
+    assert_eq!(found["cause"], "absent", "{found}");
+    assert_eq!(
+        found["message"], "item 1 of findings: f.refs named by f.k is missing",
+        "{found}"
+    );
+}
