@@ -1740,6 +1740,7 @@ impl For {
             How::Every { if_any: true } | How::Some { if_any: true }
         );
         let worst = Cause::worst(causes.iter().copied());
+        let lookup_failed = cands.dead.iter().any(|d| d.looked);
         let cause = if cands.walked_none && !matches!(item.how, How::Pick { .. }) {
             cands.dead.first().map_or(Cause::Value, |d| d.cause)
         } else if matches!(item.how, How::Pick { .. }) {
@@ -1754,7 +1755,7 @@ impl For {
                 None if if_any || cands.kept > 0 => Cause::Satisfied,
                 None => Cause::Value,
             }
-        } else if passed > 0 {
+        } else if passed > 0 && !lookup_failed {
             Cause::Satisfied
         } else {
             worst.unwrap_or(Cause::Value)
