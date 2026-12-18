@@ -984,8 +984,6 @@ pub struct PathPlaces {
     pub start: Place,
     /// Each step's name, in the order of the steps: the key of `.key`, the key of `named by k`, and what is between the brackets of `[k]`, `["a b"]` and `[2]`.
     pub steps: Places,
-    /// A key's position in words, like `first of ` or `item 2 of `, which stays here when the position is read as a step at the key's end.
-    pub position: Place,
 }
 
 /// The `change-word` rule: `every` or `one of`, in an example's `when` line or `for` line.

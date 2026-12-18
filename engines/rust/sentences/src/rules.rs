@@ -1240,9 +1240,23 @@ pub(crate) const PICK_PLACE: &str =
 
 pub(crate) const THAT_OF: &str = "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line";
 
+fn index_in_words(path: &Path) -> bool {
+    let Some(Step::Index(_)) = path.steps.last() else {
+        return false;
+    };
+    let Some(place) = path.places.steps.0.get(path.steps.len() - 1) else {
+        return false;
+    };
+    match (place.range(), path.places.start.range()) {
+        (None, _) => true,
+        (Some(index), Some(start)) => index.start < start.start,
+        (Some(_), None) => false,
+    }
+}
+
 fn path_holds_of(path: &Path) -> bool {
     path.position.is_some()
-        || path.places.position.range().is_some()
+        || index_in_words(path)
         || path.steps.iter().any(|step| match step {
             Step::NamedBy(key) | Step::Brackets(key) => path_holds_of(key),
             _ => false,

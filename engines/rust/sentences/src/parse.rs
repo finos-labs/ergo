@@ -614,7 +614,6 @@ impl Parser {
                 whole: Place::new(i, end),
                 start: Place::new(i, named),
                 steps: Places(places),
-                position: Place::default(),
             },
         };
         Some((key, end))
@@ -625,7 +624,6 @@ impl Parser {
             if let Some((mut key, end)) = self.key_head(k) {
                 key.position = Some(position);
                 key.places.whole = Place::new(i, end);
-                key.places.position = Place::new(i, k);
                 return Some((key, end));
             }
         }
@@ -758,7 +756,6 @@ impl Parser {
                             whole: Place::new(i, end),
                             start: Place::new(named, j),
                             steps: Places(places),
-                            position: Place::default(),
                         },
                     },
                     end,
