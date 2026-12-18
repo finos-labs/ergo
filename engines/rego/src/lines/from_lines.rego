@@ -1303,7 +1303,7 @@ _tagged(inputs, check, req, subj) := [_tagged_input(i, {{"name": p.name, "id": _
 	keyed := _part_keyed_names(check)
 }
 
-_part_keyed_names(check) := {_input_name(p) |
+_part_keyed_names(check) := {_keyed_input_name(p) |
 	contains(json.marshal(check), "\"part\"")
 	walk(check, [_, p])
 	is_array(p)
@@ -1313,6 +1313,10 @@ _part_keyed_names(check) := {_input_name(p) |
 	_field_step(seg)
 	is_array(object.get(seg, "part", null))
 }
+
+_keyed_input_name(p) := substring(_input_name(p), 1, -1) if _alias_start(p)
+
+else := _input_name(p)
 
 _part_path(p) if {
 	_part_start(p)
