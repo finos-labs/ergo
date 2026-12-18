@@ -4,6 +4,7 @@ import pathlib
 import re
 import subprocess
 import sys
+from datetime import datetime, timezone
 
 public = pathlib.Path(sys.argv[1])
 site = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else pathlib.Path(__file__).parent)
@@ -100,6 +101,19 @@ if sitemap.exists():
 for name, found in (("playground", playground_page), ("old editor", old_editor_page)):
     if found.exists() and not re.search(r"""<meta\s+name=["']robots["']\s+content=["']noindex["']""", found.read_text(errors="replace"), re.I):
         problems.append(f"the {name} page has no noindex meta")
+
+security_txt = public / ".well-known/security.txt"
+if not security_txt.exists():
+    problems.append("the build has no .well-known/security.txt")
+else:
+    security_lines = security_txt.read_text(errors="replace").splitlines()
+    if "Contact: mailto:security@finos.org" not in security_lines:
+        problems.append("security.txt has no Contact line for security@finos.org")
+    expires = [line[len("Expires: "):] for line in security_lines if line.startswith("Expires: ")]
+    if not expires:
+        problems.append("security.txt has no Expires line")
+    elif datetime.fromisoformat(expires[0].replace("Z", "+00:00")) <= datetime.now(timezone.utc):
+        problems.append("security.txt has expired")
 
 repo_files = prepared / "repo"
 for page_name, file, key in (("getting-started", "README.md", ""), ("reference", "REFERENCE.md", ""), ("opa", "OPA.md", "opa"), ("cli", "CLI.md", "cli")):
