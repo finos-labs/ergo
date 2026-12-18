@@ -46,5 +46,5 @@ test_a_key_that_is_a_path_of_an_alias_gives_no_key_when_the_path_holds_no_text i
 
 test_a_key_that_is_a_path_of_an_alias_is_named_as_written if {
 	ergo._input_name(["$f", "refs", _f_k_z]) == "$f.refs named by f.k.z"
-	ergo._input_name(["$$params", "m", {"named_by": "f", "steps": ["ks", 1]}]) == "$params.m named by f.ks[1]"
+	ergo._input_name(["$$params", "m", {"named_by": "f", "steps": ["ks", 1]}]) == "$params.m named by item 2 of f.ks"
 }

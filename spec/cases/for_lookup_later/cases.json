@@ -4420,5 +4420,196 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a later lookup whose key reads a position of a list in the first item's alias",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every xs as x, $params.m named by first of x.ks as v",
+              "assert": "v is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "passes and names the lookup with the position in words",
+        "rules": [
+          "sentence.for.lookup.later",
+          "for.lookup.later",
+          "sentence.path.brackets",
+          "for.pass",
+          "for.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "xs": [
+                {
+                  "ks": [
+                    "a"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "params": {
+          "m": {
+            "a": 1
+          }
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/m/a"
+                ],
+                "name": "$params.m named by item 1 of x.ks",
+                "value": [
+                  1
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "ks": [
+                      "a"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when nothing has the name the first key holds, and names the lookup with the position in words",
+        "rules": [
+          "sentence.for.lookup.later",
+          "for.lookup.later",
+          "sentence.path.brackets",
+          "for.lookup.failures",
+          "path.absent"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "xs": [
+                {
+                  "ks": [
+                    "z"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "params": {
+          "m": {
+            "a": 2
+          }
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/m"
+                    ],
+                    "name": "$params.m named by item 1 of x.ks",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/xs/0/ks/0"
+                    ],
+                    "name": "item 1 of x.ks",
+                    "outcome": "usable",
+                    "value": "z"
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/xs/0"
+                ],
+                "message": "$params.m named by item 1 of x.ks is missing",
+                "name": "item 1 of xs",
+                "value": {
+                  "ks": [
+                    "z"
+                  ]
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/m"
+                ],
+                "name": "$params.m named by item 1 of x.ks",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "ks": [
+                      "z"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of xs: $params.m named by item 1 of x.ks is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
