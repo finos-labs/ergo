@@ -303,3 +303,11 @@ test_a_failed_date_or_time_check_says_the_value_and_the_word_of_its_own_check if
 	_message_of("x is not a date", {"x": "2026-12-21"}, "value", {}) == `x is "2026-12-21"`
 	_message_of("x is a number", {"x": "a"}, "value", {}) == `x is "a"`
 }
+
+test_a_value_message_says_a_field_key_of_more_than_one_name_right_after_the_path_that_reads_it if {
+	subj := {"k": {"z": "a"}, "m": {"a": 1}, "n": 2, "ns": [1]}
+	_message_of("m named by k.z is n", subj, "value", {}) == `m named by k.z is 1, and k.z is "a", and n is 2`
+	_message_of("n is m named by k.z", subj, "value", {}) == `n is 2, and m named by k.z is 1, and k.z is "a"`
+	_message_of("sum of ns is m named by k.z", subj, "value", {}) == `sum of ns is 1, and m named by k.z is 1, and k.z is "a"`
+	_message_of("m named by k is n", {"k": "a", "m": {"a": 1}, "n": 2}, "value", {}) == "m named by k is 1, and n is 2"
+}
