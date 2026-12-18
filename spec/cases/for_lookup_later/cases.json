@@ -3473,5 +3473,119 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a later lookup whose key reads the first alias and whose path before the key is a field of the subject",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every findings as f, refs named by f.k as r",
+              "assert": "r.v is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as not_an_object when a finding isn't an object, the worst cause, even when the refs before the key is a list, and says both",
+        "rules": [
+          "sentence.for.lookup.later",
+          "for.lookup",
+          "for.lookup.later",
+          "for.flaws",
+          "path.not_an_object",
+          "for.lookup.failures",
+          "problems.all_said"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "findings": [
+                1
+              ],
+              "refs": [
+                1
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/refs"
+                    ],
+                    "name": "refs named by f.k",
+                    "outcome": "not_an_object",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/findings/0"
+                    ],
+                    "name": "f.k",
+                    "outcome": "not_an_object",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "message": "f is 1, which isn't an object; refs is [1], which isn't an object",
+                "name": "item 1 of findings",
+                "value": 1
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/findings/0"
+                ],
+                "name": "findings[]",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/refs"
+                ],
+                "name": "refs named by f.k",
+                "outcome": "not_an_object",
+                "value": null
+              }
+            ],
+            "message": "item 1 of findings: f is 1, which isn't an object; refs is [1], which isn't an object",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t1",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
