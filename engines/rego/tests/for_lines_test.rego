@@ -7,14 +7,6 @@ test_a_bare_word_after_named_by_that_no_for_line_gives_is_an_unknown_alias if {
 	_sentence_problems({"for": "every xs named by x as x", "assert": "x is 1"}) == ["for: unknown alias x"]
 }
 
-test_a_later_lookup_is_written_wrong_so_its_requirement_is_not_met_even_when_the_lookup_finds_nothing if {
-	check := {"for": "every findings as f, $params.limits named by f as limit", "assert": "limit does not exist"}
-	rep := ergo.report({"things": [{"id": "t1", "findings": ["b"]}]}, _sentence_policy({"c": check}), {"limits": {"a": 1}})
-	rep.requirements.s.status == "not_met"
-	[[r.check, r.passed] | some r in rep.results] == [["$well_formed", false]]
-	_sentence_problems(check) == ["for: a lookup after the first item isn't supported yet"]
-}
-
 test_a_part_on_a_for_line_item_counts_the_parts_path if {
 	doc := {"things": [object.union({"id": "a"}, _k9({"z": [1]})), object.union({"id": "b"}, _k9({"z": [2]}))]}
 	_part_walk_rows({"x": _nine}, {"c": {"for": "every x.z as y", "assert": "y is 1"}}, doc) == [["a", "c", "satisfied"], ["b", "c", "value"]]

@@ -184,6 +184,13 @@ test_a_key_of_more_than_one_name_from_a_field_an_alias_or_the_subject_with_two_k
 	ergo._p_long_key_problems(["x is 1"], "every findings as f, every m named by f.key as x", "thing") == {"for: named by f.key: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
 }
 
+test_a_key_of_more_than_one_name_from_the_first_alias_is_written_right_only_in_a_lookup_after_the_first_item if {
+	ergo._p_long_key_problems(["r is 1"], "every findings as f, f.refs named by f.k.z as r", "thing") == set()
+	ergo._p_long_key_problems(["r is 1"], "every findings as f, refs named by cfg.k as r", "thing") == {"for: named by cfg.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
+	ergo._p_long_key_problems(["r.v is 1"], "every findings as f, f.refs named by f.k as r", "thing") == set()
+	ergo._p_long_key_problems(["r.v named by f.k is 1"], "every findings as f, f.refs named by f.k as r", "thing") == {"named by f.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
+}
+
 test_a_for_key_that_starts_at_the_alias_of_its_own_or_a_later_item_is_an_unknown_alias_and_not_a_long_key if {
 	ergo._p_long_key_problems(["l is 1"], "$params.m named by g.k as l, every gs as g", "thing") == set()
 	ergo._p_long_key_problems(["l is 1"], "every gs as g, $params.m named by l.k as l", "thing") == set()

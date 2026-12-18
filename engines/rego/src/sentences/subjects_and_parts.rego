@@ -749,6 +749,14 @@ _p_long_keys(tree, subject) := {ref |
 	ref := node.named_by
 	not "start" in object.keys(ref)
 	_p_long_key(ref, subject, _p_clause(at))
+	not _p_later_alias_key(tree, at, ref)
+}
+
+_p_later_alias_key(tree, at, ref) if {
+	at[0] == "items"
+	at[1] == 1
+	_s_later_lookup(tree.items)
+	ref.steps[0] == tree.items[0].as
 }
 
 _p_long_key(ref, subject, _) if {
