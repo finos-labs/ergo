@@ -322,3 +322,15 @@ fn a_tiny_small_time_is_raised_to_the_floor() {
     assert!(grows_in_proportion(millis(1), millis(30)));
     assert!(!grows_in_proportion(millis(1), millis(40)));
 }
+
+#[test]
+fn a_pattern_nested_three_hundred_thousand_groups_deep_is_refused_within_five_seconds() {
+    let pattern = format!("{}a{}", "(?:".repeat(300_000), ")".repeat(300_000));
+    assert_eq!(within_seconds(5, || rust_pattern(&pattern)), None);
+}
+
+#[test]
+fn three_hundred_thousand_groups_in_a_row_are_read_within_five_seconds() {
+    let pattern = "(?:a)".repeat(300_000);
+    assert!(within_seconds(5, || rust_pattern(&pattern)).is_some());
+}
