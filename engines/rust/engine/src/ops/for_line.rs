@@ -974,7 +974,8 @@ impl For {
                 value: end,
                 location: w.end_location.clone(),
             });
-            let looked = match (&at_end, self.later_at(depth)) {
+            let picks = matches!(item.how, How::Pick { .. });
+            let looked = match (&at_end, self.later_at(depth).filter(|_| !picks)) {
                 (Some(found), Some(lookup)) => {
                     let mut bound = ctx.clone();
                     bound.aliases.insert(item.alias.clone(), found.clone());
@@ -1079,8 +1080,38 @@ impl For {
                     entry.shared = shared;
                 }
             }
+            if let Some(lookup) = self.later_at(depth) {
+                self.look_up_picked(&mut cands, lookup, &item.alias, ctx);
+            }
         }
         cands
+    }
+
+    fn look_up_picked<'a>(&self, cands: &mut Cands<'a>, lookup: &Item, alias: &str, ctx: &Ctx<'a>) {
+        for mut found in std::mem::take(&mut cands.live) {
+            let mut bound = ctx.clone();
+            bound.aliases.insert(alias.to_string(), found.at.clone());
+            match looked_up(lookup, alias, &bound) {
+                Ok(then) => {
+                    found.then = then;
+                    cands.live.push(found);
+                }
+                Err((cause, inputs, text)) => cands.dead.push(Dead {
+                    told: Some(Some(Clause::item(
+                        &found.said,
+                        cause,
+                        String::new(),
+                        vec![Clause::said(cause, text.clone())],
+                    ))),
+                    msg: Some(text),
+                    inputs,
+                    looked: true,
+                    order: found.order.clone(),
+                    said: found.said.clone(),
+                    ..Dead::at(found.name, cause, found.shown, Some(found.location))
+                }),
+            }
+        }
     }
 
     fn pick<'a>(
