@@ -2354,10 +2354,8 @@ impl For {
         let mut texts: Vec<String> = Vec::new();
         let forms = root_forms(&sentence.check);
         if let Some((_, found)) = sentence_root_flaw(&forms, &outer) {
-            for text in found.into_iter().map(|pieces| pieces.join("; ")) {
-                for piece in text.split("; ") {
-                    push_new(&mut texts, piece.to_string());
-                }
+            for piece in found.into_iter().flatten() {
+                push_new(&mut texts, piece);
             }
         }
         let mut checks: Vec<&Check> = nested_checks(&sentence.check);
@@ -2366,8 +2364,8 @@ impl For {
         }
         for check in checks {
             if let Some((_, pieces)) = super::message::root_flaw_pieces(&[check], &outer) {
-                for piece in pieces.join("; ").split("; ") {
-                    push_new(&mut texts, piece.to_string());
+                for piece in pieces {
+                    push_new(&mut texts, piece);
                 }
             }
         }
@@ -2399,16 +2397,14 @@ impl For {
         for check in self.items.iter().flat_map(|item| item.whose.iter()) {
             let mut found: Vec<String> = Vec::new();
             if let Some((_, pieces)) = super::message::root_flaw_pieces(&[check], &outer) {
-                found.push(pieces.join("; "));
+                found.extend(pieces);
             }
             if let Some((_, more)) = sentence_root_flaw(&root_forms(check), &outer) {
-                found.extend(more.into_iter().map(|pieces| pieces.join("; ")));
+                found.extend(more.into_iter().flatten());
             }
             found.extend(empty_roots(&[check], &outer));
-            for text in found {
-                for piece in text.split("; ") {
-                    push_new(&mut texts, piece.to_string());
-                }
+            for piece in found {
+                push_new(&mut texts, piece);
             }
         }
         texts
@@ -4349,9 +4345,11 @@ fn tree_causes(clauses: &[Clause]) -> Vec<Cause> {
 
 fn root_lines(roots: &[Clause]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
-    for line in super::clause::lines(roots) {
-        for piece in line.split("; ") {
-            push_new(&mut out, piece.to_string());
+    for root in roots {
+        let pieces = super::clause::pieces_of(std::slice::from_ref(root));
+        let line = pieces.join("; ");
+        for piece in pieces {
+            push_new(&mut out, piece);
         }
         push_new(&mut out, line);
     }
@@ -4413,7 +4411,10 @@ fn unrooted(clause: Clause, roots: &[&str]) -> Option<Clause> {
         return None;
     }
     let rooted = roots.contains(&clause.text.as_str())
-        || clause.text.split("; ").all(|piece| roots.contains(&piece));
+        || clause
+            .own_pieces()
+            .iter()
+            .all(|piece| roots.contains(&piece.as_str()));
     let said: Vec<Clause> = clause
         .said
         .into_iter()
@@ -5169,7 +5170,9 @@ fn empty_roots(checks: &[&Check], ctx: &Ctx) -> Vec<String> {
     let mut texts: Vec<String> = Vec::new();
     for clause in super::message::walked_root_clauses(checks, ctx) {
         if clause.cause == Cause::Value {
-            push_new(&mut texts, clause.text);
+            for piece in clause.own_pieces() {
+                push_new(&mut texts, piece);
+            }
         }
     }
     texts
