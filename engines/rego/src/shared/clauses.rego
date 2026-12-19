@@ -201,6 +201,15 @@ _m_clause_ranks := {"not_an_object": 1, "ambiguous": 2, "unusable": 3, "absent":
 
 _m_clauses_text(clauses) := concat("; ", _m_clause_texts(clauses))
 
+_m_groups_text(groups) := concat("; ", [concat(", and ", g) | some g in groups])
+
+_m_groups_new(gss) := [t |
+	some k, gs in gss
+	before := {p | some j, hs in gss; j < k; some h in hs; some p in h}
+	t := _m_groups_text([g | some h in gs; g := [p | some p in h; not p in before]; g != []])
+	t != ""
+]
+
 _m_clause_lines(c) := [c.text] if {
 	c.kind != "more"
 	c.said == []

@@ -126,12 +126,13 @@ _m_marked_input(i, names) := object.union(i, {"ergo/outcome": "unusable"}) if {
 
 _row_said(check, subj, raw) := {"message": concat("; ", ms), "ergo/texts": ts, "ergo/text_said": said} if {
 	_all_of_run(check)
-	said := [_m_line_said(check.checks[i], subj, fa.cause) |
+	lines := [_m_line_groups(check.checks[i], subj, fa.cause) |
 		some fa in raw.failed_assertions
 		i := min({j | some j, a in check.assertions; a == fa.assertion})
 	]
+	said := [x.said | some x in lines]
 	ts := [x.message | some x in said]
-	ms := _m_said_new(ts)
+	ms := _m_groups_new([x.groups | some x in lines])
 	ms != []
 } else := {"message": _m_fallback_text(check)} if _all_of_run(check)
 
@@ -141,24 +142,24 @@ _row_said(check, subj, _) := {"message": concat("; ", ms), "ergo/texts": [_or_bl
 	lines := [_option_said(c, subj, causes[i]) | some i, c in check.checks]
 	said := [_option_message(x) | some x in lines]
 	texts := [_option_first(check.option_of, said, i) | some i, _ in said]
-	ms := [concat("", [nm, ": ", concat(", and ", _m_said_new(lines))]) |
+	ms := [concat("", [nm, ": ", concat(", and ", _m_groups_new(gss))]) |
 		some k, nm in check.option_of
 		not nm in array.slice(check.option_of, 0, k)
-		lines := [t | some i, t in texts; check.option_of[i] == nm; t != null]
-		lines != []
+		gss := [lines[i].groups | some i, t in texts; check.option_of[i] == nm; t != null]
+		gss != []
 	]
 	ms != []
 } else := {"message": _m_fallback_text(check)} if _any_of_run(check)
 
 _option_said(_, _, "satisfied") := null
 
-_option_said(c, subj, cause) := _m_line_said(c, subj, cause) if cause != "satisfied"
+_option_said(c, subj, cause) := _m_line_groups(c, subj, cause) if cause != "satisfied"
 
-_option_message(x) := x.message if x != null
+_option_message(x) := x.said.message if x != null
 
 else := null
 
-_said_or_blank(t, x) := x if t != null
+_said_or_blank(t, x) := x.said if t != null
 
 else := {"message": ""}
 
@@ -199,7 +200,7 @@ _m_row_said(check, subj, cause) := _m_lines_said(_m_lines_sorted(_m_piece_lines(
 
 _m_row_pieces(check, subj, cause) := _m_message_pieces(object.union(_m_with_sides(_m_walked(check, subj)), {"ergo/row": true}), subj, cause)
 
-_m_lines_said(lines, joint) := {"message": concat(joint, [l.text | some l in lines]), "ergo/clauses": lines, "ergo/joint": joint}
+_m_lines_said(lines, joint) := _m_lines_grouped(lines, joint).said
 
 _m_ordered_row(pieces) := _m_lines_said(_m_clause_lines_of(_m_clauses_order([c | some p in pieces; some c in _m_piece_shown(p)])), _m_row_joint(pieces))
 
@@ -219,14 +220,25 @@ _m_lines_sorted(lines, lists) := array.concat(
 	[l | some l in lines; not _m_root_clause(l.text, lists)],
 )
 
-_m_line_said(c, subj, cause) := _m_lines_said(_m_lines_sorted(_m_said_lines(said), _m_list_names(c)), _m_said_joint(said)) if {
+_m_line_said(c, subj, cause) := _m_line_groups(c, subj, cause).said
+
+_m_line_groups(c, subj, cause) := _m_lines_grouped(_m_lines_sorted(_m_said_lines(said), _m_list_names(c)), _m_said_joint(said)) if {
 	not _walks(c)
 	cause != "value"
 	said := _message_said(object.union(c, {"ergo/line": true}), subj, cause)
-} else := {"message": concat("; ", [_m_pieces_text(ps) | some ps in said]), "ergo/clauses": _m_said_lines(said), "ergo/joint": _m_said_joint(said)} if {
+} else := {"said": {"message": _m_groups_text(gs), "ergo/clauses": _m_said_lines(said), "ergo/joint": _m_said_joint(said)}, "groups": gs} if {
 	not _walks(c)
 	said := _message_said(c, subj, cause)
-} else := {"message": _m_joined(_m_line(c, subj, cause, _for_walked(c, subj)).msg), "ergo/clauses": [], "ergo/joint": "; "}
+	gs := [[_m_piece_text(p) | some p in ps] | some ps in said]
+} else := {"said": {"message": _m_groups_text(gs), "ergo/clauses": [], "ergo/joint": "; "}, "groups": gs} if {
+	gs := [[t] | some t in _m_joined_list(_once(_m_line(c, subj, cause, _for_walked(c, subj)).msg))]
+}
+
+_m_lines_grouped(lines, joint) := {"said": {"message": _m_groups_text(gs), "ergo/clauses": lines, "ergo/joint": joint}, "groups": gs} if gs := _m_joint_groups([l.text | some l in lines], joint)
+
+_m_joint_groups(texts, "; ") := [[t] | some t in texts]
+
+_m_joint_groups(texts, ", and ") := [texts]
 
 _m_said_lines(said) := [l | some ps in said; some l in _m_piece_lines(ps)]
 
@@ -539,14 +551,16 @@ else := array.concat(ends, [n])
 
 _m_shut(s) if count(split(replace(replace(s, "\\\\", ""), "\\\"", ""), "\"")) % 2 == 1
 
-_m_joined_once(ms) := concat("; ", ms) if count(ms) <= 3
+_m_joined_once(ms) := concat("; ", _m_joined_list(ms))
 
-_m_joined_once(ms) := concat("; ", ms) if {
+_m_joined_list(ms) := ms if count(ms) <= 3
+
+_m_joined_list(ms) := ms if {
 	count(ms) > 3
 	count(_m_item_leads(ms)) <= 3
 }
 
-_m_joined_once(ms) := concat("; ", array.concat([m | some m in ms; _m_shown_clause(m, shown)], [concat("", ["and ", _literal_text(count(leads) - 3), " more"])])) if {
+_m_joined_list(ms) := array.concat([m | some m in ms; _m_shown_clause(m, shown)], [concat("", ["and ", _literal_text(count(leads) - 3), " more"])]) if {
 	count(ms) > 3
 	leads := _m_item_leads(ms)
 	count(leads) > 3
