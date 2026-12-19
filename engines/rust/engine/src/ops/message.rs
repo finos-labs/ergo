@@ -2067,7 +2067,7 @@ pub fn ordered_roots(checks: &[&Check], ctx: &Ctx, refs_first: &[&Check]) -> Vec
             .map(|(_, reads)| reads)
             .unwrap_or_default()
             .into_iter()
-            .map(|read| (read.text, read.said.iter().any(missing_ref)))
+            .map(|read| (read.text(), read.said.iter().any(missing_ref)))
             .collect();
         for path in lists::right_paths(check) {
             if reads_from_a_root(path)
@@ -2107,15 +2107,21 @@ fn root_texts_with(
     walked_counts: bool,
 ) -> Option<(Cause, Vec<String>)> {
     root_reads_with(checks, ctx, refs_first, keys_left, walked_counts)
-        .map(|(cause, reads)| (cause, reads.into_iter().map(|read| read.text).collect()))
+        .map(|(cause, reads)| (cause, reads.iter().map(RootRead::text).collect()))
 }
 
-/// What a row says about a root it reads: the text, the pieces that text
-/// joins with `; `, and its clauses.
+/// What a row says about a root it reads: the pieces of its text and its
+/// clauses.
 pub struct RootRead {
-    pub text: String,
     pub pieces: Vec<String>,
     pub said: Vec<Clause>,
+}
+
+impl RootRead {
+    /// The text the row says: the pieces joined with `; `.
+    pub fn text(&self) -> String {
+        self.pieces.join("; ")
+    }
 }
 
 fn root_reads_with(
@@ -2192,15 +2198,9 @@ fn root_reads_with(
                     continue;
                 }
                 if counted && let Some((cause, text)) = first_null_step(&root, ctx) {
-                    let said = one(&root, cause, std::slice::from_ref(&text));
-                    return Some((
-                        cause,
-                        vec![RootRead {
-                            pieces: vec![text.clone()],
-                            text,
-                            said,
-                        }],
-                    ));
+                    let pieces = vec![text];
+                    let said = one(&root, cause, &pieces);
+                    return Some((cause, vec![RootRead { pieces, said }]));
                 }
                 if !is_key
                     && lists::one_rights(check).contains(&&root)
@@ -2276,7 +2276,7 @@ fn root_reads_with(
                 .find(|(kept_text, _, _, _)| *kept_text == text)
                 .map(|(_, _, said, pieces)| (said.clone(), pieces.clone()))
                 .unwrap_or_default();
-            RootRead { text, pieces, said }
+            RootRead { pieces, said }
         })
         .collect();
     Some((worst, reads))
