@@ -8226,3 +8226,20 @@ fn a_lookup_whose_key_cant_be_read_says_only_the_key_but_lists_what_a_passing_se
         );
     }
 }
+
+#[test]
+fn a_lookup_whose_key_cant_be_read_because_the_params_arent_an_object_says_only_the_params() {
+    for line in [
+        "every ss as s, s.m named by $params.k as v",
+        "$params.m named by $params.k as v, every ss as s",
+    ] {
+        let (cause, message, names) = lookup_run(
+            line,
+            json!({"z": "text", "ss": [{"m": {"a": 1}}]}),
+            json!("x"),
+        );
+        assert_eq!(cause, "unusable", "{line}");
+        assert_eq!(message, "$params is \"x\", which isn't an object", "{line}");
+        assert!(!names.contains(&"z.y".to_string()), "{line} {names:?}");
+    }
+}
