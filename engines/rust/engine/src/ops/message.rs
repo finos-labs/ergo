@@ -2131,7 +2131,8 @@ fn root_reads_with(
     keys_left: &[&Check],
     walked_counts: bool,
 ) -> Option<(Cause, Vec<RootRead>)> {
-    let mut found: Vec<(usize, Cause, Vec<String>, bool, Vec<Clause>)> = Vec::new();
+    type Found = (usize, Cause, Vec<String>, bool, Vec<Clause>);
+    let mut found: Vec<Found> = Vec::new();
     let mut refs: Vec<String> = Vec::new();
     let one = |root: &Path, cause: Cause, pieces: &[String]| {
         vec![Clause::root_of(&name::name(root), cause, pieces.to_vec())]
