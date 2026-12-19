@@ -8243,3 +8243,35 @@ fn a_lookup_whose_key_cant_be_read_because_the_params_arent_an_object_says_only_
         assert!(!names.contains(&"z.y".to_string()), "{line} {names:?}");
     }
 }
+
+#[test]
+fn a_lookup_row_that_says_a_sentence_reading_no_alias_sorts_all_its_inputs_by_name() {
+    for (line, params, lookup) in [
+        (
+            "every ss as s, s.m named by $params.k as v",
+            json!({"k": null}),
+            "s.m named by $params.k",
+        ),
+        (
+            "$params.m named by $params.k as v, every ss as s",
+            json!({"m": {"a": 1}, "k": null}),
+            "$params.m named by $params.k",
+        ),
+    ] {
+        let names = on_line(
+            line,
+            &["v is 1", "c.y is 1"],
+            json!({"c": {"y": 2}, "ss": [{"m": {"a": 1}}]}),
+            params,
+            |line, ctx| {
+                line.run(ctx)
+                    .verdict
+                    .inputs
+                    .iter()
+                    .map(|i| i.name.clone())
+                    .collect::<Vec<String>>()
+            },
+        );
+        assert_eq!(names, ["c.y", "$params.k", lookup], "{line}");
+    }
+}
