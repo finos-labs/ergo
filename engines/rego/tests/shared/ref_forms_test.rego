@@ -117,3 +117,12 @@ test_a_part_key_of_more_than_one_name_is_named_by_the_part_and_read_on_the_subje
 	ergo._fk_stop_text(seg, 2) == "kp"
 	ergo._fk_get({"cfg": {"k": {"x": "b"}}}, seg, null) == "b"
 }
+
+test_a_key_of_more_than_one_name_is_read_from_a_list_or_a_value_that_isnt_an_object_without_a_built_in_error if {
+	seg := {"named_by_field": "\u0003pr\u0003\u00040", "steps": [0]}
+	ergo._fk_get([["a"]], seg, ergo._absent) == "a"
+	ergo._fk_get([[]], seg, ergo._absent) == ergo._absent
+	ergo._fk_state([3], seg) == "unusable"
+	ergo._fk_state([null], seg) == "null"
+	ergo._fk_state([["a"]], seg) == "value"
+}
