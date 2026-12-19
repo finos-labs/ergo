@@ -236,7 +236,7 @@ test_a_first_lookup_that_finds_an_entry_reads_its_key_from_a_parent_in_the_scope
 _free_line_row(line, subj, params) := row if {
 	written := {"for": line, "assert": ["v is 1", "z.y is 1"]}
 	check := ergo._s_written_check(written)
-	row := ergo._check_row({}, check, null, subj, "/things/0", ergo._where("s", "c", check)) with data.ergo_params as params
+	row := ergo._check_row({}, check, "", subj, "/things/0", ergo._where("s", "c", check)) with data.ergo_params as params
 		with input as {"ergo/names": {"ergo/subject": subj}}
 		with data.ergo_written as {"s": {"checks": {"c": written}}}
 }
