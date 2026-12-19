@@ -418,3 +418,20 @@ test_a_list_clause_whose_quoted_key_holds_is_keeps_its_whole_name if {
 	ergo._m_list_name(`$input."a is b" is missing`) == `$input."a is b"`
 	ergo._m_list_name(`$input."a is b" can't be read: x`) == `$input."a is b"`
 }
+
+test_groups_of_pieces_join_with_and_inside_a_group_and_a_semicolon_between_groups if {
+	ergo._m_groups_text([["a", "b"], ["c"]]) == "a, and b; c"
+	ergo._m_groups_text([["a"]]) == "a"
+	ergo._m_groups_text([]) == ""
+}
+
+test_a_piece_an_earlier_line_said_is_left_out_of_a_later_line if {
+	ergo._m_groups_new([[["x is missing"]], [["x is missing", "y is missing"]], [["y is missing"]]]) == ["x is missing", "y is missing"]
+	ergo._m_groups_new([[["x is \"a, and b\""]], [["x is \"a, and b\"", "z is 1"]]]) == ["x is \"a, and b\"", "z is 1"]
+	ergo._m_groups_new([[["item 1 of xs: a"], ["item 2 of xs: b"]], [["item 2 of xs: b"], ["c"]]]) == ["item 1 of xs: a; item 2 of xs: b", "c"]
+}
+
+test_a_piece_is_left_out_only_when_an_earlier_line_said_the_whole_piece if {
+	ergo._m_groups_new([[["item 1 of xs: a is missing, and b is missing"]], [["b is missing"]]]) == ["item 1 of xs: a is missing, and b is missing", "b is missing"]
+	ergo._m_groups_new([[[`x is "p; q"`]], [["q"]]]) == [`x is "p; q"`, "q"]
+}

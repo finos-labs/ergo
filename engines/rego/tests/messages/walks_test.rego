@@ -778,3 +778,29 @@ test_a_position_after_the_subjects_name_says_the_subject_isnt_a_list_or_the_item
 	ergo._m_root_key_text(step, "null") == "item 1 of pr is null" with input as {"ergo/names": {"ergo/subject": [null]}}
 	not ergo._m_root_key_text(step, "absent") with input as {"ergo/names": {"ergo/subject": {"a": 1}}}
 }
+
+test_a_walk_line_keeps_the_list_of_pieces_its_message_joins if {
+	ms := ["member a of xs is 1", "member b of xs is 1", "member c of xs is 1", `member "d e" of xs is 1`]
+	ergo._m_joined_list(ms) == ["member a of xs is 1", "member b of xs is 1", "member c of xs is 1", "and 1 more"]
+	ergo._m_joined_list(["a is 1", "b is 1"]) == ["a is 1", "b is 1"]
+}
+
+test_a_line_gives_the_groups_of_pieces_its_message_is_joined_from if {
+	c := ergo._s_written_check("count of xs plus z is y")
+	g := ergo._m_line_groups(c, {"xs": null}, "absent")
+	g.groups == [["y is missing", "z is missing", "xs is null"]]
+	g.said == ergo._m_line_said(c, {"xs": null}, "absent")
+	k := ergo._s_written_check("count of xs whose v is 1 is $params.n")
+	ergo._m_line_groups(k, {"xs": [{}, {}]}, "absent").groups == [["$params.n is missing"], ["item 1 of xs: v is missing"], ["item 2 of xs: v is missing"]] with data.ergo_params as {}
+	v := ergo._s_written_check("x is 1")
+	ergo._m_line_groups(v, {"x": 5}, "value").groups == [["x is 5"]]
+	w := ergo._s_written_check("every xs.v is 1")
+	ergo._m_line_groups(w, {"xs": [{"v": 2}, {}]}, "absent").groups == [["item 1 of xs: v is 2"], ["item 2 of xs: v is missing"]]
+}
+
+test_each_assertion_of_a_row_says_only_what_an_earlier_one_did_not if {
+	c := ergo._s_written_check({"assert": ["expires_at exists", "expires_at is after as_of"]})
+	ergo._row_said(c, {}, ergo._check_outcome(c, {}, "")).message == "expires_at is missing; as_of is missing"
+	a := ergo._s_written_check({"any_of": {"e": ["expires_at exists", "expires_at is after as_of"], "f": "z is 1"}})
+	ergo._row_said(a, {}, ergo._check_outcome(a, {}, "")).message == "e: expires_at is missing, and as_of is missing; f: z is missing"
+}
