@@ -8124,3 +8124,89 @@ fn a_root_line_whose_value_holds_a_semicolon_is_one_piece() {
         vec!["$params.q is \"a; b\", which isn't a number"]
     );
 }
+
+fn lookup_run(for_line: &str, subject: Value, params: Value) -> (String, String, Vec<String>) {
+    on_line(
+        for_line,
+        &["v is 1", "z.y is 1"],
+        subject,
+        params,
+        |line, ctx| {
+            let run = line.run(ctx);
+            (
+                run.verdict.cause.name().to_string(),
+                run.message.unwrap_or_default(),
+                run.verdict.inputs.iter().map(|i| i.name.clone()).collect(),
+            )
+        },
+    )
+}
+
+#[test]
+fn a_lookup_whose_key_cant_be_read_still_says_each_sentence_that_reads_no_alias_and_takes_the_worst_cause()
+ {
+    let later = "every ss as s, s.m named by $params.k as v";
+    let first = "$params.m named by $params.k as v, every ss as s";
+    let text = json!({"z": "text", "ss": [{"m": {"a": 1}}]});
+    let other = json!({"z": {"y": 2}, "ss": [{"m": {"a": 1}}]});
+    for (line, subject, params, cause, message) in [
+        (
+            later,
+            text.clone(),
+            json!({"k": null}),
+            "unusable",
+            "z is \"text\", which isn't an object; $params.k is null",
+        ),
+        (
+            later,
+            text.clone(),
+            json!({}),
+            "unusable",
+            "z is \"text\", which isn't an object; $params.k is missing",
+        ),
+        (
+            later,
+            other.clone(),
+            json!({"k": null}),
+            "null",
+            "z.y is 2; $params.k is null",
+        ),
+        (
+            first,
+            text,
+            json!({"m": {"a": 1}, "k": null}),
+            "unusable",
+            "z is \"text\", which isn't an object; $params.k is null",
+        ),
+        (
+            first,
+            other,
+            json!({"m": {"a": 1}, "k": null}),
+            "null",
+            "z.y is 2; $params.k is null",
+        ),
+    ] {
+        let (found, said, names) = lookup_run(line, subject.clone(), params.clone());
+        assert_eq!(found, cause, "{line} {subject} {params}");
+        assert_eq!(said, message, "{line} {subject} {params}");
+        let lookup = line.split(", ").find(|i| i.contains("named by")).unwrap();
+        assert_eq!(
+            names,
+            [lookup.trim_end_matches(" as v"), "$params.k", "z.y"],
+            "{line} {subject} {params}"
+        );
+    }
+}
+
+#[test]
+fn a_lookup_whose_key_cant_be_read_says_only_the_key_when_the_sentences_that_read_no_alias_pass()
+ {
+    let (cause, message, names) = lookup_run(
+        "every ss as s, s.m named by $params.k as v",
+        json!({"z": {"y": 1}, "ss": [{"m": {"a": 1}}]}),
+        json!({"k": null}),
+    );
+    assert_eq!(cause, "null");
+    assert_eq!(message, "$params.k is null");
+    assert_eq!(names, ["s.m named by $params.k", "$params.k"]);
+}
