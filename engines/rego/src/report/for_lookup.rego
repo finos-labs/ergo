@@ -30,7 +30,9 @@ _second_lookup_row(req, check, flaw, subj, anchor, where) := _lookup_found_row(r
 	read := _lookup_read_in(req, subj, check.items[0].path)
 } else := _plain_row(req, check, flaw, subj, anchor, where)
 
-_free_rows(req, check, flaw, subj, anchor, where) := [_free_row(_anchored_row(_outcome(req, c, flaw, subj), anchor, subj, req, c), anchor, object.union(object.remove(where, ["check", "ats"]), {"check": c, "ats": {"": [a | a := where.ats[""][i]]}})) |
+_free_rows(req, check, flaw, subj, anchor, where) := [] if flaw != ""
+
+else := [_free_row(_anchored_row(_outcome(req, c, flaw, subj), anchor, subj, req, c), anchor, object.union(object.remove(where, ["check", "ats"]), {"check": c, "ats": {"": [a | a := where.ats[""][i]]}})) |
 	some i, sentence in check.checks
 	not _for_reads_an_alias(check, sentence)
 	c := object.union(sentence, {"expression": check.assertions[i]})

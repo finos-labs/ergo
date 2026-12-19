@@ -2588,10 +2588,8 @@ impl For {
                 .owned_by(Owner::List),
         ];
         let mut items: Vec<Clause> = Vec::new();
-        for (at, sentence) in self.sentences.iter().enumerate() {
-            if !self.reads_no_alias(sentence) {
-                continue;
-            }
+        for at in self.beside_an_unread_lookup(ctx) {
+            let sentence = &self.sentences[at];
             let ran = run_full(&sentence.check, ctx);
             for input in &ran.verdict.inputs {
                 if !inputs.contains(input) {
@@ -4013,8 +4011,19 @@ impl For {
             .collect()
     }
 
-    /// Whether `sentence` reads no alias of the line.
-    pub fn reads_no_alias(&self, sentence: &Sentence) -> bool {
+    /// The places of the sentences a row says beside a lookup that can't
+    /// be read: those that read no alias of the line, or none when the
+    /// params aren't an object.
+    pub fn beside_an_unread_lookup(&self, ctx: &Ctx) -> Vec<usize> {
+        if ctx.params.is_some_and(|p| !p.is_object() && !p.is_null()) {
+            return Vec::new();
+        }
+        (0..self.sentences.len())
+            .filter(|at| self.reads_no_alias(&self.sentences[*at]))
+            .collect()
+    }
+
+    fn reads_no_alias(&self, sentence: &Sentence) -> bool {
         !self
             .alias_names()
             .into_iter()

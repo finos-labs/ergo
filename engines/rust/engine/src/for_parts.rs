@@ -751,11 +751,14 @@ pub fn for_failures(
     }
     if line.first_looks_up() || line.later_root_key(ctx).is_some() {
         let (free, at): (Vec<for_line::Sentence>, Vec<String>) = line
-            .sentences
-            .iter()
-            .zip(places)
-            .filter(|(sentence, _)| line.reads_no_alias(sentence))
-            .map(|(sentence, place)| (sentence.clone(), place.clone()))
+            .beside_an_unread_lookup(ctx)
+            .into_iter()
+            .map(|at| {
+                (
+                    line.sentences[at].clone(),
+                    places.get(at).cloned().unwrap_or_default(),
+                )
+            })
             .unzip();
         return crate::subjects::sentence_failures(&free, &at, ctx);
     }
