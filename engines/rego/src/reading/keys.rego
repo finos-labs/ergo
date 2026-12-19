@@ -16,9 +16,9 @@ _fk_stop(base, seg) := {"at": i, "value": v} if {
 	i := min({j |
 		some j, k in names
 		j > 0
-		not _fk_takes(object.get(base, array.slice(names, 0, j), _absent), k)
+		not _fk_takes(_fk_at(base, array.slice(names, 0, j), _absent), k)
 	})
-	v := object.get(base, array.slice(names, 0, i), _absent)
+	v := _fk_at(base, array.slice(names, 0, i), _absent)
 	v != _absent
 }
 

@@ -158,12 +158,14 @@ _fk_get(base, seg, d) := base[_fk(seg)] if {
 
 _fk_names_read(seg) := array.concat([_fk(seg)], _fk_steps(seg))
 
-_fk_walked(base, names) := object.get(base, names, null) if {
+_fk_walked(base, names) := _fk_at(base, names, null) if {
 	every i, k in names {
-		_fk_takes(object.get(base, array.slice(names, 0, i), null), k)
+		_fk_takes(_fk_at(base, array.slice(names, 0, i), null), k)
 	}
-	_fk_has(object.get(base, array.slice(names, 0, count(names) - 1), null), names[count(names) - 1])
+	_fk_has(_fk_at(base, array.slice(names, 0, count(names) - 1), null), names[count(names) - 1])
 }
+
+_fk_at(base, names, d) := object.get({"v": base}, array.concat(["v"], names), d)
 
 _fk_has(x, k) if {
 	is_object(x)
