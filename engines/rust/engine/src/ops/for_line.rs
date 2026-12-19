@@ -2568,30 +2568,61 @@ impl For {
             null_at: None,
             worked: false,
         };
-        let clause = Clause::root(&entry.name, cause, text.clone());
-        Some(Run {
-            verdict: Verdict {
-                cause,
-                inputs: vec![entry, key],
-            },
-            failed_items: Vec::new(),
-            message: Some(text),
-            items: vec![clause.clone()],
-            clauses: vec![clause],
-        })
+        let clause = Clause::root(&entry.name, cause, text);
+        Some(self.unread_lookup_run(clause, vec![entry, key], ctx))
     }
 
     fn lookup_failed(&self, ctx: &Ctx) -> Run {
         let lookup = &self.items[0];
         let (cause, inputs, text) = lookup_fault(lookup, Vec::new(), ctx);
         let name = crate::name::name(&lookup.path);
-        let clause = Clause::root(&name, cause, text.clone());
+        self.unread_lookup_run(Clause::root(&name, cause, text), inputs, ctx)
+    }
+
+    fn unread_lookup_run(&self, lookup: Clause, mut inputs: Vec<Input>, ctx: &Ctx) -> Run {
+        let outer = outer_ctx(ctx);
+        let mut causes = vec![lookup.cause];
+        let mut roots = vec![
+            lookup
+                .in_group(self.sentences.len())
+                .owned_by(Owner::List),
+        ];
+        let mut items: Vec<Clause> = Vec::new();
+        for (at, sentence) in self.sentences.iter().enumerate() {
+            if !self.reads_no_alias(sentence) {
+                continue;
+            }
+            let ran = run_full(&sentence.check, ctx);
+            if ran.verdict.passed() {
+                continue;
+            }
+            let own = |clause: Clause| clause.in_group(at).owned_by(Owner::Sentence(at));
+            roots.extend(sentence_roots_listed(&sentence.check, &outer).into_iter().map(own));
+            let (cause, said) = self.said_clauses(sentence, &ran, ctx);
+            causes.push(cause);
+            items.extend(said.into_iter().map(own));
+            for input in ran.verdict.inputs {
+                if !inputs.contains(&input) {
+                    inputs.push(input);
+                }
+            }
+        }
+        let clauses = row_clauses(
+            listed_roots(lines_once(roots)),
+            &items,
+            self.sentences.len(),
+        );
+        causes.extend(tree_causes(&clauses));
+        let shown = super::clause::shown(&clauses);
         Run {
-            verdict: Verdict { cause, inputs },
+            verdict: Verdict {
+                cause: Cause::worst(causes).unwrap_or(Cause::Unusable),
+                inputs,
+            },
             failed_items: Vec::new(),
-            message: Some(text),
-            items: vec![clause.clone()],
-            clauses: vec![clause],
+            message: Some(super::clause::text(&shown)),
+            items: clauses.clone(),
+            clauses,
         }
     }
 }
