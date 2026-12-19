@@ -98,11 +98,6 @@ _name_step_after(i, p) if {
 	_field_step(p)
 }
 
-_name_step_after(i, p) if {
-	i > 0
-	_name_path_step(p)
-}
-
 _nameable_step(p) if is_string(p)
 
 _nameable_step(p) if _index_step(p)
