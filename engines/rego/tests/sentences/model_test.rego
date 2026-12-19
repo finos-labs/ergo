@@ -165,3 +165,31 @@ test_a_lookup_after_the_first_item_that_reads_its_alias_in_the_path_or_the_key_s
 	ergo._s_written_check({"for": "every xs as x, x.m named by $params.k as v", "assert": "v is 6"}).later.as == "v"
 	ergo._s_written_check({"for": "every xs as x, cfg named by x.k as v", "assert": "v is 6"}).later.as == "v"
 }
+
+test_a_field_key_of_more_than_one_name_whose_first_name_is_an_alias_reads_the_alias if {
+	ergo._s_named_path(["m", {"named_by_field": "f", "steps": ["k", 0]}], {"f"}) == ["m", {"named_by": "f", "steps": ["k", 0]}]
+	ergo._s_named_path(["m", {"named_by_field": "g", "steps": ["k"]}], {"f"}) == ["m", {"named_by_field": "g", "steps": ["k"]}]
+	ergo._s_written_check({"for": "every kinds as k", "assert": "$params.need named by k.z exists"}).checks[0].path == ["$$params", "need", {"named_by": "k", "steps": ["z"]}]
+}
+
+test_a_rooted_field_key_of_more_than_one_name_keeps_its_names if {
+	ergo._root_keyed_step({"named_by_field": "k", "steps": ["z"]}) == {"named_by_field": "k", "steps": ["z"], "root": true}
+}
+
+test_a_key_read_through_the_subjects_own_name_is_already_rooted if {
+	ergo._root_keyed_step({"named_by_field": "\u0003thing\u0003k"}) == {"named_by_field": "\u0003thing\u0003k"}
+	ergo._root_keyed_step({"named_by_field": "\u0003thing\u0003k", "steps": ["z"]}) == {"named_by_field": "\u0003thing\u0003k", "steps": ["z"]}
+}
+
+test_a_later_lookup_reads_a_parents_name_as_the_parent if {
+	m := {"op": "for", "checks": [], "items": [], "later": {"path": ["build", "cfg", {"named_by": "x", "steps": ["k"]}]}}
+	ergo._s_named_model(m, {"build"}).later.path == ["$build", "cfg", {"named_by": "x", "steps": ["k"]}]
+	k := {"op": "for", "checks": [], "items": [], "later": {"path": ["x", "m", {"named_by_field": "build", "steps": ["key"]}]}}
+	ergo._s_named_model(k, {"build"}).later.path == ["x", "m", {"named_by": "build", "steps": ["key"]}]
+}
+
+test_a_later_lookup_that_reads_a_parent_subject_is_written_right if {
+	pc := {"own": {}, "ancestors": {"build": {}}, "part_owners": {}, "subjects": {"build", "art"}, "subject": "art"}
+	ergo._p_for_form_problems({"for": "every xs as x, build.cfg named by x.k as c", "assert": "c is 1"}, set(), pc) == set()
+	ergo._p_for_form_problems({"for": "every xs as x, x.m named by build.key as c", "assert": "c is 1"}, set(), pc) == set()
+}

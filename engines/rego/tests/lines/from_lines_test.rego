@@ -245,3 +245,58 @@ test_a_name_mentions_a_part_by_its_exact_text_at_any_place_it_appears if {
 	ergo._mentions("nothing here", ["x", "here"])
 	not ergo._mentions("d", ["dd"])
 }
+
+test_a_rooted_field_key_of_more_than_one_name_reads_the_root if {
+	ergo._has_root_field([{"named_by_field": "k", "steps": ["z"], "root": true}])
+	ergo._has_root_field([{"named_by_field": "\u0003t\u0003k", "steps": ["z"]}])
+}
+
+test_a_path_that_reads_a_part_only_in_its_key_is_not_tagged_with_the_part if {
+	seg := {"named_by_field": "cfg", "steps": ["k", "x"], "root": true, "part": [ergo._p_marker("kp", 2, null, false)]}
+	ergo._part_keyed_names({"op": "equals", "path": ["obj", seg], "value": 1}) == {"obj named by kp.x"}
+	ergo._part_keyed_names({"op": "equals", "path": [ergo._p_marker("kp", 2, null, false), "cfg", "k", "m", seg], "value": 1}) == set()
+}
+
+test_a_path_from_the_subject_that_reads_a_part_only_in_its_key_is_not_tagged_with_the_part if {
+	seg := {"named_by_field": "cfg", "steps": ["k"], "root": true, "part": [ergo._p_marker("kp", 1, null, false)]}
+	right := [ergo._p_marker("", -1, null, true), "m", seg]
+	ergo._part_keyed_names({"op": "every", "path": ["xs", "v"], "check": {"op": "compare", "cmp": "eq", "left": ["x"], "right": right}}) == {"m named by kp.k"}
+}
+
+test_a_later_lookup_through_an_alias_that_reads_a_part_only_in_its_key_is_not_tagged_with_the_part if {
+	seg := {"named_by_field": "conf", "steps": ["k"], "root": true, "part": [ergo._p_marker("pc", 1, null, false)]}
+	check := {"op": "for", "items": [{"as": "x", "path": ["xs"], "q": "every", "whose": []}], "later": {"as": "v", "path": ["$x", "m", seg], "q": "lookup", "whose": []}, "checks": [{"op": "equals", "path": ["$v"], "value": 1}]}
+	"x.m named by pc.k" in ergo._part_keyed_names(check)
+}
+
+test_a_count_or_a_sum_of_a_path_that_reads_a_part_only_in_its_key_is_not_tagged_with_the_part if {
+	every name in ["m named by pc.k", "count of m named by pc.k", "sum of m named by pc.k", "count of distinct m named by pc.k"] {
+		ergo._keyed_entry(name, {"m named by pc.k"})
+	}
+	not ergo._keyed_entry("count of pc.m", {"m named by pc.k"})
+}
+
+parent_key_from(req) := ["tests", {"named_by": "pr", "steps": ["a", "b"]}] if is_object(req)
+
+test_a_from_lines_key_from_a_parents_name_reads_the_parent if {
+	req := {"subject": "test"}
+	ergo._from_keys(req) == ["tests", "x"] with data.ergo_parent as {"pr": {"a": {"b": "x"}}} with ergo._from_of as parent_key_from
+	not ergo._from_keys(req) with data.ergo_parent as {"pr": {"a": {}}} with ergo._from_of as parent_key_from
+	ergo._from_cause({"tests": {}}, req) == "absent" with data.ergo_parent as {"pr": {"a": {}}} with ergo._from_of as parent_key_from
+	ergo._from_cause({"tests": {}}, req) == "unusable" with data.ergo_parent as {"pr": {"a": {"b": 3}}} with ergo._from_of as parent_key_from
+	ergo._from_cause({"tests": {}}, req) == "null" with data.ergo_parent as {"pr": {"a": null}} with ergo._from_of as parent_key_from
+}
+
+test_a_from_lines_key_from_a_parents_name_that_cant_be_read_makes_the_from_line_unreadable if {
+	req := {"subject": "test"}
+	ergo._from_unreadable(req) with data.ergo_parent as {"pr": {"a": {}}} with ergo._from_of as parent_key_from
+	ergo._from_unreadable(req) with data.ergo_parent as {"pr": {"a": {"b": 3}}} with ergo._from_of as parent_key_from
+	not ergo._from_unreadable(req) with data.ergo_parent as {"pr": {"a": {"b": "x"}}} with ergo._from_of as parent_key_from
+}
+
+test_a_from_lines_key_from_a_parents_name_is_a_field_key_said_with_the_parents_name if {
+	f := ergo._parent_key_field({"named_by": "pr", "steps": ["a", "b"]})
+	ergo._fk_text(f) == "pr.a.b"
+	ergo._fk_get({"a": {"b": "x"}}, f, null) == "x"
+	ergo._fk_stop_text(f, 1) == "pr.a"
+}

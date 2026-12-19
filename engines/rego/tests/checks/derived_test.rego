@@ -95,6 +95,32 @@ test_a_count_fails_on_a_parents_name_used_as_a_key_of_its_whose_even_when_the_li
 	ergo._tally({"es": []}, side).states == {"unusable"} with input as {"ergo/names": {"pr": pr}}
 }
 
+_count_keyed_by_name_path(name, steps) := {"count_of": ["es"], "text": "count of es whose zz equals m named by a key", "whose": [{"op": "compare", "cmp": "eq", "left": ["zz"], "right": ["m", {"named_by": name, "steps": steps}]}]}
+
+test_a_count_fails_on_a_key_of_more_than_one_name_from_a_name_that_is_missing_or_stops_at_null_even_when_the_list_is_empty if {
+	every row in [
+		["build", ["k"], {}, {"absent"}],
+		["build", ["cfg", "k"], {}, {"absent"}],
+		["build", ["cfg", "k"], {"cfg": {}}, {"absent"}],
+		["build", ["cfg", "k"], {"cfg": null}, {"null"}],
+		["build", ["cfg", "k"], {"cfg": {"k": null}}, {"null"}],
+		["build", ["cfg", "k"], {"cfg": 3}, {"unusable"}],
+		["build", ["cfg", "k"], {"cfg": {"k": "a"}}, set()],
+		["y", ["k"], {}, {"absent"}],
+	] {
+		[name, steps, value, states] := row
+		ergo._tally({"es": []}, _count_keyed_by_name_path(name, steps)).states == states with input as {"ergo/names": {name: value}}
+	}
+}
+
+test_a_count_takes_only_the_cause_of_a_key_from_a_name_that_a_root_of_its_whose_is_read_through if {
+	side := {"count_of": ["es"], "text": "count of es whose zz equals $params.m named by build.k", "whose": [{"op": "compare", "cmp": "eq", "left": ["zz"], "right": ["$$params", "m", {"named_by": "build", "steps": ["k"]}]}]}
+	every row in [[[{"zz": 1}], {}, {"absent"}], [[], {}, {"absent"}], [[{"zz": 1}], {"k": null}, {"null"}], [[], {"k": null}, {"null"}], [[{"zz": 1}], {"k": 3}, {"unusable"}]] {
+		[es, build, states] := row
+		ergo._tally({"es": es}, side).states == states with input as {"ergo/names": {"build": build}} with data.ergo_params as {"m": {"a": 1}}
+	}
+}
+
 test_a_named_by_key_that_isnt_a_name_adds_nothing_before_the_items if {
 	every side in [
 		_count_keyed_by_name("k"),
@@ -118,6 +144,16 @@ test_a_count_fails_on_a_subject_key_of_its_whose_that_is_missing_null_or_not_tex
 			pr := object.union({"tests": []}, pair[0])
 			ergo._tally(pr, side).states == pair[1] with input as {"ergo/names": {"ergo/subject": pr}}
 		}
+	}
+}
+
+test_a_count_fails_as_null_on_a_part_key_of_its_whose_that_stops_at_null_even_when_the_list_is_empty if {
+	step := {"named_by_field": "cfg", "steps": ["k"], "root": true, "part": [`${"alias":"kp","n":1,"of":null,"old":false}`]}
+	side := {"count_of": ["xs"], "text": "count of xs whose v equals m named by kp.k", "whose": [{"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", step]}]}
+	every pair in [[{"cfg": null}, {"null"}, ["kp", null]], [{"cfg": {}}, {"absent"}, ["kp.k", ergo._absent]], [{"cfg": {"k": null}}, {"null"}, ["kp.k", null]]] {
+		thing := object.union({"xs": []}, pair[0])
+		ergo._tally(thing, side).states == pair[1] with input as {"ergo/names": {"ergo/subject": thing}}
+		ergo._root_keys_unread(side.whose[0]) == [pair[2]] with input as {"ergo/names": {"ergo/subject": thing}}
 	}
 }
 

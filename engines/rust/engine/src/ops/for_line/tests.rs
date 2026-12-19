@@ -3328,7 +3328,6 @@ fn a_sentence_that_reads_the_alias_only_as_a_key_of_a_count_is_said_for_each_ite
 }
 
 #[test]
-#[ignore = "sentence.path.dynamic.field: a key of more than one name from an alias or a field is written wrong until #1074 PR B reads it"]
 fn a_sentence_that_reads_the_alias_only_as_a_key_of_a_count_isnt_run_on_an_empty_list() {
     for (for_line, cause) in [("every xs as x", "null"), ("first of xs as x", "absent")] {
         assert_eq!(
@@ -4049,7 +4048,6 @@ fn a_first_item_whose_second_items_fail_only_on_a_whose_key_has_no_entry() {
 }
 
 #[test]
-#[ignore = "sentence.path.dynamic.field: a key of more than one name from an alias or a field is written wrong until #1074 PR B reads it"]
 fn a_second_lines_whose_key_that_is_the_first_alias_is_said_under_its_first_item() {
     for (for_line, m, rest) in [
         (
@@ -4773,7 +4771,6 @@ fn a_problem_a_sentence_that_reads_no_alias_gave_isnt_said_again_under_an_item()
 }
 
 #[test]
-#[ignore = "sentence.path.dynamic.field: a key of more than one name from an alias or a field is written wrong until #1074 PR B reads it"]
 fn an_item_that_isnt_an_object_is_said_when_the_sort_key_cant_be_read() {
     for (params, key) in [
         (json!({}), "$params.k is missing"),
@@ -6169,7 +6166,6 @@ fn a_count_whose_cant_decide_an_item_of_an_earlier_lines_alias_fails_once_for_th
 }
 
 #[test]
-#[ignore = "sentence.path.dynamic.field: a key of more than one name from an alias or a field is written wrong until #1074 PR B reads it"]
 fn a_count_whose_that_reads_the_lines_alias_only_as_a_named_by_key_is_not_read_before_any_item() {
     let params = json!({"m": {"a": [1, 2]}});
     for zw in [json!([{"k": 1}, {"v": 2}]), json!([{"k": 1}, 3])] {
@@ -6292,7 +6288,6 @@ fn the_whose_of_the_items_a_tally_keeps_a_field_from_is_a_whose_of_the_sentence_
 }
 
 #[test]
-#[ignore = "sentence.path.dynamic.field: a key of more than one name from an alias or a field is written wrong until #1074 PR B reads it"]
 fn a_sentence_that_reads_the_line_alias_only_as_the_key_of_a_ref_on_the_right_of_is_in_reads_the_alias()
  {
     let scope = crate::lower::Scope::new().with_for_alias("x");
@@ -6725,7 +6720,6 @@ fn an_item_the_whose_of_a_count_of_or_sum_of_a_field_cannot_decide_is_not_said_b
 }
 
 #[test]
-#[ignore = "sentence.path.dynamic.field: a key of more than one name from an alias or a field is written wrong until #1074 PR B reads it"]
 fn the_part_before_a_named_by_key_that_is_the_line_alias_is_not_a_root_read_before_any_item() {
     for sentence in [
         "count of zw whose k is in $params.m named by x is at most x.n",
@@ -6859,7 +6853,6 @@ fn a_that_on_a_count_of_or_sum_of_a_field_named_like_the_line_alias_is_not_a_roo
 }
 
 #[test]
-#[ignore = "sentence.path.dynamic.field: a key of more than one name from an alias or a field is written wrong until #1074 PR B reads it"]
 fn the_part_before_a_named_by_key_that_is_the_alias_of_a_line_over_the_earlier_item_is_not_read_before_any_item()
  {
     for sentence in [
@@ -7341,9 +7334,9 @@ fn a_later_lookup_whose_key_is_an_alias_the_first_item_gives_only_says_the_alias
 #[test]
 fn a_lookup_after_the_first_item_still_says_the_other_problems_of_its_path() {
     assert_eq!(
-        problems("some ys as y, xs named by cfg.k as o"),
+        problems("some ys as y, xs named by last of cfg as o"),
         json!([
-            "for: named by cfg.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"
+            "for: \"last of\" isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""
         ])
     );
 }
@@ -7754,15 +7747,15 @@ fn lower_problems(for_line: &str, scope: &crate::lower::Scope) -> Vec<String> {
 }
 
 #[test]
-fn a_lookup_after_the_first_item_that_reads_a_parent_subject_is_written_wrong_for_now() {
+fn a_lookup_after_the_first_item_that_reads_a_parent_subject_is_written_right() {
     let scope = crate::lower::Scope::new().with_parent("build", std::collections::BTreeMap::new());
-    let refused = "for: a lookup after the first item that reads the parent subject build isn't supported yet".to_string();
     for line in [
         "every xs as x, build.cfg named by x.k as c",
         "every xs as x, x.m named by build as c",
+        "every xs as x, x.m named by build.key as c",
         "$params.m named by $params.k as e, build.cfg named by $params.j as c",
     ] {
-        assert!(lower_problems(line, &scope).contains(&refused), "{line}");
+        assert_eq!(lower_problems(line, &scope), Vec::<String>::new(), "{line}");
     }
 }
 
@@ -7978,4 +7971,49 @@ fn a_count_or_sum_read_through_the_alias_of_a_first_lookup_adds_nothing_to_the_r
             }
         }
     }
+}
+
+#[test]
+fn the_key_of_a_later_lookup_that_reads_a_parent_and_no_alias_of_the_first_item_is_a_root() {
+    let scope = crate::lower::Scope::new().with_parent("build", std::collections::BTreeMap::new());
+    let lowered = |for_line: &str| {
+        let line = ergo_policy_sentences::parse_for(for_line).unwrap();
+        let tree = ergo_policy_sentences::parse_check("c is 1").unwrap();
+        match super::lower_for(&line, &tree.assertions, &["p".to_string()], &scope) {
+            Ok(crate::ops::Check::For(line)) => line,
+            other => panic!("{for_line}: {other:?}"),
+        }
+    };
+    let subject = json!({"xs": [], "m": {}});
+    let build = json!({"id": "b1"});
+    let ctx = crate::path::Ctx {
+        label: None,
+        item_by_item: false,
+        subject: crate::path::Located {
+            value: &subject,
+            location: crate::path::Location::input_root().key("arts").index(0),
+        },
+        input: &subject,
+        params: None,
+        aliases: std::collections::BTreeMap::from([(
+            "build".to_string(),
+            crate::path::Located {
+                value: &build,
+                location: crate::path::Location::input_root().key("builds").index(0),
+            },
+        )]),
+    };
+    let root = lowered("every xs as x, x.m named by build.key as c").later_root_key(&ctx);
+    assert_eq!(
+        root.map(|(outcome, text, _)| (outcome, text)),
+        Some((
+            crate::path::Outcome::Absent,
+            "build.key is missing".to_string()
+        ))
+    );
+    assert!(
+        lowered("every xs as x, build.cfg named by x.k as c")
+            .later_root_key(&ctx)
+            .is_none()
+    );
 }

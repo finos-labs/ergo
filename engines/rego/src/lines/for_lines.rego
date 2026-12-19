@@ -571,9 +571,9 @@ _m_unread_names(path, subj, f) := {"msg": ms} if {
 	ms != []
 } else := {}
 
-_m_step_name(seg, _) := [seg.named_by, object.get(input, ["ergo/names", seg.named_by], _absent)] if _name_step(seg)
+_m_step_name(seg, _) := [_ns_text(seg), _ns_value(seg)] if _name_step(seg)
 
-_m_step_name(seg, subj) := [_fk(seg), _fk_get(_fb(subj, seg), seg, _absent)] if {
+_m_step_name(seg, subj) := [_fk_said(seg), _fk_get(_fb(subj, seg), seg, _absent)] if {
 	_field_step(seg)
 	is_object(subj)
 	_fk_holds(_fb(subj, seg), seg)
@@ -647,7 +647,7 @@ _for_held_at(path) := [_part_of(path).n, "unusable"] if {
 	path[0] == "$$input"
 }
 
-_for_unread(subj, path, names) := _key_state(_fk_get(_fb(subj, path[i]), path[i], _absent)) if {
+_for_unread(subj, path, names) := _fk_state(_fb(subj, path[i]), path[i]) if {
 	is_object(subj)
 	i := _bad_field_at(subj, path)
 	_fk_holds(_fb(subj, path[i]), path[i])
@@ -1491,11 +1491,25 @@ _for_pair(subj, path) := [n, v, l] if {
 	l := _locations_of(subj, path)
 } else := [_input_name(path), null, _locations_of(subj, path), _outcome_word(_input_state(subj, path))]
 
-_for_key_pair(subj, f) := array.concat(t, ["unusable"]) if {
+_for_key_pair(subj, f) := _for_key_marked_tuple(_key_path_input(subj, f)) if _long_key_field(f)
+
+else := array.concat(t, ["unusable"]) if {
 	t := _for_pair(subj, [f])
 	count(t) == 3
 	not is_string(t[1])
 } else := _for_pair(subj, [f])
+
+_long_key_field(f) if _name_path_step(f)
+
+_long_key_field(f) if {
+	is_object(f)
+	_fk_steps(f) != []
+}
+
+_for_key_marked_tuple(i) := [i.name, i.value, i.locations, "unusable"] if {
+	i.value != null
+	not is_string(i.value)
+} else := _for_tuple(i)
 
 _for_tuple(i) := [i.name, i.value, i.locations] if i.value != null
 
@@ -1655,16 +1669,16 @@ _through_list(subj, path) if {
 	is_array(_value_at(subj, array.slice(path, 0, i)))
 }
 
-_for_key_fields(check) := (({_fk(seg) |
+_for_key_fields(check) := (({_key_field(seg) |
 	some item in check.items
 	some seg in item.path
 	_field_step(seg)
-} | {f | some c in check.checks; some f in _key_fields(c)}) | {_fk(seg) |
+} | {f | some c in check.checks; some f in _key_fields(c)}) | {_key_field(seg) |
 	some c in check.checks
 	contains(json.marshal(c), "\\u0003")
 	walk(c, [_, seg])
 	_subject_keyed_step(seg)
-}) | {_fk(seg) |
+}) | {_key_field(seg) |
 	some c in check.checks
 	_walks(c)
 	walk(c.check, [_, seg])

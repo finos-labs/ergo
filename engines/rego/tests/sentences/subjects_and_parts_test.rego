@@ -115,13 +115,13 @@ _p_tally_side(text) := ergo._m_tally_parts(ergo._s_written_check(text))[0]
 
 test_a_named_by_key_from_the_subject_on_the_left_of_a_whose_reads_the_subject if {
 	keyed := ["m", {"named_by_field": "\u0003build\u0003key"}]
-	ergo._p_leaf({"op": "equals", "path": ["m", {"named_by_field": "build"}, "key"], "value": 1}, _p_build, "i").path == keyed
-	ergo._p_cond({"op": "compare", "cmp": "eq", "left": ["m", {"named_by_field": "build"}, "key"], "right": ["v"]}, _p_build, "i").left == keyed
-	ergo._p_cond({"op": "present", "path": ["m", {"named_by_field": "build"}, "key", "z"]}, _p_build, "i").path == array.concat(keyed, ["z"])
+	ergo._p_leaf({"op": "equals", "path": ["m", {"named_by_field": "build", "steps": ["key"]}], "value": 1}, _p_build, "i").path == keyed
+	ergo._p_cond({"op": "compare", "cmp": "eq", "left": ["m", {"named_by_field": "build", "steps": ["key"]}], "right": ["v"]}, _p_build, "i").left == keyed
+	ergo._p_cond({"op": "present", "path": ["m", {"named_by_field": "build", "steps": ["key", "z"]}]}, _p_build, "i").path == ["m", {"named_by_field": "\u0003build\u0003key", "steps": ["z"]}]
 }
 
 test_every_named_by_key_from_the_subject_in_a_chain_reads_the_subject_and_never_the_item if {
-	chain := ["m", {"named_by_field": "build"}, "key", {"named_by_field": "build"}, "j", "z"]
+	chain := ["m", {"named_by_field": "build", "steps": ["key"]}, {"named_by_field": "build", "steps": ["j"]}, "z"]
 	keyed := ["m", {"named_by_field": "\u0003build\u0003key"}, {"named_by_field": "\u0003build\u0003j"}, "z"]
 	ergo._p_cond({"op": "compare", "cmp": "eq", "left": ["v"], "right": chain}, _p_build, "i").right == keyed
 	ergo._p_cond({"op": "present", "path": chain}, _p_build, "i").path == keyed
@@ -178,45 +178,40 @@ test_the_subjects_name_at_the_start_of_a_named_by_key_is_never_a_path_that_follo
 	ergo._p_subject_follow_problems({"assert": text}, [text], "", {"subject": "pr"}) == {`pr named by pr.k: nothing can follow pr, which means the subject: for a field called pr, write ".pr named by pr.k"`}
 }
 
-test_a_key_of_more_than_one_name_from_a_field_an_alias_or_the_subject_with_two_keys_is_written_wrong if {
-	ergo._p_long_key_problems(["values named by cfg.key is 6"], "", "thing") == {"named by cfg.key: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
-	ergo._p_long_key_problems(["count of tests whose v equals $params.m named by pr.a.b is 1"], "", "pr") == {"named by pr.a.b: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
-	ergo._p_long_key_problems(["x is 1"], "every findings as f, every m named by f.key as x", "thing") == {"for: named by f.key: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
+test_a_key_of_more_than_one_name_from_a_field_an_alias_or_the_subject_is_written_right_in_a_check if {
+	ergo._p_named_by_problems(["values named by cfg.key is 6", "m named by cfg.k.z is 1", "m[cfg.key] is 1"], "", set(), {"subject": "thing"}) == set()
+	ergo._p_named_by_problems(["count of tests whose v equals $params.m named by pr.a.b is 1"], "", set(), {"subject": "pr"}) == set()
+	ergo._p_named_by_problems(["x is 1"], "every findings as f, every m named by f.key as x", set(), {"subject": "thing"}) == set()
+	ergo._p_named_by_problems(["r is 1"], "every findings as f, refs named by cfg.k as r", set(), {"subject": "thing"}) == set()
+	ergo._p_named_by_problems(["r.v named by f.k is 1"], "every findings as f, f.refs named by f.k as r", set(), {"subject": "thing"}) == set()
 }
 
-test_a_key_of_more_than_one_name_from_the_first_alias_is_written_right_only_in_a_lookup_after_the_first_item if {
-	ergo._p_long_key_problems(["r is 1"], "every findings as f, f.refs named by f.k.z as r", "thing") == set()
-	ergo._p_long_key_problems(["r is 1"], "every findings as f, refs named by cfg.k as r", "thing") == {"for: named by cfg.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
-	ergo._p_long_key_problems(["r.v is 1"], "every findings as f, f.refs named by f.k as r", "thing") == set()
-	ergo._p_long_key_problems(["r.v named by f.k is 1"], "every findings as f, f.refs named by f.k as r", "thing") == {"named by f.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
+test_named_by_a_parts_alias_and_keys_is_written_wrong_when_the_parts_path_has_a_key if {
+	pc := {"subject": "thing", "own": {"pc": ["conf", {"ref": ["$$params", "s"]}], "kp": ["cfg"], "ip": ["cs", 1]}}
+	refused := {`"named by pc.k" reads a part, which isn't supported yet`}
+	ergo._p_named_by_problems(["m named by pc.k is 1"], "", {"pc", "kp", "ip"}, pc) == refused
+	ergo._p_named_by_problems(["v is 1"], "m named by pc.k as v", {"pc", "kp", "ip"}, pc) == refused
+	ergo._p_named_by_problems(["v is 1"], "every xs as x, x.m named by pc.k as v", {"pc", "kp", "ip"}, pc) == refused
+	ergo._p_named_by_problems(["count of xs whose v equals m named by pc.k is 0"], "", {"pc", "kp", "ip"}, pc) == refused
+	ergo._p_named_by_problems(["m named by kp.k is 1", "m named by ip.k is 1"], "", {"pc", "kp", "ip"}, pc) == set()
 }
 
-test_a_for_key_that_starts_at_the_alias_of_its_own_or_a_later_item_is_an_unknown_alias_and_not_a_long_key if {
-	ergo._p_long_key_problems(["l is 1"], "$params.m named by g.k as l, every gs as g", "thing") == set()
-	ergo._p_long_key_problems(["l is 1"], "every gs as g, $params.m named by l.k as l", "thing") == set()
-}
-
-test_a_key_of_more_than_one_name_on_a_from_lines_path_is_written_wrong_from_three_names if {
-	ergo._s_from_long_keys(ergo._from_line("every pr.tests named by pr.a.b")) == {"named by pr.a.b: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
-	ergo._s_from_long_keys(ergo._from_line("every pr.tests named by pr.a")) == set()
-	ergo._s_from_long_keys(ergo._from_line("every pr.tests named by $params.a.b")) == set()
-}
-
-test_a_key_of_more_than_one_name_in_a_from_lines_condition_is_written_wrong_unless_it_starts_at_the_subjects_own_name if {
-	ergo._s_from_condition_keys(ergo._from_line("things whose v is m named by cfg.key"), "thing") == {"named by cfg.key: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
-	ergo._s_from_condition_keys(ergo._from_line("things whose v is m named by cfg.key.z"), "thing") == {"named by cfg.key.z: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
-	ergo._s_from_condition_keys(ergo._from_line("every artifact.ts whose id is m named by artifact.k"), "t") == {"named by artifact.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
-	ergo._s_from_condition_keys(ergo._from_line("every artifact.ts whose id is m named by grand.k"), "t") == {"named by grand.k: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
-	ergo._s_from_condition_keys(ergo._from_line("things whose v is m[cfg.key]"), "thing") == {"named by cfg.key: a key of more than one name isn't supported yet, unless it starts at $params or $input"}
-	ergo._s_from_condition_keys(ergo._from_line("every artifact.ts whose id is m named by artifact"), "t") == set()
-	ergo._s_from_condition_keys(ergo._from_line("things whose v is m named by cfg"), "thing") == set()
-	ergo._s_from_condition_keys(ergo._from_line("things whose v is m named by $params.a.b"), "thing") == set()
-}
-
-test_a_key_that_starts_at_the_subjects_own_name_in_its_own_from_lines_condition_is_the_whole_subject_wherever_it_stands if {
+test_a_key_of_more_than_one_name_on_a_from_line_or_in_its_condition_is_written_right if {
 	every line in [
-		"things whose v is m named by thing",
-		"things whose v is m[thing]",
+		"every pr.tests named by pr.a.b",
+		"things whose v is m named by cfg.key",
+		"things whose v is m named by cfg.key.z",
+		"every artifact.ts whose id is m named by artifact.k",
+		"every artifact.ts whose id is m named by grand.k",
+		"things whose v is m[cfg.key]",
+		"things whose v is m named by $params.a.b",
+	] {
+		ergo._s_from_condition_keys(ergo._from_line(line), "t") == set()
+	}
+}
+
+test_a_key_that_starts_at_the_subjects_own_name_with_a_name_after_it_in_its_own_from_lines_condition_reads_the_candidate if {
+	every line in [
 		"things whose v is m named by thing.z",
 		"things whose v is m named by thing.z.w",
 		"things whose v is m named by thing[0]",
@@ -226,15 +221,19 @@ test_a_key_that_starts_at_the_subjects_own_name_in_its_own_from_lines_condition_
 		"things whose m named by thing.z is 1",
 		"things whose v is 1 plus m named by thing.z",
 		"things whose count of ts.m named by thing.z is 1",
-		"things whose sum of ts.m named by thing.z is 1",
 		"things whose every ts.m named by thing.z is 1",
-		"things whose some ts.m named by thing.z is 1",
-		"things whose every tvs is m named by thing.z",
 		"things whose v is sum of ts.m named by thing.z",
 	] {
+		ergo._s_from_condition_keys(ergo._from_line(line), "thing") == set()
+	}
+	ergo._s_from_condition_keys(ergo._from_line("every artifact.ts whose id is m named by t.k"), "t") == set()
+}
+
+test_a_key_that_is_the_subjects_own_name_alone_in_its_own_from_lines_condition_is_the_whole_subject if {
+	every line in ["things whose v is m named by thing", "things whose v is m[thing]"] {
 		ergo._s_from_condition_keys(ergo._from_line(line), "thing") == {"named by thing: thing is the whole subject, so it can't name a key"}
 	}
-	ergo._s_from_condition_keys(ergo._from_line("every artifact.ts whose id is m named by t.k"), "t") == {"named by t: t is the whole subject, so it can't name a key"}
+	ergo._s_from_condition_keys(ergo._from_line("every artifact.ts whose id is m named by t"), "t") == {"named by t: t is the whole subject, so it can't name a key"}
 }
 
 test_a_key_that_holds_another_named_by_in_a_from_lines_condition_gives_one_problem_for_the_path if {
@@ -246,19 +245,8 @@ test_a_key_that_holds_another_named_by_in_a_from_lines_condition_gives_one_probl
 	ergo._s_from_reads(child, ergo._p_parts(child)).t.problems == [`named by m named by $params.k: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`]
 }
 
-test_a_key_of_the_subjects_own_name_in_its_own_from_lines_condition_is_left_as_written_and_never_reads_the_candidate if {
-	pc := ergo._s_whose_context("thing", ergo._from_line("things whose v is m named by thing.z").where[0], {"own": {}, "ancestors": {}})
-	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "thing"}, "z"]}, pc, "s").right == ["m", {"named_by_field": "thing"}, "z"]
-	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["m", {"named_by_field": "thing"}, "z"], "right": 1}, pc, "s").left == ["m", {"named_by_field": "thing"}, "z"]
-}
-
 test_a_key_of_the_subjects_name_in_a_check_outside_a_relative_clause_is_left_as_written if {
-	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "pr"}, "k"]}, {"subject": "pr", "own": {}}, "s").right == ["m", {"named_by_field": "pr"}, "k"]
-}
-
-test_the_subjects_name_with_two_keys_outside_a_relative_clause_is_not_a_key_of_more_than_one_name if {
-	ergo._p_long_key_problems(["m named by thing.key.z is 1", "m[thing.key.z] is 1"], "", "thing") == set()
-	ergo._p_long_key_problems(["x is 1"], "every m named by thing.key.z as x", "thing") == set()
+	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "pr", "steps": ["k"]}]}, {"subject": "pr", "own": {}}, "s").right == ["m", {"named_by_field": "pr", "steps": ["k"]}]
 }
 
 test_a_key_of_more_than_one_name_says_only_that_it_isnt_supported_and_not_that_it_reads_the_whole_subject if {
@@ -269,30 +257,26 @@ test_the_subjects_name_and_a_position_as_a_key_inside_a_relative_clause_reads_th
 	every key in ["pr[0]", "item 1 of pr", "first of pr"] {
 		ergo._p_part_key_problems([concat("", ["count of $input.tests whose v equals $params.m named by ", key, " is 1"])], "", {"pr"}, "pr") == set()
 	}
-	ergo._s_model_steps({"named_by": {"steps": ["pr", {"index": 0}]}}) == [{"named_by_field": "pr"}, 0]
-	ergo._p_cond({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "pr"}, 0]}, {"subject": "pr", "own": {}}, "i").right == ["m", {"named_by_field": "\u0003pr\u0003\u00040"}]
+	ergo._s_model_steps({"named_by": {"steps": ["pr", {"index": 0}]}}) == [{"named_by_field": "pr", "steps": [0]}]
+	ergo._p_cond({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "pr", "steps": [0]}]}, {"subject": "pr", "own": {}}, "i").right == ["m", {"named_by_field": "\u0003pr\u0003\u00040"}]
 }
 
 test_the_subjects_name_and_one_key_in_the_path_of_a_count_or_a_sum_on_the_left_of_a_whose_reads_the_subject if {
 	pc := {"subject": "thing", "own": {}}
 	every f in ["count_of", "sum_of"] {
-		side := {f: ["ws", "m", {"named_by_field": "thing"}, "k"], "text": "", "whose": []}
+		side := {f: ["ws", "m", {"named_by_field": "thing", "steps": ["k"]}], "text": "", "whose": []}
 		ergo._p_leaf({"op": "compare", "cmp": "eq", "left": side, "right": {"literal": 1}}, pc, "i").left[f] == ["ws", "m", {"named_by_field": "\u0003thing\u0003k"}]
-		ergo._p_leaf({"op": "compare", "cmp": "eq", "left": side, "right": {"literal": 1}}, pc, "s").left[f] == ["ws", "m", {"named_by_field": "thing"}, "k"]
+		ergo._p_leaf({"op": "compare", "cmp": "eq", "left": side, "right": {"literal": 1}}, pc, "s").left[f] == ["ws", "m", {"named_by_field": "thing", "steps": ["k"]}]
 	}
 }
 
 test_the_subjects_name_and_one_key_in_a_counts_path_on_the_left_of_the_whose_of_a_count_reads_the_subject if {
 	pc := {"subject": "thing", "own": {}}
 	every f in ["count_of", "sum_of"] {
-		side := {f: ["ws", "m", {"named_by_field": "thing"}, "k"], "text": "", "whose": []}
+		side := {f: ["ws", "m", {"named_by_field": "thing", "steps": ["k"]}], "text": "", "whose": []}
 		ergo._p_cond({"op": "compare", "cmp": "eq", "left": side, "right": {"literal": 1}}, pc, "i").left[f] == ["ws", "m", {"named_by_field": "\u0003thing\u0003k"}]
-		ergo._p_cond({"op": "compare", "cmp": "eq", "left": side, "right": {"literal": 1}}, pc, "s").left[f] == ["ws", "m", {"named_by_field": "thing"}, "k"]
+		ergo._p_cond({"op": "compare", "cmp": "eq", "left": side, "right": {"literal": 1}}, pc, "s").left[f] == ["ws", "m", {"named_by_field": "thing", "steps": ["k"]}]
 	}
-}
-
-test_a_key_of_one_name_the_subject_with_one_key_or_a_key_from_params_stays if {
-	ergo._p_long_key_problems(["values named by k is 6", "count of tests whose v equals $params.m named by pr.a is 1", "m named by $params.a.b is 1"], "", "pr") == set()
 }
 
 test_a_part_whose_key_is_a_name_with_more_than_one_key_after_it_is_written_wrong_as_a_from_line_is if {
@@ -316,17 +300,39 @@ test_a_later_lookup_that_starts_at_a_part_reads_the_part_as_the_first_item_does 
 	marked.items[0].path == ["findings"]
 }
 
-test_a_lookup_after_the_first_item_that_reads_a_parent_subject_is_written_wrong_for_now if {
-	pc := {"own": {}, "subject": "art", "ancestors": {"build": {}}, "subjects": ["art", "build"], "part_owners": {}}
-	refused := "for: a lookup after the first item that reads the parent subject build isn't supported yet"
-	refused in ergo._p_for_check_problems({"for": "every xs as x, build.cfg named by x.k as c", "assert": "c is 1"}, set(), pc)
-	refused in ergo._p_for_check_problems({"for": "every xs as x, x.m named by build as c", "assert": "c is 1"}, set(), pc)
-	refused in ergo._p_for_check_problems({"for": "$params.m named by $params.k as e, build.cfg named by $params.j as c", "assert": "c is 1"}, set(), pc)
-}
-
 test_a_first_lookup_that_reads_a_parent_subject_and_a_later_lookup_that_reads_a_field_are_written_right if {
 	pc := {"own": {}, "subject": "art", "ancestors": {"build": {}}, "subjects": ["art", "build"], "part_owners": {}}
 	ergo._p_for_check_problems({"for": "build.cfg named by $params.k as c", "assert": "c is 1"}, set(), pc) == set()
 	ergo._p_for_check_problems({"for": "every xs as x, .build.cfg named by x.k as c", "assert": "c is 1"}, set(), pc) == set()
 	ergo._p_for_check_problems({"for": "every xs as x, x.m named by $params.k as c", "assert": "c is 1"}, set(), pc) == set()
+}
+
+test_a_key_of_more_than_one_name_from_a_part_reads_the_part_path_on_the_subject if {
+	pc := {"subject": "thing", "own": {"kp": ["cfg", "k"], "kf": ["xs", 0]}, "ancestors": {}, "part_owners": {}, "subjects": {"thing"}}
+	ergo._p_path(["obj", {"named_by_field": "kp", "steps": ["x"]}], pc, "s") == ["obj", {"named_by_field": "cfg", "steps": ["k", "x"], "root": true, "part": [ergo._p_marker("kp", 2, null, false)]}]
+	ergo._p_path(["obj", {"named_by_field": "kf", "steps": ["x"]}], pc, "s") == ["obj", {"named_by_field": "xs", "steps": [0, "x"], "root": true, "part": [ergo._p_marker("kf", 2, null, false)]}]
+	ergo._p_path(["obj", {"named_by_field": "cfg", "steps": ["x"]}], pc, "s") == ["obj", {"named_by_field": "cfg", "steps": ["x"]}]
+}
+
+test_a_key_that_starts_at_the_subjects_own_name_in_its_from_lines_condition_reads_the_candidate if {
+	pc := {"own": {"thing": []}, "ancestors": {}}
+	ergo._p_path(["m", {"named_by_field": "thing", "steps": ["k"]}], pc, "s") == ["m", {"named_by_field": "\u0003thing\u0003k", "steps": []}]
+	ergo._p_path(["m", {"named_by_field": "thing", "steps": ["k", "z"]}], pc, "s") == ["m", {"named_by_field": "\u0003thing\u0003k", "steps": ["z"]}]
+	ergo._p_path(["m", {"named_by_field": "thing", "steps": [0]}], pc, "s") == ["m", {"named_by_field": "\u0003thing\u0003\u00040", "steps": []}]
+	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by_field": "thing", "steps": ["z"]}]}, pc, "i").right == ["m", {"named_by_field": "\u0003thing\u0003z", "steps": []}]
+	ergo._p_leaf({"op": "compare", "cmp": "eq", "left": ["m", {"named_by_field": "thing", "steps": ["z"]}], "right": 1}, pc, "i").left == ["m", {"named_by_field": "\u0003thing\u0003z", "steps": []}]
+}
+
+test_a_key_of_more_than_one_name_from_the_parents_name_in_a_from_line_reads_the_parent if {
+	subjects := {"pr": {"from": "prs", "identified_by": "id"}, "test": {"from": "every pr.tests named by pr.a.b", "identified_by": "id"}}
+	ergo._s_source("test", ergo._from_line("every pr.tests named by pr.a.b"), subjects, {}).from == ["tests", {"named_by": "pr", "steps": ["a", "b"]}]
+	ergo._s_source("test", ergo._from_line("every pr.tests named by k.z"), subjects, {}).from == ["tests", {"named_by_field": "k", "steps": ["z"]}]
+}
+
+test_a_part_alias_with_a_key_after_it_on_the_item_side_of_a_walk_reads_the_part if {
+	pc := {"own": {"kp": ["cfg"]}, "ancestors": {}}
+	part := {"named_by_field": "cfg", "steps": ["k"], "root": true, "part": [ergo._p_marker("kp", 1, null, false)]}
+	ergo._p_subject_key(["m", {"named_by_field": "kp", "steps": ["k"], "root": true}], pc) == ["m", part]
+	ergo._p_subject_key(["m", {"named_by_field": "kp", "steps": ["k"]}], pc) == ["m", part]
+	ergo._p_subject_key(["m", {"named_by_field": "k", "steps": ["z"], "root": true}], pc) == ["m", {"named_by_field": "k", "steps": ["z"], "root": true}]
 }

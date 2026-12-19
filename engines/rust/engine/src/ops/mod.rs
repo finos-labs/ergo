@@ -164,7 +164,7 @@ pub fn field_inputs(path: &Path, ctx: &Ctx) -> Vec<Input> {
                     name: name::name(field),
                     value: found.value.cloned().unwrap_or(Value::Null),
                     locations: found.location.iter().map(|l| l.render()).collect(),
-                    part: None,
+                    part: path::part_tag(field, ctx).map(|(name, id)| Part { name, id }),
                     state,
                     null_at: None,
                     worked: false,

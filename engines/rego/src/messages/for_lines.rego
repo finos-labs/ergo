@@ -1475,7 +1475,7 @@ _m_from_message(_, _, true, _) := {}
 
 _m_from_message(doc, req, false, cause) := {"message": m} if {
 	_from_unreadable(req)
-	ms := array.concat(_m_from_refs(req, cause), [_m_key_list_text(_m_from_item_name(req, f.prefix), f) | some f in _key_base_flaws(doc, _from_path(req), "list")])
+	ms := array.concat(array.concat(_m_from_refs(req, cause), _m_from_parent_key_texts(req)), [_m_key_list_text(_m_from_item_name(req, f.prefix), f) | some f in _key_base_flaws(doc, _from_path(req), "list")])
 	count(ms) > 0
 	m := _m_joined(ms)
 } else := {"message": m} if {
@@ -1530,6 +1530,11 @@ _m_from_item_name(req, path) := concat(": ", [_visible_path_name([path[0]], _m_f
 } else := _visible_path_name(path, _m_from_root(req)) if {
 	is_number(path[0])
 } else := _m_item_name(path, set()) if path != []
+
+_m_from_parent_key_texts(req) := [p[1] |
+	some seg in _from_parent_keys(req)
+	p := _m_fk_problem(_parent_names[seg.named_by], _parent_key_field(seg))
+]
 
 _m_from_refs(req, cause) := _once([m | some r in _m_from_ref_list(req); m := _m_from_ref_said(r)]) if {
 	some r in _m_from_ref_list(req)

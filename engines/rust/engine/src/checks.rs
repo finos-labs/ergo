@@ -562,6 +562,7 @@ pub(crate) fn input_unfit(checks: &[&Check], input: &crate::ops::Input, ctx: &Ct
                     || nested_text_unfit(check, &input.name, ctx)
                     || crate::ops::tally::unusable_whose_roots(tally, ctx).contains(&input.name)
                     || counted_unfit(check, &input.name, ctx)
+                    || counted_key_unfit(tally, input, ctx)
             }
             _ => {
                 said_unfit(check, input, ctx)
@@ -570,6 +571,21 @@ pub(crate) fn input_unfit(checks: &[&Check], input: &crate::ops::Input, ctx: &Ct
                     || counted_unfit(check, &input.name, ctx)
             }
         })
+}
+
+fn counted_key_unfit(
+    tally: &crate::ops::tally::Tally,
+    input: &crate::ops::Input,
+    ctx: &Ctx,
+) -> bool {
+    tally.counted_paths().into_iter().any(|path| {
+        crate::name::name(path) == input.name
+            && crate::path::step_refs(path).iter().any(|key| {
+                let read = crate::path::read(key, ctx);
+                read.outcome == crate::path::Outcome::Found
+                    && read.value.is_some_and(|value| !value.is_string())
+            })
+    })
 }
 
 fn field_key_unfit(checks: &[&Check], input: &crate::ops::Input) -> bool {
@@ -582,13 +598,24 @@ fn field_key_unfit(checks: &[&Check], input: &crate::ops::Input) -> bool {
             .flat_map(|path| path.steps.iter())
             .any(|step| {
                 matches!(step, crate::path::Step::Field(key)
-                    if reads_the_subject(&key.start) && crate::name::name(key) == input.name
+                    if (reads_the_subject(&key.start) || reads_a_parent_or_a_part(&key.start))
+                        && crate::name::name(key) == input.name
                         || crate::path::names_the_subject(&key.start)
                             && crate::name::name(&crate::path::Path {
                                 start: crate::path::Start::Subject,
                                 steps: key.steps.clone(),
                             }) == input.name)
             })
+}
+
+fn reads_a_parent_or_a_part(start: &crate::path::Start) -> bool {
+    match start {
+        crate::path::Start::Alias(alias) => alias != crate::path::OUTER,
+        crate::path::Start::Part(_) => {
+            !crate::path::is_root(start) && !crate::path::names_the_subject(start)
+        }
+        _ => false,
+    }
 }
 
 fn reads_the_subject(start: &crate::path::Start) -> bool {

@@ -16,6 +16,8 @@ _later_root_key_flaw(_, seg) := _ref_step_flaw(seg) if seg.ref[0] in {"$$params"
 
 _later_root_key_flaw(subj, seg) := _lookup_step_flaw(subj, seg) if is_string(seg.named_by_field)
 
+_later_root_key_flaw(subj, seg) := _lookup_step_flaw(subj, seg) if _parent_key_step(seg)
+
 _lookup_read(subj, path) := {"cause": "unusable", "value": null, "locations": ["$params:"]} if {
 	path[0] == "$$params"
 	_params_not_an_object
@@ -59,14 +61,21 @@ _lookup_key_unread(subj, path) if {
 
 _lookup_before_key(path) := array.slice(path, 0, min({i | some i, seg in path; is_object(seg)}))
 
-_lookup_step_flaw(subj, seg) := "unusable" if {
+_lookup_step_flaw(subj, seg) := s if {
+	_field_step(seg)
+	_fk_steps(seg) != []
+	s := _fk_state(_fb(subj, seg), seg)
+	s != "value"
+} else := "unusable" if {
 	f := seg.named_by_field
 	is_string(f)
+	_fk_steps(seg) == []
 	_read_state(subj, [f]) == "value"
 	not is_string(_resolved(subj, [f]))
 } else := s if {
 	f := seg.named_by_field
 	is_string(f)
+	_fk_steps(seg) == []
 	s := _read_state(subj, [f])
 	s != "value"
 } else := "unusable" if {
@@ -79,7 +88,10 @@ _lookup_step_flaw(subj, seg) := "unusable" if {
 	s != "value"
 }
 
-_alias_key_path(seg) := [concat("", ["$", seg.named_by])] if _name_step(seg)
+_alias_key_path(seg) := [concat("", ["$", seg.named_by])] if {
+	_name_step(seg)
+	not _name_path_step(seg)
+}
 
 _alias_key_path(seg) := _name_key_path(seg) if _name_path_step(seg)
 

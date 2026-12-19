@@ -1510,7 +1510,6 @@ fn an_item_whose_focus_cant_take_its_key_says_so_beside_a_map_it_cant_read() {
 }
 
 #[test]
-#[ignore = "sentence.path.dynamic.field: a key of more than one name from an alias or a field is written wrong until #1074 PR B reads it"]
 fn an_item_says_once_a_value_its_own_read_and_the_key_of_a_map_it_cant_read_both_stop_at() {
     assert_eq!(
         own_beside_broken_roots(

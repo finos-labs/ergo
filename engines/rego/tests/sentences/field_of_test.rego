@@ -117,6 +117,9 @@ test_a_that_in_front_of_the_list_with_of_on_its_right_side_is_written_wrong if {
 		`count of n that is not sum of member of m of tests whose kind is "unit" is 1`,
 		`every status that is first of build.allowed of tests is "passed"`,
 		`every n that is item 2 of ys followed by "a" of tests is "a"`,
+		`every status that is m named by first of $params.ks of tests whose kind is "unit" is "passed"`,
+		`every status that is m named by first of ks of tests whose kind is "unit" is "passed"`,
+		`every status that is m named by item 2 of $params.ks of tests whose kind is "unit" is "passed"`,
 	] {
 		ergo._sentence(text) == {"problems": [_that_of]}
 	}
@@ -124,6 +127,8 @@ test_a_that_in_front_of_the_list_with_of_on_its_right_side_is_written_wrong if {
 		`every status that is not "skipped" of tests whose kind is "unit" is "passed"`,
 		`every status that is one of "a", "b" of tests whose kind is "unit" is "passed"`,
 		`every status of tests whose kind is first of build.kinds is "passed"`,
+		`every status that is m named by ks[0] of tests whose kind is "unit" is "passed"`,
+		`every status that is m named by $params.ks[1] of tests whose kind is "unit" is "passed"`,
 	] {
 		"assertions" in object.keys(ergo._sentence(text))
 	}
@@ -271,9 +276,9 @@ test_a_whose_after_the_list_that_does_not_read_is_never_dropped if {
 }
 
 test_the_subjects_name_as_a_key_is_allowed_in_a_that_in_front_of_the_list_and_not_in_the_field if {
-	ergo._p_named_by_problems([`every m that is not n named by build.key of tests whose kind is "unit" is 1`], "", {"build"}, "build") == set()
-	ergo._p_named_by_problems([`every tests.m that is not n named by build.key is 1`], "", {"build"}, "build") == set()
-	ergo._p_named_by_problems([`every m named by build.key of tests whose kind is "unit" is 1`], "", {"build"}, "build") == {"named by build: build is the whole subject, so it can't name a key"}
+	ergo._p_named_by_problems([`every m that is not n named by build.key of tests whose kind is "unit" is 1`], "", {"build"}, {"subject": "build"}) == set()
+	ergo._p_named_by_problems([`every tests.m that is not n named by build.key is 1`], "", {"build"}, {"subject": "build"}) == set()
+	ergo._p_named_by_problems([`every m named by build.key of tests whose kind is "unit" is 1`], "", {"build"}, {"subject": "build"}) == {"named by build: build is the whole subject, so it can't name a key"}
 }
 
 test_the_subjects_name_on_the_right_of_a_that_in_front_of_the_list_reads_the_subject_as_in_a_whose if {

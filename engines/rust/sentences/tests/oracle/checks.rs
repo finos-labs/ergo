@@ -10813,6 +10813,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "every xs.v equals m named by kp.k",
+        "every xs.v equals m named by kp.k",
+        &[],
+        &[],
+    ),
+    (
+        "every xs.v equals m named by build.k",
+        "every xs.v equals m named by build.k",
+        &[],
+        &[],
+    ),
+    (
         "k ends with $input named by $params.k",
         "k ends with $input named by $params.k",
         &[],
@@ -14663,12 +14675,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
-        "every status that is m named by first of $params.ks of tests whose kind is \"unit\" is \"passed\"",
-        "every status that equals m named by item 1 of $params.ks of tests whose kind is \"unit\" is \"passed\"",
-        &[],
-        &[],
-    ),
-    (
         "every v of xs named by first of $params.k is 1",
         "every xs named by item 1 of $params.k.v is 1",
         &[],
@@ -14844,6 +14850,7 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     ("h.up is true", "h.up is true", &[], &[]),
+    ("l.d is 1", "l.d is 1", &[], &[]),
     ("id is 1", "id is 1", &[], &[]),
     ("l is 1", "l is 1", &[], &[]),
     ("o is 1", "o is 1", &[], &[]),
@@ -14982,18 +14989,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every m named by k.z is 1",
         "every m named by k.z is 1",
-        &[],
-        &[],
-    ),
-    (
-        "every status that is m named by first of ks of tests whose kind is \"unit\" is \"passed\"",
-        "every status that equals m named by item 1 of ks of tests whose kind is \"unit\" is \"passed\"",
-        &[],
-        &[],
-    ),
-    (
-        "every status that is m named by item 2 of $params.ks of tests whose kind is \"unit\" is \"passed\"",
-        "every status that equals m named by item 2 of $params.ks of tests whose kind is \"unit\" is \"passed\"",
         &[],
         &[],
     ),
@@ -15211,6 +15206,80 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ("limit does not exist", "limit does not exist", &[], &[]),
     ("n is at least c.min", "n is at least c.min", &[], &[]),
     ("some o.xs is 2", "some o.xs is 2", &[], &[]),
+    (
+        "m named by build.k is 1",
+        "m named by build.k is 1",
+        &[],
+        &[],
+    ),
+    ("m named by cfg.k is 1", "m named by cfg.k is 1", &[], &[]),
+    (
+        "sum of ns is m named by cfg.k",
+        "sum of ns equals m named by cfg.k",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose m named by build.cfg.k exists is 0",
+        "count of xs whose m named by build.cfg.k exists is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose m named by kp.k exists is 0",
+        "count of xs whose m named by kp.k exists is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose m named by y.k exists is 0",
+        "count of xs whose m named by y.k exists is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose v equals m named by build.cfg.k is 0",
+        "count of xs whose v equals m named by build.cfg.k is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose v equals m named by kp.k is 0",
+        "count of xs whose v equals m named by kp.k is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose v equals m named by y.k is 0",
+        "count of xs whose v equals m named by y.k is 0",
+        &[],
+        &[],
+    ),
+    ("m named by pc.k is 1", "m named by pc.k is 1", &[], &[]),
+    (
+        "sum of n of xs whose v equals m named by build.cfg.k is 0",
+        "sum of n of xs whose v equals m named by build.cfg.k is 0",
+        &[],
+        &[],
+    ),
+    (
+        "sum of n of xs whose v equals m named by kp.k is 0",
+        "sum of n of xs whose v equals m named by kp.k is 0",
+        &[],
+        &[],
+    ),
+    (
+        "sum of n of xs whose v equals m named by y.k is 0",
+        "sum of n of xs whose v equals m named by y.k is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of $input.tests whose v equals $params.m named by pr[0][0] is 1",
+        "count of $input.tests whose v equals $params.m named by item 1 of pr[0] is 1",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -16433,6 +16502,24 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "x matches \"\\\\u{41}\"",
         &["invalid pattern \"\\\\u{41}\""],
+    ),
+    (
+        "every status that is m named by first of $params.ks of tests whose kind is \"unit\" is \"passed\"",
+        &[
+            "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line",
+        ],
+    ),
+    (
+        "every status that is m named by first of ks of tests whose kind is \"unit\" is \"passed\"",
+        &[
+            "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line",
+        ],
+    ),
+    (
+        "every status that is m named by item 2 of $params.ks of tests whose kind is \"unit\" is \"passed\"",
+        &[
+            "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line",
+        ],
     ),
     (
         "every cost that is at least count of $params.allowed of tests is 1",
@@ -18005,6 +18092,12 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "$params.limits named by severity.z as limit",
         "$params.limits named by severity.z as limit",
+        &[],
+        &[],
+    ),
+    (
+        "$params.lim named by build.k as l",
+        "$params.lim named by build.k as l",
         &[],
         &[],
     ),
@@ -21127,6 +21220,42 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every xs as x, x.m named by build as c",
         "every xs as x, x.m named by build as c",
+        &[],
+        &[],
+    ),
+    (
+        "$params.envs named by env as e, $params.hosts named by e.host as h",
+        "$params.envs named by env as e, $params.hosts named by e.host as h",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as x, x.m named by build.k as c",
+        "every xs as x, x.m named by build.k as c",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as x, x.m named by build.key as c",
+        "every xs as x, x.m named by build.key as c",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as x, x.m named by cfg.k as c",
+        "every xs as x, x.m named by cfg.k as c",
+        &[],
+        &[],
+    ),
+    (
+        "every xs whose v equals m named by build.cfg.k, if any, as x",
+        "every xs whose v equals m named by build.cfg.k, if any, as x",
+        &[],
+        &[],
+    ),
+    (
+        "every xs whose v equals m named by kp.k, if any, as x",
+        "every xs whose v equals m named by kp.k, if any, as x",
         &[],
         &[],
     ),

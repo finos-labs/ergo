@@ -303,3 +303,25 @@ test_a_failed_date_or_time_check_says_the_value_and_the_word_of_its_own_check if
 	_message_of("x is not a date", {"x": "2026-12-21"}, "value", {}) == `x is "2026-12-21"`
 	_message_of("x is a number", {"x": "a"}, "value", {}) == `x is "a"`
 }
+
+test_a_value_message_says_a_field_key_of_more_than_one_name_right_after_the_path_that_reads_it if {
+	subj := {"k": {"z": "a"}, "m": {"a": 1}, "n": 2, "ns": [1]}
+	_message_of("m named by k.z is n", subj, "value", {}) == `m named by k.z is 1, and k.z is "a", and n is 2`
+	_message_of("n is m named by k.z", subj, "value", {}) == `n is 2, and m named by k.z is 1, and k.z is "a"`
+	_message_of("sum of ns is m named by k.z", subj, "value", {}) == `sum of ns is 1, and m named by k.z is 1, and k.z is "a"`
+	_message_of("m named by k is n", {"k": "a", "m": {"a": 1}, "n": 2}, "value", {}) == "m named by k is 1, and n is 2"
+}
+
+test_a_value_message_says_a_key_read_through_the_subjects_own_name_after_the_path_that_reads_it if {
+	subj := {"z": "y", "m": {"y": 2}}
+	[ergo._m_piece_text(c) | some c in ergo._m_long_key_clauses(subj, ["m", {"named_by_field": "\u0003thing\u0003z"}])] == [`thing.z is "y"`] with input as {"ergo/names": {"ergo/subject": subj}}
+}
+
+test_a_value_message_of_exists_leaves_out_a_key_of_more_than_one_name if {
+	_message_of("$params.m named by k.z exists", {"k": {"z": "x"}}, "value", {}) == "$params.m named by k.z is missing"
+}
+
+test_a_key_of_more_than_one_name_that_stops_at_a_null_says_the_name_that_is_null_beside_another_null if {
+	_message_of("m named by k.z is null", {"k": null, "m": null}, "null", {}) == "k is null; m is null"
+	ergo._m_key_piece({"k": null}, {"named_by_field": "k", "steps": ["z"]}).text == "k is null"
+}

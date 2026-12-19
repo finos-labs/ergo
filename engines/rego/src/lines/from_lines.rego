@@ -33,7 +33,7 @@ _each_step_of(req) := step if {
 	count(f) > 0
 	step := f[count(f) - 1]
 	is_object(step)
-	not _is_ref(step)
+	"each_as" in object.keys(step)
 }
 
 default _stepped(_) := false
@@ -43,7 +43,7 @@ _stepped(req) if {
 	is_array(f)
 	some seg in f
 	is_object(seg)
-	not _is_ref(seg)
+	"each_as" in object.keys(seg)
 }
 
 default _from_well_formed(_) := false
@@ -571,9 +571,26 @@ else := []
 _from_keys(req) := ks if {
 	p := _from_path(req)
 	is_array(p)
-	ks := [_step_key(seg) | some seg in p]
+	ks := [_from_step_key(seg) | some seg in p]
 	count(ks) == count(p)
 }
+
+_from_step_key(seg) := v if {
+	_parent_key_step(seg)
+	v := _fk_get(_parent_names, _ns_field(seg), null)
+	is_string(v)
+} else := _step_key(seg) if not _parent_key_step(seg)
+
+_from_parent_key_states(req) := {s |
+	some seg in _from_path(req)
+	_parent_key_step(seg)
+	s := _fk_state(_parent_names, _ns_field(seg))
+	s != "value"
+}
+
+_from_parent_keys(req) := [seg | some seg in _from_path(req); _parent_key_step(seg); _fk_state(_parent_names, _ns_field(seg)) != "value"]
+
+_parent_key_field(seg) := {"named_by_field": seg.steps[0], "steps": array.slice(seg.steps, 1, count(seg.steps)), "root": true, "part": [_p_marker(seg.named_by, 0, null, false)]}
 
 _from_unreadable(_) if _unreadable_input
 
@@ -583,6 +600,12 @@ _from_unreadable(req) if {
 	some seg in p
 	_is_ref(seg)
 	not _step_key(seg)
+}
+
+_from_unreadable(req) if {
+	some seg in _from_path(req)
+	_parent_key_step(seg)
+	not _from_step_key(seg)
 }
 
 _from_unreadable(req) if {
@@ -605,6 +628,9 @@ _from_cause(doc, req) := "unusable" if {
 } else := _worst_of({f | some f in flaws} | _key_base_causes(doc, _from_path(req), "list")) if {
 	flaws := _from_path_flaws(req)
 	count(flaws) > 0
+} else := _worst_of(states) if {
+	states := _from_parent_key_states(req)
+	count(states) > 0
 } else := _worst_of(unread) if {
 	unread := {_ref_state(r) | some r in _keys_refs(_each_step(req))} - {"value"}
 	count(unread) > 0
@@ -793,8 +819,7 @@ _has_root_field(x) if {
 	walk(x, [at, s])
 	not "meta" in at
 	not "literal" in at
-	is_object(s)
-	object.keys(s) == {"named_by_field", "root"}
+	_field_step(s)
 	s.root == true
 }
 
@@ -804,7 +829,8 @@ _has_root_field(x) if {
 	not "meta" in at
 	not "literal" in at
 	_subject_keyed_step(s)
-	object.keys(s) == {"named_by_field"}
+	_field_step(s)
+	not "root" in object.keys(s)
 }
 
 _names_subject_in(req) if {
@@ -849,6 +875,11 @@ _each_names(req, _) := {} if not _has_step(req)
 default _parent_names := {}
 
 _parent_names := data.ergo_parent if is_object(data.ergo_parent)
+
+_parent_key_step(seg) if {
+	_name_path_step(seg)
+	seg.named_by in object.keys(_parent_names)
+}
 
 _scoped(req) if {
 	_has_fixed(req)
@@ -1266,9 +1297,38 @@ _tagging_of(req) if {
 
 _tagged(inputs, _, req, _) := inputs if not _tagging(req)
 
-_tagged(inputs, check, req, subj) := [_tagged_input(i, {{"name": p.name, "id": _part_id(p.ms, p.steps, p.read, subj)} | some p in parts; _mentions(_tag_source(i, check), p.tokens)}) | some i in inputs] if {
+_tagged(inputs, check, req, subj) := [_tagged_input(i, {{"name": p.name, "id": _part_id(p.ms, p.steps, p.read, subj)} | not _keyed_entry(i.name, keyed); some p in parts; _mentions(_tag_source(i, check), p.tokens)}) | some i in inputs] if {
 	_tagging(req)
 	parts := _check_parts(check, req)
+	keyed := _part_keyed_names(check)
+}
+
+_keyed_entry(name, keyed) if name in keyed
+
+_keyed_entry(name, keyed) if {
+	some k in keyed
+	some form in ["count of ", "sum of ", "count of distinct ", "sum of distinct "]
+	name == concat("", [form, k])
+}
+
+_part_keyed_names(check) := {_keyed_input_name(p) |
+	contains(json.marshal(check), "\"part\"")
+	walk(check, [_, p])
+	is_array(p)
+	count(p) > 0
+	not _part_path(p)
+	some seg in p
+	_field_step(seg)
+	is_array(object.get(seg, "part", null))
+}
+
+_keyed_input_name(p) := substring(_input_name(p), 1, -1) if _alias_start(p)
+
+else := _input_name(p)
+
+_part_path(p) if {
+	_part_start(p)
+	not startswith(p[0], "${\"alias\":\"\",")
 }
 
 _tagged_input(i, matches) := object.union(i, {"part": tag}) if {

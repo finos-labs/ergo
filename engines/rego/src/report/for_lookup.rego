@@ -4,7 +4,7 @@ import rego.v1
 
 _check_row(req, check, flaw, subj, anchor, where) := _looked_up_row(req, check, flaw, subj, anchor, where) if _for_looks_up_first(check)
 
-else := _later_key_failed_row(req, check, key, subj, anchor) if key := _later_root_key(check, subj)
+else := _later_key_failed_in(req, check, key, subj, anchor) if key := _later_root_key_in(req, check, subj)
 
 else := _plain_row(req, check, flaw, subj, anchor, where)
 
@@ -52,7 +52,7 @@ _lookup_found_row(req, raw, check, read, subj, anchor) := object.union(row, {"in
 	kept := [i | some i in row.inputs; _lookup_kept(i.name, lookup.as, lists)]
 	added := [_lookup_shown(i, row.passed) | some i in array.concat(
 		[{"name": _input_name(lookup.path), "value": read.value, "locations": read.locations}],
-		_lookup_field_inputs(subj, lookup.path),
+		array.concat(_lookup_field_inputs(subj, lookup.path), _lookup_parent_key_inputs_in(req, subj, lookup.path)),
 	)]
 }
 
@@ -80,9 +80,20 @@ _lookup_failed_row(req, check, read, subj, anchor) := {
 	read.cause != "satisfied"
 	ins := array.concat(
 		[{"name": _input_name(lookup.path), "value": null, "locations": read.locations, "outcome": read.cause}],
-		array.concat(_lookup_key_inputs(lookup.path), [object.union(i, {"outcome": _lookup_field_outcome(subj, i.name)}) | some i in _lookup_field_inputs(subj, lookup.path)]),
+		array.concat(array.concat(_lookup_key_inputs(lookup.path), _lookup_field_outcomes(subj, lookup.path)), _lookup_parent_key_inputs(subj, lookup.path)),
 	)
 }
+
+_later_root_key_in(req, check, subj) := key if {
+	is_object(object.get(check, "later", null))
+	_scoped(req)
+	key := _later_root_key(check, subj) with input as _scope_of(req, subj)
+} else := _later_root_key(check, subj) if not _scoped(req)
+
+_later_key_failed_in(req, check, key, subj, anchor) := row if {
+	_scoped(req)
+	row := _later_key_failed_row(req, check, key, subj, anchor) with input as _scope_of(req, subj)
+} else := _later_key_failed_row(req, check, key, subj, anchor)
 
 _later_key_failed_row(req, check, key, subj, anchor) := {
 	"passed": false,
@@ -94,7 +105,7 @@ _later_key_failed_row(req, check, key, subj, anchor) := {
 	path := check.later.path
 	ins := array.concat(
 		[{"name": _for_item_name(check, path), "value": null, "locations": [], "outcome": key.cause}],
-		array.concat(_lookup_key_inputs(path), [object.union(i, {"outcome": _lookup_field_outcome(subj, i.name)}) | some i in _lookup_field_inputs(subj, path)]),
+		array.concat(array.concat(_lookup_key_inputs(path), _lookup_field_outcomes(subj, path)), _lookup_parent_key_inputs(subj, path)),
 	)
 }
 
@@ -123,12 +134,22 @@ _lookup_shown(i, true) := {"name": i.name, "value": i.value, "locations": i.loca
 
 _lookup_shown(i, false) := {"name": i.name, "value": i.value, "locations": i.locations, "outcome": "usable"}
 
-_lookup_field_inputs(subj, path) := [i |
+_lookup_parent_key_inputs_in(req, subj, path) := ins if {
 	some seg in path
-	f := seg.named_by_field
-	is_string(f)
-	i := object.remove(_path_input(subj, [f]), _input_stash_keys)
-]
+	_parent_key_step(seg)
+	_scoped(req)
+	ins := _lookup_parent_key_inputs(subj, path) with input as _scope_of(req, subj)
+} else := _lookup_parent_key_inputs(subj, path)
+
+_lookup_parent_key_inputs(subj, path) := [_later_key_input(subj, _name_key_path(seg)) | some seg in path; _parent_key_step(seg)]
+
+_lookup_field_inputs(subj, path) := [_lookup_field_input(subj, seg) | some seg in path; _lookup_field_seg(seg)]
+
+_lookup_field_outcomes(subj, path) := [object.union(_lookup_field_input(subj, seg), {"outcome": _lookup_field_outcome(subj, seg)}) | some seg in path; _lookup_field_seg(seg)]
+
+_lookup_field_seg(seg) if is_string(seg.named_by_field)
+
+_lookup_field_input(subj, seg) := object.remove(_key_path_input(subj, _key_field(seg)), _input_stash_keys)
 
 _lookup_key_inputs(path) := [{"name": _ref_label(r), "value": _ref_shown(r), "locations": _ref_locations(r), "outcome": _lookup_key_outcome(r)} |
 	some seg in path
@@ -148,7 +169,7 @@ _later_lookup_inputs(looked, path) := array.concat(
 	keys,
 ) if {
 	subj := object.get(looked.names, "ergo/subject", null)
-	fields := [object.union(i, {"outcome": _lookup_field_outcome(subj, i.name)}) | some i in _lookup_field_inputs(subj, path)]
+	fields := _lookup_field_outcomes(subj, path)
 	keys := array.concat(array.concat(_lookup_key_inputs(path), fields), [_later_key_input(subj, kp) | some seg in path; kp := _alias_key_path(seg)]) with input as {"ergo/names": looked.names}
 }
 
@@ -159,6 +180,6 @@ _later_key_outcome(subj, kp) := "unusable" if {
 	not is_string(_resolved(subj, kp))
 } else := _outcome_word(_read_state(subj, kp))
 
-_lookup_field_outcome(subj, f) := s if s := _lookup_step_flaw(subj, {"named_by_field": f})
+_lookup_field_outcome(subj, seg) := s if s := _lookup_step_flaw(subj, seg)
 
 else := "usable"

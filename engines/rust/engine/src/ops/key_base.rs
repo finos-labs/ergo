@@ -40,7 +40,7 @@ pub(super) fn key_flaw(key: &Path, ctx: &Ctx) -> Option<(Outcome, String, Input)
         name: named.clone(),
         value,
         locations: location.clone(),
-        part: None,
+        part: path::part_tag(key, ctx).map(|(name, id)| super::Part { name, id }),
         state,
         null_at: None,
         worked: false,

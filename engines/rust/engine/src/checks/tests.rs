@@ -840,6 +840,57 @@ fn an_input_list_after_is_in_ignoring_case_with_a_bad_item_is_unfit_in_a_walk() 
 }
 
 #[test]
+fn a_counted_list_read_through_a_params_key_that_isnt_text_is_unfit() {
+    for sentence in [
+        "count of m named by $params.a.k is 2",
+        "sum of m named by $params.a.k is 2",
+    ] {
+        let check = first_check(one(json!({ "c": sentence })));
+        let subject = json!({"m": {"x": [1, 2]}});
+        for (key, unfit) in [(json!(5), true), (json!("x"), false)] {
+            let params = json!({"a": {"k": key}});
+            let ctx = ctx_of(&subject, &params);
+            assert_eq!(
+                input_unfit(
+                    &[&check],
+                    &found_input("m named by $params.a.k", &json!([])),
+                    &ctx
+                ),
+                unfit,
+                "{sentence} {key}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_key_from_a_parent_or_a_part_on_the_right_of_every_or_some_is_unfit_when_it_isnt_text() {
+    let subjects = json!({"b": {"from": "bs"}, "t": {"from": "every b.ts", "has": {"kp": "cfg"}}});
+    for (sentence, name) in [
+        ("every xs.v equals m named by b.cfg.k", "b.cfg.k"),
+        ("some xs.v equals m named by b.k", "b.k"),
+        ("every xs.v equals m named by kp.k", "kp.k"),
+        ("some xs.v equals m named by kp.k", "kp.k"),
+    ] {
+        let check = first_check(
+            read(subjects.clone(), json!({ "c": sentence }))
+                .remove("c")
+                .unwrap(),
+        );
+        for (key, unfit) in [(json!(5), true), (json!("a"), false)] {
+            let subject = json!({"xs": [{"v": 1}], "m": {"a": 1}});
+            let params = json!({});
+            let ctx = ctx_of(&subject, &params);
+            assert_eq!(
+                input_unfit(&[&check], &found_input(name, &key), &ctx),
+                unfit,
+                "{sentence} {key}"
+            );
+        }
+    }
+}
+
+#[test]
 fn a_key_the_subjects_name_and_a_field_give_in_a_whose_is_unfit_when_it_isnt_text() {
     for sentence in [
         "count of tests whose m named by t.k is 1 is 1",

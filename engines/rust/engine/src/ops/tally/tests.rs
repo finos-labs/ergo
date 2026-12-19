@@ -1476,6 +1476,74 @@ fn part_x() -> Scope {
     )
 }
 
+fn part_kp() -> Scope {
+    Scope::new().with_part(
+        "kp",
+        crate::lower::PartDef {
+            steps: vec![Step::Key("cfg".into())],
+            id: None,
+        },
+    )
+}
+
+#[test]
+fn a_part_key_in_a_whose_is_read_before_any_item_so_it_fails_on_an_empty_list() {
+    for sentence in [
+        "count of xs whose v equals m named by kp.k is 0",
+        "sum of n of xs whose v equals m named by kp.k is 0",
+        "count of xs whose m named by kp.k exists is 0",
+    ] {
+        for (cfg, cause) in [
+            (json!({}), Cause::Absent),
+            (json!({"k": null}), Cause::Null),
+            (json!(null), Cause::Null),
+            (json!({"k": ["a"]}), Cause::Unusable),
+            (json!({"k": "a"}), Cause::Satisfied),
+        ] {
+            let input = json!({"things": [{"id": "t", "cfg": cfg, "xs": []}]});
+            assert_eq!(
+                verdict_in(&part_kp(), sentence, &input, &[]).cause,
+                cause,
+                "{sentence} with cfg {cfg}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_root_of_a_whose_read_through_a_part_key_is_listed_with_the_key_after_the_list() {
+    let input = json!({"things": [{"id": "t", "cfg": {"k": "a"}, "xs": [{"v": 1}, {"v": 5}]}]});
+    let params = json!({"m": {"a": 1}});
+    for sentence in [
+        "count of xs whose v equals $params.m named by kp.k is 1",
+        "count of xs.v that equals $params.m named by kp.k is 1",
+    ] {
+        let tree = s::parse_check(sentence).unwrap();
+        let check = crate::lower::lower_assertion(&tree.assertions[0], &part_kp()).unwrap();
+        let ctx = Ctx {
+            label: None,
+            item_by_item: false,
+            subject: Located {
+                value: &input["things"][0],
+                location: Location::input_root().key("things").index(0),
+            },
+            input: &input,
+            params: Some(&params),
+            aliases: BTreeMap::new(),
+        };
+        let names: Vec<String> = crate::ops::run(&check, &ctx)
+            .inputs
+            .into_iter()
+            .map(|input| input.name)
+            .collect();
+        assert_eq!(
+            names[2..],
+            ["$params.m named by kp.k", "kp.k"],
+            "{sentence}"
+        );
+    }
+}
+
 fn rows_with_own_x() -> Value {
     let item = |n: u64, v: u64| json!({"n": n, "v": v, "x": {"z": [1, 1, 1]}});
     json!({"things": [{"id": "t", "p": {"z": [1]}, "xs": [item(1, 1), item(1, 1), item(3, 5)]}]})
@@ -2618,7 +2686,6 @@ fn derived_left(check: &Check) -> &Derived {
 }
 
 #[test]
-#[ignore = "sentence.path.dynamic.field: a key of more than one name from an alias or a field is written wrong until #1074 PR B reads it"]
 fn a_count_reads_a_hidden_alias_when_a_ref_step_of_its_list_names_it() {
     let scope = Scope::new().with_for_alias("g");
     let check = lowered_in(&scope, "count of xs named by g.k is 1");
@@ -4066,7 +4133,6 @@ fn a_tally_of_a_field_of_the_items_a_whose_keeps_over_a_list_that_is_missing_nul
 }
 
 #[test]
-#[ignore = "sentence.path.dynamic.field: a key of more than one name from an alias or a field is written wrong until #1074 PR B reads it"]
 fn a_whose_or_that_that_reads_the_line_alias_only_as_the_key_of_a_ref_on_the_right_of_is_in_reads_the_alias()
  {
     let scope = Scope::new().with_for_alias("x");
