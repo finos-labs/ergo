@@ -2404,12 +2404,6 @@ impl For {
             if let Some((_, more)) = sentence_root_flaw(&root_forms(check), &outer) {
                 found.extend(more);
             }
-            found.extend(super::message::walked_roots_ahead(
-                None,
-                &[check],
-                &outer,
-                &[],
-            ));
             found.extend(empty_roots(&[check], &outer));
             for text in found {
                 for piece in text.split("; ") {
