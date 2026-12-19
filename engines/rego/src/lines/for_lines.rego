@@ -1501,7 +1501,10 @@ else := array.concat(t, ["unusable"]) if {
 
 _long_key_field(f) if _name_path_step(f)
 
-_long_key_field(f) if _fk_steps(f) != []
+_long_key_field(f) if {
+	is_object(f)
+	_fk_steps(f) != []
+}
 
 _for_key_marked_tuple(i) := [i.name, i.value, i.locations, "unusable"] if {
 	i.value != null
