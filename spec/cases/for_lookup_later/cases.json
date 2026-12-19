@@ -6306,7 +6306,9 @@
             ],
             "inputs": [
               {
-                "locations": [],
+                "locations": [
+                  "$params:/m"
+                ],
                 "name": "$params.m named by $params.k",
                 "outcome": "null",
                 "value": null
@@ -6394,7 +6396,9 @@
             ],
             "inputs": [
               {
-                "locations": [],
+                "locations": [
+                  "$params:/m"
+                ],
                 "name": "$params.m named by $params.k",
                 "outcome": "null",
                 "value": null

@@ -3,8 +3,6 @@ package spec_test
 import data.ergo
 
 known_differences := {
-	"for_lookup_later / a null key of a first lookup, beside a sentence that reads no alias / fails as null, saying the sentence that reads no alias and then the null key, for a first lookup, when that sentence fails as value (for.pass, for.lookup, problems.all_said)",
-	"for_lookup_later / a null key of a first lookup, beside a sentence that reads no alias / fails as unusable, saying the sentence that reads no alias and then the null key, for a first lookup (for.pass, for.lookup, problems.all_said)",
 	"any_of / any_of with a ref to a param of the wrong type / fails the row as unusable even when another option passes",
 	"derived / a count over a list reached through a list, whose whose compares the item's value with a root read through a key the item holds, puts in each item entry the field the whose read inside the item / the root is missing and the items have the key but their own value is missing or null",
 	"derived / a count over a list reached through a list, whose whose compares the item's value with a root read through a key the item holds, puts in each item entry the field the whose read inside the item / the root is null and the items have the key but their own value is missing or null",
