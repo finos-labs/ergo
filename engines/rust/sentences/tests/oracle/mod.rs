@@ -2377,6 +2377,7 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ),
     ("every build.arts", "every build.arts"),
     ("every art.ts", "every art.ts"),
+    ("conf named by $params.s", "conf named by $params.s"),
 ];
 
 pub const FROM_ERRORS: &[(&str, &[&str])] = &[
@@ -3819,6 +3820,7 @@ pub const PATH_OK: &[(&str, &str)] = &[
     ("obj named by cfg.k", "obj named by cfg.k"),
     ("obj named by cfg.k.z", "obj named by cfg.k.z"),
     ("obj named by thing.k.z", "obj named by thing.k.z"),
+    ("conf named by $params.s", "conf named by $params.s"),
 ];
 
 pub const PATH_ERRORS: &[&str] = &[

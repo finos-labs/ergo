@@ -15219,6 +15219,61 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "count of xs whose m named by build.cfg.k exists is 0",
+        "count of xs whose m named by build.cfg.k exists is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose m named by kp.k exists is 0",
+        "count of xs whose m named by kp.k exists is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose m named by y.k exists is 0",
+        "count of xs whose m named by y.k exists is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose v equals m named by build.cfg.k is 0",
+        "count of xs whose v equals m named by build.cfg.k is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose v equals m named by kp.k is 0",
+        "count of xs whose v equals m named by kp.k is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose v equals m named by y.k is 0",
+        "count of xs whose v equals m named by y.k is 0",
+        &[],
+        &[],
+    ),
+    ("m named by pc.k is 1", "m named by pc.k is 1", &[], &[]),
+    (
+        "sum of n of xs whose v equals m named by build.cfg.k is 0",
+        "sum of n of xs whose v equals m named by build.cfg.k is 0",
+        &[],
+        &[],
+    ),
+    (
+        "sum of n of xs whose v equals m named by kp.k is 0",
+        "sum of n of xs whose v equals m named by kp.k is 0",
+        &[],
+        &[],
+    ),
+    (
+        "sum of n of xs whose v equals m named by y.k is 0",
+        "sum of n of xs whose v equals m named by y.k is 0",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -21183,6 +21238,18 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every xs as x, x.m named by cfg.k as c",
         "every xs as x, x.m named by cfg.k as c",
+        &[],
+        &[],
+    ),
+    (
+        "every xs whose v equals m named by build.cfg.k, if any, as x",
+        "every xs whose v equals m named by build.cfg.k, if any, as x",
+        &[],
+        &[],
+    ),
+    (
+        "every xs whose v equals m named by kp.k, if any, as x",
+        "every xs whose v equals m named by kp.k, if any, as x",
         &[],
         &[],
     ),
