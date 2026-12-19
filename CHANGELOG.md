@@ -25,6 +25,7 @@ This file is about `ergo.rego` only. The Rust engine's changes are in [engines/r
 - `first of` or `item N of` in a key on the right of a `that`, like `every status that is m named by first of ks of tests whose kind is "unit" is "passed"`, is written wrong with `a "that" in front of the list can't have "of" on its right side: put the list on a for line`, as [sentence.of.that](spec/syntax.md#a-field-in-front-of-a-list) says.
 - A `matches` or `does not match` pattern that names a Unicode class the RE2 syntax page doesn't list, like `\p{^Greek}`, `\p{greek}`, `\p{Letter}`, `\p{Any}`, `\p{Cn}` or a script newer than the page, like `\p{Kirat_Rai}`, is written wrong, or fails the check as `unusable` when it's read from a path, as [patterns.syntax](spec/semantics.md#matches_any-and-not_matches_any) says. OPA reads them, so they used to run, and the Rust engine read some of them differently.
 - `\C` in a `matches` or `does not match` pattern is written wrong in OPA's Wasm runtime too, as it is with `opa eval`, as [patterns.go](spec/semantics.md#matches_any-and-not_matches_any) says. RE2 there read it as one byte.
+- A `for` line whose lookup can't be read, like `every ss as s, s.m named by $params.k as v` with `$params.k` set to `null`, also says each sentence that reads no alias and fails, with its `assertion` entry under `failures`, takes the worst cause, and lists what those sentences read, as [for.lookup](spec/semantics.md#for) says. It used to say only the lookup.
 
 ### Fixed
 

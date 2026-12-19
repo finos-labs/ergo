@@ -232,3 +232,61 @@ test_a_first_lookup_that_finds_an_entry_reads_its_key_from_a_parent_in_the_scope
 	found := ergo._lookup_found_row({}, {"passed": true, "inputs": []}, check, {"cause": "satisfied", "value": {"d": 1}, "locations": ["$params:/lim/a"]}, {}, "") with input as {"ergo/names": {}} with ergo._scoped as true with ergo._scope_of as {"ergo/names": {"build": {"k": "a"}}} with data.ergo_parent as {"build": "build"}
 	[[i.name, i.value] | some i in found.inputs] == [["build.k", "a"], ["$params.lim named by build.k", {"d": 1}]]
 }
+
+_free_line_row(line, subj, params) := row if {
+	written := {"for": line, "assert": ["v is 1", "z.y is 1"]}
+	check := ergo._s_written_check(written)
+	row := ergo._check_row({}, check, "", subj, "/things/0", ergo._where("s", "c", check)) with data.ergo_params as params
+		with input as {"ergo/names": {"ergo/subject": subj}}
+		with data.ergo_written as {"s": {"checks": {"c": written}}}
+}
+
+_later_null_key := "every ss as s, s.m named by $params.k as v"
+
+_first_null_key := "$params.m named by $params.k as v, every ss as s"
+
+_free_line_rows := [
+	[_later_null_key, {"z": "text", "ss": [{"m": {"a": 1}}]}, {"k": null}, "unusable", `z is "text", which isn't an object; $params.k is null`, "s.m named by $params.k"],
+	[_later_null_key, {"z": "text", "ss": [{"m": {"a": 1}}]}, {}, "unusable", `z is "text", which isn't an object; $params.k is missing`, "s.m named by $params.k"],
+	[_later_null_key, {"z": {"y": 2}, "ss": [{"m": {"a": 1}}]}, {"k": null}, "null", "z.y is 2; $params.k is null", "s.m named by $params.k"],
+	["every ss, if any, as s, s.m named by $params.k as v", {"z": "text", "ss": []}, {"k": null}, "unusable", `z is "text", which isn't an object; $params.k is null`, "s.m named by $params.k"],
+	[_first_null_key, {"z": "text", "ss": [{"m": {"a": 1}}]}, {"m": {"a": 1}, "k": null}, "unusable", `z is "text", which isn't an object; $params.k is null`, "$params.m named by $params.k"],
+	[_first_null_key, {"z": {"y": 2}, "ss": [{"m": {"a": 1}}]}, {"m": {"a": 1}, "k": null}, "null", "z.y is 2; $params.k is null", "$params.m named by $params.k"],
+]
+
+test_a_lookup_whose_key_cant_be_read_still_says_each_sentence_that_reads_no_alias_and_takes_the_worst_cause if {
+	every t in _free_line_rows {
+		row := _free_line_row(t[0], t[1], t[2])
+		row.cause == t[3]
+		row.message == t[4]
+		[i.name | some i in row.inputs] == ["$params.k", t[5], "z.y"]
+		[[e.kind, e.name, e.locations] | some e in row.failures] == [["assertion", "z.y is 1", ["$policy:/requirements/s/checks/c/assert/1"]]]
+	}
+}
+
+test_a_lookup_whose_key_cant_be_read_says_only_the_key_but_lists_what_a_passing_sentence_that_reads_no_alias_read if {
+	every t in [[_later_null_key, {"k": null}, "s.m named by $params.k"], [_first_null_key, {"m": {"a": 1}, "k": null}, "$params.m named by $params.k"]] {
+		row := _free_line_row(t[0], {"z": {"y": 1}, "ss": [{"m": {"a": 1}}]}, t[1])
+		row.cause == "null"
+		row.message == "$params.k is null"
+		row.failures == []
+		[[i.name, i.outcome] | some i in row.inputs] == [["$params.k", "null"], [t[2], "null"], ["z.y", "usable"]]
+	}
+}
+
+test_a_lookup_whose_key_cant_be_read_because_the_params_arent_an_object_says_no_sentence_beside_it if {
+	written := {"for": _later_null_key, "assert": ["v is 1", "z.y is 1"]}
+	check := ergo._s_written_check(written)
+	subj := {"z": "text", "ss": [{"m": {"a": 1}}]}
+	ergo._free_rows({}, check, "unusable", subj, "/things/0", ergo._where("s", "c", check)) == [] with input as {"ergo/names": {"ergo/subject": subj}}
+		with data.ergo_written as {"s": {"checks": {"c": written}}}
+}
+
+test_a_lookup_row_that_says_a_sentence_reading_no_alias_sorts_all_its_inputs_by_name if {
+	row := {"passed": false, "cause": "null", "message": "$params.k is null", "failures": [], "inputs": [
+		{"name": "s.m named by $params.k", "value": null, "locations": [], "outcome": "null"},
+		{"name": "$params.k", "value": null, "locations": ["$params:/k"], "outcome": "null"},
+	]}
+	free := {"passed": false, "cause": "value", "message": "c.y is 2", "failures": [], "inputs": [{"name": "c.y", "value": 2, "locations": ["/things/0/c/y"], "outcome": "usable"}]}
+	[i.name | some i in ergo._with_free_rows(row, [free]).inputs] == ["c.y", "$params.k", "s.m named by $params.k"]
+}
