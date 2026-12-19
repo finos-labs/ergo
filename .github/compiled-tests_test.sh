@@ -36,6 +36,7 @@ if [ "$k" = "${FAIL_BATCH:-}" ]; then echo "FAIL: 1/2"; exit 2; fi
 echo "PASS: $count/$count"'
 
 total=$(.github/tests.sh | wc -l | tr -d ' ')
+size=$(((total + 2) / 3))
 expected=$(((total + 39) / 40))
 [ "$expected" -gt 1 ] || { echo "expected more than one batch"; exit 1; }
 
@@ -56,7 +57,7 @@ if BATCH_SIZE=40 .github/compiled-tests.sh "$dir/failing" >/dev/null 2>&1; then
 fi
 
 for jobs in 1 3; do
-  if FAIL_BATCH=1 PARALLEL=$jobs BATCH_SIZE=1000 .github/compiled-tests.sh "$dir/ordered" >"$dir/p$jobs.txt" 2>&1; then
+  if FAIL_BATCH=1 PARALLEL=$jobs BATCH_SIZE=$size .github/compiled-tests.sh "$dir/ordered" >"$dir/p$jobs.txt" 2>&1; then
     echo "one failing batch among passing ones went unnoticed"
     exit 1
   fi
