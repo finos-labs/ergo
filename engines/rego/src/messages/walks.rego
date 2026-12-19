@@ -461,7 +461,7 @@ _m_leaf_in(item, m, roots) := _m_leaf_named(_m_item_name(item, roots), m)
 
 _m_leaf_named(name, m) := concat("", [name, substring(m, 11, -1)]) if startswith(m, "the subject ")
 
-_m_leaf_named(name, m) := concat("", [name, ": ", m]) if not startswith(m, "the subject ")
+else := concat("", [name, ": ", m])
 
 _m_item_name(path, _) := _input_name(_as_subject_part(array.slice(path, k, count(path)))) if {
 	k := min({k | some k, step in path; _subject_part([step])})

@@ -804,3 +804,9 @@ test_each_assertion_of_a_row_says_only_what_an_earlier_one_did_not if {
 	a := ergo._s_written_check({"any_of": {"e": ["expires_at exists", "expires_at is after as_of"], "f": "z is 1"}})
 	ergo._row_said(a, {}, ergo._check_outcome(a, {}, "")).message == "e: expires_at is missing, and as_of is missing; f: z is missing"
 }
+
+test_a_leaf_about_the_whole_item_names_the_item_in_place_of_the_subject if {
+	ergo._m_leaf_named("item 2 of xs", "the subject is missing") == "item 2 of xs is missing"
+	ergo._m_leaf_named("item 2 of xs", "v is missing") == "item 2 of xs: v is missing"
+	ergo._m_leaf_named("item 2 of xs", "the subjects are missing") == "item 2 of xs: the subjects are missing"
+}
