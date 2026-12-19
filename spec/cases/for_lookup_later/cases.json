@@ -5931,7 +5931,8 @@
           "for.lookup.failures",
           "row.parts",
           "message.join",
-          "path.null"
+          "path.null",
+          "for.inputs"
         ],
         "input": {
           "things": [
@@ -5969,6 +5970,14 @@
                 "name": "$params.k",
                 "outcome": "null",
                 "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/z/y"
+                ],
+                "name": "z.y",
+                "outcome": "usable",
+                "value": 1
               }
             ],
             "message": "$params.k is null",
