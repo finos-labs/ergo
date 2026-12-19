@@ -40,6 +40,7 @@ Each release names the version of the spec it follows. The spec's own changes ar
 
 ### Fixed
 
+- A `for` line's root whose value or key holds `; ` inside quotes, like `$input.z is "s; z, and w", which isn't a list`, is no longer cut in two when the line matches its roots to the sentences and items that say them. It is said once, under the sentence that reads it, and not again under each item, as when the value holds no `; `.
 - A `named by` key read through a part that can't be read, like `pc.k` in `for: every xs as x, x.m named by pc.k as v` with no `conf.k` for the part `pc: conf`, has the part's tag in the row's `inputs`, as [parts.tag](../../spec/semantics.md#parts) says and as `ergo.rego` does.
 - A list that a `count of` or a `sum of` reads through a `named by` key that isn't text, like `count of m named by $params.a.k is 2` with `$params.a.k` holding `5`, has the outcome `unusable` in the row's `inputs`, as [row.parts.outcome](../../spec/semantics.md#what-a-row-shows) says and as `ergo.rego` does, where it had `usable`.
 - `sentence_problems` no longer lists `its location`, `its position` or `its value` in a subject's `identified_by`, it reads each line of a `when` list, and the words it expects in an `identified_by` and in a part's path are those of an id and of a path, not of a `from` line.
