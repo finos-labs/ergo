@@ -8192,7 +8192,7 @@ fn a_lookup_whose_key_cant_be_read_still_says_each_sentence_that_reads_no_alias_
         let lookup = line.split(", ").find(|i| i.contains("named by")).unwrap();
         assert_eq!(
             names,
-            [lookup.trim_end_matches(" as v"), "$params.k", "z.y"],
+            ["$params.k", lookup.trim_end_matches(" as v"), "z.y"],
             "{line} {subject} {params}"
         );
     }
@@ -8221,7 +8221,7 @@ fn a_lookup_whose_key_cant_be_read_says_only_the_key_but_lists_what_a_passing_se
         let lookup = line.split(", ").find(|i| i.contains("named by")).unwrap();
         assert_eq!(
             names,
-            [lookup.trim_end_matches(" as v"), "$params.k", "z.y"],
+            ["$params.k", lookup.trim_end_matches(" as v"), "z.y"],
             "{line}"
         );
     }

@@ -2578,9 +2578,11 @@ impl For {
         let mut causes = vec![lookup.cause];
         let mut roots = vec![lookup.in_group(self.sentences.len()).owned_by(Owner::List)];
         let mut items: Vec<Clause> = Vec::new();
+        let mut beside = false;
         for at in self.beside_an_unread_lookup(ctx) {
             let sentence = &self.sentences[at];
             let ran = run_full(&sentence.check, ctx);
+            beside |= !ran.verdict.inputs.is_empty();
             for input in &ran.verdict.inputs {
                 if !inputs.contains(input) {
                     inputs.push(input.clone());
@@ -2598,6 +2600,9 @@ impl For {
             let (cause, said) = self.said_clauses(sentence, &ran, ctx);
             causes.push(cause);
             items.extend(said.into_iter().map(own));
+        }
+        if beside {
+            sort_lookup_inputs(&mut inputs);
         }
         let clauses = row_clauses(
             listed_roots(lines_once(roots)),
