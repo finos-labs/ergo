@@ -2582,11 +2582,7 @@ impl For {
     fn unread_lookup_run(&self, lookup: Clause, mut inputs: Vec<Input>, ctx: &Ctx) -> Run {
         let outer = outer_ctx(ctx);
         let mut causes = vec![lookup.cause];
-        let mut roots = vec![
-            lookup
-                .in_group(self.sentences.len())
-                .owned_by(Owner::List),
-        ];
+        let mut roots = vec![lookup.in_group(self.sentences.len()).owned_by(Owner::List)];
         let mut items: Vec<Clause> = Vec::new();
         for at in self.beside_an_unread_lookup(ctx) {
             let sentence = &self.sentences[at];
@@ -2600,7 +2596,11 @@ impl For {
                 continue;
             }
             let own = |clause: Clause| clause.in_group(at).owned_by(Owner::Sentence(at));
-            roots.extend(sentence_roots_listed(&sentence.check, &outer).into_iter().map(own));
+            roots.extend(
+                sentence_roots_listed(&sentence.check, &outer)
+                    .into_iter()
+                    .map(own),
+            );
             let (cause, said) = self.said_clauses(sentence, &ran, ctx);
             causes.push(cause);
             items.extend(said.into_iter().map(own));
