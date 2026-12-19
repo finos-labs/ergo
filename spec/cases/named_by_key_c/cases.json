@@ -6522,5 +6522,464 @@
         ]
       }
     ]
+  },
+  {
+    "description": "the subject's name and two positions in brackets as a named by key inside a whose reads the item at those positions of a subject that is a list",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "its position"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "pr",
+          "checks": {
+            "c": "count of $input.tests whose v equals $params.m named by pr[0][0] is 1"
+          }
+        }
+      }
+    },
+    "params": {
+      "m": {
+        "a": 1,
+        "b": 2
+      }
+    },
+    "cases": [
+      {
+        "description": "passes when the subject is a list whose first item is a list, and the key its first item names holds the v of one test, because a key written pr.<key> reads the subject's field and a path whose first step is a position reads the subject as a list",
+        "rules": [
+          "sentence.path.subject.step",
+          "sentence.path.dynamic",
+          "sentence.path.brackets",
+          "path.ref_step",
+          "path.not_an_object"
+        ],
+        "input": {
+          "prs": [
+            [
+              [
+                "a"
+              ]
+            ]
+          ],
+          "tests": [
+            {
+              "v": 1
+            },
+            {
+              "v": 2
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/tests/0",
+                  "/tests/1"
+                ],
+                "name": "count of $input.tests whose v equals $params.m named by item 1 of pr[0]",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/tests/0",
+                  "/tests/1"
+                ],
+                "name": "$input.tests[]",
+                "value": [
+                  {
+                    "v": 1
+                  },
+                  {
+                    "v": 2
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/m/a"
+                ],
+                "name": "$params.m named by item 1 of pr[0]",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/prs/0/0/0"
+                ],
+                "name": "item 1 of pr[0]",
+                "value": "a"
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": 1,
+              "type": "pr"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the subject is an empty list, because an index past the end of the list ends the path absent",
+        "rules": [
+          "sentence.path.subject.step",
+          "sentence.path.dynamic",
+          "sentence.path.brackets",
+          "path.ref_step",
+          "path.not_an_object",
+          "path.absent"
+        ],
+        "input": {
+          "prs": [
+            []
+          ],
+          "tests": [
+            {
+              "v": 1
+            },
+            {
+              "v": 2
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/tests/0",
+                      "/tests/1"
+                    ],
+                    "name": "count of $input.tests whose v equals $params.m named by item 1 of pr[0]",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/m"
+                    ],
+                    "name": "$params.m named by item 1 of pr[0]",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/prs/0"
+                    ],
+                    "name": "item 1 of pr[0]",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "item 1 of pr[0] is missing",
+                "name": "count of $input.tests whose v equals $params.m named by item 1 of pr[0] is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/tests/0",
+                  "/tests/1"
+                ],
+                "name": "count of $input.tests whose v equals $params.m named by item 1 of pr[0]",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/tests/0",
+                  "/tests/1"
+                ],
+                "name": "$input.tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "v": 1
+                  },
+                  {
+                    "v": 2
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/m"
+                ],
+                "name": "$params.m named by item 1 of pr[0]",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0"
+                ],
+                "name": "item 1 of pr[0]",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "item 1 of pr[0] is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": 1,
+              "type": "pr"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable when the subject is a number, because an index on anything but a list ends the path unusable",
+        "rules": [
+          "sentence.path.subject.step",
+          "sentence.path.dynamic",
+          "sentence.path.brackets",
+          "path.ref_step",
+          "path.not_an_object",
+          "path.unusable"
+        ],
+        "input": {
+          "prs": [
+            3
+          ],
+          "tests": [
+            {
+              "v": 1
+            },
+            {
+              "v": 2
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/tests/0",
+                      "/tests/1"
+                    ],
+                    "name": "count of $input.tests whose v equals $params.m named by item 1 of pr[0]",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/m"
+                    ],
+                    "name": "$params.m named by item 1 of pr[0]",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/prs/0"
+                    ],
+                    "name": "item 1 of pr[0]",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "pr is 3, which isn't a list",
+                "name": "count of $input.tests whose v equals $params.m named by item 1 of pr[0] is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/tests/0",
+                  "/tests/1"
+                ],
+                "name": "count of $input.tests whose v equals $params.m named by item 1 of pr[0]",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/tests/0",
+                  "/tests/1"
+                ],
+                "name": "$input.tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "v": 1
+                  },
+                  {
+                    "v": 2
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/m"
+                ],
+                "name": "$params.m named by item 1 of pr[0]",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0"
+                ],
+                "name": "item 1 of pr[0]",
+                "outcome": "unusable",
+                "value": null
+              }
+            ],
+            "message": "pr is 3, which isn't a list",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": 1,
+              "type": "pr"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as null when the subject's first item is null, because a path that meets null partway along ends null",
+        "rules": [
+          "sentence.path.subject.step",
+          "sentence.path.dynamic",
+          "sentence.path.brackets",
+          "path.ref_step",
+          "path.not_an_object",
+          "path.null"
+        ],
+        "input": {
+          "prs": [
+            [
+              null
+            ]
+          ],
+          "tests": [
+            {
+              "v": 1
+            },
+            {
+              "v": 2
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/tests/0",
+                      "/tests/1"
+                    ],
+                    "name": "count of $input.tests whose v equals $params.m named by item 1 of pr[0]",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/m"
+                    ],
+                    "name": "$params.m named by item 1 of pr[0]",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/0"
+                    ],
+                    "name": "item 1 of pr[0]",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "item 1 of pr is null",
+                "name": "count of $input.tests whose v equals $params.m named by item 1 of pr[0] is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/tests/0",
+                  "/tests/1"
+                ],
+                "name": "count of $input.tests whose v equals $params.m named by item 1 of pr[0]",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/tests/0",
+                  "/tests/1"
+                ],
+                "name": "$input.tests[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "v": 1
+                  },
+                  {
+                    "v": 2
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/m"
+                ],
+                "name": "$params.m named by item 1 of pr[0]",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0/0"
+                ],
+                "name": "item 1 of pr[0]",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "item 1 of pr is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": 1,
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

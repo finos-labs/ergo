@@ -15274,6 +15274,12 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "count of $input.tests whose v equals $params.m named by pr[0][0] is 1",
+        "count of $input.tests whose v equals $params.m named by item 1 of pr[0] is 1",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
