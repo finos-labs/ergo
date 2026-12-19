@@ -41815,6 +41815,315 @@
       ]
     },
   {
+    "description": "a clause an earlier sentence gave about an item doesn't hide the same words about a root",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "assert": [
+                "count of $input.ys whose k is s is 1",
+                "s exists"
+              ]
+            },
+            "d": {
+              "any_of": {
+                "e": [
+                  "count of $input.ys whose k is s is 1",
+                  "s exists"
+                ],
+                "f": "z is 1"
+              }
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the root's clause is still said, in the row and in the option, after the item's clause that holds the same words",
+        "rules": [
+          "message.join",
+          "problems.all_said"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t"
+            }
+          ],
+          "ys": [
+            {}
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/ys/0"
+                        ],
+                        "name": "$input.ys[0].k",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/ys/0"
+                    ],
+                    "message": "k is missing, and s is missing",
+                    "name": "item 1 of $input.ys",
+                    "value": {}
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ys/0"
+                    ],
+                    "name": "count of $input.ys whose k equals s",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert/0"
+                ],
+                "message": "",
+                "name": "count of $input.ys whose k equals s is 1"
+              },
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "s",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert/1"
+                ],
+                "message": "s is missing",
+                "name": "s exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ys/0"
+                ],
+                "name": "$input.ys[]",
+                "outcome": "usable",
+                "value": [
+                  {}
+                ]
+              },
+              {
+                "locations": [
+                  "/ys/0"
+                ],
+                "name": "count of $input.ys whose k equals s",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "s",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "item 1 of $input.ys: k is missing, and s is missing; s is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "d",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [
+                      {
+                        "cause": "absent",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/ys/0"
+                            ],
+                            "name": "$input.ys[0].k",
+                            "outcome": "absent",
+                            "value": null
+                          }
+                        ],
+                        "kind": "item",
+                        "locations": [
+                          "/ys/0"
+                        ],
+                        "message": "k is missing, and s is missing",
+                        "name": "item 1 of $input.ys",
+                        "value": {}
+                      }
+                    ],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/ys/0"
+                        ],
+                        "name": "count of $input.ys whose k equals s",
+                        "value": null
+                      }
+                    ],
+                    "kind": "assertion",
+                    "locations": [
+                      "$policy:/requirements/s/checks/d/any_of/e/0"
+                    ],
+                    "message": "",
+                    "name": "count of $input.ys whose k equals s is 1"
+                  },
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0"
+                        ],
+                        "name": "s",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "assertion",
+                    "locations": [
+                      "$policy:/requirements/s/checks/d/any_of/e/1"
+                    ],
+                    "message": "s is missing",
+                    "name": "s exists"
+                  }
+                ],
+                "inputs": [],
+                "kind": "option",
+                "locations": [
+                  "$policy:/requirements/s/checks/d/any_of/e"
+                ],
+                "message": "",
+                "name": "e"
+              },
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0"
+                        ],
+                        "name": "z",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "assertion",
+                    "locations": [
+                      "$policy:/requirements/s/checks/d/any_of/f"
+                    ],
+                    "message": "z is missing",
+                    "name": "z is 1"
+                  }
+                ],
+                "inputs": [],
+                "kind": "option",
+                "locations": [
+                  "$policy:/requirements/s/checks/d/any_of/f"
+                ],
+                "message": "",
+                "name": "f"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ys/0"
+                ],
+                "name": "$input.ys[]",
+                "outcome": "usable",
+                "value": [
+                  {}
+                ]
+              },
+              {
+                "locations": [
+                  "/ys/0"
+                ],
+                "name": "count of $input.ys whose k equals s",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "s",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "z",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "e: item 1 of $input.ys: k is missing, and s is missing, and s is missing; f: z is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
       "description": "the roots of one sentence, keys and sides alike, are said worst cause first and then by name",
       "policy": {
         "ergo_spec": "{{spec}}",
