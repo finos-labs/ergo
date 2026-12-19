@@ -8199,14 +8199,30 @@ fn a_lookup_whose_key_cant_be_read_still_says_each_sentence_that_reads_no_alias_
 }
 
 #[test]
-fn a_lookup_whose_key_cant_be_read_says_only_the_key_when_the_sentences_that_read_no_alias_pass()
+fn a_lookup_whose_key_cant_be_read_says_only_the_key_but_lists_what_a_passing_sentence_that_reads_no_alias_read()
  {
-    let (cause, message, names) = lookup_run(
-        "every ss as s, s.m named by $params.k as v",
-        json!({"z": {"y": 1}, "ss": [{"m": {"a": 1}}]}),
-        json!({"k": null}),
-    );
-    assert_eq!(cause, "null");
-    assert_eq!(message, "$params.k is null");
-    assert_eq!(names, ["s.m named by $params.k", "$params.k"]);
+    for (line, params) in [
+        (
+            "every ss as s, s.m named by $params.k as v",
+            json!({"k": null}),
+        ),
+        (
+            "$params.m named by $params.k as v, every ss as s",
+            json!({"m": {"a": 1}, "k": null}),
+        ),
+    ] {
+        let (cause, message, names) = lookup_run(
+            line,
+            json!({"z": {"y": 1}, "ss": [{"m": {"a": 1}}]}),
+            params,
+        );
+        assert_eq!(cause, "null", "{line}");
+        assert_eq!(message, "$params.k is null", "{line}");
+        let lookup = line.split(", ").find(|i| i.contains("named by")).unwrap();
+        assert_eq!(
+            names,
+            [lookup.trim_end_matches(" as v"), "$params.k", "z.y"],
+            "{line}"
+        );
+    }
 }
