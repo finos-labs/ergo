@@ -907,6 +907,12 @@ test_a_for_line_key_of_more_than_one_name_is_one_input_read_through_each_name if
 	ergo._for_key_pair({"k": {}}, seg) == ["k.z", null, ["~~/k"], "absent"]
 }
 
+test_a_for_line_key_held_as_text_is_not_a_key_of_more_than_one_name_and_a_key_from_a_name_with_steps_is if {
+	not ergo._long_key_field("p")
+	ergo._long_key_field({"named_by": "build", "steps": ["k"]})
+	ergo._long_key_field({"named_by_field": "k", "steps": ["z"], "root": true})
+}
+
 test_a_for_line_key_from_a_field_that_isnt_text_is_an_unusable_input if {
 	t := ergo._for_key_pair({"p": 3}, "p")
 	[t[0], t[1], t[3]] == ["p", 3, "unusable"]
