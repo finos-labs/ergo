@@ -2593,6 +2593,11 @@ impl For {
                 continue;
             }
             let ran = run_full(&sentence.check, ctx);
+            for input in &ran.verdict.inputs {
+                if !inputs.contains(input) {
+                    inputs.push(input.clone());
+                }
+            }
             if ran.verdict.passed() {
                 continue;
             }
@@ -2601,11 +2606,6 @@ impl For {
             let (cause, said) = self.said_clauses(sentence, &ran, ctx);
             causes.push(cause);
             items.extend(said.into_iter().map(own));
-            for input in ran.verdict.inputs {
-                if !inputs.contains(&input) {
-                    inputs.push(input);
-                }
-            }
         }
         let clauses = row_clauses(
             listed_roots(lines_once(roots)),

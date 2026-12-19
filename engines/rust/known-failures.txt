@@ -331,7 +331,6 @@ for / the latest commit picked on a for line / fails as ambiguous when another i
 for / two items over sibling lists, with two assertions / an approver who breaks both sentences lists both, in the order written
 for_lookup / a position in front of a lookup stays a pick of the list the lookup finds / a position in front picks the first item of the list the lookup finds, and passes when its v is 1
 for_lookup / a position in front of a lookup stays a pick of the list the lookup finds / a position in front picks the first item, and fails as value when its v is 2, whatever the others hold
-for_lookup_later / a key of a lookup after the first item, from $params, that can't be read, beside a sentence that reads no alias (problems.all_said wins over for.lookup) / still fails as null, saying only the key, when the sentence that reads no alias passes (for.pass, for.lookup)
 for_lookup_later / a null key of a first lookup, beside a sentence that reads no alias / fails as null, saying the sentence that reads no alias and then the null key, for a first lookup, when that sentence fails as value (for.pass, for.lookup, problems.all_said)
 for_lookup_later / a null key of a first lookup, beside a sentence that reads no alias / fails as unusable, saying the sentence that reads no alias and then the null key, for a first lookup (for.pass, for.lookup, problems.all_said)
 ignoring / a field of the subject after contains ignoring case that isn't text, beside a for line's list that can't be read / fails as unusable and says the field and the list
