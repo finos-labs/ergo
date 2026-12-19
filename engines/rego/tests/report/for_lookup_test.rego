@@ -273,3 +273,11 @@ test_a_lookup_whose_key_cant_be_read_says_only_the_key_but_lists_what_a_passing_
 		[[i.name, i.outcome] | some i in row.inputs] == [[t[2], "null"], ["$params.k", "null"], ["z.y", "usable"]]
 	}
 }
+
+test_a_lookup_whose_key_cant_be_read_because_the_params_arent_an_object_says_no_sentence_beside_it if {
+	written := {"for": _later_null_key, "assert": ["v is 1", "z.y is 1"]}
+	check := ergo._s_written_check(written)
+	subj := {"z": "text", "ss": [{"m": {"a": 1}}]}
+	ergo._free_rows({}, check, "unusable", subj, "/things/0", ergo._where("s", "c", check)) == [] with input as {"ergo/names": {"ergo/subject": subj}}
+		with data.ergo_written as {"s": {"checks": {"c": written}}}
+}
