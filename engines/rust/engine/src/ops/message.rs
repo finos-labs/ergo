@@ -936,6 +936,16 @@ pub fn message(check: &Check, ctx: &Ctx, verdict: &Verdict) -> String {
     said_text(&said(check, ctx, verdict))
 }
 
+/// The pieces [`message`] joins with `; `: the text of each group of what
+/// `check` says.
+pub(super) fn message_pieces(check: &Check, ctx: &Ctx, verdict: &Verdict) -> Vec<String> {
+    said(check, ctx, verdict)
+        .iter()
+        .map(|group| pieces_text(group))
+        .filter(|text| !text.is_empty())
+        .collect()
+}
+
 /// What `check` says for `verdict`, with each `null` value before a key and
 /// each key it stops at in a group of its own.
 pub fn said(check: &Check, ctx: &Ctx, verdict: &Verdict) -> Said {
@@ -1342,6 +1352,12 @@ pub fn prefixed(item: &str, said: &str) -> String {
 }
 
 pub fn joined(parts: Vec<String>) -> String {
+    joined_pieces(parts).join("; ")
+}
+
+/// The pieces [`joined`] joins with `; `: each part once, and at most three
+/// of them with an `and N more` after.
+pub fn joined_pieces(parts: Vec<String>) -> Vec<String> {
     let mut once: Vec<String> = Vec::new();
     let mut hidden = 0;
     let mut fresh: Vec<bool> = Vec::new();
@@ -1364,7 +1380,7 @@ pub fn joined(parts: Vec<String>) -> String {
         .count();
     let counted = if items == 0 { once.len() } else { items };
     if counted + hidden <= 3 {
-        once.join("; ")
+        once
     } else {
         let more = counted + hidden - 3;
         let mut left = 3;
@@ -1378,7 +1394,7 @@ pub fn joined(parts: Vec<String>) -> String {
             }
         }
         shown.push(format!("and {more} more"));
-        shown.join("; ")
+        shown
     }
 }
 
@@ -1784,6 +1800,10 @@ pub fn reads_from_a_root(path: &Path) -> bool {
 }
 
 fn key_text(step: &Step, ctx: &Ctx) -> Option<String> {
+    key_text_pieces(step, ctx).map(|pieces| pieces.join("; "))
+}
+
+fn key_text_pieces(step: &Step, ctx: &Ctx) -> Option<Vec<String>> {
     let key = match step {
         Step::Field(key) | Step::Ref(key) => key,
         _ => return None,
@@ -1791,14 +1811,14 @@ fn key_text(step: &Step, ctx: &Ctx) -> Option<String> {
     let read = path::read(key, ctx);
     match (read.outcome, read.value) {
         (Outcome::Found, Some(value)) if !value.is_string() => {
-            Some(isnt(&name::name(key), value, "text"))
+            Some(vec![isnt(&name::name(key), value, "text")])
         }
         (Outcome::Found, _) => None,
-        (Outcome::Absent, _) => Some(format!("{} is missing", name::name(key))),
-        (Outcome::Null, _) => Some(format!(
+        (Outcome::Absent, _) => Some(vec![format!("{} is missing", name::name(key))]),
+        (Outcome::Null, _) => Some(vec![format!(
             "{} is null",
             super::null_step_name(key, ctx).unwrap_or_else(|| name::name(key))
-        )),
+        )]),
         _ => {
             let present = Check::Present(super::present::Present {
                 path: (**key).clone(),
@@ -1808,12 +1828,17 @@ fn key_text(step: &Step, ctx: &Ctx) -> Option<String> {
                 cause: read.outcome.cause().unwrap_or(Cause::Unusable),
                 inputs: Vec::new(),
             };
-            Some(message(&present, ctx, &verdict))
+            Some(message_pieces(&present, ctx, &verdict))
         }
     }
 }
 
 pub fn root_text(path: &Path, ctx: &Ctx, cause: Cause) -> String {
+    root_text_pieces(path, ctx, cause).join("; ")
+}
+
+/// What [`root_text`] says, as the pieces its text joins with `; `.
+fn root_text_pieces(path: &Path, ctx: &Ctx, cause: Cause) -> Vec<String> {
     for at in 0..path.steps.len() {
         let step = &path.steps[at];
         if !matches!(step, Step::Field(_) | Step::Ref(_)) || path::resolve(step, ctx).is_ok() {
@@ -1826,24 +1851,24 @@ pub fn root_text(path: &Path, ctx: &Ctx, cause: Cause) -> String {
         let read = path::read(&before, ctx);
         if matches!(read.outcome, Outcome::Found | Outcome::Null)
             && !stops_at_a_null(&before, ctx)
-            && let Some(text) = key_text(step, ctx)
+            && let Some(pieces) = key_text_pieces(step, ctx)
         {
-            return text;
+            return pieces;
         }
         break;
     }
     match cause {
-        Cause::Absent => format!("{} is missing", name::name(path)),
-        Cause::Null => format!(
+        Cause::Absent => vec![format!("{} is missing", name::name(path))],
+        Cause::Null => vec![format!(
             "{} is null",
             super::null_step_name(path, ctx).unwrap_or_else(|| name::name(path))
-        ),
+        )],
         _ => {
             let present = Check::Present(super::present::Present {
                 path: path.clone(),
                 missing: false,
             });
-            message(
+            message_pieces(
                 &present,
                 ctx,
                 &Verdict {
@@ -1877,10 +1902,19 @@ pub(super) fn root_kind_fault(check: &Check, root: &Path, ctx: &Ctx) -> Option<S
 }
 
 pub(super) fn root_kind_flaw(check: &Check, root: &Path, ctx: &Ctx) -> Option<(Cause, String)> {
-    if let Some(flaw) = lists::text_fault(check, root, ctx) {
+    root_kind_flaw_pieces(check, root, ctx).map(|(cause, pieces)| (cause, pieces.join("; ")))
+}
+
+/// What [`root_kind_flaw`] says, as the pieces its text joins with `; `.
+pub(super) fn root_kind_flaw_pieces(
+    check: &Check,
+    root: &Path,
+    ctx: &Ctx,
+) -> Option<(Cause, Vec<String>)> {
+    if let Some(flaw) = lists::text_fault_pieces(check, root, ctx) {
         return Some(flaw);
     }
-    root_kind_text(check, root, ctx).map(|text| (Cause::Unusable, text))
+    root_kind_text(check, root, ctx).map(|text| (Cause::Unusable, vec![text]))
 }
 
 fn root_kind_text(check: &Check, root: &Path, ctx: &Ctx) -> Option<String> {
@@ -1942,10 +1976,6 @@ fn root_kind_text(check: &Check, root: &Path, ctx: &Ctx) -> Option<String> {
     super::walk::right_needs(check, value).map(|kind| isnt(&name::name(root), value, kind))
 }
 
-pub fn root_flaw(checks: &[&Check], ctx: &Ctx) -> Option<(Cause, String)> {
-    root_flaw_ordered(checks, ctx, &[], &[])
-}
-
 pub fn root_flaw_ordered(
     checks: &[&Check],
     ctx: &Ctx,
@@ -1964,6 +1994,17 @@ fn root_flaw_with(
 ) -> Option<(Cause, String)> {
     root_texts_with(checks, ctx, refs_first, keys_left, walked_counts)
         .map(|(cause, texts)| (cause, texts.join("; ")))
+}
+
+/// What a row says about the roots `checks` read that can't be read or
+/// used, as the worst cause and the pieces its text joins with `; `.
+pub fn root_flaw_pieces(checks: &[&Check], ctx: &Ctx) -> Option<(Cause, Vec<String>)> {
+    root_reads_with(checks, ctx, &[], &[], true).map(|(cause, reads)| {
+        (
+            cause,
+            reads.into_iter().flat_map(|read| read.pieces).collect(),
+        )
+    })
 }
 
 fn key_problems(checks: &[&Check], ctx: &Ctx, listed: bool) -> Vec<Clause> {
@@ -2026,7 +2067,7 @@ pub fn ordered_roots(checks: &[&Check], ctx: &Ctx, refs_first: &[&Check]) -> Vec
             .map(|(_, reads)| reads)
             .unwrap_or_default()
             .into_iter()
-            .map(|(text, said)| (text, said.iter().any(missing_ref)))
+            .map(|read| (read.text, read.said.iter().any(missing_ref)))
             .collect();
         for path in lists::right_paths(check) {
             if reads_from_a_root(path)
@@ -2066,10 +2107,16 @@ fn root_texts_with(
     walked_counts: bool,
 ) -> Option<(Cause, Vec<String>)> {
     root_reads_with(checks, ctx, refs_first, keys_left, walked_counts)
-        .map(|(cause, reads)| (cause, reads.into_iter().map(|(text, _)| text).collect()))
+        .map(|(cause, reads)| (cause, reads.into_iter().map(|read| read.text).collect()))
 }
 
-pub type RootRead = (String, Vec<Clause>);
+/// What a row says about a root it reads: the text, the pieces that text
+/// joins with `; `, and its clauses.
+pub struct RootRead {
+    pub text: String,
+    pub pieces: Vec<String>,
+    pub said: Vec<Clause>,
+}
 
 fn root_reads_with(
     checks: &[&Check],
@@ -2078,10 +2125,10 @@ fn root_reads_with(
     keys_left: &[&Check],
     walked_counts: bool,
 ) -> Option<(Cause, Vec<RootRead>)> {
-    let mut found: Vec<(usize, Cause, String, bool, Vec<Clause>)> = Vec::new();
+    let mut found: Vec<(usize, Cause, Vec<String>, bool, Vec<Clause>)> = Vec::new();
     let mut refs: Vec<String> = Vec::new();
-    let one = |root: &Path, cause: Cause, text: &str| {
-        vec![Clause::root(&name::name(root), cause, text.to_string())]
+    let one = |root: &Path, cause: Cause, pieces: &[String]| {
+        vec![Clause::root_of(&name::name(root), cause, pieces.to_vec())]
     };
     for (at, check) in checks.iter().enumerate() {
         let present = matches!(check, Check::Present(_));
@@ -2119,10 +2166,11 @@ fn root_reads_with(
                 {
                     if super::walked_roots_on()
                         && !is_key
-                        && let Some((cause, text)) = lists::walked_root_fault(check, &root, ctx)
+                        && let Some((cause, pieces)) =
+                            lists::walked_root_fault_pieces(check, &root, ctx)
                     {
-                        let said = one(&root, cause, &text);
-                        found.push((at, cause, text, false, said));
+                        let said = one(&root, cause, &pieces);
+                        found.push((at, cause, pieces, false, said));
                     }
                     continue;
                 }
@@ -2136,30 +2184,38 @@ fn root_reads_with(
                 {
                     if walked_counts && let Check::Tally(tally) = check {
                         for (cause, said) in super::tally::counted_fault_clauses(tally, path, ctx) {
-                            let text = clause::text(&clause::shown(&said));
+                            let pieces = clause::pieces_of(&clause::shown(&said));
                             let said = listed(&name::name(&root), said);
-                            found.push((at, cause, text, false, said));
+                            found.push((at, cause, pieces, false, said));
                         }
                     }
                     continue;
                 }
                 if counted && let Some((cause, text)) = first_null_step(&root, ctx) {
-                    let said = one(&root, cause, &text);
-                    return Some((cause, vec![(text, said)]));
+                    let said = one(&root, cause, std::slice::from_ref(&text));
+                    return Some((
+                        cause,
+                        vec![RootRead {
+                            pieces: vec![text.clone()],
+                            text,
+                            said,
+                        }],
+                    ));
                 }
                 if !is_key
                     && lists::one_rights(check).contains(&&root)
                     && let Some(text) = lists::input_one_fault(check, ctx).into_iter().next()
                 {
                     let said = vec![Clause::root("$input", Cause::NotAnObject, text.clone())];
-                    found.push((at, Cause::NotAnObject, text, false, said));
+                    found.push((at, Cause::NotAnObject, vec![text], false, said));
                     continue;
                 }
                 let read = path::read(&root, ctx);
                 if let Some(cause) = read.outcome.cause()
                     && !alias_passes_is_null(check, &root, &read)
                 {
-                    let text = root_text(&root, ctx, cause);
+                    let pieces = root_text_pieces(&root, ctx, cause);
+                    let text = pieces.join("; ");
                     if refs_first.iter().any(|first| std::ptr::eq(*first, *check))
                         && !is_key
                         && matches!(root.start, Start::Params | Start::Input)
@@ -2167,16 +2223,18 @@ fn root_reads_with(
                     {
                         refs.push(text.clone());
                     }
-                    let said = one(&root, cause, &text);
-                    found.push((at, cause, text, is_key, said));
+                    let said = one(&root, cause, &pieces);
+                    found.push((at, cause, pieces, is_key, said));
                 } else if is_key && let Some(value) = read.value.filter(|value| !value.is_string())
                 {
                     let text = isnt(&name::name(&root), value, "text");
-                    let said = one(&root, Cause::Unusable, &text);
-                    found.push((at, Cause::Unusable, text, true, said));
-                } else if !is_key && let Some((cause, text)) = root_kind_flaw(check, &root, ctx) {
-                    let said = one(&root, cause, &text);
-                    found.push((at, cause, text, false, said));
+                    let said = one(&root, Cause::Unusable, std::slice::from_ref(&text));
+                    found.push((at, Cause::Unusable, vec![text], true, said));
+                } else if !is_key
+                    && let Some((cause, pieces)) = root_kind_flaw_pieces(check, &root, ctx)
+                {
+                    let said = one(&root, cause, &pieces);
+                    found.push((at, cause, pieces, false, said));
                 }
             }
         }
@@ -2187,37 +2245,38 @@ fn root_reads_with(
             .map(|(_, cause, _, _, _)| *cause)
             .collect::<Vec<_>>(),
     )?;
-    let mut kept: Vec<(String, bool, Vec<Clause>)> = Vec::new();
-    for (at, cause, text, is_key, said) in &found {
+    let mut kept: Vec<(String, bool, Vec<Clause>, Vec<String>)> = Vec::new();
+    for (at, cause, pieces, is_key, said) in &found {
+        let text = pieces.join("; ");
         let keyed = found.iter().any(|(other, other_cause, _, key, _)| {
             other == at && *key && (other_cause == cause || *other_cause == Cause::Unusable)
         });
-        if (*is_key || !keyed) && !kept.iter().any(|(text_said, _, _)| text_said == text) {
-            kept.push((text.clone(), *is_key, said.clone()));
+        if (*is_key || !keyed) && !kept.iter().any(|(text_said, _, _, _)| *text_said == text) {
+            kept.push((text, *is_key, said.clone(), pieces.clone()));
         }
     }
-    refs.retain(|text| kept.iter().any(|(said, _, _)| said == text));
+    refs.retain(|text| kept.iter().any(|(said, _, _, _)| said == text));
     refs.sort();
     let keys = kept
         .iter()
-        .filter(|(text, is_key, _)| *is_key && !refs.is_empty() && !refs.contains(text))
-        .map(|(text, _, _)| text.clone());
+        .filter(|(text, is_key, _, _)| *is_key && !refs.is_empty() && !refs.contains(text))
+        .map(|(text, _, _, _)| text.clone());
     let mut texts: Vec<String> = Vec::new();
     for text in keys
         .chain(refs.clone())
-        .chain(kept.iter().map(|(text, _, _)| text.clone()))
+        .chain(kept.iter().map(|(text, _, _, _)| text.clone()))
     {
         push_new(&mut texts, text);
     }
     let reads = texts
         .into_iter()
         .map(|text| {
-            let said = kept
+            let (said, pieces) = kept
                 .iter()
-                .find(|(kept_text, _, _)| *kept_text == text)
-                .map(|(_, _, said)| said.clone())
+                .find(|(kept_text, _, _, _)| *kept_text == text)
+                .map(|(_, _, said, pieces)| (said.clone(), pieces.clone()))
                 .unwrap_or_default();
-            (text, said)
+            RootRead { text, pieces, said }
         })
         .collect();
     Some((worst, reads))
@@ -2248,9 +2307,9 @@ pub fn walked_root_clauses_with(checks: &[&Check], ctx: &Ctx, empty: bool) -> Ve
                 })
                 .filter_map(|root| {
                     let text_list = lists::flawed_text_list(check, ctx) == Some(root);
-                    lists::walked_root_fault(check, root, ctx)
+                    lists::walked_root_fault_pieces(check, root, ctx)
                         .filter(|(cause, _)| empty || *cause != Cause::Value)
-                        .map(|(cause, text)| Clause::root(&name::name(root), cause, text))
+                        .map(|(cause, pieces)| Clause::root_of(&name::name(root), cause, pieces))
                         .map(|clause| {
                             if text_list {
                                 clause.last_of_its_cause()
@@ -2269,10 +2328,10 @@ fn listed(list: &str, said: Vec<Clause>) -> Vec<Clause> {
         .partition(|clause| clause.kind == clause::Kind::Item);
     if !items.is_empty() {
         let cause = Cause::worst(items.iter().map(|item| item.cause)).unwrap_or(Cause::Value);
-        let text = clause::text(&clause::shown(&items));
+        let pieces = clause::pieces_of(&clause::shown(&items));
         out.push(Clause {
             said: items,
-            ..Clause::root(list, cause, text)
+            ..Clause::root_of(list, cause, pieces)
         });
     }
     out
@@ -2376,7 +2435,7 @@ fn roots_with(checks: &[&Check], ctx: &Ctx, item_keys: bool, keep_lists: bool) -
         .chain(
             reads
                 .into_iter()
-                .flat_map(|(_, said)| said)
+                .flat_map(|read| read.said)
                 .flat_map(|clause| {
                     if keep_lists {
                         vec![clause]

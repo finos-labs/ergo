@@ -6,6 +6,7 @@ fn read(kind: Kind, name: &str, cause: Cause, text: &str) -> Clause {
         name: name.to_string(),
         cause,
         text: text.to_string(),
+        pieces: Vec::new(),
         said: Vec::new(),
         group: 0,
         last_of_cause: false,

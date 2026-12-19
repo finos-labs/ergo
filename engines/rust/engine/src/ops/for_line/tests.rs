@@ -5452,11 +5452,15 @@ fn alias_root_faults(subject: Value, walked_roots: bool) -> Vec<(crate::cause::C
         },
     );
     let forms = super::root_forms(&line.sentences[0].check);
-    if walked_roots {
+    let faults = if walked_roots {
         crate::ops::reading_walked_roots(|| super::sentence_root_faults(&forms, &ctx))
     } else {
         super::sentence_root_faults(&forms, &ctx)
-    }
+    };
+    faults
+        .into_iter()
+        .map(|(cause, pieces)| (cause, pieces.join("; ")))
+        .collect()
 }
 
 #[test]
@@ -6374,7 +6378,10 @@ fn faults_before_any_later_item(
     read_before_any_item(for_line, sentence, subject, params, first, |check, ctx| {
         let forms = super::root_forms(check);
         let mut found: Vec<(crate::cause::Cause, String)> =
-            crate::ops::reading_walked_roots(|| super::sentence_root_faults(&forms, ctx));
+            crate::ops::reading_walked_roots(|| super::sentence_root_faults(&forms, ctx))
+                .into_iter()
+                .map(|(cause, pieces)| (cause, pieces.join("; ")))
+                .collect();
         for clause in crate::ops::reading_walked_roots(|| super::sentence_roots_listed(check, ctx))
         {
             found.push((clause.cause, clause.text));
