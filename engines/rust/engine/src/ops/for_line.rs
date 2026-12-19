@@ -2522,13 +2522,7 @@ impl For {
         run.verdict
             .inputs
             .extend(super::field_inputs(&lookup.path, ctx));
-        run.verdict.inputs.sort_by(|a, b| {
-            a.name
-                .trim_start_matches('$')
-                .cmp(b.name.trim_start_matches('$'))
-                .then_with(|| a.locations.cmp(&b.locations))
-        });
-        run.verdict.inputs.dedup();
+        sort_lookup_inputs(&mut run.verdict.inputs);
         run
     }
 
@@ -4813,6 +4807,16 @@ fn cause_named(name: &str) -> Option<Cause> {
     ]
     .into_iter()
     .find(|cause| cause.name() == name)
+}
+
+fn sort_lookup_inputs(inputs: &mut Vec<Input>) {
+    inputs.sort_by(|a, b| {
+        a.name
+            .trim_start_matches('$')
+            .cmp(b.name.trim_start_matches('$'))
+            .then_with(|| a.locations.cmp(&b.locations))
+    });
+    inputs.dedup();
 }
 
 fn same_names_by_place(inputs: &[Input]) -> Vec<Input> {
