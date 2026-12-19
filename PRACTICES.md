@@ -321,11 +321,11 @@ prints:
 - `v-1` passes: its severity is `high`, the limit for `high` is 5 days, and its age is 3.
 - `v-2` fails as `value`: the limit for `critical` is 1 day, and its age is 2.
 - `v-3` fails as `absent`, because the limits have no entry for `unknown`. A finding with no limit never passes by accident.
-- The lookup must be the first item of the `for` line, and it names one value, so it takes no `whose` and no `if any`. [The `for` line](REFERENCE.md#checks) in the reference says the rest.
+- A lookup names one value, so it takes no `whose` and no `if any`. It can also be the second item of the `for` line, as the next section shows. [The `for` line](REFERENCE.md#checks) in the reference says the rest.
 
 ### A key of more than one name, and a lookup after the first
 
-A key can be a path of more than one name, like `settings.tool`. Its first name means what the first name of any path means in that place: a field of the subject, a parent subject, a `for` alias or `$params`. Each name after it is a field of what the one before holds. A `for` line can also have a second lookup, and its key can read the alias of the first. Ergo reads it once for each value the first one finds.
+A key can be a path of more than one name, like `settings.tool`. Its first name means what the first name of any path means in that place: a field of the subject, a parent subject, a part's alias, a `for` alias (a lookup's alias too), `$params` or `$input`. Each name after it is a field of what the one before holds. A `for` line can also have a second lookup, and its key can read the alias of the first item. Ergo reads the lookup once for each value its key reads from that alias.
 
 Here each deployment says in `settings.tool` which scan counts, and the age that is allowed depends on the level of that scan. With this `input.json`:
 
@@ -385,7 +385,7 @@ prints:
 - `d2` fails as `value`: its tool is `grype`, whose scan is 9 days old.
 - `d3` fails as `absent`, because it has no scan from `snyk`, so there is no `scan` to read.
 - `d4` fails as `absent`, because the params give no limit for `low`. A scan with no limit never passes by accident.
-- The second lookup finds one value for each scan, so it takes a name too, `max`, and the check reads that.
+- The second lookup finds one value for each scan, so it takes a name too: `max` is its alias, and the check reads that.
 - A key that is the same for every item, like `$params.b`, is read once, before the first item. A key that reads `scan` is read for each scan.
 
 ### What happens when the key is wrong
