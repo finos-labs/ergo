@@ -45,9 +45,13 @@ else := {"passed": true, "inputs": _with_outcomes(raw.inputs)}
 _with_free_rows(row, frees) := object.union(row, {
 	"cause": _worst_of({row.cause} | {f.cause | some f in failed}),
 	"message": concat("; ", _once(array.concat([f.message | some f in failed], [row.message]))),
-	"inputs": _once(array.concat(row.inputs, [i | some f in frees; some i in f.inputs])),
+	"inputs": _free_inputs(row.inputs, [i | some f in frees; some i in f.inputs]),
 	"failures": array.concat(row.failures, [e | some f in failed; some e in f.failures]),
 }) if failed := [f | some f in frees; f.passed == false]
+
+_free_inputs(own, added) := own if count(added) == 0
+
+else := _lookup_sorted(array.concat(own, added))
 
 _lookup_read_in(req, subj, path) := read if {
 	_scoped(req)

@@ -259,7 +259,7 @@ test_a_lookup_whose_key_cant_be_read_still_says_each_sentence_that_reads_no_alia
 		row := _free_line_row(t[0], t[1], t[2])
 		row.cause == t[3]
 		row.message == t[4]
-		[i.name | some i in row.inputs] == [t[5], "$params.k", "z.y"]
+		[i.name | some i in row.inputs] == ["$params.k", t[5], "z.y"]
 		[[e.kind, e.name, e.locations] | some e in row.failures] == [["assertion", "z.y is 1", ["$policy:/requirements/s/checks/c/assert/1"]]]
 	}
 }
@@ -270,7 +270,7 @@ test_a_lookup_whose_key_cant_be_read_says_only_the_key_but_lists_what_a_passing_
 		row.cause == "null"
 		row.message == "$params.k is null"
 		row.failures == []
-		[[i.name, i.outcome] | some i in row.inputs] == [[t[2], "null"], ["$params.k", "null"], ["z.y", "usable"]]
+		[[i.name, i.outcome] | some i in row.inputs] == [["$params.k", "null"], [t[2], "null"], ["z.y", "usable"]]
 	}
 }
 
