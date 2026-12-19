@@ -648,9 +648,20 @@ test_the_for_lookup_later_cases_pass if {
 	_compiled_differences("for_lookup_later") == set()
 }
 
-test_the_named_by_key_b_cases_pass if {
-	_topic_failures("named_by_key_b") == _known_in("named_by_key_b")
-	_compiled_differences("named_by_key_b") == set()
+test_the_named_by_key_b_cases_pass_part_1_of_3 if _case_part_passes("named_by_key_b", 0, 3)
+
+test_the_named_by_key_b_cases_pass_part_2_of_3 if _case_part_passes("named_by_key_b", 1, 3)
+
+test_the_named_by_key_b_cases_pass_part_3_of_3 if _case_part_passes("named_by_key_b", 2, 3)
+
+test_the_named_by_key_b_cases_pass_compiled_part_1_of_3 if _differences_compiled("named_by_key_b", _case_part("named_by_key_b", 0, 3)) == set()
+
+test_the_named_by_key_b_cases_pass_compiled_part_2_of_3 if _differences_compiled("named_by_key_b", _case_part("named_by_key_b", 1, 3)) == set()
+
+test_the_named_by_key_b_cases_pass_compiled_part_3_of_3 if _differences_compiled("named_by_key_b", _case_part("named_by_key_b", 2, 3)) == set()
+
+test_the_named_by_key_b_parts_hold_every_named_by_key_b_case if {
+	sum([count(g.cases) | some i in numbers.range(0, 2); some g in _case_part("named_by_key_b", i, 3)]) == sum([count(g.cases) | some g in _topic_cases("named_by_key_b")])
 }
 
 test_the_named_by_key_c_cases_pass if {
