@@ -5713,16 +5713,16 @@
             ],
             "inputs": [
               {
-                "locations": [],
-                "name": "s.m named by $params.k",
-                "outcome": "null",
-                "value": null
-              },
-              {
                 "locations": [
                   "$params:/k"
                 ],
                 "name": "$params.k",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "s.m named by $params.k",
                 "outcome": "null",
                 "value": null
               },
@@ -5801,16 +5801,16 @@
             ],
             "inputs": [
               {
-                "locations": [],
-                "name": "s.m named by $params.k",
-                "outcome": "null",
-                "value": null
-              },
-              {
                 "locations": [
                   "$params:/k"
                 ],
                 "name": "$params.k",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "s.m named by $params.k",
                 "outcome": "null",
                 "value": null
               },
@@ -5890,16 +5890,16 @@
             ],
             "inputs": [
               {
-                "locations": [],
-                "name": "s.m named by $params.k",
-                "outcome": "null",
-                "value": null
-              },
-              {
                 "locations": [
                   "$params:/k"
                 ],
                 "name": "$params.k",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "s.m named by $params.k",
                 "outcome": "null",
                 "value": null
               },
@@ -5958,16 +5958,16 @@
             "failures": [],
             "inputs": [
               {
-                "locations": [],
-                "name": "s.m named by $params.k",
-                "outcome": "null",
-                "value": null
-              },
-              {
                 "locations": [
                   "$params:/k"
                 ],
                 "name": "$params.k",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "s.m named by $params.k",
                 "outcome": "null",
                 "value": null
               },
@@ -6073,16 +6073,16 @@
             ],
             "inputs": [
               {
-                "locations": [],
-                "name": "s.m named by $params.k",
-                "outcome": "absent",
-                "value": null
-              },
-              {
                 "locations": [
                   "$params:"
                 ],
                 "name": "$params.k",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "s.m named by $params.k",
                 "outcome": "absent",
                 "value": null
               },
@@ -6186,16 +6186,16 @@
             ],
             "inputs": [
               {
-                "locations": [],
-                "name": "s.m named by $params.k",
-                "outcome": "null",
-                "value": null
-              },
-              {
                 "locations": [
                   "$params:/k"
                 ],
                 "name": "$params.k",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "s.m named by $params.k",
                 "outcome": "null",
                 "value": null
               },
@@ -6307,17 +6307,17 @@
             "inputs": [
               {
                 "locations": [
-                  "$params:/m"
+                  "$params:/k"
                 ],
-                "name": "$params.m named by $params.k",
+                "name": "$params.k",
                 "outcome": "null",
                 "value": null
               },
               {
                 "locations": [
-                  "$params:/k"
+                  "$params:/m"
                 ],
-                "name": "$params.k",
+                "name": "$params.m named by $params.k",
                 "outcome": "null",
                 "value": null
               },
@@ -6397,17 +6397,17 @@
             "inputs": [
               {
                 "locations": [
-                  "$params:/m"
+                  "$params:/k"
                 ],
-                "name": "$params.m named by $params.k",
+                "name": "$params.k",
                 "outcome": "null",
                 "value": null
               },
               {
                 "locations": [
-                  "$params:/k"
+                  "$params:/m"
                 ],
-                "name": "$params.k",
+                "name": "$params.m named by $params.k",
                 "outcome": "null",
                 "value": null
               },
@@ -6421,6 +6421,126 @@
               }
             ],
             "message": "z.y is 2; $params.k is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a null key of a lookup after the first item, beside a sentence that reads no alias whose name sorts before the lookup",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every ss as s, s.m named by $params.k as v",
+              "assert": [
+                "v is 1",
+                "c.y is 1"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "k": null
+    },
+    "cases": [
+      {
+        "description": "fails as null and lists every input sorted by name, the sentence's c.y first (for.inputs, location.merged, problems.all_said)",
+        "rules": [
+          "for.inputs",
+          "location.merged",
+          "for.pass",
+          "for.lookup",
+          "problems.all_said",
+          "for.lookup.failures",
+          "message.join",
+          "path.null"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "c": {
+                "y": 2
+              },
+              "ss": [
+                {
+                  "m": {
+                    "a": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/c/y"
+                    ],
+                    "name": "c.y",
+                    "outcome": "usable",
+                    "value": 2
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert/1"
+                ],
+                "message": "c.y is 2",
+                "name": "c.y is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/c/y"
+                ],
+                "name": "c.y",
+                "outcome": "usable",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "$params:/k"
+                ],
+                "name": "$params.k",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "s.m named by $params.k",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "c.y is 2; $params.k is null",
             "passed": false,
             "requirement": "s",
             "subject": {
