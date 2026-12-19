@@ -4013,7 +4013,8 @@ impl For {
             .collect()
     }
 
-    fn reads_no_alias(&self, sentence: &Sentence) -> bool {
+    /// Whether `sentence` reads no alias of the line.
+    pub fn reads_no_alias(&self, sentence: &Sentence) -> bool {
         !self
             .alias_names()
             .into_iter()

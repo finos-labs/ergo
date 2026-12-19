@@ -750,7 +750,14 @@ pub fn for_failures(
         return for_failures(&rest, said, failed, places, &bound);
     }
     if line.first_looks_up() || line.later_root_key(ctx).is_some() {
-        return Vec::new();
+        let (free, at): (Vec<for_line::Sentence>, Vec<String>) = line
+            .sentences
+            .iter()
+            .zip(places)
+            .filter(|(sentence, _)| line.reads_no_alias(sentence))
+            .map(|(sentence, place)| (sentence.clone(), place.clone()))
+            .unzip();
+        return crate::subjects::sentence_failures(&free, &at, ctx);
     }
     let (row_cause, row_inputs, message, row) =
         (said.cause, said.inputs, said.message, said.clauses);
