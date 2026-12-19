@@ -6781,6 +6781,7 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     ("v is 1", "v is 1", &[], &[]),
+    ("z.y is 1", "z.y is 1", &[], &[]),
     ("v is 6", "v is 6", &[], &[]),
     ("att is 1", "att is 1", &[], &[]),
     ("count of v.tags is 2", "count of v.tags is 2", &[], &[]),
@@ -21172,6 +21173,24 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "$params.m named by $params.k as v, every xs, if any, as x",
         "$params.m named by $params.k as v, every xs, if any, as x",
+        &[],
+        &[],
+    ),
+    (
+        "every ss as s, s.m named by $params.k as v",
+        "every ss as s, s.m named by $params.k as v",
+        &[],
+        &[],
+    ),
+    (
+        "every ss, if any, as s, s.m named by $params.k as v",
+        "every ss, if any, as s, s.m named by $params.k as v",
+        &[],
+        &[],
+    ),
+    (
+        "$params.m named by $params.k as v, every ss as s",
+        "$params.m named by $params.k as v, every ss as s",
         &[],
         &[],
     ),
