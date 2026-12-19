@@ -917,3 +917,24 @@ fn a_root_read_through_the_subjects_key_fails_as_unusable_where_a_step_before_th
         assert_eq!(found, Some((text.to_string(), Cause::Unusable)));
     }
 }
+
+#[test]
+fn a_key_read_through_a_part_that_cant_be_read_is_tagged_with_the_part() {
+    let key = Path {
+        start: Start::Part(Box::new(path::PartStart {
+            name: "pc".into(),
+            base: Start::Subject,
+            steps: vec![Step::Key("conf".into())],
+            id: None,
+        })),
+        steps: vec![Step::Key("k".into())],
+    };
+    let params = json!({});
+    for subject in [json!({}), json!({"conf": null}), json!({"conf": {"k": 3}})] {
+        let (_, _, input) = key_flaw(&key, &ctx(&subject, &params, &[])).unwrap();
+        assert_eq!(
+            input.part.map(|p| (p.name, p.id)),
+            Some(("pc".to_string(), Value::Null))
+        );
+    }
+}
