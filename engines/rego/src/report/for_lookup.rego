@@ -4,7 +4,7 @@ import rego.v1
 
 _check_row(req, check, flaw, subj, anchor, where) := _looked_up_row(req, check, flaw, subj, anchor, where) if _for_looks_up_first(check)
 
-else := _later_key_failed_in(req, check, key, subj, anchor) if key := _later_root_key_in(req, check, subj)
+else := _with_free_rows(_later_key_failed_in(req, check, key, subj, anchor), _free_rows(req, check, flaw, subj, anchor, where)) if key := _later_root_key_in(req, check, subj)
 
 else := _plain_row(req, check, flaw, subj, anchor, where)
 
@@ -15,7 +15,7 @@ _looked_up_row(req, check, flaw, subj, anchor, where) := _lookup_found_row(req, 
 	read.cause == "satisfied"
 	rest := _lookup_rest(check)
 	row := _second_lookup_row(req, rest, flaw, subj, anchor, object.union(where, {"check": rest})) with input as _lookup_input(check, read)
-} else := _lookup_failed_in(req, check, read, subj, anchor) if {
+} else := _with_free_rows(_lookup_failed_in(req, check, read, subj, anchor), _free_rows(req, check, flaw, subj, anchor, where)) if {
 	read := _lookup_read_in(req, subj, check.items[0].path)
 }
 
@@ -25,10 +25,33 @@ _second_lookup_row(req, check, flaw, subj, anchor, where) := _lookup_found_row(r
 	read.cause == "satisfied"
 	rest := _lookup_rest(check)
 	row := _plain_row(req, rest, flaw, subj, anchor, object.union(where, {"check": rest})) with input as _lookup_input(check, read)
-} else := _lookup_failed_in(req, check, read, subj, anchor) if {
+} else := _with_free_rows(_lookup_failed_in(req, check, read, subj, anchor), _free_rows(req, check, flaw, subj, anchor, where)) if {
 	_for_looks_up_first(check)
 	read := _lookup_read_in(req, subj, check.items[0].path)
 } else := _plain_row(req, check, flaw, subj, anchor, where)
+
+_free_rows(req, check, flaw, subj, anchor, where) := [] if flaw != ""
+
+else := [_free_row(_anchored_row(_outcome(req, c, flaw, subj), anchor, subj, req, c), anchor, object.union(object.remove(where, ["check", "ats"]), {"check": c, "ats": {"": [a | a := where.ats[""][i]]}})) |
+	some i, sentence in check.checks
+	not _for_reads_an_alias(check, sentence)
+	c := object.union(sentence, {"expression": check.assertions[i]})
+]
+
+_free_row(raw, anchor, where) := _parted_in(raw, anchor, where) if raw.passed == false
+
+else := {"passed": true, "inputs": _with_outcomes(raw.inputs)}
+
+_with_free_rows(row, frees) := object.union(row, {
+	"cause": _worst_of({row.cause} | {f.cause | some f in failed}),
+	"message": concat("; ", _once(array.concat([f.message | some f in failed], [row.message]))),
+	"inputs": _free_inputs(row.inputs, [i | some f in frees; some i in f.inputs]),
+	"failures": array.concat(row.failures, [e | some f in failed; some e in f.failures]),
+}) if failed := [f | some f in frees; f.passed == false]
+
+_free_inputs(own, added) := own if count(added) == 0
+
+else := _lookup_sorted(array.concat(own, added))
 
 _lookup_read_in(req, subj, path) := read if {
 	_scoped(req)
