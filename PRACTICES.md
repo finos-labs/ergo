@@ -323,6 +323,71 @@ prints:
 - `v-3` fails as `absent`, because the limits have no entry for `unknown`. A finding with no limit never passes by accident.
 - The lookup must be the first item of the `for` line, and it names one value, so it takes no `whose` and no `if any`. [The `for` line](REFERENCE.md#checks) in the reference says the rest.
 
+### A key of more than one name, and a lookup after the first
+
+A key can be a path of more than one name, like `settings.tool`. Its first name means what the first name of any path means in that place: a field of the subject, a parent subject, a `for` alias or `$params`. Each name after it is a field of what the one before holds. A `for` line can also have a second lookup, and its key can read the alias of the first. Ergo reads it once for each value the first one finds.
+
+Here each deployment says in `settings.tool` which scan counts, and the age that is allowed depends on the level of that scan. With this `input.json`:
+
+<!-- ergo-run: practices-later role=file path=input.json -->
+```json
+{"deployments": [
+  {"id": "d1", "settings": {"tool": "trivy"}, "scans": {"trivy": {"level": "high", "age_days": 3}, "grype": {"level": "high", "age_days": 9}}},
+  {"id": "d2", "settings": {"tool": "grype"}, "scans": {"trivy": {"level": "high", "age_days": 3}, "grype": {"level": "high", "age_days": 9}}},
+  {"id": "d3", "settings": {"tool": "snyk"}, "scans": {"trivy": {"level": "high", "age_days": 3}}},
+  {"id": "d4", "settings": {"tool": "trivy"}, "scans": {"trivy": {"level": "low", "age_days": 1}}}
+]}
+```
+
+this `params.json`:
+
+<!-- ergo-run: practices-later role=file path=params.json -->
+```json
+{"max_age": {"high": 5}}
+```
+
+and this `scans.ergo.yaml`:
+
+<!-- ergo-run: practices-later role=file path=scans.ergo.yaml normalise=ergo_spec -->
+```yaml
+ergo_spec: v0.10-dev
+subjects:
+  deployment:
+    from: deployments
+    identified_by: id
+requirements:
+  scanned:
+    subject: deployment
+    checks:
+      scan_fresh:
+        for: scans named by settings.tool as scan, $params.max_age named by scan.level as max
+        assert: scan.age_days is at most max
+```
+
+this command:
+
+<!-- ergo-run: practices-later role=command -->
+```sh
+opa eval -d ergo.rego -d scans.ergo.yaml -d params.json -i input.json --format raw \
+  '[{"id": r.subject.id, "cause": r.cause, "message": object.get(r, "message", null)} |
+    some r in data.ergo.report(input, object.filter(data, ["ergo_spec", "subjects", "requirements"]), {"max_age": data.max_age}).results
+    r.check == "scan_fresh"]'
+```
+
+prints:
+
+<!-- ergo-run: practices-later role=output -->
+```json
+[{"cause":"satisfied","id":"d1","message":null},{"cause":"value","id":"d2","message":"scan.age_days is 9, and max is 5"},{"cause":"absent","id":"d3","message":"scans named by settings.tool is missing"},{"cause":"absent","id":"d4","message":"$params.max_age named by scan.level is missing"}]
+```
+
+- `d1` passes: its scan from `trivy` is 3 days old, and the limit for `high` is 5.
+- `d2` fails as `value`: its tool is `grype`, whose scan is 9 days old.
+- `d3` fails as `absent`, because it has no scan from `snyk`, so there is no `scan` to read.
+- `d4` fails as `absent`, because the params give no limit for `low`. A scan with no limit never passes by accident.
+- The second lookup finds one value for each scan, so it takes a name too, `max`, and the check reads that.
+- A key that is the same for every item, like `$params.b`, is read once, before the first item. A key that reads `scan` is read for each scan.
+
 ### What happens when the key is wrong
 
 A lookup that can't be read fails the check, and a check never passes because of it. With the policy of the first example, `scans named by $params.tools.scan`, the cause depends on what the key is:
