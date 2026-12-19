@@ -281,3 +281,12 @@ test_a_lookup_whose_key_cant_be_read_because_the_params_arent_an_object_says_no_
 	ergo._free_rows({}, check, "unusable", subj, "/things/0", ergo._where("s", "c", check)) == [] with input as {"ergo/names": {"ergo/subject": subj}}
 		with data.ergo_written as {"s": {"checks": {"c": written}}}
 }
+
+test_a_lookup_row_that_says_a_sentence_reading_no_alias_sorts_all_its_inputs_by_name if {
+	row := {"passed": false, "cause": "null", "message": "$params.k is null", "failures": [], "inputs": [
+		{"name": "s.m named by $params.k", "value": null, "locations": [], "outcome": "null"},
+		{"name": "$params.k", "value": null, "locations": ["$params:/k"], "outcome": "null"},
+	]}
+	free := {"passed": false, "cause": "value", "message": "c.y is 2", "failures": [], "inputs": [{"name": "c.y", "value": 2, "locations": ["/things/0/c/y"], "outcome": "usable"}]}
+	[i.name | some i in ergo._with_free_rows(row, [free]).inputs] == ["c.y", "$params.k", "s.m named by $params.k"]
+}
