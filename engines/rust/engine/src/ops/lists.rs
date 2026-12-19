@@ -162,6 +162,7 @@ pub struct Walked {
     pub locations: Vec<String>,
     pub cause: Option<Cause>,
     pub text: String,
+    pub pieces: Vec<String>,
     pub part: Option<super::Part>,
 }
 
@@ -325,12 +326,14 @@ fn text_walk(check: &super::Check, path: &Path, ctx: &Ctx) -> Option<Walked> {
     };
     let faults = text_item_faults(&first.name, items);
     let cause = Cause::worst(faults.iter().map(|f| f.0))?;
+    let pieces = super::message::joined_pieces(faults.into_iter().map(|f| f.1).collect());
     Some(Walked {
         name: first.name.clone(),
         value: items.clone(),
         locations: first.locations.clone(),
         cause: Some(cause),
-        text: super::message::joined(faults.into_iter().map(|f| f.1).collect()),
+        text: pieces.join("; "),
+        pieces,
         part: first.part.clone(),
     })
 }
@@ -350,6 +353,14 @@ pub(super) fn flawed_text_list<'a>(check: &'a super::Check, ctx: &Ctx) -> Option
 
 pub(crate) fn text_fault(check: &super::Check, path: &Path, ctx: &Ctx) -> Option<(Cause, String)> {
     text_walk(check, path, ctx).and_then(|walk| walk.cause.map(|cause| (cause, walk.text)))
+}
+
+pub(crate) fn text_fault_pieces(
+    check: &super::Check,
+    path: &Path,
+    ctx: &Ctx,
+) -> Option<(Cause, Vec<String>)> {
+    text_walk(check, path, ctx).and_then(|walk| walk.cause.map(|cause| (cause, walk.pieces)))
 }
 
 fn prepared_unfit(check: &super::Check, name: &str, ctx: &Ctx) -> bool {
@@ -491,7 +502,8 @@ fn walked_from(path: &Path, ctx: &Ctx, from_start: bool, text: bool) -> Option<W
     );
     faults.sort_by(|a, b| a.1.cmp(&b.1));
     let cause = Cause::worst(faults.iter().map(|f| f.0));
-    let text = super::message::joined(faults.into_iter().map(|f| f.2).collect());
+    let pieces = super::message::joined_pieces(faults.into_iter().map(|f| f.2).collect());
+    let text = pieces.join("; ");
     Some(Walked {
         name: walked.name.clone(),
         value: walked.items.iter().map(walk::WalkItem::shown).collect(),
@@ -502,6 +514,7 @@ fn walked_from(path: &Path, ctx: &Ctx, from_start: bool, text: bool) -> Option<W
             .collect(),
         cause,
         text,
+        pieces,
         part: path::part_tag(path, ctx).map(|(name, id)| super::Part { name, id }),
     })
 }
@@ -1481,14 +1494,22 @@ pub(super) fn walked_root_fault(
     path: &Path,
     ctx: &Ctx,
 ) -> Option<(Cause, String)> {
+    walked_root_fault_pieces(check, path, ctx).map(|(cause, pieces)| (cause, pieces.join("; ")))
+}
+
+pub(super) fn walked_root_fault_pieces(
+    check: &super::Check,
+    path: &Path,
+    ctx: &Ctx,
+) -> Option<(Cause, Vec<String>)> {
     let walk = walked_in(check, path, ctx)?;
     if let Some(cause) = walk.cause {
-        return Some((cause, walk.text));
+        return Some((cause, walk.pieces));
     }
     ref_faults(check, ctx)
         .into_iter()
         .next()
-        .map(|text| (Cause::Unusable, text))
+        .map(|text| (Cause::Unusable, vec![text]))
 }
 
 pub(super) fn field_walk_fault(check: &super::Check, ctx: &Ctx) -> Option<(Cause, String)> {

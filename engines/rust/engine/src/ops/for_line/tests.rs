@@ -5452,11 +5452,15 @@ fn alias_root_faults(subject: Value, walked_roots: bool) -> Vec<(crate::cause::C
         },
     );
     let forms = super::root_forms(&line.sentences[0].check);
-    if walked_roots {
+    let faults = if walked_roots {
         crate::ops::reading_walked_roots(|| super::sentence_root_faults(&forms, &ctx))
     } else {
         super::sentence_root_faults(&forms, &ctx)
-    }
+    };
+    faults
+        .into_iter()
+        .map(|(cause, pieces)| (cause, pieces.join("; ")))
+        .collect()
 }
 
 #[test]
@@ -6374,7 +6378,10 @@ fn faults_before_any_later_item(
     read_before_any_item(for_line, sentence, subject, params, first, |check, ctx| {
         let forms = super::root_forms(check);
         let mut found: Vec<(crate::cause::Cause, String)> =
-            crate::ops::reading_walked_roots(|| super::sentence_root_faults(&forms, ctx));
+            crate::ops::reading_walked_roots(|| super::sentence_root_faults(&forms, ctx))
+                .into_iter()
+                .map(|(cause, pieces)| (cause, pieces.join("; ")))
+                .collect();
         for clause in crate::ops::reading_walked_roots(|| super::sentence_roots_listed(check, ctx))
         {
             found.push((clause.cause, clause.text));
@@ -8015,5 +8022,105 @@ fn the_key_of_a_later_lookup_that_reads_a_parent_and_no_alias_of_the_first_item_
         lowered("every xs as x, build.cfg named by x.k as c")
             .later_root_key(&ctx)
             .is_none()
+    );
+}
+
+fn with_line<T>(
+    for_line: &str,
+    assertions: &[&str],
+    subject: Value,
+    params: Value,
+    work: impl FnOnce(&super::For, &crate::path::Ctx) -> T,
+) -> T {
+    let line = ergo_policy_sentences::parse_for(for_line).unwrap();
+    let parsed: Vec<_> = assertions
+        .iter()
+        .flat_map(|assertion| {
+            ergo_policy_sentences::parse_check(assertion)
+                .unwrap()
+                .assertions
+        })
+        .collect();
+    let places: Vec<String> = assertions.iter().map(|_| "p".to_string()).collect();
+    let checked = super::lower_for(&line, &parsed, &places, &crate::lower::Scope::new()).unwrap();
+    let crate::ops::Check::For(line) = checked else {
+        panic!("{for_line} is not a for line");
+    };
+    let input = json!({"things": [subject]});
+    let ctx = crate::path::Ctx {
+        label: None,
+        item_by_item: false,
+        subject: crate::path::Located {
+            value: &input["things"][0],
+            location: crate::path::Location::input_root().key("things").index(0),
+        },
+        input: &input,
+        params: Some(&params),
+        aliases: std::collections::BTreeMap::new(),
+    };
+    work(&line, &ctx)
+}
+
+#[test]
+fn a_whose_root_whose_value_holds_a_semicolon_is_one_root() {
+    let roots = with_line(
+        "every xs whose v is at least $params.q as x",
+        &["x.v is at most 9"],
+        json!({"xs": [{"v": 1}]}),
+        json!({"q": "a; b"}),
+        |line, ctx| line.whose_roots(ctx),
+    );
+    assert_eq!(
+        roots,
+        vec![
+            "$params.q is \"a; b\", which isn't a number",
+            "v is missing"
+        ]
+    );
+}
+
+#[test]
+fn a_sentence_root_whose_value_holds_a_semicolon_is_one_root() {
+    let roots = with_line(
+        "every xs as x",
+        &["x.v is at least $params.q"],
+        json!({"xs": [{"v": 1}]}),
+        json!({"q": "a; b"}),
+        |line, ctx| line.sentence_roots(0, ctx),
+    );
+    assert_eq!(roots, vec!["$params.q is \"a; b\", which isn't a number"]);
+}
+
+#[test]
+fn a_whose_root_that_counts_a_list_gives_each_item_it_cannot_read() {
+    let roots = with_line(
+        "every xs whose v is count of $params.pos.name as x",
+        &["x.v is at most 9"],
+        json!({"xs": [{"v": 1}]}),
+        json!({"pos": [{"name": "a"}, {}, {}, {}, {}]}),
+        |line, ctx| line.whose_roots(ctx),
+    );
+    assert_eq!(
+        roots,
+        vec![
+            "item 2 of $params.pos: name is missing",
+            "item 3 of $params.pos: name is missing",
+            "item 4 of $params.pos: name is missing",
+            "and 1 more",
+            "v is missing",
+        ]
+    );
+}
+
+#[test]
+fn a_root_line_whose_value_holds_a_semicolon_is_one_piece() {
+    let root = crate::ops::clause::Clause::root(
+        "$params.q",
+        crate::cause::Cause::Unusable,
+        "$params.q is \"a; b\", which isn't a number".to_string(),
+    );
+    assert_eq!(
+        super::root_lines(&[root]),
+        vec!["$params.q is \"a; b\", which isn't a number"]
     );
 }

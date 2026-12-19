@@ -24,6 +24,9 @@ pub struct Clause {
     pub name: String,
     pub cause: Cause,
     pub text: String,
+    /// The pieces `text` joins with `; `, when the clause was built from
+    /// more than one, or empty when `text` is one piece.
+    pub pieces: Vec<String>,
     pub said: Vec<Clause>,
     pub group: usize,
     pub last_of_cause: bool,
@@ -51,11 +54,33 @@ impl Clause {
             name: name.to_string(),
             cause,
             text,
+            pieces: Vec::new(),
             said: Vec::new(),
             group: 0,
             last_of_cause: false,
             said_first: false,
             owners: Vec::new(),
+        }
+    }
+
+    /// A root clause whose text joins `pieces` with `; `.
+    pub fn root_of(name: &str, cause: Cause, pieces: Vec<String>) -> Clause {
+        Clause {
+            pieces: if pieces.len() > 1 {
+                pieces.clone()
+            } else {
+                Vec::new()
+            },
+            ..Clause::root(name, cause, pieces.join("; "))
+        }
+    }
+
+    /// The pieces the clause's own text joins with `; `.
+    pub fn own_pieces(&self) -> Vec<String> {
+        if self.pieces.is_empty() {
+            vec![self.text.clone()]
+        } else {
+            self.pieces.clone()
         }
     }
 
@@ -172,6 +197,7 @@ pub fn shown_of_ordered(once: Vec<Clause>) -> Vec<Clause> {
         name: String::new(),
         cause: Cause::Value,
         text: String::new(),
+        pieces: Vec::new(),
         said: Vec::new(),
         group: 0,
         last_of_cause: false,
@@ -223,6 +249,11 @@ pub fn text(clauses: &[Clause]) -> String {
     text_pieces(clauses).join("; ")
 }
 
+/// The pieces [`text`] joins with `; `.
+pub fn pieces_of(clauses: &[Clause]) -> Vec<String> {
+    text_pieces(clauses)
+}
+
 /// How many pieces, joined with `; `, the clauses make.
 pub fn piece_count(clauses: &[Clause]) -> usize {
     text_pieces(clauses).len()
@@ -234,7 +265,7 @@ fn text_pieces(clauses: &[Clause]) -> Vec<String> {
         .flat_map(|clause| match clause.kind {
             Kind::More(count) => vec![format!("and {count} more")],
             Kind::Item => pieces(clause),
-            Kind::Root | Kind::List => vec![clause.text.clone()],
+            Kind::Root | Kind::List => clause.own_pieces(),
         })
         .collect()
 }
@@ -491,6 +522,7 @@ pub fn of_value(value: &Value) -> Option<Vec<Clause>> {
                 name: text(clause, "name")?,
                 cause: Cause::from_name(clause.get("cause")?.as_str()?)?,
                 text: text(clause, "text")?,
+                pieces: Vec::new(),
                 said: of_value(clause.get("said")?)?,
                 group: number(clause, "group")?,
                 last_of_cause: false,

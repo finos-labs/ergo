@@ -3510,7 +3510,7 @@ fn an_item_that_stops_before_its_end_says_what_it_met() {
     );
 }
 
-fn faults_of(sentence: &str, input: Value) -> Vec<(Cause, String)> {
+fn faults_of(sentence: &str, input: Value) -> Vec<(Cause, Vec<String>)> {
     let Check::Tally(tally) = lowered(sentence) else {
         panic!("{sentence} is not a count or a sum");
     };
@@ -3526,21 +3526,21 @@ fn faults_of(sentence: &str, input: Value) -> Vec<(Cause, String)> {
         aliases: BTreeMap::new(),
     };
     let path = tally.counted_paths()[0].clone();
-    counted_faults(&tally, &path, &ctx)
+    counted_fault_pieces(&tally, &path, &ctx)
 }
 
 #[test]
 fn a_counted_list_that_cannot_be_read_is_a_fault_of_its_path() {
     assert_eq!(
         faults_of("count of xs whose v is 1 is 2", json!({"things": [{}]})),
-        [(Cause::Absent, "xs is missing".to_string())]
+        [(Cause::Absent, vec!["xs is missing".to_string()])]
     );
     assert_eq!(
         faults_of(
             "count of xs whose v is 1 is 2",
             json!({"things": [{"xs": null}]})
         ),
-        [(Cause::Null, "xs is null".to_string())]
+        [(Cause::Null, vec!["xs is null".to_string()])]
     );
     assert!(
         faults_of(

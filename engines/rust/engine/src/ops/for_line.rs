@@ -2354,10 +2354,8 @@ impl For {
         let mut texts: Vec<String> = Vec::new();
         let forms = root_forms(&sentence.check);
         if let Some((_, found)) = sentence_root_flaw(&forms, &outer) {
-            for text in found {
-                for piece in text.split("; ") {
-                    push_new(&mut texts, piece.to_string());
-                }
+            for piece in found.into_iter().flatten() {
+                push_new(&mut texts, piece);
             }
         }
         let mut checks: Vec<&Check> = nested_checks(&sentence.check);
@@ -2365,9 +2363,9 @@ impl For {
             checks.push(&walk.check);
         }
         for check in checks {
-            if let Some((_, text)) = super::message::root_flaw(&[check], &outer) {
-                for piece in text.split("; ") {
-                    push_new(&mut texts, piece.to_string());
+            if let Some((_, pieces)) = super::message::root_flaw_pieces(&[check], &outer) {
+                for piece in pieces {
+                    push_new(&mut texts, piece);
                 }
             }
         }
@@ -2398,17 +2396,15 @@ impl For {
         let mut texts: Vec<String> = Vec::new();
         for check in self.items.iter().flat_map(|item| item.whose.iter()) {
             let mut found: Vec<String> = Vec::new();
-            if let Some((_, text)) = super::message::root_flaw(&[check], &outer) {
-                found.push(text);
+            if let Some((_, pieces)) = super::message::root_flaw_pieces(&[check], &outer) {
+                found.extend(pieces);
             }
             if let Some((_, more)) = sentence_root_flaw(&root_forms(check), &outer) {
-                found.extend(more);
+                found.extend(more.into_iter().flatten());
             }
             found.extend(empty_roots(&[check], &outer));
-            for text in found {
-                for piece in text.split("; ") {
-                    push_new(&mut texts, piece.to_string());
-                }
+            for piece in found {
+                push_new(&mut texts, piece);
             }
         }
         texts
@@ -3228,11 +3224,12 @@ impl For {
                 if !super::message::reads_from_a_root(path) {
                     continue;
                 }
-                if let Some((cause, text)) = super::lists::walked_root_fault(check, path, &outer)
+                if let Some((cause, pieces)) =
+                    super::lists::walked_root_fault_pieces(check, path, &outer)
                     && cause != Cause::Value
-                    && !roots.iter().any(|root| root.text == text)
+                    && !roots.iter().any(|root| root.text == pieces.join("; "))
                 {
-                    roots.push(Clause::root(&crate::name::name(path), cause, text));
+                    roots.push(Clause::root_of(&crate::name::name(path), cause, pieces));
                 }
             }
         }
@@ -4348,9 +4345,11 @@ fn tree_causes(clauses: &[Clause]) -> Vec<Cause> {
 
 fn root_lines(roots: &[Clause]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
-    for line in super::clause::lines(roots) {
-        for piece in line.split("; ") {
-            push_new(&mut out, piece.to_string());
+    for root in roots {
+        let pieces = super::clause::pieces_of(std::slice::from_ref(root));
+        let line = pieces.join("; ");
+        for piece in pieces {
+            push_new(&mut out, piece);
         }
         push_new(&mut out, line);
     }
@@ -4399,8 +4398,8 @@ fn listed_roots(clauses: Vec<Clause>) -> Vec<Clause> {
     }
     for (group, list, items) in lists {
         let cause = Cause::worst(items.iter().map(|item| item.cause)).unwrap_or(Cause::Value);
-        let text = super::clause::text(&super::clause::shown(&items));
-        out.push(Clause::root(&list, cause, text).in_group(group));
+        let pieces = super::clause::pieces_of(&super::clause::shown(&items));
+        out.push(Clause::root_of(&list, cause, pieces).in_group(group));
     }
     out
 }
@@ -4412,7 +4411,10 @@ fn unrooted(clause: Clause, roots: &[&str]) -> Option<Clause> {
         return None;
     }
     let rooted = roots.contains(&clause.text.as_str())
-        || clause.text.split("; ").all(|piece| roots.contains(&piece));
+        || clause
+            .own_pieces()
+            .iter()
+            .all(|piece| roots.contains(&piece.as_str()));
     let said: Vec<Clause> = clause
         .said
         .into_iter()
@@ -5168,7 +5170,9 @@ fn empty_roots(checks: &[&Check], ctx: &Ctx) -> Vec<String> {
     let mut texts: Vec<String> = Vec::new();
     for clause in super::message::walked_root_clauses(checks, ctx) {
         if clause.cause == Cause::Value {
-            push_new(&mut texts, clause.text);
+            for piece in clause.own_pieces() {
+                push_new(&mut texts, piece);
+            }
         }
     }
     texts
@@ -5232,10 +5236,10 @@ fn undecided_count_clauses(check: &Check, ctx: &Ctx) -> Vec<Clause> {
                 let Some(cause) = Cause::worst(items.iter().map(|item| item.cause)) else {
                     continue;
                 };
-                let text = super::clause::text(&super::clause::shown(&items));
+                let pieces = super::clause::pieces_of(&super::clause::shown(&items));
                 said.push(Clause {
                     said: items,
-                    ..Clause::root(&crate::name::name(root), cause, text)
+                    ..Clause::root_of(&crate::name::name(root), cause, pieces)
                 });
             }
         }
@@ -5251,10 +5255,11 @@ fn sentence_root_clauses(forms: &[(Check, bool)], ctx: &Ctx) -> Vec<Clause> {
     forms
         .iter()
         .flat_map(|form| {
-            let mut faults: Vec<(Cause, String)> = Vec::new();
-            for (cause, text) in sentence_root_faults(std::slice::from_ref(form), ctx) {
-                if !faults.iter().any(|(_, seen)| *seen == text) {
-                    faults.push((cause, text));
+            let mut faults: Vec<(Cause, String, Vec<String>)> = Vec::new();
+            for (cause, pieces) in sentence_root_faults(std::slice::from_ref(form), ctx) {
+                let text = pieces.join("; ");
+                if !faults.iter().any(|(_, seen, _)| *seen == text) {
+                    faults.push((cause, text, pieces));
                 }
             }
             let (check, _) = form;
@@ -5262,7 +5267,7 @@ fn sentence_root_clauses(forms: &[(Check, bool)], ctx: &Ctx) -> Vec<Clause> {
             named.sort_by_key(|name| std::cmp::Reverse(name.len()));
             faults
                 .into_iter()
-                .map(|(cause, text)| {
+                .map(|(cause, text, pieces)| {
                     let name = named
                         .iter()
                         .find(|name| {
@@ -5272,24 +5277,24 @@ fn sentence_root_clauses(forms: &[(Check, bool)], ctx: &Ctx) -> Vec<Clause> {
                         })
                         .cloned()
                         .unwrap_or_else(|| text.clone());
-                    Clause::root(&name, cause, text)
+                    Clause::root_of(&name, cause, pieces)
                 })
                 .collect::<Vec<Clause>>()
         })
         .collect()
 }
 
-fn sentence_root_flaw(forms: &[(Check, bool)], ctx: &Ctx) -> Option<(Cause, Vec<String>)> {
+fn sentence_root_flaw(forms: &[(Check, bool)], ctx: &Ctx) -> Option<(Cause, Vec<Vec<String>>)> {
     let faults = sentence_root_faults(forms, ctx);
-    let mut texts: Vec<String> = Vec::new();
-    for (_, text) in &faults {
-        push_new(&mut texts, text.clone());
+    let mut said: Vec<Vec<String>> = Vec::new();
+    for (_, pieces) in &faults {
+        push_new(&mut said, pieces.clone());
     }
-    Cause::worst(faults.into_iter().map(|(cause, _)| cause)).map(|cause| (cause, texts))
+    Cause::worst(faults.into_iter().map(|(cause, _)| cause)).map(|cause| (cause, said))
 }
 
-fn sentence_root_faults(forms: &[(Check, bool)], ctx: &Ctx) -> Vec<(Cause, String)> {
-    let mut faults: Vec<(Cause, String)> = Vec::new();
+fn sentence_root_faults(forms: &[(Check, bool)], ctx: &Ctx) -> Vec<(Cause, Vec<String>)> {
+    let mut faults: Vec<(Cause, Vec<String>)> = Vec::new();
     for (check, keyed_form) in forms {
         let mut roots: Vec<&Path> = check.paths();
         roots.extend(walk::listed_refs(check));
@@ -5320,14 +5325,14 @@ fn sentence_root_faults(forms: &[(Check, bool)], ctx: &Ctx) -> Vec<(Cause, Strin
         roots.retain(|root| bound_key(root, ctx));
         roots.sort_by_key(|root| (root_rank(root), crate::name::name(root)));
         roots.dedup();
-        let mut found: Vec<(Cause, String)> = super::lists::input_key_fault(check, ctx)
+        let mut found: Vec<(Cause, Vec<String>)> = super::lists::input_key_fault(check, ctx)
             .into_iter()
-            .map(|text| (Cause::NotAnObject, text))
+            .map(|text| (Cause::NotAnObject, vec![text]))
             .collect();
         for root in roots {
             if counts_root(check, root) {
-                if let Some(fault) = counted_root_fault(root, ctx) {
-                    found.push(fault);
+                if let Some((cause, text)) = counted_root_fault(root, ctx) {
+                    found.push((cause, vec![text]));
                     continue;
                 }
                 let summed = if sums_root(check, root) {
@@ -5336,7 +5341,7 @@ fn sentence_root_faults(forms: &[(Check, bool)], ctx: &Ctx) -> Vec<(Cause, Strin
                     Vec::new()
                 };
                 if !summed.is_empty() {
-                    found.extend(summed);
+                    found.extend(summed.into_iter().map(|(cause, text)| (cause, vec![text])));
                     continue;
                 }
                 if path::is_root(&root.start)
@@ -5351,7 +5356,7 @@ fn sentence_root_faults(forms: &[(Check, bool)], ctx: &Ctx) -> Vec<(Cause, Strin
                             .iter()
                             .all(|step| matches!(step, Step::Key(_) | Step::Index(_)))
                     {
-                        found.extend(super::tally::counted_faults(tally, root, ctx));
+                        found.extend(super::tally::counted_fault_pieces(tally, root, ctx));
                     }
                     continue;
                 }
@@ -5366,16 +5371,18 @@ fn sentence_root_faults(forms: &[(Check, bool)], ctx: &Ctx) -> Vec<(Cause, Strin
             {
                 if super::walked_roots_on()
                     && bound_alias(root, ctx)
-                    && let Some(fault) = super::lists::walked_root_fault(check, root, ctx)
+                    && let Some(fault) = super::lists::walked_root_fault_pieces(check, root, ctx)
                 {
                     found.push(fault);
                 }
                 continue;
             }
             if !(part && read.outcome.cause().is_some())
-                && let Some(flaw) = super::message::root_kind_flaw(check, root, ctx).or_else(|| {
-                    equals_kind_fault(check, root, &read).map(|text| (Cause::Unusable, text))
-                })
+                && let Some(flaw) =
+                    super::message::root_kind_flaw_pieces(check, root, ctx).or_else(|| {
+                        equals_kind_fault(check, root, &read)
+                            .map(|text| (Cause::Unusable, vec![text]))
+                    })
             {
                 found.push(flaw);
                 continue;
@@ -5387,7 +5394,11 @@ fn sentence_root_faults(forms: &[(Check, bool)], ctx: &Ctx) -> Vec<(Cause, Strin
             {
                 found.push((
                     Cause::Unusable,
-                    super::message::isnt(&crate::name::name(root), value, "text"),
+                    vec![super::message::isnt(
+                        &crate::name::name(root),
+                        value,
+                        "text",
+                    )],
                 ));
                 continue;
             }
@@ -5400,7 +5411,10 @@ fn sentence_root_faults(forms: &[(Check, bool)], ctx: &Ctx) -> Vec<(Cause, Strin
                     cause,
                     inputs: Vec::new(),
                 };
-                found.push((cause, super::message::message(&present, ctx, &verdict)));
+                found.push((
+                    cause,
+                    super::message::message_pieces(&present, ctx, &verdict),
+                ));
             }
         }
         found.sort_by_key(|(cause, _)| *cause);

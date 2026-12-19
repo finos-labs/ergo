@@ -1768,10 +1768,14 @@ pub fn derived_operands(derived: &Derived) -> (Vec<&Path>, Vec<&Path>, Vec<(&Pat
     (plain, counted, elapsed)
 }
 
-pub(super) fn counted_faults(tally: &Tally, path: &Path, ctx: &Ctx) -> Vec<(Cause, String)> {
+pub(super) fn counted_fault_pieces(
+    tally: &Tally,
+    path: &Path,
+    ctx: &Ctx,
+) -> Vec<(Cause, Vec<String>)> {
     counted_fault_clauses(tally, path, ctx)
         .into_iter()
-        .map(|(cause, said)| (cause, clause::text(&clause::shown(&said))))
+        .map(|(cause, said)| (cause, clause::pieces_of(&clause::shown(&said))))
         .collect()
 }
 
