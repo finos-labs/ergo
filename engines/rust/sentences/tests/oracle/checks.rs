@@ -6782,6 +6782,8 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("v is 1", "v is 1", &[], &[]),
     ("z.y is 1", "z.y is 1", &[], &[]),
+    ("c.y is 1", "c.y is 1", &[], &[]),
+    ("every zs.y is 1", "every zs.y is 1", &[], &[]),
     ("v is 6", "v is 6", &[], &[]),
     ("att is 1", "att is 1", &[], &[]),
     ("count of v.tags is 2", "count of v.tags is 2", &[], &[]),

@@ -6551,5 +6551,141 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a key of a lookup after the first item that isn't text, beside a sentence that reads no alias and walks an item that isn't an object",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every ss as s, s.m named by $params.k as v",
+              "assert": [
+                "v is 1",
+                "every zs.y is 1"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "k": 3
+    },
+    "cases": [
+      {
+        "description": "fails as not_an_object, the worst of the key and the sentence, saying the sentence and then the key (for.pass, for.lookup, problems.all_said, causes)",
+        "rules": [
+          "for.pass",
+          "for.lookup",
+          "problems.all_said",
+          "for.lookup.failures",
+          "for.inputs",
+          "row.parts.items",
+          "row.parts.lists",
+          "message.join",
+          "path.not_an_object"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "zs": [
+                "t"
+              ],
+              "ss": [
+                {
+                  "m": {
+                    "a": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [
+                  {
+                    "cause": "not_an_object",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/zs/0"
+                        ],
+                        "name": "zs[0].y",
+                        "outcome": "not_an_object",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/zs/0"
+                    ],
+                    "message": "item 1 of zs is \"t\", which isn't an object",
+                    "name": "item 1 of zs",
+                    "value": "t"
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c/assert/1"
+                ],
+                "message": "",
+                "name": "every zs.y is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/k"
+                ],
+                "name": "$params.k",
+                "outcome": "unusable",
+                "value": 3
+              },
+              {
+                "locations": [],
+                "name": "s.m named by $params.k",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/zs/0"
+                ],
+                "name": "zs[].y",
+                "outcome": "usable",
+                "value": [
+                  null
+                ]
+              }
+            ],
+            "message": "item 1 of zs is \"t\", which isn't an object; $params.k is 3, which isn't text",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "type": "thing",
+              "id": "t"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
