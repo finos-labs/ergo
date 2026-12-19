@@ -969,3 +969,79 @@ fn a_first_lookup_alone_on_its_line_puts_the_items_a_sentence_walks_under_the_se
         "assertion every ys whose v equals o.v is 1 [unusable] \"\" (\"o.v\" \"usable\")"
     );
 }
+
+#[test]
+fn a_lookup_whose_key_cant_be_read_puts_an_entry_for_each_failed_sentence_that_reads_no_alias_at_its_place()
+ {
+    for (for_line, params) in [
+        (
+            "every ss as s, s.m named by $params.k as v",
+            json!({"k": null}),
+        ),
+        ("every ss as s, s.m named by $params.k as v", json!({})),
+        (
+            "$params.m named by $params.k as v, every ss as s",
+            json!({"m": {"a": 1}, "k": null}),
+        ),
+    ] {
+        let parsed = ergo_policy_sentences::parse_for(for_line).unwrap();
+        let assertions = ["v is 1", "z.y is 1", "q is 1"]
+            .iter()
+            .flat_map(|text| ergo_policy_sentences::parse_check(text).unwrap().assertions)
+            .collect::<Vec<_>>();
+        let places = ["p0", "p1", "p2"].map(String::from);
+        let Check::For(line) = crate::ops::for_line::lower_for(
+            &parsed,
+            &assertions,
+            &places,
+            &crate::lower::Scope::new(),
+        )
+        .unwrap() else {
+            panic!("not a for line");
+        };
+        let input = json!({"things": [{"z": "text", "q": 1, "ss": [{"m": {"a": 1}}]}]});
+        let ctx = Ctx {
+            label: None,
+            item_by_item: false,
+            subject: crate::path::Located {
+                value: &input["things"][0],
+                location: crate::path::Location::input_root().key("things").index(0),
+            },
+            input: &input,
+            params: Some(&params),
+            aliases: std::collections::BTreeMap::new(),
+        };
+        let run = line.run(&ctx);
+        let message = run.message.clone().unwrap_or_default();
+        let entries = for_failures(
+            &line,
+            &LineRow {
+                cause: run.verdict.cause,
+                inputs: &[],
+                message: &message,
+                clauses: &run.clauses,
+            },
+            &run.failed_items,
+            &places,
+            &ctx,
+        );
+        let found: Vec<(String, Vec<String>, String)> = entries
+            .iter()
+            .map(|entry| match entry {
+                Failure::Assertion { part, locations } => {
+                    (part.name.clone(), locations.clone(), part.message.clone())
+                }
+                other => panic!("{for_line}: not an assertion: {other:?}"),
+            })
+            .collect();
+        assert_eq!(
+            found,
+            [(
+                "z.y is 1".to_string(),
+                vec!["p1".to_string()],
+                "z is \"text\", which isn't an object".to_string()
+            )],
+            "{for_line} {params}"
+        );
+    }
+}
