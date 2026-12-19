@@ -84,8 +84,12 @@ _s_that_of_problems(parsed) := {"a \"that\" in front of the list can't have \"of
 	some a in object.get(parsed, "assertions", [])
 	some node in _s_kept_places(a)
 	some c in object.get(node, "field_of_where", [])
-	_s_holds_of(c)
+	_s_that_holds_of(c)
 }
+
+_s_that_holds_of(c) if _s_holds_of(c)
+
+_s_that_holds_of(c) if c.worded_key == true
 
 _s_kept_places(a) := [a, a.terms[0]] if _s_kept_term(a)
 
@@ -288,7 +292,7 @@ _s_base_problems(parsed) := (((((((((((((((((({concat("", [`"`, node.bare_word, 
 	node.op in _matches_phrases
 	some v in object.get(node, "values", [])
 	not is_object(v)
-	not _s_valid_pattern(v)
+	not _re2_pattern(v)
 }) | {`"is not null" is written "exists"` |
 	some node in nodes
 	is_object(node)
@@ -324,11 +328,6 @@ _s_base_problems(parsed) := (((((((((((((((((({concat("", [`"`, node.bare_word, 
 	is_number(node.within)
 	node.within < 0
 } if nodes := _s_nodes(parsed)
-
-_s_valid_pattern(v) if {
-	is_string(v)
-	regex.is_valid(v)
-}
 
 _s_derived_term(t) if {
 	is_object(t)

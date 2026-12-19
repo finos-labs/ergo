@@ -468,3 +468,12 @@ test_a_lookup_item_is_written_with_named_by_and_ends_its_path if {
 	ergo._for_line(`obj[$params.k].v as o`) == {"problems": [`obj[$params.k].v: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line`]}
 	ergo._for_line(`build.config as c`) == {"problems": [`an item starts with "every", "some" or a position, like "last of"`]}
 }
+
+test_distinct_before_named_by_is_a_key_that_is_a_word_of_the_grammar if {
+	word := ["\"distinct\" is a word of the grammar: write \".distinct\""]
+	ergo._for_line(`distinct named by $params.k as sha`) == {"problems": word}
+	ergo._for_line(`every distinct named by $params.k as sha`) == {"problems": word}
+	ergo._for_line(`every xs as x, distinct named by $params.k as sha`) == {"problems": word}
+	ergo._sentence(`every distinct named by $params.k is 1`) == {"problems": word}
+	ergo._sentence(`count of distinct named by $params.k is 1`) == {"problems": word}
+}

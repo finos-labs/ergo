@@ -1487,6 +1487,22 @@ fn a_that_in_front_of_the_list_with_a_last_of_in_a_key_on_its_right_side_is_writ
 }
 
 #[test]
+fn a_that_in_front_of_the_list_with_a_first_of_or_an_item_of_in_a_key_on_its_right_side_is_written_wrong()
+ {
+    for line in [
+        "every x that is m named by first of $params.k of xs is 1",
+        "every x that is m named by item 2 of $params.k of xs is 1",
+        "every x that is m named by first of ks of xs is 1",
+    ] {
+        assert_eq!(problems(line), one(THAT_OF), "{line:?}");
+    }
+    assert_eq!(
+        problems("every x that is m named by $params.k[0] of xs is 1"),
+        none()
+    );
+}
+
+#[test]
 fn a_that_in_front_of_the_list_with_of_on_its_right_side_is_written_wrong() {
     for line in [
         r#"every status that is first of build.allowed of tests whose kind is "unit" is "passed""#,

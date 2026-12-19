@@ -218,6 +218,25 @@ fn named_by_a_part_alias_is_written_wrong() {
 }
 
 #[test]
+fn named_by_a_part_alias_and_keys_is_written_wrong_when_the_parts_path_has_a_key() {
+    let keyed = PartDef {
+        steps: vec![
+            key("conf"),
+            Step::Ref(Box::new(path::Path {
+                start: Start::Params,
+                steps: vec![key("s")],
+            })),
+        ],
+        id: None,
+    };
+    let scope = Scope::new().with_part("pc", keyed);
+    assert_eq!(
+        scope.path(&path("m named by pc.k")).unwrap_err(),
+        ["\"named by pc.k\" reads a part, which isn't supported yet"]
+    );
+}
+
+#[test]
 fn positions_become_a_last_step_counting_from_zero() {
     assert_eq!(
         lowered(&Scope::new(), "first of xs").steps,
@@ -816,54 +835,139 @@ fn a_field_of_the_items_a_whose_keeps_names_every_other_problem_of_its_check_too
 }
 
 #[test]
-fn a_key_of_more_than_one_name_that_doesnt_start_at_params_or_input_is_written_wrong() {
-    let refused = |key: &str| {
-        vec![format!(
-            "named by {key}: a key of more than one name isn't supported yet, unless it starts at $params or $input"
-        )]
+fn the_subjects_name_with_keys_after_it_in_a_relative_clause_reads_the_key_from_the_subject() {
+    let scope = Scope::new().with_subject("pr").in_item();
+    let read = |text: &str| match scope.path(&path(text)).unwrap().steps.get(1) {
+        Some(Step::Field(found)) => (**found).clone(),
+        other => panic!("{text:?} gives {other:?}"),
     };
-    let scope = Scope::new().with_subject("pr").with_for_alias("f");
+    let one = read("m named by pr.a");
+    let three = read("m named by pr.a.b.z");
+    assert_eq!(three.start, one.start);
+    assert_eq!(three.steps, [key("a"), key("b"), key("z")]);
     assert_eq!(
-        scope.path(&path("values named by cfg.key")),
-        Err(refused("cfg.key"))
+        Scope::new()
+            .with_subject("pr")
+            .path(&path("m named by pr.a.b")),
+        Err(vec![
+            "named by pr: pr is the whole subject, so it can't name a key".to_string()
+        ])
     );
-    assert_eq!(scope.path(&path("m named by f.key")), Err(refused("f.key")));
-    assert_eq!(
-        scope.in_item().path(&path("m named by pr.a.b")),
-        Err(refused("pr.a.b"))
-    );
-    assert!(scope.path(&path("values named by k")).is_ok());
-    assert!(scope.path(&path("m named by f")).is_ok());
-    assert!(scope.in_item().path(&path("m named by pr.a")).is_ok());
-    assert!(scope.path(&path("m named by $params.a.b")).is_ok());
 }
 
 #[test]
-fn a_parent_subjects_name_with_a_key_after_it_is_a_key_of_more_than_one_name() {
-    let refused = vec![
-        "named by artifact.k: a key of more than one name isn't supported yet, unless it starts at $params or $input".to_string(),
-    ];
+fn a_key_of_more_than_one_name_from_a_field_of_the_subject_reads_the_whole_path_from_the_subject() {
+    let field = |start: Start, steps: &[Step]| {
+        Step::Field(Box::new(path::Path {
+            start,
+            steps: steps.to_vec(),
+        }))
+    };
+    assert_eq!(
+        lowered(&Scope::new(), "values named by cfg.key.z").steps,
+        [
+            key("values"),
+            field(Start::Subject, &[key("cfg"), key("key"), key("z")])
+        ]
+    );
+    assert_eq!(
+        lowered(&Scope::new(), "m named by first of ks").steps,
+        [
+            key("m"),
+            field(Start::Subject, &[key("ks"), Step::Index(0)])
+        ]
+    );
+    assert_eq!(
+        lowered(&Scope::new().rooted(), "m named by cfg.k").steps,
+        [key("m"), field(path::root(false), &[key("cfg"), key("k")])]
+    );
+}
+
+#[test]
+fn a_for_alias_with_keys_after_it_reads_the_key_from_the_alias() {
+    let scope = Scope::new().with_for_alias("f");
+    for (scope, text) in [
+        (scope.clone(), "m named by f.key.z"),
+        (scope.in_item(), "m named by f.key.z"),
+        (scope.clone(), "m[f.key.z]"),
+    ] {
+        assert_eq!(
+            lowered(&scope, text).steps,
+            [
+                key("m"),
+                Step::Ref(Box::new(path::Path {
+                    start: Start::Alias("f".into()),
+                    steps: vec![key("key"), key("z")],
+                }))
+            ],
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn a_part_alias_with_a_key_after_it_reads_the_key_from_the_part() {
+    let lowered = lowered(&scope(), "m named by cov.x.z");
+    let Some(Step::Field(found)) = lowered.steps.get(1) else {
+        panic!("{lowered:?}");
+    };
+    assert_eq!(found.start, scope().path(&path("cov")).unwrap().start);
+    assert_eq!(found.steps, [key("x"), key("z")]);
+}
+
+#[test]
+fn a_parent_subjects_name_with_keys_after_it_reads_the_key_from_the_parent() {
     let scope = scope();
+    let field_of = |scope: &Scope, text: &str| match scope.path(&path(text)).unwrap().steps.get(1) {
+        Some(Step::Field(found)) => (**found).clone(),
+        other => panic!("{text:?} gives {other:?}"),
+    };
+    for (scope, text) in [
+        (scope.clone(), "m named by artifact.cfg.k"),
+        (scope.clone(), "m[artifact.cfg.k]"),
+        (scope.in_item(), "m named by artifact.cfg.k"),
+    ] {
+        let found = field_of(&scope, text);
+        assert_eq!(found.start, Start::Alias("artifact".into()), "{text}");
+        assert_eq!(found.steps, [key("cfg"), key("k")], "{text}");
+    }
+    let through_part = field_of(&scope, "m named by artifact.att.n");
     assert_eq!(
-        scope.path(&path("m named by artifact.k")),
-        Err(refused.clone())
+        through_part.start,
+        scope.path(&path("artifact.att")).unwrap().start
     );
-    assert_eq!(scope.path(&path("m[artifact.k]")), Err(refused.clone()));
-    assert_eq!(
-        scope.in_item().path(&path("m named by artifact.k")),
-        Err(refused)
-    );
+    assert_eq!(through_part.steps, [key("n")]);
     assert!(scope.path(&path("m named by artifact")).is_ok());
 }
 
 #[test]
-fn a_from_line_key_of_a_subjects_name_and_two_keys_is_written_wrong() {
+fn a_from_line_key_reads_an_ancestor_by_its_name_and_any_other_name_is_an_unknown_alias() {
+    let ancestors = ["pr".to_string()];
+    let from_pr = |steps: Vec<Step>| {
+        Step::Field(Box::new(path::Path {
+            start: Start::Alias("pr".into()),
+            steps,
+        }))
+    };
     assert_eq!(
-        keyed_steps(&path("pr.tests named by pr.a.b")),
-        Err(vec![
-            "named by pr.a.b: a key of more than one name isn't supported yet, unless it starts at $params or $input".to_string()
-        ])
+        keyed_steps(&path("pr.tests named by pr.a.b"), &ancestors),
+        Ok(vec![key("tests"), from_pr(vec![key("a"), key("b")])])
     );
+    assert_eq!(
+        keyed_steps(&path("pr.tests named by pr.a"), &ancestors),
+        Ok(vec![key("tests"), from_pr(vec![key("a")])])
+    );
+    for text in [
+        "obj named by cfg.k.z",
+        "obj named by cfg.k",
+        "obj named by cfg",
+    ] {
+        assert_eq!(
+            keyed_steps(&path(text), &[]),
+            Err(vec!["unknown alias cfg".to_string()]),
+            "{text}"
+        );
+    }
 }
 
 fn from_line_problems(name: &str, line: &str) -> BTreeSet<String> {
@@ -893,15 +997,9 @@ fn from_line_problems(name: &str, line: &str) -> BTreeSet<String> {
 }
 
 #[test]
-fn a_key_that_starts_at_the_subjects_own_name_on_its_own_from_line_is_the_whole_subject_wherever_it_stands()
+fn a_key_that_starts_at_the_subjects_own_name_on_its_own_from_line_reads_the_candidate_wherever_it_stands()
  {
-    let whole = |name: &str| {
-        BTreeSet::from([format!(
-            "named by {name}: {name} is the whole subject, so it can't name a key"
-        )])
-    };
     for line in [
-        "things whose v is m named by thing",
         "things whose v is m named by thing.z",
         "things whose v is m named by thing.z.w",
         "things whose v is m named by thing[0]",
@@ -917,12 +1015,40 @@ fn a_key_that_starts_at_the_subjects_own_name_on_its_own_from_line_is_the_whole_
         "things whose every tvs is m named by thing.z",
         "things whose v is sum of ts.m named by thing.z",
     ] {
-        assert_eq!(from_line_problems("thing", line), whole("thing"), "{line}");
+        assert_eq!(from_line_problems("thing", line), BTreeSet::new(), "{line}");
     }
     assert_eq!(
-        from_line_problems("t", "every artifact.ts whose id is m named by t.k"),
-        whole("t")
+        from_line_problems("t", "every artifact.ts whose id is m named by t.k.z"),
+        BTreeSet::new()
     );
+    assert_eq!(
+        from_line_problems("thing", "things whose v is m named by thing"),
+        BTreeSet::from([
+            "named by thing: thing is the whole subject, so it can't name a key".to_string()
+        ])
+    );
+    let scope = Scope::new().with_subject("thing").for_from_line();
+    let Some(Step::Field(found)) = scope
+        .path(&path("m named by thing.z.w"))
+        .unwrap()
+        .steps
+        .pop()
+    else {
+        panic!("not a field step");
+    };
+    assert_eq!(crate::name::name(&found), "thing.z.w");
+    assert_eq!(found.steps, [key("z"), key("w")]);
+}
+
+#[test]
+fn a_key_read_through_the_subjects_own_name_in_an_item_of_its_from_line_keeps_the_name() {
+    let scope = Scope::new().with_subject("thing").for_from_line().in_item();
+    let Some(Step::Field(found)) = scope.path(&path("m named by thing.k")).unwrap().steps.pop()
+    else {
+        panic!("not a field step");
+    };
+    assert!(!path::names_the_subject(&found.start));
+    assert_eq!(crate::name::name(&found), "thing.k");
 }
 
 #[test]

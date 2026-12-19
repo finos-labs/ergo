@@ -450,12 +450,13 @@ impl Raws<'_, '_> {
             Some(FromState::Parsed(line)) if s::from_problems(line).is_empty() => {
                 let above = self.ancestors_of(&parent);
                 let above: Vec<&str> = above.iter().map(String::as_str).collect();
+                let ancestors = self.ancestors_of(&parent);
                 !s::from_self_problems(line, &above).is_empty()
-                    || lower::keyed_steps(&line.path).is_err()
+                    || lower::keyed_steps(&line.path, &ancestors).is_err()
                     || line
                         .named_by_each_of
                         .as_ref()
-                        .is_some_and(|each| lower::keyed_steps(each).is_err())
+                        .is_some_and(|each| lower::keyed_steps(each, &ancestors).is_err())
             }
             _ => false,
         };
@@ -627,7 +628,8 @@ impl Raws<'_, '_> {
         {
             problems.push(EACH_START_PROBLEM.to_string());
         }
-        match lower::keyed_steps(&line.path) {
+        let ancestors = self.ancestors_of(name);
+        match lower::keyed_steps(&line.path, &ancestors) {
             Ok(steps) => {
                 let counted =
                     steps.len() + usize::from(matches!(line.path.start, s::Start::Field { .. }));
@@ -639,7 +641,7 @@ impl Raws<'_, '_> {
             Err(found) => problems.extend(found),
         }
         if let Some(each) = &line.named_by_each_of
-            && let Err(found) = lower::keyed_steps(each)
+            && let Err(found) = lower::keyed_steps(each, &ancestors)
         {
             problems.extend(found);
         }
@@ -796,7 +798,7 @@ pub(crate) fn id_form(text: &str) -> Option<(Id, String)> {
     Some((form, format!("its {word}")))
 }
 
-fn reads_no_list(line: &s::FromLine) -> bool {
+fn reads_no_list(line: &s::FromLine, ancestors: &[String]) -> bool {
     if line.every || line.named_by_each_of.is_some() {
         return false;
     }
@@ -804,7 +806,7 @@ fn reads_no_list(line: &s::FromLine) -> bool {
         line.path.start,
         s::Start::Field { .. } | s::Start::Quoted(_) | s::Start::Input
     );
-    lower::keyed_steps(&line.path)
+    lower::keyed_steps(&line.path, ancestors)
         .is_ok_and(|steps| named_steps(&steps) + usize::from(named_start) > 1)
 }
 
@@ -830,7 +832,15 @@ fn source_of(
     relation: &Relation,
     scope: &Scope,
 ) -> Result<Source, Vec<String>> {
-    let mut steps = lower::keyed_steps(&line.path)?;
+    let ancestors = match relation {
+        Relation::Child(parent) => {
+            let mut out = vec![parent.clone()];
+            out.extend(scope.parent_names());
+            out
+        }
+        _ => Vec::new(),
+    };
+    let mut steps = lower::keyed_steps(&line.path, &ancestors)?;
     match relation {
         Relation::Child(parent) => {
             let sentence_path = s::Path {
@@ -866,7 +876,7 @@ fn source_of(
             let each_of = match &line.named_by_each_of {
                 None => None,
                 Some(each) => {
-                    let mut each_steps = lower::keyed_steps(each)?;
+                    let mut each_steps = lower::keyed_steps(each, &ancestors)?;
                     let start = match &each.start {
                         s::Start::Params => Start::Params,
                         s::Start::Input => Start::Input,
@@ -1295,7 +1305,7 @@ impl Reading {
             }
             if id_steps == Some(Id::Position)
                 && !matches!(found.relation, Relation::Narrows(_))
-                && matches!(&found.from, FromState::Parsed(line) if reads_no_list(line))
+                && matches!(&found.from, FromState::Parsed(line) if reads_no_list(line, &raws.ancestors_of(name)))
             {
                 add_problem(&mut problems, id_at.clone(), POSITION_ID_PROBLEM);
             }

@@ -768,7 +768,7 @@ pub(super) fn outside_inputs_of(checks: &[&Check], ctx: &Ctx) -> Vec<Input> {
             .filter(|p| {
                 reads_outside(p)
                     || (matches!(p.start, Start::Params | Start::Subject | Start::Own)
-                        && has_root_field(p))
+                        && (has_root_field(p) || has_part_field(p)))
             })
         {
             match listed_input(check, path, ctx) {
@@ -828,6 +828,16 @@ pub(super) fn cut_at(path: &Path, hidden: &[&str], fields_read_items: bool) -> O
     })
 }
 
+fn has_part_field(path: &Path) -> bool {
+    path.steps.iter().any(|step| {
+        matches!(step, Step::Field(field)
+            if matches!(&field.start, Start::Part(part)
+                if part.base == Start::Alias(OUTER.to_string()))
+                && !path::is_root(&field.start)
+                && !path::names_the_subject(&field.start))
+    })
+}
+
 pub(super) fn has_root_field(path: &Path) -> bool {
     path.steps.iter().any(|step| {
         matches!(step, Step::Field(field)
@@ -858,7 +868,7 @@ pub(super) fn path_inputs(
         at.aliases.insert(OUTER.to_string(), ctx.subject.clone());
     }
     if fields_read_items
-        && (path::is_root(&path.start) || has_root_field(path))
+        && (path::is_root(&path.start) || has_root_field(path) || has_part_field(path))
         && !hides(path, hidden)
     {
         let mut inputs = if matches!(path.start, Start::Subject | Start::Own) {

@@ -383,13 +383,18 @@ _tally_keep_states(subj, kside, lw) := (_tally_alone_states(subj, kside, lw) | _
 _whose_root_key_states(side) := {_key_state(x[1]) | some c in side.whose; some x in _root_keys_unread(c)}
 
 _root_keys_unread(c) := array.concat(
-	[[name, v] |
-		some name in sort({step.named_by | walk(c, [_, step]); _name_step(step)})
-		v := input["ergo/names"][name]
-		not is_string(v)
+	[_name_key_unread(step) |
+		some step in sort({x | walk(c, [_, x]); _name_step(x)})
+		step.named_by in object.keys(_ns_names)
+		_ns_state(step) != "value"
 	],
 	_subject_keys_unread(c),
 )
+
+_name_key_unread(step) := [_fk_stop_text(f, s.at), s.value] if {
+	f := _ns_field(step)
+	s := _fk_stop(_ns_names, f)
+} else := [_ns_text(step), _ns_value(step)]
 
 _subject_keys_unread(c) := [_subject_key_unread(step, _fb({}, step)) |
 	some step in sort({x | walk(c, [_, x]); _field_step(x); _from_root(x)})
@@ -397,7 +402,11 @@ _subject_keys_unread(c) := [_subject_key_unread(step, _fb({}, step)) |
 	_subject_key_unread(step, _fb({}, step))
 ]
 
-_subject_key_unread(step, subject) := [_fk_text(step), _fk_get(subject, step, _absent)] if _fk_holds(subject, step)
+_subject_key_unread(step, subject) := [_fk_stop_text(step, s.at), null] if {
+	_fk_holds(subject, step)
+	s := _fk_stop(subject, step)
+	s.value == null
+} else := [_fk_text(step), _fk_get(subject, step, _absent)] if _fk_holds(subject, step)
 
 else := [_s_key_text(_fk_base(step)), subject] if is_number(_fk(step))
 
@@ -474,9 +483,10 @@ _keyed_focus_value(e) := e.iv if e.r == []
 
 else := e.v if not e.v in {_absent, _unusable_mark}
 
-_keyed_key_state(item, p) := _key_state(object.get(item, _fk(_keyed_item_step(p)), _absent)) if {
+_keyed_key_state(item, p) := s if {
 	is_object(item)
-	not is_string(object.get(item, _fk(_keyed_item_step(p)), null))
+	s := _fk_state(item, _keyed_item_step(p))
+	s != "value"
 } else := "satisfied"
 
 _keyed_item_at(p) := min({i |

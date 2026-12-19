@@ -675,12 +675,12 @@ test_the_applies_row_of_a_from_condition_named_by_the_subjects_field_lists_the_k
 	[[i.name | some i in r.inputs] | some r in rep.results; r.check == "$applies"] == [["artifact.atts named by k", "commits[].author", "k"]]
 }
 
-test_a_from_condition_named_by_a_key_of_two_names_from_a_field_is_written_wrong_and_fails_the_requirement if {
+test_a_from_condition_named_by_a_key_of_two_names_from_a_field_reads_the_candidates_field_and_fails_when_it_is_missing if {
 	subjects := object.union(_atts_subjects, {"pr": {"from": "every artifact.pull_requests whose some commits.author is artifact.atts named by k.owner", "identified_by": "id"}})
 	rep := ergo.report(_atts_doc, {"ergo_spec": ergo._spec, "subjects": subjects, "requirements": {"r": {"subject": "pr", "checks": {"c": "id exists"}}}}, {})
 	[rep.compliant, rep.requirements.r.status] == [false, "not_met"]
-	[r.check | some r in rep.results; r.passed != false] == []
-	[i.value | some r in rep.results; r.check == "$well_formed"; some i in r.inputs; i.name == "subjects.pr.from"] == [["named by k.owner: a key of more than one name isn't supported yet, unless it starts at $params or $input"]]
+	[[r.cause, r.message] | some r in rep.results; r.check == "$applies"] == [["absent", "k.owner is missing"]]
+	[r.passed | some r in rep.results; r.check == "$well_formed"] == [true]
 }
 
 test_the_report_lists_a_subject_with_its_description_from_and_id if {

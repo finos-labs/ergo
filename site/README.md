@@ -49,6 +49,7 @@ Then open http://localhost:1313. Hugo picks up edits to the working tree's tutor
 - `site/prepared/data/release.json` holds the versions the home page shows: the `ergo.rego` the tutorial runs, the tags that the OPA and CLI pages come from (`opa` and `cli`, empty in the old layout), the newest published `rust-vX.Y.Z` release (empty when there is none, and then the home page leaves it out), the newest published `spec-vX.Y` release, and the spec that `ergo.rego` reads.
 - `site/assets/tutorial/` holds `ergo.rego` compiled to Wasm, and OPA's Wasm runtime.
 - `site/static/spec/` holds the schemas of every published spec release, from `site/spec-schemas.sh`.
+- `site/content/security-txt.md`, `site/layouts/page.securitytxt.txt` and the `SecurityTxt` output format in `site/hugo.toml` write `/.well-known/security.txt`, which tells security tools and researchers to report to GitHub's private reporting or `security@finos.org`, like `SECURITY.md`. Hugo writes its `Expires` date at each build, 11 months ahead, so every deploy renews it and nobody has to. `site/check_build.py` fails when the built site has no such file, when its date has passed.
 
 The script picks the newest `rego-vX.Y.Z`, `rust-vX.Y.Z` and `spec-vX.Y` releases by version, and ignores drafts, pre-releases and tags of any other shape. It fails when there's no such release, or when a release's tag isn't fetched. With `--working-tree`, it takes the spec and the Rust release from the `spec-vX.Y` and `rust-vX.Y.Z` tags instead, so it needs no GitHub CLI.
 

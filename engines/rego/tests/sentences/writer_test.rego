@@ -7,9 +7,6 @@ test_key_steps_that_are_names_are_not_read_as_indexes if {
 	ergo._s_leaf_step_text("name") == ".name"
 	ergo._s_leaf_step_text({"index": 1}) == "[1]"
 	ergo._s_key_lifted({"start": "params", "steps": ["name"]}) == {"start": "params", "steps": ["name"]}
-	ergo._p_one_key_step("name")
-	ergo._p_one_key_step({"index": 1})
-	not ergo._p_one_key_step(["name"])
 }
 
 test_an_id_is_a_path_inside_each_subject_so_it_cannot_start_at_the_input_or_the_params if {

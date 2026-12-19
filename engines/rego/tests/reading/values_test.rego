@@ -48,3 +48,21 @@ test_a_field_path_on_a_subject_that_is_not_an_object_gives_no_id if {
 		ergo._subject_id(v, {"subject": "d"}) == null with ergo._id_of as id_path
 	}
 }
+
+test_the_input_of_a_field_key_of_more_than_one_name_is_read_at_its_whole_path if {
+	key := {"named_by_field": "cfg", "steps": ["k"]}
+	ergo._key_path_input({"cfg": {"k": "a"}}, ergo._key_field(key)) == {"name": "cfg.k", "value": "a", "locations": ["~~/cfg/k"]}
+	ergo._key_path_input({"cfg": {"k": null}}, ergo._key_field(key)) == {"name": "cfg.k", "value": null, "locations": ["~~/cfg/k"], "ergo/outcome": "null"}
+	ergo._key_path_input({"cfg": 3}, ergo._key_field(key)) == {"name": "cfg.k", "value": null, "locations": ["~~/cfg"], "ergo/outcome": "unusable"}
+	ergo._key_path_input({}, ergo._key_field(key)) == {"name": "cfg.k", "value": null, "locations": ["~~"], "ergo/outcome": "absent"}
+}
+
+test_a_key_of_one_name_read_from_the_subject_in_a_check_is_an_input_named_by_its_field_as_main_names_it if {
+	ergo._key_field({"named_by_field": "\u0003thing\u0003k"}) == "k"
+}
+
+test_a_key_read_through_the_subjects_own_name_is_an_input_named_with_the_subjects_name if {
+	key := {"named_by_field": "\u0003thing\u0003k", "steps": []}
+	ergo._key_path_input({"k": "b"}, ergo._key_field(key)) == {"name": "thing.k", "value": "b", "locations": ["~~/k"]}
+	ergo._key_path_input({}, ergo._key_field(key)) == {"name": "thing.k", "value": null, "locations": ["~~"], "ergo/outcome": "absent"}
+}

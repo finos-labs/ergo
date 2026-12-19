@@ -900,6 +900,19 @@ test_a_later_for_item_with_a_position_does_not_walk_an_input_that_is_a_list if {
 	[[f.cause, f.msg, f.value] | some f in w.fails] == [["not_an_object", "an object", [subj]]]
 }
 
+test_a_for_line_key_of_more_than_one_name_is_one_input_read_through_each_name if {
+	seg := {"named_by_field": "k", "steps": ["z"], "root": true}
+	ergo._for_key_pair({"k": {"z": 3}}, seg) == ["k.z", 3, ["~~/k/z"], "unusable"]
+	ergo._for_key_pair({"k": {"z": "a"}}, seg) == ["k.z", "a", ["~~/k/z"]]
+	ergo._for_key_pair({"k": {}}, seg) == ["k.z", null, ["~~/k"], "absent"]
+}
+
+test_a_for_line_key_held_as_text_is_not_a_key_of_more_than_one_name_and_a_key_from_a_name_with_steps_is if {
+	not ergo._long_key_field("p")
+	ergo._long_key_field({"named_by": "build", "steps": ["k"]})
+	ergo._long_key_field({"named_by_field": "k", "steps": ["z"], "root": true})
+}
+
 test_a_for_line_key_from_a_field_that_isnt_text_is_an_unusable_input if {
 	t := ergo._for_key_pair({"p": 3}, "p")
 	[t[0], t[1], t[3]] == ["p", 3, "unusable"]
@@ -915,4 +928,61 @@ test_a_key_from_the_subject_that_isnt_text_is_an_unusable_input_of_a_for_line_se
 	check := ergo._s_written_check({"for": "every ys as y", "assert": "every xs.v equals y named by k"})
 	ins := ergo._for_line_inputs(check, check.checks[0], [{"name": "k", "value": 3, "locations": ["/k"]}])
 	[i["ergo/outcome"] | some i in ins] == ["unusable"]
+}
+
+_later_check := {"op": "for", "items": [{"q": "every", "as": "f", "path": ["findings"], "whose": [], "if_any": false}], "later": {"q": "lookup", "as": "r", "path": ["$f", "refs", {"named_by": "f", "steps": ["k"]}], "whose": [], "if_any": false}, "checks": [{"op": "equals", "path": ["$r", "v"], "value": 1}], "assertions": ["r.v is 1"]}
+
+test_a_later_lookup_is_read_for_a_kept_item_with_the_first_alias_bound_and_named_as_written if {
+	bound := ergo._bound({}, "f", {"k": "a", "refs": {"a": {"v": 1}}}, "/f/0")
+	ergo._for_later_read(_later_check, {}, bound, {"undecided": [], "kept": true}) == {"cause": "satisfied", "value": {"v": 1}, "locations": ["/f/0/refs/a"], "name": "f.refs named by f.k"}
+}
+
+test_a_later_lookup_is_never_read_for_an_item_the_whose_drops_or_cant_decide_or_on_a_line_without_one if {
+	bound := ergo._bound({}, "f", {"k": "a"}, "/f/0")
+	ergo._for_later_read(_later_check, {}, bound, {"undecided": [], "kept": false}) == null
+	ergo._for_later_read(_later_check, {}, bound, {"undecided": ["absent"], "kept": true}) == null
+	ergo._for_later_read(object.remove(_later_check, ["later"]), {}, bound, {"undecided": [], "kept": true}) == null
+}
+
+test_the_later_alias_is_bound_to_what_the_lookup_found if {
+	ergo._for_later_bound(_later_check, {}, {"value": 7, "locations": ["/x"]}) == ergo._bound({}, "r", 7, "/x")
+	ergo._for_later_bound(_later_check, {"a": 1}, null) == {"a": 1}
+}
+
+test_the_row_lists_what_a_later_lookup_found_for_each_item_in_list_order if {
+	raw := [{"then": {"name": "n", "cause": "satisfied", "value": 1, "locations": ["/a"]}}, {"then": null}, {"then": {"name": "n", "cause": "satisfied", "value": 2, "locations": ["/b"]}}]
+	ergo._for_later_input(_later_check, raw) == [{"name": "n", "value": [1, 2], "locations": ["/a", "/b"]}]
+}
+
+test_the_row_lists_a_later_lookup_that_failed_with_no_value_the_worst_cause_and_where_each_failed if {
+	raw := [{"then": {"name": "n", "cause": "satisfied", "value": 1, "locations": ["/a"]}}, {"then": {"name": "n", "cause": "null", "value": null, "locations": ["/b"]}}, {"then": {"name": "n", "cause": "absent", "value": null, "locations": ["/c"]}}]
+	ergo._for_later_input(_later_check, raw) == [{"name": "n", "value": null, "locations": ["/b", "/c"], "ergo/outcome": "absent"}]
+	ergo._for_later_input(_later_check, [{"then": null}]) == []
+	ergo._for_later_input(object.remove(_later_check, ["later"]), raw) == []
+}
+
+test_a_later_lookup_that_fails_for_one_item_fails_a_some_line_even_when_another_item_passes if {
+	judged := [{"passed": false, "kept": true, "failure": {"cause": "absent", "looked": {}}}, {"passed": true, "kept": true, "failure": null}]
+	ergo._for_verdict({"q": "some", "if_any": false}, {"walked": {0}}, judged, [{"cause": "absent"}]) == "absent"
+	ergo._for_verdict({"q": "some", "if_any": false}, {"walked": {0}}, [judged[1]], []) == "satisfied"
+}
+
+test_the_later_alias_is_an_alias_of_the_line if {
+	ergo._for_aliases(_later_check) == {"f", "r"}
+	ergo._for_alias_marks(_later_check) == {"$f", "$r"}
+	ergo._for_reads_an_alias(_later_check, {"op": "equals", "path": ["$r", "v"], "value": 1})
+}
+
+test_a_later_lookup_on_a_distinct_item_is_listed_for_the_first_copy_only if {
+	check := ergo._s_written_check({"for": "every distinct xs as x, $params.m named by x as v", "assert": "v is 1"})
+	ins := ergo._for_outer_of(check, {"xs": ["a", "a"]}, {}).inputs with data.ergo_params as {"m": {"a": 1}}
+	[[i.value, i.locations] | some i in ins; i.name == "$params.m named by x"] == [[[1], ["$params:/m/a"]]]
+}
+
+test_a_for_line_reads_a_root_key_of_more_than_one_name_through_each_name if {
+	ergo._for_root_key({"named_by_field": "key", "steps": ["z"], "root": true}) == [ergo._root_marker, "key", "z"]
+	ergo._for_root_key({"named_by_field": "key", "root": true}) == [ergo._root_marker, "key"]
+	check := ergo._s_written_check({"for": "every ys as y", "assert": "every xs.v equals y named by k.z"})
+	{"named_by_field": "k", "steps": ["z"]} in ergo._for_key_fields(check)
+	ergo._subject_key_names({"path": ["m", {"named_by_field": "key", "steps": ["z"], "root": true}]}) == {"key.z"}
 }

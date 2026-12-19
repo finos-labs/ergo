@@ -5375,6 +5375,50 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("x is x.y", "x equals x.y", &[], &[]),
     ("x is y", "x equals y", &[], &[]),
+    (
+        "x does not match \"[a-z&&[b-d]]\"",
+        "x does not match \"[a-z&&[b-d]]\"",
+        &[],
+        &[],
+    ),
+    (
+        "x does not match \"\\\\x{D800}\"",
+        "x does not match '\\x{D800}'",
+        &[],
+        &[],
+    ),
+    (
+        "x matches \"(?P<1a>x)\"",
+        "x matches \"(?P<1a>x)\"",
+        &[],
+        &[],
+    ),
+    ("x matches \"(?ii)a\"", "x matches \"(?ii)a\"", &[], &[]),
+    (
+        "x matches \"[[a-c]&&[b-d]]\"",
+        "x matches \"[[a-c]&&[b-d]]\"",
+        &[],
+        &[],
+    ),
+    ("x matches \"[a-d--b]\"", "x matches \"[a-d--b]\"", &[], &[]),
+    ("x matches \"[a-z&&b]\"", "x matches \"[a-z&&b]\"", &[], &[]),
+    ("x matches \"\\\\101\"", "x matches '\\101'", &[], &[]),
+    ("x matches \"\\\\<a\"", "x matches '\\<a'", &[], &[]),
+    (
+        "x does not match \"\\\\pL{250}\"",
+        "x does not match '\\pL{250}'",
+        &[],
+        &[],
+    ),
+    (
+        "x matches \"^((a{600}){0}){2}$\"",
+        "x matches \"^((a{600}){0}){2}$\"",
+        &[],
+        &[],
+    ),
+    ("x matches \"^\\\\pL$\"", "x matches '^\\pL$'", &[], &[]),
+    ("x matches \"^a\\\\ b$\"", "x matches '^a\\ b$'", &[], &[]),
+    ("x matches \"\\\\p{Cs}\"", "x matches '\\p{Cs}'", &[], &[]),
     ("x matches \"(?i)^A\"", "x matches \"(?i)^A\"", &[], &[]),
     ("x matches \"[\\\\d-z]\"", "x matches '[\\d-z]'", &[], &[]),
     ("x matches \"\\\\Q\"", "x matches '\\Q'", &[], &[]),
@@ -6737,6 +6781,9 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     ("v is 1", "v is 1", &[], &[]),
+    ("v is 6", "v is 6", &[], &[]),
+    ("att is 1", "att is 1", &[], &[]),
+    ("count of v.tags is 2", "count of v.tags is 2", &[], &[]),
     ("r.v is 1", "r.v is 1", &[], &[]),
     (
         "approver is not author",
@@ -10766,6 +10813,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "every xs.v equals m named by kp.k",
+        "every xs.v equals m named by kp.k",
+        &[],
+        &[],
+    ),
+    (
+        "every xs.v equals m named by build.k",
+        "every xs.v equals m named by build.k",
+        &[],
+        &[],
+    ),
+    (
         "k ends with $input named by $params.k",
         "k ends with $input named by $params.k",
         &[],
@@ -14616,12 +14675,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
-        "every status that is m named by first of $params.ks of tests whose kind is \"unit\" is \"passed\"",
-        "every status that equals m named by item 1 of $params.ks of tests whose kind is \"unit\" is \"passed\"",
-        &[],
-        &[],
-    ),
-    (
         "every v of xs named by first of $params.k is 1",
         "every xs named by item 1 of $params.k.v is 1",
         &[],
@@ -14797,6 +14850,7 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     ("h.up is true", "h.up is true", &[], &[]),
+    ("l.d is 1", "l.d is 1", &[], &[]),
     ("id is 1", "id is 1", &[], &[]),
     ("l is 1", "l is 1", &[], &[]),
     ("o is 1", "o is 1", &[], &[]),
@@ -14935,18 +14989,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every m named by k.z is 1",
         "every m named by k.z is 1",
-        &[],
-        &[],
-    ),
-    (
-        "every status that is m named by first of ks of tests whose kind is \"unit\" is \"passed\"",
-        "every status that equals m named by item 1 of ks of tests whose kind is \"unit\" is \"passed\"",
-        &[],
-        &[],
-    ),
-    (
-        "every status that is m named by item 2 of $params.ks of tests whose kind is \"unit\" is \"passed\"",
-        "every status that equals m named by item 2 of $params.ks of tests whose kind is \"unit\" is \"passed\"",
         &[],
         &[],
     ),
@@ -15164,6 +15206,80 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ("limit does not exist", "limit does not exist", &[], &[]),
     ("n is at least c.min", "n is at least c.min", &[], &[]),
     ("some o.xs is 2", "some o.xs is 2", &[], &[]),
+    (
+        "m named by build.k is 1",
+        "m named by build.k is 1",
+        &[],
+        &[],
+    ),
+    ("m named by cfg.k is 1", "m named by cfg.k is 1", &[], &[]),
+    (
+        "sum of ns is m named by cfg.k",
+        "sum of ns equals m named by cfg.k",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose m named by build.cfg.k exists is 0",
+        "count of xs whose m named by build.cfg.k exists is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose m named by kp.k exists is 0",
+        "count of xs whose m named by kp.k exists is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose m named by y.k exists is 0",
+        "count of xs whose m named by y.k exists is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose v equals m named by build.cfg.k is 0",
+        "count of xs whose v equals m named by build.cfg.k is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose v equals m named by kp.k is 0",
+        "count of xs whose v equals m named by kp.k is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose v equals m named by y.k is 0",
+        "count of xs whose v equals m named by y.k is 0",
+        &[],
+        &[],
+    ),
+    ("m named by pc.k is 1", "m named by pc.k is 1", &[], &[]),
+    (
+        "sum of n of xs whose v equals m named by build.cfg.k is 0",
+        "sum of n of xs whose v equals m named by build.cfg.k is 0",
+        &[],
+        &[],
+    ),
+    (
+        "sum of n of xs whose v equals m named by kp.k is 0",
+        "sum of n of xs whose v equals m named by kp.k is 0",
+        &[],
+        &[],
+    ),
+    (
+        "sum of n of xs whose v equals m named by y.k is 0",
+        "sum of n of xs whose v equals m named by y.k is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of $input.tests whose v equals $params.m named by pr[0][0] is 1",
+        "count of $input.tests whose v equals $params.m named by item 1 of pr[0] is 1",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -16358,6 +16474,53 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
 ];
 
 pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
+    ("x matches \"\\\\C\"", &["invalid pattern \"\\\\C\""]),
+    (
+        "x matches \"\\\\p{Emoji}\"",
+        &["invalid pattern \"\\\\p{Emoji}\""],
+    ),
+    (
+        "x matches \"\\\\p{IsGreek}\"",
+        &["invalid pattern \"\\\\p{IsGreek}\""],
+    ),
+    (
+        "x matches \"\\\\p{Kirat_Rai}\"",
+        &["invalid pattern \"\\\\p{Kirat_Rai}\""],
+    ),
+    (
+        "x matches \"\\\\p{^Greek}\"",
+        &["invalid pattern \"\\\\p{^Greek}\""],
+    ),
+    (
+        "x matches \"\\\\p{greek}\"",
+        &["invalid pattern \"\\\\p{greek}\""],
+    ),
+    (
+        "x matches \"\\\\p{sc=Greek}\"",
+        &["invalid pattern \"\\\\p{sc=Greek}\""],
+    ),
+    (
+        "x matches \"\\\\u{41}\"",
+        &["invalid pattern \"\\\\u{41}\""],
+    ),
+    (
+        "every status that is m named by first of $params.ks of tests whose kind is \"unit\" is \"passed\"",
+        &[
+            "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line",
+        ],
+    ),
+    (
+        "every status that is m named by first of ks of tests whose kind is \"unit\" is \"passed\"",
+        &[
+            "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line",
+        ],
+    ),
+    (
+        "every status that is m named by item 2 of $params.ks of tests whose kind is \"unit\" is \"passed\"",
+        &[
+            "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line",
+        ],
+    ),
     (
         "every cost that is at least count of $params.allowed of tests is 1",
         &[
@@ -17929,6 +18092,12 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "$params.limits named by severity.z as limit",
         "$params.limits named by severity.z as limit",
+        &[],
+        &[],
+    ),
+    (
+        "$params.lim named by build.k as l",
+        "$params.lim named by build.k as l",
         &[],
         &[],
     ),
@@ -20922,6 +21091,174 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "$params.envs named by env as e, e.hosts named by host as h",
+        "$params.envs named by env as e, e.hosts named by host as h",
+        &[],
+        &[],
+    ),
+    (
+        "every findings as f, cfg named by f.k as r",
+        "every findings as f, cfg named by f.k as r",
+        &[],
+        &[],
+    ),
+    (
+        "every findings as f, f.refs named by $input.which as r",
+        "every findings as f, f.refs named by $input.which as r",
+        &[],
+        &[],
+    ),
+    (
+        "every findings as f, f.refs named by $params.which as r",
+        "every findings as f, f.refs named by $params.which as r",
+        &[],
+        &[],
+    ),
+    (
+        "every findings as f, f.refs named by f.k as r",
+        "every findings as f, f.refs named by f.k as r",
+        &[],
+        &[],
+    ),
+    (
+        "every findings whose kept is true as f, f.refs named by f.k as r",
+        "every findings whose kept is true as f, f.refs named by f.k as r",
+        &[],
+        &[],
+    ),
+    (
+        "every findings, if any, as f, f.refs named by f.k as r",
+        "every findings, if any, as f, f.refs named by f.k as r",
+        &[],
+        &[],
+    ),
+    (
+        "some findings as f, f.refs named by f.k as r",
+        "some findings as f, f.refs named by f.k as r",
+        &[],
+        &[],
+    ),
+    (
+        "every findings as f, refs named by f.k as r",
+        "every findings as f, refs named by f.k as r",
+        &[],
+        &[],
+    ),
+    (
+        "first of findings as f, f.refs named by f.k as r",
+        "first of findings as f, f.refs named by f.k as r",
+        &[],
+        &[],
+    ),
+    (
+        "every distinct xs as x, $params.m named by x as v",
+        "every distinct xs as x, $params.m named by x as v",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as x, $params.m named by $params.k as v",
+        "every xs as x, $params.m named by $params.k as v",
+        &[],
+        &[],
+    ),
+    (
+        "every xs, if any, as x, $params.m named by $params.k as v",
+        "every xs, if any, as x, $params.m named by $params.k as v",
+        &[],
+        &[],
+    ),
+    (
+        "$params.m named by $params.k as v, every xs, if any, as x",
+        "$params.m named by $params.k as v, every xs, if any, as x",
+        &[],
+        &[],
+    ),
+    (
+        "every ss as s, s.atts named by $params.b as att",
+        "every ss as s, s.atts named by $params.b as att",
+        &[],
+        &[],
+    ),
+    (
+        "every ss, if any, as s, $params.m named by s.k as v",
+        "every ss, if any, as s, $params.m named by s.k as v",
+        &[],
+        &[],
+    ),
+    (
+        "every ss, if any, as s, s.atts named by $params.b as att",
+        "every ss, if any, as s, s.atts named by $params.b as att",
+        &[],
+        &[],
+    ),
+    (
+        "every ss, if any, as s, s.atts named by b as att",
+        "every ss, if any, as s, s.atts named by b as att",
+        &[],
+        &[],
+    ),
+    (
+        "some ss as s, s.atts named by $params.b as att",
+        "some ss as s, s.atts named by $params.b as att",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as x, $params.m named by first of x.ks as v",
+        "every xs as x, $params.m named by item 1 of x.ks as v",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as x, build.cfg named by x.k as c",
+        "every xs as x, build.cfg named by x.k as c",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as x, x.m named by build as c",
+        "every xs as x, x.m named by build as c",
+        &[],
+        &[],
+    ),
+    (
+        "$params.envs named by env as e, $params.hosts named by e.host as h",
+        "$params.envs named by env as e, $params.hosts named by e.host as h",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as x, x.m named by build.k as c",
+        "every xs as x, x.m named by build.k as c",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as x, x.m named by build.key as c",
+        "every xs as x, x.m named by build.key as c",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as x, x.m named by cfg.k as c",
+        "every xs as x, x.m named by cfg.k as c",
+        &[],
+        &[],
+    ),
+    (
+        "every xs whose v equals m named by build.cfg.k, if any, as x",
+        "every xs whose v equals m named by build.cfg.k, if any, as x",
+        &[],
+        &[],
+    ),
+    (
+        "every xs whose v equals m named by kp.k, if any, as x",
+        "every xs whose v equals m named by kp.k, if any, as x",
+        &[],
+        &[],
+    ),
 ];
 
 pub const FOR_ERRORS: &[(&str, &[&str])] = &[
@@ -21723,6 +22060,9 @@ pub const PATTERNS: &[(&str, bool)] = &[
     ("\\x{10FFFF}", true),
     ("\\x{110000}", false),
     ("\\_", true),
+    ("a\\ b", true),
+    ("((a{600}){0}){2}", true),
+    ("((a{600}){0,}){2}", false),
     ("\\-", true),
     ("\\p{L}", true),
     ("\\PL", true),
@@ -21739,5 +22079,20 @@ pub const PATTERNS: &[(&str, bool)] = &[
     ("a|", true),
     ("|", true),
     ("", true),
+    ("[a-z&&b]", true),
+    ("[[a-c]&&[b-d]]", true),
+    ("\\101", true),
+    ("\\0", true),
+    ("\\x{D800}", true),
+    ("\\p{Cs}", true),
+    ("(?P<1a>x)", true),
+    ("(?ii)a", true),
+    ("a{01}", true),
+    ("\\u{41}", false),
+    ("\\p{Emoji}", false),
+    ("\\p{^Greek}", false),
+    ("\\p{greek}", false),
+    ("\\p{Any}", false),
+    ("{2}", false),
     ("\\", false),
 ];

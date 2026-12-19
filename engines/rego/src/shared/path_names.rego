@@ -37,11 +37,12 @@ _last_step_path_name(path, last, root) := concat("", ["item ", _literal_text(las
 	is_string(last.member)
 }
 
-_ref_name(path) := concat("", ["item ", _literal_text(path[count(path) - 1] + 1), " of ", _plain_steps_name(array.slice(path, 0, count(path) - 1))]) if {
-	_builtin(path)
+_ref_name(path) := _worded_name(path) if _builtin(path)
+
+_worded_name(path) := concat("", ["item ", _literal_text(path[count(path) - 1] + 1), " of ", _plain_steps_name(array.slice(path, 0, count(path) - 1))]) if {
 	count(path) > 1
 	_index_step(path[count(path) - 1])
-} else := _plain_steps_name(path) if _builtin(path)
+} else := _plain_steps_name(path)
 
 _index_step(s) if {
 	is_number(s)
@@ -68,11 +69,17 @@ _step_name(i, p) := concat("", [" named by ", _ref_name(p.ref)]) if {
 _step_name(i, p) := concat("", [" named by ", _s_key_text(p.named_by)]) if {
 	i > 0
 	_name_step(p)
+	not _name_path_step(p)
 }
 
 _step_name(i, p) := concat("", [" named by ", _fk_text(p)]) if {
 	i > 0
 	_field_step(p)
+}
+
+_step_name(i, p) := concat("", [" named by ", _worded_name(array.concat([p.named_by], p.steps))]) if {
+	i > 0
+	_name_path_step(p)
 }
 
 _step_name(i, p) := concat("", [_step_dot(i), _segment_name(p)]) if {

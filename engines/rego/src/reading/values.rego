@@ -254,11 +254,22 @@ _path_input(subj, path) := _read_outcome(subj, path, {"name": _input_name(path),
 
 else := _read_outcome(subj, path, {"name": _input_name(path), "value": _value_at(subj, path), "locations": []})
 
-_key_field(seg) := seg if is_number(_fk(seg))
+_key_field(seg) := seg if _name_path_step(seg)
+
+else := seg if is_number(_fk(seg))
+
+else := seg if _fk_steps(seg) != []
+
+else := seg if {
+	startswith(seg.named_by_field, _subject_key)
+	"steps" in object.keys(seg)
+}
 
 else := _fk(seg)
 
-_key_path_input(subj, f) := object.union(_path_input(subj, [_fk(f)]), {"name": _fk_text(f)}) if is_object(f)
+_key_path_input(subj, f) := object.union(_path_input(subj, _name_key_path(f)), {"name": _ns_text(f)}) if _name_path_step(f)
+
+else := object.union(_path_input(subj, _fk_names_read(f)), {"name": _fk_text(f)}) if is_object(f)
 
 else := _path_input(subj, [f])
 

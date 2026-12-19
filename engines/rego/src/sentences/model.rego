@@ -62,7 +62,10 @@ _rooted_side(p) := array.concat([_root_marker], _root_fields(p)) if {
 
 _root_fields(p) := [_root_keyed_step(step) | some step in p]
 
-_root_keyed_step(step) := {"named_by_field": step.named_by_field, "root": true} if _field_step(step)
+_root_keyed_step(step) := object.union(step, {"root": true}) if {
+	_field_step(step)
+	not _from_root(step)
+}
 
 else := step
 
@@ -102,10 +105,13 @@ _s_parent_named(written, model, names) := _s_named_model(model, names) if {
 
 _s_named_model(m, names) := object.union(m, {"checks": [_s_named_model_leaf(c, names) | some c in m.checks]}) if m.op in _group_ops
 
-_s_named_model(m, names) := object.union(m, {
-	"checks": [_s_named_model_leaf(c, names) | some c in m.checks],
-	"items": [object.union(item, {"path": _s_named_path(item.path, names), "whose": [_s_named(c, names) | some c in item.whose]}) | some item in m.items],
-}) if m.op == "for"
+_s_named_model(m, names) := object.union(
+	object.union(m, {
+		"checks": [_s_named_model_leaf(c, names) | some c in m.checks],
+		"items": [object.union(item, {"path": _s_named_path(item.path, names), "whose": [_s_named(c, names) | some c in item.whose]}) | some item in m.items],
+	}),
+	{"later": object.union(m.later, {"path": _s_named_path(m.later.path, names)}) | is_array(object.get(object.get(m, "later", {}), "path", null))},
+) if m.op == "for"
 
 _s_named_model(m, names) := _s_named_model_leaf(m, names) if not m.op in _non_leaf_ops
 
@@ -122,13 +128,13 @@ _s_named_model_leaf(m, names) := _s_named(m, names) if not m.op in _walk_ops
 
 _s_written_check(check) := _p_written(check, set(), set(), _p_context({}, {}, _p_no_parts))
 
-_p_plain_check_problems(check, aliases, pc) := ((_s_form_problems(check) | _p_named_by_problems(_s_lines(check.assert), "", aliases, object.get(pc, "subject", null))) | _p_part_walk_problems(_s_lines(check.assert), "", pc)) | _p_subject_follow_problems(check, _s_lines(check.assert), "", pc)
+_p_plain_check_problems(check, aliases, pc) := ((_s_form_problems(check) | _p_named_by_problems(_s_lines(check.assert), "", aliases, pc)) | _p_part_walk_problems(_s_lines(check.assert), "", pc)) | _p_subject_follow_problems(check, _s_lines(check.assert), "", pc)
 
 _p_for_check_problems(check, aliases, pc) := (_p_for_form_problems(check, aliases, pc) | _p_part_walk_problems(_s_lines(check.assert), check.for, pc)) | _p_subject_follow_problems(check, _s_lines(check.assert), check.for, pc)
 
-_p_for_form_problems(check, aliases, pc) := (_s_form_problems(check) | _p_for_clash(check, pc)) | _p_named_by_problems(_s_lines(check.assert), object.get(check, "for", ""), aliases, object.get(pc, "subject", null))
+_p_for_form_problems(check, aliases, pc) := (_s_form_problems(check) | _p_for_clash(check, pc)) | _p_named_by_problems(_s_lines(check.assert), object.get(check, "for", ""), aliases, pc)
 
-_p_written(check, aliases, parents, pc) := _s_check_mixed([check], {}, ((_p_named_by_problems([check], "", aliases, object.get(pc, "subject", null)) | _p_part_walk_problems([check], "", pc)) | _p_subject_follow_problems(check, [check], "", pc)), aliases | parents) if is_string(check)
+_p_written(check, aliases, parents, pc) := _s_check_mixed([check], {}, ((_p_named_by_problems([check], "", aliases, pc) | _p_part_walk_problems([check], "", pc)) | _p_subject_follow_problems(check, [check], "", pc)), aliases | parents) if is_string(check)
 
 _p_written(check, aliases, parents, pc) := _s_check_mixed(_s_lines(check.assert), object.filter(check, _check_note_fields), _p_plain_check_problems(check, aliases, pc), aliases | parents) if {
 	_s_assert_form(check)
@@ -175,7 +181,7 @@ _s_any_of(check, aliases, names, pc) := object.union(object.filter(check, _check
 	"expression": _one_of([[_text(nm), _option_text(nm, texts, texts)] | some nm in _names(options); texts := [p[1] | some p in pairs; p[2] == nm]]),
 }) if {
 	count(_s_any_of_problems(check)) == 0
-	options := {nm: _s_check_mixed(_s_lines(o), {}, ((_p_named_by_problems(_s_lines(o), "", aliases, object.get(pc, "subject", null)) | _p_part_walk_problems(_s_lines(o), "", pc)) | _p_subject_follow_problems(o, _s_lines(o), "", pc)), names) | some nm, o in check.any_of}
+	options := {nm: _s_check_mixed(_s_lines(o), {}, ((_p_named_by_problems(_s_lines(o), "", aliases, pc) | _p_part_walk_problems(_s_lines(o), "", pc)) | _p_subject_follow_problems(o, _s_lines(o), "", pc)), names) | some nm, o in check.any_of}
 	every m in options {
 		not "$sentence" in object.keys(m)
 	}
@@ -231,7 +237,7 @@ _s_options_problems(options, aliases, names, pc) := {concat("", ["option ", _tex
 	some nm, o in options
 	_s_option_written(o)
 	o != []
-	m := _s_check_mixed(_s_lines(o), {}, ((_p_named_by_problems(_s_lines(o), "", aliases, object.get(pc, "subject", null)) | _p_part_walk_problems(_s_lines(o), "", pc)) | _p_subject_follow_problems(o, _s_lines(o), "", pc)), names)
+	m := _s_check_mixed(_s_lines(o), {}, ((_p_named_by_problems(_s_lines(o), "", aliases, pc) | _p_part_walk_problems(_s_lines(o), "", pc)) | _p_subject_follow_problems(o, _s_lines(o), "", pc)), names)
 	some p in object.get(m, "$sentence", [])
 } if is_object(options)
 
@@ -850,7 +856,7 @@ else := p
 
 _s_model_path(p) := array.concat(array.concat(_s_model_start(p), [x | some s in array.slice(p.steps, _s_first_step(p), count(p.steps)); some x in _s_model_steps(s)]), _s_model_position(p))
 
-_s_model_steps(s) := array.concat([{"named_by_field": s.named_by.steps[0]}], [_s_model_key_step(k) | some k in array.slice(s.named_by.steps, 1, count(s.named_by.steps))]) if {
+_s_model_steps(s) := [{"named_by_field": s.named_by.steps[0], "steps": [_s_model_key_step(k) | some k in array.slice(s.named_by.steps, 1, count(s.named_by.steps))]}] if {
 	_s_named_by_step(s)
 	not "start" in object.keys(s.named_by)
 	count(s.named_by.steps) > 1
@@ -944,29 +950,52 @@ _s_for_problems(lines, ftext) := {concat("", ["for: ", p]) | some p in object.ge
 
 _s_for_problems(lines, ftext) := _s_lines_problems(lines) if not is_string(ftext)
 
-_s_for_line_unsupported(lines, ftext) := _s_lines_problems(lines) | _s_for_later_lookup_written(ftext) if not "items" in object.keys(_for_line(ftext))
-
-_s_for_later_lookup_written(ftext) := {concat("", ["for: ", u]) | some u in _s_for_later_lookup_unsupported({"items": items})} if {
-	pat := _s_patterns_for(ftext)
-	pieces := _s_pieces(pat.for_items, trim_space(ftext))
-	count(pieces) == 2
-	items := [_s_for_item_of(a, pat) | some a in pieces]
-	count(items) == 2
-	_s_pick_shape_problems({"items": items}) == set()
-} else := set()
+_s_for_line_unsupported(lines, ftext) := _s_lines_problems(lines) if not "items" in object.keys(_for_line(ftext))
 
 _s_for_line_unsupported(lines, ftext) := {concat("", ["for: ", u]) | some u in _s_for_unsupported(fl, [])} | _s_lines_problems(lines) if {
 	fl := _for_line(ftext)
 	"items" in object.keys(fl)
 }
 
-_s_for_unsupported(fl, assertions) := ((_s_for_items_unsupported(fl) | _s_for_assertions_unsupported(assertions)) | _s_for_later_names_unsupported(fl)) | _s_for_later_lookup_unsupported(fl)
+_s_for_unsupported(fl, assertions) := (_s_for_items_unsupported(fl) | _s_for_assertions_unsupported(assertions)) | _s_for_later_names_unsupported(fl)
 
-_s_for_later_lookup_unsupported(fl) := {"a lookup after the first item isn't supported yet" |
-	some i, item in fl.items
-	i > 0
-	_s_lookup_item(item)
+_s_later_lookup(items) if {
+	count(items) == 2
+	_s_lookup_item(items[1])
+	not _s_lookup_item(items[0])
 }
+
+_s_rooted_lookup(items) if {
+	_s_later_lookup(items)
+	not _p_item_reads_name(items[1].pick, items[0].as)
+}
+
+_s_for_models(items) := [_s_for_item_model(items[1], set()), _s_for_item_model(items[0], set())] if _s_rooted_lookup(items)
+
+else := [_s_for_item_model(items[0], set())] if _s_later_lookup(items)
+
+else := [_s_for_item_model(item, {earlier.as | some earlier in array.slice(items, 0, i)}) | some i, item in items]
+
+_s_for_later(items) := {} if _s_rooted_lookup(items)
+
+else := {"later": _s_later_lookup_model(items[1], items[0].as)} if _s_later_lookup(items)
+
+else := {}
+
+_s_later_lookup_model(item, first) := {
+	"q": "lookup",
+	"path": _s_named_path(array.concat(_s_model_start(item.pick), [x | some s in array.slice(item.pick.steps, _s_first_step(item.pick), count(item.pick.steps)); some x in _s_later_steps(s, first)]), {first}),
+	"whose": [],
+	"if_any": false,
+	"as": item.as,
+}
+
+_s_later_steps(s, first) := [{"named_by": first, "steps": [_s_model_key_step(k) | some k in array.slice(s.named_by.steps, 1, count(s.named_by.steps))]}] if {
+	_s_named_by_step(s)
+	not "start" in object.keys(s.named_by)
+	count(s.named_by.steps) > 1
+	s.named_by.steps[0] == first
+} else := _s_model_steps(s)
 
 _s_for_items_unsupported(fl) := {u | some item in fl.items; some u in _s_item_unsupported(item)}
 
@@ -1082,5 +1111,10 @@ _s_named_step(i, step, names) := concat("", ["$", step]) if {
 	step in names
 } else := {"named_by": step.named_by_field} if {
 	_field_step(step)
+	_fk_steps(step) == []
+	step.named_by_field in names
+} else := {"named_by": step.named_by_field, "steps": step.steps} if {
+	_field_step(step)
+	_fk_steps(step) != []
 	step.named_by_field in names
 } else := step

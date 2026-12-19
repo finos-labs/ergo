@@ -222,7 +222,7 @@ _s_from_read_of(name, fl, subjects, chains) := object.union(
 	keep := names | object.keys(object.get(chains.parts, name, {}))
 	pc := {"own": _p_steps_of(object.get(chains.parts, name, {})), "ancestors": {a: _p_steps_of(object.get(chains.parts, a, {})) | some a in names}}
 	conds := [_s_from_filter(name, c, names, keep, pc) | some c in object.get(fl, "where", [])]
-	structure_problems := ((((_s_chain_unsupported(name, fl, subjects, chains) | _s_loop(name, fl, subjects, chains)) | _s_blank_start(fl, subjects)) | _s_every_unsupported(name, fl, subjects)) | _s_from_long_keys(object.remove(fl, ["where"]))) | _s_from_condition_keys(fl, name)
+	structure_problems := (((_s_chain_unsupported(name, fl, subjects, chains) | _s_loop(name, fl, subjects, chains)) | _s_blank_start(fl, subjects)) | _s_every_unsupported(name, fl, subjects)) | _s_from_condition_keys(fl, name)
 	path_problems := (_s_from_start_problems(fl) | _s_from_paths_unsupported({"path": fl.path})) | _s_elapsed_flaw({"where": object.get(fl, "where", [])})
 	whose_problems := {_whose_problem(p) | some c in conds; some p in object.get(c, "$sentence", [])} | {"whose: a condition can't be read" | count(conds) != count(object.get(fl, "where", []))}
 	problems := sort((((structure_problems | path_problems) | whose_problems) | _s_join_unsupported({"where": object.get(fl, "where", [])})))
@@ -358,9 +358,17 @@ _p_from_part(name, fl, subjects, eff) := {"part": rest[0]} if {
 
 _s_source(name, fl, subjects, eff) := {"of": fl.path.steps[0]} if {
 	_s_narrows(name, fl, subjects)
-} else := {"from": array.concat(_s_from_steps(_p_descend_steps(array.slice(_s_model_path(fl.path), 1, count(_s_model_path(fl.path))), object.get(eff, fl.path.steps[0], {}))), _s_each_step(fl))} if {
+} else := {"from": array.concat([_s_parent_key_step(st, fl.path.steps[0]) | some st in _s_from_steps(_p_descend_steps(array.slice(_s_model_path(fl.path), 1, count(_s_model_path(fl.path))), object.get(eff, fl.path.steps[0], {})))], _s_each_step(fl))} if {
 	_s_descends(name, fl, subjects)
 } else := {"from": array.concat(_s_from_steps(_s_model_path(fl.path)), _s_each_step(fl))}
+
+_s_parent_key_step(st, parent) := {"named_by": parent, "steps": st.steps} if {
+	is_object(st)
+	object.keys(st) == {"named_by_field", "steps"}
+	st.named_by_field == parent
+	count(st.steps) > 0
+	is_string(st.steps[0])
+} else := st
 
 _s_descend_parent(name, fl, subjects) := fl.path.steps[0] if _s_descends(name, fl, subjects)
 
@@ -709,61 +717,20 @@ _p_aliases(req, parts) := {alias | some alias, _ in object.get(parts.effective, 
 
 _p_aliases(req, _) := set() if not is_string(object.get(req, "subject", null))
 
-_p_named_by_problems(lines, ftext, aliases, subject) := _p_part_key_problems(lines, ftext, aliases, subject) | _p_long_key_problems(lines, ftext, subject)
+_p_named_by_problems(lines, ftext, aliases, pc) := _p_part_key_problems(lines, ftext, aliases, object.get(pc, "subject", null)) | _p_keyed_part_problems(lines, ftext, aliases, pc)
 
-_p_long_key_problems(lines, ftext, subject) := {_p_long_key_text(ref) |
-	some line in lines
-	_p_may_hold_a_key(line)
-	some ref in _p_long_keys(_sentence(line), subject)
-} | {concat("", ["for: ", _p_long_key_text(ref)]) |
-	_p_may_hold_a_key(ftext)
-	tree := _for_line(ftext)
-	some ref in _p_long_keys(tree, subject)
-	not _p_key_at_unknown_alias(tree, ref)
-}
-
-_p_key_at_unknown_alias(tree, ref) if {
-	some i, item in tree.items
-	walk(item, [_, node])
-	_s_named_by_step(node)
-	node.named_by == ref
-	some j, later in tree.items
-	j >= i
-	later.as == ref.steps[0]
-}
-
-_p_may_hold_a_key(text) if {
-	is_string(text)
-	contains(text, "named ")
-}
-
-_p_may_hold_a_key(text) if {
-	is_string(text)
-	contains(text, "[")
-}
-
-_p_long_keys(tree, subject) := {ref |
-	walk(tree, [at, node])
-	_s_named_by_step(node)
-	not "named_by" in at
-	ref := node.named_by
+_p_keyed_part_problems(lines, ftext, aliases, pc) := {_p_named_by_message(_s_ref_text(_s_key_lifted(ref)), null) |
+	aliases != set()
+	some tree in array.concat([_sentence(line) | some line in lines; is_string(line)], [_for_line(ftext) | is_string(ftext)])
+	walk(tree, [_, node])
+	is_object(node)
+	ref := object.get(node, "named_by", {"start": ""})
 	not "start" in object.keys(ref)
-	_p_long_key(ref, subject, _p_clause(at))
-}
-
-_p_long_key(ref, subject, _) if {
 	count(ref.steps) > 1
-	ref.steps[0] != subject
+	ref.steps[0] in aliases
+	some step in object.get(pc, ["own", ref.steps[0]], [])
+	not _p_subject_key_name(step)
 }
-
-_p_long_key(ref, subject, true) if {
-	count(ref.steps) > 2
-	ref.steps[0] == subject
-}
-
-_p_clause(at) if _p_in_clause(at)
-
-else := false
 
 _s_from_long_keys(fl) := {_p_long_key_text(ref) |
 	walk(fl, [at, node])
@@ -774,15 +741,12 @@ _s_from_long_keys(fl) := {_p_long_key_text(ref) |
 	count(ref.steps) > 2
 }
 
-_s_from_condition_keys(fl, name) := {_p_long_key_text(ref) |
+_s_from_condition_keys(fl, name) := {_p_named_by_message(name, name) |
 	some ref in _s_condition_keys(fl)
-	_p_long_key(ref, name, false)
-} | {_p_named_by_message(name, name) |
-	some ref in _s_condition_keys(fl)
-	_s_own_name_key(ref, name)
+	ref.steps == [name]
 }
 
-_s_own_name_key(ref, name) if ref.steps[0] == name
+_p_long_key_text(ref) := concat("", ["named by ", _s_ref_text(_s_key_lifted(ref)), ": a key of more than one name isn't supported yet, unless it starts at $params or $input"])
 
 _s_condition_keys(fl) := {ref |
 	walk(object.get(fl, "where", []), [at, node])
@@ -798,8 +762,6 @@ _s_holds_a_lookup(ref) if {
 	_s_named_by_step(k)
 }
 
-_p_long_key_text(ref) := concat("", ["named by ", _s_ref_text(_s_key_lifted(ref)), ": a key of more than one name isn't supported yet, unless it starts at $params or $input"])
-
 _p_part_key_problems(lines, ftext, aliases, subject) := {_p_named_by_message(ref.steps[0], subject) |
 	aliases != set()
 	some tree in array.concat([_sentence(line) | some line in lines; is_string(line)], [_for_line(ftext) | is_string(ftext)])
@@ -808,22 +770,14 @@ _p_part_key_problems(lines, ftext, aliases, subject) := {_p_named_by_message(ref
 	ref := object.get(node, "named_by", {"start": ""})
 	not "start" in object.keys(ref)
 	ref.steps[0] in aliases
-	not _p_subject_keyed(at, ref, subject)
-	not _p_long_key(ref, subject, _p_clause(at))
+	_p_key_reads_whole(at, ref, subject)
 }
 
-_p_subject_keyed(at, ref, subject) if {
+_p_key_reads_whole(_, ref, _) if count(ref.steps) == 1
+
+_p_key_reads_whole(at, ref, subject) if {
 	ref.steps[0] == subject
-	_p_in_clause(at)
-	count(ref.steps) == 2
-	_p_one_key_step(ref.steps[1])
-}
-
-_p_one_key_step(step) if is_string(step)
-
-_p_one_key_step(step) if {
-	is_object(step)
-	is_number(object.get(step, "index", null))
+	not _p_in_clause(at)
 }
 
 _p_in_clause(at) if "where" in at
@@ -846,6 +800,20 @@ _p_for_clash(check, pc) := {concat("", [item.as, " can't be an alias: it's a sub
 }
 
 _p_for_clash(check, _) := set() if not is_string(object.get(check, "for", ""))
+
+_p_item_reads_name(pick, a) if _p_starts_at_name(pick, a)
+
+_p_item_reads_name(pick, a) if {
+	walk(pick, [_, node])
+	_s_named_by_step(node)
+	_p_starts_at_name(node.named_by, a)
+}
+
+_p_starts_at_name(path, a) if {
+	object.get(path, "dot", false) != true
+	not "start" in object.keys(path)
+	path.steps[0] == a
+}
 
 _p_for_items(check) := object.get(_for_line(check.for), "items", []) if is_string(check.for)
 
@@ -1016,7 +984,22 @@ _p_marker(alias, n, of, old) := concat("", ["${\"alias\":", json.marshal(alias),
 
 _p_item_mode(mode) := "i" if mode != "o"
 
-_p_path(path, pc, "s") := array.concat(array.concat([_p_marker(path[0], count(pc.own[path[0]]), null, false)], pc.own[path[0]]), array.slice(path, 1, count(path))) if {
+_p_path(path, pc, "s") := [_p_part_key_step(step, pc) | some step in _p_own_path(path, pc)]
+
+_p_part_key_step(step, pc) := _p_own_name_key(step) if _p_own_name_at(step, pc)
+
+else := {"named_by_field": own[0], "steps": array.concat(array.slice(own, 1, count(own)), step.steps), "root": true, "part": [_p_marker(step.named_by_field, count(own), null, false)]} if {
+	is_object(step)
+	object.keys(step) in {{"named_by_field", "steps"}, {"named_by_field", "steps", "root"}}
+	own := pc.own[step.named_by_field]
+	count(own) > 0
+	is_string(own[0])
+	every s in own {
+		_p_subject_key_name(s)
+	}
+} else := step
+
+_p_own_path(path, pc) := array.concat(array.concat([_p_marker(path[0], count(pc.own[path[0]]), null, false)], pc.own[path[0]]), array.slice(path, 1, count(path))) if {
 	is_array(path)
 	count(path) > 0
 	is_string(path[0])
@@ -1049,10 +1032,15 @@ _p_parent_path(path, pc) := array.concat(array.concat([_p_marker(path[1], count(
 
 _p_smodel(m, pc) := object.union(m, {"checks": [_p_sleaf(c, pc) | some c in m.checks]}) if m.op in _group_ops
 
-_p_smodel(m, pc) := object.union(m, {
-	"checks": [_p_sleaf(c, pc) | some c in m.checks],
-	"items": [object.union(item, {"path": _p_path(item.path, pc, "s"), "whose": [_p_leaf(c, pc, "i") | some c in item.whose]}) | some item in m.items],
-}) if m.op == "for"
+_p_smodel(m, pc) := object.union(
+	object.union(m, {
+		"checks": [_p_sleaf(c, pc) | some c in m.checks],
+		"items": [_p_for_item(item, pc) | some item in m.items],
+	}),
+	{"later": _p_for_item(m.later, pc) | "later" in object.keys(m)},
+) if m.op == "for"
+
+_p_for_item(item, pc) := object.union(item, {"path": _p_path(item.path, pc, "s"), "whose": [_p_leaf(c, pc, "i") | some c in item.whose]})
 
 _p_smodel(m, pc) := _p_sleaf(m, pc) if not m.op in _non_leaf_ops
 
@@ -1086,22 +1074,37 @@ _p_item_path(path, pc) := _p_subject_key(_p_path(_p_own_named(path), pc, "o"), p
 	path[0] in object.keys(pc.own)
 } else := _p_subject_key(_p_path(path, pc, "i"), pc)
 
-_p_subject_key(p, pc) := [_p_subject_key_step(p, j, pc.subject) | some j, _ in p; not _p_subject_key_at(p, j - 1, pc.subject)] if {
+_p_subject_key(p, pc) := [_p_part_key_step(_p_subject_key_step(step, pc.subject), pc) | some step in p] if {
 	is_string(object.get(pc, "subject", null))
-} else := p
+} else := [_p_part_key_step(step, pc) | some step in p]
 
-_p_subject_key_at(p, j, subject) if {
-	p[j] == {"named_by_field": subject}
-	_p_subject_key_name(p[j + 1])
+_p_own_name_key(step) := object.union({"steps": []}, _p_subject_key_step(step, step.named_by_field))
+
+_p_own_name_at(step, pc) if {
+	is_object(step)
+	is_string(object.get(step, "named_by_field", null))
+	object.get(pc, ["own", step.named_by_field], null) == []
+}
+
+_p_subject_key_at(step, subject) if {
+	is_object(step)
+	object.keys(step) == {"named_by_field", "steps"}
+	step.named_by_field == subject
+	count(step.steps) > 0
+	_p_subject_key_name(step.steps[0])
 }
 
 _p_subject_key_name(k) if is_string(k)
 
 _p_subject_key_name(k) if is_number(k)
 
-_p_subject_key_step(p, j, subject) := {"named_by_field": concat("", [_subject_key, subject, _subject_key, _subject_key_written(p[j + 1])])} if _p_subject_key_at(p, j, subject)
+_p_subject_key_step(step, subject) := object.union({"named_by_field": concat("", [_subject_key, subject, _subject_key, _subject_key_written(step.steps[0])])}, _p_steps_after_first(step.steps)) if _p_subject_key_at(step, subject)
 
-else := p[j]
+else := step
+
+_p_steps_after_first(steps) := {"steps": array.slice(steps, 1, count(steps))} if count(steps) > 1
+
+else := {}
 
 _p_item_right(side, pc) := object.union(side, {"add": [_p_item_right_one(o, pc) | some o in side.add]}) if is_array(object.get(side, "add", null))
 

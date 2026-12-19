@@ -33,3 +33,17 @@ test_a_keyed_root_the_walk_already_says_is_not_said_again_when_the_list_cant_be_
 		ergo._keyed_rooted(o, check, subj) == o with data.ergo_document as {"m": null}
 	}
 }
+
+test_an_items_field_key_of_more_than_one_name_says_the_name_it_cant_read_past if {
+	step := {"named_by_field": "key", "steps": ["z"]}
+	ergo._keyed_key({}, step) == ["absent", "key.z is missing"]
+	ergo._keyed_key({"key": {}}, step) == ["absent", "key.z is missing"]
+	ergo._keyed_key({"key": null}, step) == ["null", "key is null"]
+	ergo._keyed_key({"key": {"z": null}}, step) == ["null", "key.z is null"]
+	ergo._keyed_key({"key": 3}, step) == ["unusable", "key is 3, which isn't an object"]
+	ergo._keyed_key({"key": {"z": 3}}, step) == ["unusable", "key.z is 3, which isn't text"]
+	ergo._keyed_key_state({"key": {"z": 3}}, ["$$input", "m", step]) == "unusable"
+	ergo._keyed_key_state({"key": {}}, ["$$input", "m", step]) == "absent"
+	ergo._keyed_key_state({"key": {"z": "a"}}, ["$$input", "m", step]) == "satisfied"
+	ergo._item_key_step(step)
+}

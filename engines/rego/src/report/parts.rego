@@ -59,7 +59,16 @@ _cause_of_outcome("missing") := "absent"
 
 _cause_of_outcome(o) := o if o != "missing"
 
-_for_failures_raw(row, at, where, t) := _for_failures_of(row, at, where, t, array.concat([x[1] | some x in _for_key_flaws(where.check); not _key_said_in_item(row, x[1])], [e.message | some e in _key_list_parts(row, at)]))
+_for_failures_raw(row, at, where, t) := _for_failures_of(row, at, where, t, array.concat(array.concat([x[1] | some x in _for_key_flaws(where.check); not _key_said_in_item(row, x[1])], [e.message | some e in _key_list_parts(row, at)]), _for_field_key_texts(row, where.check)))
+
+_for_field_key_texts(row, check) := [p[1] |
+	subj := object.get(row, "ergo/subj", null)
+	some item in check.items
+	some i, seg in item.path
+	_field_step(seg)
+	is_object(object.get(subj, array.slice(item.path, 0, i), null))
+	p := _m_fk_problem(_fb(subj, seg), seg)
+]
 
 _key_said_in_item(row, k) if contains(row.message, concat("", [": ", k]))
 
@@ -120,7 +129,7 @@ else := e.kind
 
 _for_row_breaks(row, t, at, where) := array.concat(
 	[_entry(w[0], w[1], _for_entry_cause(w[3], row.cause), [i | some i in _with_outcomes(row.inputs); _list_read_of(i.name, w[1])], [], w[2]) | some w in t.walk],
-	[object.union(e, {"cause": _for_entry_cause(object.get(t, ["own", k], null), e.cause)}) | some k, f in row.failed_items; rec := t.items[k]; "walk" in object.keys(rec); e := _for_walk_entry(f, _tie_texts(row, t, f, rec), at, where)],
+	[object.union(e, {"cause": _for_entry_cause(object.get(t, ["own", k], null), e.cause)}) | some k, f in row.failed_items; rec := t.items[k]; "walk" in object.keys(rec); e := _for_looked_parts(_for_walk_entry(f, _tie_texts(row, t, f, rec), at, where), f, row.inputs)],
 )
 
 _for_entry_cause(own, _) := own if own != null
@@ -145,7 +154,7 @@ _for_free_entry(e, row, at, where, i) := _tallied_entry(e, _for_text_said(e.mess
 	_for_entry_alone(e, where, i)
 } else := e
 
-_for_entry_alone(_, where, i) if not _reads_alias_of(where.check.checks[i], {item.as | some item in where.check.items})
+_for_entry_alone(_, where, i) if not _reads_alias_of(where.check.checks[i], _for_aliases(where.check))
 
 _for_entry_alone(e, where, i) if {
 	e.failures == []
@@ -184,7 +193,7 @@ _for_assertion_base(row, at, where, t, i, a) := _policy_entry(
 	[_assertion_at(where, null, i)],
 ) if {
 	i == min({j | some j, b in where.check.assertions; b == a})
-	aliases := {item.as | some item in where.check.items}
+	aliases := _for_aliases(where.check)
 	lines := [[k, j, l] | some k, f in row.failed_items; "lines" in object.keys(t.items[k]); some j, l in f.failed_assertions; l.assertion == a]
 	items := _nested_items([_for_item_of(row, where, i, row.failed_items[k], l, t.items[k].lines[j], aliases, at) | some [k, j, l] in lines; _for_item_said(t.items[k].lines[j])])
 	causes := ({l.cause | some [_, _, l] in lines} | {l.cause | some l in t.free; l.assertion == a}) | {_for_entry_cause(object.get(t, ["said_causes", i], null), row.cause) | lines == []; not a in {l.assertion | some l in t.free}}
@@ -282,7 +291,7 @@ _for_second_of(row, where, i, f, y, text, at) := object.union(e, object.filter(y
 	e := _for_sentence_part(row, where, i, y.item, y.cause, _with_outcomes(y.inputs), text, at, bound)
 } else := object.union(_entry(_walk_kind(y.item), y.item, y.cause, _with_outcomes(y.inputs), [], text), object.filter(y, {"value", "locations"}))
 
-_for_sentence_part(row, where, i, name, cause, ins, text, at, bound) := _entry("item", name, cause, [y | some y in w.inputs; _alias_named(y.name, {it.as | some it in where.check.items})], w.failures, "") if {
+_for_sentence_part(row, where, i, name, cause, ins, text, at, bound) := _entry("item", name, cause, [y | some y in w.inputs; _alias_named(y.name, _for_aliases(where.check))], w.failures, "") if {
 	c := where.check.checks[i]
 	_walks(c)
 	c.op != "for"
@@ -350,6 +359,12 @@ _for_item_whose(items, f) := object.get(items[1], "whose", []) if {
 } else := object.get(items[0], "whose", [])
 
 _for_walk_entry_of(f, rec, at, first_whose, whose, where) := object.union(
+	_entry("item", f.item, f.cause, _anchored_all(_later_lookup_inputs(looked, where.check.later.path), at), [], _m_later_lookup_text(looked, where.check.later.path)),
+	{"value": f.value, "locations": f.locations},
+) if {
+	looked := f["ergo/looked"]
+	_ = [rec, first_whose, whose]
+} else := object.union(
 	_entry("item", f.item, f.cause, [], [_for_sorted_entry(x, x["ergo/sorted"], concat("; ", [_entry_text(m, f.item) | some m in rec.walk]), at) | some x in f.failed_items; x.cause == "ambiguous"], ""),
 	{"value": f.value, "locations": f.locations},
 ) if {
@@ -898,7 +913,7 @@ _keyed_walk_entry(x, check, row) := object.union(x, {"inputs": reads}) if {
 	reads := [r | some d in check.whose; some y in _walk_sides_paths(d); is_array(y[0]); some r in _keyed_walk_side_reads(x, y[0], ip)]
 } else := x
 
-_keyed_walk_side_reads(x, p, ip) := array.concat([i | some i in x.inputs; i.name == _input_name(_as_subject_part(p))], [_walk_item_read(x, [_fk(seg)], ip, true) | some seg in p; _item_key_step(seg)]) if {
+_keyed_walk_side_reads(x, p, ip) := array.concat([i | some i in x.inputs; i.name == _input_name(_as_subject_part(p))], [_walk_item_read(x, _fk_names_read(seg), ip, true) | some seg in p; _item_key_step(seg)]) if {
 	_walk_outside(p)
 	_item_keyed(p)
 } else := [] if _walk_outside(p)
@@ -1699,7 +1714,7 @@ else := [_plain_item_read_of(e, q, w) | some q in _tally_item_paths(p)]
 
 _plain_item_read_of(e, q, w) := {"name": _input_name(array.concat(e.i, q)), "value": _tally_read_value(e.iv, q), "locations": [_item_read_at(w, e, q)], "outcome": _tally_read_outcome(e.iv, q, "usable")}
 
-_key_step_read(e, seg, w) := {"name": _input_name(array.concat(e.i, [_fk(seg)])), "value": _tally_read_value(e.iv, [_fk(seg)]), "locations": [_item_read_at(w, e, [_fk(seg)])], "outcome": _key_read_outcome(_probe(e.iv, [_fk(seg)]))}
+_key_step_read(e, seg, w) := {"name": _input_name(array.concat(e.i, _fk_names_read(seg))), "value": _tally_read_value(e.iv, _fk_names_read(seg)), "locations": [_item_read_at(w, e, _fk_names_read(seg))], "outcome": _key_read_outcome(_probe(e.iv, _fk_names_read(seg)))}
 
 _key_read_outcome(v) := "usable" if is_string(v)
 
@@ -1707,7 +1722,7 @@ else := _key_state(v)
 
 _keyed_outside_read(e, p, subj) := {"name": _input_name(_as_subject_part(p)), "value": null, "locations": [_unread_pointer(subj, base)], "outcome": _key_read_outcome(bad[0])} if {
 	shown := _as_subject_part(p)
-	bad := [v | some seg in shown; _item_key_step(seg); v := _probe(e.iv, [_fk(seg)]); not is_string(v)]
+	bad := [v | some seg in shown; _item_key_step(seg); v := _probe(e.iv, _fk_names_read(seg)); not is_string(v)]
 	bad != []
 	i := min({j | some j, seg in shown; _item_key_step(seg)})
 	base := array.slice(shown, 0, i)
@@ -1715,15 +1730,15 @@ _keyed_outside_read(e, p, subj) := {"name": _input_name(_as_subject_part(p)), "v
 	resolved := [_keyed_step(e, seg) | some seg in _as_subject_part(p)]
 }
 
-_keyed_step(e, seg) := _probe(e.iv, [_fk(seg)]) if _item_key_step(seg)
+_keyed_step(e, seg) := _probe(e.iv, _fk_names_read(seg)) if _item_key_step(seg)
 
 else := seg
 
-_tally_item_paths(p) := array.concat([p | not _walk_outside(p)], [[_fk(seg)] | some seg in p; _item_key_step(seg)])
+_tally_item_paths(p) := array.concat([p | not _walk_outside(p)], [_fk_names_read(seg) | some seg in p; _item_key_step(seg)])
 
 _item_key_step(seg) if {
-	is_object(seg)
-	object.keys(seg) == {"named_by_field"}
+	_field_step(seg)
+	not "root" in object.keys(seg)
 	not _from_root(seg)
 }
 
@@ -1815,6 +1830,10 @@ _tally_level_text(text, names) := _entry_text(rest, names[count(names) - 1]) if 
 _item_input_name(p) := _with_dot(_steps_name(p), _dot_kept(p)) if _has_parents
 
 else := _steps_name(p)
+
+_for_looked_parts(e, f, ins) := object.union(e, {"inputs": [_with_row_part(x, ins) | some x in e.inputs]}) if "ergo/looked" in object.keys(f)
+
+else := e
 
 _with_row_part(x, ins) := object.union(x, {"part": ps[0]}) if {
 	not x.part

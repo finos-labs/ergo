@@ -5994,7 +5994,9 @@
                 "z": "a"
               },
               "kinds": [
-                "b"
+                {
+                  "z": "b"
+                }
               ],
               "m": {
                 "a": 1
@@ -6014,8 +6016,12 @@
                 "z": "b"
               },
               "kinds": [
-                "b",
-                "a"
+                {
+                  "z": "b"
+                },
+                {
+                  "z": "a"
+                }
               ],
               "m": {
                 "a": 1,
@@ -6036,7 +6042,9 @@
                 "z": null
               },
               "kinds": [
-                "b"
+                {
+                  "z": "b"
+                }
               ],
               "m": {
                 "a": 1
@@ -6055,7 +6063,9 @@
                 "z": 7
               },
               "kinds": [
-                "b"
+                {
+                  "z": "b"
+                }
               ],
               "m": {
                 "a": 1
@@ -6185,7 +6195,9 @@
                 ],
                 "name": "kinds[]",
                 "value": [
-                  "b"
+                  {
+                    "z": "b"
+                  }
                 ]
               }
             ],
@@ -6392,7 +6404,9 @@
                     ],
                     "message": "$params.need named by k.z is missing",
                     "name": "item 2 of kinds",
-                    "value": "a"
+                    "value": {
+                      "z": "a"
+                    }
                   }
                 ],
                 "inputs": [],
@@ -6423,12 +6437,16 @@
                 "name": "kinds[]",
                 "outcome": "usable",
                 "value": [
-                  "b",
-                  "a"
+                  {
+                    "z": "b"
+                  },
+                  {
+                    "z": "a"
+                  }
                 ]
               }
             ],
-            "message": "",
+            "message": "item 2 of kinds: $params.need named by k.z is missing",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -6658,7 +6676,9 @@
                 ],
                 "name": "kinds[]",
                 "value": [
-                  "b"
+                  {
+                    "z": "b"
+                  }
                 ]
               }
             ],
@@ -6891,7 +6911,9 @@
                 ],
                 "name": "kinds[]",
                 "value": [
-                  "b"
+                  {
+                    "z": "b"
+                  }
                 ]
               }
             ],
@@ -7030,7 +7052,9 @@
                 "z": "a"
               },
               "kinds": [
-                "b"
+                {
+                  "z": "b"
+                }
               ],
               "m": {
                 "a": 1
@@ -7050,8 +7074,12 @@
                 "z": "b"
               },
               "kinds": [
-                "b",
-                "a"
+                {
+                  "z": "b"
+                },
+                {
+                  "z": "a"
+                }
               ],
               "m": {
                 "a": 1,
@@ -7070,7 +7098,9 @@
               ],
               "k": null,
               "kinds": [
-                "b"
+                {
+                  "z": "b"
+                }
               ],
               "m": {
                 "a": 1
@@ -7087,7 +7117,9 @@
               ],
               "k": 7,
               "kinds": [
-                "b"
+                {
+                  "z": "b"
+                }
               ],
               "m": {
                 "a": 1
@@ -7217,7 +7249,9 @@
                 ],
                 "name": "kinds[]",
                 "value": [
-                  "b"
+                  {
+                    "z": "b"
+                  }
                 ]
               }
             ],
@@ -7424,7 +7458,9 @@
                     ],
                     "message": "$params.need named by k.z is missing",
                     "name": "item 2 of kinds",
-                    "value": "a"
+                    "value": {
+                      "z": "a"
+                    }
                   }
                 ],
                 "inputs": [],
@@ -7455,12 +7491,16 @@
                 "name": "kinds[]",
                 "outcome": "usable",
                 "value": [
-                  "b",
-                  "a"
+                  {
+                    "z": "b"
+                  },
+                  {
+                    "z": "a"
+                  }
                 ]
               }
             ],
-            "message": "",
+            "message": "item 2 of kinds: $params.need named by k.z is missing",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -7690,7 +7730,9 @@
                 ],
                 "name": "kinds[]",
                 "value": [
-                  "b"
+                  {
+                    "z": "b"
+                  }
                 ]
               }
             ],
@@ -7923,7 +7965,9 @@
                 ],
                 "name": "kinds[]",
                 "value": [
-                  "b"
+                  {
+                    "z": "b"
+                  }
                 ]
               }
             ],
@@ -11611,7 +11655,7 @@
                 "inputs": [
                   {
                     "locations": [
-                      "/prs/2/k"
+                      "/prs/1/k"
                     ],
                     "name": "k.z",
                     "outcome": "absent",
@@ -11619,7 +11663,7 @@
                   },
                   {
                     "locations": [
-                      "/prs/2/m"
+                      "/prs/1/m"
                     ],
                     "name": "m named by k.z",
                     "outcome": "absent",
@@ -11805,7 +11849,7 @@
                 "inputs": [
                   {
                     "locations": [
-                      "/prs/2"
+                      "/prs/1"
                     ],
                     "name": "k.z",
                     "outcome": "absent",
@@ -11813,7 +11857,7 @@
                   },
                   {
                     "locations": [
-                      "/prs/2/m"
+                      "/prs/1/m"
                     ],
                     "name": "m named by k.z",
                     "outcome": "absent",
@@ -12788,7 +12832,7 @@
                 "value": "a"
               }
             ],
-            "message": "",
+            "message": "item 1 of m.a is 2",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -14021,7 +14065,7 @@
         ],
         "expressions": {
           "s": {
-            "c": "some files.owner equals artifact.atts named by k"
+            "c": "some files.owner equals artifact.atts named by k.z"
           }
         }
       },
@@ -14265,7 +14309,7 @@
         ],
         "expressions": {
           "s": {
-            "c": "some files.owner equals artifact.atts named by k"
+            "c": "some files.owner equals artifact.atts named by k.z"
           }
         }
       }
@@ -20243,6 +20287,21 @@
             "inputs": [
               {
                 "locations": [
+                  "$params:/limits/high",
+                  "$params:/limits/low"
+                ],
+                "name": "$params.limits named by f.severity.z",
+                "value": [
+                  {
+                    "days": 7
+                  },
+                  {
+                    "days": 30
+                  }
+                ]
+              },
+              {
+                "locations": [
                   "/things/0/findings/0",
                   "/things/0/findings/1"
                 ],
@@ -20259,21 +20318,6 @@
                       "z": "low"
                     },
                     "age": 20
-                  }
-                ]
-              },
-              {
-                "locations": [
-                  "$params:/limits/high",
-                  "$params:/limits/low"
-                ],
-                "name": "$params.limits named by f.severity.z",
-                "value": [
-                  {
-                    "days": 7
-                  },
-                  {
-                    "days": 30
                   }
                 ]
               }
@@ -20375,6 +20419,22 @@
             "inputs": [
               {
                 "locations": [
+                  "$params:/limits/high",
+                  "$params:/limits/low"
+                ],
+                "name": "$params.limits named by f.severity.z",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "days": 7
+                  },
+                  {
+                    "days": 30
+                  }
+                ]
+              },
+              {
+                "locations": [
                   "/things/0/findings/0",
                   "/things/0/findings/1"
                 ],
@@ -20394,25 +20454,9 @@
                     "age": 40
                   }
                 ]
-              },
-              {
-                "locations": [
-                  "$params:/limits/high",
-                  "$params:/limits/low"
-                ],
-                "name": "$params.limits named by f.severity.z",
-                "outcome": "usable",
-                "value": [
-                  {
-                    "days": 7
-                  },
-                  {
-                    "days": 30
-                  }
-                ]
               }
             ],
-            "message": "",
+            "message": "item 2 of findings: f.age is 40, and limit.days is 30",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -20494,6 +20538,14 @@
             "inputs": [
               {
                 "locations": [
+                  "$params:/limits"
+                ],
+                "name": "$params.limits named by f.severity.z",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
                   "/things/0/findings/0"
                 ],
                 "name": "findings[]",
@@ -20506,14 +20558,6 @@
                     "age": 5
                   }
                 ]
-              },
-              {
-                "locations": [
-                  "$params:/limits"
-                ],
-                "name": "$params.limits named by f.severity.z",
-                "outcome": "absent",
-                "value": null
               }
             ],
             "message": "item 1 of findings: $params.limits named by f.severity.z is missing",
@@ -20607,6 +20651,16 @@
             "inputs": [
               {
                 "locations": [
+                  "$params:/limits/none"
+                ],
+                "name": "$params.limits named by f.severity.z",
+                "outcome": "usable",
+                "value": [
+                  {}
+                ]
+              },
+              {
+                "locations": [
                   "/things/0/findings/0"
                 ],
                 "name": "findings[]",
@@ -20618,16 +20672,6 @@
                     },
                     "age": 5
                   }
-                ]
-              },
-              {
-                "locations": [
-                  "$params:/limits/none"
-                ],
-                "name": "$params.limits named by f.severity.z",
-                "outcome": "usable",
-                "value": [
-                  {}
                 ]
               }
             ],
@@ -20715,6 +20759,14 @@
             "inputs": [
               {
                 "locations": [
+                  "$params:/limits"
+                ],
+                "name": "$params.limits named by f.severity.z",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
                   "/things/0/findings/0"
                 ],
                 "name": "findings[]",
@@ -20727,14 +20779,6 @@
                     "age": 5
                   }
                 ]
-              },
-              {
-                "locations": [
-                  "$params:/limits"
-                ],
-                "name": "$params.limits named by f.severity.z",
-                "outcome": "null",
-                "value": null
               }
             ],
             "message": "item 1 of findings: f.severity.z is null",
@@ -20820,6 +20864,14 @@
             "inputs": [
               {
                 "locations": [
+                  "$params:/limits"
+                ],
+                "name": "$params.limits named by f.severity.z",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
                   "/things/0/findings/0"
                 ],
                 "name": "findings[]",
@@ -20832,14 +20884,6 @@
                     "age": 5
                   }
                 ]
-              },
-              {
-                "locations": [
-                  "$params:/limits"
-                ],
-                "name": "$params.limits named by f.severity.z",
-                "outcome": "unusable",
-                "value": null
               }
             ],
             "message": "item 1 of findings: f.severity.z is 3, which isn't text",
@@ -21019,6 +21063,14 @@
             "inputs": [
               {
                 "locations": [
+                  "$params:/limits"
+                ],
+                "name": "$params.limits named by f.severity.z",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
                   "/things/0/findings/0"
                 ],
                 "name": "findings[]",
@@ -21029,14 +21081,6 @@
                     "age": 5
                   }
                 ]
-              },
-              {
-                "locations": [
-                  "$params:/limits"
-                ],
-                "name": "$params.limits named by f.severity.z",
-                "outcome": "null",
-                "value": null
               }
             ],
             "message": "item 1 of findings: f.severity is null",
@@ -21119,6 +21163,14 @@
             "inputs": [
               {
                 "locations": [
+                  "$params:/limits"
+                ],
+                "name": "$params.limits named by f.severity.z",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
                   "/things/0/findings/0"
                 ],
                 "name": "findings[]",
@@ -21129,14 +21181,6 @@
                     "age": 5
                   }
                 ]
-              },
-              {
-                "locations": [
-                  "$params:/limits"
-                ],
-                "name": "$params.limits named by f.severity.z",
-                "outcome": "unusable",
-                "value": null
               }
             ],
             "message": "item 1 of findings: f.severity is 3, which isn't an object",
@@ -21373,7 +21417,7 @@
                 }
               }
             ],
-            "message": "",
+            "message": "item 1 of e.hosts: h.up is false",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -21535,7 +21579,7 @@
         ]
       },
       {
-        "description": "fails as value, and says the key, when the entry it names is 2",
+        "description": "fails as value, and says the value it compared, when the entry it names is 2",
         "rules": [
           "sentence.path.dynamic",
           "sentence.path.dynamic.end",
@@ -21589,7 +21633,7 @@
                     "locations": [
                       "/things/0/findings/0"
                     ],
-                    "message": "m named by f.key.z is 2, and f.key.z is \"b\"",
+                    "message": "m named by f.key.z is 2",
                     "name": "item 1 of findings",
                     "value": {
                       "key": {
@@ -21634,7 +21678,7 @@
                 }
               }
             ],
-            "message": "",
+            "message": "item 1 of findings: m named by f.key.z is 2",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -21692,14 +21736,6 @@
                         "name": "m named by f.key.z",
                         "outcome": "absent",
                         "value": null
-                      },
-                      {
-                        "locations": [
-                          "/things/0/findings/0/key/z"
-                        ],
-                        "name": "f.key.z",
-                        "outcome": "usable",
-                        "value": "zz"
                       }
                     ],
                     "kind": "item",
@@ -21808,14 +21844,6 @@
                         "name": "m named by f.key.z",
                         "outcome": "unusable",
                         "value": null
-                      },
-                      {
-                        "locations": [
-                          "/things/0/findings/0/key/z"
-                        ],
-                        "name": "f.key.z",
-                        "outcome": "unusable",
-                        "value": 3
                       }
                     ],
                     "kind": "item",
@@ -21946,14 +21974,6 @@
                           "/things/0/m"
                         ],
                         "name": "m named by f.key.z",
-                        "outcome": "unusable",
-                        "value": null
-                      },
-                      {
-                        "locations": [
-                          "/things/0/findings/0/key"
-                        ],
-                        "name": "f.key.z",
                         "outcome": "unusable",
                         "value": null
                       }
@@ -22158,7 +22178,7 @@
                     "locations": [
                       "/things/0/values/k1/1"
                     ],
-                    "message": "v is 6",
+                    "message": "item 2 of values named by cfg.key.z is 6",
                     "name": "item 2 of values named by cfg.key.z",
                     "value": 6
                   }
@@ -22194,7 +22214,7 @@
                 ]
               }
             ],
-            "message": "",
+            "message": "item 2 of values named by cfg.key.z is 6",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -22240,18 +22260,18 @@
             "failures": [],
             "inputs": [
               {
-                "locations": [],
-                "name": "values named by cfg.key.z",
-                "outcome": "absent",
-                "value": null
-              },
-              {
                 "locations": [
                   "/things/0/cfg/key"
                 ],
                 "name": "cfg.key.z",
                 "outcome": "absent",
                 "value": null
+              },
+              {
+                "locations": [],
+                "name": "values named by cfg.key.z",
+                "outcome": "usable",
+                "value": []
               }
             ],
             "message": "cfg.key.z is missing",
@@ -22301,18 +22321,18 @@
             "failures": [],
             "inputs": [
               {
-                "locations": [],
-                "name": "values named by cfg.key.z",
-                "outcome": "unusable",
-                "value": null
-              },
-              {
                 "locations": [
                   "/things/0/cfg/key/z"
                 ],
                 "name": "cfg.key.z",
                 "outcome": "unusable",
                 "value": 3
+              },
+              {
+                "locations": [],
+                "name": "values named by cfg.key.z",
+                "outcome": "usable",
+                "value": []
               }
             ],
             "message": "cfg.key.z is 3, which isn't text",
@@ -22384,18 +22404,18 @@
             "failures": [],
             "inputs": [
               {
-                "locations": [],
-                "name": "values named by cfg.key.z",
-                "outcome": "absent",
-                "value": null
-              },
-              {
                 "locations": [
                   "/things/0/cfg"
                 ],
                 "name": "cfg.key.z",
                 "outcome": "absent",
                 "value": null
+              },
+              {
+                "locations": [],
+                "name": "values named by cfg.key.z",
+                "outcome": "usable",
+                "value": []
               }
             ],
             "message": "cfg.key.z is missing",
@@ -22444,18 +22464,18 @@
             "failures": [],
             "inputs": [
               {
-                "locations": [],
-                "name": "values named by cfg.key.z",
-                "outcome": "unusable",
-                "value": null
-              },
-              {
                 "locations": [
                   "/things/0/cfg/key"
                 ],
                 "name": "cfg.key.z",
                 "outcome": "unusable",
                 "value": null
+              },
+              {
+                "locations": [],
+                "name": "values named by cfg.key.z",
+                "outcome": "usable",
+                "value": []
               }
             ],
             "message": "cfg.key is 3, which isn't an object",
@@ -22555,6 +22575,20 @@
                     "v": 2
                   }
                 ]
+              },
+              {
+                "locations": [
+                  "$params:/m/x"
+                ],
+                "name": "$params.m named by pr.a.b.z",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/prs/0/a/b/z"
+                ],
+                "name": "pr.a.b.z",
+                "value": "x"
               }
             ],
             "passed": true,
@@ -22615,6 +22649,22 @@
                     ],
                     "name": "count of tests whose v equals $params.m named by pr.a.b.z",
                     "value": 2
+                  },
+                  {
+                    "locations": [
+                      "$params:/m/x"
+                    ],
+                    "name": "$params.m named by pr.a.b.z",
+                    "outcome": "usable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/a/b/z"
+                    ],
+                    "name": "pr.a.b.z",
+                    "outcome": "usable",
+                    "value": "x"
                   }
                 ],
                 "kind": "assertion",
@@ -22649,6 +22699,22 @@
                     "v": 1
                   }
                 ]
+              },
+              {
+                "locations": [
+                  "$params:/m/x"
+                ],
+                "name": "$params.m named by pr.a.b.z",
+                "outcome": "usable",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/prs/0/a/b/z"
+                ],
+                "name": "pr.a.b.z",
+                "outcome": "usable",
+                "value": "x"
               }
             ],
             "message": "count of tests whose v equals $params.m named by pr.a.b.z is 2",
@@ -22709,6 +22775,14 @@
                   },
                   {
                     "locations": [
+                      "$params:/m"
+                    ],
+                    "name": "$params.m named by pr.a.b.z",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
                       "/prs/0"
                     ],
                     "name": "pr.a.b.z",
@@ -22748,6 +22822,14 @@
                     "v": 2
                   }
                 ]
+              },
+              {
+                "locations": [
+                  "$params:/m"
+                ],
+                "name": "$params.m named by pr.a.b.z",
+                "outcome": "absent",
+                "value": null
               },
               {
                 "locations": [
@@ -22820,6 +22902,14 @@
                   },
                   {
                     "locations": [
+                      "$params:/m"
+                    ],
+                    "name": "$params.m named by pr.a.b.z",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
                       "/prs/0/a/b/z"
                     ],
                     "name": "pr.a.b.z",
@@ -22859,6 +22949,14 @@
                     "v": 2
                   }
                 ]
+              },
+              {
+                "locations": [
+                  "$params:/m"
+                ],
+                "name": "$params.m named by pr.a.b.z",
+                "outcome": "unusable",
+                "value": null
               },
               {
                 "locations": [
@@ -22958,6 +23056,14 @@
                   },
                   {
                     "locations": [
+                      "$params:/m"
+                    ],
+                    "name": "$params.m named by pr.a.b.z",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
                       "/prs/0/a/b"
                     ],
                     "name": "pr.a.b.z",
@@ -22997,6 +23103,14 @@
                     "v": 2
                   }
                 ]
+              },
+              {
+                "locations": [
+                  "$params:/m"
+                ],
+                "name": "$params.m named by pr.a.b.z",
+                "outcome": "unusable",
+                "value": null
               },
               {
                 "locations": [
@@ -24961,6 +25075,16 @@
             "inputs": [
               {
                 "locations": [
+                  "/things/0/m"
+                ],
+                "name": "m",
+                "value": {
+                  "a": 1,
+                  "b": 2
+                }
+              },
+              {
+                "locations": [
                   "/things/0/ys/0"
                 ],
                 "name": "ys[]",
@@ -24969,16 +25093,6 @@
                     "key": "a"
                   }
                 ]
-              },
-              {
-                "locations": [
-                  "/things/0/m"
-                ],
-                "name": "m",
-                "value": {
-                  "a": 1,
-                  "b": 2
-                }
               }
             ],
             "passed": true,
@@ -25046,7 +25160,7 @@
                     "locations": [
                       "/things/0/ys/0"
                     ],
-                    "message": "m named by cfg.key is 2, and cfg.key is \"b\"",
+                    "message": "m named by cfg.key is 2",
                     "name": "item 1 of ys",
                     "value": {
                       "key": "b"
@@ -25065,6 +25179,17 @@
             "inputs": [
               {
                 "locations": [
+                  "/things/0/m"
+                ],
+                "name": "m",
+                "outcome": "usable",
+                "value": {
+                  "a": 1,
+                  "b": 2
+                }
+              },
+              {
+                "locations": [
                   "/things/0/ys/0"
                 ],
                 "name": "ys[]",
@@ -25074,20 +25199,9 @@
                     "key": "b"
                   }
                 ]
-              },
-              {
-                "locations": [
-                  "/things/0/m"
-                ],
-                "name": "m",
-                "outcome": "usable",
-                "value": {
-                  "a": 1,
-                  "b": 2
-                }
               }
             ],
-            "message": "",
+            "message": "item 1 of ys: m named by cfg.key is 2",
             "passed": false,
             "requirement": "s",
             "subject": {
@@ -25154,6 +25268,13 @@
             "inputs": [
               {
                 "locations": [
+                  "/things/0/obj/b"
+                ],
+                "name": "obj named by kp.x",
+                "value": 1
+              },
+              {
+                "locations": [
                   "/things/0/cfg/k/x"
                 ],
                 "name": "kp.x",
@@ -25162,13 +25283,6 @@
                   "name": "kp"
                 },
                 "value": "b"
-              },
-              {
-                "locations": [
-                  "/things/0/obj/b"
-                ],
-                "name": "obj named by kp.x",
-                "value": 1
               }
             ],
             "passed": true,
@@ -25215,6 +25329,14 @@
                 "inputs": [
                   {
                     "locations": [
+                      "/things/0/obj"
+                    ],
+                    "name": "obj named by kp.x",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
                       "/things/0/cfg/k"
                     ],
                     "name": "kp.x",
@@ -25223,14 +25345,6 @@
                       "id": null,
                       "name": "kp"
                     },
-                    "value": null
-                  },
-                  {
-                    "locations": [
-                      "/things/0/obj"
-                    ],
-                    "name": "obj named by kp.x",
-                    "outcome": "absent",
                     "value": null
                   }
                 ],
@@ -25245,6 +25359,14 @@
             "inputs": [
               {
                 "locations": [
+                  "/things/0/obj"
+                ],
+                "name": "obj named by kp.x",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
                   "/things/0/cfg/k"
                 ],
                 "name": "kp.x",
@@ -25253,14 +25375,6 @@
                   "id": null,
                   "name": "kp"
                 },
-                "value": null
-              },
-              {
-                "locations": [
-                  "/things/0/obj"
-                ],
-                "name": "obj named by kp.x",
-                "outcome": "absent",
                 "value": null
               }
             ],
@@ -25333,17 +25447,17 @@
             "inputs": [
               {
                 "locations": [
-                  "/artifacts/0/cfg/k"
-                ],
-                "name": "artifact.cfg.k",
-                "value": "b"
-              },
-              {
-                "locations": [
                   "/artifacts/0/ts/0/m/b"
                 ],
                 "name": "m named by artifact.cfg.k",
                 "value": 1
+              },
+              {
+                "locations": [
+                  "/artifacts/0/cfg/k"
+                ],
+                "name": "artifact.cfg.k",
+                "value": "b"
               }
             ],
             "passed": true,
@@ -25393,17 +25507,17 @@
                 "inputs": [
                   {
                     "locations": [
-                      "/artifacts/0"
+                      "/artifacts/0/ts/0/m"
                     ],
-                    "name": "artifact.cfg.k",
+                    "name": "m named by artifact.cfg.k",
                     "outcome": "absent",
                     "value": null
                   },
                   {
                     "locations": [
-                      "/artifacts/0/ts/0/m"
+                      "/artifacts/0"
                     ],
-                    "name": "m named by artifact.cfg.k",
+                    "name": "artifact.cfg.k",
                     "outcome": "absent",
                     "value": null
                   }
@@ -25419,17 +25533,17 @@
             "inputs": [
               {
                 "locations": [
-                  "/artifacts/0"
+                  "/artifacts/0/ts/0/m"
                 ],
-                "name": "artifact.cfg.k",
+                "name": "m named by artifact.cfg.k",
                 "outcome": "absent",
                 "value": null
               },
               {
                 "locations": [
-                  "/artifacts/0/ts/0/m"
+                  "/artifacts/0"
                 ],
-                "name": "m named by artifact.cfg.k",
+                "name": "artifact.cfg.k",
                 "outcome": "absent",
                 "value": null
               }

@@ -1,7 +1,7 @@
 use crate::numbers::{
-    Decimal, above_list_position, out_of_range, too_long, unusable_number, valid_pattern,
-    written_time,
+    Decimal, above_list_position, out_of_range, too_long, unusable_number, written_time,
 };
+use crate::patterns::valid_pattern;
 use crate::print::{
     increment, json_string, key_as_written, number_text, one_line, path_with_brackets, print_path,
     print_path_as_written,
@@ -1240,8 +1240,23 @@ pub(crate) const PICK_PLACE: &str =
 
 pub(crate) const THAT_OF: &str = "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line";
 
+fn index_in_words(path: &Path) -> bool {
+    let Some(Step::Index(_)) = path.steps.last() else {
+        return false;
+    };
+    let Some(place) = path.places.steps.0.get(path.steps.len() - 1) else {
+        return false;
+    };
+    match (place.range(), path.places.start.range()) {
+        (None, _) => true,
+        (Some(index), Some(start)) => index.start < start.start,
+        (Some(_), None) => false,
+    }
+}
+
 fn path_holds_of(path: &Path) -> bool {
     path.position.is_some()
+        || index_in_words(path)
         || path.steps.iter().any(|step| match step {
             Step::NamedBy(key) | Step::Brackets(key) => path_holds_of(key),
             _ => false,

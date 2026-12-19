@@ -285,6 +285,17 @@ fn read_input(name: String, read: &path::Read, key: bool) -> Value {
     })
 }
 
+fn source_keys(path: &Path) -> Vec<Path> {
+    let mut keys = path::step_refs(path);
+    keys.extend(path.steps.iter().filter_map(|step| match step {
+        Step::Field(key) | Step::Ref(key) if matches!(key.start, Start::Alias(_)) => {
+            Some((**key).clone())
+        }
+        _ => None,
+    }));
+    keys
+}
+
 fn from_reads(env: &Env, source: &Source, anc: &[Anc]) -> Vec<Value> {
     let (Source::Root { path, every, .. } | Source::Child { path, every, .. }) = source;
     let subject = match (source, anc.last()) {
@@ -292,7 +303,7 @@ fn from_reads(env: &Env, source: &Source, anc: &[Anc]) -> Vec<Value> {
         _ => input_root(env),
     };
     let ctx = context(env, subject, anc);
-    let keys: Vec<Value> = path::step_refs(path)
+    let keys: Vec<Value> = source_keys(path)
         .iter()
         .filter_map(|key| {
             let read = path::read(key, &ctx);
@@ -1412,7 +1423,7 @@ fn unread_ref_cause(env: &Env, source: &Source, anc: &[Anc]) -> Option<Cause> {
             (path, each_of.as_ref())
         }
     };
-    let first_bad_ref = path::step_refs(path).iter().find_map(|reference| {
+    let first_bad_ref = source_keys(path).iter().find_map(|reference| {
         let step = Step::Ref(Box::new(reference.clone()));
         path::resolve(&step, &ctx)
             .err()
@@ -1573,7 +1584,7 @@ fn ref_message(env: &Env, lowered: &Lowered, anc: &[Anc], cause: Cause) -> Optio
     let (Source::Root { path, each_of, .. } | Source::Child { path, each_of, .. }) =
         &lowered.source;
     let ctx = context(env, input_root(env), anc);
-    let mut refs: Vec<Path> = path::step_refs(path);
+    let mut refs: Vec<Path> = source_keys(path);
     refs.sort_by_key(crate::name::name);
     refs.dedup();
     let mut listed: Vec<(Path, &str)> = refs.into_iter().map(|r| (r, "text")).collect();

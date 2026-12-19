@@ -136,8 +136,19 @@ _m_key_pieces(subj, check, cause) := _once([c |
 	some i, step in p
 	not _null_stop_before(subj, p, i)
 	_m_key_state(subj, step) == cause
-	c := _m_clause("root", _m_key_name(step), cause, concat("", [_m_key_name_where(step, cause), " is ", _m_state_word(cause)]))
+	c := _m_clause("root", _m_key_name(step), cause, concat("", [_m_key_stated(subj, step, cause), " is ", _m_state_word(cause)]))
 ])
+
+_m_key_stated(subj, step, cause) := _fk_stop_text(step, stop.at) if {
+	cause == "null"
+	_field_step(step)
+	is_object(subj)
+	stop := _fk_stop(_fb(subj, step), step)
+} else := _fk_stop_text(_ns_field(step), stop.at) if {
+	cause == "null"
+	_name_path_step(step)
+	stop := _fk_stop(_ns_names, _ns_field(step))
+} else := _m_key_name_where(step, cause)
 
 _m_key_name_where(step, "null") := _m_key_name_where_null(step)
 
@@ -155,27 +166,25 @@ _null_stop_before(subj, p, i) if {
 _m_key_state(_, step) := _ref_state(step.ref) if _is_ref(step)
 
 _m_key_state(_, step) := "null" if {
-	is_object(step)
-	object.keys(step) == {"named_by"}
-	input["ergo/names"][step.named_by] == null
+	_name_step(step)
+	_ns_state(step) == "null"
 }
 
-_m_key_state(subj, step) := "null" if {
-	is_object(step)
-	is_object(subj)
-	_fb(subj, step)[_fk(step)] == null
+_m_key_state(_, step) := "absent" if {
+	_name_path_step(step)
+	_ns_state(step) == "absent"
 }
 
-_m_key_state(subj, step) := "absent" if {
-	is_object(step)
+_m_key_state(subj, step) := s if {
 	_field_step(step)
 	is_object(subj)
-	_fk_get(_fb(subj, step), step, _absent) == _absent
+	s := _fk_state(_fb(subj, step), step)
+	s in {"null", "absent"}
 }
 
 _m_key_name(step) := _ref_name(step.ref) if _is_ref(step)
 
-_m_key_name(step) := step.named_by if object.keys(step) == {"named_by"}
+_m_key_name(step) := _ns_text(step) if _name_step(step)
 
 _m_key_name(step) := _fk_text(step) if _field_step(step)
 
@@ -196,22 +205,34 @@ _m_key_fault_piece(_, step) := _m_isnt_piece(_ref_name(step.ref), v, "text", "un
 	not is_string(v)
 }
 
-_m_key_fault_piece(_, step) := _m_isnt_piece(step.named_by, v, "text", "unusable") if {
-	is_object(step)
-	object.keys(step) == {"named_by"}
-	is_string(step.named_by)
-	v := input["ergo/names"][step.named_by]
-	v != null
-	not is_string(v)
+_m_key_fault_piece(_, step) := _m_clause("root", _ns_text(step), "unusable", p[1]) if {
+	_name_step(step)
+	p := _m_fk_problem(_ns_names, _ns_field(step))
+	p[0] == "unusable"
 }
 
-_m_key_fault_piece(subj, step) := _m_isnt_piece(_fk_text(step), v, "text", "unusable") if {
-	is_object(step)
+_m_key_fault_piece(subj, step) := _m_clause("root", _fk_text(step), "unusable", p[1]) if {
 	_field_step(step)
 	is_object(subj)
-	v := _fb(subj, step)[_fk(step)]
-	v != null
-	not is_string(v)
+	p := _m_fk_problem(_fb(subj, step), step)
+	p[0] == "unusable"
+}
+
+_m_fk_problem(base, step) := ["unusable", _m_isnt(_s_key_text(_fk_base(step)), base, _m_holder(_fk(step)))] if {
+	startswith(step.named_by_field, _subject_key)
+	base != null
+	not _fk_takes(base, _fk(step))
+} else := ["absent", concat("", [_fk_text(step), " is missing"])] if {
+	_fk_state(base, step) == "absent"
+} else := ["null", concat("", [_fk_stop_text(step, stop.at), " is null"])] if {
+	stop := _fk_stop(base, step)
+	stop.value == null
+} else := ["null", concat("", [_fk_text(step), " is null"])] if {
+	_fk_state(base, step) == "null"
+} else := ["unusable", _m_isnt(_fk_stop_text(step, stop.at), stop.value, _m_holder(_fk_names_read(step)[stop.at]))] if {
+	stop := _fk_stop(base, step)
+} else := ["unusable", _m_isnt(_fk_text(step), _fk_get(base, step, null), "text")] if {
+	_fk_state(base, step) == "unusable"
 }
 
 _m_blocked(subj, check) := [c |
@@ -306,17 +327,15 @@ _m_step_key(_, step) := k if {
 }
 
 _m_step_key(_, step) := k if {
-	is_object(step)
-	object.keys(step) == {"named_by"}
-	is_string(step.named_by)
-	k := input["ergo/names"][step.named_by]
+	_name_step(step)
+	k := _ns_value(step)
 	is_string(k)
 }
 
 _m_step_key(subj, step) := k if {
-	is_object(step)
+	_field_step(step)
 	is_object(subj)
-	k := _fb(subj, step)[_fk(step)]
+	k := _fk_get(_fb(subj, step), step, null)
 	is_string(k)
 }
 

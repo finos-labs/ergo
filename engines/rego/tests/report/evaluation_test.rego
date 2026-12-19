@@ -212,3 +212,11 @@ test_a_key_a_whose_reads_from_the_root_is_unusable_when_it_isnt_text if {
 	check := {"op": "count", "path": ["tests"], "where": [{"op": "eq", "path": ["m", {"named_by_field": "k", "root": true}], "value": 1}]}
 	[i["ergo/outcome"] | some i in ergo._with_key_fields({}, check, [{"name": "k", "value": 3, "locations": ["/k"]}])] == ["unusable"]
 }
+
+test_a_parent_key_of_more_than_one_name_is_a_key_field_of_its_check if {
+	seg := {"named_by": "build", "steps": ["k"]}
+	ergo._key_fields({"op": "equals", "path": ["m", seg], "value": 1}) == [seg] with data.ergo_parent as {"build": "build"}
+	ergo._key_fields({"op": "equals", "path": ["m", seg], "value": 1}) == [] with data.ergo_parent as {}
+	ergo._key_fields({"op": "equals", "path": ["m", {"named_by": "build"}], "value": 1}) == [] with data.ergo_parent as {"build": "build"}
+	ergo._key_path_input({}, seg) == {"name": "build.k", "value": "a", "locations": []} with input as {"ergo/names": {"build": {"k": "a"}}}
+}

@@ -638,13 +638,13 @@ _root_list_state(subj, p, lists) := _any_read_state(subj, array.slice(shown, 0, 
 } else := _root_read_state(subj, p)
 
 _root_read_state(subj, p) := _worst_of(states) if {
-	states := {_key_state(v) |
+	states := {v |
 		some step in p
 		_field_step(step)
 		_from_root(step)
 		_fk_holds(_fb({}, step), step)
-		v := _fk_get(_fb({}, step), step, _absent)
-		not is_string(v)
+		v := _fk_state(_fb({}, step), step)
+		v != "value"
 	}
 	count(states) > 0
 } else := _root_keyed_state(resolved) if {
@@ -657,6 +657,15 @@ _root_read_state(subj, p) := _worst_of(states) if {
 	some step in p
 	_field_step(step)
 	_from_root(step)
+} else := _worst_of(states) if {
+	states := {s |
+		some step in p
+		_name_step(step)
+		step.named_by in object.keys(_ns_names)
+		s := _ns_state(step)
+		s != "value"
+	}
+	count(states) > 0
 } else := _ref_state([_ref_key_seg(seg) | some seg in p]) if {
 	_builtin(p)
 	some seg in p
@@ -677,13 +686,15 @@ _keyed_ref_seg(seg) if _bound_name_key(seg)
 
 _bound_name_key(seg) := v if {
 	_name_step(seg)
-	v := input["ergo/names"][seg.named_by]
+	v := _ns_value(seg)
 	is_string(v)
 }
 
-_root_key_seg(seg) := _fb({}, seg)[_fk(seg)] if {
+_root_key_seg(seg) := v if {
 	_field_step(seg)
 	_from_root(seg)
+	v := _fk_get(_fb({}, seg), seg, _absent)
+	v != _absent
 } else := _ref_key_seg(seg)
 
 _root_keyed_state(p) := _ref_state(p) if _builtin(p)
@@ -797,12 +808,12 @@ _for_keyed_path(_, p) if _alias_start(p)
 
 _for_keyed_path(at, _) if at[count(at) - 1] in _tally_forms
 
-_for_root_key(step) := [_root_marker, _fk(step)] if {
+_for_root_key(step) := array.concat([_root_marker], _fk_names_read(step)) if {
 	_field_step(step)
 	step.root == true
 }
 
-_for_root_key(step) := [concat("", ["$", step.named_by])] if {
+_for_root_key(step) := _alias_key_path(step) if {
 	_name_step(step)
 	not startswith(step.named_by, "$")
 }
@@ -963,7 +974,7 @@ _keyed_read_before(step) if {
 
 _keyed_read_before(step) if {
 	_name_step(step)
-	is_string(object.get(object.get(input, "ergo/names", {}), step.named_by, null))
+	is_string(_ns_value(step))
 }
 
 _keyed_plain_end(p) := min({i | some i, step in p; i > 0; not is_string(step)})

@@ -996,7 +996,6 @@ fn message_of(sentence: &str, subject: &Value, params: &Value) -> String {
 }
 
 #[test]
-#[ignore = "sentence.path.dynamic.field: a key of more than one name from an alias or a field is written wrong until #1074 PR B reads it"]
 fn a_key_of_two_names_whose_first_name_cant_take_a_key_says_that_name_and_not_the_check() {
     assert_eq!(
         message_of(
@@ -1042,4 +1041,148 @@ fn a_params_list_whose_items_are_missing_is_not_said_first_by_a_count() {
         )
     };
     assert!(!super::missing_ref(&listed));
+}
+
+#[test]
+fn a_value_message_says_a_key_of_more_than_one_name_right_after_the_path_that_reads_it() {
+    let subject = json!({"m": {"a": 1}, "k": {"z": "a"}, "n": 2, "ns": [1, 2]});
+    assert_eq!(
+        message_of("m named by k.z is 2", &subject, &json!({})),
+        "m named by k.z is 1, and k.z is \"a\""
+    );
+    assert_eq!(
+        message_of("m named by k.z is n", &subject, &json!({})),
+        "m named by k.z is 1, and k.z is \"a\", and n is 2"
+    );
+    assert_eq!(
+        message_of("n is m named by k.z", &subject, &json!({})),
+        "n is 2, and m named by k.z is 1, and k.z is \"a\""
+    );
+    assert_eq!(
+        message_of("sum of ns is m named by k.z", &subject, &json!({})),
+        "sum of ns is 3, and m named by k.z is 1, and k.z is \"a\""
+    );
+    assert_eq!(
+        message_of(
+            "m named by n is 2",
+            &json!({"m": {"a": 1}, "n": "a"}),
+            &json!({})
+        ),
+        "m named by n is 1"
+    );
+}
+
+#[test]
+fn a_value_message_leaves_out_a_key_of_one_name_read_from_the_candidate_of_a_from_line() {
+    let tree = ergo_policy_sentences::parse_check("m named by k is 2").unwrap();
+    let check =
+        crate::lower::lower_assertion(&tree.assertions[0], &crate::lower::Scope::new().rooted())
+            .unwrap();
+    let subject = json!({"m": {"a": 1}, "k": "a"});
+    let ctx = crate::path::Ctx {
+        label: None,
+        item_by_item: false,
+        subject: crate::path::Located {
+            value: &subject,
+            location: crate::path::Location::input_root(),
+        },
+        input: &subject,
+        params: None,
+        aliases: std::collections::BTreeMap::from([(
+            crate::path::OUTER.to_string(),
+            crate::path::Located {
+                value: &subject,
+                location: crate::path::Location::input_root(),
+            },
+        )]),
+    };
+    let verdict = crate::ops::run(&check, &ctx);
+    assert_eq!(
+        super::said_text(&super::said(&check, &ctx, &verdict)),
+        "m named by k is 1"
+    );
+}
+
+#[test]
+fn a_value_message_leaves_out_a_key_of_more_than_one_name_read_through_a_for_alias() {
+    let tree = ergo_policy_sentences::parse_check("m named by f.key.z is 1").unwrap();
+    let check = crate::lower::lower_assertion(
+        &tree.assertions[0],
+        &crate::lower::Scope::new().with_for_alias("f"),
+    )
+    .unwrap();
+    let subject = json!({"m": {"b": 2}});
+    let item = json!({"key": {"z": "b"}});
+    let ctx = crate::path::Ctx {
+        label: None,
+        item_by_item: false,
+        subject: crate::path::Located {
+            value: &subject,
+            location: crate::path::Location::input_root(),
+        },
+        input: &subject,
+        params: None,
+        aliases: std::collections::BTreeMap::from([(
+            "f".to_string(),
+            crate::path::Located {
+                value: &item,
+                location: crate::path::Location::input_root().key("f"),
+            },
+        )]),
+    };
+    let verdict = crate::ops::run(&check, &ctx);
+    assert_eq!(
+        super::said_text(&super::said(&check, &ctx, &verdict)),
+        "m named by f.key.z is 2"
+    );
+}
+
+#[test]
+fn a_key_of_more_than_one_name_that_stops_at_a_null_says_the_name_that_is_null() {
+    let crate::ops::Check::Present(present) = lowered("m named by k.z exists") else {
+        panic!("not a present check");
+    };
+    let root = |subject: &Value| {
+        let ctx = crate::path::Ctx {
+            label: None,
+            item_by_item: false,
+            subject: crate::path::Located {
+                value: subject,
+                location: crate::path::Location::input_root(),
+            },
+            input: subject,
+            params: None,
+            aliases: std::collections::BTreeMap::new(),
+        };
+        super::root_text(&present.path, &ctx, crate::cause::Cause::Null)
+    };
+    assert_eq!(root(&json!({"m": {"a": 1}, "k": null})), "k is null");
+    assert_eq!(
+        root(&json!({"m": {"a": 1}, "k": {"z": null}})),
+        "k.z is null"
+    );
+}
+
+#[test]
+fn a_value_message_says_a_key_of_more_than_one_name_after_the_list_a_phrase_reads_through_it() {
+    assert_eq!(
+        message_of(
+            "x is in $params.m named by k.z",
+            &json!({"x": 1, "k": {"z": "b"}}),
+            &json!({"m": {"b": [2]}})
+        ),
+        "x is 1, and $params.m named by k.z is [2], and k.z is \"b\""
+    );
+}
+
+#[test]
+fn an_exists_message_leaves_out_a_key_of_more_than_one_name_as_it_does_a_key_of_one_name() {
+    assert_eq!(
+        message_of(
+            "$params.m named by k.z exists",
+            &json!({"k": {"z": "x"}}),
+            &json!({"m": {}})
+        ),
+        "$params.m named by k.z is missing"
+    );
 }

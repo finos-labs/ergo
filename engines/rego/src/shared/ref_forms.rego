@@ -29,11 +29,12 @@ _step_key(seg) := _key(seg) if {
 	not _is_ref(seg)
 	not _name_step(seg)
 	not _field_step(seg)
+	not _name_path_step(seg)
 }
 
 _step_key(seg) := v if {
 	_name_step(seg)
-	v := input["ergo/names"][seg.named_by]
+	v := _fk_get(object.get(input, "ergo/names", {}), _ns_field(seg), null)
 	is_string(v)
 }
 
@@ -43,11 +44,53 @@ _name_step(seg) if {
 	is_string(seg.named_by)
 }
 
+_name_step(seg) if _name_path_step(seg)
+
+_ns_field(seg) := {"named_by_field": seg.named_by, "steps": seg.steps} if _name_path_step(seg)
+
+else := {"named_by_field": seg.named_by}
+
+_ns_text(seg) := _worded_name(array.concat([seg.named_by], object.get(seg, "steps", [])))
+
+_name_path_step(seg) if {
+	is_object(seg)
+	object.keys(seg) == {"named_by", "steps"}
+	is_string(seg.named_by)
+	is_array(seg.steps)
+}
+
+_name_key_path(seg) := array.concat([concat("", ["$", seg.named_by])], seg.steps)
+
 _field_step(seg) if {
 	is_object(seg)
 	object.keys(seg) in {{"named_by_field"}, {"named_by_field", "root"}}
 	is_string(seg.named_by_field)
 }
+
+_field_step(seg) if {
+	is_object(seg)
+	object.keys(seg) in {{"named_by_field", "steps"}, {"named_by_field", "steps", "root"}}
+	is_string(seg.named_by_field)
+	is_array(seg.steps)
+}
+
+_field_step(seg) if {
+	is_object(seg)
+	object.keys(seg) == {"named_by_field", "steps", "root", "part"}
+	is_string(seg.named_by_field)
+	is_array(seg.steps)
+	is_array(seg.part)
+}
+
+_fk_steps(seg) := object.get(seg, "steps", [])
+
+_fk_said(seg) := _fk_text(seg) if _fk_steps(seg) != []
+
+else := _fk(seg)
+
+_fk_names(seg) := array.concat([_fk_base(seg), _fk(seg)], _fk_steps(seg)) if startswith(seg.named_by_field, _subject_key)
+
+else := array.concat([_fk(seg)], _fk_steps(seg))
 
 _has_field_step(path) if {
 	is_array(path)
@@ -84,7 +127,11 @@ else := seg.named_by_field
 
 _fk_base(seg) := split(seg.named_by_field, _subject_key)[1]
 
-_fk_text(seg) := concat("", ["item ", format_int(_fk(seg) + 1, 10), " of ", _s_key_text(_fk_base(seg))]) if {
+_fk_text(seg) := _fk_part_text(seg, count(_fk_names_read(seg))) if is_array(object.get(seg, "part", null))
+
+else := _worded_name(_fk_names(seg)) if _fk_steps(seg) != []
+
+else := concat("", ["item ", format_int(_fk(seg) + 1, 10), " of ", _s_key_text(_fk_base(seg))]) if {
 	startswith(seg.named_by_field, _subject_key)
 	is_number(_fk(seg))
 } else := concat(".", [_s_key_text(_fk_base(seg)), _s_key_text(_fk(seg))]) if startswith(seg.named_by_field, _subject_key)
@@ -101,9 +148,50 @@ _fk_holds(base, seg) if {
 	is_number(_fk(seg))
 }
 
-_fk_get(base, seg, d) := base[_fk(seg)] if _fk_holds(base, seg)
+_fk_get(base, seg, d) := base[_fk(seg)] if {
+	_fk_holds(base, seg)
+	_fk_steps(seg) == []
+} else := v if {
+	_fk_holds(base, seg)
+	v := _fk_walked(base, _fk_names_read(seg))
+} else := d
 
-else := d
+_fk_names_read(seg) := array.concat([_fk(seg)], _fk_steps(seg))
+
+_fk_walked(base, names) := _fk_at(base, names, null) if {
+	every i, k in names {
+		_fk_takes(_fk_at(base, array.slice(names, 0, i), null), k)
+	}
+	_fk_has(_fk_at(base, array.slice(names, 0, count(names) - 1), null), names[count(names) - 1])
+}
+
+_fk_at(base, names, d) := object.get({"v": base}, array.concat(["v"], names), d)
+
+_fk_has(x, k) if {
+	is_object(x)
+	k in object.keys(x)
+}
+
+_fk_has(x, k) if {
+	is_array(x)
+	k < count(x)
+}
+
+_fk_stop_text(seg, at) := _fk_part_text(seg, at) if is_array(object.get(seg, "part", null))
+
+else := _worded_name(array.slice(_fk_names(seg), 0, (count(_fk_names(seg)) - count(_fk_names_read(seg))) + at))
+
+_fk_part_text(seg, at) := _worded_name(array.concat([m.alias], array.slice(_fk_names_read(seg), m.n, at))) if m := json.unmarshal(substring(seg.part[0], 1, -1))
+
+_fk_takes(x, k) if {
+	is_object(x)
+	is_string(k)
+}
+
+_fk_takes(x, k) if {
+	is_array(x)
+	is_number(k)
+}
 
 _from_root(seg) if seg.root == true
 

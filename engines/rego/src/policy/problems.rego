@@ -428,7 +428,7 @@ _assertion_children(node, names) := array.concat([[node.check, ["check"], "asser
 	is_array(node.whose)
 }
 
-_assertion_check_children(node, names) := [[c, ["checks", i], "assertion", (names | _for_item_names(node.items, count(node.items)))] | some i, c in node.checks]
+_assertion_check_children(node, names) := [[c, ["checks", i], "assertion", (names | _for_item_names(array.concat(node.items, [l | l := node.later]), count(node.items) + count([1 | node.later])))] | some i, c in node.checks]
 
 _assertion_whose_children(node, names) := [[c, ["items", i, "whose", j], "assertion", (names | _for_item_names(node.items, i))] | some i, item in node.items; some j, c in item.whose]
 
@@ -517,6 +517,7 @@ _wording_problem(node) := (({"invalid description" |
 }
 
 _op_fields := object.union(_required_fields, {
+	"for": {"items", "checks", "assertions", "later"},
 	"compare": {"left", "right", "cmp", "within", "ignoring"},
 	"in": {"path", "values", "ignoring"},
 	"not_in": {"path", "values", "ignoring"},
@@ -579,7 +580,7 @@ _written_patterns(v) if {
 	}
 }
 
-_written_pattern(p) if _valid_pattern(_written(p))
+_written_pattern(p) if _re2_pattern(_written(p))
 
 _nested_wrapper_problem(node) := {concat("", [_wrapper(x), " inside ", f]) |
 	node.op in _leaf_ops
@@ -640,7 +641,7 @@ _known_ref(r) if {
 _valid_patterns(v) if {
 	_value_list(v)
 	every p in v {
-		_valid_pattern(p)
+		_re2_pattern(p)
 	}
 }
 
@@ -731,11 +732,6 @@ _node_param_broken(node) if {
 	_is_ref(node.patterns)
 	v := _arg(node.patterns)
 	not _valid_patterns(v)
-}
-
-_valid_pattern(p) if {
-	is_string(p)
-	regex.is_valid(p)
 }
 
 default _op_passed(_, _) := false

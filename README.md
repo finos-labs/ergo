@@ -274,7 +274,7 @@ An example keeps only the lines it is about. The `missing` lines say that no exa
 
 ## Going further
 
-Install an engine and run the policy: [Ergo with OPA](OPA.md) or [Ergo CLI](CLI.md). The [reference](REFERENCE.md) covers every field, operator and cause, including the ones this example doesn't use.
+Install an engine and run the policy: [Ergo with OPA](OPA.md) or [Ergo CLI](CLI.md). The [reference](REFERENCE.md) covers every field, operator and cause, including the ones this example doesn't use, and [Writing policies well](PRACTICES.md) gives advice on how to write them, starting from examples.
 
 ## Contributing
 
@@ -288,7 +288,7 @@ The code, the spec (`spec/semantics.md`, `spec/syntax.md`, both JSON Schemas and
 
 The documentation is distributed under the [Creative Commons Attribution 4.0 International license](LICENSE-docs). That means:
 
-* the Markdown pages at the root (`README.md`, `REFERENCE.md`, `OPA.md`, `CLI.md`, `GLOSSARY.md`, `CONTRIBUTING.md`) and every `CHANGELOG.md`,
+* the Markdown pages at the root (`README.md`, `REFERENCE.md`, `PRACTICES.md`, `OPA.md`, `CLI.md`, `GLOSSARY.md`, `CONTRIBUTING.md`) and every `CHANGELOG.md`,
 * the `README.md` files inside folders,
 * the content of the site, under `site/`, but not its layouts, assets or scripts.
 

@@ -4,7 +4,7 @@ title = "Ergo"
 disableKinds = ["taxonomy", "term", "rss"]
 
 [params]
-  description = "Ergo is an open source language for writing explainable policies. Instead of a binary result, every decision returns an audit report of what was checked, and why it passed or failed."
+  description = "Ergo is an open source language for writing explainable policies. Instead of a binary result, every decision returns a compliance report of what was checked, and why it passed or failed."
   repo = "https://github.com/finos-labs/ergo"
   googleAnalytics = "G-YNQZYNWD0Q"
   fork = "https://github.com/finos-labs/ergo/fork"
@@ -52,3 +52,12 @@ disableKinds = ["taxonomy", "term", "rss"]
   [[module.mounts]]
     source = "prepared/examples"
     target = "assets/examples"
+
+[mediaTypes."text/plain"]
+  suffixes = ["txt"]
+
+[outputFormats.SecurityTxt]
+  mediaType = "text/plain"
+  baseName = "security"
+  isPlainText = true
+  notAlternative = true

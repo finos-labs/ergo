@@ -80,3 +80,9 @@ test_a_key_of_several_names_prints_whole_after_named_by if {
 	ergo._steps_name(["obj", {"ref": ["$$input", "a", "b", "c"]}]) == "obj named by $input.a.b.c"
 	ergo._steps_name(["x", {"ref": ["$$params", "k", 0]}]) == "x named by item 1 of $params.k"
 }
+
+test_a_key_read_from_an_alias_that_ends_with_a_position_is_named_in_the_word_form if {
+	ergo._input_name(["$$params", "m", {"named_by": "x", "steps": ["ks", 0]}]) == "$params.m named by item 1 of x.ks"
+	ergo._input_name(["$$params", "m", {"named_by": "x", "steps": ["ks", 1, "z"]}]) == "$params.m named by x.ks[1].z"
+	ergo._input_name(["$$params", "m", {"named_by": "x", "steps": ["k"]}]) == "$params.m named by x.k"
+}

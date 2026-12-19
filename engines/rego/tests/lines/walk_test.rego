@@ -428,3 +428,10 @@ test_a_field_in_front_of_the_list_read_from_the_for_alias_lists_no_entry_because
 test_an_item_that_carries_an_alias_location_is_located_there_and_not_from_the_trail if {
 	ergo._walk_at({"trail": [{"a": "$input.xs", "c": ["xs"], "v": []}]}, {"c": ["xs", 0, "v"], "v": 1, "alias_at": "$input.ys[0].v"}) == "$input.ys[0].v"
 }
+
+test_a_walk_lists_a_key_from_a_parent_on_its_right_side if {
+	right := [ergo._p_marker("", -1, null, true), "m", {"named_by": "build", "steps": ["k"]}]
+	ins := ergo._field_named_inputs({"m": {"a": 1}}, [right]) with data.ergo_parent as {"build": {"k": "a"}} with input as {"ergo/names": {"build": {"k": "a"}}}
+	[i.name | some i in ins] == ["build.k"]
+	[i.value | some i in ins] == ["a"]
+}
