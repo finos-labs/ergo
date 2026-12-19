@@ -936,8 +936,6 @@ pub fn message(check: &Check, ctx: &Ctx, verdict: &Verdict) -> String {
     said_text(&said(check, ctx, verdict))
 }
 
-/// The pieces [`message`] joins with `; `: the text of each group of what
-/// `check` says.
 pub(super) fn message_pieces(check: &Check, ctx: &Ctx, verdict: &Verdict) -> Vec<String> {
     said(check, ctx, verdict)
         .iter()
@@ -1837,7 +1835,6 @@ pub fn root_text(path: &Path, ctx: &Ctx, cause: Cause) -> String {
     root_text_pieces(path, ctx, cause).join("; ")
 }
 
-/// What [`root_text`] says, as the pieces its text joins with `; `.
 fn root_text_pieces(path: &Path, ctx: &Ctx, cause: Cause) -> Vec<String> {
     for at in 0..path.steps.len() {
         let step = &path.steps[at];
@@ -1905,7 +1902,6 @@ pub(super) fn root_kind_flaw(check: &Check, root: &Path, ctx: &Ctx) -> Option<(C
     root_kind_flaw_pieces(check, root, ctx).map(|(cause, pieces)| (cause, pieces.join("; ")))
 }
 
-/// What [`root_kind_flaw`] says, as the pieces its text joins with `; `.
 pub(super) fn root_kind_flaw_pieces(
     check: &Check,
     root: &Path,

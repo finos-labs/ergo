@@ -355,7 +355,6 @@ pub(crate) fn text_fault(check: &super::Check, path: &Path, ctx: &Ctx) -> Option
     text_walk(check, path, ctx).and_then(|walk| walk.cause.map(|cause| (cause, walk.text)))
 }
 
-/// What [`text_fault`] says, as the pieces its text joins with `; `.
 pub(crate) fn text_fault_pieces(
     check: &super::Check,
     path: &Path,
@@ -1498,7 +1497,6 @@ pub(super) fn walked_root_fault(
     walked_root_fault_pieces(check, path, ctx).map(|(cause, pieces)| (cause, pieces.join("; ")))
 }
 
-/// What [`walked_root_fault`] says, as the pieces its text joins with `; `.
 pub(super) fn walked_root_fault_pieces(
     check: &super::Check,
     path: &Path,

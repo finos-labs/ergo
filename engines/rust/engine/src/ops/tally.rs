@@ -1768,8 +1768,6 @@ pub fn derived_operands(derived: &Derived) -> (Vec<&Path>, Vec<&Path>, Vec<(&Pat
     (plain, counted, elapsed)
 }
 
-/// What a `count of` says about each list it walks at `path` that it can't
-/// count, as the cause and the pieces its text joins with `; `.
 pub(super) fn counted_fault_pieces(
     tally: &Tally,
     path: &Path,
