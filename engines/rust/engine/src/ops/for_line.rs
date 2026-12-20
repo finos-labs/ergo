@@ -5012,6 +5012,7 @@ fn sums_root(check: &Check, root: &Path) -> bool {
 }
 
 fn counted_root_term_faults(tally: &Tally, root: &Path, ctx: &Ctx) -> Vec<(Cause, Vec<String>)> {
+    let mut said: Vec<String> = Vec::new();
     super::tally::counted_on(tally, root)
         .into_iter()
         .filter_map(|counted| {
@@ -5028,6 +5029,14 @@ fn counted_root_term_faults(tally: &Tally, root: &Path, ctx: &Ctx) -> Vec<(Cause
             } else {
                 None
             }
+        })
+        .filter_map(|(cause, pieces)| {
+            let fresh: Vec<String> = pieces
+                .into_iter()
+                .filter(|piece| !said.contains(piece))
+                .collect();
+            said.extend(fresh.iter().cloned());
+            (!fresh.is_empty()).then_some((cause, fresh))
         })
         .collect()
 }
