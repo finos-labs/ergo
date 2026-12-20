@@ -6871,6 +6871,25 @@ fn a_field_beside_a_list_that_a_count_or_sum_cannot_walk_is_said_before_any_item
 }
 
 #[test]
+fn a_value_inside_a_list_along_a_field_whose_count_or_sum_that_reads_the_line_alias_is_not_said_before_any_item()
+ {
+    for kind in ["count", "sum"] {
+        let sentence = format!("{kind} of zv.k that is at least x.n is at most x.n");
+        for zv in [
+            json!([{"k": ["z"]}, {"k": [1]}]),
+            json!([{"k": [null]}, {"k": [1]}]),
+            json!([{"k": null}, {"k": 1}]),
+        ] {
+            assert_eq!(
+                root_faults_before_any_item(&sentence, json!({"xs": [], "zv": zv})),
+                vec![],
+                "{sentence} {zv}"
+            );
+        }
+    }
+}
+
+#[test]
 fn the_part_before_a_named_by_key_that_is_the_line_alias_is_not_a_root_read_before_any_item() {
     for sentence in [
         "count of zw whose k is in $params.m named by x is at most x.n",
