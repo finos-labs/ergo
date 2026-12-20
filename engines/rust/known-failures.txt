@@ -281,7 +281,6 @@ for / a second for list whose whose reads a root through the first alias that ca
 for / a sentence under two for lines that reads a list from the params after is in, with no list / lists the missing list in the assertion entry beside the items that fail on their own
 for / a some walk on a for line whose whose reads $input / lists the alias first, then what the whose reads
 for / a sum of a key of the params, with params as a list / fails as unusable and names the params and what they are
-for / a sum's that which reads the line's alias, over a list of values or the members of an object it can't all add up, in a sentence under a for line over an empty list with if any, passes / passes when a value is text or null, since no item of the line runs the that and the values it would keep are never added
 for / a walk on a for line whose assertion reads $input and whose whose reads the alias / lists the alias first, then $input
 for / a walk on a for line whose whose reads $input after the item's alias / lists the alias first, then what the whose reads
 for / a walk over the second item of a for line whose whose reads $input / lists the alias first in the inputs of each second item

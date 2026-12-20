@@ -5005,10 +5005,14 @@ fn counts_root(check: &Check, root: &Path) -> bool {
         .any(|counted| counted.path == *root)
 }
 
-fn sums_root(check: &Check, root: &Path) -> bool {
-    counted_terms(check)
-        .iter()
-        .any(|counted| counted.path == *root && counted.adds_its_list())
+fn sums_root(check: &Check, root: &Path, ctx: &Ctx) -> bool {
+    counted_terms(check).iter().any(|counted| {
+        counted.path == *root
+            && counted.adds_its_list()
+            && !super::tally::all_whose(counted)
+                .into_iter()
+                .any(|that| reads_unbound_alias(that, ctx))
+    })
 }
 
 fn summed_root_faults(root: &Path, ctx: &Ctx) -> Vec<(Cause, String)> {
@@ -5385,7 +5389,7 @@ fn sentence_root_faults(forms: &[(Check, bool)], ctx: &Ctx) -> Vec<(Cause, Vec<S
                     found.push((cause, vec![text]));
                     continue;
                 }
-                let summed = if sums_root(check, root) {
+                let summed = if sums_root(check, root, ctx) {
                     summed_root_faults(root, ctx)
                 } else {
                     Vec::new()
