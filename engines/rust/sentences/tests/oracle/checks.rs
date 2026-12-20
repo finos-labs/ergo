@@ -848,6 +848,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "sum of zn that exists is at most x.n",
+        "sum of zn that exists is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "sum of member of zo that exists is at most 5",
+        "sum of member of zo that exists is at most 5",
+        &[],
+        &[],
+    ),
+    (
         "sum of mm named by $params.key.k that is at least 1 is at most x.n",
         "sum of mm named by $params.key.k that is at least 1 is at most x.n",
         &[],
