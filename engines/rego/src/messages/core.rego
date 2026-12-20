@@ -256,6 +256,23 @@ _message(check, subj, cause) := _m_said_text(_message_said(check, subj, cause))
 
 _m_said_text(said) := concat("; ", [_m_pieces_text(ps) | some ps in said])
 
+_m_said_parts(said) := [x | some ps in said; some p in ps; some x in _m_piece_parts(p)]
+
+_m_piece_parts(p) := [p] if is_string(p)
+
+else := [p.text] if is_object(p)
+
+else := [x | some c in _m_clauses_shown(p); some x in _m_clause_parts(c)]
+
+_m_clause_parts(c) := [x | some u in _m_clause_units([c]); some x in _m_unit_parts(u.clause)] if {
+	c.kind == "item"
+	c.said != []
+} else := _m_clause_lines(c)
+
+_m_unit_parts(c) := array.concat([concat(": ", [c.name, c.said[0].text])], [s.text | some s in array.slice(c.said, 1, count(c.said))]) if c.said != []
+
+else := [c.text]
+
 _message_said(check, subj, cause) := [[p] | some p in ps] if {
 	cause in _value_fault_causes
 	ps := _m_null_key_parts(subj, check)

@@ -281,9 +281,9 @@ _for_own_texts(item, e, names) := [t |
 	own := read[0]
 	own in _failed_read_states
 	subj := object.get(names, "ergo/subject", null)
-	roots := {piece | some r in array.concat(array.concat(_for_root_why(c, _m_undecided(own), subj), _m_keyed_off(subj, c, own)), _m_cond_root_texts(subj, c)); some piece in split(r, "; ")} with input as {"ergo/names": names}
-	said := _m_whose_said_in(item, names, read[1], fe.iv, own) with input as {"ergo/names": names}
-	parts := [y | some z in split(said, "; "); some y in split(z, ", and "); not y in roots; not regex.match(`^and [0-9]+ more$`, y)]
+	roots := {r | some r in array.concat(array.concat(_for_root_why(c, _m_undecided(own), subj), _m_keyed_off(subj, c, own)), _m_cond_root_texts(subj, c))} with input as {"ergo/names": names}
+	said := _m_said_parts(_m_whose_said_of(item, names, read[1], fe.iv, own)) with input as {"ergo/names": names}
+	parts := [y | some y in said; not y in roots; not regex.match(`^and [0-9]+ more$`, y)]
 	parts != []
 	t := _m_aliased(concat(", and ", parts))
 ]
