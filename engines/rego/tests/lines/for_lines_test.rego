@@ -49,6 +49,20 @@ test_an_item_of_the_second_list_keeps_that_a_member_walk_wanted_an_object if {
 	not ergo._for_unchecked_item(check, object.union(f, {"msg": "a list"})).wants
 }
 
+test_a_failed_item_of_a_for_line_is_read_from_its_path_or_its_alias if {
+	check := {"items": [{"as": "r", "path": ["rs"]}, {"as": "y", "path": ["$r", "s"]}]}
+	ergo._for_read_name(check, ["rs", 2]) == "rs[2]"
+	ergo._for_read_name(check, ["$r", "s", 0]) == "r.s[0]"
+}
+
+test_a_failed_item_of_a_for_line_keeps_its_steps_since_its_path_becomes_a_name if {
+	check := {"items": [{"as": "r", "path": ["rs"]}, {"as": "y", "path": ["$r", "s"]}]}
+	base := ergo._for_failed_base(check, {"path": ["rs", 2], "item": ["rs", 2], "cause": "value", "value": {}, "lines": [], "at": "/rs/2"})
+	base.path == "item 3 of rs"
+	object.get(base, "ergo/steps", null) == ["rs", 2]
+	object.get(ergo._for_unchecked_item(check, {"path": ["$r", "s", 0], "item": ["$r", "s", 0], "cause": "value", "value": {}, "at": "/rs/0/s/0"}), "ergo/steps", null) == ["$r", "s", 0]
+}
+
 _second_list_outcome(line, subj) := object.get([i | some i in ergo._for_inputs(check, subj, {}, check.items[0], ergo._for_walk(check.items[0], subj, {})); startswith(i.name, "x.ys")][0], "ergo/outcome", "usable") if {
 	check := ergo._s_written_check({"for": line, "assert": "y is 1"})
 }

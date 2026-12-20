@@ -1405,6 +1405,10 @@ _for_item_name(check, p) := _input_name(array.concat([substring(p[0], 1, -1)], a
 
 else := _failed_name(p, _for_dotted(check))
 
+_for_read_name(check, p) := _steps_name(array.concat([substring(p[0], 1, -1)], array.slice(p, 1, count(p)))) if p[0] in _for_alias_marks(check)
+
+else := _failed_read_name(p, _for_dotted(check))
+
 _m_for_item_name(check, p) := _for_item_name(check, p) if p[0] in _for_alias_marks(check)
 
 _m_for_item_name(check, p) := _m_item_name(p, _for_dotted(check)) if not p[0] in _for_alias_marks(check)
@@ -1463,6 +1467,7 @@ _for_failed_base(check, f) := {
 	"locations": _fail_locations(f),
 	"said": _m_for_item_name(check, f.item),
 	"bare": _m_rest_named(_m_for_item_name(check, f.item), f),
+	"ergo/steps": f.path,
 }
 
 _for_failed_flags(f) := object.union(object.union(object.union(object.union({"msg": f.why | "why" in object.keys(f)}, {"raw": f.raw | "raw" in object.keys(f)}), {"hoisted": true | object.get(f, "hoisted", false) == true}), object.union({"whose_of": f.whose_of | "whose_of" in object.keys(f)}, object.union({"ergo/looked": f.looked | "looked" in object.keys(f)}, {"ergo/then": f.then | "then" in object.keys(f)}))), object.union(object.union(_fail_levels(f), {"ergo/sorted": f.sorted | "sorted" in object.keys(f)}), object.union({"wants": f.msg | object.get(f, "msg", "") == "an object"}, {"ergo/why_roots": f.why_roots | "why_roots" in object.keys(f)})))
@@ -1480,7 +1485,7 @@ _for_unchecked(check, inner) := {"failed_items": [_for_unchecked_item(check, f) 
 	f.path == p
 ]} if inner != []
 
-_for_unchecked_item(check, f) := object.union({"path": _for_item_name(check, f.path), "item": _for_item_name(check, f.item), "cause": f.cause, "value": f.value, "locations": _fail_locations(f), "msg": _m_rest_named(_m_for_item_name(check, f.path), f), "text": _m_inner_text(check, f), "free": _m_inner_free(f)}, object.union({"ergo/sorted": f.sorted | "sorted" in object.keys(f)}, {"wants": f.msg | object.get(f, "msg", "") == "an object"}))
+_for_unchecked_item(check, f) := object.union({"path": _for_item_name(check, f.path), "item": _for_item_name(check, f.item), "cause": f.cause, "value": f.value, "locations": _fail_locations(f), "msg": _m_rest_named(_m_for_item_name(check, f.path), f), "text": _m_inner_text(check, f), "free": _m_inner_free(f), "ergo/steps": f.path}, object.union({"ergo/sorted": f.sorted | "sorted" in object.keys(f)}, {"wants": f.msg | object.get(f, "msg", "") == "an object"}))
 
 _for_inputs(check, subj, names, item, w) := _merged_inputs([_for_input_of(t) | some t in ((_for_input_pairs(check, subj, names, item, w) | _for_listed_pairs(check, subj)) | _for_whose_pairs(check, subj))])
 

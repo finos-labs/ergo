@@ -75,15 +75,16 @@ _key_said_in_item(row, k) if contains(row.message, concat("", [": ", k]))
 _for_failures_of(row, at, where, t, ks) := array.concat(
 	array.concat(
 		asserted,
-		_nested_items([p | some kind in ["list", "item"]; some e in _for_row_breaks(row, t, at, where); _leveled_kind(e) == kind; not _for_said_under(e, asserted); some p in _for_key_pruned(e, ks)]),
+		_nested_items([p | some kind in ["list", "item"]; some e in _for_row_breaks(row, t, at, where, asserted); _leveled_kind(e) == kind; some p in _for_key_pruned(e, ks)]),
 	),
 	_key_list_parts(row, at),
 ) if asserted := [e | some i, a in where.check.assertions; e := _for_assertion_entry(row, at, where, t, i, a)]
 
-_for_said_under(e, asserted) if {
-	e.kind == "list"
+_for_said_under(w, asserted) if {
+	w[0] == "list"
+	w[4] != []
 	said := {concat(": ", [x.name, x.message]) | some a in asserted; some x in a.failures; x.message != ""}
-	every m in split(e.message, "; ") {
+	every m in w[4] {
 		m in said
 	}
 }
@@ -127,8 +128,8 @@ _leveled_kind(e) := "item" if _has_levels(e)
 
 else := e.kind
 
-_for_row_breaks(row, t, at, where) := array.concat(
-	[_entry(w[0], w[1], _for_entry_cause(w[3], row.cause), [i | some i in _with_outcomes(row.inputs); _list_read_of(i.name, w[1])], [], w[2]) | some w in t.walk],
+_for_row_breaks(row, t, at, where, asserted) := array.concat(
+	[_entry(w[0], w[1], _for_entry_cause(w[3], row.cause), [i | some i in _with_outcomes(row.inputs); _list_read_of(i.name, w[1])], [], w[2]) | some w in t.walk; not _for_said_under(w, asserted)],
 	[object.union(e, {"cause": _for_entry_cause(object.get(t, ["own", k], null), e.cause)}) | some k, f in row.failed_items; rec := t.items[k]; "walk" in object.keys(rec); e := _for_looked_parts(_for_walk_entry(f, _tie_texts(row, t, f, rec), at, where), f, row.inputs)],
 )
 
@@ -378,34 +379,30 @@ _for_walk_entry_of(f, rec, at, first_whose, whose, where) := object.union(
 	x := f["ergo/sorted"]
 	rec.walk != []
 } else := object.union(
-	_entry(_walk_kind(f.item), f.item, f.cause, [], [_for_inner_entry(x, rec.inner[n], whose) | some n, x in f.failed_items; rec.inner[n] != []], ""),
+	_entry(_walk_kind(f.item), f.item, f.cause, [], [_for_inner_entry(x, rec.inner[n], whose, where.check) | some n, x in f.failed_items; rec.inner[n] != []], ""),
 	{"value": f.value, "locations": f.locations},
 ) if {
 	rec.inner != []
 }
 
 else := object.union(
-	_entry(_walk_kind(f.item), f.item, _whose_own_cause(first_whose, f, rec.walk), array.concat([_item_read(f) | _walk_kind(f.item) == "list"], _whose_reads(first_whose, f)), [], concat("; ", [_entry_text(m, f.item) | some m in rec.walk])),
+	_entry(_walk_kind(f.item), f.item, _whose_own_cause(first_whose, f, rec.walk), array.concat([_item_read(f) | _walk_kind(f.item) == "list"], _whose_reads(first_whose, f, where.check)), [], concat("; ", [_entry_text(m, f.item) | some m in rec.walk])),
 	{"value": f.value, "locations": f.locations},
 ) if {
 	rec.walk != []
 	_walk_kind(f.item) == "item"
 } else := _entry("list", f.item, f.cause, [_item_read(f)], [], concat("; ", rec.walk)) if rec.walk != []
 
-_whose_read_name(p, f) := concat("", [_whose_item_name(f), ".", _path_name(array.slice(p, 0, i))]) if {
+_whose_read_name(p, f, check) := concat("", [_for_read_name(check, f["ergo/steps"]), ".", _path_name(array.slice(p, 0, i))]) if {
 	i := min({j | some j, seg in p; _ref_step_flaw(seg)})
 	i > 0
-} else := concat("", [_whose_item_name(f), ".", _path_name(p)]) if p != []
+} else := concat("", [_for_read_name(check, f["ergo/steps"]), ".", _path_name(p)]) if p != []
 
-else := _whose_item_name(f)
+else := _for_read_name(check, f["ergo/steps"])
 
-_whose_item_name(f) := concat("", [p[1], ".", substring(p[0], 7, -1)]) if p := _member_parts(f.item)
+_whose_read(_, p, f, st, check) := {"name": _whose_read_name(p, f, check), "value": null, "locations": f.locations, "outcome": _worst_of({st} | {x | some seg in p; x := _ref_step_flaw(seg); x in _value_fault_causes})} if st in _no_value_states
 
-else := concat("", [_list_base(f.item), "[", format_int(to_number(substring(f.item, 5, indexof(f.item, " of ") - 5)) - 1, 10), "]"])
-
-_whose_read(_, p, f, st) := {"name": _whose_read_name(p, f), "value": null, "locations": f.locations, "outcome": _worst_of({st} | {x | some seg in p; x := _ref_step_flaw(seg); x in _value_fault_causes})} if st in _no_value_states
-
-_whose_read(c, p, f, "value") := {"name": _whose_read_name(p, f), "value": object.get(f.value, _plain_keys(p), null), "locations": [_joined(f.locations[0], _plain_keys(p))], "outcome": "unusable"} if {
+_whose_read(c, p, f, "value", check) := {"name": _whose_read_name(p, f, check), "value": object.get(f.value, _plain_keys(p), null), "locations": [_joined(f.locations[0], _plain_keys(p))], "outcome": "unusable"} if {
 	_plain_path(p)
 	_row_cause(c, f.value, "") == "unusable"
 	not "unusable" in _key_item_flaws({"whose": [c]})
@@ -432,7 +429,7 @@ _for_sorted_entry(x, s, text, at) := object.union(
 	{"value": s.value, "locations": _anchored_all([{"locations": [s.at]}], at)[0].locations},
 )
 
-_for_inner_entry(x, ts, whose) := object.union(_entry("item", x.item, x.cause, _whose_reads(whose, x), [], concat("; ", [_entry_text(t, x.item) | some t in ts])), {"value": x.value, "locations": x.locations}) if _walk_kind(x.item) == "item"
+_for_inner_entry(x, ts, whose, check) := object.union(_entry("item", x.item, x.cause, _whose_reads(whose, x, check), [], concat("; ", [_entry_text(t, x.item) | some t in ts])), {"value": x.value, "locations": x.locations}) if _walk_kind(x.item) == "item"
 
 else := _entry("list", x.item, x.cause, [_item_read(x)], [], concat("; ", ts)) if _ = whose
 
@@ -1438,14 +1435,14 @@ _condition_at(req, name) := _joined("$policy:", ["subjects", owner, "from"]) if 
 	n == name
 }
 
-_whose_reads(whose, f) := [r |
+_whose_reads(whose, f, check) := [r |
 	is_object(f.value)
 	some c in whose
 	some x in _walk_sides_paths(c)
 	p := x[0]
 	is_array(p)
 	not _walk_outside(p)
-	r := _whose_read(c, p, f, _read_state(f.value, p))
+	r := _whose_read(c, p, f, _read_state(f.value, p), check)
 ] if _walk_kind(f.item) == "item"
 
 _parted_in(raw, at, where) := _said_outcomes(_parted_in_of(raw, at, where))

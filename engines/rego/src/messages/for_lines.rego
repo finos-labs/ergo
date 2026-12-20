@@ -1653,7 +1653,7 @@ _for_said_texts(check, subj, r, once, line, ssaid, said, causes) := {
 	"items": items,
 	"said": [concat("; ", array.concat(_for_flaw_said(check, i, flaw), _for_grouped(check, owned[i]))) | some i, _ in check.assertions],
 	"said_causes": [_for_texts_cause(causes, array.concat(_for_flaw_said(check, i, flaw), owned[i])) | some i, _ in check.assertions],
-	"walk": array.concat(array.concat([["list", _for_list_label(check, m), m, _for_texts_cause(causes, [m])] | flaw == []; some m in line], [["list", _for_list_label(check, ""), concat("; ", _for_grouped(check, unowned)), _for_texts_cause(causes, unowned)] | unowned != []]), seconds),
+	"walk": array.concat(array.concat([["list", _for_list_label(check, m), m, _for_texts_cause(causes, [m]), [m]] | flaw == []; some m in line], [["list", _for_list_label(check, ""), concat("; ", grouped), _for_texts_cause(causes, unowned), grouped] | unowned != []; grouped := _for_grouped(check, unowned)]), seconds),
 	"free": [object.remove(l, _line_internal_keys) | some l in object.get(r, "free_lines", [])],
 	"flawed": flaw != [],
 } if {
