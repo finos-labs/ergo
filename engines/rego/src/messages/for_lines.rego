@@ -1297,6 +1297,34 @@ _for_says_nothing(text, kept, said) if {
 	concat(", and ", [x.text | some x in kept]) in said
 }
 
+_m_cond_root_pieces(subj, c) := {m: ps |
+	_tally_root_line(c)
+	some p in _undecided_paths(subj, c)
+	st := _root_state(subj, c, p, set())
+	m := _m_for_root_text(subj, c, p, st)
+	ps := _m_for_root_pieces(subj, c, p, st)
+	count(ps) > 1
+}
+
+_m_for_root_pieces(subj, c, p, st) := _m_said_pieces(_message_said({"op": "compare", "left": _undecided_root(subj, c, p), "cmp": "gte", "right": {"literal": 0}}, subj, st)) if {
+	not _m_root_fault_said(subj, c, p)
+	_undecided_root(subj, c, p)
+}
+
+_m_root_fault_said(subj, c, p) if _ = _tally_root_fault(subj, c, p).msg
+
+_m_said_pieces(said) := [q | some ps in said; some q in _m_group_pieces(ps)]
+
+_m_group_pieces(ps) := _m_clause_texts(_m_clauses_shown(ps[0])) if {
+	count(ps) == 1
+	is_array(ps[0])
+} else := [_m_pieces_text(ps)]
+
+_walk_root_pieces(check, subj) := {m: ps |
+	some c in array.concat(array.concat(_walk_whose_conds(check), _text_leaf_flawed(check, subj)), _for_sentence_conds(check))
+	some m, ps in _m_cond_root_pieces(subj, c)
+}
+
 _for_said_by_row(x, said) if {
 	x.said == []
 	x.text in said
