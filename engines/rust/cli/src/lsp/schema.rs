@@ -38,11 +38,10 @@ pub fn about(path: &[String]) -> Option<String> {
     let mut descriptions: Vec<&str> = Vec::new();
     let mut types: Vec<&str> = Vec::new();
     for node in &nodes {
-        let description = node.get("description").and_then(Value::as_str);
-        for text in description {
-            if !descriptions.contains(&text) {
-                descriptions.push(text);
-            }
+        if let Some(text) = node.get("description").and_then(Value::as_str)
+            && !descriptions.contains(&text)
+        {
+            descriptions.push(text);
         }
         let written = match node.get("type") {
             Some(Value::String(one)) => vec![one.as_str()],

@@ -142,11 +142,10 @@ fn a_node_with_two_types_says_both() {
 
 #[test]
 fn a_node_through_a_ref_says_what_the_ref_says() {
-    assert_eq!(
+    assert!(
         about(&path(&["subjects", "d", "from"]))
             .unwrap()
-            .starts_with("A from line"),
-        true
+            .starts_with("A from line")
     );
 }
 
