@@ -155,3 +155,12 @@ fn a_place_the_schema_does_not_name_says_nothing() {
     assert_eq!(about(&path(&["requirements", "r", "nope"])), None);
     assert_eq!(about(&path(&[])), None);
 }
+
+#[test]
+fn a_name_the_policy_chooses_says_nothing() {
+    assert_eq!(about(&path(&["subjects", "require"])), None);
+    assert_eq!(about(&path(&["subjects", "d"])), None);
+    assert_eq!(about(&path(&["requirements", "r"])), None);
+    assert_eq!(about(&path(&["requirements", "r", "checks", "c"])), None);
+    assert!(about(&path(&["requirements", "r", "subject"])).is_some());
+}

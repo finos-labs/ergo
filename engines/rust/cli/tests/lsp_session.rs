@@ -1420,3 +1420,16 @@ fn hovering_a_sentence_a_name_blank_space_or_json_gets_null() {
     assert_eq!(hover(&mut editor, "file:///other.txt", 0, 0), Value::Null);
     assert_eq!(editor.shut_down(), 0);
 }
+
+#[test]
+fn hovering_a_name_the_policy_chooses_gets_null_even_when_it_is_a_key_name() {
+    let mut editor = Editor::started();
+    let uri = "file:///policy.ergo.yaml";
+    let policy = "subjects:\n  require:\n    from: items\nrequirements:\n  r:\n    subject: require\n    require: every\n    checks:\n      c: approver is a non-empty string\n";
+    editor.open(uri, policy);
+    for (line, character) in [(1, 4), (4, 3), (8, 7)] {
+        assert_eq!(hover(&mut editor, uri, line, character), Value::Null);
+    }
+    assert!(hover(&mut editor, uri, 5, 6)["contents"]["value"].is_string());
+    assert_eq!(editor.shut_down(), 0);
+}
