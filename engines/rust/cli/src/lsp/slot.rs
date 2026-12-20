@@ -45,43 +45,102 @@ pub fn at(text: &str, cursor: usize) -> Option<Slot> {
         .map(char::len_utf8)
         .sum::<usize>();
     let start = cursor - word;
-    let mut path = Vec::new();
-    found(&policy, &mut path, start)
+    Some(match locate(&policy, &mut Vec::new())? {
+        Located::Key {
+            mapping, written, ..
+        } => Slot::Key {
+            mapping,
+            written,
+            start,
+        },
+        Located::Value { path } => Slot::Value { path, start },
+    })
 }
 
-fn found(value: &Value, path: &mut Vec<String>, start: usize) -> Option<Slot> {
+enum Located {
+    Key {
+        mapping: Vec<String>,
+        written: Vec<String>,
+        name: String,
+    },
+    Value {
+        path: Vec<String>,
+    },
+}
+
+fn locate(value: &Value, path: &mut Vec<String>) -> Option<Located> {
     match value {
         Value::Object(fields) => {
-            if fields.keys().any(|key| key.contains(MARK)) {
-                return Some(Slot::Key {
+            if let Some(marked) = fields.keys().find(|key| key.contains(MARK)) {
+                return Some(Located::Key {
                     mapping: path.clone(),
                     written: fields
                         .keys()
                         .filter(|key| !key.contains(MARK))
                         .cloned()
                         .collect(),
-                    start,
+                    name: marked.replace(MARK, ""),
                 });
             }
             fields.iter().find_map(|(key, below)| {
                 path.push(key.clone());
-                let slot = found(below, path, start);
+                let found = locate(below, path);
                 path.pop();
-                slot
+                found
             })
         }
         Value::Array(items) => items.iter().enumerate().find_map(|(index, below)| {
             path.push(index.to_string());
-            let slot = found(below, path, start);
+            let found = locate(below, path);
             path.pop();
-            slot
+            found
         }),
-        Value::String(written) if written.contains(MARK) => Some(Slot::Value {
-            path: path.clone(),
-            start,
-        }),
+        Value::String(written) if written.contains(MARK) => {
+            Some(Located::Value { path: path.clone() })
+        }
         _ => None,
     }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Word {
+    pub path: Vec<String>,
+    pub is_key: bool,
+    pub start: usize,
+    pub end: usize,
+}
+
+pub fn word_at(text: &str, cursor: usize) -> Option<Word> {
+    let touches = text[..cursor].chars().next_back().is_some_and(in_word)
+        || text[cursor..].chars().next().is_some_and(in_word);
+    if !touches {
+        return None;
+    }
+    let probe = format!("{}{MARK}{}", &text[..cursor], &text[cursor..]);
+    let policy = read_text(&probe, true).ok()?;
+    let start = cursor
+        - text[..cursor]
+            .chars()
+            .rev()
+            .take_while(|c| in_word(*c))
+            .map(char::len_utf8)
+            .sum::<usize>();
+    let end = cursor
+        + text[cursor..]
+            .chars()
+            .take_while(|c| in_word(*c))
+            .map(char::len_utf8)
+            .sum::<usize>();
+    let (path, is_key) = match locate(&policy, &mut Vec::new())? {
+        Located::Key { mapping, name, .. } => ([mapping, vec![name]].concat(), true),
+        Located::Value { path } => (path, false),
+    };
+    Some(Word {
+        path,
+        is_key,
+        start,
+        end,
+    })
 }
 
 #[cfg(test)]

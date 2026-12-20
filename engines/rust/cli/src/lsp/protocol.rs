@@ -1,5 +1,6 @@
 use super::completion::{Item, Kind};
 use super::diagnostics::Diagnostic;
+use super::hover::Hover;
 use super::place::{Position, Range};
 use ergo_policy_engine::SPEC;
 use serde_json::{Value, json};
@@ -34,6 +35,7 @@ pub fn initialize_result() -> Value {
         "capabilities": {
             "textDocumentSync": {"openClose": true, "change": 1},
             "completionProvider": {"triggerCharacters": [" "]},
+            "hoverProvider": true,
             "experimental": {"ergo": {"spec": SPEC, "version": version}}
         },
         "serverInfo": {"name": "ergo", "version": version}
@@ -93,6 +95,13 @@ pub fn items(found: &[Item]) -> Value {
             })
             .collect(),
     )
+}
+
+pub fn hover(found: &Hover) -> Value {
+    json!({
+        "contents": {"kind": "markdown", "value": found.text},
+        "range": range(found.range)
+    })
 }
 
 pub fn published(uri: &str, version: Option<&Value>, found: &[Diagnostic]) -> Value {

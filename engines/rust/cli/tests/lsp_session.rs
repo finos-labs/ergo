@@ -1325,3 +1325,111 @@ fn no_key_is_offered_where_the_schema_names_none_or_the_place_of_the_key_can_not
     assert_eq!(labels(&mut editor, uri, 10, 4), Vec::<String>::new());
     assert_eq!(editor.shut_down(), 0);
 }
+
+fn hover(editor: &mut Editor, uri: &str, line: u64, character: u64) -> Value {
+    let reply = editor.call(
+        "textDocument/hover",
+        json!({"textDocument": {"uri": uri}, "position": {"line": line, "character": character}}),
+    );
+    assert!(reply.get("error").is_none(), "{reply}");
+    reply["result"].clone()
+}
+
+const HOVER_POLICY: &str = "ergo_spec: v9.99-dev\nsubjects:\n  d:\n    from: deployments\n    identified_by: id\nrequirements:\n  r:\n    subject: d\n    require: every\n    checks:\n      c: approver is a non-empty string\n";
+
+#[test]
+fn initialize_says_the_server_hovers() {
+    let mut editor = Editor::start();
+    let reply = editor.initialize();
+    assert_eq!(reply["result"]["capabilities"]["hoverProvider"], true);
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn hovering_a_top_level_key_says_what_the_schema_says_of_it() {
+    let mut editor = Editor::started();
+    let uri = "file:///policy.ergo.yaml";
+    editor.open(uri, HOVER_POLICY);
+    let found = hover(&mut editor, uri, 0, 3);
+    assert_eq!(found["contents"]["kind"], "markdown");
+    let text = found["contents"]["value"].as_str().unwrap();
+    assert!(
+        text.starts_with("The version of the spec the policy is written for."),
+        "{text}"
+    );
+    assert_eq!(
+        found["range"],
+        json!({"start": {"line": 0, "character": 0}, "end": {"line": 0, "character": 9}})
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn hovering_a_key_of_a_requirement_says_its_description_and_type() {
+    let mut editor = Editor::started();
+    let uri = "file:///policy.ergo.yaml";
+    editor.open(uri, HOVER_POLICY);
+    let found = hover(&mut editor, uri, 7, 6);
+    assert_eq!(
+        found["contents"]["value"],
+        "The name of an entry in subjects.\n\nType: `string`"
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn hovering_a_value_from_a_list_says_the_allowed_values() {
+    let mut editor = Editor::started();
+    let uri = "file:///policy.ergo.yaml";
+    editor.open(uri, HOVER_POLICY);
+    let found = hover(&mut editor, uri, 8, 17);
+    assert_eq!(
+        found["contents"]["value"],
+        "Allowed values: `every`, `some`"
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn hovering_a_file_for_another_spec_version_still_says_what_the_schema_says() {
+    let mut editor = Editor::started();
+    let uri = "file:///policy.ergo.yaml";
+    editor.open(uri, HOVER_POLICY);
+    let found = hover(&mut editor, uri, 0, 14);
+    assert!(
+        found["contents"]["value"]
+            .as_str()
+            .unwrap()
+            .contains("Allowed values:"),
+        "{found}"
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn hovering_a_sentence_a_name_blank_space_or_json_gets_null() {
+    let mut editor = Editor::started();
+    let uri = "file:///policy.ergo.yaml";
+    editor.open(uri, HOVER_POLICY);
+    for (line, character) in [(10, 20), (9, 0), (40, 0)] {
+        assert_eq!(hover(&mut editor, uri, line, character), Value::Null);
+    }
+    let json = "file:///policy.ergo.json";
+    editor.open(json, "{\"ergo_spec\": \"v9.99-dev\"}");
+    assert_eq!(hover(&mut editor, json, 0, 4), Value::Null);
+    assert_eq!(hover(&mut editor, "file:///other.txt", 0, 0), Value::Null);
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn hovering_a_name_the_policy_chooses_gets_null_even_when_it_is_a_key_name() {
+    let mut editor = Editor::started();
+    let uri = "file:///policy.ergo.yaml";
+    let policy = "subjects:\n  require:\n    from: items\nrequirements:\n  r:\n    subject: require\n    require: every\n    checks:\n      c: approver is a non-empty string\n";
+    editor.open(uri, policy);
+    for (line, character) in [(1, 4), (4, 3), (8, 7)] {
+        assert_eq!(hover(&mut editor, uri, line, character), Value::Null);
+    }
+    assert!(hover(&mut editor, uri, 5, 6)["contents"]["value"].is_string());
+    assert_eq!(editor.shut_down(), 0);
+}

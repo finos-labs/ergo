@@ -69,6 +69,7 @@ fn initialize_answers_with_the_spec_version_and_the_version_of_ergo() {
                 "capabilities": {
                     "textDocumentSync": {"openClose": true, "change": 1},
                     "completionProvider": {"triggerCharacters": [" "]},
+                    "hoverProvider": true,
                     "experimental": {"ergo": {"spec": SPEC, "version": version}}
                 },
                 "serverInfo": {"name": "ergo", "version": version}
