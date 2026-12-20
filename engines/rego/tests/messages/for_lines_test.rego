@@ -589,6 +589,12 @@ test_a_count_whose_root_cant_be_read_says_its_items_once_and_no_item_of_the_line
 	_row_tree_text(line, count_line, {"xs": [{"n": 6}, "s; t"], "zw": [{"k": 1}, {"k": {"a": 1}}]}, {}) == `item 1 of zw: zr is missing; item 2 of zw: zr is missing; item 2 of xs is "s; t", which isn't an object`
 }
 
+test_a_sentence_that_reads_no_alias_doesnt_say_again_the_items_a_count_root_says if {
+	sentences := ["count of zw whose k is at least zr is at most x.n", "count of zw whose k is at least zr is 1"]
+	_row_tree_text("every xs as x", sentences, {"xs": [{"n": 2}, {"n": 3}], "zw": [{"k": 1}, {"k": 2}]}, {}) == "item 1 of zw: zr is missing; item 2 of zw: zr is missing"
+	_row_tree_text("every xs as x", sentences, {"xs": [{"n": 2}, {"n": 3}], "zw": [{"k": 1}, {"k": 2}, {"k": 3}, {"k": 4}]}, {}) == "item 1 of zw: zr is missing; item 2 of zw: zr is missing; item 3 of zw: zr is missing; and 1 more"
+}
+
 test_sentences_that_read_no_alias_are_said_in_the_order_written_whatever_clause_they_give if {
 	_row_tree_text("every ks as k", ["every es.zz is 1", "z is 1"], {"ks": ["a"], "es": [{"zz": 2}], "z": 2}, {}) == "item 1 of es: zz is 2; z is 2"
 }

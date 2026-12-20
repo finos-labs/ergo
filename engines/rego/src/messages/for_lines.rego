@@ -1148,9 +1148,10 @@ _for_row_parts(check, subj, r) := {"roots": roots, "free": free, "items": items,
 	lists := {x[0] | some x in held}
 	roots := array.concat(keys, [_for_root_item(c, lists) | some c in array.concat(_for_row_roots(check, subj, r, ssaid), _for_why_roots(check, r)); not _for_subject_root(c, subj, r); not c.text in {k.text | some k in keys}])
 	rooted := {c.text | some c in roots}
+	root_items := {l | some x in held; x[0] in rooted; some l in x[1]}
 	sroots := {i: {x[1] | some x in xs} | some i, xs in ssaid}
-	free := [x | some c in _for_free_clauses(check, subj, r, sroots); x := _for_free_unrooted(c, rooted)]
-	said := {t | some c in array.concat(roots, free); some t in _m_clause_lines(c)} | {l | some x in held; x[0] in rooted; some l in x[1]}
+	free := [x | some c in _for_free_clauses(check, subj, r, sroots); x := _for_free_unrooted(c, rooted | root_items)]
+	said := {t | some c in array.concat(roots, free); some t in _m_clause_lines(c)} | root_items
 	name := _input_name(check.items[0].path)
 	after := (3 * count(check.checks)) + 2
 	failed := _for_failed_clauses(check, r, sroots)
@@ -1289,7 +1290,7 @@ _for_subject_root(c, subj, r) if {
 _for_free_unrooted(c, rooted) := c if {
 	c.kind != "item"
 	_ = rooted
-} else := _for_unrooted(c, rooted)
+} else := _for_unrooted(c, rooted) if not _for_said_by_row(c, rooted)
 
 _for_unrooted(c, said) := object.union(c, {"said": kept}) if {
 	kept := [x | some x in c.said; not _for_said_by_row(x, said)]
