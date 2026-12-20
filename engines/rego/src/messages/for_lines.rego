@@ -1890,10 +1890,12 @@ _m_unled(name, t) := substring(t, count(name) + 2, -1) if startswith(t, concat("
 
 else := t
 
-_m_whose_said_in(spec, names, c, iv, cause) := _m_unclean_said(c, iv, cause) if {
+_m_whose_said_in(spec, names, c, iv, cause) := _m_said_text(_m_whose_said_of(spec, names, c, iv, cause))
+
+_m_whose_said_of(spec, names, c, iv, cause) := _m_unclean_said_of(c, iv, cause) if {
 	count(_key_item_flaws({"whose": [c]})) > 0
 	_for_list_unclean(spec, object.get(names, "ergo/subject", null), c)
-} else := _m_whose_said(c, iv, cause)
+} else := _m_whose_item_said(c, iv, cause)
 
 _for_list_unclean(spec, subj, c) if {
 	some x in _for_listed_values(spec, _value_at(subj, spec.path))
@@ -1912,23 +1914,25 @@ _for_listed_values(spec, xs) := [v | some v in xs] if {
 
 _key_item_unclean(e) if object.get(e, "ergo/unclean", false) == true
 
-_m_whose_said(c, item, cause) := concat("; ", _m_cond_base_texts(item, c)) if {
+_m_whose_item_said(c, item, cause) := [[t] | some t in _m_cond_base_texts(item, c)] if {
 	count(_key_item_flaws({"whose": [c]})) > 0
 	_key_items_clean({"items": [{"iv": item}]}, [c])
-} else := _message(c, item, cause)
+} else := _message_said(c, item, cause)
 
-_m_unclean_said(c, item, cause) := concat("; ", ps) if {
+_m_unclean_said(c, item, cause) := _m_said_text(_m_unclean_said_of(c, item, cause))
+
+_m_unclean_said_of(c, item, cause) := [[p] | some p in ps] if {
 	cause in _value_fault_causes
 	ps := _once([x |
 		some [p, _] in _m_key_paths(c)
 		some x in _m_null_base_pair(item, p)
 	])
 	ps != []
-} else := concat("; ", bs) if {
+} else := [[b] | some b in bs] if {
 	_m_message(_m_with_sides(_m_walked(c, item)), item, cause) == _m_fallback_text(c)
 	bs := _m_cond_base_texts(item, c)
 	bs != []
-} else := _m_message(_m_with_sides(_m_walked(c, item)), item, cause)
+} else := [_m_message_pieces(_m_with_sides(_m_walked(c, item)), item, cause)]
 
 _m_null_base_pair(subj, p) := [concat("", [_input_name(array.slice(p, 0, j)), " is null"]), _m_key_text(subj, p[i])] if {
 	_key_step_later(p)

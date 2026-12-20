@@ -331,6 +331,39 @@ test_a_whose_item_says_what_its_check_says_when_it_reads_no_root if {
 	_whose_item_texts("every xs whose v is w as x", {"xs": [{"w": 1}]}, {}) == [["item 1 of xs: v is missing"]]
 }
 
+_whose_own_texts(line, subj, params) := [ts |
+	check := ergo._s_written_check({"for": line, "assert": ["z exists"]})
+	item := check.items[0]
+	names := {"ergo/subject": subj, "$at": {"names": {}}}
+	w := ergo._for_walk(item, subj, names) with input as {"ergo/names": names} with data.ergo_params as params
+	some e in w.items
+	ts := ergo._for_own_texts(item, e, names) with data.ergo_params as params
+]
+
+_whose_said_of(line, iv, cause, params) := said if {
+	check := ergo._s_written_check({"for": line, "assert": ["z exists"]})
+	item := check.items[0]
+	names := {"ergo/subject": {"xs": [iv]}, "$at": {"names": {}}}
+	said := ergo._m_whose_said_of(item, names, item.whose[0], iv, cause) with input as {"ergo/names": names} with data.ergo_params as params
+}
+
+test_a_whose_item_says_each_base_of_a_key_as_its_own_group if {
+	said := _whose_said_of("every xs whose zz is m named by $params.k as x", {"v": 3, "m": null}, "absent", {"k": 3})
+	said == [["m is null"], ["$params.k is 3, which isn't text"]]
+	ergo._m_said_text(said) == "m is null; $params.k is 3, which isn't text"
+}
+
+test_a_whose_item_says_the_pieces_of_its_condition_as_one_group if {
+	said := _whose_said_of("every xs whose v is in $params.p.name as x", {}, "absent", {"p": [{"name": "a"}, {}]})
+	[[p.text | some p in g] | some g in said] == [["v is missing", "item 2 of $params.p: name is missing"]]
+	ergo._m_said_text(said) == "v is missing, and item 2 of $params.p: name is missing"
+}
+
+test_a_whose_item_beside_a_root_leaves_the_root_out_of_its_own_read if {
+	_whose_own_texts("every xs whose v is in $params.p.name as x", {"xs": [{}]}, {"p": [{"name": "a"}, {}, {}, {}, {}]}) == [["v is missing"]]
+	_whose_own_texts("every xs whose v is at least $params.p as x", {"xs": [{}, {"v": null}]}, {"p": "p; q"}) == [["v is missing"], ["v is null"]]
+}
+
 test_a_whose_item_that_isnt_an_object_says_so_beside_a_root if {
 	_whose_item_texts("every xs whose v is at least $params.min as x", {"xs": [3]}, {"min": "s"}) == [["item 1 of xs is 3, which isn't an object"]]
 }

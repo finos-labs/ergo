@@ -252,7 +252,9 @@ _m_with_sides(check) := object.union(check, {"$sides": sides}) if {
 	sides := _m_found_sides(check)
 }
 
-_message(check, subj, cause) := concat("; ", [_m_pieces_text(ps) | some ps in said]) if said := _message_said(check, subj, cause)
+_message(check, subj, cause) := _m_said_text(_message_said(check, subj, cause))
+
+_m_said_text(said) := concat("; ", [_m_pieces_text(ps) | some ps in said])
 
 _message_said(check, subj, cause) := [[p] | some p in ps] if {
 	cause in _value_fault_causes
