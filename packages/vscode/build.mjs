@@ -19,7 +19,7 @@ await build({
 });
 
 mkdirSync(join(here, "dist"), { recursive: true });
-copyFileSync(join(here, "..", "..", "LICENSE"), join(here, "LICENSE"));
+for (const name of ["LICENSE", "NOTICE"]) copyFileSync(join(here, "..", "..", name), join(here, name));
 execFileSync(
   join(here, "node_modules", ".bin", "vsce"),
   ["package", version, "--no-dependencies", "--no-update-package-json", "--out", join(here, "dist", `ergo-${version}.vsix`)],

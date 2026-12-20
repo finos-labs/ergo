@@ -24,4 +24,13 @@ for pattern in 'cp .* LICENSE NOTICE ' '7z a .* LICENSE NOTICE$' 'tar .* ergo LI
   fi
 done
 
+if ! grep -q '"NOTICE"' "$repo_root/packages/vscode/build.mjs"; then
+  echo "packages/vscode/build.mjs should copy NOTICE next to LICENSE" >&2
+  fail=1
+fi
+if ! grep -qx '!NOTICE' "$repo_root/packages/vscode/.vscodeignore"; then
+  echo "packages/vscode/.vscodeignore should keep NOTICE in the package" >&2
+  fail=1
+fi
+
 exit $fail
