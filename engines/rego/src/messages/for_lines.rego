@@ -1144,13 +1144,14 @@ _for_row_clauses(check, subj, r) := array.concat(array.concat(array.concat(p.roo
 _for_row_parts(check, subj, r) := {"roots": roots, "free": free, "items": items, "lists": array.concat(listed, line), "line": line, "said": ssaid, "root_items": root_items, "own": {k: c.cause | some [k, c] in failed}} if {
 	ssaid := _for_row_said(check, subj, r)
 	keys := _for_whose_key_roots(check, r, ssaid)
-	held := _for_held_root_items(check, subj, r)
+	found := array.concat(_for_row_roots(check, subj, r, ssaid), _for_why_roots(check, r))
+	held := _for_held_root_items(check, subj, r, found)
 	lists := {x[0] | some x in held}
-	roots := array.concat(keys, [_for_root_item(c, lists) | some c in array.concat(_for_row_roots(check, subj, r, ssaid), _for_why_roots(check, r)); not _for_subject_root(c, subj, r); not c.text in {k.text | some k in keys}])
+	roots := array.concat(keys, [_for_root_item(c, lists) | some c in found; not _for_subject_root(c, subj, r); not c.text in {k.text | some k in keys}])
 	rooted := {c.text | some c in roots}
 	root_items := {l | some x in held; x[0] in rooted; some l in x[1]}
 	sroots := {i: {x[1] | some x in xs} | some i, xs in ssaid}
-	free := [x | some c in _for_free_clauses(check, subj, r, sroots); x := _for_free_unrooted(c, rooted | root_items, root_items)]
+	free := [x | some c in _for_free_clauses(check, subj, r, sroots); x := _for_free_unrooted(c, rooted, root_items)]
 	said := {t | some c in array.concat(roots, free); some t in _m_clause_lines(c)} | root_items
 	name := _input_name(check.items[0].path)
 	after := (3 * count(check.checks)) + 2
@@ -1267,10 +1268,12 @@ _for_row_rooted(r, subj) if {
 	not is_object(subj)
 }
 
-_for_held_root_items(check, subj, r) := set() if {
-	_for_line_reads_null(r)
-	_ = [check, subj]
-} else := _for_root_items(check, subj)
+_for_held_root_items(check, subj, r, found) := held if {
+	found != []
+	held := _for_root_items(check, subj)
+	held != set()
+	not _for_line_reads_null(r)
+} else := set()
 
 _for_line_reads_null(r) if {
 	some f in r.failed
@@ -1283,6 +1286,7 @@ _for_line_reads_null(r) if {
 _for_root_items(check, subj) := {x | some c in check.checks; some x in _for_sentence_items(check, c, subj)}
 
 _for_sentence_items(check, c, subj) := xs if {
+	_for_has_whose(c)
 	xs := {x | some cond in _for_sentence_conds(_for_one_sentence(check, c)); some x in _m_cond_root_items(subj, cond)} with input as {"ergo/names": _for_unbound(check, _for_names)}
 }
 
@@ -1296,6 +1300,18 @@ _m_cond_root_items(subj, c) := {[_m_said_text(said), ls] |
 	ls := [l | some ps in said; some x in ps; is_array(x); some l in _m_clause_texts(x)]
 	ls != []
 }
+
+_for_has_whose(c) if {
+	some f in _compare_sides
+	side := object.get(c, f, null)
+	is_object(side)
+	some t in array.concat([side], [x | some x in object.get(side, "add", []); is_object(x)])
+	_for_side_whose(t)
+}
+
+_for_side_whose(t) if object.get(t, "whose", []) != []
+
+_for_side_whose(t) if object.get(t, ["kept", "whose"], []) != []
 
 _for_root_item(c, lists) := object.union(c, {"kind": "item"}) if {
 	_walk_kind(c.text) == "item"
@@ -1314,7 +1330,9 @@ _for_subject_root(c, subj, r) if {
 _for_free_unrooted(c, rooted, items) := c if {
 	c.kind != "item"
 	_ = [rooted, items]
-} else := _for_unrooted(_for_root_items_unsaid(c, items), rooted) if not _for_lines_in(c, items)
+} else := _for_unrooted(c, rooted) if items == set()
+
+else := _for_unrooted(_for_root_items_unsaid(c, items), rooted | items) if not _for_lines_in(c, items)
 
 _for_root_items_unsaid(c, items) := c if items == set()
 
@@ -1696,7 +1714,10 @@ _for_said(raw) := object.union(object.remove(raw, ["ergo/for_raw"]), {
 
 else := raw
 
-_for_row_once(p) := array.concat(ts, [l | some l in p.root_items; not l in ts]) if ts := _m_clause_texts(array.concat(p.roots, p.free))
+_for_row_once(p) := ts if {
+	ts := _m_clause_texts(array.concat(p.roots, p.free))
+	p.root_items == set()
+} else := array.concat(ts, [l | some l in p.root_items; not l in ts]) if ts := _m_clause_texts(array.concat(p.roots, p.free))
 
 _for_texts(check, subj, r, once, line) := _for_said_texts(check, subj, r, once, line, {}, _m_for_said(check) | _m_for_tally_said(check), {})
 
