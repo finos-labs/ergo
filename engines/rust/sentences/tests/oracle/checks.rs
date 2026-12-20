@@ -20255,6 +20255,18 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "every xs whose v matches $input.top.q as m",
+        "every xs whose v matches $input.top.q as m",
+        &[],
+        &[],
+    ),
+    (
+        "every xs whose v matches $params.q as m",
+        "every xs whose v matches $params.q as m",
+        &[],
+        &[],
+    ),
+    (
         "some xs whose v is in pl.z as m",
         "some xs whose v is in pl.z as m",
         &[],

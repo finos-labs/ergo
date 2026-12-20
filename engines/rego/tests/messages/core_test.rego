@@ -255,6 +255,26 @@ test_a_piece_that_is_a_clause_prints_as_its_text if {
 	ergo._m_pieces_once([c, "a is missing", "x is null"]) == [c, "x is null"]
 }
 
+test_the_parts_of_a_message_are_its_pieces_and_an_item_lead_goes_with_its_first_clause if {
+	root := ergo._m_clause("root", "a", "absent", "a is missing")
+	item := ergo._m_item_clause("item 1 of ys", "absent", [ergo._m_clause("root", "n", "absent", "n is missing"), ergo._m_clause("root", "k", "null", "k is null")])
+	said := [["x is null", root], [[item, ergo._m_clause_more(2)]]]
+	ergo._m_said_parts(said) == ["x is null", "a is missing", "item 1 of ys: n is missing", "k is null", "and 2 more"]
+}
+
+test_the_parts_of_a_message_give_each_item_under_an_item_its_own_part if {
+	root := ergo._m_clause("root", "n", "absent", "n is missing")
+	inner := ergo._m_item_clause("item 2 of zs", "absent", [root])
+	own := object.union(ergo._m_item_clause("item 3 of zs", "null", []), {"text": "item 3 of zs is null"})
+	outer := ergo._m_item_clause("item 1 of ys", "absent", [root, inner, own])
+	ergo._m_said_parts([[[outer]]]) == ["item 1 of ys: n is missing", "item 1 of ys: item 2 of zs: n is missing", "item 1 of ys: item 3 of zs is null"]
+	ergo._m_said_parts([[[outer]]]) == ergo._m_clause_lines(outer)
+}
+
+test_the_parts_of_a_message_keep_a_value_that_holds_a_semicolon_whole if {
+	ergo._m_said_parts([[ergo._m_clause("root", "v", "unusable", `v is "a; b, and c", which isn't a number`)]]) == [`v is "a; b, and c", which isn't a number`]
+}
+
 test_a_state_piece_is_a_root_clause_with_the_state_as_its_cause if {
 	ergo._m_state_piece({"name": "a", "state": "absent"}) == ergo._m_clause("root", "a", "absent", "a is missing")
 	ergo._m_state_piece({"name": "a", "state": "null"}) == ergo._m_clause("root", "a", "null", "a is null")
