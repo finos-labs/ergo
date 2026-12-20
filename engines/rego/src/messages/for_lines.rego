@@ -1148,7 +1148,8 @@ _for_row_parts(check, subj, r) := {"roots": roots, "free": free, "items": items,
 	rooted := {c.text | some c in roots}
 	sroots := {i: {x[1] | some x in xs} | some i, xs in ssaid}
 	free := [x | some c in _for_free_clauses(check, subj, r, sroots); x := _for_free_unrooted(c, rooted)]
-	said := {t | some c in array.concat(roots, free); some t in _m_clause_lines(c)}
+	pieces := _walk_root_pieces(check, subj)
+	said := {t | some c in array.concat(roots, free); some t in array.concat(_m_clause_lines(c), object.get(pieces, c.text, []))}
 	name := _input_name(check.items[0].path)
 	after := (3 * count(check.checks)) + 2
 	failed := _for_failed_clauses(check, r, sroots)
@@ -1299,6 +1300,12 @@ _for_says_nothing(text, kept, said) if {
 _for_said_by_row(x, said) if {
 	x.said == []
 	x.text in said
+}
+
+_for_said_by_row(x, said) if {
+	x.kind == "item"
+	x.said != []
+	concat("; ", _m_clause_lines(x)) in said
 }
 
 _for_list_texts(check, subj, r) := [] if {

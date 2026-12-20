@@ -889,3 +889,9 @@ test_a_from_line_says_its_key_from_a_parents_name_when_it_cant_be_read if {
 	ergo._m_from_parent_key_texts(req) == ["pr.a is 3, which isn't an object"] with data.ergo_parent as {"pr": {"a": 3}} with ergo._from_of as parent_key_from
 	ergo._m_from_parent_key_texts(req) == [] with data.ergo_parent as {"pr": {"a": {"b": "x"}}} with ergo._from_of as parent_key_from
 }
+
+test_an_item_that_only_repeats_the_items_a_root_names_is_not_said_again if {
+	subj := {"xs": [{"n": 5}, {"n": 6}], "zw": [{"k": 1}, {"k": 2}]}
+	_row_tree_text("every xs as x", ["count of zw whose k is at least zr is at most x.n"], subj, {}) == "item 1 of zw: zr is missing; item 2 of zw: zr is missing"
+	_row_tree_text("every xs as x", ["count of zw whose x.n is at most k is at most x.n"], subj, {}) == "item 1 of zw: .x.n is missing; item 2 of zw: .x.n is missing"
+}
