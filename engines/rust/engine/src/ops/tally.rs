@@ -1791,25 +1791,27 @@ pub(super) fn counted_fault_clauses(
 }
 
 /// What walking the path of each `count of` or `sum of` of the tally that
-/// reads `path` breaks, as pieces, before any `that` keeps or leaves out the
-/// values it ends at.
+/// reads `path` breaks, as pieces, leaving the values it ends at to its
+/// `that`.
 pub(super) fn walked_fault_pieces(
     tally: &Tally,
     path: &Path,
     ctx: &Ctx,
 ) -> Vec<(Cause, Vec<String>)> {
+    let outer = outer_ctx(ctx);
     counted_on(tally, path)
         .into_iter()
         .filter(|counted| counted.keep.is_none())
         .filter_map(|counted| {
-            let walked = Counted {
-                kind: Kind::Count,
-                whose: Vec::new(),
-                ..counted.clone()
-            };
-            counted_fault(&walked, ctx)
+            let (walked, _, _) = counted_walk(counted, &outer);
+            let cause = Cause::worst(walked.failures.iter().map(|failure| failure.cause))?;
+            let said: Vec<Clause> = walked
+                .failures
+                .iter()
+                .map(|failure| walk_clause(&walked, failure))
+                .collect();
+            Some((cause, clause::pieces_of(&clause::shown(&said))))
         })
-        .map(|(cause, said)| (cause, clause::pieces_of(&clause::shown(&said))))
         .collect()
 }
 
