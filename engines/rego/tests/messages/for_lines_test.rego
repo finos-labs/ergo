@@ -359,6 +359,10 @@ test_a_whose_item_says_the_pieces_of_its_condition_as_one_group if {
 	ergo._m_said_text(said) == "v is missing, and item 2 of $params.p: name is missing"
 }
 
+test_a_whose_item_beside_a_root_keeps_a_value_that_holds_a_semicolon_whole_in_its_own_read if {
+	_whose_own_texts("every xs whose v matches $params.p as x", {"xs": [{"v": ["a; b"]}, {"v": {"a; b": 1}}]}, {"p": 3}) == [[`v is ["a; b"], which isn't text`], [`v is {"a; b": 1}, which isn't text`]]
+}
+
 test_a_whose_item_beside_a_root_leaves_the_root_out_of_its_own_read if {
 	_whose_own_texts("every xs whose v is in $params.p.name as x", {"xs": [{}]}, {"p": [{"name": "a"}, {}, {}, {}, {}]}) == [["v is missing"]]
 	_whose_own_texts("every xs whose v is at least $params.p as x", {"xs": [{}, {"v": null}]}, {"p": "p; q"}) == [["v is missing"], ["v is null"]]
