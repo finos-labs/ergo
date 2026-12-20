@@ -6390,6 +6390,26 @@ fn faults_before_any_later_item(
     })
 }
 
+fn root_faults_before_any_item(
+    sentence: &str,
+    subject: Value,
+) -> Vec<(crate::cause::Cause, String)> {
+    read_before_any_item(
+        "every xs, if any, as x",
+        sentence,
+        subject,
+        json!({}),
+        None,
+        |check, ctx| {
+            let forms = super::root_forms(check);
+            super::sentence_root_faults(&forms, &super::outer_ctx(ctx))
+                .into_iter()
+                .map(|(cause, pieces)| (cause, pieces.join("; ")))
+                .collect()
+        },
+    )
+}
+
 fn undecided_before_any_item(
     for_line: &str,
     sentence: &str,
@@ -6724,6 +6744,58 @@ fn an_item_the_whose_of_a_count_of_or_sum_of_a_field_cannot_decide_is_not_said_b
         json!({"envs": [], "tests": [{"kind": null, "e": 1}]}),
     );
     assert_eq!(found, vec![]);
+}
+
+#[test]
+fn a_value_that_isnt_a_number_in_a_sum_whose_that_reads_the_line_alias_is_not_said_before_any_item()
+ {
+    for sentence in [
+        "sum of zn that is at least x.n is at most x.n",
+        "sum of zn that is x.n is at most 5",
+    ] {
+        assert_eq!(
+            root_faults_before_any_item(sentence, json!({"xs": [], "zn": [1, "z"]})),
+            vec![],
+            "{sentence}"
+        );
+    }
+}
+
+#[test]
+fn a_null_value_in_a_sum_whose_that_reads_the_line_alias_is_not_said_before_any_item() {
+    assert_eq!(
+        root_faults_before_any_item(
+            "sum of zn that is at least x.n is at most x.n",
+            json!({"xs": [], "zn": [1, null]}),
+        ),
+        vec![]
+    );
+}
+
+#[test]
+fn a_null_member_in_a_sum_of_members_whose_that_reads_the_line_alias_is_not_said_before_any_item()
+ {
+    assert_eq!(
+        root_faults_before_any_item(
+            "sum of member of zo that is at least x.n is at most x.n",
+            json!({"xs": [], "zo": {"a": 1, "b": null}}),
+        ),
+        vec![]
+    );
+}
+
+#[test]
+fn a_value_that_isnt_a_number_in_a_sum_whose_that_reads_no_alias_is_still_said_before_any_item() {
+    assert_eq!(
+        root_faults_before_any_item(
+            "sum of zn that is at least 0 is at most x.n",
+            json!({"xs": [], "zn": [1, "z"]}),
+        ),
+        vec![(
+            crate::cause::Cause::Unusable,
+            "item 2 of zn is \"z\", which isn't a number".to_string()
+        )]
+    );
 }
 
 #[test]
