@@ -16,8 +16,12 @@ pub fn keys(path: &[String]) -> Vec<String> {
 
 pub fn values(path: &[String]) -> Vec<String> {
     let schema = read();
-    let mut found: Vec<String> = at(&schema, path)
-        .into_iter()
+    listed(&at(&schema, path))
+}
+
+fn listed(nodes: &[&Value]) -> Vec<String> {
+    let mut found: Vec<String> = nodes
+        .iter()
         .flat_map(|node| {
             let listed = node.get("enum").and_then(Value::as_array);
             listed.into_iter().flatten().chain(node.get("const"))
@@ -30,11 +34,13 @@ pub fn values(path: &[String]) -> Vec<String> {
 }
 
 pub fn about(path: &[String]) -> Option<String> {
-    if path.is_empty() {
-        return None;
-    }
+    let (last, parent) = path.split_last()?;
     let schema = read();
-    let nodes = at(&schema, path);
+    let nodes: Vec<&Value> = at(&schema, parent)
+        .into_iter()
+        .filter_map(|node| named_step(node, last))
+        .flat_map(|node| expanded(&schema, node))
+        .collect();
     let mut descriptions: Vec<&str> = Vec::new();
     let mut types: Vec<&str> = Vec::new();
     for node in &nodes {
@@ -56,25 +62,22 @@ pub fn about(path: &[String]) -> Option<String> {
     }
     let mut parts: Vec<String> = descriptions.iter().map(|text| text.to_string()).collect();
     if !types.is_empty() {
-        parts.push(format!("Type: {}", quoted(&types)));
+        parts.push(format!("Type: {}", quoted(&types, " or ")));
     }
-    let allowed = values(path);
+    let allowed = listed(&nodes);
     if !allowed.is_empty() {
         let allowed: Vec<&str> = allowed.iter().map(String::as_str).collect();
-        parts.push(format!(
-            "Allowed values: {}",
-            quoted(&allowed).replace(" or ", ", ")
-        ));
+        parts.push(format!("Allowed values: {}", quoted(&allowed, ", ")));
     }
     (!parts.is_empty()).then(|| parts.join("\n\n"))
 }
 
-fn quoted(words: &[&str]) -> String {
+fn quoted(words: &[&str], separator: &str) -> String {
     words
         .iter()
         .map(|word| format!("`{word}`"))
         .collect::<Vec<_>>()
-        .join(" or ")
+        .join(separator)
 }
 
 fn read() -> Value {
@@ -93,20 +96,24 @@ fn at<'a>(schema: &'a Value, path: &[String]) -> Vec<&'a Value> {
     nodes
 }
 
-fn step<'a>(node: &'a Value, key: &str) -> Option<&'a Value> {
+fn named_step<'a>(node: &'a Value, key: &str) -> Option<&'a Value> {
     if let Some(named) = node
         .get("properties")
         .and_then(|properties| properties.get(key))
     {
         return Some(named);
     }
-    if key.parse::<usize>().is_ok()
-        && let Some(items) = node.get("items").filter(|items| items.is_object())
-    {
-        return Some(items);
+    if key.parse::<usize>().is_ok() {
+        return node.get("items").filter(|items| items.is_object());
     }
-    node.get("additionalProperties")
-        .filter(|other| other.is_object())
+    None
+}
+
+fn step<'a>(node: &'a Value, key: &str) -> Option<&'a Value> {
+    named_step(node, key).or_else(|| {
+        node.get("additionalProperties")
+            .filter(|other| other.is_object())
+    })
 }
 
 fn expanded<'a>(schema: &'a Value, node: &'a Value) -> Vec<&'a Value> {
