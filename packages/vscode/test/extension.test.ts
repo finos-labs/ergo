@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -62,5 +62,6 @@ test("the client starts the configured program with the argument lsp, shows the 
     assert.equal(shown.texts.length, before + 1);
   } finally {
     await deactivate();
+    rmSync(dir, { recursive: true, force: true });
   }
 });
