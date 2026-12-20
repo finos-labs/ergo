@@ -393,14 +393,12 @@ else := object.union(
 	_walk_kind(f.item) == "item"
 } else := _entry("list", f.item, f.cause, [_item_read(f)], [], concat("; ", rec.walk)) if rec.walk != []
 
-_whose_read_name(p, f) := concat("", [_whose_item_name(f), ".", _path_name(array.slice(p, 0, i))]) if {
+_whose_read_name(p, f) := concat("", [f["ergo/read"], ".", _path_name(array.slice(p, 0, i))]) if {
 	i := min({j | some j, seg in p; _ref_step_flaw(seg)})
 	i > 0
-} else := concat("", [_whose_item_name(f), ".", _path_name(p)]) if p != []
+} else := concat("", [f["ergo/read"], ".", _path_name(p)]) if p != []
 
-else := _whose_item_name(f)
-
-_whose_item_name(f) := f["ergo/read"]
+else := f["ergo/read"]
 
 _whose_read(_, p, f, st) := {"name": _whose_read_name(p, f), "value": null, "locations": f.locations, "outcome": _worst_of({st} | {x | some seg in p; x := _ref_step_flaw(seg); x in _value_fault_causes})} if st in _no_value_states
 

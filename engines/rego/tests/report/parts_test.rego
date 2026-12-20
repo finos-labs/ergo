@@ -250,7 +250,7 @@ test_a_member_read_by_its_key_is_its_list_and_its_key if {
 	ergo._failed_read_name(["xs", {"member": "b"}], set()) == "xs.b"
 	ergo._failed_read_name(["r", "evidence", {"member": "a b"}], set()) == `r.evidence."a b"`
 	ergo._failed_read_name(["xs", 1], set()) == "xs[1]"
-	ergo._whose_item_name({"item": "member b of xs", "ergo/read": "xs.b"}) == "xs.b"
+	ergo._whose_read_name([], {"item": "member b of xs", "ergo/read": "xs.b"}) == "xs.b"
 }
 
 test_the_object_a_count_of_member_of_reads_is_its_own_read_as_a_walked_list_is if {
