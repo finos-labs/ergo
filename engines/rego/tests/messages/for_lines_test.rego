@@ -890,39 +890,6 @@ test_a_from_line_says_its_key_from_a_parents_name_when_it_cant_be_read if {
 	ergo._m_from_parent_key_texts(req) == [] with data.ergo_parent as {"pr": {"a": {"b": "x"}}} with ergo._from_of as parent_key_from
 }
 
-test_an_item_that_only_repeats_the_items_a_root_names_is_not_said_again if {
-	subj := {"xs": [{"n": 5}, {"n": 6}], "zw": [{"k": 1}, {"k": 2}]}
-	_row_tree_text("every xs as x", ["count of zw whose k is at least zr is at most x.n"], subj, {}) == "item 1 of zw: zr is missing; item 2 of zw: zr is missing"
-	_row_tree_text("every xs as x", ["count of zw whose x.n is at most k is at most x.n"], subj, {}) == "item 1 of zw: .x.n is missing; item 2 of zw: .x.n is missing"
-}
-
-test_a_root_of_a_for_row_has_pieces_only_when_it_names_more_than_one_item if {
-	check := ergo._s_written_check({"for": "every xs as x", "assert": ["count of zw whose k is at least zr is at most x.n"]})
-	_root_pieces(check, {"xs": [{"n": 5}], "zw": [{"k": 1}, {"k": 2}]}) == {"item 1 of zw: zr is missing; item 2 of zw: zr is missing": ["item 1 of zw: zr is missing", "item 2 of zw: zr is missing"]}
-	_root_pieces(check, {"xs": [{"n": 5}], "zw": [{"k": 1}]}) == {}
-	_root_pieces(check, {"xs": [{"n": 5}], "zw": 5}) == {}
-	ergo._m_group_pieces(["a is 1", "b is 2"]) == ["a is 1, and b is 2"]
-}
-
-test_a_root_of_a_for_row_that_cant_be_read_says_its_own_fault_and_no_pieces if {
-	check := ergo._s_written_check({"for": "every xs as x", "assert": ["count of o.zw whose k is at least zr is at most x.n"]})
-	subj := {"xs": [{"n": 5}], "o": {"zw": 5}}
-	c := ergo._for_sentence_conds(check)[0]
-	p := ergo._root_reads(c)[_]
-	ergo._m_root_fault_said(subj, c, p) with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
-	not ergo._m_for_root_pieces(subj, c, p, "unusable") with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
-}
-
-_root_pieces(check, subj) := pieces if {
-	pieces := ergo._walk_root_pieces(check, subj) with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
-}
-
-test_a_for_row_reads_the_pieces_of_its_roots_only_when_an_item_holds_items_of_its_own if {
-	root := ergo._m_clause("root", "zr", "absent", "zr is missing")
-	ergo._for_nested_items([[0, ergo._m_item_clause("item 1 of xs", "absent", [ergo._m_item_clause("item 1 of zw", "absent", [root])])]])
-	not ergo._for_nested_items([[0, ergo._m_item_clause("item 1 of xs", "absent", [root])]])
-}
-
 _row_message(line, sentences, subj, params) := ergo._m_aliased(said.message) if {
 	check := ergo._s_written_check({"for": line, "assert": sentences})
 	names := {"ergo/subject": subj, "$at": {"names": {}}}

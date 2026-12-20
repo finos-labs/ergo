@@ -1148,10 +1148,10 @@ _for_row_parts(check, subj, r) := {"roots": roots, "free": free, "items": items,
 	rooted := {c.text | some c in roots}
 	sroots := {i: {x[1] | some x in xs} | some i, xs in ssaid}
 	free := [x | some c in _for_free_clauses(check, subj, r, sroots); x := _for_free_unrooted(c, rooted)]
+	said := {t | some c in array.concat(roots, free); some t in _m_clause_lines(c)}
 	name := _input_name(check.items[0].path)
 	after := (3 * count(check.checks)) + 2
 	failed := _for_failed_clauses(check, r, sroots)
-	said := _for_root_lines(check, subj, array.concat(roots, free), failed)
 	items := [object.union(x, {"group": after}) | some [k, c] in failed; r.failed[k].path != name; x := _for_unrooted(_for_key_unsaid(check, c, rooted), said)]
 	listed := [object.union(c, {"kind": "list", "group": after}) | some [k, c] in failed; r.failed[k].path == name]
 	line := [object.union(_m_clause("list", t, r.cause, t), {"group": after}) | some t in _for_list_texts(check, subj, r)]
@@ -1296,55 +1296,9 @@ _for_says_nothing(text, kept, said) if {
 	concat(", and ", [x.text | some x in kept]) in said
 }
 
-_m_cond_root_pieces(subj, c) := {m: ps |
-	_tally_root_line(c)
-	some p in _undecided_paths(subj, c)
-	st := _root_state(subj, c, p, set())
-	m := _m_for_root_text(subj, c, p, st)
-	ps := _m_for_root_pieces(subj, c, p, st)
-	count(ps) > 1
-}
-
-_m_for_root_pieces(subj, c, p, st) := _m_said_pieces(_message_said({"op": "compare", "left": _undecided_root(subj, c, p), "cmp": "gte", "right": {"literal": 0}}, subj, st)) if {
-	not _m_root_fault_said(subj, c, p)
-	_undecided_root(subj, c, p)
-}
-
-_m_root_fault_said(subj, c, p) if _ = _tally_root_fault(subj, c, p).msg
-
-_m_said_pieces(said) := [q | some ps in said; some q in _m_group_pieces(ps)]
-
-_m_group_pieces(ps) := _m_clause_texts(_m_clauses_shown(ps[0])) if {
-	count(ps) == 1
-	is_array(ps[0])
-} else := [_m_pieces_text(ps)]
-
-_for_root_lines(check, subj, cs, failed) := {t | some c in cs; some t in array.concat(_m_clause_lines(c), object.get(pieces, c.text, []))} if {
-	_for_nested_items(failed)
-	pieces := _walk_root_pieces(check, subj)
-} else := {t | some c in cs; some t in _m_clause_lines(c)}
-
-_for_nested_items(failed) if {
-	some [_, c] in failed
-	some x in c.said
-	x.kind == "item"
-	x.said != []
-}
-
-_walk_root_pieces(check, subj) := {m: ps |
-	some c in array.concat(array.concat(_walk_whose_conds(check), _text_leaf_flawed(check, subj)), _for_sentence_conds(check))
-	some m, ps in _m_cond_root_pieces(subj, c)
-}
-
 _for_said_by_row(x, said) if {
 	x.said == []
 	x.text in said
-}
-
-_for_said_by_row(x, said) if {
-	x.kind == "item"
-	x.said != []
-	concat("; ", _m_clause_lines(x)) in said
 }
 
 _for_list_texts(check, subj, r) := [] if {
