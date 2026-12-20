@@ -6788,6 +6788,40 @@ fn a_null_member_in_a_sum_of_members_whose_that_reads_the_line_alias_is_not_said
 }
 
 #[test]
+fn a_null_value_or_member_that_exists_leaves_out_of_a_sum_is_not_said_before_any_item() {
+    for (sentence, subject) in [
+        (
+            "sum of zn that exists is at most x.n",
+            json!({"xs": [], "zn": [null, 4]}),
+        ),
+        (
+            "sum of member of zo that exists is at most 5",
+            json!({"xs": [], "zo": {"a": null, "b": 4}}),
+        ),
+    ] {
+        assert_eq!(
+            root_faults_before_any_item(sentence, subject),
+            vec![],
+            "{sentence}"
+        );
+    }
+}
+
+#[test]
+fn a_value_that_exists_keeps_and_a_sum_cannot_add_is_still_said_before_any_item() {
+    assert_eq!(
+        root_faults_before_any_item(
+            "sum of zn that exists is at most x.n",
+            json!({"xs": [], "zn": [null, "z"]}),
+        ),
+        vec![(
+            crate::cause::Cause::Unusable,
+            "item 2 of zn is \"z\", which isn't a number".to_string()
+        )]
+    );
+}
+
+#[test]
 fn a_value_that_isnt_a_number_in_a_sum_whose_that_reads_no_alias_is_still_said_before_any_item() {
     assert_eq!(
         root_faults_before_any_item(
