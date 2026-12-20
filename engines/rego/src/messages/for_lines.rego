@@ -1785,25 +1785,14 @@ _for_sentence_root_texts(check, subj, i, ssaid) := [x[1] | some x in xs] if {
 	_ = [check, subj]
 } else := _walk_root_msgs(object.union(check, {"items": [object.remove(it, ["whose"]) | some it in check.items], "checks": [check.checks[i]], "assertions": [check.assertions[i]]}), subj)
 
-_for_free_root(m, ts) if {
-	every p in split(m, "; ") {
-		p in ts
-	}
-}
+_for_free_root(m, ts) if m in ts
 
-_for_root_of(check, subj, -1, m, _) if {
-	every p in split(m, "; ") {
-		p in {x | some t in _walk_root_msgs(check, subj); some x in array.concat([t], split(t, "; "))}
-	}
-}
+_for_root_of(check, subj, -1, m, _) if m in {t | some t in _walk_root_msgs(check, subj)}
 
 _for_root_of(check, subj, i, m, ssaid) if {
 	i >= 0
 	c := check.checks[i]
-	texts := {p | some t in array.concat(_for_sentence_root_texts(check, subj, i, ssaid), [x | some x in (_m_for_said(c) | _m_for_tally_said(c))]); some p in array.concat([t], split(t, "; "))}
-	every p in split(m, "; ") {
-		p in texts
-	}
+	m in {t | some t in array.concat(_for_sentence_root_texts(check, subj, i, ssaid), [x | some x in (_m_for_said(c) | _m_for_tally_said(c))])}
 }
 
 _for_free_said(_, _, [], _) := {}
