@@ -1150,12 +1150,12 @@ _for_row_parts(check, subj, r) := {"roots": roots, "free": free, "items": items,
 	rooted := {c.text | some c in roots}
 	root_items := {l | some x in held; x[0] in rooted; some l in x[1]}
 	sroots := {i: {x[1] | some x in xs} | some i, xs in ssaid}
-	free := [x | some c in _for_free_clauses(check, subj, r, sroots); x := _for_free_unrooted(c, rooted | root_items)]
+	free := [x | some c in _for_free_clauses(check, subj, r, sroots); x := _for_free_unrooted(c, rooted | root_items, root_items)]
 	said := {t | some c in array.concat(roots, free); some t in _m_clause_lines(c)} | root_items
 	name := _input_name(check.items[0].path)
 	after := (3 * count(check.checks)) + 2
 	failed := _for_failed_clauses(check, r, sroots)
-	items := [object.union(x, {"group": after}) | some [k, c] in failed; r.failed[k].path != name; x := _for_unrooted(_for_key_unsaid(check, c, rooted), said)]
+	items := [object.union(x, {"group": after}) | some [k, c] in failed; r.failed[k].path != name; x := _for_unrooted(_for_root_items_unsaid(_for_key_unsaid(check, c, rooted), root_items), said)]
 	listed := [object.union(c, {"kind": "list", "group": after}) | some [k, c] in failed; r.failed[k].path == name]
 	line := [object.union(_m_clause("list", t, r.cause, t), {"group": after}) | some t in _for_list_texts(check, subj, r)]
 }
@@ -1300,10 +1300,23 @@ _for_subject_root(c, subj, r) if {
 	c.name == "the subject"
 }
 
-_for_free_unrooted(c, rooted) := c if {
+_for_free_unrooted(c, rooted, items) := c if {
 	c.kind != "item"
-	_ = rooted
-} else := _for_unrooted(c, rooted) if not _for_said_by_row(c, rooted)
+	_ = [rooted, items]
+} else := _for_unrooted(_for_root_items_unsaid(c, items), rooted) if not _for_lines_in(c, items)
+
+_for_root_items_unsaid(c, items) := c if items == set()
+
+else := object.union(c, {"said": [x | some x in c.said; not _for_lines_in(x, items)]})
+
+_for_lines_in(x, items) if {
+	x.kind == "item"
+	ls := _m_clause_lines(x)
+	ls != []
+	every l in ls {
+		l in items
+	}
+}
 
 _for_unrooted(c, said) := object.union(c, {"said": kept}) if {
 	kept := [x | some x in c.said; not _for_said_by_row(x, said)]
@@ -1324,15 +1337,6 @@ _for_says_nothing(text, kept, said) if {
 _for_said_by_row(x, said) if {
 	x.said == []
 	x.text in said
-}
-
-_for_said_by_row(x, said) if {
-	x.kind == "item"
-	ls := _m_clause_lines(x)
-	ls != []
-	every l in ls {
-		l in said
-	}
 }
 
 _for_list_texts(check, subj, r) := [] if {

@@ -927,6 +927,11 @@ test_an_item_of_the_line_with_a_problem_of_its_own_beside_a_root_is_still_counte
 	_row_message("every xs as x", ["count of zw whose k is $params.v is at most x.n"], subj, {"v": 1}) == "item 1 of zw: k is \"a\", which isn't a number; item 2 of zw: k is missing; and 2 more"
 }
 
+test_an_item_of_the_line_that_reads_null_beside_a_root_of_one_item_and_another_sentence_is_still_counted if {
+	subj := {"xs": [{"n": 3}, {"n": null}], "zw": [{"k": "a"}]}
+	_row_message("every xs as x", ["count of zw whose k is $params.v is at most x.n", "count of zw whose k is at least zr is 1"], subj, {"v": 1}) == "item 1 of zw: zr is missing; item 1 of zw: k is \"a\", which isn't a number; and 1 more"
+}
+
 test_an_item_of_the_line_whose_own_read_is_the_wrong_type_beside_a_root_is_said_and_the_roots_items_are_not if {
 	line := ["count of zw whose k is $params.v is at most x.n"]
 	_row_message("every xs as x", line, {"xs": [{"n": 5}, {}], "zw": [{"k": "a"}, {}]}, {"v": 1}) == "item 1 of zw: k is \"a\", which isn't a number; item 2 of zw: k is missing"
