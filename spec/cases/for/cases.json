@@ -60314,6 +60314,111 @@
   {
     "cases": [
       {
+        "description": "names the item whole and what it isn't, beside a root that can't be read",
+        "input": {
+          "prs": [
+            {
+              "id": "p0",
+              "xs": [
+                "a; b"
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "f",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/xs/0"
+                    ],
+                    "name": "xs[]",
+                    "outcome": "usable",
+                    "value": [
+                      "a; b"
+                    ]
+                  }
+                ],
+                "kind": "list",
+                "message": "$params.q is \"s\", which isn't a number",
+                "name": "xs"
+              },
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [],
+                "kind": "item",
+                "locations": [
+                  "/prs/0/xs/0"
+                ],
+                "message": "item 1 of xs is \"a; b\", which isn't an object",
+                "name": "item 1 of xs",
+                "value": "a; b"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  "a; b"
+                ]
+              }
+            ],
+            "message": "$params.q is \"s\", which isn't a number; item 1 of xs is \"a; b\", which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p0",
+              "type": "pr"
+            }
+          }
+        ],
+        "rules": [
+          "message.items.not_an_object",
+          "message.print",
+          "problems.all_said",
+          "row.parts"
+        ]
+      }
+    ],
+    "description": "an item of a for line that is text with a semicolon is named with its value as it is",
+    "params": {
+      "q": "s"
+    },
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "requirements": {
+        "r": {
+          "checks": {
+            "f": {
+              "assert": "m.v exists",
+              "for": "every xs whose v is at least $params.q as m"
+            }
+          },
+          "subject": "pr"
+        }
+      },
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        }
+      }
+    }
+  },
+  {
+    "cases": [
+      {
         "description": "names the root first, then the item's own problem",
         "input": {
           "prs": [
