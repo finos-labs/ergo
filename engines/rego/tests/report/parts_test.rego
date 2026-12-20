@@ -250,7 +250,7 @@ test_a_member_read_by_its_key_is_its_list_and_its_key if {
 	ergo._failed_read_name(["xs", {"member": "b"}], set()) == "xs.b"
 	ergo._failed_read_name(["r", "evidence", {"member": "a b"}], set()) == `r.evidence."a b"`
 	ergo._failed_read_name(["xs", 1], set()) == "xs[1]"
-	ergo._whose_read_name([], {"item": "member b of xs", "path": ["xs", {"member": "b"}]}, {"items": [{"path": ["xs"]}]}) == "xs.b"
+	ergo._whose_read_name([], {"item": "member b of xs", "ergo/steps": ["xs", {"member": "b"}]}, {"items": [{"path": ["xs"]}]}) == "xs.b"
 }
 
 test_the_object_a_count_of_member_of_reads_is_its_own_read_as_a_walked_list_is if {
@@ -565,9 +565,9 @@ test_a_for_lines_key_from_the_subject_after_a_walked_list_keeps_its_list_entry i
 
 test_a_whose_read_of_a_for_item_starts_at_the_items_own_read if {
 	check := {"items": [{"as": "x", "path": ["xs"]}]}
-	f := {"item": "item 3 of xs", "path": ["xs", 2], "value": {"v": null}, "locations": ["/xs/2"]}
+	f := {"item": "item 3 of xs", "ergo/steps": ["xs", 2], "value": {"v": null}, "locations": ["/xs/2"]}
 	ergo._whose_read_name(["v"], f, check) == "xs[2].v"
-	ergo._whose_read_name(["v"], {"item": "item 1 of x.ys", "path": ["$x", "ys", 0]}, check) == "x.ys[0].v"
+	ergo._whose_read_name(["v"], {"item": "item 1 of x.ys", "ergo/steps": ["$x", "ys", 0]}, check) == "x.ys[0].v"
 }
 
 test_a_list_entry_of_a_for_row_is_said_under_its_sentences_when_each_line_it_says_is_said_there if {
@@ -579,6 +579,6 @@ test_a_list_entry_of_a_for_row_is_said_under_its_sentences_when_each_line_it_say
 }
 
 test_a_whose_read_of_a_for_item_stops_at_a_key_it_cant_read if {
-	f := {"item": "item 1 of xs", "path": ["xs", 0]}
+	f := {"item": "item 1 of xs", "ergo/steps": ["xs", 0]}
 	ergo._whose_read_name(["m", {"ref": ["$params", "k"]}, "b"], f, {"items": [{"path": ["xs"]}]}) == "xs[0].m"
 }
