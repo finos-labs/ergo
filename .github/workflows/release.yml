@@ -429,14 +429,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
       - uses: pnpm/action-setup@v6
         with:
           package_json_file: packages/package.json
       - uses: actions/setup-node@v7
         with:
           node-version-file: packages/.nvmrc
-          cache: pnpm
-          cache-dependency-path: packages/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - name: Build the VS Code extension, which has the version of the tag
         run: ERGO_VSCODE_VERSION="${TAG#rust-v}" pnpm --filter ergo-vscode bundle
@@ -447,7 +446,7 @@ jobs:
           if-no-files-found: error
 
   publish-rust:
-    needs: [check-rust, build-rust]
+    needs: [check-rust, build-rust, build-vsix]
     runs-on: ubuntu-latest
     environment: crates-io
     permissions:
