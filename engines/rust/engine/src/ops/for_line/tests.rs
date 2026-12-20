@@ -6890,6 +6890,25 @@ fn a_value_inside_a_list_along_a_field_whose_count_or_sum_that_reads_the_line_al
 }
 
 #[test]
+fn a_field_a_count_or_sum_walks_with_no_that_is_said_before_any_item_beside_another_that_reads_the_line_alias()
+ {
+    for kind in ["count", "sum"] {
+        let sentence = format!("{kind} of zv.k plus count of ys that is x.n is at most x.n");
+        assert_eq!(
+            root_faults_before_any_item(
+                &sentence,
+                json!({"xs": [], "ys": [], "zv": [{"k": null}, {"k": [1]}]}),
+            ),
+            vec![(
+                crate::cause::Cause::Null,
+                "item 1 of zv: k is null".to_string()
+            )],
+            "{sentence}"
+        );
+    }
+}
+
+#[test]
 fn the_part_before_a_named_by_key_that_is_the_line_alias_is_not_a_root_read_before_any_item() {
     for sentence in [
         "count of zw whose k is in $params.m named by x is at most x.n",
