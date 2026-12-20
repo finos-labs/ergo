@@ -29,8 +29,53 @@ pub fn values(path: &[String]) -> Vec<String> {
     found
 }
 
-pub fn about(_path: &[String]) -> Option<String> {
-    None
+pub fn about(path: &[String]) -> Option<String> {
+    if path.is_empty() {
+        return None;
+    }
+    let schema = read();
+    let nodes = at(&schema, path);
+    let mut descriptions: Vec<&str> = Vec::new();
+    let mut types: Vec<&str> = Vec::new();
+    for node in &nodes {
+        let description = node.get("description").and_then(Value::as_str);
+        for text in description {
+            if !descriptions.contains(&text) {
+                descriptions.push(text);
+            }
+        }
+        let written = match node.get("type") {
+            Some(Value::String(one)) => vec![one.as_str()],
+            Some(Value::Array(many)) => many.iter().filter_map(Value::as_str).collect(),
+            _ => Vec::new(),
+        };
+        for name in written {
+            if !types.contains(&name) {
+                types.push(name);
+            }
+        }
+    }
+    let mut parts: Vec<String> = descriptions.iter().map(|text| text.to_string()).collect();
+    if !types.is_empty() {
+        parts.push(format!("Type: {}", quoted(&types)));
+    }
+    let allowed = values(path);
+    if !allowed.is_empty() {
+        let allowed: Vec<&str> = allowed.iter().map(String::as_str).collect();
+        parts.push(format!(
+            "Allowed values: {}",
+            quoted(&allowed).replace(" or ", ", ")
+        ));
+    }
+    (!parts.is_empty()).then(|| parts.join("\n\n"))
+}
+
+fn quoted(words: &[&str]) -> String {
+    words
+        .iter()
+        .map(|word| format!("`{word}`"))
+        .collect::<Vec<_>>()
+        .join(" or ")
 }
 
 fn read() -> Value {

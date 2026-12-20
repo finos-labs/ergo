@@ -49,9 +49,7 @@ fn the_cursor_at_the_end_of_a_word_still_says_what_the_word_is() {
 #[test]
 fn a_sentence_a_name_or_a_place_the_schema_does_not_describe_says_nothing() {
     assert_eq!(hover(POLICY, 6, 14), None);
-    assert_eq!(hover(POLICY, 6, 7), None);
     assert_eq!(hover(POLICY, 3, 14), None);
-    assert_eq!(hover(POLICY, 1, 0), None);
     assert_eq!(hover(POLICY, 3, 3), None);
     assert_eq!(hover("a: [", 0, 0), None);
 }
@@ -60,4 +58,9 @@ fn a_sentence_a_name_or_a_place_the_schema_does_not_describe_says_nothing() {
 fn json_says_nothing() {
     let text = "{\"ergo_spec\": \"v9.99-dev\"}";
     assert_eq!(at(Format::Json, text, here(0, 4)), None);
+}
+
+#[test]
+fn a_key_with_no_description_says_its_type() {
+    assert_eq!(hover(POLICY, 1, 0).unwrap().text, "Type: `object`");
 }

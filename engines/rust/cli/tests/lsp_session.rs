@@ -1411,7 +1411,7 @@ fn hovering_a_sentence_a_name_blank_space_or_json_gets_null() {
     let mut editor = Editor::started();
     let uri = "file:///policy.ergo.yaml";
     editor.open(uri, HOVER_POLICY);
-    for (line, character) in [(10, 20), (6, 3), (9, 0), (40, 0)] {
+    for (line, character) in [(10, 20), (9, 0), (40, 0)] {
         assert_eq!(hover(&mut editor, uri, line, character), Value::Null);
     }
     let json = "file:///policy.ergo.json";

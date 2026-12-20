@@ -1,6 +1,7 @@
 use super::completion;
 use super::diagnostics;
 use super::format;
+use super::hover;
 use super::protocol::{
     self, Document, INVALID_PARAMS, INVALID_REQUEST, METHOD_NOT_FOUND, PARSE_ERROR,
     SERVER_NOT_INITIALIZED, error, is_id, result,
@@ -95,7 +96,7 @@ impl Server {
                 reply(result(id, Value::Null))
             }
             (State::Running, "textDocument/completion") => self.complete(id, params),
-            (State::Running, "textDocument/hover") => reply(result(id, Value::Null)),
+            (State::Running, "textDocument/hover") => self.hover(id, params),
             (State::Running, _) => reply(error(
                 id,
                 METHOD_NOT_FOUND,
@@ -158,6 +159,23 @@ impl Server {
                 completion::at(format, text, cursor)
             });
         reply(result(id, protocol::items(&found)))
+    }
+
+    fn hover(&self, id: Value, params: Option<&Value>) -> Step {
+        let Some((uri, cursor)) = protocol::cursor(params) else {
+            return reply(error(
+                id,
+                INVALID_PARAMS,
+                "can't read the params of textDocument/hover",
+            ));
+        };
+        let found = format::of_uri(uri)
+            .zip(self.documents.get(uri))
+            .and_then(|(format, text)| hover::at(format, text, cursor));
+        reply(result(
+            id,
+            found.as_ref().map_or(Value::Null, protocol::hover),
+        ))
     }
 }
 
