@@ -1287,6 +1287,22 @@ Outside a sentence, in YAML, completion offers the keys that [`spec/policy/schem
 
 A server follows one spec version, the one of the `ergo` it is part of. When the editor connects, the server says which: `serverInfo` holds the name `ergo` and its version, and `capabilities.experimental.ergo` holds `spec`, the spec version, and `version`. So start the `ergo` your CI runs. When two projects follow different spec versions, set the command for each project.
 
+In VS Code, install the extension from the release of the CLI. Each release of the CLI that has `ergo lsp` also has a file `ergo-<version>.vsix`, with the version of the CLI. The extension is experimental, and isn't on any marketplace. Download the file and install it, like this (a command that CI doesn't run):
+
+```sh
+code --install-extension ergo-<version>.vsix
+```
+
+It starts `ergo lsp` for the three kinds of files, with the `ergo` on your `PATH`. The setting `ergo.path` names another one. For a project that runs its own `ergo`, put it in `.vscode/settings.json` at the root of the project, so the editor follows the same spec version as the project's CI:
+
+```json
+{
+  "ergo.path": "/path/to/project/bin/ergo"
+}
+```
+
+The status bar shows the spec version the server follows, and the output panel called Ergo says it too. When `ergo` can't be started, the extension says so in a message and in that panel, with what to do: install `ergo` or set `ergo.path`. After you change `ergo.path`, the extension starts the server again. The extension only starts the server, so it underlines and completes what the list above says, and nothing more. Its source is in [`packages/vscode`](packages/vscode).
+
 In Neovim 0.11, add this to your config:
 
 ```lua
