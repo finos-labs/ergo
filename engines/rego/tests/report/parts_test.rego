@@ -247,9 +247,10 @@ test_an_item_clause_is_the_items_own_text_whatever_its_words_say if {
 }
 
 test_a_member_read_by_its_key_is_its_list_and_its_key if {
-	ergo._whose_item_name({"item": "member b of xs"}) == "xs.b"
-	ergo._whose_item_name({"item": `member "a b" of r.evidence`}) == `r.evidence."a b"`
-	ergo._whose_item_name({"item": "item 2 of xs"}) == "xs[1]"
+	ergo._failed_read_name(["xs", {"member": "b"}], set()) == "xs.b"
+	ergo._failed_read_name(["r", "evidence", {"member": "a b"}], set()) == `r.evidence."a b"`
+	ergo._failed_read_name(["xs", 1], set()) == "xs[1]"
+	ergo._whose_item_name({"item": "member b of xs", "ergo/read": "xs.b"}) == "xs.b"
 }
 
 test_the_object_a_count_of_member_of_reads_is_its_own_read_as_a_walked_list_is if {
@@ -560,4 +561,9 @@ test_a_for_lines_key_from_the_subject_after_a_walked_list_keeps_its_list_entry i
 	ergo._for_field_key_texts({"ergo/subj": {"rows": [{"w": {"k": "xy"}}]}}, check) == []
 	alias := {"items": [{"path": ["rows"]}, {"path": ["r", "xs", {"named_by_field": "p"}]}]}
 	ergo._for_field_key_texts({"ergo/subj": {"rows": [{"xs": {"k": [1]}}]}}, alias) == []
+}
+
+test_a_whose_read_of_a_for_item_starts_at_the_read_name_the_item_carries if {
+	f := {"item": "item 3 of xs", "ergo/read": "$x.xs[2]", "value": {"v": null}, "locations": ["/xs/2"]}
+	ergo._whose_read_name(["v"], f) == "$x.xs[2].v"
 }
