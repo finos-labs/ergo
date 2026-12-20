@@ -379,30 +379,30 @@ _for_walk_entry_of(f, rec, at, first_whose, whose, where) := object.union(
 	x := f["ergo/sorted"]
 	rec.walk != []
 } else := object.union(
-	_entry(_walk_kind(f.item), f.item, f.cause, [], [_for_inner_entry(x, rec.inner[n], whose) | some n, x in f.failed_items; rec.inner[n] != []], ""),
+	_entry(_walk_kind(f.item), f.item, f.cause, [], [_for_inner_entry(x, rec.inner[n], whose, where.check) | some n, x in f.failed_items; rec.inner[n] != []], ""),
 	{"value": f.value, "locations": f.locations},
 ) if {
 	rec.inner != []
 }
 
 else := object.union(
-	_entry(_walk_kind(f.item), f.item, _whose_own_cause(first_whose, f, rec.walk), array.concat([_item_read(f) | _walk_kind(f.item) == "list"], _whose_reads(first_whose, f)), [], concat("; ", [_entry_text(m, f.item) | some m in rec.walk])),
+	_entry(_walk_kind(f.item), f.item, _whose_own_cause(first_whose, f, rec.walk), array.concat([_item_read(f) | _walk_kind(f.item) == "list"], _whose_reads(first_whose, f, where.check)), [], concat("; ", [_entry_text(m, f.item) | some m in rec.walk])),
 	{"value": f.value, "locations": f.locations},
 ) if {
 	rec.walk != []
 	_walk_kind(f.item) == "item"
 } else := _entry("list", f.item, f.cause, [_item_read(f)], [], concat("; ", rec.walk)) if rec.walk != []
 
-_whose_read_name(p, f) := concat("", [f["ergo/read"], ".", _path_name(array.slice(p, 0, i))]) if {
+_whose_read_name(p, f, check) := concat("", [_for_read_name(check, f.path), ".", _path_name(array.slice(p, 0, i))]) if {
 	i := min({j | some j, seg in p; _ref_step_flaw(seg)})
 	i > 0
-} else := concat("", [f["ergo/read"], ".", _path_name(p)]) if p != []
+} else := concat("", [_for_read_name(check, f.path), ".", _path_name(p)]) if p != []
 
-else := f["ergo/read"]
+else := _for_read_name(check, f.path)
 
-_whose_read(_, p, f, st) := {"name": _whose_read_name(p, f), "value": null, "locations": f.locations, "outcome": _worst_of({st} | {x | some seg in p; x := _ref_step_flaw(seg); x in _value_fault_causes})} if st in _no_value_states
+_whose_read(_, p, f, st, check) := {"name": _whose_read_name(p, f, check), "value": null, "locations": f.locations, "outcome": _worst_of({st} | {x | some seg in p; x := _ref_step_flaw(seg); x in _value_fault_causes})} if st in _no_value_states
 
-_whose_read(c, p, f, "value") := {"name": _whose_read_name(p, f), "value": object.get(f.value, _plain_keys(p), null), "locations": [_joined(f.locations[0], _plain_keys(p))], "outcome": "unusable"} if {
+_whose_read(c, p, f, "value", check) := {"name": _whose_read_name(p, f, check), "value": object.get(f.value, _plain_keys(p), null), "locations": [_joined(f.locations[0], _plain_keys(p))], "outcome": "unusable"} if {
 	_plain_path(p)
 	_row_cause(c, f.value, "") == "unusable"
 	not "unusable" in _key_item_flaws({"whose": [c]})
@@ -429,7 +429,7 @@ _for_sorted_entry(x, s, text, at) := object.union(
 	{"value": s.value, "locations": _anchored_all([{"locations": [s.at]}], at)[0].locations},
 )
 
-_for_inner_entry(x, ts, whose) := object.union(_entry("item", x.item, x.cause, _whose_reads(whose, x), [], concat("; ", [_entry_text(t, x.item) | some t in ts])), {"value": x.value, "locations": x.locations}) if _walk_kind(x.item) == "item"
+_for_inner_entry(x, ts, whose, check) := object.union(_entry("item", x.item, x.cause, _whose_reads(whose, x, check), [], concat("; ", [_entry_text(t, x.item) | some t in ts])), {"value": x.value, "locations": x.locations}) if _walk_kind(x.item) == "item"
 
 else := _entry("list", x.item, x.cause, [_item_read(x)], [], concat("; ", ts)) if _ = whose
 
@@ -1435,14 +1435,14 @@ _condition_at(req, name) := _joined("$policy:", ["subjects", owner, "from"]) if 
 	n == name
 }
 
-_whose_reads(whose, f) := [r |
+_whose_reads(whose, f, check) := [r |
 	is_object(f.value)
 	some c in whose
 	some x in _walk_sides_paths(c)
 	p := x[0]
 	is_array(p)
 	not _walk_outside(p)
-	r := _whose_read(c, p, f, _read_state(f.value, p))
+	r := _whose_read(c, p, f, _read_state(f.value, p), check)
 ] if _walk_kind(f.item) == "item"
 
 _parted_in(raw, at, where) := _said_outcomes(_parted_in_of(raw, at, where))
