@@ -121837,6 +121837,1146 @@
     ]
   },
   {
+    "description": "a count's or sum's field beside a list it can't walk, in a sentence under a for line over an empty list with if any, fails before any item, whatever its that or another term's reads",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "count": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zv.k that is at least x.n is at most x.n"
+            },
+            "count_plus": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zv.k plus count of ys that is x.n is at most x.n"
+            },
+            "sum": {
+              "for": "every xs, if any, as x",
+              "assert": "sum of zv.k that is at least x.n is at most x.n"
+            },
+            "sum_plus": {
+              "for": "every xs, if any, as x",
+              "assert": "sum of zv.k plus count of ys that is x.n is at most x.n"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as null when the field holds null beside a list, though the that of the other term reads the line's alias",
+        "rules": [
+          "walk.lists",
+          "tally.walk",
+          "for.roots.phrases"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "ys": [],
+              "zv": [
+                {
+                  "k": null
+                },
+                {
+                  "k": [
+                    1
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [
+                      {
+                        "cause": "null",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/ts/0/zv/0/k"
+                            ],
+                            "name": "zv[0].k",
+                            "outcome": "null",
+                            "value": null
+                          }
+                        ],
+                        "kind": "list",
+                        "message": "k is null",
+                        "name": "k"
+                      }
+                    ],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zv/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of zv",
+                    "value": {
+                      "k": null
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count/assert"
+                ],
+                "message": "",
+                "name": "count of zv.k that is at least x.n is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zv/1/k/0"
+                ],
+                "name": "zv[].k[]",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "message": "item 1 of zv: k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "count_plus",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [
+                      {
+                        "cause": "null",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/ts/0/zv/0/k"
+                            ],
+                            "name": "zv[0].k",
+                            "outcome": "null",
+                            "value": null
+                          }
+                        ],
+                        "kind": "list",
+                        "message": "k is null",
+                        "name": "k"
+                      }
+                    ],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zv/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of zv",
+                    "value": {
+                      "k": null
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/zv/1/k/0"
+                    ],
+                    "name": "count of zv.k",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count_plus/assert"
+                ],
+                "message": "",
+                "name": "count of zv.k plus count of ys that equals x.n is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zv/1/k/0"
+                ],
+                "name": "count of zv.k",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zv/1/k/0"
+                ],
+                "name": "zv[].k[]",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "message": "item 1 of zv: k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "sum",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [
+                      {
+                        "cause": "null",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/ts/0/zv/0/k"
+                            ],
+                            "name": "zv[0].k",
+                            "outcome": "null",
+                            "value": null
+                          }
+                        ],
+                        "kind": "list",
+                        "message": "k is null",
+                        "name": "k"
+                      }
+                    ],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zv/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of zv",
+                    "value": {
+                      "k": null
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum/assert"
+                ],
+                "message": "",
+                "name": "sum of zv.k that is at least x.n is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zv/1/k/0"
+                ],
+                "name": "zv[].k[]",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "message": "item 1 of zv: k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "sum_plus",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [
+                      {
+                        "cause": "null",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/ts/0/zv/0/k"
+                            ],
+                            "name": "zv[0].k",
+                            "outcome": "null",
+                            "value": null
+                          }
+                        ],
+                        "kind": "list",
+                        "message": "k is null",
+                        "name": "k"
+                      }
+                    ],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zv/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of zv",
+                    "value": {
+                      "k": null
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/zv/1/k/0"
+                    ],
+                    "name": "sum of zv.k",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum_plus/assert"
+                ],
+                "message": "",
+                "name": "sum of zv.k plus count of ys that equals x.n is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zv/1/k/0"
+                ],
+                "name": "sum of zv.k",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zv/1/k/0"
+                ],
+                "name": "zv[].k[]",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "message": "item 1 of zv: k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable when the field holds text beside a list",
+        "rules": [
+          "walk.lists",
+          "tally.walk",
+          "for.roots.phrases"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "ys": [],
+              "zv": [
+                {
+                  "k": "z"
+                },
+                {
+                  "k": [
+                    1
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [
+                      {
+                        "cause": "unusable",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/ts/0/zv/0/k"
+                            ],
+                            "name": "zv[0].k",
+                            "outcome": "unusable",
+                            "value": "z"
+                          }
+                        ],
+                        "kind": "list",
+                        "message": "k is \"z\", which isn't a list",
+                        "name": "k"
+                      }
+                    ],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zv/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of zv",
+                    "value": {
+                      "k": "z"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count/assert"
+                ],
+                "message": "",
+                "name": "count of zv.k that is at least x.n is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zv/1/k/0"
+                ],
+                "name": "zv[].k[]",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "message": "item 1 of zv: k is \"z\", which isn't a list",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "count_plus",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [
+                      {
+                        "cause": "unusable",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/ts/0/zv/0/k"
+                            ],
+                            "name": "zv[0].k",
+                            "outcome": "unusable",
+                            "value": "z"
+                          }
+                        ],
+                        "kind": "list",
+                        "message": "k is \"z\", which isn't a list",
+                        "name": "k"
+                      }
+                    ],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zv/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of zv",
+                    "value": {
+                      "k": "z"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/zv/1/k/0"
+                    ],
+                    "name": "count of zv.k",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count_plus/assert"
+                ],
+                "message": "",
+                "name": "count of zv.k plus count of ys that equals x.n is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zv/1/k/0"
+                ],
+                "name": "count of zv.k",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zv/1/k/0"
+                ],
+                "name": "zv[].k[]",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "message": "item 1 of zv: k is \"z\", which isn't a list",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "sum",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [
+                      {
+                        "cause": "unusable",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/ts/0/zv/0/k"
+                            ],
+                            "name": "zv[0].k",
+                            "outcome": "unusable",
+                            "value": "z"
+                          }
+                        ],
+                        "kind": "list",
+                        "message": "k is \"z\", which isn't a list",
+                        "name": "k"
+                      }
+                    ],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zv/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of zv",
+                    "value": {
+                      "k": "z"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum/assert"
+                ],
+                "message": "",
+                "name": "sum of zv.k that is at least x.n is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zv/1/k/0"
+                ],
+                "name": "zv[].k[]",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "message": "item 1 of zv: k is \"z\", which isn't a list",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "sum_plus",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [
+                      {
+                        "cause": "unusable",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/ts/0/zv/0/k"
+                            ],
+                            "name": "zv[0].k",
+                            "outcome": "unusable",
+                            "value": "z"
+                          }
+                        ],
+                        "kind": "list",
+                        "message": "k is \"z\", which isn't a list",
+                        "name": "k"
+                      }
+                    ],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zv/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of zv",
+                    "value": {
+                      "k": "z"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/zv/1/k/0"
+                    ],
+                    "name": "sum of zv.k",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum_plus/assert"
+                ],
+                "message": "",
+                "name": "sum of zv.k plus count of ys that equals x.n is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zv/1/k/0"
+                ],
+                "name": "sum of zv.k",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zv/1/k/0"
+                ],
+                "name": "zv[].k[]",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "message": "item 1 of zv: k is \"z\", which isn't a list",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the field is missing beside a list",
+        "rules": [
+          "walk.lists",
+          "tally.walk",
+          "for.roots.phrases"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "ys": [],
+              "zv": [
+                {},
+                {
+                  "k": [
+                    1
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [
+                      {
+                        "cause": "absent",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/ts/0/zv/0"
+                            ],
+                            "name": "zv[0].k",
+                            "outcome": "absent",
+                            "value": null
+                          }
+                        ],
+                        "kind": "list",
+                        "message": "k is missing",
+                        "name": "k"
+                      }
+                    ],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zv/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of zv",
+                    "value": {}
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count/assert"
+                ],
+                "message": "",
+                "name": "count of zv.k that is at least x.n is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zv/1/k/0"
+                ],
+                "name": "zv[].k[]",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "message": "item 1 of zv: k is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "count_plus",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [
+                      {
+                        "cause": "absent",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/ts/0/zv/0"
+                            ],
+                            "name": "zv[0].k",
+                            "outcome": "absent",
+                            "value": null
+                          }
+                        ],
+                        "kind": "list",
+                        "message": "k is missing",
+                        "name": "k"
+                      }
+                    ],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zv/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of zv",
+                    "value": {}
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/zv/1/k/0"
+                    ],
+                    "name": "count of zv.k",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count_plus/assert"
+                ],
+                "message": "",
+                "name": "count of zv.k plus count of ys that equals x.n is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zv/1/k/0"
+                ],
+                "name": "count of zv.k",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zv/1/k/0"
+                ],
+                "name": "zv[].k[]",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "message": "item 1 of zv: k is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "sum",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [
+                      {
+                        "cause": "absent",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/ts/0/zv/0"
+                            ],
+                            "name": "zv[0].k",
+                            "outcome": "absent",
+                            "value": null
+                          }
+                        ],
+                        "kind": "list",
+                        "message": "k is missing",
+                        "name": "k"
+                      }
+                    ],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zv/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of zv",
+                    "value": {}
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum/assert"
+                ],
+                "message": "",
+                "name": "sum of zv.k that is at least x.n is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zv/1/k/0"
+                ],
+                "name": "zv[].k[]",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "message": "item 1 of zv: k is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "sum_plus",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [
+                      {
+                        "cause": "absent",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/ts/0/zv/0"
+                            ],
+                            "name": "zv[0].k",
+                            "outcome": "absent",
+                            "value": null
+                          }
+                        ],
+                        "kind": "list",
+                        "message": "k is missing",
+                        "name": "k"
+                      }
+                    ],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zv/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of zv",
+                    "value": {}
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/zv/1/k/0"
+                    ],
+                    "name": "sum of zv.k",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum_plus/assert"
+                ],
+                "message": "",
+                "name": "sum of zv.k plus count of ys that equals x.n is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zv/1/k/0"
+                ],
+                "name": "sum of zv.k",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zv/1/k/0"
+                ],
+                "name": "zv[].k[]",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "message": "item 1 of zv: k is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a count's whose that reads $params through a named by key that is the line's alias holding text, in a sentence under a for line, is judged for each item",
     "policy": {
       "ergo_spec": "{{spec}}",

@@ -890,6 +890,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of zv.k plus count of ys that is x.n is at most x.n",
+        "count of zv.k plus count of ys that equals x.n is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "sum of zv.k plus count of ys that is x.n is at most x.n",
+        "sum of zv.k plus count of ys that equals x.n is at most x.n",
+        &[],
+        &[],
+    ),
+    (
         "sum of mm named by $params.key.k that is at least 1 is at most x.n",
         "sum of mm named by $params.key.k that is at least 1 is at most x.n",
         &[],
