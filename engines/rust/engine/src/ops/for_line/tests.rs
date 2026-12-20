@@ -6343,18 +6343,15 @@ fn a_count_of_or_sum_of_a_field_named_like_the_line_alias_reads_the_alias() {
 
 #[test]
 fn a_sum_of_a_field_named_like_the_line_alias_adds_the_alias_and_not_the_list_it_walks() {
+    let scope = crate::lower::Scope::new().with_for_alias("d");
     let sums = |text: &str| {
-        read_before_any_item(
-            "every envs as d",
-            text,
-            json!({}),
-            json!({}),
-            None,
-            |check, ctx| {
-                let path = super::counted_terms(check)[0].path.clone();
-                super::sums_root(check, &path, ctx)
-            },
+        let check = crate::lower::lower_assertion(
+            &ergo_policy_sentences::parse_check(text).unwrap().assertions[0],
+            &scope,
         )
+        .unwrap();
+        let path = super::counted_terms(&check)[0].path.clone();
+        super::sums_root(&check, &path)
     };
     assert!(!sums("sum of d of tests whose kind is \"unit\" is 2"));
     assert!(!sums("sum of d.n of tests whose kind is \"unit\" is 2"));
@@ -6405,10 +6402,12 @@ fn root_faults_before_any_item(
         None,
         |check, ctx| {
             let forms = super::root_forms(check);
-            super::sentence_root_faults(&forms, &super::outer_ctx(ctx))
-                .into_iter()
-                .map(|(cause, pieces)| (cause, pieces.join("; ")))
-                .collect()
+            crate::ops::reading_walked_roots(|| {
+                super::sentence_root_faults(&forms, &super::outer_ctx(ctx))
+            })
+            .into_iter()
+            .map(|(cause, pieces)| (cause, pieces.join("; ")))
+            .collect()
         },
     )
 }
@@ -6751,7 +6750,7 @@ fn an_item_the_whose_of_a_count_of_or_sum_of_a_field_cannot_decide_is_not_said_b
 
 #[test]
 fn a_value_that_isnt_a_number_in_a_sum_whose_that_reads_the_line_alias_is_not_said_before_any_item()
- {
+{
     for sentence in [
         "sum of zn that is at least x.n is at most x.n",
         "sum of zn that is x.n is at most 5",
@@ -6776,8 +6775,7 @@ fn a_null_value_in_a_sum_whose_that_reads_the_line_alias_is_not_said_before_any_
 }
 
 #[test]
-fn a_null_member_in_a_sum_of_members_whose_that_reads_the_line_alias_is_not_said_before_any_item()
- {
+fn a_null_member_in_a_sum_of_members_whose_that_reads_the_line_alias_is_not_said_before_any_item() {
     assert_eq!(
         root_faults_before_any_item(
             "sum of member of zo that is at least x.n is at most x.n",

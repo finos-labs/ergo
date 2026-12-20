@@ -5005,12 +5005,20 @@ fn counts_root(check: &Check, root: &Path) -> bool {
         .any(|counted| counted.path == *root)
 }
 
-fn sums_root(check: &Check, root: &Path, ctx: &Ctx) -> bool {
+fn sums_root(check: &Check, root: &Path) -> bool {
+    counted_terms(check)
+        .iter()
+        .any(|counted| counted.path == *root && counted.adds_its_list() && counted.whose.is_empty())
+}
+
+fn sums_root_through_that(check: &Check, root: &Path, ctx: &Ctx) -> bool {
     counted_terms(check).iter().any(|counted| {
         counted.path == *root
             && counted.adds_its_list()
-            && !super::tally::all_whose(counted)
-                .into_iter()
+            && !counted.whose.is_empty()
+            && !counted
+                .whose
+                .iter()
                 .any(|that| reads_unbound_alias(that, ctx))
     })
 }
@@ -5389,7 +5397,7 @@ fn sentence_root_faults(forms: &[(Check, bool)], ctx: &Ctx) -> Vec<(Cause, Vec<S
                     found.push((cause, vec![text]));
                     continue;
                 }
-                let summed = if sums_root(check, root, ctx) {
+                let summed = if sums_root(check, root) {
                     summed_root_faults(root, ctx)
                 } else {
                     Vec::new()
@@ -5404,7 +5412,8 @@ fn sentence_root_faults(forms: &[(Check, bool)], ctx: &Ctx) -> Vec<(Cause, Vec<S
                     if super::walked_roots_on()
                         && let Check::Tally(tally) = check
                         && bound_alias(root, ctx)
-                        && nested_whose(check, false).is_empty()
+                        && (nested_whose(check, false).is_empty()
+                            || sums_root_through_that(check, root, ctx))
                         && root
                             .steps
                             .iter()
