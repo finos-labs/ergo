@@ -745,6 +745,11 @@ test_a_row_on_the_tree_says_the_trees_message if {
 	not "ergo/for_raw" in object.keys(said)
 }
 
+test_an_item_of_a_for_row_says_nothing_under_a_sentence_whose_count_root_another_sentence_also_says if {
+	said := _tree_said("every xs as x", ["count of zw whose k is at least zr is at most x.n", "count of zw whose k is at least zr is 1"], {"xs": [{"n": 2}, {"n": 3}], "zw": [{"k": 1}, {"k": 2}]}, {}, "absent")
+	[l.m | some it in said["ergo/for_texts"].items; some l in it.lines] == ["", "", "", ""]
+}
+
 test_a_row_whose_sentence_reads_a_list_outside_its_item_keeps_the_text_the_tree_cant_say_yet if {
 	check := ergo._s_written_check({"for": "every rows as r", "assert": ["r.v is in $input.os.name"]})
 	subj := {"rows": [{"v": "bob"}, {"v": "ann"}]}
@@ -917,7 +922,13 @@ test_a_root_that_hides_some_items_it_cant_decide_does_not_say_the_hidden_ones_un
 	_row_message("every xs as x", ["count of zw whose k is at least zr is at most x.n"], subj, {}) == "item 1 of zw: zr is missing; item 2 of zw: zr is missing; item 3 of zw: zr is missing; and 1 more"
 }
 
-test_an_item_of_the_line_that_says_only_the_items_of_a_root_is_not_counted_in_and_n_more if {
+test_an_item_of_the_line_with_a_problem_of_its_own_beside_a_root_is_still_counted if {
 	subj := {"xs": [{"n": 5}, {"n": null}], "zw": [{"k": "a"}, {}]}
-	_row_message("every xs as x", ["count of zw whose k is $params.v is at most x.n"], subj, {"v": 1}) == "item 1 of zw: k is \"a\", which isn't a number; item 2 of zw: k is missing"
+	_row_message("every xs as x", ["count of zw whose k is $params.v is at most x.n"], subj, {"v": 1}) == "item 1 of zw: k is \"a\", which isn't a number; item 2 of zw: k is missing; and 2 more"
+}
+
+test_an_item_of_the_line_whose_own_read_is_the_wrong_type_beside_a_root_is_said_and_the_roots_items_are_not if {
+	line := ["count of zw whose k is $params.v is at most x.n"]
+	_row_message("every xs as x", line, {"xs": [{"n": 5}, {}], "zw": [{"k": "a"}, {}]}, {"v": 1}) == "item 1 of zw: k is \"a\", which isn't a number; item 2 of zw: k is missing"
+	_row_message("every xs as x", line, {"xs": [{"n": 5}, {"n": "s"}], "zw": [{"k": "a"}, {}]}, {"v": 1}) == "item 1 of zw: k is \"a\", which isn't a number; item 2 of zw: k is missing; item 2 of xs: x.n is \"s\", which isn't a number"
 }

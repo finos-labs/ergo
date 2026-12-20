@@ -1141,10 +1141,10 @@ _for_list_rank(lists, l) := [i | some i, x in lists; x == l][0]
 
 _for_row_clauses(check, subj, r) := array.concat(array.concat(array.concat(p.roots, p.free), p.items), p.lists) if p := _for_row_parts(check, subj, r)
 
-_for_row_parts(check, subj, r) := {"roots": roots, "free": free, "items": items, "lists": array.concat(listed, line), "line": line, "said": ssaid, "own": {k: c.cause | some [k, c] in failed}} if {
+_for_row_parts(check, subj, r) := {"roots": roots, "free": free, "items": items, "lists": array.concat(listed, line), "line": line, "said": ssaid, "root_items": root_items, "own": {k: c.cause | some [k, c] in failed}} if {
 	ssaid := _for_row_said(check, subj, r)
 	keys := _for_whose_key_roots(check, r, ssaid)
-	held := _for_root_items(check, subj)
+	held := _for_held_root_items(check, subj, r)
 	lists := {x[0] | some x in held}
 	roots := array.concat(keys, [_for_root_item(c, lists) | some c in array.concat(_for_row_roots(check, subj, r, ssaid), _for_why_roots(check, r)); not _for_subject_root(c, subj, r); not c.text in {k.text | some k in keys}])
 	rooted := {c.text | some c in roots}
@@ -1265,6 +1265,19 @@ _for_row_rooted(r, subj) if {
 	r.cause == "not_an_object"
 	r.failed == []
 	not is_object(subj)
+}
+
+_for_held_root_items(check, subj, r) := set() if {
+	_for_line_reads_null(r)
+	_ = [check, subj]
+} else := _for_root_items(check, subj)
+
+_for_line_reads_null(r) if {
+	some f in r.failed
+	some l in object.get(f, "failed_assertions", [])
+	l.cause != "null"
+	some i in l.inputs
+	i["ergo/outcome"] == "null"
 }
 
 _for_root_items(check, subj) := {x | some c in check.checks; some x in _for_sentence_items(check, c, subj)}
@@ -1651,7 +1664,7 @@ _m_applies(evals, req, false) := {"message": concat("; ", ms)} if {
 _for_said(raw) := object.union(object.remove(raw, ["ergo/for_raw"]), {
 	"message": _m_aliased(_m_clauses_text(_m_clauses_shown(tree))),
 	"cause": cause,
-	"ergo/for_texts": object.union(_for_said_texts(s.check, s.subj, s.r, _m_clause_texts(array.concat(p.roots, p.free)), _m_clause_texts(p.line), p.said, set(), own.texts), {"own": own.items}),
+	"ergo/for_texts": object.union(_for_said_texts(s.check, s.subj, s.r, _for_row_once(p), _m_clause_texts(p.line), p.said, set(), own.texts), {"own": own.items}),
 }) if {
 	s := raw["ergo/for_raw"]
 	s.tree == true
@@ -1667,6 +1680,8 @@ _for_said(raw) := object.union(object.remove(raw, ["ergo/for_raw"]), {
 } else := object.union(object.remove(raw, ["ergo/for_raw"]), {"ergo/for_texts": _for_texts(s.check, s.subj, s.r, s.once, s.line)}) if s := raw["ergo/for_raw"]
 
 else := raw
+
+_for_row_once(p) := array.concat(ts, [l | some l in p.root_items; not l in ts]) if ts := _m_clause_texts(array.concat(p.roots, p.free))
 
 _for_texts(check, subj, r, once, line) := _for_said_texts(check, subj, r, once, line, {}, _m_for_said(check) | _m_for_tally_said(check), {})
 
