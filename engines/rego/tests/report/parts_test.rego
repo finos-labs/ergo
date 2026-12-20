@@ -575,3 +575,8 @@ test_a_list_entry_of_a_for_row_is_said_under_its_sentences_when_each_line_it_say
 	not ergo._for_said_under(["item", "xs", "", null, ["item 1 of xs: v is 1"]], asserted)
 	not ergo._for_said_under(["list", "xs", "", null, []], asserted)
 }
+
+test_a_whose_read_of_a_for_item_stops_at_a_key_it_cant_read if {
+	f := {"item": "item 1 of xs", "ergo/read": "xs[0]"}
+	ergo._whose_read_name(["m", {"ref": ["$params", "k"]}, "b"], f) == "xs[0].m"
+}

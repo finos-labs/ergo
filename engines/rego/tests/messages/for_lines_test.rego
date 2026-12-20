@@ -895,3 +895,24 @@ test_an_item_that_only_repeats_the_items_a_root_names_is_not_said_again if {
 	_row_tree_text("every xs as x", ["count of zw whose k is at least zr is at most x.n"], subj, {}) == "item 1 of zw: zr is missing; item 2 of zw: zr is missing"
 	_row_tree_text("every xs as x", ["count of zw whose x.n is at most k is at most x.n"], subj, {}) == "item 1 of zw: .x.n is missing; item 2 of zw: .x.n is missing"
 }
+
+test_a_root_of_a_for_row_has_pieces_only_when_it_names_more_than_one_item if {
+	check := ergo._s_written_check({"for": "every xs as x", "assert": ["count of zw whose k is at least zr is at most x.n"]})
+	_root_pieces(check, {"xs": [{"n": 5}], "zw": [{"k": 1}, {"k": 2}]}) == {"item 1 of zw: zr is missing; item 2 of zw: zr is missing": ["item 1 of zw: zr is missing", "item 2 of zw: zr is missing"]}
+	_root_pieces(check, {"xs": [{"n": 5}], "zw": [{"k": 1}]}) == {}
+	_root_pieces(check, {"xs": [{"n": 5}], "zw": 5}) == {}
+	ergo._m_group_pieces(["a is 1", "b is 2"]) == ["a is 1, and b is 2"]
+}
+
+test_a_root_of_a_for_row_that_cant_be_read_says_its_own_fault_and_no_pieces if {
+	check := ergo._s_written_check({"for": "every xs as x", "assert": ["count of o.zw whose k is at least zr is at most x.n"]})
+	subj := {"xs": [{"n": 5}], "o": {"zw": 5}}
+	c := ergo._for_sentence_conds(check)[0]
+	p := ergo._root_reads(c)[_]
+	ergo._m_root_fault_said(subj, c, p) with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	not ergo._m_for_root_pieces(subj, c, p, "unusable") with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+}
+
+_root_pieces(check, subj) := pieces if {
+	pieces := ergo._walk_root_pieces(check, subj) with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+}
