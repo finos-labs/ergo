@@ -37,7 +37,7 @@
   "scripts": {
     "check": "tsc --noEmit",
     "bundle": "node build.mjs",
-    "test": "node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-exclude='src/extension.ts' --test-coverage-lines=100 'test/**/*.test.ts'"
+    "test": "node --test --import ./test/setup.mjs --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-lines=100 'test/**/*.test.ts'"
   },
   "dependencies": {},
   "devDependencies": {
