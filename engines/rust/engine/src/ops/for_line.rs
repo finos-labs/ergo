@@ -5023,6 +5023,13 @@ fn sums_root_through_that(check: &Check, root: &Path, ctx: &Ctx) -> bool {
     })
 }
 
+fn counts_root_with_no_whose(check: &Check, root: &Path) -> bool {
+    counted_terms(check)
+        .iter()
+        .filter(|counted| counted.path == *root)
+        .all(|counted| super::tally::item_whose(counted).is_empty())
+}
+
 fn walks_root_through_alias_that(check: &Check, root: &Path, ctx: &Ctx) -> bool {
     counted_terms(check).iter().any(|counted| {
         counted.path == *root
@@ -5428,7 +5435,7 @@ fn sentence_root_faults(forms: &[(Check, bool)], ctx: &Ctx) -> Vec<(Cause, Vec<S
                             .iter()
                             .all(|step| matches!(step, Step::Key(_) | Step::Index(_)))
                     {
-                        if nested_whose(check, false).is_empty()
+                        if counts_root_with_no_whose(check, root)
                             || sums_root_through_that(check, root, ctx)
                         {
                             found.extend(super::tally::counted_fault_pieces(tally, root, ctx));
