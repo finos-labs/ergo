@@ -2,5 +2,6 @@ packages:
   - playground
   - markdown
   - runner
+  - vscode
 onlyBuiltDependencies:
   - esbuild

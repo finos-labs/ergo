@@ -15,6 +15,9 @@ build() {
     ln -s ../../../NOTICE engines/rust/$crate/NOTICE
     echo 'include = ["src/**", "LICENSE", "NOTICE"]' > engines/rust/$crate/Cargo.toml
   done
+  mkdir -p packages/vscode
+  echo 'for (const name of ["LICENSE", "NOTICE"]) copyFileSync(name);' > packages/vscode/build.mjs
+  printf '**\n!LICENSE\n!NOTICE\n' > packages/vscode/.vscodeignore
   cat > .github/workflows/release.yml <<'YML'
           cp ergo.exe LICENSE NOTICE "$RUNNER_TEMP/stage/"
           7z a -tzip ../pack/ergo.zip ergo.exe LICENSE NOTICE
@@ -65,5 +68,15 @@ echo "notice-ships.sh fails when release.yml copies no NOTICE to the stage"
 build
 sed -i.bak 's/LICENSE NOTICE "/LICENSE "/' .github/workflows/release.yml
 fails "the cp line has no NOTICE" "cp"
+
+echo "notice-ships.sh fails when the VS Code build copies no NOTICE"
+build
+echo 'copyFileSync("LICENSE");' > packages/vscode/build.mjs
+fails "the extension build copies no NOTICE" "packages/vscode/build.mjs"
+
+echo "notice-ships.sh fails when the extension leaves NOTICE out of the package"
+build
+printf '**\n!LICENSE\n' > packages/vscode/.vscodeignore
+fails "the extension leaves NOTICE out" "packages/vscode/.vscodeignore"
 
 echo "notice-ships.sh tests passed"
