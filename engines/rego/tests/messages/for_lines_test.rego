@@ -922,3 +922,21 @@ test_a_for_row_reads_the_pieces_of_its_roots_only_when_an_item_holds_items_of_it
 	ergo._for_nested_items([[0, ergo._m_item_clause("item 1 of xs", "absent", [ergo._m_item_clause("item 1 of zw", "absent", [root])])]])
 	not ergo._for_nested_items([[0, ergo._m_item_clause("item 1 of xs", "absent", [root])]])
 }
+
+_row_message(line, sentences, subj, params) := ergo._m_aliased(said.message) if {
+	check := ergo._s_written_check({"for": line, "assert": sentences})
+	names := {"ergo/subject": subj, "$at": {"names": {}}}
+	r := ergo._for_freed(check, subj, ergo._for_row_raw(check, subj)) with input as {"ergo/names": names} with data.ergo_params as params
+	raw := {"passed": false, "cause": r.cause, "message": "", "ergo/for_raw": {"check": check, "subj": subj, "r": r, "tree": true}}
+	said := ergo._messaged(raw, check, null, subj) with input as {"ergo/names": names} with data.ergo_params as params
+}
+
+test_a_root_that_hides_some_items_it_cant_decide_does_not_say_the_hidden_ones_under_each_item if {
+	subj := {"xs": [{"n": 5}, {"n": 6}], "zw": [{"k": 1}, {"k": 2}, {"k": 3}, {"k": 4}]}
+	_row_message("every xs as x", ["count of zw whose k is at least zr is at most x.n"], subj, {}) == "item 1 of zw: zr is missing; item 2 of zw: zr is missing; item 3 of zw: zr is missing; and 1 more; and 6 more"
+}
+
+test_an_item_of_the_line_with_a_problem_of_its_own_beside_a_root_is_still_counted if {
+	subj := {"xs": [{"n": 5}, {"n": null}], "zw": [{"k": "a"}, {}]}
+	_row_message("every xs as x", ["count of zw whose k is $params.v is at most x.n"], subj, {"v": 1}) == "item 1 of zw: k is \"a\", which isn't a number; item 2 of zw: k is missing; and 2 more"
+}
