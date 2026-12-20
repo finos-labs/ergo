@@ -417,6 +417,35 @@ jobs:
           path: ${{ runner.temp }}/pack
           if-no-files-found: error
 
+  build-vsix:
+    needs: check-rust
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: packages
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: packages/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: packages/.nvmrc
+          cache: pnpm
+          cache-dependency-path: packages/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Build the VS Code extension, which has the version of the tag
+        run: ERGO_VSCODE_VERSION="${TAG#rust-v}" pnpm --filter ergo-vscode bundle
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vscode-vsix
+          path: packages/vscode/dist/ergo-*.vsix
+          if-no-files-found: error
+
   publish-rust:
     needs: [check-rust, build-rust]
     runs-on: ubuntu-latest
@@ -454,7 +483,7 @@ jobs:
           done
 
   release-rust:
-    needs: [check-rust, build-rust, publish-rust]
+    needs: [check-rust, build-rust, build-vsix, publish-rust]
     runs-on: ubuntu-latest
     permissions:
       actions: write
@@ -475,6 +504,10 @@ jobs:
           pattern: ergo-*
           path: ${{ runner.temp }}/binaries
           merge-multiple: true
+      - uses: actions/download-artifact@v8
+        with:
+          name: vscode-vsix
+          path: ${{ runner.temp }}/vsix
       - name: Create the release, which is never the latest, so releases/latest stays ergo.rego
         shell: bash
         run: |
@@ -485,7 +518,7 @@ jobs:
           git show "$GITHUB_SHA:.github/release-notes.sh" > "$RUNNER_TEMP/release-notes.sh"
           sh "$RUNNER_TEMP/release-notes.sh" engines/rust/CHANGELOG.md "$VERSION" "https://github.com/$GITHUB_REPOSITORY/blob/$TAG/engines/rust/" > "$RUNNER_TEMP/notes.md"
           (cd "$RUNNER_TEMP/binaries" && sha256sum ergo-*.tar.gz ergo-*.zip > SHA256SUMS)
-          gh release create "$TAG" "$RUNNER_TEMP"/binaries/ergo-*.tar.gz "$RUNNER_TEMP"/binaries/ergo-*.zip "$RUNNER_TEMP/binaries/SHA256SUMS" \
+          gh release create "$TAG" "$RUNNER_TEMP"/binaries/ergo-*.tar.gz "$RUNNER_TEMP"/binaries/ergo-*.zip "$RUNNER_TEMP/binaries/SHA256SUMS" "$RUNNER_TEMP"/vsix/ergo-*.vsix \
             --title "Ergo CLI and Rust engine $VERSION" \
             --notes-file "$RUNNER_TEMP/notes.md" \
             --latest=false \
