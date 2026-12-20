@@ -1768,17 +1768,6 @@ pub fn derived_operands(derived: &Derived) -> (Vec<&Path>, Vec<&Path>, Vec<(&Pat
     (plain, counted, elapsed)
 }
 
-pub(super) fn counted_fault_pieces(
-    tally: &Tally,
-    path: &Path,
-    ctx: &Ctx,
-) -> Vec<(Cause, Vec<String>)> {
-    counted_fault_clauses(tally, path, ctx)
-        .into_iter()
-        .map(|(cause, said)| (cause, clause::pieces_of(&clause::shown(&said))))
-        .collect()
-}
-
 pub(super) fn counted_fault_clauses(
     tally: &Tally,
     path: &Path,
@@ -1790,32 +1779,27 @@ pub(super) fn counted_fault_clauses(
         .collect()
 }
 
-/// What walking the path of each `count of` or `sum of` of the tally that
-/// reads `path` breaks, as pieces, leaving the values it ends at to its
-/// `that`.
-pub(super) fn walked_fault_pieces(
-    tally: &Tally,
-    path: &Path,
+pub(super) fn counted_fault_pieces_of(
+    counted: &Counted,
     ctx: &Ctx,
-) -> Vec<(Cause, Vec<String>)> {
-    let outer = outer_ctx(ctx);
-    counted_on(tally, path)
-        .into_iter()
-        .filter(|counted| counted.keep.is_none())
-        .filter_map(|counted| {
-            let (walked, _, _) = counted_walk(counted, &outer);
-            let cause = Cause::worst(walked.failures.iter().map(|failure| failure.cause))?;
-            let said: Vec<Clause> = walked
-                .failures
-                .iter()
-                .map(|failure| walk_clause(&walked, failure))
-                .collect();
-            Some((cause, clause::pieces_of(&clause::shown(&said))))
-        })
-        .collect()
+) -> Option<(Cause, Vec<String>)> {
+    counted_fault(counted, ctx)
+        .map(|(cause, said)| (cause, clause::pieces_of(&clause::shown(&said))))
 }
 
-fn counted_on<'t>(tally: &'t Tally, path: &Path) -> Vec<&'t Counted> {
+pub(super) fn walked_fault_pieces(counted: &Counted, ctx: &Ctx) -> Option<(Cause, Vec<String>)> {
+    let outer = outer_ctx(ctx);
+    let (walked, _, _) = counted_walk(counted, &outer);
+    let cause = Cause::worst(walked.failures.iter().map(|failure| failure.cause))?;
+    let said: Vec<Clause> = walked
+        .failures
+        .iter()
+        .map(|failure| walk_clause(&walked, failure))
+        .collect();
+    Some((cause, clause::pieces_of(&clause::shown(&said))))
+}
+
+pub(super) fn counted_on<'t>(tally: &'t Tally, path: &Path) -> Vec<&'t Counted> {
     tally_sides(tally)
         .into_iter()
         .filter_map(|side| match side {
