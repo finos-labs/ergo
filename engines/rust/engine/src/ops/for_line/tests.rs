@@ -6952,6 +6952,22 @@ fn a_count_or_sum_with_no_that_is_said_before_any_item_beside_one_of_the_same_fi
 }
 
 #[test]
+fn what_walking_a_field_breaks_is_said_once_by_a_count_or_sum_with_no_that_and_one_whose_that_reads_the_line_alias()
+ {
+    assert_eq!(
+        root_faults_before_any_item(
+            "sum of zv.k plus count of zv.k that is x.n is at least 0",
+            json!({"xs": [], "zv": [{"k": {"j": null}}, {"k": [{"j": 2}]}]}),
+        ),
+        vec![(
+            crate::cause::Cause::Unusable,
+            "item 1 of zv: k is {\"j\": null}, which isn't a list; item 2 of zv: item 1 of k is {\"j\": 2}, which isn't a number"
+                .to_string()
+        )]
+    );
+}
+
+#[test]
 fn a_missing_or_null_field_with_no_list_beside_it_is_left_to_a_that_that_reads_the_line_alias() {
     for kind in ["count", "sum"] {
         let sentence = format!("{kind} of zv.k that is x.v is at most x.n");
