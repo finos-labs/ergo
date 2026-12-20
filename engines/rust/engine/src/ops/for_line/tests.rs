@@ -6909,6 +6909,20 @@ fn a_field_a_count_or_sum_walks_with_no_that_is_said_before_any_item_beside_anot
 }
 
 #[test]
+fn a_missing_or_null_field_with_no_list_beside_it_is_left_to_a_that_that_reads_the_line_alias() {
+    for kind in ["count", "sum"] {
+        let sentence = format!("{kind} of zv.k that is x.v is at most x.n");
+        for zv in [json!([{"k": 1}, {"v": 2}]), json!([{"k": 1}, {"k": null}])] {
+            assert_eq!(
+                root_faults_before_any_item(&sentence, json!({"xs": [], "zv": zv})),
+                vec![],
+                "{sentence} {zv}"
+            );
+        }
+    }
+}
+
+#[test]
 fn the_part_before_a_named_by_key_that_is_the_line_alias_is_not_a_root_read_before_any_item() {
     for sentence in [
         "count of zw whose k is in $params.m named by x is at most x.n",
