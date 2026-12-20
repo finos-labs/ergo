@@ -1287,7 +1287,7 @@ Outside a sentence, in YAML, completion offers the keys that [`spec/policy/schem
 
 A server follows one spec version, the one of the `ergo` it is part of. When the editor connects, the server says which: `serverInfo` holds the name `ergo` and its version, and `capabilities.experimental.ergo` holds `spec`, the spec version, and `version`. So start the `ergo` your CI runs. When two projects follow different spec versions, set the command for each project.
 
-In VS Code, install the extension from the release of the CLI. Each release of the CLI that has `ergo lsp` also has a file `ergo-<version>.vsix`, with the version of the CLI. The extension is experimental, and isn't on any marketplace. Download the file and install it, like this (a command that CI doesn't run):
+In VS Code, install the extension from the release of the CLI. Each release of the CLI that has `ergo lsp` also has a file `ergo-<version>.vsix`, with the version of the CLI. The extension isn't on any marketplace. Download the file and install it, like this:
 
 ```sh
 code --install-extension ergo-<version>.vsix
