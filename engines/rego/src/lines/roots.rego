@@ -288,7 +288,7 @@ _m_root_said_all(subj, c) := [[st, m] |
 
 _m_for_root_text(subj, c, p, st) := f.msg if {
 	f := _tally_root_fault(subj, c, p)
-} else := _message({"op": "compare", "left": _undecided_root(subj, c, p), "cmp": "gte", "right": {"literal": 0}}, subj, st) if {
+} else := _message(_m_undecided_check(subj, c, p), subj, st) if {
 	_undecided_root(subj, c, p)
 } else := _m_isnt(_root_written_label(p), _root_keyed_value(subj, p), k) if k := _root_kind(subj, c, p)
 
@@ -299,6 +299,19 @@ else := _m_isnt(_root_label(p), v, _text_items_kind) if {
 }
 
 else := _message({"op": "present", "path": _as_subject_part(p)}, subj, st)
+
+_m_undecided_check(subj, c, p) := {"op": "compare", "left": _undecided_root(subj, c, p), "cmp": "gte", "right": {"literal": 0}}
+
+_m_cond_root_items(subj, c) := {[_m_said_text(said), ls] |
+	_tally_root_line(c)
+	some p in _undecided_paths(subj, c)
+	not _tally_root_fault(subj, c, p).msg
+	st := _root_state(subj, c, p, set())
+	st in _cause_precedence
+	said := _message_said(_m_undecided_check(subj, c, p), subj, st)
+	ls := [l | some ps in said; some x in ps; is_array(x); some l in _m_clause_texts(x)]
+	ls != []
+}
 
 _root_reads(c) := {x |
 	walk(c, [_, x])

@@ -1144,11 +1144,13 @@ _for_row_clauses(check, subj, r) := array.concat(array.concat(array.concat(p.roo
 _for_row_parts(check, subj, r) := {"roots": roots, "free": free, "items": items, "lists": array.concat(listed, line), "line": line, "said": ssaid, "own": {k: c.cause | some [k, c] in failed}} if {
 	ssaid := _for_row_said(check, subj, r)
 	keys := _for_whose_key_roots(check, r, ssaid)
-	roots := array.concat(keys, [_for_root_item(c) | some c in array.concat(_for_row_roots(check, subj, r, ssaid), _for_why_roots(check, r)); not _for_subject_root(c, subj, r); not c.text in {k.text | some k in keys}])
+	held := _for_root_items(check, subj)
+	lists := {x[0] | some x in held}
+	roots := array.concat(keys, [_for_root_item(c, lists) | some c in array.concat(_for_row_roots(check, subj, r, ssaid), _for_why_roots(check, r)); not _for_subject_root(c, subj, r); not c.text in {k.text | some k in keys}])
 	rooted := {c.text | some c in roots}
 	sroots := {i: {x[1] | some x in xs} | some i, xs in ssaid}
 	free := [x | some c in _for_free_clauses(check, subj, r, sroots); x := _for_free_unrooted(c, rooted)]
-	said := {t | some c in array.concat(roots, free); some t in _m_clause_lines(c)}
+	said := {t | some c in array.concat(roots, free); some t in _m_clause_lines(c)} | {l | some x in held; x[0] in rooted; some l in x[1]}
 	name := _input_name(check.items[0].path)
 	after := (3 * count(check.checks)) + 2
 	failed := _for_failed_clauses(check, r, sroots)
@@ -1264,7 +1266,16 @@ _for_row_rooted(r, subj) if {
 	not is_object(subj)
 }
 
-_for_root_item(c) := object.union(c, {"kind": "item"}) if _walk_kind(c.text) == "item"
+_for_root_items(check, subj) := {x | some c in check.checks; some x in _for_sentence_items(check, c, subj)}
+
+_for_sentence_items(check, c, subj) := xs if {
+	xs := {x | some cond in _for_sentence_conds(_for_one_sentence(check, c)); some x in _m_cond_root_items(subj, cond)} with input as {"ergo/names": _for_unbound(check, _for_names)}
+}
+
+_for_root_item(c, lists) := object.union(c, {"kind": "item"}) if {
+	_walk_kind(c.text) == "item"
+	not c.text in lists
+}
 
 else := c
 
@@ -1299,6 +1310,15 @@ _for_says_nothing(text, kept, said) if {
 _for_said_by_row(x, said) if {
 	x.said == []
 	x.text in said
+}
+
+_for_said_by_row(x, said) if {
+	x.kind == "item"
+	ls := _m_clause_lines(x)
+	ls != []
+	every l in ls {
+		l in said
+	}
 }
 
 _for_list_texts(check, subj, r) := [] if {
