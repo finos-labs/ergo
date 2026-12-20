@@ -916,3 +916,9 @@ test_a_root_of_a_for_row_that_cant_be_read_says_its_own_fault_and_no_pieces if {
 _root_pieces(check, subj) := pieces if {
 	pieces := ergo._walk_root_pieces(check, subj) with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
 }
+
+test_a_for_row_reads_the_pieces_of_its_roots_only_when_an_item_holds_items_of_its_own if {
+	root := ergo._m_clause("root", "zr", "absent", "zr is missing")
+	ergo._for_nested_items([[0, ergo._m_item_clause("item 1 of xs", "absent", [ergo._m_item_clause("item 1 of zw", "absent", [root])])]])
+	not ergo._for_nested_items([[0, ergo._m_item_clause("item 1 of xs", "absent", [root])]])
+}
