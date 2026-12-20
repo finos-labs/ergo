@@ -1,0 +1,51 @@
+{
+  "name": "ergo-vscode",
+  "displayName": "Ergo",
+  "description": "Checks and completes Ergo policies in VS Code with ergo lsp (experimental)",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "publisher": "finos-labs",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/finos-labs/ergo"
+  },
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "main": "./dist/extension.cjs",
+  "activationEvents": [
+    "workspaceContains:**/*.ergo.yaml",
+    "workspaceContains:**/*.ergo.yml",
+    "workspaceContains:**/*.ergo.json",
+    "onLanguage:yaml",
+    "onLanguage:json"
+  ],
+  "contributes": {
+    "configuration": {
+      "title": "Ergo",
+      "properties": {
+        "ergo.path": {
+          "type": "string",
+          "default": "ergo",
+          "markdownDescription": "The `ergo` command that is started as `ergo lsp`. Use the path of the `ergo` your CI runs, like `/path/to/project/bin/ergo`, so the editor follows the same spec version."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "bundle": "node build.mjs",
+    "test": "node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-exclude='src/extension.ts' --test-coverage-lines=100 'test/**/*.test.ts'"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/vscode": "1.91.0",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2",
+    "vscode-languageclient": "12.0.0"
+  }
+}
