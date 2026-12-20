@@ -1286,6 +1286,17 @@ _for_sentence_items(check, c, subj) := xs if {
 	xs := {x | some cond in _for_sentence_conds(_for_one_sentence(check, c)); some x in _m_cond_root_items(subj, cond)} with input as {"ergo/names": _for_unbound(check, _for_names)}
 }
 
+_m_cond_root_items(subj, c) := {[_m_said_text(said), ls] |
+	_tally_root_line(c)
+	some p in _undecided_paths(subj, c)
+	not _tally_root_fault(subj, c, p).msg
+	st := _root_state(subj, c, p, set())
+	st in _cause_precedence
+	said := _message_said(_m_undecided_check(subj, c, p), subj, st)
+	ls := [l | some ps in said; some x in ps; is_array(x); some l in _m_clause_texts(x)]
+	ls != []
+}
+
 _for_root_item(c, lists) := object.union(c, {"kind": "item"}) if {
 	_walk_kind(c.text) == "item"
 	not c.text in lists

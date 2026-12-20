@@ -302,17 +302,6 @@ else := _message({"op": "present", "path": _as_subject_part(p)}, subj, st)
 
 _m_undecided_check(subj, c, p) := {"op": "compare", "left": _undecided_root(subj, c, p), "cmp": "gte", "right": {"literal": 0}}
 
-_m_cond_root_items(subj, c) := {[_m_said_text(said), ls] |
-	_tally_root_line(c)
-	some p in _undecided_paths(subj, c)
-	not _tally_root_fault(subj, c, p).msg
-	st := _root_state(subj, c, p, set())
-	st in _cause_precedence
-	said := _message_said(_m_undecided_check(subj, c, p), subj, st)
-	ls := [l | some ps in said; some x in ps; is_array(x); some l in _m_clause_texts(x)]
-	ls != []
-}
-
 _root_reads(c) := {x |
 	walk(c, [_, x])
 	_m_off_path(x)
