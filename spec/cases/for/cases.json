@@ -121241,6 +121241,151 @@
     ]
   },
   {
+    "description": "a sum's that which reads the line's alias, over a list of values or the members of an object it can't all add up, in a sentence under a for line over an empty list with if any, passes",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "sum": {
+              "for": "every xs, if any, as x",
+              "assert": "sum of zn that is at least x.n is at most x.n"
+            },
+            "sum_is": {
+              "for": "every xs, if any, as x",
+              "assert": "sum of zn that is x.n is at most x.n"
+            },
+            "member_sum": {
+              "for": "every xs, if any, as x",
+              "assert": "sum of member of zo that is at least x.n is at most x.n"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "passes when a value is text or null, since no item of the line runs the that and the values it would keep are never added",
+        "rules": [
+          "for.roots",
+          "for.roots.phrases",
+          "for.if_any",
+          "tally.sum",
+          "tally.member"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "zn": [
+                1,
+                "z"
+              ],
+              "zo": {
+                "a": 1,
+                "b": null
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "member_sum",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zo/a",
+                  "/ts/0/zo/b"
+                ],
+                "name": "zo",
+                "value": [
+                  1,
+                  null
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "sum",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zn/0",
+                  "/ts/0/zn/1"
+                ],
+                "name": "zn[]",
+                "value": [
+                  1,
+                  "z"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "sum_is",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zn/0",
+                  "/ts/0/zn/1"
+                ],
+                "name": "zn[]",
+                "value": [
+                  1,
+                  "z"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a count's whose that reads $params through a named by key that is the line's alias holding text, in a sentence under a for line, is judged for each item",
     "policy": {
       "ergo_spec": "{{spec}}",
