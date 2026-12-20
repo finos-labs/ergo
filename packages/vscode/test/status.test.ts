@@ -34,17 +34,20 @@ test("a server that gives no spec version is said to give none", () => {
   assert.deepEqual(specStatus(result({ spec: 10 })), expected);
 });
 
-test("a program that isn't there says to install ergo or set ergo.path", () => {
-  const error = Object.assign(new Error("spawn ergo ENOENT"), { code: "ENOENT" });
-  assert.equal(
-    startFailureText(error, "ergo"),
-    "Can't start `ergo lsp`: no program named `ergo` was found. Install ergo (https://github.com/finos-labs/ergo/blob/main/CLI.md#install) or set `ergo.path` to the ergo you want.",
-  );
+const installText =
+  "Can't start `ergo lsp`: no program named `ergo` was found. Install ergo (https://github.com/finos-labs/ergo/blob/main/CLI.md#install) or set `ergo.path` to the ergo you want.";
+
+test("a program that isn't there, as the language client says it, says to install ergo or set ergo.path", () => {
+  const said = "Launching server using command ergo failed. Error: spawn ergo ENOENT";
+  assert.equal(startFailureText(said, "ergo"), installText);
+});
+
+test("an error that names ENOENT says the same", () => {
+  assert.equal(startFailureText(new Error("spawn ergo ENOENT"), "ergo"), installText);
 });
 
 test("a path that isn't there is named as written", () => {
-  const error = Object.assign(new Error("spawn /x/ergo ENOENT"), { code: "ENOENT" });
-  assert.match(startFailureText(error, "/x/ergo"), /no program named `\/x\/ergo` was found/);
+  assert.match(startFailureText("Error: spawn /x/ergo ENOENT", "/x/ergo"), /no program named `\/x\/ergo` was found/);
 });
 
 test("any other failure says what the system said and where to look", () => {
