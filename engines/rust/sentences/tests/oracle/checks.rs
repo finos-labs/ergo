@@ -848,6 +848,48 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "sum of zn that exists is at most x.n",
+        "sum of zn that exists is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "sum of member of zo that exists is at most 5",
+        "sum of member of zo that exists is at most 5",
+        &[],
+        &[],
+    ),
+    (
+        "sum of zv.k that is at least x.n is at most x.n",
+        "sum of zv.k that is at least x.n is at most x.n",
+        &[
+            "that x.n: \"sum of\" adds up numbers, which have no fields, so x.n can't be read from one: to read the subject's x.n, write \"\u{1}.x.n\"",
+        ],
+        &[],
+    ),
+    (
+        "sum of zn that is x.n is at most 5",
+        "sum of zn that equals x.n is at most 5",
+        &[
+            "that x.n: \"sum of\" adds up numbers, which have no fields, so x.n can't be read from one: to read the subject's x.n, write \"\u{1}.x.n\"",
+        ],
+        &[],
+    ),
+    (
+        "sum of zv.k that is x.n is at most 5",
+        "sum of zv.k that equals x.n is at most 5",
+        &[
+            "that x.n: \"sum of\" adds up numbers, which have no fields, so x.n can't be read from one: to read the subject's x.n, write \"\u{1}.x.n\"",
+        ],
+        &[],
+    ),
+    (
+        "count of zv.k that is at least x.n is at most x.n",
+        "count of zv.k that is at least x.n is at most x.n",
+        &[],
+        &[],
+    ),
+    (
         "sum of mm named by $params.key.k that is at least 1 is at most x.n",
         "sum of mm named by $params.key.k that is at least 1 is at most x.n",
         &[],

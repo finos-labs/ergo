@@ -121386,6 +121386,457 @@
     ]
   },
   {
+    "description": "a sum's that which reads no alias and leaves out a null value or member, in a sentence under a for line, passes",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "sum": {
+              "for": "every xs, if any, as x",
+              "assert": "sum of zn that exists is at most x.n"
+            },
+            "member_sum": {
+              "for": "every xs, if any, as x",
+              "assert": "sum of member of zo that exists is at most 5"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "passes on an empty list, since exists leaves the null value and the null member out and they are never added",
+        "rules": [
+          "walk.items",
+          "tally.sum",
+          "tally.member",
+          "for.roots.phrases",
+          "for.if_any"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "zn": [
+                null,
+                4
+              ],
+              "zo": {
+                "a": null,
+                "b": 4
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "member_sum",
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zo/a",
+                  "/ts/0/zo/b"
+                ],
+                "name": "sum of member of zo that exists",
+                "value": 4
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zo/a",
+                  "/ts/0/zo/b"
+                ],
+                "name": "zo",
+                "value": [
+                  null,
+                  4
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "sum",
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zn/0",
+                  "/ts/0/zn/1"
+                ],
+                "name": "sum of zn that exists",
+                "value": 4
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zn/0",
+                  "/ts/0/zn/1"
+                ],
+                "name": "zn[]",
+                "value": [
+                  null,
+                  4
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      },
+      {
+        "description": "passes on a list with an item, since exists leaves the null value and the null member out and they are never added",
+        "rules": [
+          "walk.items",
+          "tally.sum",
+          "tally.member",
+          "for.roots"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [
+                {
+                  "n": 9
+                }
+              ],
+              "zn": [
+                null,
+                4
+              ],
+              "zo": {
+                "a": null,
+                "b": 4
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "member_sum",
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zo/a",
+                  "/ts/0/zo/b"
+                ],
+                "name": "sum of member of zo that exists",
+                "value": 4
+              },
+              {
+                "locations": [
+                  "/ts/0/xs/0"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "n": 9
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/zo/a",
+                  "/ts/0/zo/b"
+                ],
+                "name": "zo",
+                "value": [
+                  null,
+                  4
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "sum",
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/zn/0",
+                  "/ts/0/zn/1"
+                ],
+                "name": "sum of zn that exists",
+                "value": 4
+              },
+              {
+                "locations": [
+                  "/ts/0/xs/0"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "n": 9
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/zn/0",
+                  "/ts/0/zn/1"
+                ],
+                "name": "zn[]",
+                "value": [
+                  null,
+                  4
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a count's or sum's that which reads the line's alias, over a field that holds null beside a list, in a sentence under a for line over an empty list with if any, fails",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "sum": {
+              "for": "every xs, if any, as x",
+              "assert": "sum of zv.k that is at least x.n is at most x.n"
+            },
+            "count": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zv.k that is at least x.n is at most x.n"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as null, since the list along the field is walked and its null value fails the root before any item",
+        "rules": [
+          "walk.lists",
+          "tally.walk",
+          "for.roots.phrases"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "zv": [
+                {
+                  "k": null
+                },
+                {
+                  "k": [
+                    1
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [
+                      {
+                        "cause": "null",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/ts/0/zv/0/k"
+                            ],
+                            "name": "zv[0].k",
+                            "outcome": "null",
+                            "value": null
+                          }
+                        ],
+                        "kind": "list",
+                        "message": "k is null",
+                        "name": "k"
+                      }
+                    ],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zv/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of zv",
+                    "value": {
+                      "k": null
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count/assert"
+                ],
+                "message": "",
+                "name": "count of zv.k that is at least x.n is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zv/1/k/0"
+                ],
+                "name": "zv[].k[]",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "message": "item 1 of zv: k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "sum",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [
+                      {
+                        "cause": "null",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/ts/0/zv/0/k"
+                            ],
+                            "name": "zv[0].k",
+                            "outcome": "null",
+                            "value": null
+                          }
+                        ],
+                        "kind": "list",
+                        "message": "k is null",
+                        "name": "k"
+                      }
+                    ],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zv/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of zv",
+                    "value": {
+                      "k": null
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum/assert"
+                ],
+                "message": "",
+                "name": "sum of zv.k that is at least x.n is at most x.n"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zv/1/k/0"
+                ],
+                "name": "zv[].k[]",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "message": "item 1 of zv: k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a count's whose that reads $params through a named by key that is the line's alias holding text, in a sentence under a for line, is judged for each item",
     "policy": {
       "ergo_spec": "{{spec}}",
@@ -125487,6 +125938,382 @@
           "walk.inputs",
           "sentence.path.dynamic.end",
           "sentence.path.dynamic"
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a sum's that which reads the line's alias, over a list of values it can't all add up, in a sentence under a for line over an empty list without if any, fails",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "every_sum": {
+              "for": "every xs as x",
+              "assert": "sum of zn that is x.n is at most 5"
+            },
+            "some_sum": {
+              "for": "some xs as x",
+              "assert": "sum of zn that is x.n is at most 5"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as value and says the empty list only, since no item of the line runs the that and the values it would keep are never added",
+        "rules": [
+          "walk.items",
+          "tally.sum",
+          "for.roots.phrases",
+          "problems.all_said"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "zn": [
+                1,
+                "z"
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "every_sum",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/xs"
+                    ],
+                    "name": "xs",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "xs is []",
+                "name": "xs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zn/0",
+                  "/ts/0/zn/1"
+                ],
+                "name": "zn[]",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  "z"
+                ]
+              }
+            ],
+            "message": "xs is []",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "some_sum",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/xs"
+                    ],
+                    "name": "xs",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "xs is []",
+                "name": "xs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zn/0",
+                  "/ts/0/zn/1"
+                ],
+                "name": "zn[]",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  "z"
+                ]
+              }
+            ],
+            "message": "xs is []",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a sum's that which reads the line's alias, over a field of a list of objects that holds a value it can't add, in a sentence under a for line with items, says it for each item",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "sum": {
+              "for": "every xs as x",
+              "assert": "sum of zv.k that is x.n is at most 5"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as unusable and says the value for each item of the line",
+        "rules": [
+          "walk.items",
+          "tally.sum",
+          "for.roots.phrases",
+          "problems.all_said"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [
+                {
+                  "n": 1
+                },
+                {
+                  "n": 2
+                }
+              ],
+              "zv": [
+                {
+                  "k": 1
+                },
+                {
+                  "k": "z"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "sum",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [
+                      {
+                        "cause": "unusable",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/ts/0/zv/1/k"
+                            ],
+                            "name": "zv[1].k",
+                            "outcome": "unusable",
+                            "value": "z"
+                          }
+                        ],
+                        "kind": "item",
+                        "locations": [
+                          "/ts/0/zv/1"
+                        ],
+                        "message": "k is \"z\", which isn't a number",
+                        "name": "item 2 of zv",
+                        "value": {
+                          "k": "z"
+                        }
+                      }
+                    ],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/ts/0/zv/0/k",
+                          "/ts/0/zv/1/k"
+                        ],
+                        "name": "sum of zv.k that equals x.n",
+                        "value": null
+                      },
+                      {
+                        "locations": [
+                          "/ts/0/xs/0/n"
+                        ],
+                        "name": "x.n",
+                        "outcome": "usable",
+                        "value": 1
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/xs/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of xs",
+                    "value": {
+                      "n": 1
+                    }
+                  },
+                  {
+                    "cause": "unusable",
+                    "failures": [
+                      {
+                        "cause": "unusable",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/ts/0/zv/1/k"
+                            ],
+                            "name": "zv[1].k",
+                            "outcome": "unusable",
+                            "value": "z"
+                          }
+                        ],
+                        "kind": "item",
+                        "locations": [
+                          "/ts/0/zv/1"
+                        ],
+                        "message": "k is \"z\", which isn't a number",
+                        "name": "item 2 of zv",
+                        "value": {
+                          "k": "z"
+                        }
+                      }
+                    ],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/ts/0/zv/0/k",
+                          "/ts/0/zv/1/k"
+                        ],
+                        "name": "sum of zv.k that equals x.n",
+                        "value": null
+                      },
+                      {
+                        "locations": [
+                          "/ts/0/xs/1/n"
+                        ],
+                        "name": "x.n",
+                        "outcome": "usable",
+                        "value": 2
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/xs/1"
+                    ],
+                    "message": "",
+                    "name": "item 2 of xs",
+                    "value": {
+                      "n": 2
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum/assert"
+                ],
+                "message": "",
+                "name": "sum of zv.k that equals x.n is at most 5"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/xs/0",
+                  "/ts/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 1
+                  },
+                  {
+                    "n": 2
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/zv/0/k",
+                  "/ts/0/zv/1/k"
+                ],
+                "name": "zv[].k",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  "z"
+                ]
+              }
+            ],
+            "message": "item 1 of xs: item 2 of zv: k is \"z\", which isn't a number; item 2 of xs: item 2 of zv: k is \"z\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
         ]
       }
     ]
