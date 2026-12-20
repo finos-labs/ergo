@@ -6909,6 +6909,49 @@ fn a_field_a_count_or_sum_walks_with_no_that_is_said_before_any_item_beside_anot
 }
 
 #[test]
+fn a_count_or_sum_with_no_that_is_said_before_any_item_beside_one_of_the_same_field_whose_that_reads_the_line_alias()
+ {
+    for (sentence, zv, cause, text) in [
+        (
+            "sum of zv.k plus sum of zv.k that is at least x.n is at least 0",
+            json!([{"k": "z"}]),
+            crate::cause::Cause::Unusable,
+            "item 1 of zv: k is \"z\", which isn't a number",
+        ),
+        (
+            "sum of zv.k plus sum of zv.k that is at least x.n is at least 0",
+            json!([{"k": null}]),
+            crate::cause::Cause::Null,
+            "item 1 of zv: k is null",
+        ),
+        (
+            "sum of zv.k plus sum of zv.k that is at least x.n is at least 0",
+            json!([{"k": {"j": 1}}]),
+            crate::cause::Cause::Unusable,
+            "item 1 of zv: k is {\"j\": 1}, which isn't a number",
+        ),
+        (
+            "sum of zv.k plus count of zv.k that is x.n is at least 0",
+            json!([{}]),
+            crate::cause::Cause::Absent,
+            "item 1 of zv: k is missing",
+        ),
+        (
+            "count of zv.k plus count of zv.k that is x.n is at least 0",
+            json!([{}]),
+            crate::cause::Cause::Absent,
+            "item 1 of zv: k is missing",
+        ),
+    ] {
+        assert_eq!(
+            root_faults_before_any_item(sentence, json!({"xs": [], "zv": zv})),
+            vec![(cause, text.to_string())],
+            "{sentence} {zv}"
+        );
+    }
+}
+
+#[test]
 fn a_missing_or_null_field_with_no_list_beside_it_is_left_to_a_that_that_reads_the_line_alias() {
     for kind in ["count", "sum"] {
         let sentence = format!("{kind} of zv.k that is x.v is at most x.n");
