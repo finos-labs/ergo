@@ -1,4 +1,4 @@
-use super::{Slot, at};
+use super::{Slot, Word, at, word_at};
 
 fn owned(keys: &[&str]) -> Vec<String> {
     keys.iter().map(|key| key.to_string()).collect()
@@ -57,4 +57,42 @@ fn there_is_no_slot_when_the_text_does_not_read_with_the_cursor_in_it() {
     let text = "r: [1\n  ";
     assert_eq!(at(text, text.len()), None);
     assert_eq!(at("a:\n\tb", 5), None);
+}
+
+fn word(path: &[&str], is_key: bool, start: usize, end: usize) -> Option<Word> {
+    Some(Word {
+        path: owned(path),
+        is_key,
+        start,
+        end,
+    })
+}
+
+#[test]
+fn a_word_under_the_cursor_is_a_key_with_its_whole_path() {
+    let text = "r:\n  subject: d\n";
+    assert_eq!(word_at(text, 6), word(&["r", "subject"], true, 5, 12));
+    assert_eq!(word_at(text, 12), word(&["r", "subject"], true, 5, 12));
+}
+
+#[test]
+fn a_word_under_the_cursor_after_a_colon_is_the_value_of_its_key() {
+    let text = "r:\n  require: every\n";
+    assert_eq!(word_at(text, 17), word(&["r", "require"], false, 14, 19));
+}
+
+#[test]
+fn a_word_in_an_item_of_a_list_has_the_index_in_its_path() {
+    let text = "tests:\n  examples:\n    - name: a\n";
+    assert_eq!(
+        word_at(text, 27),
+        word(&["tests", "examples", "0", "name"], true, 25, 29)
+    );
+}
+
+#[test]
+fn no_word_is_under_a_cursor_between_words_or_in_text_that_does_not_parse() {
+    let text = "r:\n  subject:  d\n";
+    assert_eq!(word_at(text, 14), None);
+    assert_eq!(word_at("a: [", 1), None);
 }

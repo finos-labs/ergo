@@ -1,4 +1,4 @@
-use super::{SCHEMA, keys, values};
+use super::{SCHEMA, about, keys, values};
 use ergo_policy_engine::SPEC;
 use serde_json::Value;
 
@@ -107,4 +107,52 @@ fn the_values_of_a_key_are_the_ones_the_schema_lists() {
         Vec::<String>::new()
     );
     assert_eq!(values(&path(&["nope"])), Vec::<String>::new());
+}
+
+#[test]
+fn a_node_with_a_description_says_it_and_its_type() {
+    assert_eq!(
+        about(&path(&["requirements", "r", "subject"])).as_deref(),
+        Some("The name of an entry in subjects.\n\nType: `string`")
+    );
+    assert_eq!(
+        about(&path(&["tests", "examples"])).as_deref(),
+        Some("Inputs, each with the outcome its report must have.\n\nType: `array`")
+    );
+}
+
+#[test]
+fn a_node_with_a_list_of_values_says_them() {
+    assert_eq!(
+        about(&path(&["requirements", "r", "require"])).as_deref(),
+        Some("Allowed values: `every`, `some`")
+    );
+    let spec = about(&path(&["ergo_spec"])).unwrap();
+    assert!(spec.starts_with("The version of the spec the policy is written for."));
+    assert!(spec.ends_with(&format!("Allowed values: `{SPEC}`")));
+}
+
+#[test]
+fn a_node_with_two_types_says_both() {
+    assert_eq!(
+        about(&path(&["description"])).as_deref(),
+        Some("Type: `string` or `null`")
+    );
+}
+
+#[test]
+fn a_node_through_a_ref_says_what_the_ref_says() {
+    assert_eq!(
+        about(&path(&["subjects", "d", "from"]))
+            .unwrap()
+            .starts_with("A from line"),
+        true
+    );
+}
+
+#[test]
+fn a_place_the_schema_does_not_name_says_nothing() {
+    assert_eq!(about(&path(&["nope"])), None);
+    assert_eq!(about(&path(&["requirements", "r", "nope"])), None);
+    assert_eq!(about(&path(&[])), None);
 }

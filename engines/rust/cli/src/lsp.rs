@@ -2,6 +2,7 @@ mod completion;
 mod diagnostics;
 mod format;
 mod frame;
+mod hover;
 mod json;
 mod place;
 mod protocol;

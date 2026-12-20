@@ -29,6 +29,10 @@ pub fn values(path: &[String]) -> Vec<String> {
     found
 }
 
+pub fn about(_path: &[String]) -> Option<String> {
+    None
+}
+
 fn read() -> Value {
     serde_json::from_str(SCHEMA).unwrap_or(Value::Null)
 }

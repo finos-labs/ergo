@@ -95,6 +95,7 @@ impl Server {
                 reply(result(id, Value::Null))
             }
             (State::Running, "textDocument/completion") => self.complete(id, params),
+            (State::Running, "textDocument/hover") => reply(result(id, Value::Null)),
             (State::Running, _) => reply(error(
                 id,
                 METHOD_NOT_FOUND,
