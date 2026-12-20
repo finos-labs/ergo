@@ -75,15 +75,16 @@ _key_said_in_item(row, k) if contains(row.message, concat("", [": ", k]))
 _for_failures_of(row, at, where, t, ks) := array.concat(
 	array.concat(
 		asserted,
-		_nested_items([p | some kind in ["list", "item"]; some e in _for_row_breaks(row, t, at, where); _leveled_kind(e) == kind; not _for_said_under(e, asserted); some p in _for_key_pruned(e, ks)]),
+		_nested_items([p | some kind in ["list", "item"]; some e in _for_row_breaks(row, t, at, where, asserted); _leveled_kind(e) == kind; some p in _for_key_pruned(e, ks)]),
 	),
 	_key_list_parts(row, at),
 ) if asserted := [e | some i, a in where.check.assertions; e := _for_assertion_entry(row, at, where, t, i, a)]
 
-_for_said_under(e, asserted) if {
-	e.kind == "list"
+_for_said_under(w, asserted) if {
+	w[0] == "list"
+	w[4] != []
 	said := {concat(": ", [x.name, x.message]) | some a in asserted; some x in a.failures; x.message != ""}
-	every m in split(e.message, "; ") {
+	every m in w[4] {
 		m in said
 	}
 }
@@ -127,8 +128,8 @@ _leveled_kind(e) := "item" if _has_levels(e)
 
 else := e.kind
 
-_for_row_breaks(row, t, at, where) := array.concat(
-	[_entry(w[0], w[1], _for_entry_cause(w[3], row.cause), [i | some i in _with_outcomes(row.inputs); _list_read_of(i.name, w[1])], [], w[2]) | some w in t.walk],
+_for_row_breaks(row, t, at, where, asserted) := array.concat(
+	[_entry(w[0], w[1], _for_entry_cause(w[3], row.cause), [i | some i in _with_outcomes(row.inputs); _list_read_of(i.name, w[1])], [], w[2]) | some w in t.walk; not _for_said_under(w, asserted)],
 	[object.union(e, {"cause": _for_entry_cause(object.get(t, ["own", k], null), e.cause)}) | some k, f in row.failed_items; rec := t.items[k]; "walk" in object.keys(rec); e := _for_looked_parts(_for_walk_entry(f, _tie_texts(row, t, f, rec), at, where), f, row.inputs)],
 )
 

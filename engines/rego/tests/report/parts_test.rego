@@ -567,3 +567,11 @@ test_a_whose_read_of_a_for_item_starts_at_the_read_name_the_item_carries if {
 	f := {"item": "item 3 of xs", "ergo/read": "$x.xs[2]", "value": {"v": null}, "locations": ["/xs/2"]}
 	ergo._whose_read_name(["v"], f) == "$x.xs[2].v"
 }
+
+test_a_list_entry_of_a_for_row_is_said_under_its_sentences_when_each_line_it_says_is_said_there if {
+	asserted := [{"failures": [{"name": "item 1 of xs", "message": "v is 1"}, {"name": "item 2 of xs", "message": "v is 2"}]}]
+	ergo._for_said_under(["list", "xs", "", null, ["item 1 of xs: v is 1", "item 2 of xs: v is 2"]], asserted)
+	not ergo._for_said_under(["list", "xs", "", null, ["item 1 of xs: v is 1", "item 3 of xs: v is 3"]], asserted)
+	not ergo._for_said_under(["item", "xs", "", null, ["item 1 of xs: v is 1"]], asserted)
+	not ergo._for_said_under(["list", "xs", "", null, []], asserted)
+}
