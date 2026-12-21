@@ -1763,7 +1763,7 @@ _for_said_texts(check, subj, r, once, line, ssaid, said, causes) := {
 _for_alone(t, check, subj, i) := _for_alone_said(check, subj, i, t.ssaid) if _for_reads_an_alias(check, check.checks[i])
 
 else := _for_kept_said(l, t.owned[i], [], set()) if {
-	l := _for_free_line(t.lines, check.assertions[i])
+	l := _for_sentence_line(t.lines, check.assertions[i])
 	_ = l["ergo/said"]
 }
 
@@ -1778,24 +1778,34 @@ _for_owned_said(s, ys) := {"ergo/clauses": cs, "ergo/joint": _for_alone_joint(cs
 	cs := [c | some y in ys; some c in s["ergo/clauses"]; c.text == y]
 } else := {}
 
-_for_free_line(r, a) := ls[0] if {
+_for_sentence_line(r, a) := ls[0] if {
 	ls := array.concat([l | some f in r.failed; some l in object.get(f, "failed_assertions", []); l.assertion == a], [l | some l in object.get(r, "free_lines", []); l.assertion == a])
 	count(ls) > 0
 }
 
 _for_alone_said(check, subj, i, ssaid) := {"ergo/clauses": cs, "ergo/joint": _for_alone_joint(cs)} if {
 	held := _for_root_items(check, subj)
-	cs := [x | some r in _for_sentence_pairs(check, subj, i, ssaid); some x in _for_held_clauses(r, held)]
+	cs := [x | some r in _for_sentence_pairs(check, subj, i, ssaid); some x in _for_held_clauses(r, held, check, subj, i)]
 }
 
 _for_sentence_pairs(check, subj, i, ssaid) := ps if ps := ssaid[i]
 
 else := _for_sentence_said(check, check.checks[i], subj)
 
-_for_held_clauses([cause, t], held) := [_m_clause("item", _m_clause_name(l), cause, l) | some l in ls] if {
+_for_held_clauses([cause, t], held, check, subj, i) := [_m_clause("item", _m_clause_name(l), cause, l) | some l in ls] if {
 	some [h, ls] in held
 	h == t
+	_ = [check, subj, i]
+} else := us if {
+	us := _for_root_units(check, subj, i, cause, t)
+	count(us) > 1
 } else := [_m_clause("root", _m_clause_name(t), cause, t)]
+
+_for_root_units(check, subj, i, cause, t) := us if {
+	units := _for_said_units(_message_said(check.checks[i], subj, cause)) with input as {"ergo/names": _for_unbound(check, _for_names)}
+	us := [u | some u in units; contains(t, u.text)]
+	concat("; ", [u.text | some u in us]) == t
+} else := []
 
 _for_alone_joint(cs) := "; " if count(cs) > 1
 

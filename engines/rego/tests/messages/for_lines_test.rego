@@ -1019,3 +1019,14 @@ test_a_kept_item_clause_leaves_out_a_part_said_before_and_keeps_the_rest if {
 	y := "item 2 of es: v is missing; item 3 of es is 3, which isn't an object"
 	[[k.kind, k.name, k.text] | some k in ergo._for_kept_clause(c, [y], ["x is missing"], set())] == [["item", "item 2 of es", "item 2 of es: v is missing"]]
 }
+
+test_a_sentence_that_reads_the_alias_alone_says_each_item_its_root_holds_as_its_own_clause if {
+	check := ergo._s_written_check({"for": "every xs as x", "assert": "count of $params.zw.k that is after zr is at most x.n"})
+	subj := {"xs": "a; b"}
+	said := ergo._for_alone_said(check, subj, 0, {}) with input as {"ergo/names": {"ergo/subject": subj}} with data.ergo_params as {"zw": [{"k": "a; b"}, {"k": null}]}
+	[[x.kind, x.name, x.text] | some x in said["ergo/clauses"]] == [
+		["item", "item 1 of $params.zw", `item 1 of $params.zw: k is "a; b", which isn't an object`],
+		["item", "item 2 of $params.zw", "item 2 of $params.zw: k is null, which isn't an object"],
+	]
+	said["ergo/joint"] == "; "
+}
