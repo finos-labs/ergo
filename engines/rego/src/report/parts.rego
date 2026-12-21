@@ -150,7 +150,7 @@ _tie_texts(row, t, f, rec) := t.items[j] if {
 
 _for_assertion_entry(row, at, where, t, i, a) := _for_free_entry(_for_assertion_base(row, at, where, t, i, a), row, at, where, t, i)
 
-_for_free_entry(e, row, at, where, t, i) := _tallied_entry(e, object.union(object.get(t.alone, i, {}), {"message": e.message}), where.check.checks[i], {"cause": e.cause}, at, where, row) if {
+_for_free_entry(e, row, at, where, t, i) := _tallied_entry(e, object.union(_for_alone(t, where.check, row["ergo/subj"], i), {"message": e.message}), where.check.checks[i], {"cause": e.cause}, at, where, row) if {
 	_ = row["ergo/subj"]
 	_for_entry_alone(e, where, i)
 } else := e

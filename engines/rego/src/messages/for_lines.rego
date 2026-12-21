@@ -845,13 +845,24 @@ else := ""
 
 _m_line(c, subj, cause, _) := {"msg": [_m_said_text(said)], "ergo/said": {"ergo/clauses": _for_said_units(said), "ergo/joint": _m_said_joint(said)}} if {
 	not _walks(c)
-	count(_m_tally_parts(c)) > 0
+	_m_tallies(c)
 	said := _message_said(c, subj, cause)
 } else := {"msg": [_message(c, subj, cause)]} if not _walks(c)
 
 _m_line(c, subj, cause, walked) := {"msg": _m_clause_texts(cs), "ergo/clauses": cs} if {
 	_walks(c)
 	cs := _m_walk_clauses(c, subj, cause, walked)
+}
+
+_m_tallies(c) if {
+	_two_sided(c)
+	some side in [c.left, c.right]
+	_m_side_tallies(side) != []
+}
+
+_m_tallies(c) if {
+	_m_has_sides(c)
+	count(_m_tally_parts(c)) > 0
 }
 
 _for_sentence_clauses(check, c, subj, cause) := _for_rooted_clauses(check, c, subj, cause, _for_sentence_roots(check, c, subj))
@@ -1732,10 +1743,9 @@ _for_said_texts(check, subj, r, once, line, ssaid, said, causes) := {
 	"walk": array.concat(array.concat([["list", _for_list_label(check, m), m, _for_texts_cause(causes, [m]), [m]] | flaw == []; some m in line], [["list", _for_list_label(check, ""), concat("; ", grouped), _for_texts_cause(causes, unowned), grouped] | unowned != []; grouped := _for_grouped(check, unowned)]), seconds),
 	"free": [object.remove(l, _line_internal_keys) | some l in object.get(r, "free_lines", [])],
 	"flawed": flaw != [],
-	"alone": object.union(
-		{i: _for_alone_said(check, subj, i, ssaid) | some i, c in check.checks; _for_reads_an_alias(check, c); count(_m_tally_parts(c)) > 0},
-		{i: _for_kept_said(l, owned[i], [], set()) | some i, a in check.assertions; a in free_as; l := _for_free_line(r, a)},
-	),
+	"owned": owned,
+	"ssaid": ssaid,
+	"lines": r,
 } if {
 	flaw := _for_flaw_line(check, line)
 	rs := object.get(r, "root_msgs", object.get(r, "other_roots", []))
@@ -1751,6 +1761,16 @@ _for_said_texts(check, subj, r, once, line, ssaid, said, causes) := {
 	owned := [_uncovered(array.concat([m | some m in roots; i in owners[m]], object.get(frees, a, []))) | some i, a in check.assertions]
 	seconds := [["item", _m_lead_of(m), _m_after_lead(_m_lead_of(m), m), null] | once != []; some m in rs; m in second]
 }
+
+_for_alone(t, check, subj, i) := _for_alone_tally(t, check, subj, i) if _m_tallies(check.checks[i])
+
+else := {}
+
+_for_alone_tally(t, check, subj, i) := _for_alone_said(check, subj, i, t.ssaid) if _for_reads_an_alias(check, check.checks[i])
+
+else := _for_kept_said(l, t.owned[i], [], set()) if l := _for_free_line(t.lines, check.assertions[i])
+
+else := {}
 
 _for_free_line(r, a) := ls[0] if {
 	ls := array.concat([l | some f in r.failed; some l in object.get(f, "failed_assertions", []); l.assertion == a], [l | some l in object.get(r, "free_lines", []); l.assertion == a])
