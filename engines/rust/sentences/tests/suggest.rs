@@ -123,3 +123,14 @@ fn an_identified_by_or_a_part_that_reads_whole_offers_no_word_a_path_can_not_tak
     assert!(!has(&words(LineKind::Path, ""), &["every"]));
     assert!(has(&suggest(LineKind::Path, "").kinds, &["a path"]));
 }
+
+#[test]
+fn a_path_in_a_check_offers_named_where_a_lookup_can_follow_it() {
+    assert!(has(&words(LineKind::Check, "approvals "), &["named"]));
+    assert!(has(&words(LineKind::Check, "every xs "), &["named"]));
+    assert!(has(&words(LineKind::Check, "count of xs "), &["named"]));
+    assert_eq!(
+        words(LineKind::Check, "approvals na"),
+        ["named"]
+    );
+}
