@@ -124706,7 +124706,8 @@
           "present.missing",
           "sentence.of.kept",
           "tally.whose",
-          "for.inputs"
+          "for.inputs",
+          "tally.field"
         ],
         "input": {
           "ts": [
@@ -124748,12 +124749,17 @@
               {
                 "locations": [
                   "/ts/0/zv/0",
-                  "/ts/0/zv/1/k"
+                  "/ts/0/zv/1"
                 ],
-                "name": "zv[].k",
+                "name": "zv[]",
                 "value": [
-                  null,
-                  1
+                  {
+                    "v": 1
+                  },
+                  {
+                    "k": 1,
+                    "v": 1
+                  }
                 ]
               }
             ],
