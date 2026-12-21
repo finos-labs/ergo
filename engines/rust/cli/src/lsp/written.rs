@@ -161,8 +161,9 @@ impl Sentence {
     }
 
     pub fn word(&self, from: usize, to: usize) -> Option<(usize, usize)> {
-        let _ = (from, to);
-        None
+        let start = *self.at.get(from)?;
+        let end = *self.ends.get(to.checked_sub(1)?)?;
+        (from < to).then_some((start, end))
     }
 
     pub fn bytes(&self, from: usize, to: usize) -> (usize, usize) {
