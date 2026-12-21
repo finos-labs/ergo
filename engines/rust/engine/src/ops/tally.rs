@@ -120,8 +120,9 @@ pub struct Derived {
 impl Derived {
     /// The side where each `count of` or `sum of` a field whose `that`
     /// reads something that isn't there yet, as `reads` says, reads only the
-    /// field of its kept items: an item whose field can't be read fails it,
-    /// and the others are neither counted nor compared.
+    /// field of its kept items: an `exists` in the `that` that `reads` leaves
+    /// alone still leaves an item out, an item whose field can't be read fails
+    /// it, and the others are neither counted nor compared.
     #[must_use]
     pub fn only_the_field(&self, reads: impl Fn(&Check) -> bool) -> Derived {
         Derived {
@@ -133,7 +134,12 @@ impl Derived {
                         if counted.keep.is_some() && counted.whose.iter().any(&reads) =>
                     {
                         Term::Counted(Counted {
-                            whose: Vec::new(),
+                            whose: counted
+                                .whose
+                                .iter()
+                                .filter(|that| walk::can_leave_out(that) && !reads(that))
+                                .cloned()
+                                .collect(),
                             uncompared: true,
                             ..counted.clone()
                         })
