@@ -246,3 +246,35 @@ test("fields after whose are read under the last key of a path, a quoted key wit
   assert.deepEqual(texts(at('every a."x.y" whose |', { input }), "field"), ["n"]);
   assert.deepEqual(texts(at("every a.y whose |", { input }), "field"), []);
 });
+
+const PREFIXES = [
+  ["check", ""], ["check", "every "], ["check", "ev"], ["check", "approvals "], ["check", "approvals i"], ["check", "approvals is "], ["check", "approvals is at "],
+  ["check", "approvals is at le"], ["check", "approvals is not "], ["check", "approvals does not "], ["check", "approvals contains "], ["check", "x named by "],
+  ["check", "every xs whose a is "], ["check", "every xs, if any, "], ["check", "x is 1 "], ["check", "x is 1 and "], ["check", 'x is "a" '], ["check", "x is 12"],
+  ["check", "x is a"], ["check", "x exists "], ["check", "x is between 1 and "], ["check", "x is one of "], ["check", "count of xs "], ["for", ""], ["for", "every xs "],
+  ["for", "every xs as x, "], ["from", ""], ["from", "every "], ["from", "every items "],
+];
+
+test("the words offered for a prefix are the ones the Rust sentence reader gives, as ergo lsp offers them", () => {
+  for (const [kind, text] of PREFIXES) {
+    const rust = JSON.parse(pkg.suggest(kind, text));
+    assert.deepEqual(texts(suggest({ parser, kind, text }, text.length), "word"), rust.words, `${kind}: ${text}`);
+  }
+});
+
+test("a name is offered where the Rust sentence reader says a path can go, and nowhere else", () => {
+  const ctx = { parts: { coverage: "a.b" }, aliases: ["pr"], subjects: ["artifact", "release"], subject: "release" };
+  for (const [kind, text] of PREFIXES) {
+    const goes = JSON.parse(pkg.suggest(kind, text)).kinds.includes("a path");
+    const found = suggest({ parser, kind, text, ...ctx }, text.length).items.filter((i) => ["part", "alias"].includes(i.kind));
+    assert.equal(found.length > 0, goes && kind !== "from", `${kind}: ${text}`);
+  }
+});
+
+test("named is offered after a path in a check, as the lsp offers it", () => {
+  assert.ok(texts(at("approvals |"), "word").includes("named"));
+});
+
+test("a word of the grammar is not offered again once it is typed in full", () => {
+  assert.ok(!texts(at("x is a|"), "word").includes("a"));
+});
