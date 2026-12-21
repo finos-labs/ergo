@@ -1061,3 +1061,15 @@ test_the_said_of_a_line_keeps_a_whole_clause_whose_end_was_said_once_for_two_ite
 	kept := ergo._for_kept_said(line, [`item 1 of zw: k is "a`, `b", which isn't a number`, `item 3 of zw: k is "a`], [], set())
 	[x.name | some x in kept["ergo/clauses"]] == ["item 1 of zw", "item 3 of zw"]
 }
+
+test_a_sentence_that_reads_the_alias_alone_still_says_each_piece_it_owns_that_no_root_says if {
+	zw := ergo._m_clause("list", "zw", "null", "zw is null")
+	said := ergo._for_with_owned({"ergo/clauses": [zw], "ergo/joint": ", and "}, ["zw is null", `item 1 of xs: x.n is "a`, `b", which isn't a number`])
+	[[x.kind, x.text] | some x in said["ergo/clauses"]] == [["list", "zw is null"], ["root", `item 1 of xs: x.n is "a`], ["root", `b", which isn't a number`]]
+	said["ergo/joint"] == "; "
+}
+
+test_a_sentence_that_reads_the_alias_alone_keeps_its_roots_when_they_say_every_piece_it_owns if {
+	s := {"ergo/clauses": [ergo._m_clause("item", "item 1 of zw", "unusable", `item 1 of zw: k is "a; b", which isn't a number`)], "ergo/joint": ", and "}
+	ergo._for_with_owned(s, [`item 1 of zw: k is "a`, `b", which isn't a number`]) == s
+}

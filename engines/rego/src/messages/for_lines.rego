@@ -1760,7 +1760,7 @@ _for_said_texts(check, subj, r, once, line, ssaid, said, causes) := {
 	seconds := [["item", _m_lead_of(m), _m_after_lead(_m_lead_of(m), m), null] | once != []; some m in rs; m in second]
 }
 
-_for_alone(t, check, subj, i) := _for_alone_said(check, subj, i, t.ssaid) if _for_reads_an_alias(check, check.checks[i])
+_for_alone(t, check, subj, i) := _for_with_owned(_for_alone_said(check, subj, i, t.ssaid), t.owned[i]) if _for_reads_an_alias(check, check.checks[i])
 
 else := _for_kept_said(l, t.owned[i], [], set()) if {
 	l := _for_sentence_line(t.lines, check.assertions[i])
@@ -1768,6 +1768,18 @@ else := _for_kept_said(l, t.owned[i], [], set()) if {
 }
 
 else := _for_owned_said(_for_alone_said(check, subj, i, t.ssaid), t.owned[i])
+
+_for_with_owned(s, ys) := {"ergo/clauses": cs, "ergo/joint": _for_alone_joint(cs)} if {
+	rest := [y | some y in ys; not _for_piece_said(s["ergo/clauses"], y)]
+	rest != []
+	cause := _worst_or_value({c.cause | some c in s["ergo/clauses"]})
+	cs := array.concat(s["ergo/clauses"], [_m_clause("root", _m_clause_name(y), cause, y) | some y in rest])
+} else := s
+
+_for_piece_said(cs, y) if {
+	some c in cs
+	contains(c.text, y)
+}
 
 _for_owned_said(s, ys) := {"ergo/clauses": cs, "ergo/joint": _for_alone_joint(cs)} if {
 	ys != []
