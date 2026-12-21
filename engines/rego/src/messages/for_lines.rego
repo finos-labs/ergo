@@ -2034,8 +2034,6 @@ _for_said_piece(cs, y, skip, said, cause, joined) := ks if {
 
 _for_kept_clause(c, ys, skip, said) := [_for_kept_as(c, t)] if {
 	t := _m_aliased(c.text)
-	not t in skip
-	not t in said
 	some y in ys
 	contains(y, t)
 } else := [_for_kept_as(c, t)] if {

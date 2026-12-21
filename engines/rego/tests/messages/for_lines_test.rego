@@ -1044,3 +1044,12 @@ test_a_sentence_with_no_line_keeps_a_whole_clause_whose_quoted_text_holds_a_semi
 	said := ergo._for_owned_said({"ergo/clauses": [m0]}, [`member m0 of zm: k is "a`, `b1", which isn't a number`])
 	said["ergo/clauses"] == [m0]
 }
+
+test_the_said_of_a_line_keeps_a_clause_its_piece_still_says_even_when_the_row_says_it_once if {
+	xn := ergo._m_clause("root", "x.n", "unusable", `x.n is "a; b", which isn't a number`)
+	zw := ergo._m_clause("list", "zw", "unusable", `zw is "s; t", which isn't a list or an object`)
+	line := {"cause": "unusable", "ergo/said": {"ergo/clauses": [xn, zw], "ergo/joint": ", and "}}
+	y := concat(", and ", [xn.text, zw.text])
+	kept := ergo._for_kept_said(line, [y], [zw.text], set())
+	[[x.kind, x.name] | some x in kept["ergo/clauses"]] == [["root", "x.n"], ["list", "zw"]]
+}
