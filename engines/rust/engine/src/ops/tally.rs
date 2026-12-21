@@ -1123,6 +1123,35 @@ fn item_miss(item: &walk::WalkItem, at: &Ctx) -> Cause {
     }
 }
 
+fn broken_item(item: &walk::WalkItem, name: &str, at: &Ctx) -> Option<(Cause, Clause)> {
+    if item.miss == Cause::NotAnObject {
+        return Some((
+            Cause::NotAnObject,
+            Clause::item(
+                name,
+                Cause::NotAnObject,
+                super::message::isnt(name, item.item.value, "an object"),
+                Vec::new(),
+            ),
+        ));
+    }
+    let miss = item_miss(item, at);
+    (item.end.is_none() && matches!(miss, Cause::Unusable | Cause::Null)).then(|| {
+        (
+            miss,
+            told(
+                name,
+                miss,
+                &super::message::message(
+                    &walk::focus_check(item),
+                    at,
+                    &walk::lost_verdict(item, at),
+                ),
+            ),
+        )
+    })
+}
+
 fn walked_list(walked: &walk::Walked, path: &Path, outer: &Ctx) -> Input {
     Input {
         name: walked.name.clone(),
@@ -1790,12 +1819,22 @@ pub(super) fn counted_fault_pieces_of(
 pub(super) fn walked_fault_pieces(counted: &Counted, ctx: &Ctx) -> Option<(Cause, Vec<String>)> {
     let outer = outer_ctx(ctx);
     let (walked, _, _) = counted_walk(counted, &outer);
-    let cause = Cause::worst(walked.failures.iter().map(|failure| failure.cause))?;
-    let said: Vec<Clause> = walked
+    let mut at = outer.clone();
+    let mut found: Vec<(Clause, Vec<walk::Seg>)> = walked
         .failures
         .iter()
-        .map(|failure| walk_clause(&walked, failure))
+        .map(|failure| (walk_clause(&walked, failure), failure.order.clone()))
         .collect();
+    for item in &walked.items {
+        at.subject = item.item.clone();
+        at.label = None;
+        if let Some((_, said)) = broken_item(item, &walked.item_name(&item.item_segs), &at) {
+            found.push((said, item.item_segs.clone()));
+        }
+    }
+    found.sort_by(|a, b| a.1.cmp(&b.1));
+    let cause = Cause::worst(found.iter().map(|(said, _)| said.cause))?;
+    let said: Vec<Clause> = found.into_iter().map(|(said, _)| said).collect();
     Some((cause, clause::pieces_of(&clause::shown(&said))))
 }
 
@@ -2311,33 +2350,10 @@ pub fn counted_said(counted: &Counted, ctx: &Ctx) -> (Vec<Clause>, Vec<Value>) {
                 continue;
             }
             let rest = crate::name::name(&item.rest_path());
-            let said = if item.miss == Cause::NotAnObject {
-                Some((
-                    Cause::NotAnObject,
-                    Clause::item(
-                        &name,
-                        Cause::NotAnObject,
-                        super::message::isnt(&name, item.item.value, "an object"),
-                        Vec::new(),
-                    ),
-                    Value::Null,
-                ))
+            let said = if let Some((cause, said)) = broken_item(item, &name, &at) {
+                Some((cause, said, Value::Null))
             } else {
-                let miss = item_miss(item, &at);
                 match item.end {
-                    None if matches!(miss, Cause::Unusable | Cause::Null) => Some((
-                        miss,
-                        told(
-                            &name,
-                            miss,
-                            &super::message::message(
-                                &walk::focus_check(item),
-                                &at,
-                                &walk::lost_verdict(item, &at),
-                            ),
-                        ),
-                        Value::Null,
-                    )),
                     None => Some((
                         item.miss,
                         told(
