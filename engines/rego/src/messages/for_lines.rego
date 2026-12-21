@@ -1771,12 +1771,21 @@ else := _for_owned_said(_for_alone_said(check, subj, i, t.ssaid), t.owned[i])
 
 _for_owned_said(s, ys) := {"ergo/clauses": cs, "ergo/joint": _for_alone_joint(cs)} if {
 	ys != []
+	joined := concat("; ", ys)
 	every y in ys {
 		some c in s["ergo/clauses"]
-		c.text == y
+		_for_owns_piece(c.text, y, joined)
 	}
-	cs := [c | some y in ys; some c in s["ergo/clauses"]; c.text == y]
+	cs := _once([c | some y in ys; some c in s["ergo/clauses"]; _for_owns_piece(c.text, y, joined)])
 } else := {}
+
+_for_owns_piece(t, y, _) if t == y
+
+_for_owns_piece(t, y, joined) if {
+	t != y
+	contains(t, y)
+	contains(joined, t)
+}
 
 _for_sentence_line(r, a) := ls[0] if {
 	ls := array.concat([l | some f in r.failed; some l in object.get(f, "failed_assertions", []); l.assertion == a], [l | some l in object.get(r, "free_lines", []); l.assertion == a])
@@ -2001,7 +2010,10 @@ else := {
 	ys := [y | some q in qs; some y in _for_unsaid(said, q)]
 }
 
-_for_kept_said(l, ys, skip, said) := {"ergo/clauses": _once([k | some y in ys; some k in _for_said_piece(s["ergo/clauses"], y, skip, said, l.cause)]), "ergo/joint": s["ergo/joint"]} if s := l["ergo/said"]
+_for_kept_said(l, ys, skip, said) := {"ergo/clauses": _once([k | some y in ys; some k in _for_said_piece(s["ergo/clauses"], y, skip, said, l.cause, joined)]), "ergo/joint": s["ergo/joint"]} if {
+	s := l["ergo/said"]
+	joined := concat("; ", ys)
+}
 
 else := {}
 
@@ -2012,8 +2024,11 @@ _for_clause_units(c) := [object.union(u.clause, {"text": _m_clause_unit_text(u.c
 	c.said != []
 } else := [_m_line_clause(c, t) | some t in _m_clause_lines(c)]
 
-_for_said_piece(cs, y, skip, said, cause) := ks if {
+_for_said_piece(cs, y, skip, said, cause, joined) := ks if {
 	ks := [k | some c in cs; some k in _for_kept_clause(c, [y], skip, said)]
+	ks != []
+} else := ks if {
+	ks := [_for_kept_as(c, t) | some c in cs; t := _m_aliased(c.text); not t in skip; not t in said; _for_owns_piece(t, y, joined)]
 	ks != []
 } else := [_m_clause("root", _m_clause_name(y), cause, y)]
 

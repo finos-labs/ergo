@@ -1030,3 +1030,17 @@ test_a_sentence_that_reads_the_alias_alone_says_each_item_its_root_holds_as_its_
 	]
 	said["ergo/joint"] == "; "
 }
+
+test_the_said_of_a_line_keeps_a_whole_clause_whose_quoted_text_holds_a_semicolon if {
+	m0 := ergo._m_clause("item", "member m0 of zm", "unusable", `member m0 of zm: k is "a; b1", which isn't a number`)
+	more := ergo._m_clause_more(5)
+	line := {"cause": "unusable", "ergo/said": {"ergo/clauses": [m0, object.union(more, {"text": "and 5 more"})], "ergo/joint": "; "}}
+	kept := ergo._for_kept_said(line, [`member m0 of zm: k is "a`, `b1", which isn't a number`, "and 5 more"], [], set())
+	[[x.kind, x.name, x.text] | some x in kept["ergo/clauses"]] == [["item", "member m0 of zm", m0.text], ["more", "", "and 5 more"]]
+}
+
+test_a_sentence_with_no_line_keeps_a_whole_clause_whose_quoted_text_holds_a_semicolon if {
+	m0 := ergo._m_clause("item", "member m0 of zm", "unusable", `member m0 of zm: k is "a; b1", which isn't a number`)
+	said := ergo._for_owned_said({"ergo/clauses": [m0]}, [`member m0 of zm: k is "a`, `b1", which isn't a number`])
+	said["ergo/clauses"] == [m0]
+}
