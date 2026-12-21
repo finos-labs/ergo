@@ -937,3 +937,46 @@ test_an_item_of_the_line_whose_own_read_is_the_wrong_type_beside_a_root_is_said_
 	_row_message("every xs as x", line, {"xs": [{"n": 5}, {}], "zw": [{"k": "a"}, {}]}, {"v": 1}) == "item 1 of zw: k is \"a\", which isn't a number; item 2 of zw: k is missing"
 	_row_message("every xs as x", line, {"xs": [{"n": 5}, {"n": "s"}], "zw": [{"k": "a"}, {}]}, {"v": 1}) == "item 1 of zw: k is \"a\", which isn't a number; item 2 of zw: k is missing; item 2 of xs: x.n is \"s\", which isn't a number"
 }
+
+test_a_line_of_a_count_carries_the_clauses_of_its_message if {
+	c := ergo._s_written_check("count of zs whose k is 1 is at least 3")
+	line := ergo._m_line(c, {"zs": [{"k": 1}, {}]}, "absent", {})
+	line.msg == ["item 2 of zs: k is missing"]
+	[[x.kind, x.name, x.cause, x.text, [s.text | some s in x.said]] | some x in line["ergo/said"]["ergo/clauses"]] == [["item", "item 2 of zs", "absent", "item 2 of zs: k is missing", ["k is missing"]]]
+	not "ergo/said" in object.keys(ergo._m_line(ergo._s_written_check("z is 1"), {}, "absent", {}))
+}
+
+test_the_said_of_a_line_keeps_the_clauses_the_row_says_under_the_item_with_the_alias_named if {
+	roots := ergo._m_clause("root", "$params.v", "absent", "$params.v is missing")
+	both := object.union(ergo._m_item_clause("item 1 of \u0002x.ys", "absent", [ergo._m_clause("root", "n", "absent", "n is missing"), ergo._m_clause("root", "$params.v", "absent", "$params.v is missing")]), {"text": "item 1 of \u0002x.ys: n is missing, and $params.v is missing"})
+	gone := object.union(ergo._m_item_clause("item 2 of \u0002x.ys", "absent", [ergo._m_clause("root", "$params.v", "absent", "$params.v is missing")]), {"text": "item 2 of \u0002x.ys: $params.v is missing"})
+	kept := ergo._for_kept_said({"cause": "absent", "ergo/said": {"ergo/clauses": [roots, both, gone], "ergo/joint": ", and "}}, ["item 1 of x.ys: n is missing"], [], {"$params.v is missing"})
+	[[x.kind, x.name, x.text] | some x in kept["ergo/clauses"]] == [["item", "item 1 of x.ys", "item 1 of x.ys: n is missing"]]
+	kept["ergo/joint"] == ", and "
+	two := [ergo._m_clause("item", "item 1 of xs", "absent", "item 1 of xs: v is missing"), ergo._m_clause("item", "item 3 of xs", "absent", "item 3 of xs: v is missing")]
+	[x.text | some x in ergo._for_kept_said({"cause": "absent", "ergo/said": {"ergo/clauses": two, "ergo/joint": "; "}}, ["item 1 of xs: v is missing; item 3 of xs: v is missing"], [], set())["ergo/clauses"]] == ["item 1 of xs: v is missing", "item 3 of xs: v is missing"]
+	three := array.concat(two, [object.union(ergo._m_item_clause("item 2 of xs", "absent", [ergo._m_clause("root", "v", "absent", "v is missing"), ergo._m_clause("root", "z", "absent", "z is missing")]), {"text": "item 2 of xs: v is missing, and z is missing"})])
+	[x.text | some x in ergo._for_kept_said({"cause": "absent", "ergo/said": {"ergo/clauses": three, "ergo/joint": "; "}}, ["item 1 of xs: v is missing; item 2 of xs: v is missing"], [], {"z is missing"})["ergo/clauses"]] == ["item 1 of xs: v is missing", "item 2 of xs: v is missing"]
+	ergo._for_kept_said({"msg": ["z is 1"]}, ["z is 1"], [], set()) == {}
+}
+
+test_the_said_of_a_line_keeps_the_order_of_the_pieces_and_takes_a_root_it_doesnt_say_from_the_row if {
+	zb := ergo._m_clause("list", "zb", "unusable", `zb is "s", which isn't a list or an object`)
+	za := ergo._m_clause("list", "za", "unusable", "za is 3, which isn't a list or an object")
+	line := {"cause": "unusable", "ergo/said": {"ergo/clauses": [zb, za], "ergo/joint": ", and "}}
+	kept := ergo._for_kept_said(line, ["$params.r is missing", za.text, zb.text], [], set())
+	[[x.kind, x.name, x.text] | some x in kept["ergo/clauses"]] == [["root", "$params.r", "$params.r is missing"], ["list", "za", za.text], ["list", "zb", zb.text]]
+}
+
+test_a_sentence_that_reads_the_alias_alone_says_the_items_its_count_root_holds if {
+	check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": "count of zw whose k is 1 is at most x.n"})
+	subj := {"xs": [], "zw": [{"k": "w"}, {"k": "x"}, {"k": "y"}, {"k": "z"}]}
+	said := ergo._for_alone_said(check, subj, 0, {}) with input as {"ergo/names": {"ergo/subject": subj}}
+	[[x.kind, x.cause, x.text] | some x in said["ergo/clauses"]] == [
+		["item", "unusable", `item 1 of zw: k is "w", which isn't a number`],
+		["item", "unusable", `item 2 of zw: k is "x", which isn't a number`],
+		["item", "unusable", `item 3 of zw: k is "y", which isn't a number`],
+		["item", "unusable", `item 4 of zw: k is "z", which isn't a number`],
+	]
+	said["ergo/joint"] == "; "
+}

@@ -17,6 +17,29 @@ test_a_sentence_that_reads_the_alias_and_fails_only_on_its_roots_has_the_entries
 	ergo._for_tally_texts(where.check.checks[0]) == ["count of zs plus 1", "count of zs"]
 }
 
+test_a_count_that_reads_no_alias_finds_its_items_in_the_clauses_of_its_line_not_in_its_text if {
+	where := {"check": ergo._s_written_check({"for": "every xs as x", "assert": ["x.n is 1", "count of zs whose k is 1 is at least 3"]})}
+	text := "item 2 of zs: k is missing"
+	e := {"kind": "assertion", "name": "count of zs whose k is 1 is at least 3", "cause": "absent", "inputs": [], "failures": [], "message": text, "locations": []}
+	row := {"ergo/subj": {"zs": [{"k": 1}, {}]}, "ergo/req": {}}
+	t := {"alone": {1: {"ergo/clauses": [ergo._m_clause("item", "item 2 of zs", "absent", text)], "ergo/joint": ", and "}}}
+	entry := ergo._for_free_entry(e, row, "/things/0", where, t, 1)
+	[[x.name, x.message] | some x in entry.failures] == [["item 2 of zs", "k is missing"]]
+	entry.message == ""
+}
+
+test_an_item_of_a_count_that_reads_the_alias_finds_its_items_in_the_clauses_its_line_carries_not_in_its_text if {
+	where := {"check": ergo._s_written_check({"for": "every xs as x", "assert": "count of x.ys whose n is at least 1 is 0"})}
+	subj := {"xs": [{"ys": [{"n": null}]}]}
+	row := {"ergo/subj": subj, "ergo/req": {}}
+	bound := ergo._bound({"ergo/subject": subj}, "x", subj.xs[0], "/xs/0")
+	text := "item 1 of x.ys: n is null"
+	said := {"message": text, "ergo/clauses": [ergo._m_clause("item", "item 1 of x.ys", "null", text)], "ergo/joint": ", and "}
+	e := ergo._for_sentence_part(row, where, 0, "item 1 of xs", "null", [], said, "/things/0", bound)
+	[[x.name, x.message] | some x in e.failures] == [["item 1 of x.ys", "n is null"]]
+	not ergo._for_sentence_part(row, where, 0, "item 1 of xs", "null", [], {"message": text}, "/things/0", bound)
+}
+
 test_a_sentence_that_reads_the_alias_and_a_named_by_key_keeps_the_entry_that_says_the_key if {
 	every assertion in ["count of m named by p is at least row.k", "count of $params.m named by $params.k is at least row.k"] {
 		where := {"check": ergo._s_written_check({"for": "every rows as row", "assert": assertion})}
@@ -361,14 +384,6 @@ test_a_message_clause_whose_quoted_key_holds_is_is_dropped_by_its_whole_name if 
 	ergo._tally_rest_of(said, set(), set()) == ""
 }
 
-test_a_for_line_text_is_read_as_clauses_and_a_quoted_key_holding_is_keeps_its_whole_name if {
-	said := ergo._for_text_said(`$input."a is b" is missing; xs is null`)
-	[[c.name, c.cause] | some c in said["ergo/clauses"]] == [[`$input."a is b"`, "absent"], ["xs", "null"]]
-	said["ergo/joint"] == "; "
-	ergo._tally_rest_of(said, {`$input."a is b"`}, set()) == "xs is null"
-	[[c.name, c.cause] | some c in ergo._for_text_said(`xs is 3, which isn't a list`)["ergo/clauses"]] == [["xs", "unusable"]]
-}
-
 test_a_count_says_what_its_items_and_lists_leave_clause_by_clause_even_when_an_item_clause_holds_a_semicolon if {
 	said := {
 		"message": "v is missing, and item 1 of xs: w is null; key is missing, and ys is null",
@@ -384,24 +399,20 @@ test_a_count_says_what_its_items_and_lists_leave_clause_by_clause_even_when_an_i
 	ergo._tally_rest_of(cut, set(), {"item 1 of xs: w is null"}) == "v is missing"
 }
 
-test_a_for_line_text_that_counts_the_items_it_leaves_out_is_read_as_that_clause if {
-	[c.kind | some c in ergo._for_text_said("item 1 of xs: v is missing; and 2 more")["ergo/clauses"]] == ["list", "more"]
-}
-
-test_a_for_line_text_says_each_item_of_a_second_sum_joined_after_the_items_of_the_first if {
+test_a_for_line_says_each_item_of_a_second_sum_joined_after_the_items_of_the_first if {
 	check := ergo._s_written_check("sum of xs.v plus sum of ys.v is 0")
 	subj := {"xs": [{"v": "s"}, null], "ys": [{"v": null}]}
-	said := ergo._for_text_said(`item 1 of xs: v is "s", which isn't a number; item 2 of xs is null, which isn't an object, and item 1 of ys: v is null`)
+	said := _line_said(check, subj, "unusable")
 	texts := ergo._tally_item_texts(check, subj, "unusable", said)
 	texts == {`item 1 of xs: v is "s", which isn't a number`, "item 2 of xs is null, which isn't an object", "item 1 of ys: v is null"}
 	[p.name | some p in ergo._tally_item_parts(check, subj, "unusable", "/things/0", said)] == ["item 1 of xs", "item 2 of xs", "item 1 of ys"]
 	ergo._tally_rest_of(said, set(), texts) == ""
 }
 
-test_a_for_line_text_cut_short_before_a_second_sum_says_every_item_it_leaves_out if {
+test_a_for_line_cut_short_before_a_second_sum_says_every_item_it_leaves_out if {
 	check := ergo._s_written_check("sum of xs.v plus sum of ys.v is 0")
 	subj := {"xs": [{"v": "s"}, null, {"v": "t"}, {"v": "u"}, {}], "ys": [{"v": null}]}
-	said := ergo._for_text_said(`item 1 of xs: v is "s", which isn't a number; item 2 of xs is null, which isn't an object; item 3 of xs: v is "t", which isn't a number; and 2 more, and item 1 of ys: v is null`)
+	said := _line_said(check, subj, "unusable")
 	texts := ergo._tally_item_texts(check, subj, "unusable", said)
 	[p.name | some p in ergo._tally_item_parts(check, subj, "unusable", "/things/0", said)] == ["item 1 of xs", "item 2 of xs", "item 3 of xs", "item 4 of xs", "item 5 of xs", "item 1 of ys"]
 	ergo._tally_rest_of(said, set(), texts) == ""
@@ -582,3 +593,5 @@ test_a_whose_read_of_a_for_item_stops_at_a_key_it_cant_read if {
 	f := {"item": "item 1 of xs", "ergo/steps": ["xs", 0]}
 	ergo._whose_read_name(["m", {"ref": ["$params", "k"]}, "b"], f, {"items": [{"path": ["xs"]}]}) == "xs[0].m"
 }
+
+_line_said(check, subj, cause) := object.union(line["ergo/said"], {"message": line.msg[0]}) if line := ergo._m_line(check, subj, cause, {})
