@@ -1768,9 +1768,21 @@ else := {}
 
 _for_alone_tally(t, check, subj, i) := _for_alone_said(check, subj, i, t.ssaid) if _for_reads_an_alias(check, check.checks[i])
 
-else := _for_kept_said(l, t.owned[i], [], set()) if l := _for_free_line(t.lines, check.assertions[i])
+else := _for_kept_said(l, t.owned[i], [], set()) if {
+	l := _for_free_line(t.lines, check.assertions[i])
+	_ = l["ergo/said"]
+}
 
-else := {}
+else := _for_owned_said(_for_alone_said(check, subj, i, t.ssaid), t.owned[i])
+
+_for_owned_said(s, ys) := {"ergo/clauses": cs, "ergo/joint": _for_alone_joint(cs)} if {
+	ys != []
+	every y in ys {
+		some c in s["ergo/clauses"]
+		c.text == y
+	}
+	cs := [c | some y in ys; some c in s["ergo/clauses"]; c.text == y]
+} else := {}
 
 _for_free_line(r, a) := ls[0] if {
 	ls := array.concat([l | some f in r.failed; some l in object.get(f, "failed_assertions", []); l.assertion == a], [l | some l in object.get(r, "free_lines", []); l.assertion == a])

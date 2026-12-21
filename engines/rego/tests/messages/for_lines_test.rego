@@ -989,3 +989,27 @@ test_only_a_sentence_with_a_count_or_a_sum_looks_for_the_clauses_it_has_alone if
 	ergo._m_tallies(check.checks[3])
 	ergo._for_alone({}, check, {}, 1) == {}
 }
+
+test_a_sentence_that_reads_no_alias_and_has_no_line_takes_its_roots_from_what_it_reads if {
+	check := ergo._s_written_check({"for": "every xs as x, every x.ys as y", "assert": ["every zw.k is 1", "count of zw is 1"]})
+	subj := {"xs": [{"ys": [{"n": 2}]}, {"n": null}]}
+	t := {"owned": [["zw is missing"], ["zw is missing"]], "ssaid": {}, "lines": {"failed": [], "free_lines": []}}
+	said := ergo._for_alone(t, check, subj, 1) with input as {"ergo/names": {"ergo/subject": subj}}
+	[[x.kind, x.name, x.cause, x.text] | some x in said["ergo/clauses"]] == [["root", "zw", "absent", "zw is missing"]]
+}
+
+test_a_sentence_that_reads_no_alias_and_has_no_line_takes_no_roots_when_it_cannot_find_every_one_it_says if {
+	check := ergo._s_written_check({"for": "every xs as x, every x.ys as y", "assert": ["every zw.k is 1", "count of zw is 1"]})
+	subj := {"xs": [{"ys": [{"n": 2}]}, {"n": null}]}
+	t := {"owned": [["zw is missing"], ["zw is missing", "zr is 2"]], "ssaid": {}, "lines": {"failed": [], "free_lines": []}}
+	ergo._for_alone(t, check, subj, 1) == {} with input as {"ergo/names": {"ergo/subject": subj}}
+}
+
+test_a_sentence_that_reads_no_alias_and_whose_line_carries_no_clauses_takes_its_roots_from_what_it_reads if {
+	check := ergo._s_written_check({"for": "every xs as x, every x.ys as y", "assert": ["every zw.k is 1", "count of zw is 1"]})
+	subj := {"xs": [{"ys": [{"n": 2}]}, {"n": null}]}
+	line := {"assertion": "count of zw is 1", "cause": "absent", "msg": ["zw is missing"]}
+	t := {"owned": [["zw is missing"], ["zw is missing"]], "ssaid": {}, "lines": {"failed": [], "free_lines": [line]}}
+	said := ergo._for_alone(t, check, subj, 1) with input as {"ergo/names": {"ergo/subject": subj}}
+	[[x.kind, x.name, x.cause, x.text] | some x in said["ergo/clauses"]] == [["root", "zw", "absent", "zw is missing"]]
+}
