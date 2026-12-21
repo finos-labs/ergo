@@ -2027,7 +2027,7 @@ else := {
 	ys := [y | some q in qs; some y in _for_unsaid(said, q)]
 }
 
-_for_kept_said(l, ys, skip, said) := {"ergo/clauses": _once([k | some y in ys; some k in _for_said_piece(s["ergo/clauses"], y, skip, said, l.cause, joined)]), "ergo/joint": s["ergo/joint"]} if {
+_for_kept_said(l, ys, skip, said) := {"ergo/clauses": _once([k | some y in ys; some k in _for_said_piece(s["ergo/clauses"], y, skip, said, l.cause, joined)]), "ergo/joint": s["ergo/joint"], "ergo/held": {c.cause | some c in s["ergo/clauses"]}} if {
 	s := l["ergo/said"]
 	joined := concat("; ", array.concat(ys, [m | some m in object.get(l, "msg", []); is_string(m)]))
 }

@@ -45,15 +45,21 @@ _own_caused_2(e) := _with_own_cause(e, [_own_caused_3(k) | some k in e.failures]
 
 _own_caused_3(e) := _with_own_cause(e, [_with_own_cause(k, k.failures) | some k in e.failures])
 
-_with_own_cause(e, kids) := object.union(e, {"failures": kids, "cause": c}) if {
+_with_own_cause(e, kids) := object.union(object.remove(e, ["ergo/held"]), {"failures": kids, "cause": c}) if {
 	e.kind in {"item", "list"}
 	own := {_cause_of_outcome(i.outcome) | some i in e.inputs; not object.get(i, "outcome", "usable") in {"usable", "value"}} | {k.cause | some k in kids}
 	own != set()
-	c := _worst_of(own)
+	c := _worst_of({_worst_of(own)} | object.get(e, "ergo/held", set()))
 	_worst_of({c, e.cause}) == e.cause
 	not contains(e.message, ", and ")
 	not contains(e.message, "; ")
-} else := object.union(e, {"failures": kids})
+} else := object.union(object.remove(e, ["ergo/held"]), {"failures": kids})
+
+_held_by(e, said, levels) := object.union(e, {"ergo/held": hs}) if {
+	levels == []
+	hs := said["ergo/held"]
+	hs != set()
+} else := e
 
 _cause_of_outcome("missing") := "absent"
 
@@ -277,7 +283,7 @@ _for_walks_alias(c, a) if {
 	p[0] == concat("", ["$", a])
 }
 
-_for_item_of(row, where, i, f, l, x, aliases, at) := _leveled_by(object.union(e, {"value": f.value, "locations": f.locations}), object.get(f, "ergo/levels", []), at) if {
+_for_item_of(row, where, i, f, l, x, aliases, at) := _leveled_by(_held_by(object.union(e, {"value": f.value, "locations": f.locations}), object.get(x, "said", {}), object.get(f, "ergo/levels", [])), object.get(f, "ergo/levels", []), at) if {
 	count(where.check.items) == 1
 	_for_bindable(f.value, where.check.checks[i], where.check.items[0].as)
 	bound := _bound(_for_names, where.check.items[0].as, f.value, f.locations[0])
@@ -332,16 +338,20 @@ _alias_unmarked(o) := object.union(o, object.filter(
 ))
 
 _for_item_entry(f, l, x, aliases, at, row, where, i) := _leveled_by(
-	object.union(
-		_entry(
-			_walk_kind(f.item),
-			f.item,
-			l.cause,
-			[y | some y in _with_outcomes(object.get(l, "inputs", [])); _alias_named(y.name, aliases)],
-			_nested_items([_leveled_by(_for_second_of(row, where, i, f, y, object.union(_for_pair_said(x, n), {"message": x.xs[n]}), at), object.get(y, "ergo/levels", []), at) | some n, y in object.get(l, "items", []); x.xs[n] != ""]),
-			x.m,
+	_held_by(
+		object.union(
+			_entry(
+				_walk_kind(f.item),
+				f.item,
+				l.cause,
+				[y | some y in _with_outcomes(object.get(l, "inputs", [])); _alias_named(y.name, aliases)],
+				_nested_items([_leveled_by(_held_by(_for_second_of(row, where, i, f, y, object.union(_for_pair_said(x, n), {"message": x.xs[n]}), at), _for_pair_said(x, n), array.concat(object.get(f, "ergo/levels", []), object.get(y, "ergo/levels", []))), object.get(y, "ergo/levels", []), at) | some n, y in object.get(l, "items", []); x.xs[n] != ""]),
+				x.m,
+			),
+			{"value": f.value, "locations": f.locations},
 		),
-		{"value": f.value, "locations": f.locations},
+		object.get(x, "said", {}),
+		object.get(f, "ergo/levels", []),
 	),
 	object.get(f, "ergo/levels", []),
 	at,
