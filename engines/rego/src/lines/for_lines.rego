@@ -1376,11 +1376,9 @@ _for_line_items(check, i, a, fails) := {"items": [_for_with_said({"item": _for_i
 	l.assertion == a
 ]} if _reads_name(check.checks[i], check.items[1].as)
 
-else := {"inputs": _for_line_first_inputs(a, fails), "msg": _for_line_first_msg(a, fails)}
+else := _for_with_said({"inputs": l.inputs, "msg": l.msg}, l) if l := _for_line_first(a, fails)
 
-_for_line_first_msg(a, fails) := ms[0] if ms := [l.msg | some f in fails; some l in f.lines; l.assertion == a]
-
-_for_line_first_inputs(a, fails) := inputs[0] if inputs := [l.inputs | some f in fails; some l in f.lines; l.assertion == a]
+_for_line_first(a, fails) := ls[0] if ls := [l | some f in fails; some l in f.lines; l.assertion == a]
 
 _reads_name(c, name) if {
 	walk(c, [at, x])
