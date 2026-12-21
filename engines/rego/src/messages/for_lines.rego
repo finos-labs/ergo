@@ -352,7 +352,7 @@ _m_strip_items(f) := {"failed_items": [object.remove(x, ["msg", "text", "free"])
 
 else := {}
 
-_m_strip_line(l) := object.union(object.remove(l, _line_internal_keys), {"items": [object.remove(x, ["msg", "own"]) | some x in l.items]}) if "items" in object.keys(l)
+_m_strip_line(l) := object.union(object.remove(l, _line_internal_keys), {"items": [object.remove(x, ["msg", "own", "ergo/said"]) | some x in l.items]}) if "items" in object.keys(l)
 
 else := object.remove(l, _line_internal_keys)
 
@@ -843,7 +843,11 @@ _m_walk_leaf(e, leaf, cause, roots) := t if {
 
 else := ""
 
-_m_line(c, subj, cause, _) := {"msg": [_message(c, subj, cause)]} if not _walks(c)
+_m_line(c, subj, cause, _) := {"msg": [_m_said_text(said)], "ergo/said": {"ergo/clauses": _for_said_units(said), "ergo/joint": _m_said_joint(said)}} if {
+	not _walks(c)
+	count(_m_tally_parts(c)) > 0
+	said := _message_said(c, subj, cause)
+} else := {"msg": [_message(c, subj, cause)]} if not _walks(c)
 
 _m_line(c, subj, cause, walked) := {"msg": _m_clause_texts(cs), "ergo/clauses": cs} if {
 	_walks(c)
@@ -1728,6 +1732,10 @@ _for_said_texts(check, subj, r, once, line, ssaid, said, causes) := {
 	"walk": array.concat(array.concat([["list", _for_list_label(check, m), m, _for_texts_cause(causes, [m]), [m]] | flaw == []; some m in line], [["list", _for_list_label(check, ""), concat("; ", grouped), _for_texts_cause(causes, unowned), grouped] | unowned != []; grouped := _for_grouped(check, unowned)]), seconds),
 	"free": [object.remove(l, _line_internal_keys) | some l in object.get(r, "free_lines", [])],
 	"flawed": flaw != [],
+	"alone": object.union(
+		{i: _for_alone_said(check, subj, i, ssaid) | some i, c in check.checks; _for_reads_an_alias(check, c); count(_m_tally_parts(c)) > 0},
+		{i: _for_kept_said(l, owned[i], [], set()) | some i, a in check.assertions; a in free_as; l := _for_free_line(r, a)},
+	),
 } if {
 	flaw := _for_flaw_line(check, line)
 	rs := object.get(r, "root_msgs", object.get(r, "other_roots", []))
@@ -1743,6 +1751,29 @@ _for_said_texts(check, subj, r, once, line, ssaid, said, causes) := {
 	owned := [_uncovered(array.concat([m | some m in roots; i in owners[m]], object.get(frees, a, []))) | some i, a in check.assertions]
 	seconds := [["item", _m_lead_of(m), _m_after_lead(_m_lead_of(m), m), null] | once != []; some m in rs; m in second]
 }
+
+_for_free_line(r, a) := ls[0] if {
+	ls := array.concat([l | some f in r.failed; some l in object.get(f, "failed_assertions", []); l.assertion == a], [l | some l in object.get(r, "free_lines", []); l.assertion == a])
+	count(ls) > 0
+}
+
+_for_alone_said(check, subj, i, ssaid) := {"ergo/clauses": cs, "ergo/joint": _for_alone_joint(cs)} if {
+	held := _for_root_items(check, subj)
+	cs := [x | some r in _for_sentence_pairs(check, subj, i, ssaid); some x in _for_held_clauses(r, held)]
+}
+
+_for_sentence_pairs(check, subj, i, ssaid) := ps if ps := ssaid[i]
+
+else := _for_sentence_said(check, check.checks[i], subj)
+
+_for_held_clauses([cause, t], held) := [_m_clause("item", _m_clause_name(l), cause, l) | some l in ls] if {
+	some [h, ls] in held
+	h == t
+} else := [_m_clause("root", _m_clause_name(t), cause, t)]
+
+_for_alone_joint(cs) := "; " if count(cs) > 1
+
+else := ", and "
 
 _for_texts_cause(causes, ts) := _worst_or_value({causes[t] | some t in ts}) if {
 	ts != []
@@ -1916,19 +1947,59 @@ _for_line_texts(f, l, said, skip, free_as) := {"m": "", "xs": [], "roots": []} i
 
 else := {
 	"m": "",
-	"xs": [_m_and_joined([_m_after_lead(_m_lead_of(y), y) | some q in _for_line_pieces(_m_line_text(x, _m_pair_owns(f, x.item)), skip); some y in _for_unsaid(said, q)]) | some x in l.items],
+	"xs": [_m_and_joined([_m_after_lead(_m_lead_of(y), y) | some y in ys]) | some ys in yss],
+	"saids": [_for_kept_said(x, yss[n], skip, said) | some n, x in l.items],
 	"roots": [y | some x in l.items; some q in _for_line_pieces(_m_line_text(x, _m_pair_owns(f, x.item)), skip); some y in _for_said_in(said, q)],
 } if {
 	_ = l.items
+	yss := [[y | some q in _for_line_pieces(_m_line_text(x, _m_pair_owns(f, x.item)), skip); some y in _for_unsaid(said, q)] | some x in l.items]
 }
 
 else := {
-	"m": _for_rendered(object.get(f, "said", f.item), [y | some q in qs; some y in _for_unsaid(said, q)]),
+	"m": _for_rendered(object.get(f, "said", f.item), ys),
 	"xs": [],
+	"said": _for_kept_said(l, ys, skip, said),
 	"roots": [y | some q in qs; some y in _for_said_in(said, q)],
 } if {
 	qs := _for_line_pieces(_m_line_msg(l, f), skip)
+	ys := [y | some q in qs; some y in _for_unsaid(said, q)]
 }
+
+_for_kept_said(l, ys, skip, said) := {"ergo/clauses": _once([k | some y in ys; some k in _for_said_piece(s["ergo/clauses"], y, skip, said, l.cause)]), "ergo/joint": s["ergo/joint"]} if s := l["ergo/said"]
+
+else := {}
+
+_for_said_units(said) := [l | some ps in said; some p in ps; some c in _m_piece_shown(p); some l in _for_clause_units(c)]
+
+_for_clause_units(c) := [object.union(u.clause, {"text": _m_clause_unit_text(u.clause)}) | some u in _m_clause_units([c])] if {
+	c.kind == "item"
+	c.said != []
+} else := [_m_line_clause(c, t) | some t in _m_clause_lines(c)]
+
+_for_said_piece(cs, y, skip, said, cause) := ks if {
+	ks := [k | some c in cs; some k in _for_kept_clause(c, [y], skip, said)]
+	ks != []
+} else := [_m_clause("root", _m_clause_name(y), cause, y)]
+
+_for_kept_clause(c, ys, skip, said) := [_for_kept_as(c, t)] if {
+	t := _m_aliased(c.text)
+	not t in skip
+	not t in said
+	some y in ys
+	contains(y, t)
+} else := [_for_kept_as(c, t)] if {
+	subs := [x | some s in c.said; x := _m_aliased(s.text); not x in skip; not x in said]
+	subs != []
+	t := concat(": ", [_for_aliased_name(c.name), concat(", and ", subs)])
+	some y in ys
+	contains(y, t)
+} else := []
+
+_for_kept_as(c, t) := object.union(c, {"name": _for_aliased_name(c.name), "text": t, "said": []})
+
+_for_aliased_name(n) := _m_aliased(n) if is_string(n)
+
+else := n
 
 _for_line_pieces(ps, []) := [p | some p in ps; p != ""]
 

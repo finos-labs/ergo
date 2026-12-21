@@ -1291,12 +1291,12 @@ _for_check_lines(check, subj, names, known, i, c) := ls if {
 	o := _m_own_msg(check, c, said.msg, [read, subj, cause]) with input as {"ergo/names": names}
 ] if {
 	_walks(c)
-} else := [object.union({"assertion": check.assertions[i], "cause": cause, "inputs": _for_line_inputs(check, c, o.read), "msg": [_m_aliased(x) | some x in m]}, object.remove(o, ["read"])) |
+} else := [object.union(object.union({"assertion": check.assertions[i], "cause": cause, "inputs": _for_line_inputs(check, c, o.read), "msg": [_m_aliased(x) | some x in said.msg]}, object.filter(said, ["ergo/said"])), object.remove(o, ["read"])) |
 	cause := _for_cause(c, subj, {}) with input as {"ergo/names": names}
 	cause != "satisfied"
 	read := _for_read(c, subj, {}) with input as {"ergo/names": names}
-	m := _m_line(c, subj, cause, {}).msg with input as {"ergo/names": names}
-	o := _m_own_msg(check, c, m, [read, subj, cause]) with input as {"ergo/names": names}
+	said := _m_line(c, subj, cause, {}) with input as {"ergo/names": names}
+	o := _m_own_msg(check, c, said.msg, [read, subj, cause]) with input as {"ergo/names": names}
 ]
 
 _for_walked(c, subj) := _walk_row(c, subj) if _walks(c)
@@ -1364,7 +1364,7 @@ _alias_rest("")
 
 _alias_rest(rest) if regex.match(`^[.\[ ]`, rest)
 
-_for_line_items(check, i, a, fails) := {"items": [{"item": _for_item_name(check, f.path), "cause": l.cause, "inputs": l.inputs, "value": f.value, "locations": _fail_locations(f), "msg": [_m_under(_m_for_item_name(check, f.path), x) | some x in l.msg], "own": _m_own_under(_m_for_item_name(check, f.path), object.get(l, "own_msg", null)), "ergo/levels": object.get(f, "lv", [])} |
+_for_line_items(check, i, a, fails) := {"items": [object.union({"item": _for_item_name(check, f.path), "cause": l.cause, "inputs": l.inputs, "value": f.value, "locations": _fail_locations(f), "msg": [_m_under(_m_for_item_name(check, f.path), x) | some x in l.msg], "own": _m_own_under(_m_for_item_name(check, f.path), object.get(l, "own_msg", null)), "ergo/levels": object.get(f, "lv", [])}, object.filter(l, ["ergo/said"])) |
 	some p in sort({f.path | some f in fails; some l in f.lines; l.assertion == a})
 	some f in fails
 	f.path == p
