@@ -5016,16 +5016,18 @@ fn counted_root_term_faults(tally: &Tally, root: &Path, ctx: &Ctx) -> Vec<(Cause
     super::tally::counted_on(tally, root)
         .into_iter()
         .filter_map(|counted| {
-            let alias_that = counted
+            let decided: Vec<&Check> = counted
                 .whose
                 .iter()
-                .any(|that| reads_unbound_alias(that, ctx));
+                .filter(|that| !reads_unbound_alias(that, ctx))
+                .collect();
+            let alias_that = decided.len() < counted.whose.len();
             if super::tally::item_whose(counted).is_empty()
                 || (counted.adds_its_list() && !counted.whose.is_empty() && !alias_that)
             {
                 super::tally::counted_fault_pieces_of(counted, ctx)
             } else if counted.keep.is_none() && alias_that {
-                super::tally::walked_fault_pieces(counted, ctx)
+                super::tally::walked_fault_pieces(counted, ctx, &decided)
             } else {
                 None
             }

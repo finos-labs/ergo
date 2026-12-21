@@ -1816,7 +1816,11 @@ pub(super) fn counted_fault_pieces_of(
         .map(|(cause, said)| (cause, clause::pieces_of(&clause::shown(&said))))
 }
 
-pub(super) fn walked_fault_pieces(counted: &Counted, ctx: &Ctx) -> Option<(Cause, Vec<String>)> {
+pub(super) fn walked_fault_pieces(
+    counted: &Counted,
+    ctx: &Ctx,
+    decided: &[&Check],
+) -> Option<(Cause, Vec<String>)> {
     let outer = outer_ctx(ctx);
     let (walked, _, _) = counted_walk(counted, &outer);
     let mut at = outer.clone();
@@ -1828,6 +1832,12 @@ pub(super) fn walked_fault_pieces(counted: &Counted, ctx: &Ctx) -> Option<(Cause
     for item in &walked.items {
         at.subject = item.item.clone();
         at.label = None;
+        let focus = walk::focus_ctx(item, &outer);
+        if decided.iter().any(|check| {
+            walk::leaves_out(check, walk::focus_verdict(check, item, &at, &focus).0.cause)
+        }) {
+            continue;
+        }
         if let Some((_, said)) = broken_item(item, &walked.item_name(&item.item_segs), &at) {
             found.push((said, item.item_segs.clone()));
         }
