@@ -1743,9 +1743,7 @@ _for_said_texts(check, subj, r, once, line, ssaid, said, causes) := {
 	"walk": array.concat(array.concat([["list", _for_list_label(check, m), m, _for_texts_cause(causes, [m]), [m]] | flaw == []; some m in line], [["list", _for_list_label(check, ""), concat("; ", grouped), _for_texts_cause(causes, unowned), grouped] | unowned != []; grouped := _for_grouped(check, unowned)]), seconds),
 	"free": [object.remove(l, _line_internal_keys) | some l in object.get(r, "free_lines", [])],
 	"flawed": flaw != [],
-	"owned": owned,
-	"ssaid": ssaid,
-	"lines": r,
+	"alone": {i: a | some i, c in check.checks; _m_tallies(c); a := _for_alone({"owned": owned, "ssaid": ssaid, "lines": r}, check, subj, i)},
 } if {
 	flaw := _for_flaw_line(check, line)
 	rs := object.get(r, "root_msgs", object.get(r, "other_roots", []))
@@ -1762,11 +1760,7 @@ _for_said_texts(check, subj, r, once, line, ssaid, said, causes) := {
 	seconds := [["item", _m_lead_of(m), _m_after_lead(_m_lead_of(m), m), null] | once != []; some m in rs; m in second]
 }
 
-_for_alone(t, check, subj, i) := _for_alone_tally(t, check, subj, i) if _m_tallies(check.checks[i])
-
-else := {}
-
-_for_alone_tally(t, check, subj, i) := _for_alone_said(check, subj, i, t.ssaid) if _for_reads_an_alias(check, check.checks[i])
+_for_alone(t, check, subj, i) := _for_alone_said(check, subj, i, t.ssaid) if _for_reads_an_alias(check, check.checks[i])
 
 else := _for_kept_said(l, t.owned[i], [], set()) if {
 	l := _for_free_line(t.lines, check.assertions[i])

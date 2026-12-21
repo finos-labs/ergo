@@ -22,8 +22,7 @@ test_a_count_that_reads_no_alias_finds_its_items_in_the_clauses_of_its_line_not_
 	text := "item 2 of zs: k is missing"
 	e := {"kind": "assertion", "name": "count of zs whose k is 1 is at least 3", "cause": "absent", "inputs": [], "failures": [], "message": text, "locations": []}
 	row := {"ergo/subj": {"zs": [{"k": 1}, {}]}, "ergo/req": {}}
-	said := {"ergo/clauses": [ergo._m_clause("item", "item 2 of zs", "absent", text)], "ergo/joint": ", and "}
-	t := {"owned": [[], [text]], "ssaid": {}, "lines": {"failed": [], "free_lines": [{"assertion": where.check.assertions[1], "cause": "absent", "ergo/said": said}]}}
+	t := {"alone": {1: {"ergo/clauses": [ergo._m_clause("item", "item 2 of zs", "absent", text)], "ergo/joint": ", and "}}}
 	entry := ergo._for_free_entry(e, row, "/things/0", where, t, 1)
 	[[x.name, x.message] | some x in entry.failures] == [["item 2 of zs", "k is missing"]]
 	entry.message == ""

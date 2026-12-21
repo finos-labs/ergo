@@ -981,13 +981,12 @@ test_a_sentence_that_reads_the_alias_alone_says_the_items_its_count_root_holds i
 	said["ergo/joint"] == "; "
 }
 
-test_only_a_sentence_with_a_count_or_a_sum_looks_for_the_clauses_it_has_alone if {
+test_a_sentence_tallies_when_it_has_a_count_or_a_sum if {
 	check := ergo._s_written_check({"for": "every xs as x", "assert": ["x.n is 1", "approved_by is a non-empty string", "count of zs is 1", "sum of zs.k is at least x.n"]})
 	not ergo._m_tallies(check.checks[0])
 	not ergo._m_tallies(check.checks[1])
 	ergo._m_tallies(check.checks[2])
 	ergo._m_tallies(check.checks[3])
-	ergo._for_alone({}, check, {}, 1) == {}
 }
 
 test_a_sentence_that_reads_no_alias_and_has_no_line_takes_its_roots_from_what_it_reads if {
