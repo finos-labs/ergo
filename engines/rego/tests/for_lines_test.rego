@@ -565,6 +565,22 @@ test_each_entry_of_a_for_row_whose_root_cant_be_read_keeps_its_own_cause_when_th
 	[[e | some e in es; e[0] != "item"] | some es in _for_entry_causes("every xs whose v is at least $params.min as m", "m.w is at least $params.a", [{"v": 0}, {}, {"v": "a"}], {"a": null})] == [[["assertion", "m.w is at least $params.a", "null"], ["list", "xs", "absent"]]]
 }
 
+_for_line_item_causes(line, asserts, fields) := [[e.cause, [[g.name, g.cause, [h.name | some h in g.failures]] | some g in e.failures]] |
+	some r in ergo.report({"things": [object.union({"id": 1}, fields)]}, _sentence_policy({"c": {"for": line, "assert": asserts}}), {}).results
+	r.check == "c"
+	some e in r.failures
+	e.name == asserts[0]
+]
+
+test_a_line_item_keeps_the_cause_of_the_items_its_sentence_reads_when_another_sentence_says_them if {
+	asserts := ["count of zw whose p is at most x.n is at most 9", "count of zw whose k is at least zr is at most 9"]
+	fields := {"xs": [{"n": 4}], "zw": ["s", {"p": [1]}, {"p": {"j": 1}}, "t"]}
+	_for_line_item_causes("every xs as x", asserts, fields) == [["not_an_object", [["item 1 of xs", "not_an_object", ["item 2 of zw", "item 3 of zw"]]]]]
+	two := ["count of zw whose \"p, and q\" is at most y.n is at most 9", asserts[1]]
+	deep := {"xs": [{"ys": [{"n": 4}]}], "zw": ["s; t1", {"p, and q": [1]}, {"p, and q": {"j": 1}}, "s; t4"]}
+	_for_line_item_causes("every xs as x, every x.ys as y", two, deep) == [["not_an_object", [["item 1 of xs", "not_an_object", ["item 1 of x.ys"]]]]]
+}
+
 test_a_for_lines_whose_leaves_an_empty_part_out_of_the_rows_inputs_as_a_null_part if {
 	policy := _item_policy({"has": {"pl": "c"}}, {"every": {"for": "every xs whose v is in pl.z as m", "assert": "m.v is 1"}})
 	every part in [[], null] {

@@ -10,6 +10,16 @@ test_a_for_entry_keeps_its_own_cause_when_it_has_one_and_the_rows_cause_otherwis
 	ergo._for_entry_cause(null, "absent") == "absent"
 }
 
+test_an_item_entry_of_a_for_row_keeps_the_worst_cause_its_line_says_when_another_sentence_says_that_item if {
+	kid := {"kind": "item", "name": "item 2 of zw", "cause": "unusable", "inputs": [], "failures": [], "message": "p is [1], which isn't a number"}
+	e := {"kind": "item", "name": "item 1 of x.ys", "cause": "not_an_object", "inputs": [], "failures": [], "message": ""}
+	ergo._with_own_cause(e, [kid]).cause == "unusable"
+	held := ergo._with_own_cause(object.union(e, {"ergo/held": {"not_an_object", "unusable"}}), [kid])
+	held == object.union(e, {"failures": [kid]})
+	alone := ergo._with_own_cause(object.union(e, {"ergo/held": {"absent"}}), [])
+	alone == e
+}
+
 test_a_sentence_that_reads_the_alias_and_fails_only_on_its_roots_has_the_entries_it_has_alone if {
 	where := {"check": ergo._s_written_check({"for": "every xs, if any, as x", "assert": "x.n is at least count of zs plus 1"})}
 	ergo._for_entry_alone({"failures": []}, where, 0)
