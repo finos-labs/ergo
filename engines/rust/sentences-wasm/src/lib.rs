@@ -1,6 +1,6 @@
 //! Reads Ergo's sentences in a browser, without the engine. Lines go in as strings and trees, names and problems cross as JSON text, so nothing but strings passes the boundary.
 
-use ergo_policy_sentences::SyntaxError;
+use ergo_policy_sentences::{LineKind, SyntaxError};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use wasm_bindgen::prelude::*;
@@ -201,4 +201,30 @@ pub fn print_from(
     let aliases = string(aliases, "aliases")?;
     let parents = string(parents, "parents")?;
     print_from_text(&tree, &aliases, &parents).map_err(|m| JsError::new(&m).into())
+}
+
+/// Says what can be typed next at the end of `before`, the text of a line of the given kind up to the cursor, as `{"start": ..., "words": [...], "kinds": [...]}`, like `ergo_policy_sentences::suggest`. `kind` is `check`, `for` or `from`. Fails when it is another.
+pub fn suggest_text(kind: &str, before: &str) -> Result<String, String> {
+    let kind = match kind {
+        "check" => LineKind::Check,
+        "for" => LineKind::For,
+        "from" => LineKind::From,
+        other => return Err(format!("the kind isn't check, for or from: {other}")),
+    };
+    let found = ergo_policy_sentences::suggest(kind, before);
+    Ok(
+        serde_json::json!({ "start": found.start, "words": found.words, "kinds": found.kinds })
+            .to_string(),
+    )
+}
+
+/// Says what can be typed next at the end of `before`, as `{"start": ..., "words": [...], "kinds": [...]}`: `start` is where the word being typed starts, in characters, `words` the words of the grammar that can go there and `kinds` what else can, like `a path`. `kind` is `check`, `for` or `from`. Throws a `TypeError` when an argument isn't a string, and an `Error` when `kind` is another.
+#[wasm_bindgen(js_name = suggest)]
+pub fn suggest(
+    #[wasm_bindgen(unchecked_param_type = "string")] kind: JsValue,
+    #[wasm_bindgen(unchecked_param_type = "string")] before: JsValue,
+) -> Result<String, JsValue> {
+    let kind = string(kind, "kind")?;
+    let before = string(before, "before")?;
+    suggest_text(&kind, &before).map_err(|m| JsError::new(&m).into())
 }

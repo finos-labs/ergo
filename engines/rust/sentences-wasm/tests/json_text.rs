@@ -151,3 +151,45 @@ fn names_that_are_not_a_json_list_of_strings_are_refused() {
             .starts_with("the parents aren't valid JSON: ")
     );
 }
+
+#[test]
+fn a_check_gives_the_words_the_parser_expected_and_where_the_word_being_typed_starts() {
+    let answer = json(&suggest_text("check", "approvals is at le").unwrap());
+    assert_eq!(answer["start"], 16);
+    assert_eq!(answer["words"], serde_json::json!(["least"]));
+    assert_eq!(answer["kinds"], serde_json::json!([]));
+}
+
+#[test]
+fn where_a_value_can_go_the_kinds_are_listed() {
+    let answer = json(&suggest_text("check", "x is ").unwrap());
+    let kinds = answer["kinds"].as_array().unwrap();
+    assert!(kinds.contains(&serde_json::json!("a path")));
+    assert!(kinds.contains(&serde_json::json!("a number")));
+}
+
+#[test]
+fn a_for_line_and_a_from_line_are_read_as_such() {
+    let for_line = json(&suggest_text("for", "every xs ").unwrap());
+    assert!(
+        for_line["words"]
+            .as_array()
+            .unwrap()
+            .contains(&serde_json::json!("as"))
+    );
+    let from_line = json(&suggest_text("from", "every items ").unwrap());
+    assert!(
+        from_line["words"]
+            .as_array()
+            .unwrap()
+            .contains(&serde_json::json!("whose"))
+    );
+}
+
+#[test]
+fn a_kind_that_is_not_a_line_is_refused() {
+    assert_eq!(
+        suggest_text("sentence", "x ").unwrap_err(),
+        "the kind isn't check, for or from: sentence"
+    );
+}

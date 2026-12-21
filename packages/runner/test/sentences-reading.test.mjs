@@ -556,6 +556,12 @@ test("a parser whose call throws gives null from then on", () => {
   assert.equal(calls, 1);
 });
 
+test("a parser gives what can be typed next, as the sentence reader says it", () => {
+  assert.deepEqual(parser.suggest("check", "approvals is at le"), { start: 16, words: ["least"], kinds: [] });
+  assert.deepEqual(parser.suggest("for", "every xs ").words.includes("as"), true);
+  assert.equal(makeParser({ suggest: () => { throw new Error("boom"); } }).suggest("check", "x "), null);
+});
+
 test("an analyser gives null when the parser stops", () => {
   const broken = makeParser({ parseCheck: () => { throw new Error("boom"); } });
   assert.equal(makeAnalyser(broken)(yamlSentences("subjects:\n  s:\n    from: items\nrequirements:\n  r:\n    subject: s\n    checks:\n      c: x exists\n")), null);

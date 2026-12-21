@@ -22,7 +22,8 @@ test("a check offers the name of its own subject, and a from line does not", () 
   assert.deepEqual(texts(at("|", { subject: "web app" }), "subject"), ['"web app"']);
   assert.deepEqual(texts(at("re|", { subject: null }), "subject"), []);
   assert.deepEqual(texts(at("re|", { kind: "from", subject: "region", subjects: [] }), "subject"), []);
-  assert.deepEqual(texts(at("it|", { subject: "region" }), "word"), []);
+  assert.deepEqual(texts(at("it|", { subject: "region" }), "subject"), []);
+  assert.deepEqual(texts(at("it|", { subject: "region" }), "word"), ["item"]);
 });
 
 test("a from line offers the subjects of the policy except its own", () => {
@@ -49,7 +50,7 @@ test("the grammar words that can come next are the ones the parser still reads",
   for (const w of ["and", "whose", "as", "every"]) assert.ok(!words.includes(w), w);
   assert.deepEqual(texts(at("approvals is at |"), "word"), ["least", "most"]);
   const a = texts(at("approvals is a|"), "word");
-  for (const w of ["a", "an", "alphabetically", "after", "at"]) assert.ok(a.includes(w), w);
+  for (const w of ["an", "alphabetically", "after", "at"]) assert.ok(a.includes(w), w);
   assert.ok(!a.includes("and"));
   assert.ok(texts(at("x is 1 |"), "word").includes("and"));
   assert.ok(texts(at("x is 1 and |"), "word").includes("every"));
@@ -223,7 +224,7 @@ test("completion in YAML works on a line that isn't a value yet", () => {
 
 test("after named by only names and the position words of a key are offered, not the words that would be read as a name there", () => {
   const found = at("x named by |", { aliases: ["pr"] });
-  assert.deepEqual(texts(found, "word"), ["first", "last"]);
+  assert.deepEqual(texts(found, "word"), ["first", "item", "last"]);
   assert.deepEqual(texts(found, "alias"), ["pr"]);
   assert.deepEqual(texts(at("x named by a|", { aliases: ["pr", "approver"] })), ["approver"]);
 });
@@ -245,4 +246,62 @@ test("fields after whose are read under the last key of a path, a quoted key wit
   const input = { a: { "x.y": [{ n: 1 }] }, x: [{ m: 1 }] };
   assert.deepEqual(texts(at('every a."x.y" whose |', { input }), "field"), ["n"]);
   assert.deepEqual(texts(at("every a.y whose |", { input }), "field"), []);
+});
+
+const PREFIXES = [
+  ["check", ""], ["check", "every "], ["check", "ev"], ["check", "approvals "], ["check", "approvals i"], ["check", "approvals is "], ["check", "approvals is at "],
+  ["check", "approvals is at le"], ["check", "approvals is not "], ["check", "approvals does not "], ["check", "approvals contains "], ["check", "x named by "],
+  ["check", "every xs whose a is "], ["check", "every xs, if any, "], ["check", "x is 1 "], ["check", "x is 1 and "], ["check", 'x is "a" '], ["check", "x is 12"],
+  ["check", "x is a"], ["check", "x exists "], ["check", "x is between 1 and "], ["check", "x is one of "], ["check", "count of xs "], ["for", ""], ["for", "every xs "],
+  ["for", "every xs as x, "], ["from", ""], ["from", "every "], ["from", "every items "],
+  ["for", "$params.limits "], ["for", "every xs as x, x.refs "], ["for", "some xs "], ["for", "every xs as x, some x.refs "], ["check", "every xs, if "], ["from", "lockfile whose status "], ["check", "x is not "],
+  ["check", "count of "], ["check", "x is one of 1,"],
+];
+
+const EXACT = [
+  ["check", "x ", ["contains", "does", "ends", "equals", "exists", "is", "matches", "named", "plus", "starts"]],
+  ["for", "$params.limits ", ["named"]],
+  ["for", "every xs as x, x.refs ", ["named"]],
+  ["for", "every xs ", ["as", "named", "that", "whose"]],
+  ["for", "some xs ", ["as", "named", "that", "whose"]],
+  ["for", "every $input.artifact.developers ", ["as", "named", "that", "whose"]],
+  ["for", "every xs as x, some x.refs ", ["as", "named", "that", "whose"]],
+  ["check", "every xs, if ", ["any"]],
+  ["check", "every xs, if a", ["any"]],
+  ["from", "lockfile whose status ", ["contains", "does", "ends", "equals", "exists", "is", "matches", "named", "starts"]],
+  ["check", "x is not ", ["a", "an", "between", "count", "days", "empty", "false", "first", "hours", "in", "item", "last", "minutes", "one", "seconds", "sum", "true", "weeks"]],
+  ["check", "x is one of 1,", ["false", "null", "true"]],
+  ["check", "x is one of ", ["false", "first", "item", "last", "null", "true"]],
+  ["check", "approvals is at ", ["least", "most"]],
+  ["check", "approvals is at le", ["least"]],
+];
+
+test("a fixed list of prefixes offers exactly the words written here, so a word that is lost or added fails", () => {
+  for (const [kind, text, words] of EXACT) {
+    assert.deepEqual(texts(suggest({ parser, kind, text }, text.length), "word"), words, `${kind}: ${text}`);
+  }
+});
+
+test("the words offered for a prefix are the ones the Rust sentence reader gives, as ergo lsp offers them", () => {
+  for (const [kind, text] of PREFIXES) {
+    const rust = JSON.parse(pkg.suggest(kind, text));
+    assert.deepEqual(texts(suggest({ parser, kind, text }, text.length), "word"), rust.words, `${kind}: ${text}`);
+  }
+});
+
+test("a name is offered where the Rust sentence reader says a path can go, and nowhere else", () => {
+  const ctx = { parts: { coverage: "a.b" }, aliases: ["pr"], subjects: ["artifact", "release"], subject: "release" };
+  for (const [kind, text] of PREFIXES.filter(([, text]) => (text === "" || text.endsWith(" ")) && !text.endsWith("named by "))) {
+    const goes = JSON.parse(pkg.suggest(kind, text)).kinds.includes("a path");
+    const found = suggest({ parser, kind, text, ...ctx }, text.length).items.filter((i) => ["part", "alias"].includes(i.kind));
+    assert.equal(found.length > 0, goes && kind !== "from", `${kind}: ${text}`);
+  }
+});
+
+test("named is offered after a path in a check, as the lsp offers it", () => {
+  assert.ok(texts(at("approvals |"), "word").includes("named"));
+});
+
+test("a word of the grammar is not offered again once it is typed in full", () => {
+  assert.ok(!texts(at("x is a|"), "word").includes("a"));
 });
