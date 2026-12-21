@@ -70,6 +70,13 @@ fn initialize_answers_with_the_spec_version_and_the_version_of_ergo() {
                     "textDocumentSync": {"openClose": true, "change": 1},
                     "completionProvider": {"triggerCharacters": [" "]},
                     "hoverProvider": true,
+                    "semanticTokensProvider": {
+                        "legend": {
+                            "tokenTypes": ["keyword", "variable", "property", "parameter", "number", "string"],
+                            "tokenModifiers": []
+                        },
+                        "full": true
+                    },
                     "experimental": {"ergo": {"spec": SPEC, "version": version}}
                 },
                 "serverInfo": {"name": "ergo", "version": version}
@@ -364,6 +371,72 @@ fn completion_with_params_it_cannot_read_is_an_invalid_params_error() {
         json!(3),
         "textDocument/completion",
         json!({"textDocument": {"uri": "file:///a.ergo.yaml"}}),
+    ));
+    assert_eq!(reply["id"], 3);
+    assert_eq!(reply["error"]["code"], -32602);
+}
+
+fn colours(server: &mut Server, uri: &str) -> Value {
+    only_reply(request(
+        server,
+        json!(9),
+        "textDocument/semanticTokens/full",
+        json!({"textDocument": {"uri": uri}}),
+    ))
+}
+
+const TWO_CHECKS: &str =
+    "requirements:\n  r:\n    checks:\n      c: x is 1\n      d: $params.y is \"🍵\"\n";
+
+#[test]
+fn each_word_is_sent_as_its_line_and_start_after_the_word_before_its_length_and_its_type() {
+    let mut server = started();
+    open(&mut server, "file:///a.ergo.yaml", TWO_CHECKS);
+    assert_eq!(
+        colours(&mut server, "file:///a.ergo.yaml"),
+        json!({"jsonrpc": "2.0", "id": 9, "result": {"data": [
+            3, 9, 1, 1, 0,
+            0, 2, 2, 0, 0,
+            0, 3, 1, 4, 0,
+            1, 9, 7, 3, 0,
+            0, 8, 1, 2, 0,
+            0, 2, 2, 0, 0,
+            0, 3, 4, 5, 0
+        ]}})
+    );
+}
+
+#[test]
+fn a_closed_file_a_file_never_opened_or_a_file_that_is_not_a_policy_has_no_colour() {
+    let mut server = started();
+    open(&mut server, "file:///a.ergo.yaml", TWO_CHECKS);
+    notify(
+        &mut server,
+        "textDocument/didClose",
+        json!({"textDocument": {"uri": "file:///a.ergo.yaml"}}),
+    );
+    open(&mut server, "file:///a.yaml", TWO_CHECKS);
+    for uri in [
+        "file:///a.ergo.yaml",
+        "file:///b.ergo.yaml",
+        "file:///a.yaml",
+    ] {
+        assert_eq!(
+            colours(&mut server, uri)["result"],
+            json!({"data": []}),
+            "{uri}"
+        );
+    }
+}
+
+#[test]
+fn colours_with_params_it_cannot_read_is_an_invalid_params_error() {
+    let mut server = started();
+    let reply = only_reply(request(
+        &mut server,
+        json!(3),
+        "textDocument/semanticTokens/full",
+        json!({"textDocument": {}}),
     ));
     assert_eq!(reply["id"], 3);
     assert_eq!(reply["error"]["code"], -32602);

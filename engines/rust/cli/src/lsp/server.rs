@@ -1,6 +1,7 @@
+use super::colour;
 use super::completion;
 use super::diagnostics;
-use super::format;
+use super::format::{self, Format};
 use super::hover;
 use super::protocol::{
     self, Document, INVALID_PARAMS, INVALID_REQUEST, METHOD_NOT_FOUND, PARSE_ERROR,
@@ -97,6 +98,7 @@ impl Server {
             }
             (State::Running, "textDocument/completion") => self.complete(id, params),
             (State::Running, "textDocument/hover") => self.hover(id, params),
+            (State::Running, "textDocument/semanticTokens/full") => self.colour(id, params),
             (State::Running, _) => reply(error(
                 id,
                 METHOD_NOT_FOUND,
@@ -145,6 +147,10 @@ impl Server {
         };
     }
 
+    fn kept(&self, uri: &str) -> Option<(Format, &str)> {
+        format::of_uri(uri).zip(self.documents.get(uri).map(String::as_str))
+    }
+
     fn complete(&self, id: Value, params: Option<&Value>) -> Step {
         let Some((uri, cursor)) = protocol::cursor(params) else {
             return reply(error(
@@ -153,11 +159,9 @@ impl Server {
                 "can't read the params of textDocument/completion",
             ));
         };
-        let found = format::of_uri(uri)
-            .zip(self.documents.get(uri))
-            .map_or_else(Vec::new, |(format, text)| {
-                completion::at(format, text, cursor)
-            });
+        let found = self.kept(uri).map_or_else(Vec::new, |(format, text)| {
+            completion::at(format, text, cursor)
+        });
         reply(result(id, protocol::items(&found)))
     }
 
@@ -169,13 +173,27 @@ impl Server {
                 "can't read the params of textDocument/hover",
             ));
         };
-        let found = format::of_uri(uri)
-            .zip(self.documents.get(uri))
+        let found = self
+            .kept(uri)
             .and_then(|(format, text)| hover::at(format, text, cursor));
         reply(result(
             id,
             found.as_ref().map_or(Value::Null, protocol::hover),
         ))
+    }
+
+    fn colour(&self, id: Value, params: Option<&Value>) -> Step {
+        let Some(uri) = protocol::uri(params) else {
+            return reply(error(
+                id,
+                INVALID_PARAMS,
+                "can't read the params of textDocument/semanticTokens/full",
+            ));
+        };
+        let found = self
+            .kept(uri)
+            .map_or_else(Vec::new, |(format, text)| colour::of_text(format, text));
+        reply(result(id, protocol::colours(&found)))
     }
 }
 

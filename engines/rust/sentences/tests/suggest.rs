@@ -123,3 +123,70 @@ fn an_identified_by_or_a_part_that_reads_whole_offers_no_word_a_path_can_not_tak
     assert!(!has(&words(LineKind::Path, ""), &["every"]));
     assert!(has(&suggest(LineKind::Path, "").kinds, &["a path"]));
 }
+
+#[test]
+fn a_path_in_a_check_offers_named_where_a_lookup_can_follow_it() {
+    assert!(has(&words(LineKind::Check, "approvals "), &["named"]));
+    assert!(has(&words(LineKind::Check, "every xs "), &["named"]));
+    assert!(has(&words(LineKind::Check, "count of xs "), &["named"]));
+    assert_eq!(words(LineKind::Check, "approvals na"), ["named"]);
+}
+
+#[test]
+fn a_walk_item_and_a_lookup_item_of_a_for_line_offer_named_and_a_condition_of_a_from_line_too() {
+    assert_eq!(words(LineKind::For, "$params.limits "), ["named"]);
+    assert_eq!(words(LineKind::For, "every xs as x, x.refs "), ["named"]);
+    for head in [
+        "every xs ",
+        "some xs ",
+        "every pull_requests ",
+        "some approvers ",
+        "every $input.artifact.developers ",
+        "every xs as x, every x.refs ",
+        "every xs as x, some x.refs ",
+    ] {
+        assert_eq!(
+            words(LineKind::For, head),
+            ["as", "named", "that", "whose"],
+            "{head}"
+        );
+        let full = format!("{head}named by zz as r");
+        assert!(ergo_policy_sentences::parse_for(&full).is_ok(), "{full}");
+    }
+    assert!(has(
+        &words(LineKind::From, "lockfile whose status "),
+        &["named"]
+    ));
+}
+
+#[test]
+fn after_if_a_check_offers_any_where_if_any_can_go() {
+    assert_eq!(words(LineKind::Check, "every xs, if "), ["any"]);
+    assert_eq!(words(LineKind::Check, "every xs, if a"), ["any"]);
+    assert!(words(LineKind::Check, "x is 1, if ").is_empty());
+}
+
+#[test]
+fn null_is_not_offered_after_is_not_because_is_not_null_is_written_wrong() {
+    let found = words(LineKind::Check, "x is not ");
+    assert!(has(&found, &["empty", "false", "true"]));
+    assert!(!has(&found, &["null"]));
+    assert!(has(&words(LineKind::Check, "x is one of "), &["null"]));
+}
+
+#[test]
+fn a_comma_with_no_space_offers_no_word_that_needs_the_space_after_it() {
+    assert!(words(LineKind::Check, "every xs,").is_empty());
+    assert!(words(LineKind::Check, "every xs, if any,").is_empty());
+    assert!(!words(LineKind::Check, "every xs, if any, ").is_empty());
+}
+
+#[test]
+fn a_comma_with_no_space_offers_the_values_a_list_can_go_on_with() {
+    assert_eq!(
+        words(LineKind::Check, "x is one of 1,"),
+        ["false", "null", "true"]
+    );
+    assert!(words(LineKind::For, "every xs as x,").is_empty());
+    assert!(!words(LineKind::For, "every xs as x, ").is_empty());
+}

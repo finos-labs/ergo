@@ -181,3 +181,43 @@ fn a_character_of_a_sentence_is_at_the_byte_where_it_is_written() {
     assert_eq!(found.byte(8), Some(15));
     assert_eq!(found.byte(9), None);
 }
+
+fn word(text: &str, place: &str, sentence: &str, from: usize, to: usize) -> Option<String> {
+    Scalars::read(Format::Yaml, &Lines::new(text))
+        .sentence(place, sentence)
+        .word(from, to)
+        .map(|(start, end)| text[start..end].to_string())
+}
+
+#[test]
+fn a_word_of_a_sentence_spans_what_writes_its_characters() {
+    let text = "c: \"\\x61ge is \\\"🍵\\\"\"\n";
+    assert_eq!(
+        word(text, "/c", "age is \"🍵\"", 0, 3).as_deref(),
+        Some("\\x61ge")
+    );
+    assert_eq!(
+        word(text, "/c", "age is \"🍵\"", 7, 10).as_deref(),
+        Some("\\\"🍵\\\"")
+    );
+    let single = "c: 'x is ''a'''\n";
+    assert_eq!(
+        word(single, "/c", "x is 'a'", 5, 8).as_deref(),
+        Some("''a''")
+    );
+}
+
+#[test]
+fn a_word_before_a_folded_line_break_ends_before_the_spaces_after_it() {
+    let text = "c: x is   \n  1\n";
+    assert_eq!(word(text, "/c", "x is 1", 2, 4).as_deref(), Some("is"));
+    assert_eq!(word(text, "/c", "x is 1", 5, 6).as_deref(), Some("1"));
+}
+
+#[test]
+fn there_is_no_word_that_is_empty_out_of_the_sentence_or_in_a_sentence_not_placed() {
+    let text = "c: x is 1\n";
+    assert_eq!(word(text, "/c", "x is 1", 2, 2), None);
+    assert_eq!(word(text, "/c", "x is 1", 5, 7), None);
+    assert_eq!(word(text, "/c", "other", 0, 1), None);
+}

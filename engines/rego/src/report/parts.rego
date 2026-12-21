@@ -45,15 +45,21 @@ _own_caused_2(e) := _with_own_cause(e, [_own_caused_3(k) | some k in e.failures]
 
 _own_caused_3(e) := _with_own_cause(e, [_with_own_cause(k, k.failures) | some k in e.failures])
 
-_with_own_cause(e, kids) := object.union(e, {"failures": kids, "cause": c}) if {
+_with_own_cause(e, kids) := object.union(object.remove(e, ["ergo/held"]), {"failures": kids, "cause": c}) if {
 	e.kind in {"item", "list"}
 	own := {_cause_of_outcome(i.outcome) | some i in e.inputs; not object.get(i, "outcome", "usable") in {"usable", "value"}} | {k.cause | some k in kids}
 	own != set()
-	c := _worst_of(own)
+	c := _worst_of({_worst_of(own)} | object.get(e, "ergo/held", set()))
 	_worst_of({c, e.cause}) == e.cause
 	not contains(e.message, ", and ")
 	not contains(e.message, "; ")
-} else := object.union(e, {"failures": kids})
+} else := object.union(object.remove(e, ["ergo/held"]), {"failures": kids})
+
+_held_by(e, said, levels) := object.union(e, {"ergo/held": hs}) if {
+	levels == []
+	hs := said["ergo/held"]
+	hs != set()
+} else := e
 
 _cause_of_outcome("missing") := "absent"
 
@@ -148,9 +154,9 @@ _tie_texts(row, t, f, rec) := t.items[j] if {
 	j := min({j | some j, g in row.failed_items; g.cause == "ambiguous"; t.items[j].walk != []})
 } else := rec
 
-_for_assertion_entry(row, at, where, t, i, a) := _for_free_entry(_for_assertion_base(row, at, where, t, i, a), row, at, where, i)
+_for_assertion_entry(row, at, where, t, i, a) := _for_free_entry(_for_assertion_base(row, at, where, t, i, a), row, at, where, t, i)
 
-_for_free_entry(e, row, at, where, i) := _tallied_entry(e, _for_text_said(e.message), where.check.checks[i], {"cause": e.cause}, at, where, row) if {
+_for_free_entry(e, row, at, where, t, i) := _tallied_entry(e, object.union(object.get(t.alone, i, {}), {"message": e.message}), where.check.checks[i], {"cause": e.cause}, at, where, row) if {
 	_ = row["ergo/subj"]
 	_for_entry_alone(e, where, i)
 } else := e
@@ -277,22 +283,22 @@ _for_walks_alias(c, a) if {
 	p[0] == concat("", ["$", a])
 }
 
-_for_item_of(row, where, i, f, l, x, aliases, at) := _leveled_by(object.union(e, {"value": f.value, "locations": f.locations}), object.get(f, "ergo/levels", []), at) if {
+_for_item_of(row, where, i, f, l, x, aliases, at) := _leveled_by(_held_by(object.union(e, {"value": f.value, "locations": f.locations}), object.get(x, "said", {}), object.get(f, "ergo/levels", [])), object.get(f, "ergo/levels", []), at) if {
 	count(where.check.items) == 1
 	_for_bindable(f.value, where.check.checks[i], where.check.items[0].as)
 	bound := _bound(_for_names, where.check.items[0].as, f.value, f.locations[0])
-	e := _for_sentence_part(row, where, i, f.item, l.cause, [y | some y in _with_outcomes(object.get(l, "inputs", [])); _alias_named(y.name, aliases)], x.m, at, bound)
+	e := _for_sentence_part(row, where, i, f.item, l.cause, [y | some y in _with_outcomes(object.get(l, "inputs", [])); _alias_named(y.name, aliases)], object.union(object.get(x, "said", {}), {"message": x.m}), at, bound)
 } else := _for_item_entry(f, l, x, aliases, at, row, where, i)
 
-_for_second_of(row, where, i, f, y, text, at) := object.union(e, object.filter(y, {"value", "locations"})) if {
+_for_second_of(row, where, i, f, y, said, at) := object.union(e, object.filter(y, {"value", "locations"})) if {
 	count(where.check.items) == 2
 	_for_bindable(f.value, where.check.checks[i], where.check.items[0].as)
 	_for_bindable(y.value, where.check.checks[i], where.check.items[1].as)
 	bound := _bound(_bound(_for_names, where.check.items[0].as, f.value, f.locations[0]), where.check.items[1].as, y.value, y.locations[0])
-	e := _for_sentence_part(row, where, i, y.item, y.cause, _with_outcomes(y.inputs), text, at, bound)
-} else := object.union(_entry(_walk_kind(y.item), y.item, y.cause, _with_outcomes(y.inputs), [], text), object.filter(y, {"value", "locations"}))
+	e := _for_sentence_part(row, where, i, y.item, y.cause, _with_outcomes(y.inputs), said, at, bound)
+} else := object.union(_entry(_walk_kind(y.item), y.item, y.cause, _with_outcomes(y.inputs), [], said.message), object.filter(y, {"value", "locations"}))
 
-_for_sentence_part(row, where, i, name, cause, ins, text, at, bound) := _entry("item", name, cause, [y | some y in w.inputs; _alias_named(y.name, _for_aliases(where.check))], w.failures, "") if {
+_for_sentence_part(row, where, i, name, cause, ins, said, at, bound) := _entry("item", name, cause, [y | some y in w.inputs; _alias_named(y.name, _for_aliases(where.check))], w.failures, "") if {
 	c := where.check.checks[i]
 	_walks(c)
 	c.op != "for"
@@ -302,9 +308,13 @@ _for_sentence_part(row, where, i, name, cause, ins, text, at, bound) := _entry("
 	c := where.check.checks[i]
 	not _walks(c)
 	_tally_worded({"expression": where.check.assertions[i]})
-	w := _tallied_entry(_entry("assertion", where.check.assertions[i], cause, ins, [], text), _for_text_said(text), c, {"cause": cause}, at, where, row) with input as {"ergo/names": bound}
+	w := _tallied_entry(_entry("assertion", where.check.assertions[i], cause, ins, [], said.message), said, c, {"cause": cause}, at, where, row) with input as {"ergo/names": bound}
 	w.failures != []
 }
+
+_for_pair_said(x, n) := s if s := x.saids[n]
+
+else := {}
 
 _unmarked_entries(es) := [_unmarked_entry(e, [_unmarked_entry(g, [_unmarked_entry(h, h.failures) | some h in g.failures]) | some g in e.failures]) | some e in es]
 
@@ -328,16 +338,20 @@ _alias_unmarked(o) := object.union(o, object.filter(
 ))
 
 _for_item_entry(f, l, x, aliases, at, row, where, i) := _leveled_by(
-	object.union(
-		_entry(
-			_walk_kind(f.item),
-			f.item,
-			l.cause,
-			[y | some y in _with_outcomes(object.get(l, "inputs", [])); _alias_named(y.name, aliases)],
-			_nested_items([_leveled_by(_for_second_of(row, where, i, f, y, x.xs[n], at), object.get(y, "ergo/levels", []), at) | some n, y in object.get(l, "items", []); x.xs[n] != ""]),
-			x.m,
+	_held_by(
+		object.union(
+			_entry(
+				_walk_kind(f.item),
+				f.item,
+				l.cause,
+				[y | some y in _with_outcomes(object.get(l, "inputs", [])); _alias_named(y.name, aliases)],
+				_nested_items([_leveled_by(_held_by(_for_second_of(row, where, i, f, y, object.union(_for_pair_said(x, n), {"message": x.xs[n]}), at), _for_pair_said(x, n), array.concat(object.get(f, "ergo/levels", []), object.get(y, "ergo/levels", []))), object.get(y, "ergo/levels", []), at) | some n, y in object.get(l, "items", []); x.xs[n] != ""]),
+				x.m,
+			),
+			{"value": f.value, "locations": f.locations},
 		),
-		{"value": f.value, "locations": f.locations},
+		object.get(x, "said", {}),
+		object.get(f, "ergo/levels", []),
 	),
 	object.get(f, "ergo/levels", []),
 	at,
@@ -542,8 +556,6 @@ _sub_mcheck(where, c, row) := m if {
 
 _tally_said_texts(said) := {c.text | some c in _said_clauses(said)}
 
-_tally_said_parts(said) := _tally_said_texts(said) | {p | some c in _said_clauses(said); some p in object.get(c, "ergo/parts", [])}
-
 _tally_cut(said) if {
 	some c in _said_clauses(said)
 	c.kind == "more"
@@ -558,7 +570,6 @@ _tally_item_texts(c, subj, cause, said) := _tally_record_texts(c, subj, cause, s
 _tally_record_texts(c, subj, cause, said) := {_m_aliased(r[1]) |
 	is_object(c)
 	texts := _tally_said_texts(said)
-	parts := _tally_said_parts(said)
 	cut := _tally_cut(said)
 	mc := object.union(_m_with_sides(_m_walked(c, subj)), {"ergo/row": true})
 	some side in _m_tally_parts(mc)
@@ -569,7 +580,7 @@ _tally_record_texts(c, subj, cause, said) := {_m_aliased(r[1]) |
 	r := _tally_unrooted(r0, texts)
 	r != null
 	_tally_record_listed(r[2])
-	_tally_said_in(_m_aliased(r[1]), parts, cut)
+	_tally_said_in(_m_aliased(r[1]), texts, cut)
 }
 
 _tally_root_said(r, rs) if {
@@ -586,11 +597,9 @@ _tally_record_listed(src) if _m_positions(src.fail.path) != []
 
 _tally_rest_of(row, names, texts) := _tally_said_rest(row, names) if count(texts) == 0
 
-else := concat(_said_joint(row), [t | some c in _said_clauses(row); not c.text in texts; t := _tally_clause_rest(c, names, texts); t != ""])
+else := concat(_said_joint(row), [t | some c in _said_clauses(row); not c.text in texts; t := _tally_clause_rest(c, names); t != ""])
 
-_tally_clause_rest(c, names, texts) := concat(", and ", [p | some p in ps; not p in texts; not _m_list_name(p) in names; not _m_more_clause(p)]) if ps := c["ergo/parts"]
-
-else := "" if c.name in names
+_tally_clause_rest(c, names) := "" if c.name in names
 
 else := "" if c.kind == "more"
 
@@ -689,31 +698,6 @@ _said_clauses(said) := object.get(said, "ergo/clauses", [])
 _said_joint(said) := object.get(said, "ergo/joint", "; ")
 
 _said_of(x) := {"message": x.message, "ergo/clauses": _said_clauses(x), "ergo/joint": _said_joint(x)}
-
-_for_text_said(m) := {"message": m, "ergo/clauses": [_for_text_clause(c, _m_and_parts(c)) | some c in cs.clauses], "ergo/joint": cs.joint} if cs := _tally_clauses(m)
-
-_for_text_clause(c, ps) := {"kind": _for_clause_kind(ps), "name": _m_list_name(c), "cause": _clause_cause(c), "text": c, "said": [], "ergo/parts": ps}
-
-_for_clause_kind(ps) := "more" if {
-	some p in ps
-	_m_more_clause(p)
-} else := "list"
-
-_tally_clauses(m) := {"clauses": ps, "joint": "; "} if {
-	ps := _m_top_split(m, "; ")
-	count(ps) > 1
-} else := {"clauses": _m_and_parts(m), "joint": ", and "}
-
-_m_and_parts(t) := _m_top_split(t, ", and ")
-
-_clause_cause(c) := "absent" if endswith(c, " is missing")
-
-_clause_cause(c) := "null" if endswith(c, " is null")
-
-_clause_cause(c) := "unusable" if {
-	not endswith(c, " is missing")
-	not endswith(c, " is null")
-}
 
 _tally_clause_cause(c) := c.cause if c.cause in {"absent", "null"}
 
@@ -1605,7 +1589,6 @@ _tally_outside_keyed(side, subj) if {
 _tally_item_records(c, subj, cause, at, said) := [x |
 	is_object(c)
 	texts := _tally_said_texts(said)
-	parts := _tally_said_parts(said)
 	cut := _tally_cut(said)
 	mc := object.union(_m_with_sides(_m_walked(c, subj)), {"ergo/row": true})
 	some side in _m_tally_parts(mc)
@@ -1618,7 +1601,7 @@ _tally_item_records(c, subj, cause, at, said) := [x |
 	not _tally_root_said(r0, rs)
 	r := _tally_unrooted(r0, texts)
 	r != null
-	_tally_said_in(_m_aliased(r[1]), parts, cut)
+	_tally_said_in(_m_aliased(r[1]), texts, cut)
 	x := _tally_record_entry(r, side, w, roots, at, subj)
 ]
 

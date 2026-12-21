@@ -1291,13 +1291,17 @@ _for_check_lines(check, subj, names, known, i, c) := ls if {
 	o := _m_own_msg(check, c, said.msg, [read, subj, cause]) with input as {"ergo/names": names}
 ] if {
 	_walks(c)
-} else := [object.union({"assertion": check.assertions[i], "cause": cause, "inputs": _for_line_inputs(check, c, o.read), "msg": [_m_aliased(x) | some x in m]}, object.remove(o, ["read"])) |
+} else := [_for_with_said(object.union({"assertion": check.assertions[i], "cause": cause, "inputs": _for_line_inputs(check, c, o.read), "msg": [_m_aliased(x) | some x in said.msg]}, object.remove(o, ["read"])), said) |
 	cause := _for_cause(c, subj, {}) with input as {"ergo/names": names}
 	cause != "satisfied"
 	read := _for_read(c, subj, {}) with input as {"ergo/names": names}
-	m := _m_line(c, subj, cause, {}).msg with input as {"ergo/names": names}
-	o := _m_own_msg(check, c, m, [read, subj, cause]) with input as {"ergo/names": names}
+	said := _m_line(c, subj, cause, {}) with input as {"ergo/names": names}
+	o := _m_own_msg(check, c, said.msg, [read, subj, cause]) with input as {"ergo/names": names}
 ]
+
+_for_with_said(x, l) := object.union(x, {"ergo/said": s}) if s := l["ergo/said"]
+
+else := x
 
 _for_walked(c, subj) := _walk_row(c, subj) if _walks(c)
 
@@ -1364,7 +1368,7 @@ _alias_rest("")
 
 _alias_rest(rest) if regex.match(`^[.\[ ]`, rest)
 
-_for_line_items(check, i, a, fails) := {"items": [{"item": _for_item_name(check, f.path), "cause": l.cause, "inputs": l.inputs, "value": f.value, "locations": _fail_locations(f), "msg": [_m_under(_m_for_item_name(check, f.path), x) | some x in l.msg], "own": _m_own_under(_m_for_item_name(check, f.path), object.get(l, "own_msg", null)), "ergo/levels": object.get(f, "lv", [])} |
+_for_line_items(check, i, a, fails) := {"items": [_for_with_said({"item": _for_item_name(check, f.path), "cause": l.cause, "inputs": l.inputs, "value": f.value, "locations": _fail_locations(f), "msg": [_m_under(_m_for_item_name(check, f.path), x) | some x in l.msg], "own": _m_own_under(_m_for_item_name(check, f.path), object.get(l, "own_msg", null)), "ergo/levels": object.get(f, "lv", [])}, l) |
 	some p in sort({f.path | some f in fails; some l in f.lines; l.assertion == a})
 	some f in fails
 	f.path == p
@@ -1372,11 +1376,9 @@ _for_line_items(check, i, a, fails) := {"items": [{"item": _for_item_name(check,
 	l.assertion == a
 ]} if _reads_name(check.checks[i], check.items[1].as)
 
-else := {"inputs": _for_line_first_inputs(a, fails), "msg": _for_line_first_msg(a, fails)}
+else := _for_with_said({"inputs": l.inputs, "msg": l.msg}, l) if l := _for_line_first(a, fails)
 
-_for_line_first_msg(a, fails) := ms[0] if ms := [l.msg | some f in fails; some l in f.lines; l.assertion == a]
-
-_for_line_first_inputs(a, fails) := inputs[0] if inputs := [l.inputs | some f in fails; some l in f.lines; l.assertion == a]
+_for_line_first(a, fails) := ls[0] if ls := [l | some f in fails; some l in f.lines; l.assertion == a]
 
 _reads_name(c, name) if {
 	walk(c, [at, x])

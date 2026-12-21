@@ -5,7 +5,7 @@ const WORDS = new Set([...GRAMMAR_WORDS, "any"]);
 const PARSE = { check: "parseCheck", for: "parseFor", from: "parseFrom" };
 const PROBLEMS = { check: "checkProblems", for: "forProblems", from: "fromProblems" };
 
-/** Wraps the functions of the sentences Wasm (`parseCheck`, `parseFor`, `parseFrom`, `checkProblems`, `forProblems`, `fromProblems`) so callers get objects. Once a call throws, every later call gives `null`, because the module can't be trusted after that. */
+/** Wraps the functions of the sentences Wasm (`parseCheck`, `parseFor`, `parseFrom`, `checkProblems`, `forProblems`, `fromProblems`, `suggest`) so callers get objects. Once a call throws, every later call gives `null`, because the module can't be trusted after that. */
 export const makeParser = (pkg) => {
   let broken = false;
   const call = (name, ...args) => {
@@ -19,6 +19,7 @@ export const makeParser = (pkg) => {
   };
   return {
     read: (kind, text) => call(PARSE[kind], text),
+    suggest: (kind, before) => call("suggest", kind, before),
     problems: (kind, tree, aliases) => {
       const out = kind === "from" ? call(PROBLEMS[kind], JSON.stringify(tree)) : call(PROBLEMS[kind], JSON.stringify(tree), JSON.stringify(aliases));
       return out === null ? null : out.problems;

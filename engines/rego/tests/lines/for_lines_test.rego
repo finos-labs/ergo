@@ -1000,3 +1000,12 @@ test_a_for_line_reads_a_root_key_of_more_than_one_name_through_each_name if {
 	{"named_by_field": "k", "steps": ["z"]} in ergo._for_key_fields(check)
 	ergo._subject_key_names({"path": ["m", {"named_by_field": "key", "steps": ["z"], "root": true}]}) == {"key.z"}
 }
+
+test_a_sentence_that_reads_no_alias_of_the_second_line_keeps_the_clauses_of_its_first_line if {
+	check := ergo._s_written_check({"for": "every xs as x, every ys as y", "assert": ["sum of zw.k is at most 1", "y.n is 1"]})
+	said := {"ergo/clauses": [ergo._m_clause("item", "item 1 of zw", "unusable", `item 1 of zw: k is "s", which isn't a number`)], "ergo/joint": "; "}
+	line := {"assertion": check.assertions[0], "cause": "unusable", "inputs": [], "msg": [`item 1 of zw: k is "s", which isn't a number`], "ergo/said": said}
+	merged := ergo._for_line_items(check, 0, check.assertions[0], [{"path": ["xs", 0], "lines": [line]}, {"path": ["xs", 1], "lines": [object.remove(line, ["ergo/said"])]}])
+	merged["ergo/said"] == said
+	merged.msg == line.msg
+}

@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { checkProblems, initSync, parseCheck, printCheck } from "./pkg/ergo_policy_sentences_wasm.js";
+import { checkProblems, initSync, parseCheck, printCheck, suggest } from "./pkg/ergo_policy_sentences_wasm.js";
 
 initSync({ module: readFileSync(new URL("./pkg/ergo_policy_sentences_wasm_bg.wasm", import.meta.url)) });
 
@@ -18,6 +18,10 @@ if (problems !== '{"problems":[]}') {
 const printed = printCheck(JSON.stringify(read.tree), "[]");
 if (printed !== "approvals is at least 2") {
   throw new Error(`the tree printed back as ${printed}`);
+}
+const next = JSON.parse(suggest("check", "approvals is at le"));
+if (next.start !== 16 || next.words.join() !== "least") {
+  throw new Error(`unexpected suggestion: ${JSON.stringify(next)}`);
 }
 let refused;
 try {

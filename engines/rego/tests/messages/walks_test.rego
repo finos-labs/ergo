@@ -778,3 +778,15 @@ test_a_position_after_the_subjects_name_says_the_subject_isnt_a_list_or_the_item
 	ergo._m_root_key_text(step, "null") == "item 1 of pr is null" with input as {"ergo/names": {"ergo/subject": [null]}}
 	not ergo._m_root_key_text(step, "absent") with input as {"ergo/names": {"ergo/subject": {"a": 1}}}
 }
+
+test_an_undecided_item_of_a_count_keeps_the_parts_its_condition_says if {
+	[item] := _tally_records("count of es whose v ends with x is 0", {"es": [{}]}, "absent")
+	[root] := item.said
+	root.text == "v is missing, and x is missing"
+	root["ergo/parts"] == ["v is missing", "x is missing"]
+}
+
+test_an_undecided_item_of_a_count_with_one_part_has_no_parts if {
+	[item] := _tally_records("count of es whose v ends with x is 0", {"es": [{"x": "a"}]}, "absent")
+	not "ergo/parts" in object.keys(item.said[0])
+}
