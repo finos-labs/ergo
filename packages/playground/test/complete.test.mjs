@@ -229,8 +229,8 @@ test("after named by only names and the position words of a key are offered, not
   assert.deepEqual(texts(at("x named by a|", { aliases: ["pr", "approver"] })), ["approver"]);
 });
 
-test("after is not the word null is offered as the sentence reader offers it, though is not null is then underlined as written wrong", () => {
-  assert.ok(texts(at("x is not |"), "word").includes("null"));
+test("after is not the word null is not offered, because is not null is written wrong, but it is after is", () => {
+  assert.ok(!texts(at("x is not |"), "word").includes("null"));
   assert.ok(texts(at("x is |"), "word").includes("null"));
   assert.ok(texts(at("x is not |"), "word").includes("empty"));
   assert.ok(!texts(at("x is not |"), "word").includes("is"));
@@ -254,7 +254,30 @@ const PREFIXES = [
   ["check", "every xs whose a is "], ["check", "every xs, if any, "], ["check", "x is 1 "], ["check", "x is 1 and "], ["check", 'x is "a" '], ["check", "x is 12"],
   ["check", "x is a"], ["check", "x exists "], ["check", "x is between 1 and "], ["check", "x is one of "], ["check", "count of xs "], ["for", ""], ["for", "every xs "],
   ["for", "every xs as x, "], ["from", ""], ["from", "every "], ["from", "every items "],
+  ["for", "$params.limits "], ["for", "every xs as x, x.refs "], ["check", "every xs, if "], ["from", "lockfile whose status "], ["check", "x is not "],
+  ["check", "count of "], ["check", "x is one of 1,"],
 ];
+
+const EXACT = [
+  ["check", "x ", ["contains", "does", "ends", "equals", "exists", "is", "matches", "named", "plus", "starts"]],
+  ["for", "$params.limits ", ["named"]],
+  ["for", "every xs as x, x.refs ", ["named"]],
+  ["for", "every xs ", ["as", "that", "whose"]],
+  ["check", "every xs, if ", ["any"]],
+  ["check", "every xs, if a", ["any"]],
+  ["from", "lockfile whose status ", ["contains", "does", "ends", "equals", "exists", "is", "matches", "named", "starts"]],
+  ["check", "x is not ", ["a", "an", "between", "count", "days", "empty", "false", "first", "hours", "in", "item", "last", "minutes", "one", "seconds", "sum", "true", "weeks"]],
+  ["check", "x is one of 1,", ["false", "null", "true"]],
+  ["check", "x is one of ", ["false", "first", "item", "last", "null", "true"]],
+  ["check", "approvals is at ", ["least", "most"]],
+  ["check", "approvals is at le", ["least"]],
+];
+
+test("a fixed list of prefixes offers exactly the words written here, so a word that is lost or added fails", () => {
+  for (const [kind, text, words] of EXACT) {
+    assert.deepEqual(texts(suggest({ parser, kind, text }, text.length), "word"), words, `${kind}: ${text}`);
+  }
+});
 
 test("the words offered for a prefix are the ones the Rust sentence reader gives, as ergo lsp offers them", () => {
   for (const [kind, text] of PREFIXES) {
