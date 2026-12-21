@@ -6982,6 +6982,146 @@ fn a_missing_or_null_field_with_no_list_beside_it_is_left_to_a_that_that_reads_t
 }
 
 #[test]
+fn a_field_whose_walk_breaks_in_an_item_is_said_before_any_item_when_its_that_reads_the_line_alias()
+{
+    for kind in ["count", "sum"] {
+        for (field, zv, cause, text) in [
+            (
+                "zv.k.j",
+                json!([{"k": null}]),
+                crate::cause::Cause::Null,
+                "item 1 of zv: k is null",
+            ),
+            (
+                "zv.k",
+                json!([1, {"k": 1}]),
+                crate::cause::Cause::NotAnObject,
+                "item 1 of zv is 1, which isn't an object",
+            ),
+            (
+                "zv.k",
+                json!([null, {"k": 1}]),
+                crate::cause::Cause::NotAnObject,
+                "item 1 of zv is null, which isn't an object",
+            ),
+            (
+                "zv.k.j",
+                json!([{"k": 3}]),
+                crate::cause::Cause::Unusable,
+                "item 1 of zv: k is 3, which isn't an object",
+            ),
+            (
+                "zv.k.j",
+                json!([{"k": [1]}]),
+                crate::cause::Cause::NotAnObject,
+                "item 1 of zv: item 1 of k is 1, which isn't an object",
+            ),
+        ] {
+            let sentence = format!("{kind} of {field} that is x.n is at least 0");
+            assert_eq!(
+                root_faults_before_any_item(&sentence, json!({"xs": [], "zv": zv})),
+                vec![(cause, text.to_string())],
+                "{sentence} {zv}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_null_along_a_field_is_left_to_an_exists_in_a_that_that_reads_the_line_alias() {
+    for (sentence, zv) in [
+        (
+            "count of zv.k.j that exists and that is x.n is at least 0",
+            json!([{"k": null}]),
+        ),
+        (
+            "count of zv.k.j that is x.n and that exists is at least 0",
+            json!([{"k": null}]),
+        ),
+        (
+            "sum of zv.k.j that exists and that is at least x.n is at most 5",
+            json!([{"k": null}, {"k": {"j": 1}}]),
+        ),
+        (
+            "count of zv.k.j.m that is x.n and that exists is at most 5",
+            json!([{"k": {"j": null}}]),
+        ),
+        (
+            "count of zv.k.j.m that is x.n and that exists is at most 5",
+            json!([{"k": null}]),
+        ),
+        (
+            "count of k.j that exists and that is x.n of zv is at least 0",
+            json!([{"k": null}]),
+        ),
+        (
+            "count of distinct zv.k.j that exists and that is x.n is at least 0",
+            json!([{"k": null}]),
+        ),
+    ] {
+        assert_eq!(
+            root_faults_before_any_item(sentence, json!({"xs": [], "zv": zv})),
+            vec![],
+            "{sentence} {zv}"
+        );
+    }
+}
+
+#[test]
+fn an_exists_in_a_that_that_reads_the_line_alias_leaves_a_field_that_cant_be_read_to_fail() {
+    for (field, zv, cause, text) in [
+        (
+            "zv.k.j",
+            json!([{"k": 3}]),
+            crate::cause::Cause::Unusable,
+            "item 1 of zv: k is 3, which isn't an object",
+        ),
+        (
+            "zv.k",
+            json!([1, {"k": 1}]),
+            crate::cause::Cause::NotAnObject,
+            "item 1 of zv is 1, which isn't an object",
+        ),
+        (
+            "zv.k.j",
+            json!([{"k": [1]}]),
+            crate::cause::Cause::NotAnObject,
+            "item 1 of zv: item 1 of k is 1, which isn't an object",
+        ),
+    ] {
+        let sentence = format!("count of {field} that exists and that is x.n is at least 0");
+        assert_eq!(
+            root_faults_before_any_item(&sentence, json!({"xs": [], "zv": zv})),
+            vec![(cause, text.to_string())],
+            "{sentence} {zv}"
+        );
+    }
+    let sentence = "count of zv.k.j that does not exist and that is x.n is at least 0";
+    assert_eq!(
+        root_faults_before_any_item(sentence, json!({"xs": [], "zv": [{"k": null}]})),
+        vec![(
+            crate::cause::Cause::Null,
+            "item 1 of zv: k is null".to_string()
+        )],
+        "{sentence}"
+    );
+}
+
+#[test]
+fn a_missing_field_or_a_null_at_its_end_is_left_to_a_that_that_reads_the_line_alias() {
+    for kind in ["count", "sum"] {
+        let sentence = format!("{kind} of zv.k.j that is x.n is at least 0");
+        for zv in [json!([{}]), json!([{"k": {}}]), json!([{"k": {"j": null}}])] {
+            assert_eq!(
+                root_faults_before_any_item(&sentence, json!({"xs": [], "zv": zv})),
+                vec![],
+                "{sentence} {zv}"
+            );
+        }
+    }
+}
+
+#[test]
 fn the_part_before_a_named_by_key_that_is_the_line_alias_is_not_a_root_read_before_any_item() {
     for sentence in [
         "count of zw whose k is in $params.m named by x is at most x.n",

@@ -650,6 +650,51 @@ test_a_walked_count_or_sum_whose_that_reads_the_line_alias_reads_neither_its_ite
 	}
 }
 
+test_a_walked_count_or_sum_whose_that_reads_the_line_alias_says_up_front_an_item_its_field_cant_be_read_in if {
+	every row in [
+		["zv.k.j", [{"k": null}], "null", ["item 1 of zv: k is null"]],
+		["zv.k", [1, {"k": 1}], "not_an_object", ["item 1 of zv is 1, which isn't an object"]],
+		["zv.k", [null, {"k": 1}], "not_an_object", ["item 1 of zv is null, which isn't an object"]],
+		["zv.k.j", [{"k": 3}], "unusable", ["item 1 of zv: k is 3, which isn't an object"]],
+		["zv.k.j", [{"k": [1]}], "not_an_object", ["item 1 of zv: item 1 of k is 1, which isn't an object"]],
+		["zv.k.j", [{}], "", []],
+		["zv.k.j", [{"k": {}}], "", []],
+		["zv.k.j", [{"k": {"j": null}}], "", []],
+	] {
+		[field, zv, flaw, said] := row
+		subj := {"xs": [], "zv": zv}
+		names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+		every kind in ["count", "sum"] {
+			check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": concat("", [kind, " of ", field, " that is x.n is at least 0"])})
+			ergo._walk_root_flaw(check, subj) == flaw with input as names
+			ergo._walk_root_msgs(check, subj) == said with input as names
+		}
+	}
+}
+
+test_a_walked_count_or_sum_whose_that_reads_the_line_alias_leaves_a_null_along_its_field_to_an_exists_in_the_that if {
+	every row in [
+		["count of zv.k.j that exists and that is x.n is at least 0", [{"k": null}], "", []],
+		["count of zv.k.j that is x.n and that exists is at least 0", [{"k": null}], "", []],
+		["sum of zv.k.j that exists and that is at least x.n is at most 5", [{"k": null}, {"k": {"j": 1}}], "", []],
+		["count of zv.k.j.m that is x.n and that exists is at most 5", [{"k": {"j": null}}], "", []],
+		["count of zv.k.j.m that is x.n and that exists is at most 5", [{"k": null}], "", []],
+		["count of k.j that exists and that is x.n of zv is at least 0", [{"k": null}], "", []],
+		["count of distinct zv.k.j that exists and that is x.n is at least 0", [{"k": null}], "", []],
+		["count of zv.k.j that exists and that is x.n is at least 0", [{"k": 3}], "unusable", ["item 1 of zv: k is 3, which isn't an object"]],
+		["count of zv.k that exists and that is x.n is at least 0", [1, {"k": 1}], "not_an_object", ["item 1 of zv is 1, which isn't an object"]],
+		["count of zv.k.j that exists and that is x.n is at least 0", [{"k": [1]}], "not_an_object", ["item 1 of zv: item 1 of k is 1, which isn't an object"]],
+		["count of zv.k.j that does not exist and that is x.n is at least 0", [{"k": null}], "null", ["item 1 of zv: k is null"]],
+	] {
+		[sentence, zv, flaw, said] := row
+		subj := {"xs": [], "zv": zv}
+		names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+		check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": sentence})
+		ergo._walk_root_flaw(check, subj) == flaw with input as names
+		ergo._walk_root_msgs(check, subj) == said with input as names
+	}
+}
+
 test_a_walked_count_whose_that_reads_the_line_alias_after_an_earlier_alias_says_up_front_only_the_earlier_alias_key_it_cant_read if {
 	every row in [
 		["count of zw.k that is in y.m named by x is at most 5", {"y": {"m": 3}}, {}, "", []],
@@ -659,7 +704,7 @@ test_a_walked_count_whose_that_reads_the_line_alias_after_an_earlier_alias_says_
 		["count of zw.k that is in $params.m named by x is at most 5", {}, {"m": {"a": [1, 2]}}, "", []],
 	] {
 		[sentence, bindings, params, flaw, said] := row
-		subj := {"ys": [object.get(bindings, "y", null)], "xs": [], "zw": [{"k": 1}, 5]}
+		subj := {"ys": [object.get(bindings, "y", null)], "xs": [], "zw": [{"k": 1}, {"v": 2}]}
 		names := {"ergo/names": object.union({"ergo/subject": subj, "$at": {"names": {}}}, bindings)}
 		check := ergo._s_written_check({"for": "every ys as y, every xs, if any, as x", "assert": sentence})
 		ergo._walk_root_flaw(check, subj) == flaw with input as names with data.ergo_params as params
@@ -669,8 +714,10 @@ test_a_walked_count_whose_that_reads_the_line_alias_after_an_earlier_alias_says_
 
 test_a_count_whose_that_reads_the_line_alias_judges_none_of_its_items_before_any_item_even_after_a_key_it_cant_confirm if {
 	every row in [
-		["count of zw.k that is in y.m named by x is at most 5", {"m": 3}, {}, [{"k": 1}, 5], set()],
-		["count of zw.k that is in $params.m named by x is at most 5", "a", {}, [{"k": 1}, 5], set()],
+		["count of zw.k that is in y.m named by x is at most 5", {"m": 3}, {}, [{"k": 1}, {"v": 2}], set()],
+		["count of zw.k that is in $params.m named by x is at most 5", "a", {}, [{"k": 1}, {"v": 2}], set()],
+		["count of zw.k that is in y.m named by x is at most 5", {"m": 3}, {}, [{"k": 1}, 5], {"not_an_object"}],
+		["count of zw.k that is in $params.m named by x is at most 5", "a", {}, [{"k": 1}, 5], {"not_an_object"}],
 		["count of zw.k that is in $params.m named by y is at most x.n", "a", {"m": {"a": [1]}}, [{"k": 1}, 5], {"not_an_object"}],
 		["count of zw.k that is in $params.m named by y is at most x.n", "a", {"m": {"a": [1]}}, [{"k": 1}, {"v": 2}], {"absent"}],
 	] {
