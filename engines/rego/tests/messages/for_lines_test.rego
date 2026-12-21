@@ -1073,3 +1073,8 @@ test_a_sentence_that_reads_the_alias_alone_keeps_its_roots_when_they_say_every_p
 	s := {"ergo/clauses": [ergo._m_clause("item", "item 1 of zw", "unusable", `item 1 of zw: k is "a; b", which isn't a number`)], "ergo/joint": ", and "}
 	ergo._for_with_owned(s, [`item 1 of zw: k is "a`, `b", which isn't a number`]) == s
 }
+
+test_a_sentence_that_reads_the_alias_alone_takes_a_piece_as_said_when_it_holds_what_a_root_says if {
+	s := {"ergo/clauses": [ergo._m_clause("item", "item 1 of zw", "unusable", `item 1 of zw: k is "w", which isn't a number`)], "ergo/joint": ", and "}
+	ergo._for_with_owned(s, [`item 1 of zw: k is "w", which isn't a number; and 1 more`]) == s
+}

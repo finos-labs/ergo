@@ -1781,6 +1781,11 @@ _for_piece_said(cs, y) if {
 	contains(c.text, y)
 }
 
+_for_piece_said(cs, y) if {
+	some c in cs
+	contains(y, c.text)
+}
+
 _for_owned_said(s, ys) := {"ergo/clauses": cs, "ergo/joint": _for_alone_joint(cs)} if {
 	ys != []
 	joined := concat("; ", ys)
