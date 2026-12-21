@@ -54,7 +54,7 @@ pub fn suggest(kind: LineKind, before: &str) -> Suggestions {
     if !(head.ends_with(' ') || head.trim().is_empty()) {
         return found;
     }
-    let Some(next) = next_words(kind, trim(&head)) else {
+    let Some(next) = next_words(kind, &head) else {
         return found;
     };
     let typed = line.text(start, line.len());
@@ -87,7 +87,13 @@ pub fn stop_as(
     crate::problems::set_stop(errors, || Some(stop(kind, text)))
 }
 
-fn next_words(kind: LineKind, text: &str) -> Option<Vec<String>> {
-    let stop = stop(kind, text);
-    (stop.column == text.chars().count() + 1).then_some(stop.expected)
+fn next_words(kind: LineKind, head: &str) -> Option<Vec<String>> {
+    let text = trim(head);
+    let spaced = if kind == LineKind::Check && !text.is_empty() {
+        format!("{text} ")
+    } else {
+        text.to_string()
+    };
+    let stop = stop(kind, &spaced);
+    (stop.column == spaced.chars().count() + 1).then_some(stop.expected)
 }
