@@ -254,7 +254,7 @@ const PREFIXES = [
   ["check", "every xs whose a is "], ["check", "every xs, if any, "], ["check", "x is 1 "], ["check", "x is 1 and "], ["check", 'x is "a" '], ["check", "x is 12"],
   ["check", "x is a"], ["check", "x exists "], ["check", "x is between 1 and "], ["check", "x is one of "], ["check", "count of xs "], ["for", ""], ["for", "every xs "],
   ["for", "every xs as x, "], ["from", ""], ["from", "every "], ["from", "every items "],
-  ["for", "$params.limits "], ["for", "every xs as x, x.refs "], ["check", "every xs, if "], ["from", "lockfile whose status "], ["check", "x is not "],
+  ["for", "$params.limits "], ["for", "every xs as x, x.refs "], ["for", "some xs "], ["for", "every xs as x, some x.refs "], ["check", "every xs, if "], ["from", "lockfile whose status "], ["check", "x is not "],
   ["check", "count of "], ["check", "x is one of 1,"],
 ];
 
@@ -262,7 +262,10 @@ const EXACT = [
   ["check", "x ", ["contains", "does", "ends", "equals", "exists", "is", "matches", "named", "plus", "starts"]],
   ["for", "$params.limits ", ["named"]],
   ["for", "every xs as x, x.refs ", ["named"]],
-  ["for", "every xs ", ["as", "that", "whose"]],
+  ["for", "every xs ", ["as", "named", "that", "whose"]],
+  ["for", "some xs ", ["as", "named", "that", "whose"]],
+  ["for", "every $input.artifact.developers ", ["as", "named", "that", "whose"]],
+  ["for", "every xs as x, some x.refs ", ["as", "named", "that", "whose"]],
   ["check", "every xs, if ", ["any"]],
   ["check", "every xs, if a", ["any"]],
   ["from", "lockfile whose status ", ["contains", "does", "ends", "equals", "exists", "is", "matches", "named", "starts"]],
