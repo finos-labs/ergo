@@ -171,9 +171,19 @@ fn where_a_value_can_go_the_kinds_are_listed() {
 #[test]
 fn a_for_line_and_a_from_line_are_read_as_such() {
     let for_line = json(&suggest_text("for", "every xs ").unwrap());
-    assert!(for_line["words"].as_array().unwrap().contains(&serde_json::json!("as")));
+    assert!(
+        for_line["words"]
+            .as_array()
+            .unwrap()
+            .contains(&serde_json::json!("as"))
+    );
     let from_line = json(&suggest_text("from", "every items ").unwrap());
-    assert!(from_line["words"].as_array().unwrap().contains(&serde_json::json!("whose")));
+    assert!(
+        from_line["words"]
+            .as_array()
+            .unwrap()
+            .contains(&serde_json::json!("whose"))
+    );
 }
 
 #[test]
