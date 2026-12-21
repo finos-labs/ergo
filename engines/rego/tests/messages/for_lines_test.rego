@@ -1054,6 +1054,14 @@ test_the_said_of_a_line_keeps_a_clause_its_piece_still_says_even_when_the_row_sa
 	[[x.kind, x.name] | some x in kept["ergo/clauses"]] == [["root", "x.n"], ["list", "zw"]]
 }
 
+test_the_said_of_a_line_holds_the_causes_of_its_items_and_not_of_a_root_the_assertion_says if {
+	r := ergo._m_clause("root", "$input.r", "unusable", `$input.r is "s", which isn't a number`)
+	y1 := object.union(ergo._m_item_clause("item 1 of x.ys", "null", [ergo._m_clause("root", "n", "null", "n is null")]), {"text": "item 1 of x.ys: n is null"})
+	line := {"cause": "unusable", "ergo/said": {"ergo/clauses": [r, y1], "ergo/joint": "; "}}
+	kept := ergo._for_kept_said(line, [y1.text], [r.text], set())
+	kept["ergo/held"] == {"null"}
+}
+
 test_the_said_of_a_line_keeps_a_whole_clause_whose_end_was_said_once_for_two_items if {
 	m1 := ergo._m_clause("item", "item 1 of zw", "unusable", `item 1 of zw: k is "a; b", which isn't a number`)
 	m3 := ergo._m_clause("item", "item 3 of zw", "unusable", `item 3 of zw: k is "a; b", which isn't a number`)
