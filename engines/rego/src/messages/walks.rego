@@ -583,7 +583,14 @@ _m_record_clause([state, text], _) := _m_clause("list", _m_list_name(text), subs
 
 _m_record_clause([state, text], _) := _m_clause("list", _m_list_name(text), state, text) if state in _failed_read_states
 
-_m_record_clause([state, text, src], side) := _m_record_item(_m_src_path(src), side, _m_src_cause(state), text)
+_m_record_clause([state, text, src], side) := _m_parted(_m_record_item(_m_src_path(src), side, _m_src_cause(state), text), src)
+
+_m_parted(c, src) := object.union(c, {"said": [object.union(c.said[0], {"ergo/parts": ps})]}) if {
+	ps := src["ergo/parts"]
+	c.kind == "item"
+	[root] := c.said
+	root.text == concat(", and ", ps)
+} else := c
 
 _m_record_item(path, side, cause, text) := _m_clause("item", _m_part_label(path), cause, text) if {
 	_m_part_unreached(path)
@@ -781,7 +788,7 @@ else := x
 
 _m_tally_items(subj, side) := [x[2] | some x in _m_tally_items_at(subj, side)]
 
-_m_tally_items_at(subj, side) := [[_m_positions(e.i), [1, k], array.concat(x, [{"item": e}])] | some e in w.items; not _tally_left_out(alone, e, flaws); some k, x in array.concat(_m_whose_undecided(subj, alone, e, flaws, roots, paths), [y | _tally_judge(side, e, flaws, w, long).read; some y in _m_tally_item(f, e, roots)])] if {
+_m_tally_items_at(subj, side) := [[_m_positions(e.i), [1, k], _m_item_record(x, e)] | some e in w.items; not _tally_left_out(alone, e, flaws); some k, x in array.concat(_m_whose_undecided(subj, alone, e, flaws, roots, paths), [y | _tally_judge(side, e, flaws, w, long).read; some y in _m_tally_item(f, e, roots)])] if {
 	f := _basic_form(side)
 	w := _tally_walk(subj, side)
 	alone := _whose_alone(subj, side)
@@ -790,6 +797,10 @@ _m_tally_items_at(subj, side) := [[_m_positions(e.i), [1, k], array.concat(x, [{
 	long := _long_text(json.marshal([e.iv | some e in w.items]))
 	paths := _m_keyed_paths(subj, side)
 }
+
+_m_item_record([state, text], e) := [state, text, {"item": e}]
+
+_m_item_record([state, text, src], e) := [state, text, object.union(src, {"item": e})]
 
 _m_keyed_paths(subj, side) := b.paths if {
 	b := _m_tally_keyed_base(subj, side)
@@ -803,10 +814,18 @@ _m_whose_undecided(subj, side, e, flaws, roots, paths) := _once([x |
 _m_undecided_said(subj, c, e, flaw, roots, paths) := _m_keyed_said_item(c, e, o, roots) if {
 	o := _keyed_own(c, e, paths)
 	is_object(_keyed_focus_value(e))
-} else := [[_m_focus_state(e, c, cause), _m_focus_text(subj, c, e, cause, roots)]] if {
+} else := [_m_focus_record(_m_focus_state(e, c, cause), _m_focus_text(subj, c, e, cause, roots), _m_focus_parts(c, e, cause))] if {
 	cause := _tally_focus_cause(c, e, flaw)
 	not cause in _tally_decided_causes
 } else := []
+
+_m_focus_record(state, text, ps) := [state, text, {"ergo/parts": ps}] if count(ps) > 1
+
+else := [state, text]
+
+_m_focus_parts(c, e, cause) := _m_cond_parts(c, _focus_of(e, c).iv, cause) if not _focus_lost(e, c)
+
+else := []
 
 _m_keyed_said_item(c, e, o, roots) := [[_m_focus_state(e, c, _worst_of({t[0] | some t in ts})), _m_leaf_in(_focus_of(e, c).i, concat(", and ", [t[1] | some t in ts]), roots)]] if {
 	ts := _m_keyed_own_parts(c, o, _keyed_focus_value(e))
@@ -1055,15 +1074,18 @@ _m_cond_message(c, item, cause) := concat("; ", array.concat(_m_null_before_key(
 	cs := _m_key_states(item, c, cause)
 	cs != []
 } else := concat(", and ", cs) if {
+	cs := _m_cond_parts(c, item, cause)
+	cs != []
+} else := _m_fallback_text(c)
+
+_m_cond_parts(c, item, cause) := cs if {
 	cause in _no_value_states
 	cs := _once(array.concat(array.concat([_m_state_clause(s) | some s in _m_sources(item, c); s.state == cause], _m_item_tallies(item, c, cause)), [x.text | some x in _m_text_list_said(item, c, cause)]))
 	cs != []
-} else := concat(", and ", cs) if {
+} else := _once([_m_piece_string(x) | some x in array.concat(array.concat(array.concat(array.concat(array.concat(_m_key_faults(item, wc), _m_blocked_early(item, wc)), _m_faults(item, wc)), _m_blocked_late(item, wc)), _m_walk_ref_faults(item, c)), _m_item_tallies(item, c, cause))]) if {
 	cause == "unusable"
 	wc := _m_walked(c, item)
-	cs := _once([_m_piece_string(x) | some x in array.concat(array.concat(array.concat(array.concat(array.concat(_m_key_faults(item, wc), _m_blocked_early(item, wc)), _m_faults(item, wc)), _m_blocked_late(item, wc)), _m_walk_ref_faults(item, c)), _m_item_tallies(item, c, cause))])
-	cs != []
-} else := _m_fallback_text(c)
+} else := []
 
 _m_cond_base_texts(item, c) := [x[1] | some x in _m_cond_base_said(item, c)]
 
