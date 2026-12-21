@@ -9,7 +9,7 @@ impl Decoded {
     fn push(&mut self, c: char, at: usize, end: usize) {
         self.text.push(c);
         self.at.push(at);
-        let _ = end;
+        self.ends.push(end);
     }
 
     fn drop_trailing_spaces(&mut self) {
