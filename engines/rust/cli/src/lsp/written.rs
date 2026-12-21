@@ -99,11 +99,12 @@ impl<'a> Scalars<'a> {
             return Sentence::first(self.text, 0);
         };
         match scalar::decoded(&self.text[span.clone()]) {
-            Some((decoded, at)) if decoded.trim() == sentence.trim() => {
-                let lead = decoded.chars().count() - decoded.trim_start().chars().count();
-                let count = decoded.trim().chars().count();
+            Some(decoded) if decoded.text.trim() == sentence.trim() => {
+                let text = &decoded.text;
+                let lead = text.chars().count() - text.trim_start().chars().count();
+                let count = text.trim().chars().count();
                 Sentence {
-                    at: at[lead..=lead + count]
+                    at: decoded.at[lead..=lead + count]
                         .iter()
                         .map(|at| span.start + at)
                         .collect(),

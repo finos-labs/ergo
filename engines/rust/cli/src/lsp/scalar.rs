@@ -1,25 +1,28 @@
-#[derive(Default)]
-struct Out {
-    text: String,
-    at: Vec<usize>,
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Decoded {
+    pub text: String,
+    pub at: Vec<usize>,
+    pub ends: Vec<usize>,
 }
 
-impl Out {
-    fn push(&mut self, c: char, at: usize) {
+impl Decoded {
+    fn push(&mut self, c: char, at: usize, end: usize) {
         self.text.push(c);
         self.at.push(at);
+        let _ = end;
     }
 
     fn drop_trailing_spaces(&mut self) {
         while self.text.ends_with([' ', '\t']) {
             self.text.pop();
             self.at.pop();
+            self.ends.pop();
         }
     }
 }
 
-pub fn decoded(raw: &str) -> Option<(String, Vec<usize>)> {
-    let mut out = Out::default();
+pub fn decoded(raw: &str) -> Option<Decoded> {
+    let mut out = Decoded::default();
     let end = match raw.chars().next() {
         Some('"') => double(raw, &mut out)?,
         Some('\'') => single(raw, &mut out)?,
@@ -28,7 +31,7 @@ pub fn decoded(raw: &str) -> Option<(String, Vec<usize>)> {
         _ => plain(raw, &mut out),
     };
     out.at.push(end);
-    Some((out.text, out.at))
+    Some(out)
 }
 
 fn next(raw: &str, at: usize) -> Option<char> {
@@ -54,7 +57,7 @@ fn after_spaces(raw: &str, mut at: usize) -> usize {
     at
 }
 
-fn fold(raw: &str, at: usize, out: &mut Out) -> usize {
+fn fold(raw: &str, at: usize, out: &mut Decoded) -> usize {
     out.drop_trailing_spaces();
     let mut breaks = vec![at];
     let mut at = after_spaces(raw, after_break(raw, at));
@@ -63,46 +66,46 @@ fn fold(raw: &str, at: usize, out: &mut Out) -> usize {
         at = after_spaces(raw, after_break(raw, at));
     }
     match breaks.as_slice() {
-        [one] => out.push(' ', *one),
-        [_, empty @ ..] => empty.iter().for_each(|&at| out.push('\n', at)),
+        [one] => out.push(' ', *one, at),
+        [_, empty @ ..] => empty.iter().for_each(|&from| out.push('\n', from, at)),
         [] => {}
     }
     at
 }
 
-fn plain(raw: &str, out: &mut Out) -> usize {
+fn plain(raw: &str, out: &mut Decoded) -> usize {
     let mut at = 0;
     while let Some(c) = next(raw, at) {
         if is_break(c) {
             at = fold(raw, at, out);
         } else {
-            out.push(c, at);
+            out.push(c, at, at + c.len_utf8());
             at += c.len_utf8();
         }
     }
     raw.len()
 }
 
-fn single(raw: &str, out: &mut Out) -> Option<usize> {
+fn single(raw: &str, out: &mut Decoded) -> Option<usize> {
     let mut at = 1;
     loop {
         let c = next(raw, at)?;
         match c {
             '\'' if next(raw, at + 1) == Some('\'') => {
-                out.push('\'', at);
+                out.push('\'', at, at + 2);
                 at += 2;
             }
             '\'' => return Some(at),
             _ if is_break(c) => at = fold(raw, at, out),
             _ => {
-                out.push(c, at);
+                out.push(c, at, at + c.len_utf8());
                 at += c.len_utf8();
             }
         }
     }
 }
 
-fn double(raw: &str, out: &mut Out) -> Option<usize> {
+fn double(raw: &str, out: &mut Decoded) -> Option<usize> {
     let mut at = 1;
     loop {
         let c = next(raw, at)?;
@@ -111,14 +114,14 @@ fn double(raw: &str, out: &mut Out) -> Option<usize> {
             '\\' => at = escape(raw, at, out)?,
             _ if is_break(c) => at = fold(raw, at, out),
             _ => {
-                out.push(c, at);
+                out.push(c, at, at + c.len_utf8());
                 at += c.len_utf8();
             }
         }
     }
 }
 
-fn escape(raw: &str, at: usize, out: &mut Out) -> Option<usize> {
+fn escape(raw: &str, at: usize, out: &mut Decoded) -> Option<usize> {
     let e = next(raw, at + 1)?;
     if is_break(e) {
         return Some(after_spaces(raw, after_break(raw, at + 1)));
@@ -128,8 +131,9 @@ fn escape(raw: &str, at: usize, out: &mut Out) -> Option<usize> {
         'u' => 4,
         'U' => 8,
         _ => {
-            out.push(simple(e)?, at);
-            return Some(at + 1 + e.len_utf8());
+            let end = at + 1 + e.len_utf8();
+            out.push(simple(e)?, at, end);
+            return Some(end);
         }
     };
     let code = hex(raw, at + 2, digits)?;
@@ -142,10 +146,11 @@ fn escape(raw: &str, at: usize, out: &mut Out) -> Option<usize> {
         out.push(
             char::from_u32(0x10000 + ((code - 0xD800) << 10) + (low - 0xDC00))?,
             at,
+            end + 6,
         );
         return Some(end + 6);
     }
-    out.push(char::from_u32(code)?, at);
+    out.push(char::from_u32(code)?, at, end);
     Some(end)
 }
 
@@ -173,7 +178,7 @@ fn simple(e: char) -> Option<char> {
     })
 }
 
-fn block(raw: &str, folded: bool, out: &mut Out) -> Option<usize> {
+fn block(raw: &str, folded: bool, out: &mut Decoded) -> Option<usize> {
     let start = raw.find('\n')? + 1;
     let mut lines = Vec::new();
     let mut at = start;
@@ -198,14 +203,16 @@ fn block(raw: &str, folded: bool, out: &mut Out) -> Option<usize> {
         let body = &line[cut..];
         let more = body.starts_with([' ', '\t']);
         match previous {
-            Some((end, false)) if folded && !more && empty.is_empty() => out.push(' ', end),
+            Some((end, false)) if folded && !more && empty.is_empty() => {
+                out.push(' ', end, end + 1)
+            }
             Some((_, false)) if folded && !more => {}
-            Some((end, _)) => out.push('\n', end),
+            Some((end, _)) => out.push('\n', end, end + 1),
             None => {}
         }
-        empty.drain(..).for_each(|at| out.push('\n', at));
+        empty.drain(..).for_each(|at| out.push('\n', at, at + 1));
         for (k, c) in body.char_indices() {
-            out.push(c, at + cut + k);
+            out.push(c, at + cut + k, at + cut + k + c.len_utf8());
         }
         previous = Some((at + line.len(), more));
     }
