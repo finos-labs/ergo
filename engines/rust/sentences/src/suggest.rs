@@ -66,6 +66,11 @@ pub fn suggest(kind: LineKind, before: &str) -> Suggestions {
     if trim(&head).ends_with(", if") && next_words(kind, &format!("{head}any,")).is_some() {
         next.push("any".to_string());
     }
+    if head.ends_with(',') {
+        next.retain(|word| {
+            word.contains(' ') || next_words(kind, &format!("{head}{word}")).is_some()
+        });
+    }
     for word in next {
         if word.contains(' ') {
             found.kinds.push(word);

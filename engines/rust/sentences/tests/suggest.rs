@@ -163,13 +163,18 @@ fn null_is_not_offered_after_is_not_because_is_not_null_is_written_wrong() {
 }
 
 #[test]
-fn a_comma_with_no_space_offers_what_a_comma_and_a_space_offers() {
+fn a_comma_with_no_space_offers_no_word_that_needs_the_space_after_it() {
+    assert!(words(LineKind::Check, "every xs,").is_empty());
+    assert!(words(LineKind::Check, "every xs, if any,").is_empty());
+    assert!(!words(LineKind::Check, "every xs, if any, ").is_empty());
+}
+
+#[test]
+fn a_comma_with_no_space_offers_the_values_a_list_can_go_on_with() {
     assert_eq!(
         words(LineKind::Check, "x is one of 1,"),
         ["false", "null", "true"]
     );
-    assert_eq!(
-        words(LineKind::For, "every xs as x,"),
-        words(LineKind::For, "every xs as x, ")
-    );
+    assert!(words(LineKind::For, "every xs as x,").is_empty());
+    assert!(!words(LineKind::For, "every xs as x, ").is_empty());
 }
