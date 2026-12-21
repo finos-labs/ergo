@@ -595,3 +595,7 @@ test_a_whose_read_of_a_for_item_stops_at_a_key_it_cant_read if {
 }
 
 _line_said(check, subj, cause) := object.union(line["ergo/said"], {"message": line.msg[0]}) if line := ergo._m_line(check, subj, cause, {})
+
+test_an_item_of_a_sentence_whose_line_carries_no_clauses_takes_no_clauses if {
+	ergo._for_pair_said({"xs": ["k is missing"]}, 0) == {}
+}

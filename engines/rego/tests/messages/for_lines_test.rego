@@ -1078,3 +1078,13 @@ test_a_sentence_that_reads_the_alias_alone_takes_a_piece_as_said_when_it_holds_w
 	s := {"ergo/clauses": [ergo._m_clause("item", "item 1 of zw", "unusable", `item 1 of zw: k is "w", which isn't a number`)], "ergo/joint": ", and "}
 	ergo._for_with_owned(s, [`item 1 of zw: k is "w", which isn't a number; and 1 more`]) == s
 }
+
+test_a_sentence_tallies_when_the_sides_it_was_given_hold_a_count if {
+	check := ergo._s_written_check({"for": "every xs as x", "assert": ["count of zs is 1"]})
+	ergo._m_tallies({"op": "present", "$sides": [check.checks[0].left]})
+	not ergo._m_tallies({"op": "present", "$sides": [["zs"]]})
+}
+
+test_a_kept_clause_with_no_name_keeps_no_name if {
+	ergo._for_kept_as(ergo._m_clause("more", null, "value", "and 1 more"), "and 1 more").name == null
+}

@@ -418,3 +418,7 @@ test_a_list_clause_whose_quoted_key_holds_is_keeps_its_whole_name if {
 	ergo._m_list_name(`$input."a is b" is missing`) == `$input."a is b"`
 	ergo._m_list_name(`$input."a is b" can't be read: x`) == `$input."a is b"`
 }
+
+test_a_clause_that_says_no_is_is_named_by_its_whole_text if {
+	ergo._m_clause_name("and 1 more") == "and 1 more"
+}
