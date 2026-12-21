@@ -1768,40 +1768,58 @@ pub fn derived_operands(derived: &Derived) -> (Vec<&Path>, Vec<&Path>, Vec<(&Pat
     (plain, counted, elapsed)
 }
 
-pub(super) fn counted_fault_pieces(
-    tally: &Tally,
-    path: &Path,
-    ctx: &Ctx,
-) -> Vec<(Cause, Vec<String>)> {
-    counted_fault_clauses(tally, path, ctx)
-        .into_iter()
-        .map(|(cause, said)| (cause, clause::pieces_of(&clause::shown(&said))))
-        .collect()
-}
-
 pub(super) fn counted_fault_clauses(
     tally: &Tally,
     path: &Path,
     ctx: &Ctx,
 ) -> Vec<(Cause, Vec<Clause>)> {
-    let mut faults = Vec::new();
-    for side in tally_sides(tally) {
-        let Side::Derived(derived) = side else {
-            continue;
-        };
-        for term in &derived.terms {
-            if let Term::Counted(counted) = term
-                && counted.path == *path
-                && let Err(cause) = work_counted(counted, ctx).result
-            {
-                let said = counted_said(counted, ctx).0;
-                if !said.is_empty() {
-                    faults.push((cause, said));
-                }
-            }
-        }
-    }
-    faults
+    counted_on(tally, path)
+        .into_iter()
+        .filter_map(|counted| counted_fault(counted, ctx))
+        .collect()
+}
+
+pub(super) fn counted_fault_pieces_of(
+    counted: &Counted,
+    ctx: &Ctx,
+) -> Option<(Cause, Vec<String>)> {
+    counted_fault(counted, ctx)
+        .map(|(cause, said)| (cause, clause::pieces_of(&clause::shown(&said))))
+}
+
+pub(super) fn walked_fault_pieces(counted: &Counted, ctx: &Ctx) -> Option<(Cause, Vec<String>)> {
+    let outer = outer_ctx(ctx);
+    let (walked, _, _) = counted_walk(counted, &outer);
+    let cause = Cause::worst(walked.failures.iter().map(|failure| failure.cause))?;
+    let said: Vec<Clause> = walked
+        .failures
+        .iter()
+        .map(|failure| walk_clause(&walked, failure))
+        .collect();
+    Some((cause, clause::pieces_of(&clause::shown(&said))))
+}
+
+pub(super) fn counted_on<'t>(tally: &'t Tally, path: &Path) -> Vec<&'t Counted> {
+    tally_sides(tally)
+        .into_iter()
+        .filter_map(|side| match side {
+            Side::Derived(derived) => Some(&derived.terms),
+            Side::Plain(_) => None,
+        })
+        .flatten()
+        .filter_map(|term| match term {
+            Term::Counted(counted) if counted.path == *path => Some(counted),
+            _ => None,
+        })
+        .collect()
+}
+
+fn counted_fault(counted: &Counted, ctx: &Ctx) -> Option<(Cause, Vec<Clause>)> {
+    let Err(cause) = work_counted(counted, ctx).result else {
+        return None;
+    };
+    let said = counted_said(counted, ctx).0;
+    (!said.is_empty()).then_some((cause, said))
 }
 
 /// What a `count of` or `sum of` row says. When the check's own pieces say

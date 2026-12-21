@@ -890,6 +890,50 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of zv.k plus count of ys that is x.n is at most x.n",
+        "count of zv.k plus count of ys that equals x.n is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "sum of zv.k plus count of ys that is x.n is at most x.n",
+        "sum of zv.k plus count of ys that equals x.n is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "sum of zv.k plus sum of zv.k that is at least x.n is at least 0",
+        "sum of zv.k plus sum of zv.k that is at least x.n is at least 0",
+        &[
+            "that x.n: \"sum of\" adds up numbers, which have no fields, so x.n can't be read from one: to read the subject's x.n, write \"\u{1}.x.n\"",
+        ],
+        &[],
+    ),
+    (
+        "count of zv.k plus count of zv.k that is x.n is at least 0",
+        "count of zv.k plus count of zv.k that equals x.n is at least 0",
+        &[],
+        &[],
+    ),
+    (
+        "sum of zv.k plus count of zv.k that is x.n is at least 0",
+        "sum of zv.k plus count of zv.k that equals x.n is at least 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of zv.k.j that is x.n is at least 0",
+        "count of zv.k.j that equals x.n is at least 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of zv.k that is x.n is at most x.n",
+        "count of zv.k that equals x.n is at most x.n",
+        &[],
+        &[],
+    ),
+    (
         "sum of mm named by $params.key.k that is at least 1 is at most x.n",
         "sum of mm named by $params.key.k that is at least 1 is at most x.n",
         &[],

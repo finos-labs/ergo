@@ -5011,16 +5011,34 @@ fn sums_root(check: &Check, root: &Path) -> bool {
         .any(|counted| counted.path == *root && counted.adds_its_list() && counted.whose.is_empty())
 }
 
-fn sums_root_through_that(check: &Check, root: &Path, ctx: &Ctx) -> bool {
-    counted_terms(check).iter().any(|counted| {
-        counted.path == *root
-            && counted.adds_its_list()
-            && !counted.whose.is_empty()
-            && !counted
+fn counted_root_term_faults(tally: &Tally, root: &Path, ctx: &Ctx) -> Vec<(Cause, Vec<String>)> {
+    let mut said: Vec<String> = Vec::new();
+    super::tally::counted_on(tally, root)
+        .into_iter()
+        .filter_map(|counted| {
+            let alias_that = counted
                 .whose
                 .iter()
-                .any(|that| reads_unbound_alias(that, ctx))
-    })
+                .any(|that| reads_unbound_alias(that, ctx));
+            if super::tally::item_whose(counted).is_empty()
+                || (counted.adds_its_list() && !counted.whose.is_empty() && !alias_that)
+            {
+                super::tally::counted_fault_pieces_of(counted, ctx)
+            } else if counted.keep.is_none() && alias_that {
+                super::tally::walked_fault_pieces(counted, ctx)
+            } else {
+                None
+            }
+        })
+        .filter_map(|(cause, pieces)| {
+            let fresh: Vec<String> = pieces
+                .into_iter()
+                .filter(|piece| !said.contains(piece))
+                .collect();
+            said.extend(fresh.iter().cloned());
+            (!fresh.is_empty()).then_some((cause, fresh))
+        })
+        .collect()
 }
 
 fn summed_root_faults(root: &Path, ctx: &Ctx) -> Vec<(Cause, String)> {
@@ -5412,14 +5430,12 @@ fn sentence_root_faults(forms: &[(Check, bool)], ctx: &Ctx) -> Vec<(Cause, Vec<S
                     if super::walked_roots_on()
                         && let Check::Tally(tally) = check
                         && bound_alias(root, ctx)
-                        && (nested_whose(check, false).is_empty()
-                            || sums_root_through_that(check, root, ctx))
                         && root
                             .steps
                             .iter()
                             .all(|step| matches!(step, Step::Key(_) | Step::Index(_)))
                     {
-                        found.extend(super::tally::counted_fault_pieces(tally, root, ctx));
+                        found.extend(counted_root_term_faults(tally, root, ctx));
                     }
                     continue;
                 }

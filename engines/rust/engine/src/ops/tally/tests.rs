@@ -3526,7 +3526,10 @@ fn faults_of(sentence: &str, input: Value) -> Vec<(Cause, Vec<String>)> {
         aliases: BTreeMap::new(),
     };
     let path = tally.counted_paths()[0].clone();
-    counted_fault_pieces(&tally, &path, &ctx)
+    counted_on(&tally, &path)
+        .into_iter()
+        .filter_map(|counted| counted_fault_pieces_of(counted, &ctx))
+        .collect()
 }
 
 #[test]
