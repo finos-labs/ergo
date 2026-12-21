@@ -1828,8 +1828,8 @@ _for_held_clauses([cause, t], held, check, subj, i) := [_m_clause("item", _m_cla
 } else := [_m_clause("root", _m_clause_name(t), cause, t)]
 
 _for_root_units(check, subj, i, cause, t) := us if {
-	units := _for_said_units(_message_said(check.checks[i], subj, cause)) with input as {"ergo/names": _for_unbound(check, _for_names)}
-	us := [u | some u in units; contains(t, u.text)]
+	said := _for_said_units(_message_said(check.checks[i], subj, cause)) with input as {"ergo/names": _for_unbound(check, _for_names)}
+	us := [u | some u in said; contains(t, u.text)]
 	concat("; ", [u.text | some u in us]) == t
 } else := []
 
