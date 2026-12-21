@@ -1,7 +1,12 @@
 use super::decoded;
 
 fn read(raw: &str) -> (String, Vec<usize>) {
-    decoded(raw).unwrap()
+    let found = decoded(raw).unwrap();
+    (found.text, found.at)
+}
+
+fn ends(raw: &str) -> Vec<usize> {
+    decoded(raw).unwrap().ends
 }
 
 #[test]
@@ -78,4 +83,19 @@ fn a_block_with_a_comment_after_its_indicator_starts_on_the_next_line() {
 fn a_quoted_scalar_without_its_closing_quote_is_not_decoded() {
     assert_eq!(decoded("\"a"), None);
     assert_eq!(decoded("\"a\\q\""), None);
+}
+
+#[test]
+fn each_character_ends_where_what_writes_it_ends() {
+    assert_eq!(ends("x é"), vec![1, 2, 4]);
+    assert_eq!(ends("\"\\x61\\\"🍵\""), vec![5, 7, 11]);
+    assert_eq!(ends("\"\\ud83c\\udf75\""), vec![13]);
+    assert_eq!(ends("'''a'"), vec![3, 4]);
+    assert_eq!(ends("|\n  ab"), vec![5, 6]);
+}
+
+#[test]
+fn a_character_before_a_folded_line_break_ends_before_the_spaces_and_the_break() {
+    assert_eq!(ends("x is  \n  1"), vec![1, 2, 3, 4, 9, 10]);
+    assert_eq!(ends("\"x \\\n  1\""), vec![2, 3, 8]);
 }

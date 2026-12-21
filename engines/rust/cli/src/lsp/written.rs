@@ -99,13 +99,18 @@ impl<'a> Scalars<'a> {
             return Sentence::first(self.text, 0);
         };
         match scalar::decoded(&self.text[span.clone()]) {
-            Some((decoded, at)) if decoded.trim() == sentence.trim() => {
-                let lead = decoded.chars().count() - decoded.trim_start().chars().count();
-                let count = decoded.trim().chars().count();
+            Some(decoded) if decoded.text.trim() == sentence.trim() => {
+                let text = &decoded.text;
+                let lead = text.chars().count() - text.trim_start().chars().count();
+                let count = text.trim().chars().count();
                 Sentence {
-                    at: at[lead..=lead + count]
+                    at: decoded.at[lead..=lead + count]
                         .iter()
                         .map(|at| span.start + at)
+                        .collect(),
+                    ends: decoded.ends[lead..lead + count]
+                        .iter()
+                        .map(|end| span.start + end)
                         .collect(),
                     ..Sentence::first(self.text, span.start)
                 }
@@ -117,6 +122,7 @@ impl<'a> Scalars<'a> {
 
 pub struct Sentence {
     at: Vec<usize>,
+    ends: Vec<usize>,
     first: (usize, usize),
 }
 
@@ -128,6 +134,7 @@ impl Sentence {
             .map_or(start, |c| start + c.len_utf8());
         Sentence {
             at: Vec::new(),
+            ends: Vec::new(),
             first: (start, end),
         }
     }
@@ -151,6 +158,12 @@ impl Sentence {
 
     pub fn byte(&self, index: usize) -> Option<usize> {
         self.at.get(index).copied()
+    }
+
+    pub fn word(&self, from: usize, to: usize) -> Option<(usize, usize)> {
+        let start = *self.at.get(from)?;
+        let end = *self.ends.get(to.checked_sub(1)?)?;
+        (from < to).then_some((start, end))
     }
 
     pub fn bytes(&self, from: usize, to: usize) -> (usize, usize) {

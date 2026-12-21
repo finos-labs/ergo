@@ -1,3 +1,4 @@
+use super::colour::{self, Colour};
 use super::completion::{Item, Kind};
 use super::diagnostics::Diagnostic;
 use super::hover::Hover;
@@ -36,6 +37,10 @@ pub fn initialize_result() -> Value {
             "textDocumentSync": {"openClose": true, "change": 1},
             "completionProvider": {"triggerCharacters": [" "]},
             "hoverProvider": true,
+            "semanticTokensProvider": {
+                "legend": {"tokenTypes": colour::TYPES, "tokenModifiers": []},
+                "full": true
+            },
             "experimental": {"ergo": {"spec": SPEC, "version": version}}
         },
         "serverInfo": {"name": "ergo", "version": version}
@@ -64,10 +69,13 @@ pub fn document<'a>(method: &str, params: Option<&'a Value>) -> Option<Document<
     Some(Document { uri, version, text })
 }
 
+pub fn uri(params: Option<&Value>) -> Option<&str> {
+    params?.get("textDocument")?.get("uri")?.as_str()
+}
+
 pub fn cursor(params: Option<&Value>) -> Option<(&str, Position)> {
-    let params = params?;
-    let uri = params.get("textDocument")?.get("uri")?.as_str()?;
-    let position = params.get("position")?;
+    let uri = uri(params)?;
+    let position = params?.get("position")?;
     let number = |name: &str| u32::try_from(position.get(name)?.as_u64()?).ok();
     Some((
         uri,
@@ -102,6 +110,25 @@ pub fn hover(found: &Hover) -> Value {
         "contents": {"kind": "markdown", "value": found.text},
         "range": range(found.range)
     })
+}
+
+pub fn colours(found: &[Colour]) -> Value {
+    let mut data = Vec::with_capacity(found.len() * 5);
+    let mut previous = Position {
+        line: 0,
+        character: 0,
+    };
+    for colour in found {
+        let line = colour.start.line - previous.line;
+        let character = if line == 0 {
+            colour.start.character - previous.character
+        } else {
+            colour.start.character
+        };
+        data.extend([line, character, colour.length, colour.kind as u32, 0]);
+        previous = colour.start;
+    }
+    json!({"data": data})
 }
 
 pub fn published(uri: &str, version: Option<&Value>, found: &[Diagnostic]) -> Value {

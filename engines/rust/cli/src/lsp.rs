@@ -1,3 +1,4 @@
+mod colour;
 mod completion;
 mod diagnostics;
 mod format;

@@ -1287,6 +1287,17 @@ Outside a sentence, in YAML, completion offers the keys that [`spec/policy/schem
 
 In YAML, hovering a key shows what the schema says of it: its description, its type and the values it allows. Hovering `subject` under a requirement shows `The name of an entry in subjects.` and its type `string`, and hovering `every` after `require:` lists the allowed values, `every` and `some`. A value shows something only when the schema lists its values, so hovering a sentence, a name you chose or a blank place shows nothing, and so does JSON. Hover doesn't read sentences yet.
 
+In YAML, the server colours the words of every sentence it reads, the ones listed above for underlines, as the sentence parser reads them, in `textDocument/semanticTokens/full`. It gives no colour to keys or to the rest of the YAML, so the editor's own YAML colours stay there, and none in JSON. A sentence the parser can't read gets no colour at all, so its colours go while you type and come back when it reads again. A word written over two lines, like a string in quotes that goes on to the next line, gets no colour, and neither do `its location`, `its position` and `its value` after `identified_by`. The server uses six standard token types, with no modifiers, so a theme colours them with no setting:
+
+| Word                                                                                | Like                                              | Token type  |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------- | ----------- |
+| A word of the grammar, `true`, `false` and `null`                                   | `every`, `is`, `at`, `least`, `whose`, `true`     | `keyword`   |
+| The first name of a path, an alias, and the name after `the value` on a `when` line | `pr` in `pr.approvals`, `x` in `every xs as x`    | `variable`  |
+| A key after the first name of a path                                                | `approvals` in `pr.approvals`, `k` in `$params.k` | `property`  |
+| A name that starts with `$`                                                         | `$params`, `$input`                               | `parameter` |
+| A number                                                                            | `2`, `-1.5e3`                                     | `number`    |
+| A string, with its quotes                                                           | `"ann"`                                           | `string`    |
+
 A server follows one spec version, the one of the `ergo` it is part of. When the editor connects, the server says which: `serverInfo` holds the name `ergo` and its version, and `capabilities.experimental.ergo` holds `spec`, the spec version, and `version`. So start the `ergo` your CI runs. When two projects follow different spec versions, set the command for each project.
 
 In VS Code, install the extension from the release of the CLI. Each release of the CLI that has `ergo lsp` also has a file `ergo-<version>.vsix`, with the version of the CLI. The extension isn't on any marketplace. Download the file and install it, like this:

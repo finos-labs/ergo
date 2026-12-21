@@ -1433,3 +1433,254 @@ fn hovering_a_name_the_policy_chooses_gets_null_even_when_it_is_a_key_name() {
     assert!(hover(&mut editor, uri, 5, 6)["contents"]["value"].is_string());
     assert_eq!(editor.shut_down(), 0);
 }
+
+const LEGEND: [&str; 6] = [
+    "keyword",
+    "variable",
+    "property",
+    "parameter",
+    "number",
+    "string",
+];
+
+fn colours(editor: &mut Editor, uri: &str) -> Vec<(u64, u64, u64, String)> {
+    let reply = editor.call(
+        "textDocument/semanticTokens/full",
+        json!({"textDocument": {"uri": uri}}),
+    );
+    assert!(reply.get("error").is_none(), "{reply}");
+    let data: Vec<u64> = reply["result"]["data"]
+        .as_array()
+        .unwrap_or_else(|| panic!("{reply}"))
+        .iter()
+        .map(|n| n.as_u64().unwrap())
+        .collect();
+    assert_eq!(data.len() % 5, 0, "{data:?}");
+    let (mut line, mut character) = (0, 0);
+    data.chunks(5)
+        .map(|token| {
+            if token[0] > 0 {
+                character = 0;
+            }
+            line += token[0];
+            character += token[1];
+            assert_eq!(token[4], 0, "{data:?}");
+            (
+                line,
+                character,
+                token[2],
+                LEGEND[token[3] as usize].to_string(),
+            )
+        })
+        .collect()
+}
+
+fn on_line(found: &[(u64, u64, u64, String)], line: u64) -> Vec<(u64, u64, &str)> {
+    found
+        .iter()
+        .filter(|token| token.0 == line)
+        .map(|(_, character, length, kind)| (*character, *length, kind.as_str()))
+        .collect()
+}
+
+#[test]
+fn initialize_says_the_server_colours_sentences_with_a_legend_of_standard_token_types() {
+    let mut editor = Editor::start();
+    let reply = editor.initialize();
+    assert_eq!(
+        reply["result"]["capabilities"]["semanticTokensProvider"],
+        json!({"legend": {"tokenTypes": LEGEND, "tokenModifiers": []}, "full": true})
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+const COLOURED_POLICY: &str = "ergo_spec: v9.99-dev
+subjects:
+  d:
+    from: deployments
+    identified_by: id
+requirements:
+  r:
+    subject: d
+    checks:
+      named: approver is \"ann\"
+      walked:
+        for: every approvals as p
+        assert: p.by is at least $params.min
+      flag: ok is true
+      gone: note is null
+      many: count of approvals is at least 2
+";
+
+#[test]
+fn each_word_of_a_sentence_gets_the_token_type_of_its_class_and_nothing_else_is_coloured() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/colours.ergo.yaml";
+    editor.open(uri, COLOURED_POLICY);
+    let found = colours(&mut editor, uri);
+    let lines: Vec<u64> = found.iter().map(|token| token.0).collect();
+    assert!(
+        lines
+            .iter()
+            .all(|line| [3, 4, 9, 11, 12, 13, 14, 15].contains(line)),
+        "{found:?}"
+    );
+    assert_eq!(on_line(&found, 3), [(10, 11, "variable")]);
+    assert_eq!(on_line(&found, 4), [(19, 2, "variable")]);
+    assert_eq!(
+        on_line(&found, 9),
+        [(13, 8, "variable"), (22, 2, "keyword"), (25, 5, "string")]
+    );
+    assert_eq!(
+        on_line(&found, 11),
+        [
+            (13, 5, "keyword"),
+            (19, 9, "variable"),
+            (29, 2, "keyword"),
+            (32, 1, "variable")
+        ]
+    );
+    assert_eq!(
+        on_line(&found, 12),
+        [
+            (16, 1, "variable"),
+            (18, 2, "property"),
+            (21, 2, "keyword"),
+            (24, 2, "keyword"),
+            (27, 5, "keyword"),
+            (33, 7, "parameter"),
+            (41, 3, "property")
+        ]
+    );
+    assert_eq!(
+        on_line(&found, 13),
+        [(12, 2, "variable"), (15, 2, "keyword"), (18, 4, "keyword")]
+    );
+    assert_eq!(
+        on_line(&found, 14),
+        [(12, 4, "variable"), (17, 2, "keyword"), (20, 4, "keyword")]
+    );
+    assert_eq!(
+        on_line(&found, 15),
+        [
+            (12, 5, "keyword"),
+            (18, 2, "keyword"),
+            (21, 9, "variable"),
+            (31, 2, "keyword"),
+            (34, 2, "keyword"),
+            (37, 5, "keyword"),
+            (43, 1, "number")
+        ]
+    );
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn the_words_of_a_quoted_folded_or_multi_line_sentence_are_coloured_where_they_are_written() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/written.ergo.yaml";
+    let text = "requirements:
+  r:
+    subject: d
+    checks:
+      tea🍵: \"\\x61ge is \\\"🍵\\\"\"
+      single: 'name is ''a'''
+      folded: >-
+        count of xs is
+        at least 2
+      plain: count of xs   
+        is at least 2
+      joined: \"x is \\
+        1\"
+      split: \"x is \\\"a
+        b\\\"\"
+";
+    editor.open(uri, text);
+    let found = colours(&mut editor, uri);
+    assert_eq!(
+        on_line(&found, 4),
+        [(14, 6, "variable"), (21, 2, "keyword"), (24, 6, "string")]
+    );
+    assert_eq!(
+        on_line(&found, 5),
+        [(15, 4, "variable"), (20, 2, "keyword"), (23, 5, "string")]
+    );
+    assert_eq!(
+        on_line(&found, 7),
+        [
+            (8, 5, "keyword"),
+            (14, 2, "keyword"),
+            (17, 2, "variable"),
+            (20, 2, "keyword")
+        ]
+    );
+    assert_eq!(
+        on_line(&found, 8),
+        [(8, 2, "keyword"), (11, 5, "keyword"), (17, 1, "number")]
+    );
+    assert_eq!(
+        on_line(&found, 9),
+        [(13, 5, "keyword"), (19, 2, "keyword"), (22, 2, "variable")]
+    );
+    assert_eq!(
+        on_line(&found, 10),
+        [
+            (8, 2, "keyword"),
+            (11, 2, "keyword"),
+            (14, 5, "keyword"),
+            (20, 1, "number")
+        ]
+    );
+    assert_eq!(
+        on_line(&found, 11),
+        [(15, 1, "variable"), (17, 2, "keyword")]
+    );
+    assert_eq!(on_line(&found, 12), [(8, 1, "number")]);
+    assert_eq!(
+        on_line(&found, 13),
+        [(14, 1, "variable"), (16, 2, "keyword")]
+    );
+    assert_eq!(on_line(&found, 14), []);
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn a_sentence_that_does_not_read_gets_no_colours_and_the_others_keep_theirs() {
+    let mut editor = Editor::started();
+    let uri = "file:///work/broken.ergo.yaml";
+    let text = "requirements:\n  r:\n    subject: d\n    checks:\n      broken: it.age is at lest\n      fine: age is 1\n";
+    editor.open(uri, text);
+    let found = colours(&mut editor, uri);
+    assert_eq!(on_line(&found, 4), []);
+    assert_eq!(
+        on_line(&found, 5),
+        [(12, 3, "variable"), (16, 2, "keyword"), (19, 1, "number")]
+    );
+    editor.change(uri, 2, &text.replace("lest", "least 1"));
+    assert_eq!(colours(&mut editor, uri).len(), 9);
+    assert_eq!(editor.shut_down(), 0);
+}
+
+#[test]
+fn an_empty_file_broken_yaml_json_a_file_that_is_not_a_policy_and_a_closed_file_get_no_colours() {
+    let mut editor = Editor::started();
+    let yaml = "file:///work/policy.ergo.yaml";
+    for text in ["", BROKEN_YAML, "a: [1, 2]\n", "- x is 1\n"] {
+        editor.open(yaml, text);
+        assert_eq!(colours(&mut editor, yaml), [], "{text:?}");
+    }
+    editor.open(yaml, COLOURED_POLICY);
+    assert!(!colours(&mut editor, yaml).is_empty());
+    editor.close(yaml);
+    assert_eq!(colours(&mut editor, yaml), []);
+    let json = "file:///work/policy.ergo.json";
+    editor.open(
+        json,
+        "{\"requirements\": {\"r\": {\"subject\": \"d\", \"checks\": {\"c\": \"x is 1\"}}}}",
+    );
+    assert_eq!(colours(&mut editor, json), []);
+    assert_eq!(colours(&mut editor, "file:///work/never.ergo.yaml"), []);
+    editor.open("file:///work/notes.txt", COLOURED_POLICY);
+    assert_eq!(colours(&mut editor, "file:///work/notes.txt"), []);
+    assert_eq!(editor.shut_down(), 0);
+}
