@@ -6983,7 +6983,7 @@ fn a_missing_or_null_field_with_no_list_beside_it_is_left_to_a_that_that_reads_t
 
 #[test]
 fn a_field_whose_walk_breaks_in_an_item_is_said_before_any_item_when_its_that_reads_the_line_alias()
- {
+{
     for kind in ["count", "sum"] {
         for (field, zv, cause, text) in [
             (
@@ -7031,11 +7031,7 @@ fn a_field_whose_walk_breaks_in_an_item_is_said_before_any_item_when_its_that_re
 fn a_missing_field_or_a_null_at_its_end_is_left_to_a_that_that_reads_the_line_alias() {
     for kind in ["count", "sum"] {
         let sentence = format!("{kind} of zv.k.j that is x.n is at least 0");
-        for zv in [
-            json!([{}]),
-            json!([{"k": {}}]),
-            json!([{"k": {"j": null}}]),
-        ] {
+        for zv in [json!([{}]), json!([{"k": {}}]), json!([{"k": {"j": null}}])] {
             assert_eq!(
                 root_faults_before_any_item(&sentence, json!({"xs": [], "zv": zv})),
                 vec![],

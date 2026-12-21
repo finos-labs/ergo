@@ -124317,6 +124317,226 @@
     ]
   },
   {
+    "description": "a count's field with a value one step before its end that isn't an object, in a sentence under a for line over an empty list with if any, fails before any item, though its that reads the line's alias",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "step_not_object": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zv.k.j that is x.n is at least 0"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as unusable when k holds a number and the count reads zv.k.j",
+        "rules": [
+          "tally.walk",
+          "path.unusable",
+          "for.roots.phrases"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "zv": [
+                {
+                  "k": 3
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "step_not_object",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/ts/0/zv/0/k"
+                        ],
+                        "name": "zv[0].k.j",
+                        "outcome": "unusable",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zv/0"
+                    ],
+                    "message": "k is 3, which isn't an object",
+                    "name": "item 1 of zv",
+                    "value": {
+                      "k": 3
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/step_not_object/assert"
+                ],
+                "message": "",
+                "name": "count of zv.k.j that equals x.n is at least 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zv/0/k"
+                ],
+                "name": "zv[].k.j",
+                "outcome": "usable",
+                "value": [
+                  null
+                ]
+              }
+            ],
+            "message": "item 1 of zv: k is 3, which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as not_an_object when k holds a list whose item is a number and the count reads zv.k.j",
+        "rules": [
+          "tally.walk",
+          "walk.items",
+          "for.roots.phrases"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "zv": [
+                {
+                  "k": [
+                    1
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "step_not_object",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [
+                  {
+                    "cause": "not_an_object",
+                    "failures": [
+                      {
+                        "cause": "not_an_object",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/ts/0/zv/0/k/0"
+                            ],
+                            "name": "zv[0].k[0].j",
+                            "outcome": "not_an_object",
+                            "value": null
+                          }
+                        ],
+                        "kind": "item",
+                        "locations": [
+                          "/ts/0/zv/0/k/0"
+                        ],
+                        "message": "item 1 of k is 1, which isn't an object",
+                        "name": "item 1 of k",
+                        "value": 1
+                      }
+                    ],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/ts/0/zv/0"
+                    ],
+                    "message": "",
+                    "name": "item 1 of zv",
+                    "value": {
+                      "k": [
+                        1
+                      ]
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/step_not_object/assert"
+                ],
+                "message": "",
+                "name": "count of zv.k.j that equals x.n is at least 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zv/0/k/0"
+                ],
+                "name": "zv[].k[].j",
+                "outcome": "usable",
+                "value": [
+                  null
+                ]
+              }
+            ],
+            "message": "item 1 of zv: item 1 of k is 1, which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a count's whose that reads $params through a named by key that is the line's alias holding text, in a sentence under a for line, is judged for each item",
     "policy": {
       "ergo_spec": "{{spec}}",
