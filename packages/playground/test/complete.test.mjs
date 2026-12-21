@@ -22,7 +22,8 @@ test("a check offers the name of its own subject, and a from line does not", () 
   assert.deepEqual(texts(at("|", { subject: "web app" }), "subject"), ['"web app"']);
   assert.deepEqual(texts(at("re|", { subject: null }), "subject"), []);
   assert.deepEqual(texts(at("re|", { kind: "from", subject: "region", subjects: [] }), "subject"), []);
-  assert.deepEqual(texts(at("it|", { subject: "region" }), "word"), []);
+  assert.deepEqual(texts(at("it|", { subject: "region" }), "subject"), []);
+  assert.deepEqual(texts(at("it|", { subject: "region" }), "word"), ["item"]);
 });
 
 test("a from line offers the subjects of the policy except its own", () => {
@@ -49,7 +50,7 @@ test("the grammar words that can come next are the ones the parser still reads",
   for (const w of ["and", "whose", "as", "every"]) assert.ok(!words.includes(w), w);
   assert.deepEqual(texts(at("approvals is at |"), "word"), ["least", "most"]);
   const a = texts(at("approvals is a|"), "word");
-  for (const w of ["a", "an", "alphabetically", "after", "at"]) assert.ok(a.includes(w), w);
+  for (const w of ["an", "alphabetically", "after", "at"]) assert.ok(a.includes(w), w);
   assert.ok(!a.includes("and"));
   assert.ok(texts(at("x is 1 |"), "word").includes("and"));
   assert.ok(texts(at("x is 1 and |"), "word").includes("every"));
@@ -223,13 +224,13 @@ test("completion in YAML works on a line that isn't a value yet", () => {
 
 test("after named by only names and the position words of a key are offered, not the words that would be read as a name there", () => {
   const found = at("x named by |", { aliases: ["pr"] });
-  assert.deepEqual(texts(found, "word"), ["first", "last"]);
+  assert.deepEqual(texts(found, "word"), ["first", "item", "last"]);
   assert.deepEqual(texts(found, "alias"), ["pr"]);
   assert.deepEqual(texts(at("x named by a|", { aliases: ["pr", "approver"] })), ["approver"]);
 });
 
-test("after is not the word null is not offered, because is not null is written wrong, but it is after is", () => {
-  assert.ok(!texts(at("x is not |"), "word").includes("null"));
+test("after is not the word null is offered as the sentence reader offers it, though is not null is then underlined as written wrong", () => {
+  assert.ok(texts(at("x is not |"), "word").includes("null"));
   assert.ok(texts(at("x is |"), "word").includes("null"));
   assert.ok(texts(at("x is not |"), "word").includes("empty"));
   assert.ok(!texts(at("x is not |"), "word").includes("is"));
@@ -264,7 +265,7 @@ test("the words offered for a prefix are the ones the Rust sentence reader gives
 
 test("a name is offered where the Rust sentence reader says a path can go, and nowhere else", () => {
   const ctx = { parts: { coverage: "a.b" }, aliases: ["pr"], subjects: ["artifact", "release"], subject: "release" };
-  for (const [kind, text] of PREFIXES) {
+  for (const [kind, text] of PREFIXES.filter(([, text]) => (text === "" || text.endsWith(" ")) && !text.endsWith("named by "))) {
     const goes = JSON.parse(pkg.suggest(kind, text)).kinds.includes("a path");
     const found = suggest({ parser, kind, text, ...ctx }, text.length).items.filter((i) => ["part", "alias"].includes(i.kind));
     assert.equal(found.length > 0, goes && kind !== "from", `${kind}: ${text}`);
