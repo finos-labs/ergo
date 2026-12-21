@@ -131,3 +131,45 @@ fn a_path_in_a_check_offers_named_where_a_lookup_can_follow_it() {
     assert!(has(&words(LineKind::Check, "count of xs "), &["named"]));
     assert_eq!(words(LineKind::Check, "approvals na"), ["named"]);
 }
+
+#[test]
+fn a_lookup_item_of_a_for_line_and_a_condition_of_a_from_line_offer_named_but_a_walk_does_not() {
+    assert_eq!(words(LineKind::For, "$params.limits "), ["named"]);
+    assert_eq!(words(LineKind::For, "every xs as x, x.refs "), ["named"]);
+    assert!(!has(&words(LineKind::For, "every xs "), &["named"]));
+    assert!(!has(
+        &words(LineKind::For, "every xs as x, some x.refs "),
+        &["named"]
+    ));
+    assert!(has(
+        &words(LineKind::From, "lockfile whose status "),
+        &["named"]
+    ));
+}
+
+#[test]
+fn after_if_a_check_offers_any_where_if_any_can_go() {
+    assert_eq!(words(LineKind::Check, "every xs, if "), ["any"]);
+    assert_eq!(words(LineKind::Check, "every xs, if a"), ["any"]);
+    assert!(words(LineKind::Check, "x is 1, if ").is_empty());
+}
+
+#[test]
+fn null_is_not_offered_after_is_not_because_is_not_null_is_written_wrong() {
+    let found = words(LineKind::Check, "x is not ");
+    assert!(has(&found, &["empty", "false", "true"]));
+    assert!(!has(&found, &["null"]));
+    assert!(has(&words(LineKind::Check, "x is one of "), &["null"]));
+}
+
+#[test]
+fn a_comma_with_no_space_offers_what_a_comma_and_a_space_offers() {
+    assert_eq!(
+        words(LineKind::Check, "x is one of 1,"),
+        ["false", "null", "true"]
+    );
+    assert_eq!(
+        words(LineKind::For, "every xs as x,"),
+        words(LineKind::For, "every xs as x, ")
+    );
+}

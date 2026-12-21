@@ -1,5 +1,6 @@
 use crate::parse::{Parser, trim};
 use crate::problems::stop;
+use crate::{ForItem, parse_for};
 
 /// How a line is read: as a check sentence, a `for` line, a `from` line, a subject's `identified_by`, the path of a part, an example's `when` line or an example's `for` line.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -51,13 +52,20 @@ pub fn suggest(kind: LineKind, before: &str) -> Suggestions {
         start,
         ..Suggestions::default()
     };
-    if !(head.ends_with(' ') || head.trim().is_empty()) {
+    if !(head.ends_with(' ') || head.ends_with(',') || head.trim().is_empty()) {
         return found;
     }
-    let Some(next) = next_words(kind, &head) else {
-        return found;
-    };
     let typed = line.text(start, line.len());
+    let mut next = next_words(kind, &head).unwrap_or_default();
+    if kind == LineKind::For && ends_a_walk(&head) {
+        next.retain(|word| word != "named");
+    }
+    if kind == LineKind::Check && trim(&head).ends_with("is not") {
+        next.retain(|word| word != "null");
+    }
+    if trim(&head).ends_with(", if") && next_words(kind, &format!("{head}any,")).is_some() {
+        next.push("any".to_string());
+    }
     for word in next {
         if word.contains(' ') {
             found.kinds.push(word);
@@ -65,7 +73,14 @@ pub fn suggest(kind: LineKind, before: &str) -> Suggestions {
             found.words.push(word);
         }
     }
+    found.words.sort();
+    found.words.dedup();
     found
+}
+
+fn ends_a_walk(head: &str) -> bool {
+    parse_for(&format!("{head}as zz"))
+        .is_ok_and(|line| matches!(line.items.last(), Some(ForItem::Walk { .. })))
 }
 
 /// Sets the column, the place and the expected words of the `doesn't parse` error in `errors` to where `line` stops when it is read as `kind` is read, the reading [`suggest`] uses, so an underline and a suggestion for the same line never disagree.
@@ -89,11 +104,12 @@ pub fn stop_as(
 
 fn next_words(kind: LineKind, head: &str) -> Option<Vec<String>> {
     let text = trim(head);
-    let spaced = if kind == LineKind::Check && !text.is_empty() {
-        format!("{text} ")
-    } else {
-        text.to_string()
-    };
+    let spaced =
+        if matches!(kind, LineKind::Check | LineKind::For | LineKind::From) && !text.is_empty() {
+            format!("{text} ")
+        } else {
+            text.to_string()
+        };
     let stop = stop(kind, &spaced);
     (stop.column == spaced.chars().count() + 1).then_some(stop.expected)
 }
