@@ -681,7 +681,7 @@ test_a_walked_count_whose_that_reads_the_line_alias_after_an_earlier_alias_says_
 		["count of zw.k that is in $params.m named by x is at most 5", {}, {"m": {"a": [1, 2]}}, "", []],
 	] {
 		[sentence, bindings, params, flaw, said] := row
-		subj := {"ys": [object.get(bindings, "y", null)], "xs": [], "zw": [{"k": 1}, 5]}
+		subj := {"ys": [object.get(bindings, "y", null)], "xs": [], "zw": [{"k": 1}, {"v": 2}]}
 		names := {"ergo/names": object.union({"ergo/subject": subj, "$at": {"names": {}}}, bindings)}
 		check := ergo._s_written_check({"for": "every ys as y, every xs, if any, as x", "assert": sentence})
 		ergo._walk_root_flaw(check, subj) == flaw with input as names with data.ergo_params as params
@@ -691,8 +691,10 @@ test_a_walked_count_whose_that_reads_the_line_alias_after_an_earlier_alias_says_
 
 test_a_count_whose_that_reads_the_line_alias_judges_none_of_its_items_before_any_item_even_after_a_key_it_cant_confirm if {
 	every row in [
-		["count of zw.k that is in y.m named by x is at most 5", {"m": 3}, {}, [{"k": 1}, 5], set()],
-		["count of zw.k that is in $params.m named by x is at most 5", "a", {}, [{"k": 1}, 5], set()],
+		["count of zw.k that is in y.m named by x is at most 5", {"m": 3}, {}, [{"k": 1}, {"v": 2}], set()],
+		["count of zw.k that is in $params.m named by x is at most 5", "a", {}, [{"k": 1}, {"v": 2}], set()],
+		["count of zw.k that is in y.m named by x is at most 5", {"m": 3}, {}, [{"k": 1}, 5], {"not_an_object"}],
+		["count of zw.k that is in $params.m named by x is at most 5", "a", {}, [{"k": 1}, 5], {"not_an_object"}],
 		["count of zw.k that is in $params.m named by y is at most x.n", "a", {"m": {"a": [1]}}, [{"k": 1}, 5], {"not_an_object"}],
 		["count of zw.k that is in $params.m named by y is at most x.n", "a", {"m": {"a": [1]}}, [{"k": 1}, {"v": 2}], {"absent"}],
 	] {

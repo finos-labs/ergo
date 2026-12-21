@@ -227,11 +227,16 @@ else := [e | some e in w.items; _walk_marked(e.v)] if {
 	is_object(y.kept)
 }
 
-else := [] if _whose_reads_unbound(y)
+else := [e | some e in w.items; _walk_broken(e)] if _whose_reads_unbound(y)
 
 else := w.items if _whose_reads_a_name_step(y)
 
 else := [e | some e in w.items; _tally_judgement(y, e, [_cond_flaw(c) | some c in y.whose]).read]
+
+_walk_broken(e) if {
+	some st in _tally_mark(true, e)
+	st != "absent"
+}
 
 _tally_reads_alias(y) if is_array(object.get(y, "alias_of", null))
 
