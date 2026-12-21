@@ -2012,7 +2012,7 @@ else := {
 
 _for_kept_said(l, ys, skip, said) := {"ergo/clauses": _once([k | some y in ys; some k in _for_said_piece(s["ergo/clauses"], y, skip, said, l.cause, joined)]), "ergo/joint": s["ergo/joint"]} if {
 	s := l["ergo/said"]
-	joined := concat("; ", ys)
+	joined := concat("; ", array.concat(ys, [m | some m in object.get(l, "msg", []); is_string(m)]))
 }
 
 else := {}

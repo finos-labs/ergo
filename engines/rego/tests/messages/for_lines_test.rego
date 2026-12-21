@@ -1053,3 +1053,11 @@ test_the_said_of_a_line_keeps_a_clause_its_piece_still_says_even_when_the_row_sa
 	kept := ergo._for_kept_said(line, [y], [zw.text], set())
 	[[x.kind, x.name] | some x in kept["ergo/clauses"]] == [["root", "x.n"], ["list", "zw"]]
 }
+
+test_the_said_of_a_line_keeps_a_whole_clause_whose_end_was_said_once_for_two_items if {
+	m1 := ergo._m_clause("item", "item 1 of zw", "unusable", `item 1 of zw: k is "a; b", which isn't a number`)
+	m3 := ergo._m_clause("item", "item 3 of zw", "unusable", `item 3 of zw: k is "a; b", which isn't a number`)
+	line := {"cause": "unusable", "msg": [m1.text, m3.text], "ergo/said": {"ergo/clauses": [m1, m3], "ergo/joint": "; "}}
+	kept := ergo._for_kept_said(line, [`item 1 of zw: k is "a`, `b", which isn't a number`, `item 3 of zw: k is "a`], [], set())
+	[x.name | some x in kept["ergo/clauses"]] == ["item 1 of zw", "item 3 of zw"]
+}
