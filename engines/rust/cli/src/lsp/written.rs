@@ -108,6 +108,10 @@ impl<'a> Scalars<'a> {
                         .iter()
                         .map(|at| span.start + at)
                         .collect(),
+                    ends: decoded.ends[lead..lead + count]
+                        .iter()
+                        .map(|end| span.start + end)
+                        .collect(),
                     ..Sentence::first(self.text, span.start)
                 }
             }
@@ -118,6 +122,7 @@ impl<'a> Scalars<'a> {
 
 pub struct Sentence {
     at: Vec<usize>,
+    ends: Vec<usize>,
     first: (usize, usize),
 }
 
@@ -129,6 +134,7 @@ impl Sentence {
             .map_or(start, |c| start + c.len_utf8());
         Sentence {
             at: Vec::new(),
+            ends: Vec::new(),
             first: (start, end),
         }
     }
@@ -152,6 +158,11 @@ impl Sentence {
 
     pub fn byte(&self, index: usize) -> Option<usize> {
         self.at.get(index).copied()
+    }
+
+    pub fn word(&self, from: usize, to: usize) -> Option<(usize, usize)> {
+        let _ = (from, to);
+        None
     }
 
     pub fn bytes(&self, from: usize, to: usize) -> (usize, usize) {
