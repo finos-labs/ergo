@@ -124677,6 +124677,98 @@
     ]
   },
   {
+    "description": "a count's field with a that that exists and then reads the line's alias, of a list whose whose reads no alias, under a for line, keeps the values the exists doesn't leave out",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "exists_alias_whose": {
+              "for": "every xs, if any, as x",
+              "assert": "count of k that exists and that is x.n of zv whose v exists is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "passes when xs has an item and the item of zv with no k is left out by the exists",
+        "rules": [
+          "walk.items",
+          "present.missing",
+          "sentence.of.kept",
+          "tally.whose",
+          "for.inputs"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [
+                {
+                  "n": 1
+                }
+              ],
+              "zv": [
+                {
+                  "v": 1
+                },
+                {
+                  "k": 1,
+                  "v": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "exists_alias_whose",
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/xs/0"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "n": 1
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/zv/0",
+                  "/ts/0/zv/1/k"
+                ],
+                "name": "zv[].k",
+                "value": [
+                  null,
+                  1
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a sum of a field with a that that reads no alias, of a list whose whose reads the line's alias, under a for line, reads the alias only for an item",
     "policy": {
       "ergo_spec": "{{spec}}",
