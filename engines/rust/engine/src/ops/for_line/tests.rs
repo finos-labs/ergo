@@ -7108,6 +7108,19 @@ fn an_exists_in_a_that_that_reads_the_line_alias_leaves_a_field_that_cant_be_rea
 }
 
 #[test]
+fn a_sum_of_a_field_whose_list_has_a_whose_that_reads_the_line_alias_reads_no_item_before_any_item()
+{
+    for that in ["that exists", "that is 1", "that does not exist"] {
+        let sentence = format!("sum of k {that} of zv whose v is x.n is at most 5");
+        assert_eq!(
+            root_faults_before_any_item(&sentence, json!({"xs": [], "zv": [{"v": 5}]})),
+            vec![],
+            "{sentence}"
+        );
+    }
+}
+
+#[test]
 fn a_missing_field_or_a_null_at_its_end_is_left_to_a_that_that_reads_the_line_alias() {
     for kind in ["count", "sum"] {
         let sentence = format!("{kind} of zv.k.j that is x.n is at least 0");
