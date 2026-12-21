@@ -124537,6 +124537,282 @@
     ]
   },
   {
+    "description": "a count's field with a null one step before its end is left out by an exists in its that, under a for line, though the that reads the line's alias",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "exists_alias": {
+              "for": "every xs, if any, as x",
+              "assert": "count of zv.k.j that exists and that is x.n is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "passes when xs has an item and the null item is left out",
+        "rules": [
+          "walk.items",
+          "tally.whose",
+          "path.null"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [
+                {
+                  "n": 1
+                }
+              ],
+              "zv": [
+                {
+                  "k": null
+                },
+                {
+                  "k": {
+                    "j": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "exists_alias",
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/xs/0"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "n": 1
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/zv/0/k",
+                  "/ts/0/zv/1/k/j"
+                ],
+                "name": "zv[].k.j",
+                "value": [
+                  null,
+                  1
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      },
+      {
+        "description": "passes over an empty xs with if any",
+        "rules": [
+          "walk.items",
+          "for.if_any",
+          "path.null"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "zv": [
+                {
+                  "k": null
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "exists_alias",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zv/0/k"
+                ],
+                "name": "zv[].k.j",
+                "value": [
+                  null
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a sum of a field with a that that reads no alias, of a list whose whose reads the line's alias, under a for line, reads the alias only for an item",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "sum_that": {
+              "for": "every xs, if any, as x",
+              "assert": "sum of k that exists of zv whose v is x.n is at most 5"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "passes over an empty xs with if any, where no item is read",
+        "rules": [
+          "for.if_any",
+          "tally.field"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [],
+              "zv": [
+                {
+                  "v": 5
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "sum_that",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/zv/0"
+                ],
+                "name": "zv[]",
+                "value": [
+                  {
+                    "v": 5
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      },
+      {
+        "description": "passes when xs has an item and the that leaves out the missing k",
+        "rules": [
+          "walk.items",
+          "tally.field",
+          "for.pass"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "a",
+              "xs": [
+                {
+                  "n": 5
+                }
+              ],
+              "zv": [
+                {
+                  "v": 5
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "sum_that",
+            "inputs": [
+              {
+                "locations": [
+                  "/ts/0/xs/0"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "n": 5
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/ts/0/zv/0"
+                ],
+                "name": "zv[]",
+                "value": [
+                  {
+                    "v": 5
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a count's whose that reads $params through a named by key that is the line's alias holding text, in a sentence under a for line, is judged for each item",
     "policy": {
       "ergo_spec": "{{spec}}",

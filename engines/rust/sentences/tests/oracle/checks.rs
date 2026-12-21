@@ -928,6 +928,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of zv.k.j that exists and that is x.n is 1",
+        "count of zv.k.j that exists and that equals x.n is 1",
+        &[],
+        &[],
+    ),
+    (
+        "sum of k that exists of zv whose v is x.n is at most 5",
+        "sum of k that exists of zv whose v equals x.n is at most 5",
+        &[],
+        &[],
+    ),
+    (
         "count of zv.k that is x.n is at most x.n",
         "count of zv.k that equals x.n is at most x.n",
         &[],
