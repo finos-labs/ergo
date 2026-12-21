@@ -1013,3 +1013,10 @@ test_a_sentence_that_reads_no_alias_and_whose_line_carries_no_clauses_takes_its_
 	said := ergo._for_alone(t, check, subj, 1) with input as {"ergo/names": {"ergo/subject": subj}}
 	[[x.kind, x.name, x.cause, x.text] | some x in said["ergo/clauses"]] == [["root", "zw", "absent", "zw is missing"]]
 }
+
+test_a_kept_item_clause_leaves_out_a_part_said_before_and_keeps_the_rest if {
+	root := object.union(ergo._m_clause("root", "v", "absent", "v is missing, and x is missing"), {"ergo/parts": ["v is missing", "x is missing"]})
+	c := object.union(ergo._m_item_clause("item 2 of es", "absent", [root]), {"text": "item 2 of es: v is missing, and x is missing"})
+	y := "item 2 of es: v is missing; item 3 of es is 3, which isn't an object"
+	[[k.kind, k.name, k.text] | some k in ergo._for_kept_clause(c, [y], ["x is missing"], set())] == [["item", "item 2 of es", "item 2 of es: v is missing"]]
+}

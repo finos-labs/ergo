@@ -2020,12 +2020,16 @@ _for_kept_clause(c, ys, skip, said) := [_for_kept_as(c, t)] if {
 	some y in ys
 	contains(y, t)
 } else := [_for_kept_as(c, t)] if {
-	subs := [x | some s in c.said; x := _m_aliased(s.text); not x in skip; not x in said]
+	subs := [x | some s in c.said; some p in _for_clause_parts(s); x := _m_aliased(p); not x in skip; not x in said]
 	subs != []
 	t := concat(": ", [_for_aliased_name(c.name), concat(", and ", subs)])
 	some y in ys
 	contains(y, t)
 } else := []
+
+_for_clause_parts(s) := ps if ps := s["ergo/parts"]
+
+else := [s.text]
 
 _for_kept_as(c, t) := object.union(c, {"name": _for_aliased_name(c.name), "text": t, "said": []})
 
