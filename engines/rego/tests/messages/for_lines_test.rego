@@ -581,6 +581,20 @@ _row_tree(line, sentences, subj, params) := tree if {
 
 _row_tree_text(line, sentences, subj, params) := ergo._m_aliased(ergo._m_clauses_text(ergo._m_clauses_shown(_row_tree(line, sentences, subj, params))))
 
+test_a_count_whose_root_cant_be_read_says_its_items_once_and_no_item_of_the_line_says_them_again if {
+	line := "every xs as x"
+	count_line := ["count of zw whose k is at least zr is at most x.n"]
+	zw4 := [{"k": 1}, {"k": 2}, {"k": 3}, {"k": 4}]
+	_row_tree_text(line, count_line, {"xs": [{"n": 6}, {"n": 7}], "zw": zw4}, {}) == "item 1 of zw: zr is missing; item 2 of zw: zr is missing; item 3 of zw: zr is missing; and 1 more"
+	_row_tree_text(line, count_line, {"xs": [{"n": 6}, "s; t"], "zw": [{"k": 1}, {"k": {"a": 1}}]}, {}) == `item 1 of zw: zr is missing; item 2 of zw: zr is missing; item 2 of xs is "s; t", which isn't an object`
+}
+
+test_a_sentence_that_reads_no_alias_doesnt_say_again_the_items_a_count_root_says if {
+	sentences := ["count of zw whose k is at least zr is at most x.n", "count of zw whose k is at least zr is 1"]
+	_row_tree_text("every xs as x", sentences, {"xs": [{"n": 2}, {"n": 3}], "zw": [{"k": 1}, {"k": 2}]}, {}) == "item 1 of zw: zr is missing; item 2 of zw: zr is missing"
+	_row_tree_text("every xs as x", sentences, {"xs": [{"n": 2}, {"n": 3}], "zw": [{"k": 1}, {"k": 2}, {"k": 3}, {"k": 4}]}, {}) == "item 1 of zw: zr is missing; item 2 of zw: zr is missing; item 3 of zw: zr is missing; and 1 more"
+}
+
 test_sentences_that_read_no_alias_are_said_in_the_order_written_whatever_clause_they_give if {
 	_row_tree_text("every ks as k", ["every es.zz is 1", "z is 1"], {"ks": ["a"], "es": [{"zz": 2}], "z": 2}, {}) == "item 1 of es: zz is 2; z is 2"
 }
@@ -648,10 +662,10 @@ test_a_for_row_on_a_subject_that_isnt_an_object_says_that_once_after_its_other_r
 
 test_a_root_of_a_for_row_that_names_an_item_counts_toward_the_items_shown if {
 	named := ergo._m_root_in("item 1 of t: item 1 of c", "not_an_object", "item 1 of t: item 1 of c is 1, which isn't an object", 0)
-	ergo._for_root_item(named) == object.union(named, {"kind": "item"})
+	ergo._for_root_item(named, set()) == object.union(named, {"kind": "item"})
 	plain := ergo._m_root_in("$params.z", "absent", "$params.z is missing", 0)
-	ergo._for_root_item(plain) == plain
-	shown := ergo._m_clauses_text(ergo._m_clauses_shown([ergo._for_root_item(ergo._m_root_in(n, "not_an_object", concat("", [n, " is 1, which isn't an object"]), 0)) | some n in ["item 1 of t: item 1 of c", "item 1 of t: item 2 of c", "item 2 of t: item 1 of c", "item 2 of t: item 2 of c"]]))
+	ergo._for_root_item(plain, set()) == plain
+	shown := ergo._m_clauses_text(ergo._m_clauses_shown([ergo._for_root_item(ergo._m_root_in(n, "not_an_object", concat("", [n, " is 1, which isn't an object"]), 0), set()) | some n in ["item 1 of t: item 1 of c", "item 1 of t: item 2 of c", "item 2 of t: item 1 of c", "item 2 of t: item 2 of c"]]))
 	shown == "item 1 of t: item 1 of c is 1, which isn't an object; item 1 of t: item 2 of c is 1, which isn't an object; item 2 of t: item 1 of c is 1, which isn't an object; and 1 more"
 }
 
@@ -729,6 +743,11 @@ test_a_row_on_the_tree_says_the_trees_message if {
 	ergo._m_aliased(said.message) == "z is 5; item 1 of xs: x.v is 1; item 2 of xs: x.v is 3"
 	said.cause == "value"
 	not "ergo/for_raw" in object.keys(said)
+}
+
+test_an_item_of_a_for_row_says_nothing_under_a_sentence_whose_count_root_another_sentence_also_says if {
+	said := _tree_said("every xs as x", ["count of zw whose k is at least zr is at most x.n", "count of zw whose k is at least zr is 1"], {"xs": [{"n": 2}, {"n": 3}], "zw": [{"k": 1}, {"k": 2}]}, {}, "absent")
+	[l.m | some it in said["ergo/for_texts"].items; some l in it.lines] == ["", "", "", ""]
 }
 
 test_a_row_whose_sentence_reads_a_list_outside_its_item_keeps_the_text_the_tree_cant_say_yet if {
@@ -900,10 +919,21 @@ _row_message(line, sentences, subj, params) := ergo._m_aliased(said.message) if 
 
 test_a_root_that_hides_some_items_it_cant_decide_does_not_say_the_hidden_ones_under_each_item if {
 	subj := {"xs": [{"n": 5}, {"n": 6}], "zw": [{"k": 1}, {"k": 2}, {"k": 3}, {"k": 4}]}
-	_row_message("every xs as x", ["count of zw whose k is at least zr is at most x.n"], subj, {}) == "item 1 of zw: zr is missing; item 2 of zw: zr is missing; item 3 of zw: zr is missing; and 1 more; and 6 more"
+	_row_message("every xs as x", ["count of zw whose k is at least zr is at most x.n"], subj, {}) == "item 1 of zw: zr is missing; item 2 of zw: zr is missing; item 3 of zw: zr is missing; and 1 more"
 }
 
 test_an_item_of_the_line_with_a_problem_of_its_own_beside_a_root_is_still_counted if {
 	subj := {"xs": [{"n": 5}, {"n": null}], "zw": [{"k": "a"}, {}]}
 	_row_message("every xs as x", ["count of zw whose k is $params.v is at most x.n"], subj, {"v": 1}) == "item 1 of zw: k is \"a\", which isn't a number; item 2 of zw: k is missing; and 2 more"
+}
+
+test_an_item_of_the_line_that_reads_null_beside_a_root_of_one_item_and_another_sentence_is_still_counted if {
+	subj := {"xs": [{"n": 3}, {"n": null}], "zw": [{"k": "a"}]}
+	_row_message("every xs as x", ["count of zw whose k is $params.v is at most x.n", "count of zw whose k is at least zr is 1"], subj, {"v": 1}) == "item 1 of zw: zr is missing; item 1 of zw: k is \"a\", which isn't a number; and 1 more"
+}
+
+test_an_item_of_the_line_whose_own_read_is_the_wrong_type_beside_a_root_is_said_and_the_roots_items_are_not if {
+	line := ["count of zw whose k is $params.v is at most x.n"]
+	_row_message("every xs as x", line, {"xs": [{"n": 5}, {}], "zw": [{"k": "a"}, {}]}, {"v": 1}) == "item 1 of zw: k is \"a\", which isn't a number; item 2 of zw: k is missing"
+	_row_message("every xs as x", line, {"xs": [{"n": 5}, {"n": "s"}], "zw": [{"k": "a"}, {}]}, {"v": 1}) == "item 1 of zw: k is \"a\", which isn't a number; item 2 of zw: k is missing; item 2 of xs: x.n is \"s\", which isn't a number"
 }

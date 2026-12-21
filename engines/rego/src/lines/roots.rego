@@ -288,7 +288,7 @@ _m_root_said_all(subj, c) := [[st, m] |
 
 _m_for_root_text(subj, c, p, st) := f.msg if {
 	f := _tally_root_fault(subj, c, p)
-} else := _message({"op": "compare", "left": _undecided_root(subj, c, p), "cmp": "gte", "right": {"literal": 0}}, subj, st) if {
+} else := _message(_m_undecided_check(subj, c, p), subj, st) if {
 	_undecided_root(subj, c, p)
 } else := _m_isnt(_root_written_label(p), _root_keyed_value(subj, p), k) if k := _root_kind(subj, c, p)
 
@@ -299,6 +299,8 @@ else := _m_isnt(_root_label(p), v, _text_items_kind) if {
 }
 
 else := _message({"op": "present", "path": _as_subject_part(p)}, subj, st)
+
+_m_undecided_check(subj, c, p) := {"op": "compare", "left": _undecided_root(subj, c, p), "cmp": "gte", "right": {"literal": 0}}
 
 _root_reads(c) := {x |
 	walk(c, [_, x])
