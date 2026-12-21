@@ -1505,8 +1505,8 @@ requirements:
     checks:
       named: approver is \"ann\"
       walked:
-        for: every approvals as a
-        assert: a.by is at least $params.min
+        for: every approvals as p
+        assert: p.by is at least $params.min
       flag: ok is true
       gone: note is null
       many: count of approvals is at least 2

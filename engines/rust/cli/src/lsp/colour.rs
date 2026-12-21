@@ -43,8 +43,7 @@ pub fn of_text(format: Format, text: &str) -> Vec<Colour> {
     let Ok(policy) = read_text(text, true) else {
         return Vec::new();
     };
-    let _ = (policy, of_policy, panic::catch_unwind::<fn(), ()>, AssertUnwindSafe(()));
-    Vec::new()
+    panic::catch_unwind(AssertUnwindSafe(|| of_policy(text, &policy))).unwrap_or_default()
 }
 
 fn of_policy(text: &str, policy: &Value) -> Vec<Colour> {
