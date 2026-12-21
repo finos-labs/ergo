@@ -133,14 +133,26 @@ fn a_path_in_a_check_offers_named_where_a_lookup_can_follow_it() {
 }
 
 #[test]
-fn a_lookup_item_of_a_for_line_and_a_condition_of_a_from_line_offer_named_but_a_walk_does_not() {
+fn a_walk_item_and_a_lookup_item_of_a_for_line_offer_named_and_a_condition_of_a_from_line_too() {
     assert_eq!(words(LineKind::For, "$params.limits "), ["named"]);
     assert_eq!(words(LineKind::For, "every xs as x, x.refs "), ["named"]);
-    assert!(!has(&words(LineKind::For, "every xs "), &["named"]));
-    assert!(!has(
-        &words(LineKind::For, "every xs as x, some x.refs "),
-        &["named"]
-    ));
+    for head in [
+        "every xs ",
+        "some xs ",
+        "every pull_requests ",
+        "some approvers ",
+        "every $input.artifact.developers ",
+        "every xs as x, every x.refs ",
+        "every xs as x, some x.refs ",
+    ] {
+        assert_eq!(
+            words(LineKind::For, head),
+            ["as", "named", "that", "whose"],
+            "{head}"
+        );
+        let full = format!("{head}named by zz as r");
+        assert!(ergo_policy_sentences::parse_for(&full).is_ok(), "{full}");
+    }
     assert!(has(
         &words(LineKind::From, "lockfile whose status "),
         &["named"]
