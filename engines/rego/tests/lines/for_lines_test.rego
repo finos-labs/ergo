@@ -416,6 +416,22 @@ test_the_first_alias_of_the_wrong_type_on_the_right_of_a_count_whose_is_said_for
 	[[x.fl, x.ms] | some x in ergo._for_second_roots(check, subj)] == [["absent", ["item 1 of ys: y.rv is missing"]]] with input as {"ergo/names": names}
 }
 
+test_the_first_alias_read_with_the_items_own_key_in_a_whose_is_read_for_each_first_item_even_when_the_second_is_empty if {
+	every a in ["count of x.tests whose v equals y.m named by key is 0", "every x.tests whose v equals y.m named by key, if any, exists"] {
+		check := ergo._s_written_check({"for": "every ys as y, every y.xs, if any, as x", "assert": a})
+		every c in [
+			[{"xs": []}, [["absent", ["item 1 of ys: y.m is missing"]]]],
+			[{"xs": [], "m": null}, [["null", ["item 1 of ys: y.m is null"]]]],
+			[{"xs": [], "m": "s"}, [["unusable", [`item 1 of ys: y.m is "s", which isn't an object`]]]],
+			[{"xs": [], "m": {"a": 1}}, []],
+		] {
+			subj := {"ys": [c[0]]}
+			names := {"ergo/subject": subj, "$at": {"names": {}}}
+			[[x.fl, x.ms] | some x in ergo._for_second_roots(check, subj)] == c[1] with input as {"ergo/names": names}
+		}
+	}
+}
+
 test_a_sentence_that_reads_the_first_alias_still_says_the_missing_second_list_for_each_item_beside_the_key_of_the_second_lines_whose if {
 	line := "every xs as x, every es whose zz is m named by x as e"
 	every c in [
