@@ -827,8 +827,9 @@ _m_undecided_said(subj, c, e, flaw, roots, paths) := _m_keyed_said_item(c, e, o,
 	not cause in _tally_decided_causes
 } else := []
 
-_m_focus_record(state, led, ps) := [state, led.text, object.union(_m_parts_src(ps), _m_pieces_src(led))] if {
-	object.union(_m_parts_src(ps), _m_pieces_src(led)) != {}
+_m_focus_record(state, led, ps) := [state, led.text, src] if {
+	src := object.union(_m_parts_src(ps), _m_pieces_src(led))
+	src != {}
 } else := [state, led.text]
 
 _m_parts_src(ps) := {"ergo/parts": ps} if count(ps) > 1

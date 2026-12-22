@@ -573,11 +573,12 @@ _tally_record_texts(c, subj, cause, said) := {t |
 	cut := _tally_cut(said)
 	mc := object.union(_m_with_sides(_m_walked(c, subj)), {"ergo/row": true})
 	some side in _m_tally_parts(mc)
+	roots := _dotted_roots([side[_basic_form(side)]])
 	rs := _m_tally_records(subj, side, cause)
 	some r0 in rs
 	count(r0) == 3
 	not _tally_root_said(r0, rs)
-	t := _tally_covered_text(r0, _tally_unrooted(r0, texts, _dotted_roots([side[_basic_form(side)]])), texts, cut)
+	t := _tally_covered_text(r0, _tally_unrooted(r0, texts, roots), texts, cut)
 }
 
 _tally_covered_text(r0, r, texts, _) := _m_aliased(r0[1]) if {
