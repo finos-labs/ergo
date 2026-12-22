@@ -695,6 +695,25 @@ test_a_walked_count_or_sum_whose_that_reads_the_line_alias_leaves_a_null_along_i
 	}
 }
 
+test_a_walked_count_or_sum_whose_that_reads_the_line_alias_lets_an_exists_in_the_that_leave_an_item_out_of_a_list_with_a_whose if {
+	every row in [
+		["count of k that exists and that is x.n of zv whose v exists is 1", [{"v": 1}, {"k": 1, "v": 1}]],
+		["count of k that exists and that is x.n of zv whose v is 1 is 1", [{"v": 1}, {"k": 1, "v": 1}]],
+		["count of k that is x.n and that exists of zv whose v exists is 1", [{"k": null, "v": 1}, {"k": 1, "v": 1}]],
+		["sum of k that exists and that is x.n of zv whose v exists is 1", [{"v": 1}, {"k": 1, "v": 1}]],
+		["count of k.j that exists and that is x.n of zv whose v exists is 1", [{"v": 1}, {"k": null, "v": 1}, {"k": {"j": 1}, "v": 1}]],
+	] {
+		[sentence, zv] := row
+		every xs in [[], [{"n": 1}]] {
+			subj := {"xs": xs, "zv": zv}
+			names := {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+			check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": sentence})
+			ergo._walk_root_flaw(check, subj) == "" with input as names
+			ergo._walk_root_msgs(check, subj) == [] with input as names
+		}
+	}
+}
+
 test_a_walked_count_whose_that_reads_the_line_alias_after_an_earlier_alias_says_up_front_only_the_earlier_alias_key_it_cant_read if {
 	every row in [
 		["count of zw.k that is in y.m named by x is at most 5", {"y": {"m": 3}}, {}, "", []],

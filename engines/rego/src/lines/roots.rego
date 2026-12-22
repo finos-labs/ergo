@@ -222,7 +222,7 @@ _walked_tally_items(y, w) := [] if _tally_reads_alias(y)
 
 else := w.items if object.get(y, "whose", []) == []
 
-else := [e | some e in w.items; _walk_marked(e.v)] if {
+else := [e | some e in w.items; _walk_marked(e.v); not _exists_leaves_out(y, e)] if {
 	_whose_reads_unbound(y)
 	is_object(y.kept)
 }

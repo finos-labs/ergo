@@ -1090,7 +1090,11 @@ fn asks_for_focus(check: &Check) -> bool {
 }
 
 pub(super) fn leaves_out(check: &Check, cause: Cause) -> bool {
-    cause == Cause::Value && matches!(check, Check::Present(present) if !present.missing)
+    cause == Cause::Value && can_leave_out(check)
+}
+
+pub(super) fn can_leave_out(check: &Check) -> bool {
+    matches!(check, Check::Present(present) if !present.missing)
 }
 
 pub(super) fn lost_verdict(item: &WalkItem, at: &Ctx) -> Verdict {

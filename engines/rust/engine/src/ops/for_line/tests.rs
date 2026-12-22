@@ -7108,6 +7108,19 @@ fn an_exists_in_a_that_that_reads_the_line_alias_leaves_a_field_that_cant_be_rea
 }
 
 #[test]
+fn a_sum_of_a_field_whose_list_has_a_whose_that_reads_the_line_alias_reads_no_item_before_any_item()
+{
+    for that in ["that exists", "that is 1", "that does not exist"] {
+        let sentence = format!("sum of k {that} of zv whose v is x.n is at most 5");
+        assert_eq!(
+            root_faults_before_any_item(&sentence, json!({"xs": [], "zv": [{"v": 5}]})),
+            vec![],
+            "{sentence}"
+        );
+    }
+}
+
+#[test]
 fn a_missing_field_or_a_null_at_its_end_is_left_to_a_that_that_reads_the_line_alias() {
     for kind in ["count", "sum"] {
         let sentence = format!("{kind} of zv.k.j that is x.n is at least 0");
@@ -8668,5 +8681,44 @@ fn a_lookup_row_that_says_a_sentence_reading_no_alias_sorts_all_its_inputs_by_na
             },
         );
         assert_eq!(names, ["c.y", "$params.k", lookup], "{line}");
+    }
+}
+
+#[test]
+fn an_exists_in_a_that_that_reads_the_line_alias_leaves_an_item_out_before_any_item_of_a_list_with_a_whose()
+ {
+    for (sentence, zv) in [
+        (
+            "count of k that exists and that is x.n of zv whose v exists is 1",
+            json!([{"v": 1}, {"k": 1, "v": 1}]),
+        ),
+        (
+            "count of k that exists and that is x.n of zv whose v is 1 is 1",
+            json!([{"v": 1}, {"k": 1, "v": 1}]),
+        ),
+        (
+            "count of k that is x.n and that exists of zv whose v exists is 1",
+            json!([{"k": null, "v": 1}, {"k": 1, "v": 1}]),
+        ),
+        (
+            "sum of k that exists and that is x.n of zv whose v exists is 1",
+            json!([{"v": 1}, {"k": 1, "v": 1}]),
+        ),
+        (
+            "count of k.j that exists and that is x.n of zv whose v exists is 1",
+            json!([{"v": 1}, {"k": null, "v": 1}, {"k": {"j": 1}, "v": 1}]),
+        ),
+    ] {
+        for xs in [json!([]), json!([{"n": 1}])] {
+            assert_eq!(
+                undecided_before_any_item(
+                    "every xs, if any, as x",
+                    sentence,
+                    json!({"xs": xs, "zv": zv})
+                ),
+                vec![],
+                "{sentence} {zv} {xs}"
+            );
+        }
     }
 }
