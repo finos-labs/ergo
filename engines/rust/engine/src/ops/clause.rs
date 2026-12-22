@@ -30,6 +30,9 @@ pub struct Clause {
     pub said: Vec<Clause>,
     pub group: usize,
     pub last_of_cause: bool,
+    /// Whether the clause comes after the other roots of its group, as the
+    /// items a count can't decide do, whatever its cause.
+    pub after_roots: bool,
     pub said_first: bool,
     pub owners: Vec<Owner>,
 }
@@ -43,6 +46,7 @@ impl PartialEq for Clause {
             && self.said == other.said
             && self.group == other.group
             && self.last_of_cause == other.last_of_cause
+            && self.after_roots == other.after_roots
             && self.said_first == other.said_first
     }
 }
@@ -58,6 +62,7 @@ impl Clause {
             said: Vec::new(),
             group: 0,
             last_of_cause: false,
+            after_roots: false,
             said_first: false,
             owners: Vec::new(),
         }
@@ -129,6 +134,14 @@ impl Clause {
         }
     }
 
+    /// The same clause, said after the other roots of its group.
+    pub fn after_the_roots(self) -> Clause {
+        Clause {
+            after_roots: true,
+            ..self
+        }
+    }
+
     pub fn said_first(self) -> Clause {
         Clause {
             said_first: true,
@@ -160,7 +173,12 @@ pub fn ordered(clauses: &[Clause]) -> Vec<Clause> {
     once.sort_by(|a, b| {
         (a.group, rank(a)).cmp(&(b.group, rank(b))).then_with(|| {
             if a.kind == Kind::Root && b.kind == Kind::Root {
-                (a.cause, a.last_of_cause, &a.name).cmp(&(b.cause, b.last_of_cause, &b.name))
+                (a.after_roots, a.cause, a.last_of_cause, &a.name).cmp(&(
+                    b.after_roots,
+                    b.cause,
+                    b.last_of_cause,
+                    &b.name,
+                ))
             } else {
                 std::cmp::Ordering::Equal
             }
@@ -201,6 +219,7 @@ pub fn shown_of_ordered(once: Vec<Clause>) -> Vec<Clause> {
         said: Vec::new(),
         group: 0,
         last_of_cause: false,
+        after_roots: false,
         said_first: false,
         owners: Vec::new(),
     });
@@ -483,7 +502,7 @@ pub fn to_value(clauses: &[Clause]) -> Value {
                     Kind::Item => ("item", 0),
                     Kind::More(count) => ("more", count),
                 };
-                json!({
+                let mut value = json!({
                     "kind": kind,
                     "count": count,
                     "name": clause.name,
@@ -497,7 +516,11 @@ pub fn to_value(clauses: &[Clause]) -> Value {
                         Owner::Item => json!("item"),
                         Owner::List => json!("list"),
                     }).collect::<Vec<_>>(),
-                })
+                });
+                if clause.after_roots {
+                    value["after_roots"] = json!(true);
+                }
+                value
             })
             .collect(),
     )
@@ -526,6 +549,10 @@ pub fn of_value(value: &Value) -> Option<Vec<Clause>> {
                 said: of_value(clause.get("said")?)?,
                 group: number(clause, "group")?,
                 last_of_cause: false,
+                after_roots: clause
+                    .get("after_roots")
+                    .and_then(Value::as_bool)
+                    .unwrap_or(false),
                 said_first: clause
                     .get("said_first")
                     .and_then(Value::as_bool)

@@ -6000,7 +6000,7 @@ const UNDECIDED_COUNTS: [(&str, &str, &str); 7] = [
     (
         "count of zw whose k is at least $params.min is at most x.n",
         "unusable",
-        "item 2 of zw: k is \"z\", which isn't a number; $params.min is missing",
+        "$params.min is missing; item 2 of zw: k is \"z\", which isn't a number",
     ),
     (
         "count of zw whose k is 1 is at most x.n",
