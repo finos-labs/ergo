@@ -2132,7 +2132,7 @@ fn contains_of_ignoring_case_fails_as_unusable_first_on_values_that_are_empty_or
 }
 
 #[test]
-fn a_pattern_as_deep_as_go_reads_it_is_built_though_flags_wrap_its_pieces() {
+fn a_pattern_as_deep_as_the_rust_engine_reads_it_is_built_though_flags_wrap_its_pieces() {
     for pattern in [
         format!("{}a{}", "(?i:".repeat(999), ")".repeat(999)),
         format!("{}ab{}", "(?i:".repeat(998), ")".repeat(998)),

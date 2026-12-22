@@ -336,7 +336,7 @@ fn three_hundred_thousand_groups_in_a_row_are_read_within_five_seconds() {
 }
 
 #[test]
-fn a_pattern_nested_999_groups_deep_is_read_and_1000_deep_is_not_as_go_reads_it() {
+fn a_pattern_nested_999_groups_deep_is_read_and_1000_deep_is_not() {
     let nested = |depth: usize| format!("{}a{}", "(?:".repeat(depth), ")".repeat(depth));
     assert!(rust_pattern(&nested(999)).is_some());
     assert_eq!(rust_pattern(&nested(1000)), None);
@@ -365,7 +365,7 @@ fn a_pattern_nested_999_levels_deep_is_read_though_flags_wrap_its_pieces() {
 }
 
 #[test]
-fn a_pattern_nested_1000_levels_deep_is_not_read() {
+fn flag_groups_1000_levels_deep_as_the_rust_engine_counts_them_are_not_read() {
     for pattern in [
         written_nested("(?i:", 1000, "a"),
         written_nested("(?i:", 998, "[ab]"),
