@@ -3,9 +3,6 @@ package spec_test
 import data.ergo
 
 known_differences := {
-	"for / a count of or a sum of over a list read from outside the item, whose whose or that reads a root it can't read, in a sentence under a for line that reads the line's alias, says the root before the items it can't decide / the root is missing and an item can't be used, so the root comes first though the item's cause is worse",
-	"for / a count of or a sum of over a list read from outside the item, whose whose or that reads a root it can't read, in a sentence under a for line that reads the line's alias, says the root before the items it can't decide / the root and an item both can't be used, so the root comes first whatever its name",
-	"for / a count of or a sum of over a list read from outside the item, whose whose or that reads a null $params root, in a sentence under a for line that reads the line's alias, says the root before the items it can't decide / the root is null and an item can't be used, so the root comes first though the item's cause is worse",
 	"any_of / any_of with a ref to a param of the wrong type / fails the row as unusable even when another option passes",
 	"derived / a count over a list reached through a list, whose whose compares the item's value with a root read through a key the item holds, puts in each item entry the field the whose read inside the item / the root is missing and the items have the key but their own value is missing or null",
 	"derived / a count over a list reached through a list, whose whose compares the item's value with a root read through a key the item holds, puts in each item entry the field the whose read inside the item / the root is null and the items have the key but their own value is missing or null",

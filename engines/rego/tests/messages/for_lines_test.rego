@@ -595,8 +595,6 @@ test_a_count_says_the_items_its_whose_cant_decide_after_the_roots_the_whose_read
 	zw := `item 1 of zw: k is "y", which isn't a number`
 	_row_tree_text("every xs as x", count_line, subj, {}) == concat("; ", ["$params.v is missing", zw])
 	_row_tree_text("every xs as x", count_line, subj, {"v": null}) == concat("; ", ["$params.v is null", zw])
-	aw := ["count of $params.aw whose k is at least $params.v is at most x.n"]
-	_row_tree_text("every xs as x", aw, subj, {"aw": [{"k": "y"}], "v": "s"}) == `$params.v is "s", which isn't a number; item 1 of $params.aw: k is "y", which isn't a number`
 }
 
 test_an_item_a_count_root_holds_is_said_after_the_roots if {
