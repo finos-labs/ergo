@@ -112,6 +112,8 @@ known_differences := {
 	"for / a part that holds a list is walked by a whose in `count of m.ys whose v is in pl.z is 0` / the part holds an empty list and the list has an item",
 	"for / a part that holds a list is walked in the whose of a for line and in a whose under it / an empty part fails as value",
 	"for / a walk through a for line's alias leaves a root after the phrase to the assertion, and each item keeps its own cause and the items of its list / an item whose list holds five items without v",
+	"for / an earlier line's alias read with the item's own key in the whose of the second for line is read with that line's item, so it passes when the alias's field is an object / passes when the item of xs has the v that its own key names in m",
+	"for / an earlier line's alias read with the item's own key in the whose of the second for line is read with that line's item, so it passes when the alias's field is an object / passes when the item of ys has m and its xs is empty with if any",
 	"for / the roots of the line's own whose come before the roots of its sentences, whatever their causes / $params.min is missing and says first, though $params.a has the worse cause",
 	"members / count of member of a root that isn't an object, or that a key from outside the item names, on a for line over an empty list / fails on the root before any item, with or without if any, and says the empty list after it only without if any",
 	"members / every member of on a for line whose whose reads a named by key from $params that isn't text, beside a member that fails on its own field / says the key once, before any member, and then the member that has its own problem",

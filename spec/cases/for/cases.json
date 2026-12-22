@@ -127753,6 +127753,48 @@
     ]
   },
   {
+    "description": "an earlier line's alias read with the item's own key in the whose of the second for line is read with that line's item, so it passes when the alias's field is an object",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "ts", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"w": {"for": "every ys as y, every y.xs whose v equals y.m named by key, if any, as x", "assert": "x.v exists"}}}}},
+    "cases": [
+      {
+        "description": "passes when the item of ys has m and its xs is empty with if any",
+        "rules": ["for.pass", "for.if_any", "sentence.resolve.clause"],
+        "input": {"ts": [{"id": "t1", "ys": [{"m": {"a": 1}, "xs": []}]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "w",
+            "inputs": [
+              {"locations": [], "name": "y.xs[]", "value": []},
+              {"locations": ["/ts/0/ys/0"], "name": "ys[]", "value": [{"m": {"a": 1}, "xs": []}]}
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {"id": "t1", "type": "t"}
+          }
+        ]
+      },
+      {
+        "description": "passes when the item of xs has the v that its own key names in m",
+        "rules": ["for.pass", "sentence.resolve.clause"],
+        "input": {"ts": [{"id": "t1", "ys": [{"m": {"a": 1}, "xs": [{"key": "a", "v": 1}]}]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "w",
+            "inputs": [
+              {"locations": ["/ts/0/ys/0/xs/0"], "name": "y.xs[]", "value": [{"key": "a", "v": 1}]},
+              {"locations": ["/ts/0/ys/0"], "name": "ys[]", "value": [{"m": {"a": 1}, "xs": [{"key": "a", "v": 1}]}]}
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {"id": "t1", "type": "t"}
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a count's whose that reads a root before a named by key the counted item holds reads that root once, before any item, in a sentence under a for line",
     "policy": {
       "ergo_spec": "{{spec}}",
