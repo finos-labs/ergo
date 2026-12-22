@@ -127795,6 +127795,48 @@
     ]
   },
   {
+    "description": "an earlier line's alias read with a key read through that alias, in a sentence under a second for line whose list is empty with if any, is not read for an item of the first list that isn't an object, so the check passes",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "ts", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"w": {"for": "every ys as y, every xs, if any, as x", "assert": "count of x.tests whose v equals y.m named by y.k is 0"}}}}},
+    "cases": [
+      {
+        "description": "passes when the item of ys is a number",
+        "rules": ["for.pass", "for.if_any", "for.roots.earlier_alias"],
+        "input": {"ts": [{"id": "t1", "xs": [], "ys": [5]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "w",
+            "inputs": [
+              {"locations": [], "name": "xs[]", "value": []},
+              {"locations": ["/ts/0/ys/0"], "name": "ys[]", "value": [5]}
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {"id": "t1", "type": "t"}
+          }
+        ]
+      },
+      {
+        "description": "passes when the item of ys is null",
+        "rules": ["for.pass", "for.if_any", "for.roots.earlier_alias"],
+        "input": {"ts": [{"id": "t1", "xs": [], "ys": [null]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "w",
+            "inputs": [
+              {"locations": [], "name": "xs[]", "value": []},
+              {"locations": ["/ts/0/ys/0"], "name": "ys[]", "value": [null]}
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {"id": "t1", "type": "t"}
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a count's whose that reads a root before a named by key the counted item holds reads that root once, before any item, in a sentence under a for line",
     "policy": {
       "ergo_spec": "{{spec}}",
