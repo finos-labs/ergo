@@ -2142,3 +2142,21 @@ fn a_pattern_as_deep_as_the_regex_crate_reads_it_is_built_though_flags_wrap_its_
         assert!(built.is_match("AB"));
     }
 }
+
+#[test]
+fn a_class_of_many_characters_repeated_as_often_as_a_repeat_allows_is_built() {
+    for pattern in [
+        "\\pL{250}",
+        "\\pL{1000}",
+        "[\\pL\\pN]{1000}",
+        "(?i)(?:\\pL|\\pN){1000}",
+    ] {
+        let built = compiled(&json!(pattern)).expect(pattern);
+        assert!(!built.is_match("a"), "{pattern}");
+    }
+}
+
+#[test]
+fn a_pattern_too_large_to_build_is_not_built() {
+    assert!(compiled(&json!("\\pL{1000}\\pN{1000}\\pL{1000}\\pN{1000}")).is_none());
+}
