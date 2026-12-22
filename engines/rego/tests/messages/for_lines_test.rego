@@ -589,6 +589,21 @@ test_a_count_whose_root_cant_be_read_says_its_items_once_and_no_item_of_the_line
 	_row_tree_text(line, count_line, {"xs": [{"n": 6}, "s; t"], "zw": [{"k": 1}, {"k": {"a": 1}}]}, {}) == `item 1 of zw: zr is missing; item 2 of zw: zr is missing; item 2 of xs is "s; t", which isn't an object`
 }
 
+test_a_count_says_the_items_its_whose_cant_decide_after_the_roots_the_whose_reads if {
+	subj := {"xs": [{"n": 5}, {"n": 6}], "zw": [{"k": "y"}, {"k": 2}]}
+	count_line := ["count of zw whose k is at least $params.v is at most x.n"]
+	zw := `item 1 of zw: k is "y", which isn't a number`
+	_row_tree_text("every xs as x", count_line, subj, {}) == concat("; ", ["$params.v is missing", zw])
+	_row_tree_text("every xs as x", count_line, subj, {"v": null}) == concat("; ", ["$params.v is null", zw])
+	aw := ["count of $params.aw whose k is at least $params.v is at most x.n"]
+	_row_tree_text("every xs as x", aw, subj, {"aw": [{"k": "y"}], "v": "s"}) == `$params.v is "s", which isn't a number; item 1 of $params.aw: k is "y", which isn't a number`
+}
+
+test_an_item_a_count_root_holds_is_said_after_the_roots if {
+	held := ergo._m_root_in("item 1 of zw: k", "unusable", `item 1 of zw: k is "y", which isn't a number`, 2)
+	ergo._for_root_item(held, {held.text}).kind == "list"
+}
+
 test_a_sentence_that_reads_no_alias_doesnt_say_again_the_items_a_count_root_says if {
 	sentences := ["count of zw whose k is at least zr is at most x.n", "count of zw whose k is at least zr is 1"]
 	_row_tree_text("every xs as x", sentences, {"xs": [{"n": 2}, {"n": 3}], "zw": [{"k": 1}, {"k": 2}]}, {}) == "item 1 of zw: zr is missing; item 2 of zw: zr is missing"
