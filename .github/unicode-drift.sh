@@ -12,6 +12,7 @@ die() {
   exit 2
 }
 
+command -v jq > /dev/null || die "jq is not installed"
 [ -f "$rego" ] || die "no $rego, run .github/build-ergo.sh first"
 spec=$(sed -n 's/^_spec := "\(.*\)"$/\1/p' "$root/engines/rego/src/shared/basics.rego")
 [ -n "$spec" ] || die "can't read the spec version from engines/rego/src/shared/basics.rego"
