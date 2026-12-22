@@ -238,10 +238,10 @@ test_a_member_nests_under_the_items_of_the_lists_before_it_like_an_item if {
 
 test_a_tally_entry_keeps_a_member_name_whole_when_its_key_holds_a_colon if {
 	e := {"kind": "item", "name": `member "a: b" of statuses`, "cause": "unusable", "inputs": [], "locations": ["~~/statuses/a: b"], "message": `member "a: b" of statuses is "x", which isn't a number`}
-	x := ergo._tally_leveled(e, ["statuses", {"member": "a: b"}], {"trail": []}, "/things/0")
+	x := ergo._tally_leveled(e, ["statuses", {"member": "a: b"}], set(), {"trail": []}, "/things/0")
 	[x.name, x.message] == [`member "a: b" of statuses`, `member "a: b" of statuses is "x", which isn't a number`]
 	not x["ergo/levels"]
-	y := ergo._tally_leveled(object.union(e, {"name": `member "a; b: c" of statuses`, "message": "kind is missing"}), ["statuses", {"member": "a; b: c"}], {"trail": []}, "/things/0")
+	y := ergo._tally_leveled(object.union(e, {"name": `member "a; b: c" of statuses`, "message": "kind is missing"}), ["statuses", {"member": "a; b: c"}], set(), {"trail": []}, "/things/0")
 	[y.name, y.message] == [`member "a; b: c" of statuses`, "kind is missing"]
 }
 
@@ -345,8 +345,24 @@ test_the_lists_on_either_side_of_contains_ignoring_case_are_named_as_its_inputs_
 }
 
 test_an_item_record_that_only_repeats_what_the_row_already_says_gives_no_entry if {
-	ergo._tally_unrooted(["null", "item 1 of xs: $input.m is null", {}], {"$input.m is null"}) == null
-	ergo._tally_unrooted(["focus absent", "item 1 of xs: $input.m is null; key is missing", {}], {"$input.m is null"}) == ["focus absent", "item 1 of xs: key is missing", {}]
+	item := {"item": {"i": ["xs", 0]}}
+	ergo._tally_unrooted(["null", "item 1 of xs: $input.m is null", item], {"$input.m is null"}, set()) == null
+	ergo._tally_unrooted(["null", "item 1 of xs: $input.m is null", item], {"$input.n is null"}, set()) == ["null", "item 1 of xs: $input.m is null", item]
+	led := object.union(item, {"ergo/lead": "item 1 of xs", "ergo/pieces": ["$input.m is null", "key is missing"]})
+	ergo._tally_unrooted(["focus absent", "item 1 of xs: $input.m is null; key is missing", led], {"$input.m is null"}, set()) == ["focus absent", "item 1 of xs: key is missing", led]
+	ergo._tally_unrooted(["focus absent", "item 1 of xs: $input.m is null; key is missing", led], {"$input.m is null", "key is missing"}, set()) == null
+}
+
+test_an_item_record_keeps_a_piece_whole_though_it_holds_a_semicolon if {
+	led := {"item": {"i": ["xs", 0]}, "ergo/lead": "item 1 of xs", "ergo/pieces": ["$input.m is null", `k is "a; b", which isn't a number`]}
+	ergo._tally_unrooted(["absent", `item 1 of xs: $input.m is null; k is "a; b", which isn't a number`, led], {"$input.m is null", "b\", which isn't a number"}, set()) == ["absent", `item 1 of xs: k is "a; b", which isn't a number`, led]
+}
+
+test_an_undecided_item_keeps_the_pieces_its_condition_says_apart if {
+	c := ergo._s_written_check("count of xs whose $params.m named by key is 1 is 0").left.whose[0]
+	led := ergo._m_undecided_led({}, c, {"i": ["xs", 1], "iv": {"v": 1}, "v": {"v": 1}, "r": []}, "absent", set()) with data.ergo_params as {"m": null}
+	led == {"text": "item 2 of xs: $params.m is null; key is missing", "lead": "item 2 of xs", "pieces": ["$params.m is null", "key is missing"]}
+	ergo._m_cond_pieces(c, {"v": 1}, "absent") == ["$params.m is null", "key is missing"] with data.ergo_params as {"m": null}
 }
 
 test_an_item_keeps_what_its_own_clause_says_after_a_semicolon_though_the_row_text_cut_there_says_it_too if {
@@ -608,4 +624,47 @@ _line_said(check, subj, cause) := object.union(line["ergo/said"], {"message": li
 
 test_an_item_of_a_sentence_whose_line_carries_no_clauses_takes_no_clauses if {
 	ergo._for_pair_said({"xs": ["k is missing"]}, 0) == {}
+}
+
+test_the_reads_a_count_item_cant_use_come_from_its_values_and_not_from_its_message if {
+	side := ergo._m_tally_parts(ergo._s_written_check("count of es whose v is at least w is 0"))[0]
+	ergo._tally_unfit_paths(side, {"v": "a, which isn't a number", "w": 1}) == {["v"]}
+	ergo._tally_unfit_paths(side, {"v": 1, "w": 2}) == set()
+	keyed := ergo._m_tally_parts(ergo._s_written_check("count of es whose v is m named by k is 0"))[0]
+	ergo._tally_unfit_paths(keyed, {"v": 1, "k": 3, "m": {}}) == {["k"]}
+	ergo._tally_unfit_paths(keyed, {"v": 1, "k": "a", "m": {}}) == set()
+	nested := ergo._m_tally_parts(ergo._s_written_check("count of es whose count of ys is 1 is 0"))[0]
+	ergo._tally_unfit_paths(nested, {"ys": 3}) == {["ys"]}
+	ergo._tally_unfit_paths(nested, {"ys": [1]}) == set()
+}
+
+test_a_count_item_marks_unusable_only_the_read_it_cant_use if {
+	ergo._tally_said_cause("unusable", [["v"], ["w"]], ["v"], {["v"]}) == "unusable"
+	ergo._tally_said_cause("unusable", [["v"], ["w"]], ["w"], {["v"]}) == "usable"
+	ergo._tally_said_cause("absent", [["v"], ["w"]], ["v"], {["v"]}) == "usable"
+	ergo._tally_said_cause("null", [["v"]], ["v"], set()) == "null"
+}
+
+test_an_item_that_only_repeats_a_root_the_row_says_leaves_the_assertion_message_to_the_root if {
+	check := ergo._s_written_check("count of xs whose $params.r does not end with f is 1")
+	subj := {"xs": [{}, {"f": "a"}]}
+	said := said_of([
+		ergo._m_clause("root", "$params.r", "null", "$params.r is null"),
+		ergo._m_clause("item", "item 1 of xs", "absent", "item 1 of xs: f is missing"),
+		ergo._m_clause("item", "item 2 of xs", "null", "item 2 of xs: $params.r is null"),
+	])
+	texts := ergo._tally_item_texts(check, subj, "absent", said) with data.ergo_params as {"r": null}
+	texts == {"item 1 of xs: f is missing", "item 2 of xs: $params.r is null"}
+	ergo._tally_rest_of(said, set(), texts) == "$params.r is null"
+}
+
+test_an_item_whose_entry_leaves_out_a_root_is_not_said_again_in_the_assertion_message if {
+	check := ergo._s_written_check("count of xs whose $params.m named by key is 1 is 0")
+	subj := {"xs": [{"v": 1}, {"v": 1}, {"v": 1}, {"v": 1}, {"v": 1}]}
+	said := said_of(array.concat(
+		[ergo._m_clause("root", "$params.m", "null", "$params.m is null")],
+		array.concat([ergo._m_clause("item", concat("", ["item ", n, " of xs"]), "absent", concat("", ["item ", n, " of xs: $params.m is null; key is missing"])) | some n in ["1", "2", "3"]], [ergo._m_clause_more(2)]),
+	))
+	texts := ergo._tally_item_texts(check, subj, "absent", said) with data.ergo_params as {"m": null}
+	ergo._tally_rest_of(said, set(), texts) == "$params.m is null"
 }

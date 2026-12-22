@@ -567,17 +567,27 @@ _tally_said_in(_, _, true)
 
 _tally_item_texts(c, subj, cause, said) := _tally_record_texts(c, subj, cause, said) | {f.clause.text | some f in _tally_keyed_found(c, subj, said)}
 
-_tally_record_texts(c, subj, cause, said) := {_m_aliased(r[1]) |
+_tally_record_texts(c, subj, cause, said) := {t |
 	is_object(c)
 	texts := _tally_said_texts(said)
 	cut := _tally_cut(said)
 	mc := object.union(_m_with_sides(_m_walked(c, subj)), {"ergo/row": true})
 	some side in _m_tally_parts(mc)
+	roots := _dotted_roots([side[_basic_form(side)]])
 	rs := _m_tally_records(subj, side, cause)
 	some r0 in rs
 	count(r0) == 3
 	not _tally_root_said(r0, rs)
-	r := _tally_unrooted(r0, texts)
+	t := _tally_covered_text(r0, _tally_unrooted(r0, texts, roots), texts, cut)
+}
+
+_tally_covered_text(r0, r, texts, _) := _m_aliased(r0[1]) if {
+	r == null
+	_tally_record_listed(r0[2])
+	_m_aliased(r0[1]) in texts
+}
+
+_tally_covered_text(r0, r, texts, cut) := _m_aliased(r0[1]) if {
 	r != null
 	_tally_record_listed(r[2])
 	_tally_said_in(_m_aliased(r[1]), texts, cut)
@@ -1557,7 +1567,7 @@ else := object.union(e, {"message": concat("; ", _once([y.message | some y in sa
 _tally_keyed_extra(c, subj, at, said, xs) := [x |
 	some f in _tally_keyed_found(c, subj, said)
 	not f.clause.name in {y.name | some y in xs}
-	x := _tally_leveled(_tally_item_entry(f.e, _tally_clause_cause(f.clause), f.clause.text, f.side, f.w, f.roots, subj), f.e.i, f.w, at)
+	x := _tally_leveled(_tally_item_entry(f.e, _tally_clause_cause(f.clause), f.clause.text, f.side, f.w, f.roots, subj), f.e.i, f.roots, f.w, at)
 ]
 
 _tally_keyed_found(c, subj, said) := [{"side": side, "w": w, "roots": roots, "e": e, "clause": clause} |
@@ -1599,37 +1609,40 @@ _tally_item_records(c, subj, cause, at, said) := [x |
 	some r0 in rs
 	count(r0) == 3
 	not _tally_root_said(r0, rs)
-	r := _tally_unrooted(r0, texts)
+	r := _tally_unrooted(r0, texts, roots)
 	r != null
 	_tally_said_in(_m_aliased(r[1]), texts, cut)
 	x := _tally_record_entry(r, side, w, roots, at, subj)
 ]
 
-_tally_unrooted(r, texts) := _tally_kept(r, lead, ps, [p | some p in ps; not p in texts]) if {
-	head := _m_lead_of(r[1])
-	head != ""
-	lead := concat("", [head, ": "])
-	startswith(r[1], lead)
-	ps := _m_top_split(substring(r[1], count(lead), -1), "; ")
+_tally_unrooted(r, texts, roots) := _tally_kept(r, r[2]["ergo/lead"], ps, [p | some p in ps; not p in texts]) if {
+	ps := r[2]["ergo/pieces"]
+} else := null if {
+	_tally_record_rest(r, roots) in texts
 } else := r
+
+_tally_record_rest(r, roots) := substring(r[1], count(lead), -1) if {
+	lead := concat("", [_m_item_name(_m_src_path(r[2]), roots), ": "])
+	startswith(r[1], lead)
+}
 
 _tally_kept(r, lead, ps, kept) := r if count(kept) == count(ps)
 
 else := null if kept == []
 
-else := [r[0], concat("", [lead, concat("; ", kept)]), r[2]]
+else := [r[0], concat("", [lead, ": ", concat("; ", kept)]), r[2]]
 
-_tally_record_entry([state, text, src], side, w, roots, at, subj) := _tally_leveled(_tally_item_entry(e, _m_src_cause(state), text, side, w, roots, subj), e.i, w, at) if {
+_tally_record_entry([state, text, src], side, w, roots, at, subj) := _tally_leveled(_tally_item_entry(e, _m_src_cause(state), text, side, w, roots, subj), e.i, roots, w, at) if {
 	e := src.item
 	_m_positions(e.i) != []
 }
 
-_tally_record_entry([state, text, src], _, w, roots, at, _) := _tally_leveled(object.union(_entry("item", _m_item_name(e.i, roots), _m_src_cause(state), [_tally_key_read(src, w)], [], text), {"value": e.iv, "locations": [_item_at(w, e)]}), e.i, w, at) if {
+_tally_record_entry([state, text, src], _, w, roots, at, _) := _tally_leveled(object.union(_entry("item", _m_item_name(e.i, roots), _m_src_cause(state), [_tally_key_read(src, w)], [], text), {"value": e.iv, "locations": [_item_at(w, e)]}), e.i, roots, w, at) if {
 	e := src.key
 	_m_positions(e.i) != []
 }
 
-_tally_record_entry([state, text, src], _, w, roots, at, _) := _tally_leveled(_entry("list", _m_item_name(x.path, roots), x.cause, [{"name": _input_name(x.path), "value": x.value, "locations": [x.at], "outcome": x.cause}], [], text), x.path, w, at) if {
+_tally_record_entry([state, text, src], _, w, roots, at, _) := _tally_leveled(_entry("list", _m_item_name(x.path, roots), x.cause, [{"name": _input_name(x.path), "value": x.value, "locations": [x.at], "outcome": x.cause}], [], text), x.path, roots, w, at) if {
 	x := src.fail
 	_m_positions(x.path) != []
 	_ = state
@@ -1638,17 +1651,17 @@ _tally_record_entry([state, text, src], _, w, roots, at, _) := _tally_leveled(_e
 _tally_key_read(src, w) := {"name": _input_name(array.concat(src.key.c, src.flaw.prefix)), "value": _key_list_value(src.flaw.value), "locations": [_item_read_at(w, src.key, array.concat(object.get(src.key, "r", []), src.flaw.prefix))], "outcome": _key_flaw_outcome(src.flaw, src.steps)}
 
 _tally_item_entry(e, cause, text, side, w, roots, subj) := object.union(
-	_entry("item", _m_item_name(e.i, roots), cause, _tally_item_reads(e, cause, side, w, text, subj), [], text),
+	_entry("item", _m_item_name(e.i, roots), cause, _tally_item_reads(e, cause, side, w, subj), [], text),
 	{"value": e.iv, "locations": [_item_at(w, e)]},
 )
 
-_tally_item_reads(e, cause, side, w, text, subj) := [{"name": _input_name(array.concat(e.c, ps[0])), "value": null, "locations": [_item_read_at(w, e, e.r)], "outcome": "not_an_object"}] if {
+_tally_item_reads(e, cause, side, w, subj) := [{"name": _input_name(array.concat(e.c, ps[0])), "value": null, "locations": [_item_read_at(w, e, e.r)], "outcome": "not_an_object"}] if {
 	e.r != []
 	not _read_state(e.iv, e.r) in {"absent", "unusable"}
 	not is_object(e.v)
 	ps := _once([p | some c in object.get(side, "whose", []); some x in _walk_sides_paths(c); is_array(x[0]); some p in _tally_item_paths(x[0]); p != []; every step in p { is_string(step) }])
 	ps != []
-	_ = [cause, text, subj]
+	_ = [cause, subj]
 } else := [{"name": _input_name(e.c), "value": _walk_value(e.v, e, w), "locations": [_item_read_at(w, e, e.r)], "outcome": _tally_read_outcome(e.iv, e.r, cause)}] if {
 	e.r != []
 } else := rs if {
@@ -1656,13 +1669,13 @@ _tally_item_reads(e, cause, side, w, text, subj) := [{"name": _input_name(array.
 	rs != []
 }
 
-else := [{"name": _input_name(array.concat(e.i, p)), "value": _tally_read_value(e.iv, p), "locations": [_item_read_at(w, e, p)], "outcome": _tally_path_outcome(side, e.iv, p, _tally_said_cause(cause, ps, p, text))} |
+else := [{"name": _input_name(array.concat(e.i, p)), "value": _tally_read_value(e.iv, p), "locations": [_item_read_at(w, e, p)], "outcome": _tally_path_outcome(side, e.iv, p, _tally_said_cause(cause, ps, p, unfit))} |
+	unfit := _tally_unfit_paths(side, e.iv)
 	some p in ps
 	not _tally_path_skipped(e, p, side)
 ] if {
 	ps := _once([p | some c in object.get(side, "whose", []); some x in _walk_sides_paths(c); is_array(x[0]); some p in _tally_item_paths(x[0])])
 	ps != []
-	_ = text
 } else := [{"name": _item_input_name(e.i), "value": e.iv, "locations": [_item_read_at(w, e, [])], "outcome": _tally_read_outcome(e.iv, [], cause)}]
 
 _keyed_item_reads(e, side, w, subj) := [r |
@@ -1750,25 +1763,45 @@ _tally_path_skipped(e, p, side) if {
 	_read_state(e.iv, r) in {"absent", "null", "not_an_object"}
 }
 
-_tally_said_cause(cause, ps, p, text) := cause if {
+_tally_said_cause(cause, ps, p, unfit) := cause if {
 	count(ps) == 1
-	_ = p
-	_ = text
+	_ = [p, unfit]
 }
 
 else := cause if {
 	cause == "unusable"
-	some c in _m_top_split(text, "; ")
-	some d in _m_top_split(c, ", and ")
-	_m_isnt_clause(d)
-	_m_clause_name(_m_after_lead(_m_lead_of(d), d)) == _input_name(p)
+	p in unfit
 } else := "usable"
+
+_tally_unfit_paths(side, item) := ({p |
+	some c in object.get(side, "whose", [])
+	some f in _m_fault(item, _m_walked(c, item))
+	p := f[0]
+	is_array(p)
+} | {_fk_names_read(seg) |
+	some c in object.get(side, "whose", [])
+	some x in _walk_sides_paths(c)
+	is_array(x[0])
+	some seg in x[0]
+	_item_key_step(seg)
+	v := _probe(item, _fk_names_read(seg))
+	v != _absent
+	v != null
+	not is_string(v)
+}) | {p |
+	some c in object.get(side, "whose", [])
+	some t in _m_tally_sides(c)
+	p := t[_basic_form(t)]
+	v := _value_at(item, p)
+	v != null
+	not _m_tally_fits(t, v)
+}
 
 _tally_value_outcome("unusable") := "unusable"
 
 _tally_value_outcome(cause) := "usable" if cause != "unusable"
 
-_tally_leveled(e, path, w, at) := object.union(e, object.union(
+_tally_leveled(e, path, roots, w, at) := object.union(e, object.union(
 	{
 		"name": names[count(names) - 1],
 		"message": _tally_level_text(e.message, names),
@@ -1777,7 +1810,7 @@ _tally_leveled(e, path, w, at) := object.union(e, object.union(
 	_levels_key([_tally_level(path, idx[j], names[j], w, at) | some j, _ in array.slice(names, 0, count(names) - 1)]),
 )) if {
 	e.kind == "list"
-	names := _m_quote_split(e.name, ": ")
+	names := _m_item_level_names(path, roots)
 	idx := [j | some j, step in path; is_number(step)]
 } else := object.union(e, object.union(
 	{
@@ -1788,7 +1821,7 @@ _tally_leveled(e, path, w, at) := object.union(e, object.union(
 	},
 	_levels_key([_tally_level(path, idx[j], names[j], w, at) | some j, _ in array.slice(names, 0, count(names) - 1)]),
 )) if {
-	names := _m_quote_split(e.name, ": ")
+	names := _m_item_level_names(path, roots)
 	idx := [j | some j, step in path; is_number(step)]
 }
 
