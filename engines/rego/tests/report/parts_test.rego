@@ -632,6 +632,9 @@ test_the_reads_a_count_item_cant_use_come_from_its_values_and_not_from_its_messa
 	keyed := ergo._m_tally_parts(ergo._s_written_check("count of es whose v is m named by k is 0"))[0]
 	ergo._tally_unfit_paths(keyed, {"v": 1, "k": 3, "m": {}}) == {["k"]}
 	ergo._tally_unfit_paths(keyed, {"v": 1, "k": "a", "m": {}}) == set()
+	nested := ergo._m_tally_parts(ergo._s_written_check("count of es whose count of ys is 1 is 0"))[0]
+	ergo._tally_unfit_paths(nested, {"ys": 3}) == {["ys"]}
+	ergo._tally_unfit_paths(nested, {"ys": [1]}) == set()
 }
 
 test_a_count_item_marks_unusable_only_the_read_it_cant_use if {
