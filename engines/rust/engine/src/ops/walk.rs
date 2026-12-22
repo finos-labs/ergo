@@ -893,8 +893,7 @@ pub(super) fn path_inputs(
                     field_input(field, &at).map(|input| vec![input])
                 }
                 Step::Field(field)
-                    if fields_read_items
-                        && matches!(field.start, Start::Subject | Start::Own) =>
+                    if fields_read_items && matches!(field.start, Start::Subject | Start::Own) =>
                 {
                     None
                 }
