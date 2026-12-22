@@ -3390,3 +3390,21 @@ fn a_key_read_from_an_item_of_the_subject_names_the_item_with_the_subjects_name_
     let field = field_input(&subject_named("pr", key("k")), &at).unwrap();
     assert_eq!(field.name, "k");
 }
+
+#[test]
+fn a_hidden_alias_path_read_on_items_does_not_list_the_items_own_key_read_from_the_subject() {
+    let subject = json!({"key": "a"});
+    let input = json!({});
+    let mut path = at(Start::Alias("x".to_string()), &["m"]);
+    path.steps
+        .push(Step::Field(Box::new(at(Start::Subject, &["key"]))));
+    let context = ctx(&subject, &input, None);
+    let names = |on_items: bool| -> Vec<String> {
+        path_inputs(&path, &context, &["x"], on_items)
+            .into_iter()
+            .map(|input| input.name)
+            .collect()
+    };
+    assert!(names(true).is_empty());
+    assert_eq!(names(false), ["key"]);
+}
