@@ -465,14 +465,22 @@ _m_unreached_or(path, roots) := _m_part_name(path) if _m_part_unreached(path)
 
 else := _failed_name(path, roots)
 
-_m_item_name(path, roots) := concat(": ", array.concat(
-	array.concat([_failed_name(array.slice(path, 0, idx[0] + 1), roots)], [_m_position_name(path[idx[k]], _m_inner_name(array.slice(path, idx[k - 1] + 1, idx[k]))) | some k in numbers.range(1, count(idx) - 1)]),
-	[_plain_steps_name(tail) | tail := array.slice(path, idx[count(idx) - 1] + 1, count(path)); tail != []],
-)) if {
+_m_item_name(path, roots) := concat(": ", _m_item_levels(path, roots, idx)) if {
 	idx := [j | some j, step in path; _item_step(step)]
 	count(idx) > 0
 	not _m_off_item_path(path)
 }
+
+_m_item_level_names(path, roots) := _m_item_levels(path, roots, idx) if {
+	idx := [j | some j, step in path; _item_step(step)]
+	count(idx) > 0
+	not _m_off_item_path(path)
+} else := [_m_item_name(path, roots)]
+
+_m_item_levels(path, roots, idx) := array.concat(
+	array.concat([_failed_name(array.slice(path, 0, idx[0] + 1), roots)], [_m_position_name(path[idx[k]], _m_inner_name(array.slice(path, idx[k - 1] + 1, idx[k]))) | some k in numbers.range(1, count(idx) - 1)]),
+	[_plain_steps_name(tail) | tail := array.slice(path, idx[count(idx) - 1] + 1, count(path)); tail != []],
+)
 
 _m_position_name(step, list) := concat("", ["member ", _s_key_text(step.member), " of ", list]) if _member_step(step)
 

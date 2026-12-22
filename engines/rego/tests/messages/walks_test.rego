@@ -470,6 +470,12 @@ test_a_member_is_named_like_an_item_with_its_key_in_place_of_its_position if {
 	ergo._m_item_name(["evidence", {"member": "a.b"}], set()) == `member "a.b" of evidence`
 }
 
+test_the_levels_of_an_item_name_come_from_its_path_and_join_into_the_name if {
+	ergo._m_item_level_names(["rs", 0, "x: y", 1, "k"], set()) == ["item 1 of rs", `item 2 of "x: y"`, "k"]
+	ergo._m_item_name(["rs", 0, "x: y", 1, "k"], set()) == `item 1 of rs: item 2 of "x: y": k`
+	ergo._m_item_level_names(["xs"], set()) == ["xs"]
+}
+
 test_a_member_walk_that_finds_no_object_says_what_is_there if {
 	ergo._m_fail({"path": ["statuses"], "item": ["statuses"], "cause": "absent", "value": null, "msg": "an object"}, set()) == "statuses is missing"
 	ergo._m_fail({"path": ["statuses"], "item": ["statuses"], "cause": "null", "value": null, "msg": "an object"}, set()) == "statuses is null"
