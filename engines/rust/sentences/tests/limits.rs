@@ -336,13 +336,13 @@ fn three_hundred_thousand_groups_in_a_row_are_read_within_five_seconds() {
 }
 
 #[test]
-fn a_pattern_nested_250_groups_deep_is_read_and_251_deep_is_not_as_the_regex_crate_builds_it() {
+fn a_pattern_nested_999_groups_deep_is_read_and_1000_deep_is_not_as_go_reads_it() {
     let nested = |depth: usize| format!("{}a{}", "(?:".repeat(depth), ")".repeat(depth));
-    assert!(rust_pattern(&nested(250)).is_some());
-    assert_eq!(rust_pattern(&nested(251)), None);
-    assert!(rust_pattern(&format!("{}a{}", "(".repeat(250), ")".repeat(250))).is_some());
+    assert!(rust_pattern(&nested(999)).is_some());
+    assert_eq!(rust_pattern(&nested(1000)), None);
+    assert!(rust_pattern(&format!("{}a{}", "(".repeat(999), ")".repeat(999))).is_some());
     assert_eq!(
-        rust_pattern(&format!("{}a{}", "(".repeat(251), ")".repeat(251))),
+        rust_pattern(&format!("{}a{}", "(".repeat(1000), ")".repeat(1000))),
         None
     );
 }
@@ -352,25 +352,35 @@ fn written_nested(open: &str, depth: usize, inner: &str) -> String {
 }
 
 #[test]
-fn a_pattern_as_deep_as_the_regex_crate_reads_it_is_read_though_flags_wrap_its_pieces() {
+fn a_pattern_nested_999_levels_deep_is_read_though_flags_wrap_its_pieces() {
     for pattern in [
-        written_nested("(?i:", 250, "a"),
-        format!("{}a{}", "(?i:(".repeat(125), ")".repeat(250)),
-        format!("{}a{}", "(?:(?i:".repeat(125), ")".repeat(250)),
-        written_nested("(?i:", 248, "[ab]"),
-        written_nested("(?i:", 249, "ab"),
+        written_nested("(?i:", 999, "a"),
+        format!("{}a{}", "(?i:(".repeat(499), ")".repeat(998)),
+        format!("{}a{}", "(?:(?i:".repeat(499), ")".repeat(998)),
+        written_nested("(?i:", 998, "[ab]"),
+        written_nested("(?i:", 998, "ab"),
     ] {
         assert!(rust_pattern(&pattern).is_some(), "{}", &pattern[..12]);
     }
 }
 
 #[test]
-fn a_pattern_one_level_deeper_than_the_regex_crate_reads_is_not_read() {
+fn a_pattern_nested_1000_levels_deep_is_not_read() {
     for pattern in [
-        written_nested("(?i:", 251, "a"),
-        written_nested("(?i:", 249, "[ab]"),
-        written_nested("(?i:", 250, "ab"),
+        written_nested("(?i:", 1000, "a"),
+        written_nested("(?i:", 999, "[ab]"),
+        written_nested("(?i:", 999, "ab"),
     ] {
         assert_eq!(rust_pattern(&pattern), None, "{}", &pattern[..12]);
     }
+}
+
+#[test]
+fn a_pattern_with_250_repeats_nested_is_read_and_251_is_not_so_building_it_fits_a_small_stack() {
+    let nested = |depth: usize| format!("{}a{}", "(?:".repeat(depth), ")?".repeat(depth));
+    assert!(rust_pattern(&nested(250)).is_some());
+    assert_eq!(rust_pattern(&nested(251)), None);
+    let mixed = |depth: usize| format!("{}a{}", "(?:b|c(?:".repeat(depth), "))".repeat(depth));
+    assert!(rust_pattern(&mixed(125)).is_some());
+    assert_eq!(rust_pattern(&mixed(126)), None);
 }
