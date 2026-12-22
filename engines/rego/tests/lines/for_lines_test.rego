@@ -432,6 +432,13 @@ test_the_first_alias_read_with_the_items_own_key_in_a_whose_is_read_for_each_fir
 	}
 }
 
+test_the_second_alias_read_with_the_items_own_key_in_a_whose_is_not_read_for_a_first_item_whose_second_list_is_empty if {
+	check := ergo._s_written_check({"for": "every ys as y, every y.xs, if any, as x", "assert": "count of x.tests whose v equals x.m named by key is 0"})
+	subj := {"ys": [{"xs": [], "m": {"a": 1}}]}
+	names := {"ergo/subject": subj, "$at": {"names": {}}}
+	ergo._for_second_roots(check, subj) == [] with input as {"ergo/names": names}
+}
+
 test_a_sentence_that_reads_the_first_alias_still_says_the_missing_second_list_for_each_item_beside_the_key_of_the_second_lines_whose if {
 	line := "every xs as x, every es whose zz is m named by x as e"
 	every c in [
