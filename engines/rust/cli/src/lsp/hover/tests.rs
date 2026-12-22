@@ -31,7 +31,10 @@ fn a_key_the_schema_describes_says_its_description_and_the_range_is_the_key() {
 #[test]
 fn a_value_from_a_list_of_values_says_the_values_the_schema_allows() {
     let found = hover(POLICY, 4, 17).unwrap();
-    assert_eq!(found.text, "Allowed values: `every`, `some`");
+    assert_eq!(
+        found.text,
+        "Whether every subject in scope must pass the checks, or some. Without it, every.\n\nAllowed values: `every`, `some`"
+    );
     assert_eq!(
         found.range,
         Range {
@@ -62,5 +65,42 @@ fn json_says_nothing() {
 
 #[test]
 fn a_key_with_no_description_says_its_type() {
-    assert_eq!(hover(POLICY, 1, 0).unwrap().text, "Type: `object`");
+    assert_eq!(
+        hover("description: x\n", 0, 3).unwrap().text,
+        "Type: `string` or `null`"
+    );
+}
+
+const WITH_MIN: &str = "ergo_spec: v9.99-dev\nrequirements:\n  r:\n    subject: d\n    min_subjects: 0\n    require: some\n    checks:\n      c: a is b\n";
+
+#[test]
+fn requirements_says_what_it_holds() {
+    assert_eq!(
+        hover(WITH_MIN, 1, 3).unwrap().text,
+        "What must be true of the subjects: one requirement for each name you choose.\n\nType: `object`"
+    );
+}
+
+#[test]
+fn require_says_every_or_some_and_that_every_is_the_default() {
+    assert_eq!(
+        hover(WITH_MIN, 5, 6).unwrap().text,
+        "Whether every subject in scope must pass the checks, or some. Without it, every.\n\nAllowed values: `every`, `some`"
+    );
+}
+
+#[test]
+fn checks_says_each_check_is_a_name_then_a_sentence() {
+    assert_eq!(
+        hover(WITH_MIN, 6, 6).unwrap().text,
+        "The checks of the requirement, each a name and then a sentence. Write at least one.\n\nType: `object`"
+    );
+}
+
+#[test]
+fn min_subjects_says_the_fewest_subjects_and_that_one_is_the_default() {
+    assert_eq!(
+        hover(WITH_MIN, 4, 6).unwrap().text,
+        "The fewest subjects that must be in scope, a whole number from 0 to 1000000. Without it, 1.\n\nType: `integer`"
+    );
 }

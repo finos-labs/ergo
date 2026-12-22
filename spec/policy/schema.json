@@ -24,6 +24,7 @@
       }
     },
     "requirements": {
+      "description": "What must be true of the subjects: one requirement for each name you choose.",
       "type": "object",
       "additionalProperties": {
         "$ref": "#/$defs/requirement"
@@ -330,17 +331,20 @@
           "description": "The name of an entry in subjects."
         },
         "require": {
+          "description": "Whether every subject in scope must pass the checks, or some. Without it, every.",
           "enum": [
             "every",
             "some"
           ]
         },
         "min_subjects": {
+          "description": "The fewest subjects that must be in scope, a whole number from 0 to 1000000. Without it, 1.",
           "type": "integer",
           "minimum": 0,
           "maximum": 1000000
         },
         "checks": {
+          "description": "The checks of the requirement, each a name and then a sentence. Write at least one.",
           "$ref": "#/$defs/requirement_checks",
           "minProperties": 1
         }

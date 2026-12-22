@@ -125,7 +125,9 @@ fn a_node_with_a_description_says_it_and_its_type() {
 fn a_node_with_a_list_of_values_says_them() {
     assert_eq!(
         about(&path(&["requirements", "r", "require"])).as_deref(),
-        Some("Allowed values: `every`, `some`")
+        Some(
+            "Whether every subject in scope must pass the checks, or some. Without it, every.\n\nAllowed values: `every`, `some`"
+        )
     );
     let spec = about(&path(&["ergo_spec"])).unwrap();
     assert!(spec.starts_with("The version of the spec the policy is written for."));
