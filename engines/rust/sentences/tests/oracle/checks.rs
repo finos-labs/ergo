@@ -20102,6 +20102,12 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "every xs whose v is $params.\"a; b\" as x",
+        "every xs whose v equals $params.\"a; b\" as x",
+        &[],
+        &[],
+    ),
+    (
         "first of \"$s\".y as l, every .\"a.b\" whose .empty is null and whose y is not in 0.10, 1e2, 0.10 as it",
         "first of \"$s\".y as l, every \"a.b\" whose .empty is null and whose y is not one of 0.1, 100, 0.1 as it",
         &[],

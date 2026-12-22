@@ -1109,3 +1109,11 @@ test_a_sentence_tallies_when_the_sides_it_was_given_hold_a_count if {
 test_a_kept_clause_with_no_name_keeps_no_name if {
 	ergo._for_kept_as(ergo._m_clause("more", null, "value", "and 1 more"), "and 1 more").name == null
 }
+
+test_a_root_with_a_quoted_semicolon_is_said_once_and_not_again_under_each_item_it_stops_from_deciding if {
+	doc := {"things": [{"id": "a", "xs": [{"v": 1, "ok": true}, {"v": 2, "ok": false}]}], "z": "a; b"}
+	reqs := {"r": {"subject_type": "t", "from": "things", "identified_by": "id", "checks": {"c": {"for": "every xs whose v is in $input.z as x", "assert": "x.ok is true"}}}}
+	rows := [r | some r in report(doc, reqs).results; r.check == "c"]
+	rows[0].message == `$input.z is "a; b", which isn't a list`
+	count(rows[0].failures) == 1
+}
