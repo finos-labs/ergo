@@ -1109,3 +1109,12 @@ test_a_sentence_tallies_when_the_sides_it_was_given_hold_a_count if {
 test_a_kept_clause_with_no_name_keeps_no_name if {
 	ergo._for_kept_as(ergo._m_clause("more", null, "value", "and 1 more"), "and 1 more").name == null
 }
+
+test_an_item_says_its_own_problem_when_a_part_of_what_it_says_is_not_a_root if {
+	roots := [`$params.k is "a; b"`, "$params.m is missing"]
+	not ergo._m_own_said([[`$params.k is "a; b"`]], roots)
+	not ergo._m_own_said([[`$params.k is "a; b"`, "$params.m is missing"]], roots)
+	ergo._m_own_said([["$params.m is missing"], ["v is 1"]], roots)
+	ergo._m_own_said([[[ergo._m_clause("item", "item 1 of xs", "value", "item 1 of xs is 2")]]], roots)
+	not ergo._m_own_said([[[ergo._m_clause("root", "$params.m", "absent", "$params.m is missing")]]], roots)
+}

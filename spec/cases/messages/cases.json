@@ -45702,5 +45702,92 @@
           ]
         }
       ]
-    }
+    },
+  {
+    "description": "a root whose name holds a quoted \"; \" is said once, on the list, under a for line",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": {"for": "every xs whose v is $params.\"a; b\" as x", "assert": "x.v is 1"}}}}},
+    "params": {},
+    "cases": [
+      {
+        "description": "an item the whose can't decide only because of the root gets no entry of its own",
+        "rules": ["problems.where_said", "for.roots.message"],
+        "input": {"things": [{"id": "a", "xs": [{"v": "s"}, {}]}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/xs/0",
+                      "/things/0/xs/1"
+                    ],
+                    "name": "xs[]",
+                    "outcome": "usable",
+                    "value": [
+                      {
+                        "v": "s"
+                      },
+                      {}
+                    ]
+                  }
+                ],
+                "kind": "list",
+                "message": "$params.\"a; b\" is missing",
+                "name": "xs"
+              },
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/xs/1"
+                    ],
+                    "name": "xs[1].v",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/xs/1"
+                ],
+                "message": "v is missing",
+                "name": "item 2 of xs",
+                "value": {}
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "v": "s"
+                  },
+                  {}
+                ]
+              }
+            ],
+            "message": "$params.\"a; b\" is missing; item 2 of xs: v is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  }
 ]
