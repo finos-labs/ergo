@@ -1333,6 +1333,8 @@ _for_root_item(c, lists) := object.union(c, {"kind": "item"}) if {
 	not c.text in lists
 }
 
+else := object.union(c, {"kind": "list"}) if c.text in lists
+
 else := c
 
 _for_subject_root(c, subj, r) if {

@@ -6000,7 +6000,7 @@ const UNDECIDED_COUNTS: [(&str, &str, &str); 7] = [
     (
         "count of zw whose k is at least $params.min is at most x.n",
         "unusable",
-        "item 2 of zw: k is \"z\", which isn't a number; $params.min is missing",
+        "$params.min is missing; item 2 of zw: k is \"z\", which isn't a number",
     ),
     (
         "count of zw whose k is 1 is at most x.n",
@@ -6476,6 +6476,50 @@ fn read_before_any_item<T>(
         );
     }
     read(&line.sentences[0].check, &ctx)
+}
+
+#[test]
+fn the_items_a_count_under_a_for_line_cannot_decide_come_after_the_roots_its_whose_reads() {
+    let subject = json!({"xs": [{"n": 5}], "zw": [{"k": "y"}, {"k": 2}], "zn": ["y", 2]});
+    let zw = "item 1 of zw: k is \"y\", which isn't a number";
+    for (sentence, params, said) in [
+        (
+            "count of zw whose k is at least $params.v is at most x.n",
+            json!({}),
+            format!("$params.v is missing; {zw}"),
+        ),
+        (
+            "count of zw whose k is at least $params.v is at most x.n",
+            json!({"v": null}),
+            format!("$params.v is null; {zw}"),
+        ),
+        (
+            "sum of zn that is at least $params.v is at most x.n",
+            json!({}),
+            "$params.v is missing; item 1 of zn is \"y\", which isn't a number".to_string(),
+        ),
+        (
+            "count of $params.aw whose k is at least $params.v is at most x.n",
+            json!({"aw": [{"k": "y"}, {"k": 2}], "v": "s"}),
+            "$params.v is \"s\", which isn't a number; item 1 of $params.aw: k is \"y\", which isn't a number".to_string(),
+        ),
+    ] {
+        let found = read_before_any_item(
+            "every xs as x",
+            sentence,
+            subject.clone(),
+            params.clone(),
+            None,
+            |check, ctx| {
+                let roots = super::listed_roots(super::lines_once(super::sentence_roots_listed(
+                    check,
+                    &super::outer_ctx(ctx),
+                )));
+                super::super::clause::text(&super::super::clause::ordered(&roots))
+            },
+        );
+        assert_eq!(found, said, "{sentence} with {params}");
+    }
 }
 
 #[test]

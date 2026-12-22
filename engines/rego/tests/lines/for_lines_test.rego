@@ -355,6 +355,15 @@ test_a_tally_of_the_first_alias_in_the_second_lines_whose_is_said_once_for_the_i
 	ergo._for_said(ergo._for_row(check, subj)).message == `item 1 of ws: w.v is "s", which isn't a list or an object` with input as {"ergo/names": names}
 }
 
+test_a_count_under_a_second_for_line_says_the_items_it_cant_decide_after_the_roots_of_its_sentence if {
+	check := ergo._s_written_check({"for": "every xs as x, every x.ys as y", "assert": "count of zw whose k is at least $params.v is at most y.n"})
+	subj := {"xs": [{"n": 5, "ys": [{"n": 5}]}], "zw": [{"k": "y"}, {"k": 2}]}
+	names := {"ergo/subject": subj, "$at": {"names": {}}}
+	zw := `item 1 of zw: k is "y", which isn't a number`
+	ergo._for_row(check, subj).message == concat("; ", ["$params.v is missing", zw]) with input as {"ergo/names": names} with data.ergo_params as {}
+	ergo._for_row(check, subj).message == concat("; ", ["$params.v is null", zw]) with input as {"ergo/names": names} with data.ergo_params as {"v": null}
+}
+
 test_a_tally_of_the_first_alias_in_the_second_lines_whose_is_read_for_each_first_item_even_when_the_second_is_empty if {
 	every c in [
 		["count of", "s", [["unusable", [`item 1 of ws: w.z is "s", which isn't a list or an object`]]]],

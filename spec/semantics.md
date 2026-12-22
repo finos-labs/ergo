@@ -3296,7 +3296,7 @@ Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 **[for.roots.message]** The message SHOULD say what [problems.all_said](#which-problems-a-message-says) gives, in this order:
 
 1. the sentences that read no alias, each with its own roots;
-2. the roots of the line's own `whose`, then those of each other sentence in the order written, each group worst cause first and then by name, each root once, as its phrase says it elsewhere, with no item in front, and with the sentence not said again after them. A count's item that its `whose` can't decide is said there once, as the count says it alone;
+2. the roots of the line's own `whose`, then those of each other sentence in the order written, each group worst cause first and then by name, each root once, as its phrase says it elsewhere, with no item in front, and with the sentence not said again after them. A count's item that its `whose` can't decide is said there once, after the roots of its sentence, as the count says it alone;
 3. each item, without the roots again. An alias of an earlier line is said with that line's item in front, and a `null` item under a `named by` key read from it is said once, as the item being `null`. A root in a relative clause doesn't hide what an item says on its own.
 
 Follows from:

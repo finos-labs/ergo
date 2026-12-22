@@ -10,6 +10,7 @@ fn read(kind: Kind, name: &str, cause: Cause, text: &str) -> Clause {
         said: Vec::new(),
         group: 0,
         last_of_cause: false,
+        after_roots: false,
         said_first: false,
         owners: Vec::new(),
     }
@@ -716,5 +717,24 @@ fn an_item_entry_finds_the_lead_of_each_of_its_lines_once() {
     assert_eq!(
         says,
         "item 1 of w.ys: v is missing; item 2 of w.ys: v is missing; item 3 of w.ys: v is missing; item 4 of w.ys: v is missing; w.n is missing, and w.m is null"
+    );
+}
+
+#[test]
+fn a_clause_said_after_the_roots_comes_after_every_other_root_of_its_group_whatever_its_cause() {
+    let items = root(
+        "aw",
+        Cause::NotAnObject,
+        "item 1 of aw is 3, which isn't an object",
+    )
+    .after_the_roots();
+    let ordered = ordered(&[
+        items,
+        root("$params.v", Cause::Absent, "$params.v is missing"),
+        root("$params.w", Cause::Null, "$params.w is null").in_group(1),
+    ]);
+    assert_eq!(
+        text(&ordered),
+        "$params.v is missing; item 1 of aw is 3, which isn't an object; $params.w is null"
     );
 }

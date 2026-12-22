@@ -4413,17 +4413,17 @@ fn lines_once(clauses: Vec<Clause>) -> Vec<Clause> {
 
 fn listed_roots(clauses: Vec<Clause>) -> Vec<Clause> {
     let mut out: Vec<Clause> = Vec::new();
-    let mut lists: Vec<(usize, String, Vec<Clause>)> = Vec::new();
+    let mut lists: Vec<(usize, String, bool, Vec<Clause>)> = Vec::new();
     for clause in clauses {
         if clause.kind != super::clause::Kind::Root || clause.said.is_empty() {
             out.push(clause);
             continue;
         }
-        let list = lists
-            .iter_mut()
-            .find(|(group, name, _)| *group == clause.group && *name == clause.name);
-        let Some((_, _, items)) = list else {
-            lists.push((clause.group, clause.name, clause.said));
+        let list = lists.iter_mut().find(|(group, name, after, _)| {
+            *group == clause.group && *name == clause.name && *after == clause.after_roots
+        });
+        let Some((_, _, _, items)) = list else {
+            lists.push((clause.group, clause.name, clause.after_roots, clause.said));
             continue;
         };
         for item in clause.said {
@@ -4436,10 +4436,15 @@ fn listed_roots(clauses: Vec<Clause>) -> Vec<Clause> {
             }
         }
     }
-    for (group, list, items) in lists {
+    for (group, list, after, items) in lists {
         let cause = Cause::worst(items.iter().map(|item| item.cause)).unwrap_or(Cause::Value);
         let pieces = super::clause::pieces_of(&super::clause::shown(&items));
-        out.push(Clause::root_of(&list, cause, pieces).in_group(group));
+        let clause = Clause::root_of(&list, cause, pieces).in_group(group);
+        out.push(if after {
+            clause.after_the_roots()
+        } else {
+            clause
+        });
     }
     out
 }
@@ -5327,10 +5332,13 @@ fn undecided_count_clauses(check: &Check, ctx: &Ctx) -> Vec<Clause> {
                     continue;
                 };
                 let pieces = super::clause::pieces_of(&super::clause::shown(&items));
-                said.push(Clause {
-                    said: items,
-                    ..Clause::root_of(&crate::name::name(root), cause, pieces)
-                });
+                said.push(
+                    Clause {
+                        said: items,
+                        ..Clause::root_of(&crate::name::name(root), cause, pieces)
+                    }
+                    .after_the_roots(),
+                );
             }
         }
     }
