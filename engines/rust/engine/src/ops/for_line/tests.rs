@@ -6479,6 +6479,50 @@ fn read_before_any_item<T>(
 }
 
 #[test]
+fn the_items_a_count_under_a_for_line_cannot_decide_come_after_the_roots_its_whose_reads() {
+    let subject = json!({"xs": [{"n": 5}], "zw": [{"k": "y"}, {"k": 2}], "zn": ["y", 2]});
+    let zw = "item 1 of zw: k is \"y\", which isn't a number";
+    for (sentence, params, said) in [
+        (
+            "count of zw whose k is at least $params.v is at most x.n",
+            json!({}),
+            format!("$params.v is missing; {zw}"),
+        ),
+        (
+            "count of zw whose k is at least $params.v is at most x.n",
+            json!({"v": null}),
+            format!("$params.v is null; {zw}"),
+        ),
+        (
+            "sum of zn that is at least $params.v is at most x.n",
+            json!({}),
+            "$params.v is missing; item 1 of zn is \"y\", which isn't a number".to_string(),
+        ),
+        (
+            "count of $params.aw whose k is at least $params.v is at most x.n",
+            json!({"aw": [{"k": "y"}, {"k": 2}], "v": "s"}),
+            "$params.v is \"s\", which isn't a number; item 1 of $params.aw: k is \"y\", which isn't a number".to_string(),
+        ),
+    ] {
+        let found = read_before_any_item(
+            "every xs as x",
+            sentence,
+            subject.clone(),
+            params.clone(),
+            None,
+            |check, ctx| {
+                let roots = super::listed_roots(super::lines_once(super::sentence_roots_listed(
+                    check,
+                    &super::outer_ctx(ctx),
+                )));
+                super::super::clause::text(&super::super::clause::ordered(&roots))
+            },
+        );
+        assert_eq!(found, said, "{sentence} with {params}");
+    }
+}
+
+#[test]
 fn the_key_from_params_a_sum_of_a_field_named_like_the_line_alias_reads_it_through_is_a_root_read_before_any_item()
  {
     use crate::cause::Cause;
