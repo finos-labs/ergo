@@ -822,14 +822,22 @@ _m_whose_undecided(subj, side, e, flaws, roots, paths) := _once([x |
 _m_undecided_said(subj, c, e, flaw, roots, paths) := _m_keyed_said_item(c, e, o, roots) if {
 	o := _keyed_own(c, e, paths)
 	is_object(_keyed_focus_value(e))
-} else := [_m_focus_record(_m_focus_state(e, c, cause), _m_focus_text(subj, c, e, cause, roots), _m_focus_parts(c, e, cause))] if {
+} else := [_m_focus_record(_m_focus_state(e, c, cause), _m_focus_led(subj, c, e, cause, roots), _m_focus_parts(c, e, cause))] if {
 	cause := _tally_focus_cause(c, e, flaw)
 	not cause in _tally_decided_causes
 } else := []
 
-_m_focus_record(state, text, ps) := [state, text, {"ergo/parts": ps}] if count(ps) > 1
+_m_focus_record(state, led, ps) := [state, led.text, object.union(_m_parts_src(ps), _m_pieces_src(led))] if {
+	object.union(_m_parts_src(ps), _m_pieces_src(led)) != {}
+} else := [state, led.text]
 
-else := [state, text]
+_m_parts_src(ps) := {"ergo/parts": ps} if count(ps) > 1
+
+else := {}
+
+_m_pieces_src(led) := {"ergo/lead": led.lead, "ergo/pieces": led.pieces} if count(object.get(led, "pieces", [])) > 1
+
+else := {}
 
 _m_focus_parts(c, e, cause) := _m_cond_parts(c, _focus_of(e, c).iv, cause) if not _focus_lost(e, c)
 
@@ -859,30 +867,32 @@ _m_focus_state(e, c, cause) := concat("", ["focus ", cause]) if {
 	_reads_focus(c)
 } else := cause
 
-_m_focus_text(_, c, e, _, roots) := _m_tally_item("count_of", e, roots)[0][1] if _focus_lost(e, c)
+_m_focus_led(_, c, e, _, roots) := {"text": _m_tally_item("count_of", e, roots)[0][1]} if _focus_lost(e, c)
 
-_m_focus_text(subj, c, e, cause, roots) := _m_undecided_text(subj, c, _focus_of(e, c), cause, roots) if not _focus_lost(e, c)
+_m_focus_led(subj, c, e, cause, roots) := _m_undecided_led(subj, c, _focus_of(e, c), cause, roots) if not _focus_lost(e, c)
 
-_m_undecided_text(subj, c, e, cause, roots) := _m_isnt(_m_item_name(e.i, roots), e.iv, "an object") if {
+_m_undecided_led(subj, c, e, cause, roots) := {"text": _m_isnt(_m_item_name(e.i, roots), e.iv, "an object")} if {
 	cause == "not_an_object"
 	not is_object(e.iv)
 	not _reads_input_key(c)
-} else := t if {
+} else := {"text": t} if {
 	t := _m_walked_root_text(c, cause)
-} else := _m_leaf_in(e.i, concat(", and ", own), roots) if {
+} else := {"text": _m_leaf_in(e.i, concat(", and ", own), roots)} if {
 	cause in _no_value_states
 	not _m_list_read_first(c)
 	_m_keyed_off(subj, c, cause) != []
 	own := _m_own_clauses(c, e.iv, cause)
 	own != []
-} else := concat(", and ", off) if {
+} else := {"text": concat(", and ", off)} if {
 	off := _m_keyed_off(subj, c, cause)
 	off != []
-} else := concat(", and ", off) if {
+} else := {"text": concat(", and ", off)} if {
 	cause == "not_an_object"
 	off := [x.text | some x in _m_input_one_refs(c)]
 	off != []
-} else := _m_leaf_in(e.i, _m_cond_message(c, e.iv, cause), roots)
+} else := {"text": _m_leaf_in(e.i, concat("; ", ps), roots), "lead": _m_item_name(e.i, roots), "pieces": ps} if {
+	ps := _m_cond_pieces(c, e.iv, cause)
+}
 
 _m_own_clauses(c, item, cause) := _once([_m_state_clause(s) |
 	some s in _m_sources(item, c)
@@ -1077,14 +1087,16 @@ _m_shown_at(shown, _, "absent") := shown
 
 _m_shown_at(shown, i, "null") := array.slice(shown, 0, i)
 
-_m_cond_message(c, item, cause) := concat("; ", array.concat(_m_null_before_key(item, c), [concat(", and ", cs)])) if {
+_m_cond_message(c, item, cause) := concat("; ", _m_cond_pieces(c, item, cause))
+
+_m_cond_pieces(c, item, cause) := array.concat(_m_null_before_key(item, c), [concat(", and ", cs)]) if {
 	cause in _no_value_states
 	cs := _m_key_states(item, c, cause)
 	cs != []
-} else := concat(", and ", cs) if {
+} else := [concat(", and ", cs)] if {
 	cs := _m_cond_parts(c, item, cause)
 	cs != []
-} else := _m_fallback_text(c)
+} else := [_m_fallback_text(c)]
 
 _m_cond_parts(c, item, cause) := cs if {
 	cause in _no_value_states

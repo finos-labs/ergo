@@ -345,8 +345,23 @@ test_the_lists_on_either_side_of_contains_ignoring_case_are_named_as_its_inputs_
 }
 
 test_an_item_record_that_only_repeats_what_the_row_already_says_gives_no_entry if {
-	ergo._tally_unrooted(["null", "item 1 of xs: $input.m is null", {}], {"$input.m is null"}) == null
-	ergo._tally_unrooted(["focus absent", "item 1 of xs: $input.m is null; key is missing", {}], {"$input.m is null"}) == ["focus absent", "item 1 of xs: key is missing", {}]
+	item := {"item": {"i": ["xs", 0]}}
+	ergo._tally_unrooted(["null", "item 1 of xs: $input.m is null", item], {"$input.m is null"}, set()) == null
+	ergo._tally_unrooted(["null", "item 1 of xs: $input.m is null", item], {"$input.n is null"}, set()) == ["null", "item 1 of xs: $input.m is null", item]
+	led := object.union(item, {"ergo/lead": "item 1 of xs", "ergo/pieces": ["$input.m is null", "key is missing"]})
+	ergo._tally_unrooted(["focus absent", "item 1 of xs: $input.m is null; key is missing", led], {"$input.m is null"}, set()) == ["focus absent", "item 1 of xs: key is missing", led]
+}
+
+test_an_item_record_keeps_a_piece_whole_though_it_holds_a_semicolon if {
+	led := {"item": {"i": ["xs", 0]}, "ergo/lead": "item 1 of xs", "ergo/pieces": ["$input.m is null", `k is "a; b", which isn't a number`]}
+	ergo._tally_unrooted(["absent", `item 1 of xs: $input.m is null; k is "a; b", which isn't a number`, led], {"$input.m is null", "b\", which isn't a number"}, set()) == ["absent", `item 1 of xs: k is "a; b", which isn't a number`, led]
+}
+
+test_an_undecided_item_keeps_the_pieces_its_condition_says_apart if {
+	c := ergo._s_written_check("count of xs whose $params.m named by key is 1 is 0").left.whose[0]
+	led := ergo._m_undecided_led({}, c, {"i": ["xs", 1], "iv": {"v": 1}, "v": {"v": 1}, "r": []}, "absent", set()) with data.ergo_params as {"m": null}
+	led == {"text": "item 2 of xs: $params.m is null; key is missing", "lead": "item 2 of xs", "pieces": ["$params.m is null", "key is missing"]}
+	ergo._m_cond_pieces(c, {"v": 1}, "absent") == ["$params.m is null", "key is missing"] with data.ergo_params as {"m": null}
 }
 
 test_an_item_keeps_what_its_own_clause_says_after_a_semicolon_though_the_row_text_cut_there_says_it_too if {

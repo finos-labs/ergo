@@ -577,7 +577,7 @@ _tally_record_texts(c, subj, cause, said) := {_m_aliased(r[1]) |
 	some r0 in rs
 	count(r0) == 3
 	not _tally_root_said(r0, rs)
-	r := _tally_unrooted(r0, texts)
+	r := _tally_unrooted(r0, texts, _dotted_roots([side[_basic_form(side)]]))
 	r != null
 	_tally_record_listed(r[2])
 	_tally_said_in(_m_aliased(r[1]), texts, cut)
@@ -1599,25 +1599,28 @@ _tally_item_records(c, subj, cause, at, said) := [x |
 	some r0 in rs
 	count(r0) == 3
 	not _tally_root_said(r0, rs)
-	r := _tally_unrooted(r0, texts)
+	r := _tally_unrooted(r0, texts, roots)
 	r != null
 	_tally_said_in(_m_aliased(r[1]), texts, cut)
 	x := _tally_record_entry(r, side, w, roots, at, subj)
 ]
 
-_tally_unrooted(r, texts) := _tally_kept(r, lead, ps, [p | some p in ps; not p in texts]) if {
-	head := _m_lead_of(r[1])
-	head != ""
-	lead := concat("", [head, ": "])
-	startswith(r[1], lead)
-	ps := _m_top_split(substring(r[1], count(lead), -1), "; ")
+_tally_unrooted(r, texts, roots) := _tally_kept(r, r[2]["ergo/lead"], ps, [p | some p in ps; not p in texts]) if {
+	ps := r[2]["ergo/pieces"]
+} else := null if {
+	_tally_record_rest(r, roots) in texts
 } else := r
+
+_tally_record_rest(r, roots) := substring(r[1], count(lead), -1) if {
+	lead := concat("", [_m_item_name(_m_src_path(r[2]), roots), ": "])
+	startswith(r[1], lead)
+}
 
 _tally_kept(r, lead, ps, kept) := r if count(kept) == count(ps)
 
 else := null if kept == []
 
-else := [r[0], concat("", [lead, concat("; ", kept)]), r[2]]
+else := [r[0], concat("", [lead, ": ", concat("; ", kept)]), r[2]]
 
 _tally_record_entry([state, text, src], side, w, roots, at, subj) := _tally_leveled(_tally_item_entry(e, _m_src_cause(state), text, side, w, roots, subj), e.i, roots, w, at) if {
 	e := src.item
