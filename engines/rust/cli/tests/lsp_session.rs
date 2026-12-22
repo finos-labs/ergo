@@ -1385,7 +1385,7 @@ fn hovering_a_value_from_a_list_says_the_allowed_values() {
     let found = hover(&mut editor, uri, 8, 17);
     assert_eq!(
         found["contents"]["value"],
-        "Allowed values: `every`, `some`"
+        "Whether every subject in scope must pass the checks, or some. Without it, every.\n\nAllowed values: `every`, `some`"
     );
     assert_eq!(editor.shut_down(), 0);
 }

@@ -31,7 +31,10 @@ fn a_key_the_schema_describes_says_its_description_and_the_range_is_the_key() {
 #[test]
 fn a_value_from_a_list_of_values_says_the_values_the_schema_allows() {
     let found = hover(POLICY, 4, 17).unwrap();
-    assert_eq!(found.text, "Allowed values: `every`, `some`");
+    assert_eq!(
+        found.text,
+        "Whether every subject in scope must pass the checks, or some. Without it, every.\n\nAllowed values: `every`, `some`"
+    );
     assert_eq!(
         found.range,
         Range {
@@ -62,7 +65,10 @@ fn json_says_nothing() {
 
 #[test]
 fn a_key_with_no_description_says_its_type() {
-    assert_eq!(hover(POLICY, 1, 0).unwrap().text, "Type: `object`");
+    assert_eq!(
+        hover("description: x\n", 0, 3).unwrap().text,
+        "Type: `string` or `null`"
+    );
 }
 
 const WITH_MIN: &str = "ergo_spec: v9.99-dev\nrequirements:\n  r:\n    subject: d\n    min_subjects: 0\n    require: some\n    checks:\n      c: a is b\n";
