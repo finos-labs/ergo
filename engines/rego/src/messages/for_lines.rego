@@ -104,12 +104,12 @@ _for_why(first, item, e, names, wh, failure) := object.union(failure, {"why": []
 } else := object.union(failure, {"why": [ms[0]]}) if {
 	failure != null
 	wh.undecided != []
-	pairs := [[_m_why_text(_m_item_name(fe.i, set()), _m_aliased(said)), _m_own_said(said, roots)] |
+	pairs := [[_m_why_text(_m_item_name(fe.i, set()), _m_aliased(_m_said_text(said))), _m_own_said(said, roots)] |
 		some c in item.whose
 		fe := _focus_of(e, c)
 		cause := _for_focus_cause(c, e) with input as {"ergo/names": names}
 		_for_cause_undecided(cause, c) with input as {"ergo/names": names}
-		said := _m_whose_said_in(item, names, c, fe.iv, cause)
+		said := _m_whose_said_of(item, names, c, fe.iv, cause)
 		roots := _m_keyed_roots(object.get(names, "ergo/subject", null), c, cause)
 	] with input as {"ergo/names": names}
 	ms := _for_own_first(first, pairs)
@@ -247,7 +247,7 @@ _for_own_why(true, item, e, names) if {
 	cause := _for_focus_cause(c, e) with input as {"ergo/names": names}
 	_for_cause_undecided(cause, c) with input as {"ergo/names": names}
 	roots := _m_keyed_roots(object.get(names, "ergo/subject", null), c, cause) with input as {"ergo/names": names}
-	_m_own_said(_m_whose_said_in(item, names, c, fe.iv, cause), roots) with input as {"ergo/names": names}
+	_m_own_said(_m_whose_said_of(item, names, c, fe.iv, cause), roots) with input as {"ergo/names": names}
 }
 
 _for_own_why_of(true, e, own) := {"why": [_m_why_text(_m_item_name(e.i, set()), own[0])]}
@@ -329,9 +329,8 @@ _m_with_why(f) := object.union(f, {"msg": w.why}) if {
 } else := f
 
 _m_own_said(said, roots) if {
-	some x in split(said, "; ")
-	some y in split(x, ", and ")
-	not y in roots
+	some t in _m_said_parts(said)
+	not t in roots
 }
 
 default _m_own_said(_, _) := false
@@ -2093,8 +2092,6 @@ _m_and_joined(xs) := concat(", and ", xs)
 _m_unled(name, t) := substring(t, count(name) + 2, -1) if startswith(t, concat("", [name, ": "]))
 
 else := t
-
-_m_whose_said_in(spec, names, c, iv, cause) := _m_said_text(_m_whose_said_of(spec, names, c, iv, cause))
 
 _m_whose_said_of(spec, names, c, iv, cause) := _m_unclean_said_of(c, iv, cause) if {
 	count(_key_item_flaws({"whose": [c]})) > 0
