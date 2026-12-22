@@ -680,6 +680,36 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of zw whose k is at least $input.v is at most x.n",
+        "count of zw whose k is at least $input.v is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "count of member of zm whose k is at least t.v is at most x.n",
+        "count of member of zm whose k is at least t.v is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "sum of zn that is at least $input.v is at most x.n",
+        "sum of zn that is at least $input.v is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "count of zw whose k is at least $params.v is at most x.n",
+        "count of zw whose k is at least $params.v is at most x.n",
+        &[],
+        &[],
+    ),
+    (
+        "sum of zn that is at least $params.v is at most x.n",
+        "sum of zn that is at least $params.v is at most x.n",
+        &[],
+        &[],
+    ),
+    (
         "count of member of zm whose k is at least 1 is at most x.n",
         "count of member of zm whose k is at least 1 is at most x.n",
         &[],
