@@ -586,7 +586,7 @@ _tally_covered_text(r0, r, texts, _) := _m_aliased(r0[1]) if {
 	_m_aliased(r0[1]) in texts
 }
 
-_tally_covered_text(_, r, texts, cut) := _m_aliased(r[1]) if {
+_tally_covered_text(r0, r, texts, cut) := _m_aliased(r0[1]) if {
 	r != null
 	_tally_record_listed(r[2])
 	_tally_said_in(_m_aliased(r[1]), texts, cut)

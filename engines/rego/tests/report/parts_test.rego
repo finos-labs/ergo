@@ -653,3 +653,14 @@ test_an_item_that_only_repeats_a_root_the_row_says_leaves_the_assertion_message_
 	texts == {"item 1 of xs: f is missing", "item 2 of xs: $params.r is null"}
 	ergo._tally_rest_of(said, set(), texts) == "$params.r is null"
 }
+
+test_an_item_whose_entry_leaves_out_a_root_is_not_said_again_in_the_assertion_message if {
+	check := ergo._s_written_check("count of xs whose $params.m named by key is 1 is 0")
+	subj := {"xs": [{"v": 1}, {"v": 1}, {"v": 1}, {"v": 1}, {"v": 1}]}
+	said := said_of(array.concat(
+		[ergo._m_clause("root", "$params.m", "null", "$params.m is null")],
+		array.concat([ergo._m_clause("item", concat("", ["item ", n, " of xs"]), "absent", concat("", ["item ", n, " of xs: $params.m is null; key is missing"])) | some n in ["1", "2", "3"]], [ergo._m_clause_more(2)]),
+	))
+	texts := ergo._tally_item_texts(check, subj, "absent", said) with data.ergo_params as {"m": null}
+	ergo._tally_rest_of(said, set(), texts) == "$params.m is null"
+}
