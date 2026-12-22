@@ -567,7 +567,7 @@ _tally_said_in(_, _, true)
 
 _tally_item_texts(c, subj, cause, said) := _tally_record_texts(c, subj, cause, said) | {f.clause.text | some f in _tally_keyed_found(c, subj, said)}
 
-_tally_record_texts(c, subj, cause, said) := {_m_aliased(r[1]) |
+_tally_record_texts(c, subj, cause, said) := {t |
 	is_object(c)
 	texts := _tally_said_texts(said)
 	cut := _tally_cut(said)
@@ -577,7 +577,16 @@ _tally_record_texts(c, subj, cause, said) := {_m_aliased(r[1]) |
 	some r0 in rs
 	count(r0) == 3
 	not _tally_root_said(r0, rs)
-	r := _tally_unrooted(r0, texts, _dotted_roots([side[_basic_form(side)]]))
+	t := _tally_covered_text(r0, _tally_unrooted(r0, texts, _dotted_roots([side[_basic_form(side)]])), texts, cut)
+}
+
+_tally_covered_text(r0, r, texts, _) := _m_aliased(r0[1]) if {
+	r == null
+	_tally_record_listed(r0[2])
+	_m_aliased(r0[1]) in texts
+}
+
+_tally_covered_text(_, r, texts, cut) := _m_aliased(r[1]) if {
 	r != null
 	_tally_record_listed(r[2])
 	_tally_said_in(_m_aliased(r[1]), texts, cut)

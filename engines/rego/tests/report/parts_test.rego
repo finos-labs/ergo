@@ -640,3 +640,16 @@ test_a_count_item_marks_unusable_only_the_read_it_cant_use if {
 	ergo._tally_said_cause("absent", [["v"], ["w"]], ["v"], {["v"]}) == "usable"
 	ergo._tally_said_cause("null", [["v"]], ["v"], set()) == "null"
 }
+
+test_an_item_that_only_repeats_a_root_the_row_says_leaves_the_assertion_message_to_the_root if {
+	check := ergo._s_written_check("count of xs whose $params.r does not end with f is 1")
+	subj := {"xs": [{}, {"f": "a"}]}
+	said := said_of([
+		ergo._m_clause("root", "$params.r", "null", "$params.r is null"),
+		ergo._m_clause("item", "item 1 of xs", "absent", "item 1 of xs: f is missing"),
+		ergo._m_clause("item", "item 2 of xs", "null", "item 2 of xs: $params.r is null"),
+	])
+	texts := ergo._tally_item_texts(check, subj, "absent", said) with data.ergo_params as {"r": null}
+	texts == {"item 1 of xs: f is missing", "item 2 of xs: $params.r is null"}
+	ergo._tally_rest_of(said, set(), texts) == "$params.r is null"
+}
