@@ -350,6 +350,7 @@ test_an_item_record_that_only_repeats_what_the_row_already_says_gives_no_entry i
 	ergo._tally_unrooted(["null", "item 1 of xs: $input.m is null", item], {"$input.n is null"}, set()) == ["null", "item 1 of xs: $input.m is null", item]
 	led := object.union(item, {"ergo/lead": "item 1 of xs", "ergo/pieces": ["$input.m is null", "key is missing"]})
 	ergo._tally_unrooted(["focus absent", "item 1 of xs: $input.m is null; key is missing", led], {"$input.m is null"}, set()) == ["focus absent", "item 1 of xs: key is missing", led]
+	ergo._tally_unrooted(["focus absent", "item 1 of xs: $input.m is null; key is missing", led], {"$input.m is null", "key is missing"}, set()) == null
 }
 
 test_an_item_record_keeps_a_piece_whole_though_it_holds_a_semicolon if {
