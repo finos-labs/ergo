@@ -1312,6 +1312,19 @@ test_a_root_read_through_the_items_own_key_on_the_value_side_of_a_whose_is_read_
 	}
 }
 
+test_an_alias_read_through_the_items_own_key_is_not_read_before_any_item_while_the_alias_is_not_bound if {
+	every line in [
+		"every ys as y, every y.xs whose v equals y.m named by key, if any, as x",
+		"every ys as y, every y.xs whose v equals y.m named by key as x",
+		"every ys as y, every y.xs whose v is in y.m named by key as x",
+		"every ys as y, every xs whose v equals y.m named by key as x",
+	] {
+		check := ergo._s_written_check({"for": line, "assert": "x.v exists"})
+		subj := {"ys": [{"xs": []}]}
+		ergo._keyed_root_faults(subj, ergo._keyed_whose_conds(check)) == [] with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	}
+}
+
 test_a_root_read_through_the_items_key_is_said_beside_the_list_when_the_list_fails_too if {
 	every row in [
 		[{"tests": []}, "tests is []"],

@@ -951,6 +951,7 @@ _keyed_root_faults(subj, whose) := _once([x[2] | some x in sort([[i, f.text, f] 
 	some c in whose
 	some p in _keyed_cond_paths(c)
 	_keyed_root_path(p)
+	not _unbound_alias(p)
 	f := _keyed_root_fault(subj, p)
 	some i, st in _cause_precedence
 	st == f.cause
