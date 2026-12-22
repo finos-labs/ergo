@@ -955,9 +955,15 @@ pub fn run_contains(check: &Contains, ctx: &Ctx) -> Verdict {
     })
 }
 
+const PATTERN_SIZE_LIMIT: usize = 64 << 20;
+
 pub fn compiled(pattern: &Value) -> Option<Regex> {
     let text = ergo_policy_sentences::rust_pattern(pattern.as_str()?)?;
-    RegexBuilder::new(&text).nest_limit(u32::MAX).build().ok()
+    RegexBuilder::new(&text)
+        .nest_limit(u32::MAX)
+        .size_limit(PATTERN_SIZE_LIMIT)
+        .build()
+        .ok()
 }
 
 pub fn run_matches(check: &Matches, ctx: &Ctx) -> Verdict {

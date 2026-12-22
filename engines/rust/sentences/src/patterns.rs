@@ -178,7 +178,8 @@ const POSIX: &[&str] = &[
 const NOTHING: &str = "[^\\x{0}-\\x{10FFFF}]";
 const ANYTHING: &str = "\\x{0}-\\x{10FFFF}";
 const MAX_REPEAT: u32 = 1000;
-const NEST_LIMIT: usize = 250;
+const NEST_LIMIT: usize = 999;
+const NESTED_HIR_LIMIT: u32 = 250;
 
 #[derive(Clone, Copy, Default)]
 struct Flags {
@@ -808,7 +809,7 @@ fn repeats_too_much(ast: &regex_syntax::ast::Ast) -> bool {
 
 /// Gives a `matches` pattern as the `regex` crate should read it, or `None` when it is not valid.
 ///
-/// A pattern is read as RE2 syntax, as the RE2 syntax page documents it and as Go's `regexp/syntax` reads it, which `ergo.rego` uses. A Unicode class must use a name that page lists, written as it is there. The result reads `\d`, `\w`, `\s` and `\b` as ASCII only, as RE2 does, and spells out every flag, so it doesn't depend on how the `regex` crate reads a form RE2 doesn't have.
+/// A pattern is read as RE2 syntax, as the RE2 syntax page documents it and as Go's `regexp/syntax` reads it, which `ergo.rego` uses. A Unicode class must use a name that page lists, written as it is there. A pattern nested more than 999 levels deep, as the `regex` crate counts the pattern as written, isn't valid, and neither is one with more than 250 repeats, alternations and sequences inside one another once it is read. The result reads `\d`, `\w`, `\s` and `\b` as ASCII only, as RE2 does, and spells out every flag, so it doesn't depend on how the `regex` crate reads a form RE2 doesn't have.
 ///
 /// ```
 /// use ergo_policy_sentences::rust_pattern;
@@ -829,15 +830,61 @@ pub fn rust_pattern(pattern: &str) -> Option<String> {
         .nest_limit(limit)
         .build()
         .parse(&text);
-    if repeats_too_much(&ast) || read.is_err() {
+    if repeats_too_much(&ast) || !read.is_ok_and(|hir| nested_hir_fits(&hir)) {
         return None;
     }
     Some(text)
 }
 
+struct NestedHir {
+    now: u32,
+}
+
+impl regex_syntax::hir::Visitor for NestedHir {
+    type Output = ();
+    type Err = ();
+
+    fn finish(self) -> Result<(), ()> {
+        Ok(())
+    }
+
+    fn visit_pre(&mut self, hir: &regex_syntax::hir::Hir) -> Result<(), ()> {
+        if holds_others(hir) {
+            self.now += 1;
+        }
+        if self.now > NESTED_HIR_LIMIT {
+            return Err(());
+        }
+        Ok(())
+    }
+
+    fn visit_post(&mut self, hir: &regex_syntax::hir::Hir) -> Result<(), ()> {
+        if holds_others(hir) {
+            self.now -= 1;
+        }
+        Ok(())
+    }
+}
+
+fn holds_others(hir: &regex_syntax::hir::Hir) -> bool {
+    use regex_syntax::hir::HirKind;
+    matches!(
+        hir.kind(),
+        HirKind::Repetition(_) | HirKind::Capture(_) | HirKind::Concat(_) | HirKind::Alternation(_)
+    )
+}
+
+fn nested_hir_fits(hir: &regex_syntax::hir::Hir) -> bool {
+    regex_syntax::hir::visit(hir, NestedHir { now: 0 }).is_ok()
+}
+
 fn nest_limit(pattern: &str) -> Option<u32> {
     use regex_syntax::ast::ErrorKind;
-    match regex_syntax::ast::parse::Parser::new().parse(pattern) {
+    match regex_syntax::ast::parse::ParserBuilder::new()
+        .nest_limit(NEST_LIMIT as u32)
+        .build()
+        .parse(pattern)
+    {
         Ok(_) => Some(u32::MAX),
         Err(e) if matches!(e.kind(), ErrorKind::NestLimitExceeded(_)) => None,
         Err(_) => Some(NEST_LIMIT as u32),

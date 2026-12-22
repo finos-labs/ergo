@@ -1673,6 +1673,13 @@ Follows from:
 
 **[patterns.go]** Two forms MUST be read as Go's `regexp/syntax`, which `ergo.rego` runs, reads them, and not as the RE2 syntax page says. `\C`, one byte on that page, makes the pattern invalid, because a pattern runs on code points. A backslash before an ASCII character that isn't a letter or a digit, like `\ `, is that character, where the page says a punctuation character.
 
+**[patterns.limits]** An engine MAY refuse a pattern it can't build within its own limits on how large or how deep a pattern is. The spec names no such limit, apart from what the RE2 syntax page says, so a repeat count above 1000 makes a pattern invalid in every engine. A pattern an engine refuses MUST fail the check as `unusable` in that engine, or make the sentence written wrong when the sentence holds it, and MUST NOT let the check pass or stop the report.
+
+Follows from:
+
+- [patterns.syntax](#matches_any-and-not_matches_any): what a valid pattern is.
+- [patterns.list](#matches_any-and-not_matches_any): a pattern that isn't valid fails the check as `unusable`.
+
 **[patterns.list]** The patterns are a list whose items are strings or refs, or a ref to a list. When a ref ends `found` on something other than a list, or a pattern isn't a string or isn't valid, the check MUST fail with `unusable`, whatever the field holds.
 
 Follows from:

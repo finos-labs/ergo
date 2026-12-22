@@ -517,9 +517,7 @@ parts / a count of or sum of a parent's part on the right side of a whose, alone
 parts / a param on the right side of a whose with plus / reads the param, and not the item's own field of the same name
 parts / a part whose named by key is $params and a key under text fails as unusable, because a lookup ends its path / fails as unusable and says $params.k when it holds text, though obj holds b and then v, as the path written out does
 parts / the same check written with an alias and with the path it stands for / gives the same rows when the part is missing, null or a string
-patterns / a class of many characters repeated 250 times can be used / passes on a, which isn't 250 letters
 patterns / a letter added in Unicode 17 is a letter / passes on U+A7CE, which Unicode 17 added as a capital letter
-patterns / a pattern from $params nested 999 groups deep can be used / passes on a
 requirements / a child subject of the whole input when it is a list / reads the child under each item, though the items aren't all of one type
 requirements / a from line that is named by a param and then picks a position, with the param as text / fails min_subjects as unusable because a position needs a list, so the old reading of a text param no longer finds a subject
 requirements / a from line that is the input named by a param, at a list, without every / fails min_subjects as unusable and lists the read as $input named by the key, after the count
@@ -529,13 +527,11 @@ row_parts / a count whose reads a null root through a key the item holds at key.
 row_parts / a list walked by a sentence on a for line with two lists sits under the item of the second list, named with its alias / an inner item that is missing a field, an inner list that is null, and an inner item that isn't an object
 row_parts / an every or a some that asks whether a field exists gives a missing field the outcome absent, as every other check does / a some with no item that has the field, beside an item that isn't an object
 row_parts / an every or a some that asks whether a field exists gives a missing field the outcome absent, as every other check does / an item without the field gives its input the outcome absent, and one whose field is null the outcome null
-sentences / a count of or sum of whose whose or that reads the line's alias, with or without a named by key, depends on the item, so it is judged with each item of the line, and on an empty list with if any it has nothing to check / passes on an empty xs with if any though the item of tests has no v, and fails with xs is [] and no item of tests without if any
 sentences / a count of, a sum of and a plus read with named by a field / lists the field right after the list or the path it names, before the other side, on either side, and fails as the field says
 sentences / a field missing on the focus while its item has it / reads the focus, so the field is missing and the item's own field is never read
 sentences / a for alias inside an item's scope / an alias on the right is the alias, the left of a whose and a dotted name are the field, and the report prints the dot where it matters
 sentences / a for alias on the right of a whose, with items that have a field of the same name / reads the alias on the right, in every, some, count of and sum of, and the item's field on the left and after a dot
 sentences / a for alias that holds anything but a string, after named by / fails as null when it holds null and as unusable otherwise, in an assertion, in a second item and in a one-line every or some, a number never read as a position, and the failed item shows what it held
-sentences / a for alias's field read through the item's own key in the whose of a one-line every under the for line reads the key from each item, not from the subject / passes when each test's key names a list in y.m that holds its v, though the subject has no key
 sentences / a for line item that reads a null before a named by field / fails as null whatever the field holds, and failed_items names the null, as the item does without the field, whether it reads the first alias or not
 sentences / a for line whose check reads a path with named by a field of the subject / lists the whole path and the field among the row's inputs, sorted by name, and after the path in each failed assertion
 sentences / a key from $input that isn't a string, after named by / a missing key fails as absent

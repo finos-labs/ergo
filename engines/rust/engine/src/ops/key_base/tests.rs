@@ -938,3 +938,20 @@ fn a_key_read_through_a_part_that_cant_be_read_is_tagged_with_the_part() {
         );
     }
 }
+
+#[test]
+fn a_field_of_an_unbound_line_alias_read_through_the_items_key_is_not_read_before_any_item() {
+    let subject = json!({"tests": [{"key": "a"}]});
+    let params = json!({});
+    let path = Path {
+        start: Start::Alias("x".to_string()),
+        steps: vec![Step::Key("m".to_string()), items_key()],
+    };
+    assert!(base_of(&path, true, &ctx(&subject, &params, &[])).is_none());
+    let x = json!({"m": 3});
+    let (_, text, cause) = base_of(&path, true, &ctx(&subject, &params, &[("x", &x)])).unwrap();
+    assert_eq!(
+        (text.as_str(), cause),
+        ("x.m is 3, which isn't an object", Cause::Unusable)
+    );
+}

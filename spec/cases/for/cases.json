@@ -127673,6 +127673,86 @@
     ]
   },
   {
+    "description": "an earlier line's alias read with the item's own key in the whose of a sentence under a second for line is read for each item of the first list, so it fails the item when it is missing or null, even when the second list is empty with if any",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "ts", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"count": {"for": "every ys as y, every y.xs, if any, as x", "assert": "count of x.tests whose v equals y.m named by key is 0"}, "every": {"for": "every ys as y, every y.xs, if any, as x", "assert": "every x.tests whose v equals y.m named by key, if any, exists"}}}}},
+    "cases": [
+      {
+        "description": "fails as absent when the item of ys has no m, though its xs is empty with if any and nothing is checked for it",
+        "rules": ["for.pass", "for.if_any", "sentence.resolve.clause"],
+        "input": {"ts": [{"id": "t1", "ys": [{"xs": []}]}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "count",
+            "failures": [
+              {"cause": "absent", "failures": [], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/count/assert"], "message": "item 1 of ys: y.m is missing", "name": "count of x.tests whose v equals y.m named by key is 0"}
+            ],
+            "inputs": [
+              {"locations": [], "name": "y.xs[]", "outcome": "usable", "value": []},
+              {"locations": ["/ts/0/ys/0"], "name": "ys[]", "outcome": "usable", "value": [{"xs": []}]}
+            ],
+            "message": "item 1 of ys: y.m is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t1", "type": "t"}
+          },
+          {
+            "cause": "absent",
+            "check": "every",
+            "failures": [
+              {"cause": "absent", "failures": [], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/every/assert"], "message": "item 1 of ys: y.m is missing", "name": "every x.tests whose v equals y.m named by key, if any, exists"}
+            ],
+            "inputs": [
+              {"locations": [], "name": "y.xs[]", "outcome": "usable", "value": []},
+              {"locations": ["/ts/0/ys/0"], "name": "ys[]", "outcome": "usable", "value": [{"xs": []}]}
+            ],
+            "message": "item 1 of ys: y.m is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t1", "type": "t"}
+          }
+        ]
+      },
+      {
+        "description": "fails as null when the item of ys has m null, though its xs is empty with if any and nothing is checked for it",
+        "rules": ["for.pass", "for.if_any", "sentence.resolve.clause"],
+        "input": {"ts": [{"id": "t1", "ys": [{"m": null, "xs": []}]}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "count",
+            "failures": [
+              {"cause": "null", "failures": [], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/count/assert"], "message": "item 1 of ys: y.m is null", "name": "count of x.tests whose v equals y.m named by key is 0"}
+            ],
+            "inputs": [
+              {"locations": [], "name": "y.xs[]", "outcome": "usable", "value": []},
+              {"locations": ["/ts/0/ys/0"], "name": "ys[]", "outcome": "usable", "value": [{"m": null, "xs": []}]}
+            ],
+            "message": "item 1 of ys: y.m is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t1", "type": "t"}
+          },
+          {
+            "cause": "null",
+            "check": "every",
+            "failures": [
+              {"cause": "null", "failures": [], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/every/assert"], "message": "item 1 of ys: y.m is null", "name": "every x.tests whose v equals y.m named by key, if any, exists"}
+            ],
+            "inputs": [
+              {"locations": [], "name": "y.xs[]", "outcome": "usable", "value": []},
+              {"locations": ["/ts/0/ys/0"], "name": "ys[]", "outcome": "usable", "value": [{"m": null, "xs": []}]}
+            ],
+            "message": "item 1 of ys: y.m is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t1", "type": "t"}
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a count's whose that reads a root before a named by key the counted item holds reads that root once, before any item, in a sentence under a for line",
     "policy": {
       "ergo_spec": "{{spec}}",

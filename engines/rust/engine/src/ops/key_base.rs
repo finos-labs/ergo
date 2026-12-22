@@ -236,7 +236,9 @@ pub fn base_of(path: &Path, item_keys: bool, ctx: &Ctx) -> Option<(String, Strin
         .steps
         .iter()
         .position(|step| matches!(step, Step::Ref(_) | Step::Field(_)))?;
-    if !super::walk::reads_outside(path) && path.start != path::Start::Params {
+    if (!super::walk::reads_outside(path) && path.start != path::Start::Params)
+        || matches!(&path.start, path::Start::Alias(name) if !ctx.aliases.contains_key(name))
+    {
         return None;
     }
     if path.steps[at..].iter().any(|step| {

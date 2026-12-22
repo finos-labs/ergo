@@ -2094,6 +2094,46 @@
     ]
   },
   {
+    "description": "a pattern from $params that repeats more than 1000 times can't be used in any engine, as the RE2 syntax page says",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "x matches $params.ps"}}}},
+    "params": {"ps": ["a{1001}"]},
+    "cases": [
+      {
+        "description": "fails as unusable",
+        "rules": ["patterns.limits", "patterns.list"],
+        "input": {"things": [{"id": "t1", "x": "a"}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {"locations": ["/things/0/x"], "name": "x", "outcome": "usable", "value": "a"},
+                  {"locations": ["$params:/ps"], "name": "$params.ps", "outcome": "unusable", "value": ["a{1001}"]}
+                ],
+                "kind": "assertion",
+                "locations": ["$policy:/requirements/s/checks/c"],
+                "message": "$params.ps is [\"a{1001}\"], which isn't a list of patterns",
+                "name": "x matches $params.ps"
+              }
+            ],
+            "inputs": [
+              {"locations": ["/things/0/x"], "name": "x", "outcome": "usable", "value": "a"},
+              {"locations": ["$params:/ps"], "name": "$params.ps", "outcome": "unusable", "value": ["a{1001}"]}
+            ],
+            "message": "$params.ps is [\"a{1001}\"], which isn't a list of patterns",
+            "passed": false,
+            "requirement": "s",
+            "subject": {"id": "t1", "type": "thing"}
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "\\C, one byte on the RE2 syntax page, makes the pattern invalid, as Go reads it",
     "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"s": {"subject": "thing", "checks": {"c": "x matches \"\\\\C\""}}}},
     "cases": [

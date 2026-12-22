@@ -2132,13 +2132,34 @@ fn contains_of_ignoring_case_fails_as_unusable_first_on_values_that_are_empty_or
 }
 
 #[test]
-fn a_pattern_as_deep_as_the_regex_crate_reads_it_is_built_though_flags_wrap_its_pieces() {
+fn a_pattern_as_deep_as_the_rust_engine_reads_it_is_built_though_flags_wrap_its_pieces() {
     for pattern in [
-        format!("{}a{}", "(?i:".repeat(250), ")".repeat(250)),
-        format!("{}ab{}", "(?i:".repeat(249), ")".repeat(249)),
-        format!("{}a{}", "(?:(?i:".repeat(125), ")".repeat(250)),
+        format!("{}a{}", "(?i:".repeat(999), ")".repeat(999)),
+        format!("{}ab{}", "(?i:".repeat(998), ")".repeat(998)),
+        format!("{}a{}", "(?:(?i:".repeat(499), ")".repeat(998)),
+        format!("{}a{}", "(".repeat(999), ")".repeat(999)),
+        format!("(?i){}a{}", "(?:".repeat(250), ")?".repeat(250)),
+        format!("{}a{}", "(?:b|c(?:".repeat(83), "))*".repeat(83)),
     ] {
-        let built = compiled(&json!(pattern)).expect("built");
-        assert!(built.is_match("AB"));
+        let built = compiled(&json!(pattern)).unwrap_or_else(|| panic!("{}", &pattern[..12]));
+        assert!(built.is_match("aB"));
     }
+}
+
+#[test]
+fn a_class_of_many_characters_repeated_as_often_as_a_repeat_allows_is_built() {
+    for pattern in [
+        "\\pL{250}",
+        "\\pL{1000}",
+        "[\\pL\\pN]{1000}",
+        "(?i)(?:\\pL|\\pN){1000}",
+    ] {
+        let built = compiled(&json!(pattern)).expect(pattern);
+        assert!(!built.is_match("a"), "{pattern}");
+    }
+}
+
+#[test]
+fn a_pattern_too_large_to_build_is_not_built() {
+    assert!(compiled(&json!("\\pL{1000}\\pN{1000}\\pL{1000}\\pN{1000}")).is_none());
 }
