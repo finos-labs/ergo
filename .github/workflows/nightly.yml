@@ -49,6 +49,13 @@ jobs:
         run: python3 .github/diff-types.py --rego --require-no-type-1 > "$RUNNER_TEMP/status/types.txt"
       - name: Count the entries of spec/OPEN.md
         run: .github/sync-facts.sh HEAD > "$RUNNER_TEMP/status/facts.txt"
+      - name: Print which engine is behind on Unicode
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP/status"
+          PATH="$PWD/engines/rust/target/debug:$PATH" .github/unicode-drift.sh > "$RUNNER_TEMP/status/unicode.txt" || true
+          cat "$RUNNER_TEMP/status/unicode.txt"
+          { echo '### Unicode drift'; echo '```'; cat "$RUNNER_TEMP/status/unicode.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always()
         with:

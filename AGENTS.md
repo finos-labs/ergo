@@ -65,6 +65,7 @@ python3 .github/rego-layers.py
 .github/notice-ships.sh
 .github/notice-ships_test.sh
 .github/matrix-facts_test.sh
+.github/unicode-drift_test.sh
 .github/spec-placeholder.sh
 .github/spec-placeholder_test.sh
 .github/docs-run.sh
@@ -84,7 +85,7 @@ python3 -m venv /tmp/ergo-venv && /tmp/ergo-venv/bin/pip install --quiet jsonsch
 /tmp/ergo-venv/bin/python spec/check_grammar.py --rust 'docker run --rm -i -v "$PWD":/src -v ergo-rust-target:/target -v ergo-cargo-registry:/usr/local/cargo/registry ergo-rust cargo run --locked -q --release -p ergo-policy-sentences --example read'
 ```
 
-Run them from the repo root. The scripts behind the `_test.sh` lines, and the ones that only inform (`pr-facts.sh`, `pairs-facts.sh`, `matrix-facts.sh`, `mutants-facts.sh`, `body-facts.sh`, `sync-facts.sh`, `diff-types.py`, `property-check.py`), are described in [`.github/SCRIPTS.md`](.github/SCRIPTS.md). A pull request that changes Rust reports puts the output of `.github/pr-facts.sh` in its body. Run `.github/setup-merge-drivers.sh` once per clone so `engines/rust/known-failures.txt` merges without conflicts. The last three lines use a virtual environment that holds `jsonschema` and `abnf`, and the last one the Docker image that [`engines/rust/README.md`](engines/rust/README.md) builds; it's outside the repo, because some Pythons, like Homebrew's, refuse `pip install` outside one.
+Run them from the repo root. The scripts behind the `_test.sh` lines, and the ones that only inform (`pr-facts.sh`, `pairs-facts.sh`, `matrix-facts.sh`, `mutants-facts.sh`, `unicode-drift.sh`, `body-facts.sh`, `sync-facts.sh`, `diff-types.py`, `property-check.py`), are described in [`.github/SCRIPTS.md`](.github/SCRIPTS.md). A pull request that changes Rust reports puts the output of `.github/pr-facts.sh` in its body. Run `.github/setup-merge-drivers.sh` once per clone so `engines/rust/known-failures.txt` merges without conflicts. The last three lines use a virtual environment that holds `jsonschema` and `abnf`, and the last one the Docker image that [`engines/rust/README.md`](engines/rust/README.md) builds; it's outside the repo, because some Pythons, like Homebrew's, refuse `pip install` outside one.
 
 `opa fmt --list` should print nothing. If it prints file names, run `opa fmt -w` on them.
 
