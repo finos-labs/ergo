@@ -609,3 +609,19 @@ _line_said(check, subj, cause) := object.union(line["ergo/said"], {"message": li
 test_an_item_of_a_sentence_whose_line_carries_no_clauses_takes_no_clauses if {
 	ergo._for_pair_said({"xs": ["k is missing"]}, 0) == {}
 }
+
+test_the_reads_a_count_item_cant_use_come_from_its_values_and_not_from_its_message if {
+	side := ergo._m_tally_parts(ergo._s_written_check("count of es whose v is at least w is 0"))[0]
+	ergo._tally_unfit_paths(side, {"v": "a, which isn't a number", "w": 1}) == {["v"]}
+	ergo._tally_unfit_paths(side, {"v": 1, "w": 2}) == set()
+	keyed := ergo._m_tally_parts(ergo._s_written_check("count of es whose v is m named by k is 0"))[0]
+	ergo._tally_unfit_paths(keyed, {"v": 1, "k": 3, "m": {}}) == {["k"]}
+	ergo._tally_unfit_paths(keyed, {"v": 1, "k": "a", "m": {}}) == set()
+}
+
+test_a_count_item_marks_unusable_only_the_read_it_cant_use if {
+	ergo._tally_said_cause("unusable", [["v"], ["w"]], ["v"], {["v"]}) == "unusable"
+	ergo._tally_said_cause("unusable", [["v"], ["w"]], ["w"], {["v"]}) == "usable"
+	ergo._tally_said_cause("absent", [["v"], ["w"]], ["v"], {["v"]}) == "usable"
+	ergo._tally_said_cause("null", [["v"]], ["v"], set()) == "null"
+}
