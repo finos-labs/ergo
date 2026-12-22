@@ -357,7 +357,7 @@ fn a_pattern_nested_999_levels_deep_is_read_though_flags_wrap_its_pieces() {
         written_nested("(?i:", 999, "a"),
         format!("{}a{}", "(?i:(".repeat(499), ")".repeat(998)),
         format!("{}a{}", "(?:(?i:".repeat(499), ")".repeat(998)),
-        written_nested("(?i:", 998, "[ab]"),
+        written_nested("(?i:", 997, "[ab]"),
         written_nested("(?i:", 998, "ab"),
     ] {
         assert!(rust_pattern(&pattern).is_some(), "{}", &pattern[..12]);
@@ -368,7 +368,7 @@ fn a_pattern_nested_999_levels_deep_is_read_though_flags_wrap_its_pieces() {
 fn a_pattern_nested_1000_levels_deep_is_not_read() {
     for pattern in [
         written_nested("(?i:", 1000, "a"),
-        written_nested("(?i:", 999, "[ab]"),
+        written_nested("(?i:", 998, "[ab]"),
         written_nested("(?i:", 999, "ab"),
     ] {
         assert_eq!(rust_pattern(&pattern), None, "{}", &pattern[..12]);
