@@ -127837,6 +127837,361 @@
     ]
   },
   {
+    "description": "a key read through an earlier line's alias, in a sentence under a second for line whose list is empty with if any, is read for an item of the first list that is an object, so it fails the item when the key is missing or of the wrong type",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "count": {
+              "for": "every ys as y, every xs, if any, as x",
+              "assert": "count of x.tests whose v equals m named by y.k is 0"
+            },
+            "every": {
+              "for": "every ys as y, every xs, if any, as x",
+              "assert": "every x.tests whose v equals m named by y.k, if any, exists"
+            },
+            "deeper": {
+              "for": "every ys as y, every xs, if any, as x",
+              "assert": "count of x.tests whose v equals m named by y.k.j is 0"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as absent when the item of ys has no k, though xs is empty and nothing is checked for it",
+        "rules": [
+          "for.pass",
+          "for.if_any"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "t1",
+              "m": {
+                "a": 1
+              },
+              "xs": [],
+              "ys": [
+                {
+                  "m": {
+                    "a": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count/assert"
+                ],
+                "message": "item 1 of ys: y.k is missing",
+                "name": "count of x.tests whose v equals m named by y.k is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "m": {
+                      "a": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of ys: y.k is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "deeper",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/deeper/assert"
+                ],
+                "message": "item 1 of ys: y.k.j is missing",
+                "name": "count of x.tests whose v equals m named by y.k.j is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "m": {
+                      "a": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of ys: y.k.j is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "every",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/every/assert"
+                ],
+                "message": "item 1 of ys: y.k is missing",
+                "name": "every x.tests whose v equals m named by y.k, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "m": {
+                      "a": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of ys: y.k is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable when k of the item of ys is a number, which isn't text for the key and isn't an object for y.k.j",
+        "rules": [
+          "for.pass",
+          "for.if_any"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "t1",
+              "m": {
+                "a": 1
+              },
+              "xs": [],
+              "ys": [
+                {
+                  "k": 5
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count/assert"
+                ],
+                "message": "item 1 of ys: y.k is 5, which isn't text",
+                "name": "count of x.tests whose v equals m named by y.k is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 5
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of ys: y.k is 5, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "deeper",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/deeper/assert"
+                ],
+                "message": "item 1 of ys: y.k is 5, which isn't an object",
+                "name": "count of x.tests whose v equals m named by y.k.j is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 5
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of ys: y.k is 5, which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "every",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/every/assert"
+                ],
+                "message": "item 1 of ys: y.k is 5, which isn't text",
+                "name": "every x.tests whose v equals m named by y.k, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 5
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of ys: y.k is 5, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a count's whose that reads a root before a named by key the counted item holds reads that root once, before any item, in a sentence under a for line",
     "policy": {
       "ergo_spec": "{{spec}}",
@@ -131167,7 +131522,9 @@
           "for.named_by",
           "for.failed_items",
           "sentence.path.dynamic.end",
-          "sentence.path.dynamic"
+          "sentence.path.dynamic",
+          "path.not_an_object",
+          "for.flaws"
         ],
         "input": {
           "prs": [
@@ -131188,33 +131545,12 @@
         },
         "results": [
           {
-            "cause": "unusable",
+            "cause": "not_an_object",
             "check": "every",
             "failures": [
               {
                 "cause": "unusable",
                 "failures": [
-                  {
-                    "cause": "null",
-                    "failures": [],
-                    "inputs": [
-                      {
-                        "locations": [
-                          "/prs/0/x"
-                        ],
-                        "name": "x named by m.k",
-                        "outcome": "null",
-                        "value": null
-                      }
-                    ],
-                    "kind": "item",
-                    "locations": [
-                      "/prs/0/xs/0"
-                    ],
-                    "message": "m is null",
-                    "name": "item 1 of xs",
-                    "value": null
-                  },
                   {
                     "cause": "unusable",
                     "failures": [],
@@ -131247,6 +131583,18 @@
                 ],
                 "message": "",
                 "name": "x named by m.k is 1"
+              },
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [],
+                "kind": "item",
+                "locations": [
+                  "/prs/0/xs/0"
+                ],
+                "message": "item 1 of xs is null, which isn't an object",
+                "name": "item 1 of xs",
+                "value": null
               }
             ],
             "inputs": [
@@ -131276,7 +131624,7 @@
                 ]
               }
             ],
-            "message": "item 1 of xs: m is null; item 2 of xs: m.k is 3, which isn't text",
+            "message": "item 1 of xs is null, which isn't an object; item 2 of xs: m.k is 3, which isn't text",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -131285,33 +131633,12 @@
             }
           },
           {
-            "cause": "unusable",
+            "cause": "not_an_object",
             "check": "if_any",
             "failures": [
               {
                 "cause": "unusable",
                 "failures": [
-                  {
-                    "cause": "null",
-                    "failures": [],
-                    "inputs": [
-                      {
-                        "locations": [
-                          "/prs/0/x"
-                        ],
-                        "name": "x named by m.k",
-                        "outcome": "null",
-                        "value": null
-                      }
-                    ],
-                    "kind": "item",
-                    "locations": [
-                      "/prs/0/xs/0"
-                    ],
-                    "message": "m is null",
-                    "name": "item 1 of xs",
-                    "value": null
-                  },
                   {
                     "cause": "unusable",
                     "failures": [],
@@ -131344,6 +131671,18 @@
                 ],
                 "message": "",
                 "name": "x named by m.k is 1"
+              },
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [],
+                "kind": "item",
+                "locations": [
+                  "/prs/0/xs/0"
+                ],
+                "message": "item 1 of xs is null, which isn't an object",
+                "name": "item 1 of xs",
+                "value": null
               }
             ],
             "inputs": [
@@ -131373,7 +131712,7 @@
                 ]
               }
             ],
-            "message": "item 1 of xs: m is null; item 2 of xs: m.k is 3, which isn't text",
+            "message": "item 1 of xs is null, which isn't an object; item 2 of xs: m.k is 3, which isn't text",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -131382,7 +131721,7 @@
             }
           },
           {
-            "cause": "unusable",
+            "cause": "not_an_object",
             "check": "two",
             "failures": [
               {
@@ -131408,27 +131747,6 @@
               {
                 "cause": "unusable",
                 "failures": [
-                  {
-                    "cause": "null",
-                    "failures": [],
-                    "inputs": [
-                      {
-                        "locations": [
-                          "/prs/0/x"
-                        ],
-                        "name": "x named by m.v",
-                        "outcome": "null",
-                        "value": null
-                      }
-                    ],
-                    "kind": "item",
-                    "locations": [
-                      "/prs/0/xs/0"
-                    ],
-                    "message": "m is null",
-                    "name": "item 1 of xs",
-                    "value": null
-                  },
                   {
                     "cause": "unusable",
                     "failures": [],
@@ -131461,6 +131779,18 @@
                 ],
                 "message": "",
                 "name": "x named by m.v is 1"
+              },
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [],
+                "kind": "item",
+                "locations": [
+                  "/prs/0/xs/0"
+                ],
+                "message": "item 1 of xs is null, which isn't an object",
+                "name": "item 1 of xs",
+                "value": null
               }
             ],
             "inputs": [
@@ -131498,7 +131828,7 @@
                 ]
               }
             ],
-            "message": "$params.l is missing; item 1 of xs: m is null; item 2 of xs: m.v is 3, which isn't text",
+            "message": "$params.l is missing; item 1 of xs is null, which isn't an object; item 2 of xs: m.v is 3, which isn't text",
             "passed": false,
             "requirement": "r",
             "subject": {

@@ -146,3 +146,23 @@ test_a_path_with_an_alias_key_of_more_than_one_name_is_absent_when_a_name_of_the
 	ergo._name_step_state(path) == "unusable" with input as {"ergo/names": {"a": {"cfg": 3}}}
 	ergo._name_step_state(["m", {"named_by": "a"}]) == "unusable" with input as {"ergo/names": {}}
 }
+
+test_a_path_with_a_key_read_through_an_alias_that_isnt_an_object_cant_be_read_as_that_alias_isnt_an_object if {
+	into := {"named_by": "y", "steps": ["k"]}
+	subj := {"m": {"a": 1}}
+	every y in [5, null, "s", [1]] {
+		names := {"ergo/subject": subj, "y": y, "$at": {"names": {"y": "/ys/0"}}}
+		every path in [["$y", "m", into], ["m", into]] {
+			ergo._any_read_state(subj, path) == "not_an_object" with input as {"ergo/names": names}
+		}
+	}
+	every c in [
+		[["$y", "m", {"named_by": "y"}], 5, "unusable"],
+		[["$y", "m", into], {"m": {"a": 1}}, "absent"],
+		[["m", into], {"k": 5}, "unusable"],
+		[["m", into], {"k": "a"}, "value"],
+	] {
+		names := {"ergo/subject": subj, "y": c[1], "$at": {"names": {"y": "/ys/0"}}}
+		ergo._any_read_state(subj, c[0]) == c[2] with input as {"ergo/names": names}
+	}
+}

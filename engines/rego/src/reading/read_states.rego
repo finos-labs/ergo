@@ -91,7 +91,10 @@ _position_first(path) if {
 	_index_step(_step_key(_path_steps(path)[0]))
 }
 
-_any_read_state(subj, path) := s if {
+_any_read_state(subj, path) := "not_an_object" if {
+	some step in path
+	_key_into_non_object(step)
+} else := s if {
 	s := _name_step_state(path)
 } else := s if {
 	s := _path_read_state(subj, path)
@@ -855,4 +858,12 @@ _key_base_kind(mode, at, prefix) := "an object" if {
 _key_base_kind(mode, at, prefix) := "a list or an object" if {
 	mode != "object"
 	count(at) == count(prefix)
+}
+
+_key_into_non_object(step) if {
+	_name_path_step(step)
+	step.steps != []
+	v := object.get(_ns_names, step.named_by, _absent)
+	v != _absent
+	not is_object(v)
 }

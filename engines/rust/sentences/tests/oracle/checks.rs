@@ -14613,8 +14613,26 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of x.tests whose v equals m named by y.k is 0",
+        "count of x.tests whose v equals m named by y.k is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of x.tests whose v equals m named by y.k.j is 0",
+        "count of x.tests whose v equals m named by y.k.j is 0",
+        &[],
+        &[],
+    ),
+    (
         "every x.tests whose v equals y.m named by key, if any, exists",
         "every x.tests whose v equals y.m named by key, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "every x.tests whose v equals m named by y.k, if any, exists",
+        "every x.tests whose v equals m named by y.k, if any, exists",
         &[],
         &[],
     ),

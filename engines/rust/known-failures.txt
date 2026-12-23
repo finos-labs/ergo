@@ -275,7 +275,6 @@ for / a for line's sentence reads a field it can't use / an empty list still lis
 for / a for line's sentence reads a field it can't use / the field is unusable on the row, as a $params ref is
 for / a for line's sentence that reads a root of the wrong type, which doesn't depend on the item / names the root first, then the empty list, and fails with the worse cause
 for / a for line's sentence that reads a root of the wrong type, which doesn't depend on the item / reads the root once, before any item, names it once with no item in front, and lists every item that failed
-for / a key read from the item at m.k when the item is null or when m.k isn't text / names the null item once, then the item whose key isn't text
 for / a list beside the first with a broken list inside it / the broken list is listed once, and an approver that also failed a sentence keeps its own cause
 for / a name read from outside the item and walked on the right of is in on a for line is said once, with no item / a list of names of more than one kind fails as unusable and is said once
 for / a name whose path goes on past its list / a missing title fails its pull request as absent, without checking the sentence

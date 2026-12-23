@@ -676,7 +676,7 @@ _root_read_state(subj, p) := _worst_of(states) if {
 		some step in p
 		_name_step(step)
 		step.named_by in object.keys(_ns_names)
-		s := _ns_state(step)
+		s := _ns_root_state(step)
 		s != "value"
 	}
 	count(states) > 0
@@ -687,6 +687,10 @@ _root_read_state(subj, p) := _worst_of(states) if {
 } else := _ref_state(p) if _builtin(p)
 
 else := _any_read_state(subj, _as_subject_part(p))
+
+_ns_root_state(step) := "not_an_object" if _key_into_non_object(step)
+
+else := _ns_state(step)
 
 _ref_key_seg(seg) := _ref_read(seg.ref) if _is_ref(seg)
 
