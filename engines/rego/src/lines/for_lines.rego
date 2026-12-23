@@ -336,13 +336,21 @@ _for_second_keys_said(check, subj, c, true) := array.concat(
 
 _alias_keys_said(subj, c, a) := array.concat(
 	[_alias_key_said(subj, step) |
-		some step in sort({x | walk(c, [_, x]); _name_step(x)})
+		some step in sort({x | walk(c, [_, x]); _name_step(x)} - _alias_root_keys(c, a))
 		step.named_by == a
 		not _key_into_non_object(step)
 		_ns_state(step) != "value"
 	],
 	[_name_key_said(k) | some k in _subject_keys_unread(c); k[0] == a],
 )
+
+_alias_root_keys(c, a) := {step |
+	walk(c, [_, p])
+	is_array(p)
+	p[0] == concat("", ["$", a])
+	some step in p
+	_name_path_step(step)
+}
 
 _alias_key_said(subj, step) := [f.cause, f.text] if {
 	s := _fk_stop(_ns_names, _ns_field(step))
