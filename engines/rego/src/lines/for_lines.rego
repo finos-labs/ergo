@@ -327,10 +327,18 @@ _for_second_roots(check, subj) := [ys[k[2]] |
 	ms != []
 ])
 
-_for_second_keys_said(check, subj, c, true) := [_name_key_said(k) |
-	some k in _root_keys_unread(c)
-	k[0] == check.items[0].as
+_for_second_keys_said(check, subj, c, true) := array.concat(
+	[_name_key_said(k) | some k in _root_keys_unread(c); k[0] == check.items[0].as],
+	_for_second_bases_said(subj, c),
+) if {
 	not _for_second_has_items(check, subj)
+} else := []
+
+_for_second_bases_said(subj, c) := [[f.cause, f.text] |
+	some p in _keyed_cond_paths(c)
+	_keyed_root_path(p)
+	not _unbound_alias(p)
+	f := _keyed_root_fault(subj, p)
 ]
 
 _for_second_keys_said(_, _, _, false) := []

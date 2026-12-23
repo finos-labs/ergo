@@ -14607,11 +14607,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of x.tests whose v equals y.m named by y.k is 0",
+        "count of x.tests whose v equals y.m named by y.k is 0",
+        &[],
+        &[],
+    ),
+    (
         "every x.tests whose v equals y.m named by key, if any, exists",
         "every x.tests whose v equals y.m named by key, if any, exists",
         &[],
         &[],
     ),
+    ("x.v exists", "x.v exists", &[], &[]),
     ("t.v exists", "t.v exists", &[], &[]),
     (
         ".field named by $params.f is 1",
@@ -18354,6 +18361,12 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every ys as y, every y.xs, if any, as x",
         "every ys as y, every y.xs, if any, as x",
+        &[],
+        &[],
+    ),
+    (
+        "every ys as y, every y.xs whose v equals y.m named by key, if any, as x",
+        "every ys as y, every y.xs whose v equals y.m named by key, if any, as x",
         &[],
         &[],
     ),
