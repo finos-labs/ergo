@@ -94,9 +94,6 @@ _position_first(path) if {
 _any_read_state(subj, path) := "not_an_object" if {
 	some step in path
 	_key_into_non_object(step)
-	every other in path {
-		_key_read_or_into_non_object(other)
-	}
 } else := s if {
 	s := _name_step_state(path)
 } else := s if {
@@ -869,13 +866,4 @@ _key_into_non_object(step) if {
 	v := object.get(_ns_names, step.named_by, _absent)
 	v != _absent
 	not is_object(v)
-}
-
-_key_read_or_into_non_object(step) if not _name_step(step)
-
-_key_read_or_into_non_object(step) if _key_into_non_object(step)
-
-_key_read_or_into_non_object(step) if {
-	_name_step(step)
-	_ns_state(step) == "value"
 }
