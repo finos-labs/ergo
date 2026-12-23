@@ -131167,7 +131167,9 @@
           "for.named_by",
           "for.failed_items",
           "sentence.path.dynamic.end",
-          "sentence.path.dynamic"
+          "sentence.path.dynamic",
+          "path.not_an_object",
+          "for.flaws"
         ],
         "input": {
           "prs": [
@@ -131188,33 +131190,12 @@
         },
         "results": [
           {
-            "cause": "unusable",
+            "cause": "not_an_object",
             "check": "every",
             "failures": [
               {
                 "cause": "unusable",
                 "failures": [
-                  {
-                    "cause": "null",
-                    "failures": [],
-                    "inputs": [
-                      {
-                        "locations": [
-                          "/prs/0/x"
-                        ],
-                        "name": "x named by m.k",
-                        "outcome": "null",
-                        "value": null
-                      }
-                    ],
-                    "kind": "item",
-                    "locations": [
-                      "/prs/0/xs/0"
-                    ],
-                    "message": "m is null",
-                    "name": "item 1 of xs",
-                    "value": null
-                  },
                   {
                     "cause": "unusable",
                     "failures": [],
@@ -131247,6 +131228,18 @@
                 ],
                 "message": "",
                 "name": "x named by m.k is 1"
+              },
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [],
+                "kind": "item",
+                "locations": [
+                  "/prs/0/xs/0"
+                ],
+                "message": "item 1 of xs is null, which isn't an object",
+                "name": "item 1 of xs",
+                "value": null
               }
             ],
             "inputs": [
@@ -131276,7 +131269,7 @@
                 ]
               }
             ],
-            "message": "item 1 of xs: m is null; item 2 of xs: m.k is 3, which isn't text",
+            "message": "item 1 of xs is null, which isn't an object; item 2 of xs: m.k is 3, which isn't text",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -131285,33 +131278,12 @@
             }
           },
           {
-            "cause": "unusable",
+            "cause": "not_an_object",
             "check": "if_any",
             "failures": [
               {
                 "cause": "unusable",
                 "failures": [
-                  {
-                    "cause": "null",
-                    "failures": [],
-                    "inputs": [
-                      {
-                        "locations": [
-                          "/prs/0/x"
-                        ],
-                        "name": "x named by m.k",
-                        "outcome": "null",
-                        "value": null
-                      }
-                    ],
-                    "kind": "item",
-                    "locations": [
-                      "/prs/0/xs/0"
-                    ],
-                    "message": "m is null",
-                    "name": "item 1 of xs",
-                    "value": null
-                  },
                   {
                     "cause": "unusable",
                     "failures": [],
@@ -131344,6 +131316,18 @@
                 ],
                 "message": "",
                 "name": "x named by m.k is 1"
+              },
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [],
+                "kind": "item",
+                "locations": [
+                  "/prs/0/xs/0"
+                ],
+                "message": "item 1 of xs is null, which isn't an object",
+                "name": "item 1 of xs",
+                "value": null
               }
             ],
             "inputs": [
@@ -131373,7 +131357,7 @@
                 ]
               }
             ],
-            "message": "item 1 of xs: m is null; item 2 of xs: m.k is 3, which isn't text",
+            "message": "item 1 of xs is null, which isn't an object; item 2 of xs: m.k is 3, which isn't text",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -131382,7 +131366,7 @@
             }
           },
           {
-            "cause": "unusable",
+            "cause": "not_an_object",
             "check": "two",
             "failures": [
               {
@@ -131408,27 +131392,6 @@
               {
                 "cause": "unusable",
                 "failures": [
-                  {
-                    "cause": "null",
-                    "failures": [],
-                    "inputs": [
-                      {
-                        "locations": [
-                          "/prs/0/x"
-                        ],
-                        "name": "x named by m.v",
-                        "outcome": "null",
-                        "value": null
-                      }
-                    ],
-                    "kind": "item",
-                    "locations": [
-                      "/prs/0/xs/0"
-                    ],
-                    "message": "m is null",
-                    "name": "item 1 of xs",
-                    "value": null
-                  },
                   {
                     "cause": "unusable",
                     "failures": [],
@@ -131461,6 +131424,18 @@
                 ],
                 "message": "",
                 "name": "x named by m.v is 1"
+              },
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [],
+                "kind": "item",
+                "locations": [
+                  "/prs/0/xs/0"
+                ],
+                "message": "item 1 of xs is null, which isn't an object",
+                "name": "item 1 of xs",
+                "value": null
               }
             ],
             "inputs": [
@@ -131498,7 +131473,7 @@
                 ]
               }
             ],
-            "message": "$params.l is missing; item 1 of xs: m is null; item 2 of xs: m.v is 3, which isn't text",
+            "message": "$params.l is missing; item 1 of xs is null, which isn't an object; item 2 of xs: m.v is 3, which isn't text",
             "passed": false,
             "requirement": "r",
             "subject": {

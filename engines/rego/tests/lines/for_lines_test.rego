@@ -432,6 +432,25 @@ test_the_first_alias_read_with_the_items_own_key_in_a_whose_is_read_for_each_fir
 	}
 }
 
+test_the_first_alias_read_with_a_key_read_through_it_is_not_read_for_a_first_item_that_isnt_an_object_when_the_second_is_empty if {
+	every line in ["every ys as y, every xs, if any, as x", "every ys as y, every xs whose v equals y.m named by key, if any, as x"] {
+		check := ergo._s_written_check({"for": line, "assert": "count of x.tests whose v equals y.m named by y.k is 0"})
+		every y in [5, null, "s", [1]] {
+			subj := {"ys": [y], "xs": []}
+			names := {"ergo/subject": subj, "$at": {"names": {}}}
+			ergo._for_second_roots(check, subj) == [] with input as {"ergo/names": names}
+		}
+	}
+}
+
+test_a_key_read_through_the_first_alias_is_not_one_of_its_keys_and_the_alias_read_whole_is if {
+	c := {"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by": "y", "steps": ["k"]}, {"named_by": "y"}]}
+	every y in [5, null] {
+		names := {"y": y, "$at": {"names": {"y": "/ys/0"}}}
+		ergo._alias_keys_unread(c, "y") == [["y", y]] with input as {"ergo/names": names}
+	}
+}
+
 test_the_second_alias_read_with_the_items_own_key_in_a_whose_is_not_read_for_a_first_item_whose_second_list_is_empty if {
 	check := ergo._s_written_check({"for": "every ys as y, every y.xs, if any, as x", "assert": "count of x.tests whose v equals x.m named by key is 0"})
 	subj := {"ys": [{"xs": [], "m": {"a": 1}}]}

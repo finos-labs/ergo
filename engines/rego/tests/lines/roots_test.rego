@@ -1356,3 +1356,17 @@ test_a_root_that_isnt_an_object_read_through_the_items_key_gives_its_cause_besid
 		r.cause == "unusable"
 	}
 }
+
+test_a_root_read_with_a_key_read_through_an_alias_that_isnt_an_object_is_not_an_object_and_one_read_whole_is_unusable if {
+	subj := {"m": {"a": 1}}
+	every c in [
+		[["$y", "m", {"named_by": "y", "steps": ["k"]}], 5, "not_an_object"],
+		[["$y", "m", {"named_by": "y", "steps": ["k"]}], null, "not_an_object"],
+		[["m", {"named_by": "y", "steps": ["k"]}], [1], "not_an_object"],
+		[["$y", "m", {"named_by": "y"}], 5, "unusable"],
+		[["m", {"named_by": "y", "steps": ["k"]}], {"k": null}, "null"],
+	] {
+		names := {"ergo/subject": subj, "y": c[1], "$at": {"names": {"y": "/ys/0"}}}
+		ergo._root_read_state(subj, c[0]) == c[2] with input as {"ergo/names": names}
+	}
+}
