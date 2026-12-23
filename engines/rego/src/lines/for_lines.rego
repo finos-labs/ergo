@@ -328,21 +328,28 @@ _for_second_roots(check, subj) := [ys[k[2]] |
 ])
 
 _for_second_keys_said(check, subj, c, true) := array.concat(
-	[_name_key_said(k) | some k in _alias_keys_unread(c, check.items[0].as)],
+	_alias_keys_said(subj, c, check.items[0].as),
 	_for_second_bases_said(subj, c),
 ) if {
 	not _for_second_has_items(check, subj)
 } else := []
 
-_alias_keys_unread(c, a) := array.concat(
-	[_name_key_unread(step) |
+_alias_keys_said(subj, c, a) := array.concat(
+	[_alias_key_said(subj, step) |
 		some step in sort({x | walk(c, [_, x]); _name_step(x)})
 		step.named_by == a
-		object.get(step, "steps", []) == []
+		not _key_into_non_object(step)
 		_ns_state(step) != "value"
 	],
-	[k | some k in _subject_keys_unread(c); k[0] == a],
+	[_name_key_said(k) | some k in _subject_keys_unread(c); k[0] == a],
 )
+
+_alias_key_said(subj, step) := [f.cause, f.text] if {
+	s := _fk_stop(_ns_names, _ns_field(step))
+	s.value != null
+	p := _name_key_path(step)
+	f := _keyed_prefix_fault(subj, p, s.at, count(p))
+} else := _name_key_said(_name_key_unread(step))
 
 _for_second_bases_said(subj, c) := [[f.cause, f.text] |
 	some p in _keyed_cond_paths(c)

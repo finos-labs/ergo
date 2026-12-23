@@ -443,11 +443,31 @@ test_the_first_alias_read_with_a_key_read_through_it_is_not_read_for_a_first_ite
 	}
 }
 
+test_a_key_read_through_the_first_alias_is_read_for_a_first_item_that_is_an_object_when_the_second_is_empty if {
+	line := "every ys as y, every xs, if any, as x"
+	every c in [
+		["count of x.tests whose v equals m named by y.k is 0", {"m": {"a": 1}}, [["absent", ["item 1 of ys: y.k is missing"]]]],
+		["count of x.tests whose v equals m named by y.k.j is 0", {"m": {"a": 1}}, [["absent", ["item 1 of ys: y.k.j is missing"]]]],
+		["every x.tests whose v equals m named by y.k, if any, exists", {"m": {"a": 1}}, [["absent", ["item 1 of ys: y.k is missing"]]]],
+		["count of x.tests whose v equals m named by y.k is 0", {"k": 5}, [["unusable", ["item 1 of ys: y.k is 5, which isn't text"]]]],
+		["count of x.tests whose v equals m named by y.k is 0", {"k": null}, [["null", ["item 1 of ys: y.k is null"]]]],
+		["count of x.tests whose v equals m named by y.k is 0", {"k": "a"}, []],
+		["count of x.tests whose v equals m named by y.k.j is 0", {"k": 5}, [["unusable", ["item 1 of ys: y.k is 5, which isn't an object"]]]],
+		["count of x.tests whose v equals m named by y.k.j is 0", {"k": "zz"}, [["unusable", [`item 1 of ys: y.k is "zz", which isn't an object`]]]],
+		["count of x.tests whose v equals m named by y.k.j is 0", {"k": {}}, [["absent", ["item 1 of ys: y.k.j is missing"]]]],
+	] {
+		check := ergo._s_written_check({"for": line, "assert": c[0]})
+		subj := {"m": {"a": 1}, "xs": [], "ys": [c[1]]}
+		names := {"ergo/subject": subj, "$at": {"names": {}}}
+		[[x.fl, x.ms] | some x in ergo._for_second_roots(check, subj)] == c[2] with input as {"ergo/names": names}
+	}
+}
+
 test_a_key_read_through_the_first_alias_is_not_one_of_its_keys_and_the_alias_read_whole_is if {
 	c := {"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by": "y", "steps": ["k"]}, {"named_by": "y"}]}
-	every y in [5, null] {
-		names := {"y": y, "$at": {"names": {"y": "/ys/0"}}}
-		ergo._alias_keys_unread(c, "y") == [["y", y]] with input as {"ergo/names": names}
+	every x in [[5, [["unusable", "y is 5, which isn't text"]]], [null, [["null", "y is null"]]]] {
+		names := {"y": x[0], "$at": {"names": {"y": "/ys/0"}}}
+		ergo._alias_keys_said({}, c, "y") == x[1] with input as {"ergo/names": names}
 	}
 }
 
