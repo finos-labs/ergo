@@ -335,7 +335,7 @@ _for_second_keys_said(check, subj, conds, j, true) := array.concat(
 } else := []
 
 _alias_keys_said(subj, conds, j, a) := array.concat(
-	[_alias_key_said(step) |
+	[_alias_key_said(subj, step) |
 		some step in sort({x | walk(conds[j], [_, x]); _name_step(x)})
 		step.named_by == a
 		not _key_into_non_object(step)
@@ -361,15 +361,11 @@ _alias_root_keys(c, a) := {step |
 	_name_path_step(step)
 }
 
-_alias_key_said(step) := ["unusable", _m_isnt(_input_name(_as_subject_part(array.slice(p, 0, s.at))), s.value, _alias_key_kind(p[s.at]))] if {
+_alias_key_said(subj, step) := [f.cause, f.text] if {
 	s := _fk_stop(_ns_names, _ns_field(step))
-	s.value != null
 	p := _name_key_path(step)
+	f := _keyed_prefix_fault(subj, p, s.at, count(p))
 } else := _name_key_said(_name_key_unread(step))
-
-_alias_key_kind(k) := "a list" if is_number(k)
-
-else := "an object"
 
 _for_second_bases_said(subj, c) := [[f.cause, f.text] |
 	some p in _keyed_cond_paths(c)
