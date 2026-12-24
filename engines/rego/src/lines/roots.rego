@@ -568,6 +568,7 @@ _key_conds(check, r) := array.concat(object.get(check, "whose", []), [x | x := o
 
 _for_alias_walk_conds(check) := [c |
 	check.op == "for"
+	contains(json.marshal(check.checks), `"whose"`)
 	some sentence in check.checks
 	walk(sentence, [_, x])
 	is_object(x)
