@@ -443,11 +443,79 @@ test_the_first_alias_read_with_a_key_read_through_it_is_not_read_for_a_first_ite
 	}
 }
 
+test_a_key_read_through_the_first_alias_is_read_for_a_first_item_that_is_an_object_when_the_second_is_empty if {
+	line := "every ys as y, every xs, if any, as x"
+	every c in [
+		["count of x.tests whose v equals m named by y.k is 0", {"m": {"a": 1}}, [["absent", ["item 1 of ys: y.k is missing"]]]],
+		["count of x.tests whose v equals m named by y.k.j is 0", {"m": {"a": 1}}, [["absent", ["item 1 of ys: y.k.j is missing"]]]],
+		["every x.tests whose v equals m named by y.k, if any, exists", {"m": {"a": 1}}, [["absent", ["item 1 of ys: y.k is missing"]]]],
+		["count of x.tests whose v equals m named by y.k is 0", {"k": 5}, [["unusable", ["item 1 of ys: y.k is 5, which isn't text"]]]],
+		["count of x.tests whose v equals m named by y.k is 0", {"k": null}, [["null", ["item 1 of ys: y.k is null"]]]],
+		["count of x.tests whose v equals m named by y.k is 0", {"k": "a"}, []],
+		["count of x.tests whose v equals m named by y.k.j is 0", {"k": 5}, [["unusable", ["item 1 of ys: y.k is 5, which isn't an object"]]]],
+		["count of x.tests whose v equals m named by y.k.j is 0", {"k": "zz"}, [["unusable", [`item 1 of ys: y.k is "zz", which isn't an object`]]]],
+		["count of x.tests whose v equals m named by y.k.j is 0", {"k": {}}, [["absent", ["item 1 of ys: y.k.j is missing"]]]],
+		["count of x.tests whose v equals m named by y.k.j is 0", {"k": null}, [["null", ["item 1 of ys: y.k is null"]]]],
+		["count of x.tests whose v equals m named by y.k[0].j is 0", {"k": 5}, [["unusable", ["item 1 of ys: y.k is 5, which isn't a list"]]]],
+		["count of x.tests whose v equals m named by y.k[0].j is 0", {"k": {"j": "a"}}, [["unusable", [`item 1 of ys: y.k is {"j": "a"}, which isn't a list`]]]],
+	] {
+		check := ergo._s_written_check({"for": line, "assert": c[0]})
+		subj := {"m": {"a": 1}, "xs": [], "ys": [c[1]]}
+		names := {"ergo/subject": subj, "$at": {"names": {}}}
+		[[x.fl, x.ms] | some x in ergo._for_second_roots(check, subj)] == c[2] with input as {"ergo/names": names}
+	}
+}
+
+test_a_key_read_through_the_first_alias_in_a_path_that_starts_at_that_alias_is_said_once_with_the_path if {
+	line := "every ys as y, every xs, if any, as x"
+	every c in [
+		["count of x.tests whose v equals y.m named by y.k.j is 0", {"k": "a", "m": null}, [["unusable", [`item 1 of ys: y.k is "a", which isn't an object; y.m is null`]]]],
+		["count of x.tests whose v equals y.m named by y.k.j is 0", {"k": 5, "m": {"a": 1}}, [["unusable", ["item 1 of ys: y.k is 5, which isn't an object"]]]],
+		["count of x.tests whose v equals y.m named by y.k is 0", {"k": 5, "m": {"a": 1}}, [["unusable", ["item 1 of ys: y.k is 5, which isn't text"]]]],
+	] {
+		check := ergo._s_written_check({"for": line, "assert": c[0]})
+		subj := {"m": {"a": 1}, "xs": [], "ys": [c[1]]}
+		names := {"ergo/subject": subj, "$at": {"names": {}}}
+		[[x.fl, x.ms] | some x in ergo._for_second_roots(check, subj)] == c[2] with input as {"ergo/names": names}
+	}
+}
+
+test_a_key_read_through_the_first_alias_in_a_path_that_starts_at_that_alias_in_the_whose_of_the_second_line_is_said_once_with_the_path if {
+	line := "every ys as y, every xs whose v equals y.m named by y.k, if any, as x"
+	every c in [
+		[{"k": {"j": "a"}, "m": null}, [["unusable", [`item 1 of ys: y.k is {"j": "a"}, which isn't text; y.m is null`]]]],
+		[{"k": 5}, [["unusable", ["item 1 of ys: y.k is 5, which isn't text"]]]],
+		[{}, [["absent", ["item 1 of ys: y.k is missing"]]]],
+	] {
+		check := ergo._s_written_check({"for": line, "assert": "x.v exists"})
+		subj := {"xs": [], "ys": [object.union({"m": {"a": 1}}, c[0])]}
+		names := {"ergo/subject": subj, "$at": {"names": {}}}
+		[[x.fl, x.ms] | some x in ergo._for_second_roots(check, subj)] == c[1] with input as {"ergo/names": names}
+	}
+}
+
+test_a_key_of_the_wrong_type_read_through_the_first_alias_in_a_path_that_starts_at_that_alias_fails_an_every_or_a_some if {
+	every c in [
+		["every ys as y, every xs, if any, as x", "every x.tests whose v equals y.m named by y.k, if any, exists", {"k": 5}, "y.k is 5, which isn't text"],
+		["every ys as y, every xs, if any, as x", "some x.tests whose v equals y.m named by y.k exists", {"k": ["a"]}, `y.k is ["a"], which isn't text`],
+		["some ys as y, every xs, if any, as x", "every x.tests whose v equals y.m named by y.k.j, if any, exists", {"k": "zz"}, `y.k is "zz", which isn't an object`],
+		["every ys as y, every xs, if any, as x", "every x.tests whose v equals y.m named by y.k.j, if any, exists", {"k": 5}, "y.k is 5, which isn't an object"],
+		["every ys as y, every xs, if any, as x", "every x.tests whose v equals y.m named by y.k[0].j, if any, exists", {"k": 5}, "y.k is 5, which isn't a list"],
+		["every ys as y, every xs, if any, as x", "every x.tests whose v equals y.m named by y.k[0].j, if any, exists", {"k": {"j": "a"}}, `y.k is {"j": "a"}, which isn't a list`],
+		["every ys as y, every xs, if any, as x", "every x.tests whose v equals y.m named by y.k[0].j, if any, exists", {"k": ["a"]}, `item 1 of y.k is "a", which isn't an object`],
+	] {
+		check := ergo._s_written_check({"for": c[0], "assert": c[1]})
+		subj := {"xs": [], "ys": [object.union({"m": {"a": 1}}, c[2])]}
+		names := {"ergo/subject": subj, "$at": {"names": {}}}
+		[[x.fl, x.ms] | some x in ergo._for_second_roots(check, subj)] == [["unusable", [concat("", ["item 1 of ys: ", c[3]])]]] with input as {"ergo/names": names}
+	}
+}
+
 test_a_key_read_through_the_first_alias_is_not_one_of_its_keys_and_the_alias_read_whole_is if {
 	c := {"op": "compare", "cmp": "eq", "left": ["v"], "right": ["m", {"named_by": "y", "steps": ["k"]}, {"named_by": "y"}]}
-	every y in [5, null] {
-		names := {"y": y, "$at": {"names": {"y": "/ys/0"}}}
-		ergo._alias_keys_unread(c, "y") == [["y", y]] with input as {"ergo/names": names}
+	every x in [[5, [["unusable", "y is 5, which isn't text"]]], [null, [["null", "y is null"]]]] {
+		names := {"y": x[0], "$at": {"names": {"y": "/ys/0"}}}
+		ergo._alias_keys_said({}, [c], 0, "y") == x[1] with input as {"ergo/names": names}
 	}
 }
 

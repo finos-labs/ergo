@@ -132,6 +132,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "every x.tests whose v equals m named by $input.k, if any, exists",
+        "every x.tests whose v equals m named by $input.k, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "every x.tests whose v equals m named by $params.k, if any, exists",
+        "every x.tests whose v equals m named by $params.k, if any, exists",
+        &[],
+        &[],
+    ),
+    (
         "field named by x.k is \"z\"",
         "field named by x.k is \"z\"",
         &[],
@@ -150,6 +162,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     ("obj named by kp.x is 1", "obj named by kp.x is 1", &[], &[]),
+    (
+        "some x.tests whose v equals m named by $input.k exists",
+        "some x.tests whose v equals m named by $input.k exists",
+        &[],
+        &[],
+    ),
+    (
+        "some x.tests whose v equals m named by $params.k exists",
+        "some x.tests whose v equals m named by $params.k exists",
+        &[],
+        &[],
+    ),
     (
         "sum of tests.v that equals $params.m named by pr.key is 0",
         "sum of tests.v that equals $params.m named by pr.key is 0",
@@ -14636,6 +14660,24 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "every x.tests whose v equals y.m named by y.k, if any, exists",
+        "every x.tests whose v equals y.m named by y.k, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "every x.tests whose v equals y.m named by y.k[0].j, if any, exists",
+        "every x.tests whose v equals y.m named by y.k[0].j, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "some x.tests whose v equals y.m named by y.k exists",
+        "some x.tests whose v equals y.m named by y.k exists",
+        &[],
+        &[],
+    ),
     ("x.v exists", "x.v exists", &[], &[]),
     ("t.v exists", "t.v exists", &[], &[]),
     (
@@ -18391,6 +18433,24 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every ys as y, every xs, if any, as x",
         "every ys as y, every xs, if any, as x",
+        &[],
+        &[],
+    ),
+    (
+        "every ys as y, every xs as x",
+        "every ys as y, every xs as x",
+        &[],
+        &[],
+    ),
+    (
+        "every ys, if any, as y, every xs, if any, as x",
+        "every ys, if any, as y, every xs, if any, as x",
+        &[],
+        &[],
+    ),
+    (
+        "some ys as y, every xs, if any, as x",
+        "some ys as y, every xs, if any, as x",
         &[],
         &[],
     ),

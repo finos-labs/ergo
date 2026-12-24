@@ -1014,11 +1014,23 @@ _keyed_prefix_fault(subj, p, j, k) := {"cause": st, "text": _name_key_said([_inp
 	shown := _as_subject_part(array.slice(p, 0, j))
 	st := _any_read_state(subj, shown)
 	st in {"absent", "null"}
-} else := {"cause": "unusable", "text": _m_isnt(_input_name(shown), v, "an object")} if {
+} else := {"cause": "unusable", "text": _m_isnt(_input_name(shown), v, _keyed_step_kind(p[j]))} if {
 	shown := _as_subject_part(array.slice(p, 0, j))
 	_any_read_state(subj, shown) == "value"
 	v := _value_at(subj, shown)
-	not is_object(v)
+	not _keyed_step_takes(v, p[j])
+}
+
+_keyed_step_kind(k) := "a list" if is_number(k)
+
+else := "an object"
+
+_keyed_step_takes(v, k) if _fk_takes(v, k)
+
+_keyed_step_takes(v, k) if {
+	not is_string(k)
+	not is_number(k)
+	is_object(v)
 }
 
 _keyed_state_value := {"absent": _absent, "null": null}

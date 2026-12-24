@@ -128192,6 +128192,613 @@
     ]
   },
   {
+    "description": "a key read through an earlier line's alias, inside a path that starts at that alias, in an every or a some under a second for line whose list is empty, is read for an item of the first list that is an object, so it fails the item when the key is of the wrong type",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "every": {
+              "for": "every ys as y, every xs, if any, as x",
+              "assert": "every x.tests whose v equals y.m named by y.k, if any, exists"
+            },
+            "no_if_any": {
+              "for": "every ys as y, every xs as x",
+              "assert": "every x.tests whose v equals y.m named by y.k, if any, exists"
+            },
+            "position": {
+              "for": "every ys as y, every xs, if any, as x",
+              "assert": "every x.tests whose v equals y.m named by y.k[0].j, if any, exists"
+            },
+            "some": {
+              "for": "every ys as y, every xs, if any, as x",
+              "assert": "some x.tests whose v equals y.m named by y.k exists"
+            },
+            "some_first": {
+              "for": "some ys as y, every xs, if any, as x",
+              "assert": "every x.tests whose v equals y.m named by y.k, if any, exists"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as unusable when k of the item of ys is a number, which isn't text for the key and isn't a list for y.k[0].j",
+        "rules": [
+          "for.pass",
+          "for.if_any"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "t1",
+              "xs": [],
+              "ys": [
+                {
+                  "k": 5,
+                  "m": {
+                    "a": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "every",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/every/assert"
+                ],
+                "message": "item 1 of ys: y.k is 5, which isn't text",
+                "name": "every x.tests whose v equals y.m named by y.k, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 5,
+                    "m": {
+                      "a": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of ys: y.k is 5, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "no_if_any",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/no_if_any/assert"
+                ],
+                "message": "item 1 of ys: y.k is 5, which isn't text",
+                "name": "every x.tests whose v equals y.m named by y.k, if any, exists"
+              },
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/xs"
+                    ],
+                    "name": "xs",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "xs is []",
+                "name": "xs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 5,
+                    "m": {
+                      "a": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "xs is []; item 1 of ys: y.k is 5, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "position",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/position/assert"
+                ],
+                "message": "item 1 of ys: y.k is 5, which isn't a list",
+                "name": "every x.tests whose v equals y.m named by y.k[0].j, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 5,
+                    "m": {
+                      "a": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of ys: y.k is 5, which isn't a list",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "some",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/some/assert"
+                ],
+                "message": "item 1 of ys: y.k is 5, which isn't text",
+                "name": "some x.tests whose v equals y.m named by y.k exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 5,
+                    "m": {
+                      "a": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of ys: y.k is 5, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "some_first",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/some_first/assert"
+                ],
+                "message": "item 1 of ys: y.k is 5, which isn't text",
+                "name": "every x.tests whose v equals y.m named by y.k, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": 5,
+                    "m": {
+                      "a": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of ys: y.k is 5, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable when k of the item of ys is a list of text, which isn't text for the key, and its first item isn't an object for y.k[0].j",
+        "rules": [
+          "for.pass",
+          "for.if_any"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "t1",
+              "xs": [],
+              "ys": [
+                {
+                  "k": [
+                    "a"
+                  ],
+                  "m": {
+                    "a": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "every",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/every/assert"
+                ],
+                "message": "item 1 of ys: y.k is [\"a\"], which isn't text",
+                "name": "every x.tests whose v equals y.m named by y.k, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": [
+                      "a"
+                    ],
+                    "m": {
+                      "a": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of ys: y.k is [\"a\"], which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "no_if_any",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/no_if_any/assert"
+                ],
+                "message": "item 1 of ys: y.k is [\"a\"], which isn't text",
+                "name": "every x.tests whose v equals y.m named by y.k, if any, exists"
+              },
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/ts/0/xs"
+                    ],
+                    "name": "xs",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "xs is []",
+                "name": "xs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": [
+                      "a"
+                    ],
+                    "m": {
+                      "a": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "xs is []; item 1 of ys: y.k is [\"a\"], which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "position",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/position/assert"
+                ],
+                "message": "item 1 of ys: item 1 of y.k is \"a\", which isn't an object",
+                "name": "every x.tests whose v equals y.m named by y.k[0].j, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": [
+                      "a"
+                    ],
+                    "m": {
+                      "a": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of ys: item 1 of y.k is \"a\", which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "some",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/some/assert"
+                ],
+                "message": "item 1 of ys: y.k is [\"a\"], which isn't text",
+                "name": "some x.tests whose v equals y.m named by y.k exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": [
+                      "a"
+                    ],
+                    "m": {
+                      "a": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of ys: y.k is [\"a\"], which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "some_first",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/some_first/assert"
+                ],
+                "message": "item 1 of ys: y.k is [\"a\"], which isn't text",
+                "name": "every x.tests whose v equals y.m named by y.k, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/ts/0/ys/0"
+                ],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": [
+                      "a"
+                    ],
+                    "m": {
+                      "a": 1
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of ys: y.k is [\"a\"], which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a count's whose that reads a root before a named by key the counted item holds reads that root once, before any item, in a sentence under a for line",
     "policy": {
       "ergo_spec": "{{spec}}",
@@ -132336,6 +132943,730 @@
             "requirement": "r",
             "subject": {
               "id": "a",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a named by key read from $params or $input that isn't text, in an every or a some whose list is read through an alias under one or two for lines, fails the side with its cause even when the list is empty, and a number isn't text",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "every_params_one": {
+              "for": "every xs, if any, as x",
+              "assert": "every x.tests whose v equals m named by $params.k, if any, exists"
+            },
+            "some_params_one": {
+              "for": "every xs, if any, as x",
+              "assert": "some x.tests whose v equals m named by $params.k exists"
+            },
+            "every_input_one": {
+              "for": "every xs, if any, as x",
+              "assert": "every x.tests whose v equals m named by $input.k, if any, exists"
+            },
+            "some_input_one": {
+              "for": "every xs, if any, as x",
+              "assert": "some x.tests whose v equals m named by $input.k exists"
+            },
+            "every_params_two": {
+              "for": "every ys, if any, as y, every xs, if any, as x",
+              "assert": "every x.tests whose v equals m named by $params.k, if any, exists"
+            },
+            "some_params_two": {
+              "for": "every ys, if any, as y, every xs, if any, as x",
+              "assert": "some x.tests whose v equals m named by $params.k exists"
+            },
+            "every_input_two": {
+              "for": "every ys, if any, as y, every xs, if any, as x",
+              "assert": "every x.tests whose v equals m named by $input.k, if any, exists"
+            },
+            "some_input_two": {
+              "for": "every ys, if any, as y, every xs, if any, as x",
+              "assert": "some x.tests whose v equals m named by $input.k exists"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "k": 5,
+      "m": {
+        "a": 1
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as unusable and says the key isn't text when k is a number, though xs is empty",
+        "rules": [
+          "tally.whose"
+        ],
+        "input": {
+          "k": 5,
+          "ts": [
+            {
+              "id": "t1",
+              "m": {
+                "a": 1
+              },
+              "xs": [],
+              "ys": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "every_input_one",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/every_input_one/assert"
+                ],
+                "message": "$input.k is 5, which isn't text",
+                "name": "every x.tests whose v equals m named by $input.k, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$input.k is 5, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "every_input_two",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/every_input_two/assert"
+                ],
+                "message": "$input.k is 5, which isn't text",
+                "name": "every x.tests whose v equals m named by $input.k, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$input.k is 5, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "every_params_one",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/every_params_one/assert"
+                ],
+                "message": "$params.k is 5, which isn't text",
+                "name": "every x.tests whose v equals m named by $params.k, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.k is 5, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "every_params_two",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/every_params_two/assert"
+                ],
+                "message": "$params.k is 5, which isn't text",
+                "name": "every x.tests whose v equals m named by $params.k, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.k is 5, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "some_input_one",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/some_input_one/assert"
+                ],
+                "message": "$input.k is 5, which isn't text",
+                "name": "some x.tests whose v equals m named by $input.k exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$input.k is 5, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "some_input_two",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/some_input_two/assert"
+                ],
+                "message": "$input.k is 5, which isn't text",
+                "name": "some x.tests whose v equals m named by $input.k exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$input.k is 5, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "some_params_one",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/some_params_one/assert"
+                ],
+                "message": "$params.k is 5, which isn't text",
+                "name": "some x.tests whose v equals m named by $params.k exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.k is 5, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "some_params_two",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/some_params_two/assert"
+                ],
+                "message": "$params.k is 5, which isn't text",
+                "name": "some x.tests whose v equals m named by $params.k exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.k is 5, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a named by key read from $params or $input that isn't text, in an every or a some whose list is read through an alias under one or two for lines, fails the side with its cause even when the list is empty, and a list isn't text",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "every_params_one": {
+              "for": "every xs, if any, as x",
+              "assert": "every x.tests whose v equals m named by $params.k, if any, exists"
+            },
+            "some_params_one": {
+              "for": "every xs, if any, as x",
+              "assert": "some x.tests whose v equals m named by $params.k exists"
+            },
+            "every_input_one": {
+              "for": "every xs, if any, as x",
+              "assert": "every x.tests whose v equals m named by $input.k, if any, exists"
+            },
+            "some_input_one": {
+              "for": "every xs, if any, as x",
+              "assert": "some x.tests whose v equals m named by $input.k exists"
+            },
+            "every_params_two": {
+              "for": "every ys, if any, as y, every xs, if any, as x",
+              "assert": "every x.tests whose v equals m named by $params.k, if any, exists"
+            },
+            "some_params_two": {
+              "for": "every ys, if any, as y, every xs, if any, as x",
+              "assert": "some x.tests whose v equals m named by $params.k exists"
+            },
+            "every_input_two": {
+              "for": "every ys, if any, as y, every xs, if any, as x",
+              "assert": "every x.tests whose v equals m named by $input.k, if any, exists"
+            },
+            "some_input_two": {
+              "for": "every ys, if any, as y, every xs, if any, as x",
+              "assert": "some x.tests whose v equals m named by $input.k exists"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "k": [
+        "a"
+      ],
+      "m": {
+        "a": 1
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as unusable and says the key isn't text when k is a list, though xs is empty",
+        "rules": [
+          "tally.whose"
+        ],
+        "input": {
+          "k": [
+            "a"
+          ],
+          "ts": [
+            {
+              "id": "t1",
+              "m": {
+                "a": 1
+              },
+              "xs": [],
+              "ys": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "every_input_one",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/every_input_one/assert"
+                ],
+                "message": "$input.k is [\"a\"], which isn't text",
+                "name": "every x.tests whose v equals m named by $input.k, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$input.k is [\"a\"], which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "every_input_two",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/every_input_two/assert"
+                ],
+                "message": "$input.k is [\"a\"], which isn't text",
+                "name": "every x.tests whose v equals m named by $input.k, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$input.k is [\"a\"], which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "every_params_one",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/every_params_one/assert"
+                ],
+                "message": "$params.k is [\"a\"], which isn't text",
+                "name": "every x.tests whose v equals m named by $params.k, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.k is [\"a\"], which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "every_params_two",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/every_params_two/assert"
+                ],
+                "message": "$params.k is [\"a\"], which isn't text",
+                "name": "every x.tests whose v equals m named by $params.k, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.k is [\"a\"], which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "some_input_one",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/some_input_one/assert"
+                ],
+                "message": "$input.k is [\"a\"], which isn't text",
+                "name": "some x.tests whose v equals m named by $input.k exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$input.k is [\"a\"], which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "some_input_two",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/some_input_two/assert"
+                ],
+                "message": "$input.k is [\"a\"], which isn't text",
+                "name": "some x.tests whose v equals m named by $input.k exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$input.k is [\"a\"], which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "some_params_one",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/some_params_one/assert"
+                ],
+                "message": "$params.k is [\"a\"], which isn't text",
+                "name": "some x.tests whose v equals m named by $params.k exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.k is [\"a\"], which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "type": "t"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "some_params_two",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/some_params_two/assert"
+                ],
+                "message": "$params.k is [\"a\"], which isn't text",
+                "name": "some x.tests whose v equals m named by $params.k exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "ys[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.k is [\"a\"], which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
               "type": "t"
             }
           }
