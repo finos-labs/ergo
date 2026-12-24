@@ -562,9 +562,19 @@ _key_beats_roots(check, subj) if {
 
 _key_conds(check, r) := array.concat(object.get(check, "whose", []), [x | x := object.get(check, "check", null); is_object(x)]) if {
 	r.empty == true
-} else := [c | some item in object.get(check, "items", []); some c in object.get(item, "whose", [])] if {
+} else := array.concat([c | some item in object.get(check, "items", []); some c in object.get(item, "whose", [])], _for_alias_walk_conds(check)) if {
 	not "empty" in object.keys(r)
 } else := []
+
+_for_alias_walk_conds(check) := [c |
+	check.op == "for"
+	some sentence in check.checks
+	walk(sentence, [_, x])
+	is_object(x)
+	object.get(x, "op", null) in _walk_ops
+	_alias_start(x.path)
+	some c in object.get(x, "whose", [])
+]
 
 _text_leaf_flawed(check, subj) := [c | some c in _text_leaf_conds(check); _text_leaf_broken(subj, c)]
 

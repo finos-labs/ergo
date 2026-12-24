@@ -1188,7 +1188,7 @@ _for_key_said_by_a_sentence(check, said, t) if {
 	x[1] == t
 }
 
-_for_whose_key_texts(check) := _once([x | some item in check.items; some c in object.get(item, "whose", []); some [p, _] in _key_base_reads(c); some x in _key_flaw_said(p)])
+_for_whose_key_texts(check) := _once([x | some c in array.concat([c | some item in check.items; some c in object.get(item, "whose", [])], _for_alias_walk_conds(check)); some [p, _] in _key_base_reads(c); some x in _key_flaw_said(p)])
 
 _for_key_unsaid(check, c, rooted) := object.union(c, {"text": _m_unskipped(c.text, ks)}) if {
 	c.said == []
