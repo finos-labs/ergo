@@ -1364,8 +1364,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
-    ("every x.g named by k, if any, exists", "every x.g named by k, if any, exists", &[], &[]),
-    ("some x.g named by $input.k exists", "some x.g named by $input.k exists", &[], &[]),
+    (
+        "every x.g named by k, if any, exists",
+        "every x.g named by k, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "some x.g named by $input.k exists",
+        "some x.g named by $input.k exists",
+        &[],
+        &[],
+    ),
     ("every x.ys.m is 1", "every x.ys.m is 1", &[], &[]),
     ("every x.ys.n is 1", "every x.ys.n is 1", &[], &[]),
     (
