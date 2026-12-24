@@ -480,6 +480,20 @@ test_a_key_read_through_the_first_alias_in_a_path_that_starts_at_that_alias_is_s
 	}
 }
 
+test_a_key_read_through_the_first_alias_in_a_path_that_starts_at_that_alias_in_the_whose_of_the_second_line_is_said_once_with_the_path if {
+	line := "every ys as y, every xs whose v equals y.m named by y.k, if any, as x"
+	every c in [
+		[{"k": {"j": "a"}, "m": null}, [["unusable", [`item 1 of ys: y.k is {"j": "a"}, which isn't text; y.m is null`]]]],
+		[{"k": 5}, [["unusable", ["item 1 of ys: y.k is 5, which isn't text"]]]],
+		[{}, [["absent", ["item 1 of ys: y.k is missing"]]]],
+	] {
+		check := ergo._s_written_check({"for": line, "assert": "x.v exists"})
+		subj := {"xs": [], "ys": [object.union({"m": {"a": 1}}, c[0])]}
+		names := {"ergo/subject": subj, "$at": {"names": {}}}
+		[[x.fl, x.ms] | some x in ergo._for_second_roots(check, subj)] == c[1] with input as {"ergo/names": names}
+	}
+}
+
 test_a_key_of_the_wrong_type_read_through_the_first_alias_in_a_path_that_starts_at_that_alias_fails_an_every_or_a_some if {
 	every c in [
 		["every ys as y, every xs, if any, as x", "every x.tests whose v equals y.m named by y.k, if any, exists", {"k": 5}, "y.k is 5, which isn't text"],

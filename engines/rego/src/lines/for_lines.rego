@@ -347,10 +347,9 @@ _alias_keys_said(subj, conds, j, a) := array.concat(
 
 _alias_key_said_by_root(subj, conds, j, a, step) if {
 	step in _alias_root_keys(conds[j], a)
-	some i, c in conds
-	i != j
+	some c in conds
 	step in _alias_root_keys(c, a)
-	_second_root(subj, c) != ""
+	_second_root_texts(subj, c, _second_root(subj, c)) != []
 }
 
 _alias_root_keys(c, a) := {step |
