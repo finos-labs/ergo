@@ -10954,7 +10954,7 @@
     }
   },
   {
-    "description": "a sum in the whose of a count is written wrong",
+    "description": "a sum in the whose of a count reads a field of the item",
     "input": {
       "things": [
         {
@@ -11024,7 +11024,7 @@
         "r1": {
           "causes": [
             {
-              "cause": "value",
+              "cause": "absent",
               "rows": 1
             }
           ],
@@ -11046,7 +11046,7 @@
             },
             "c": {
               "description": "",
-              "expression": "count of items whose x is sum of items.x is 1",
+              "expression": "count of items whose x equals sum of items.x is 1",
               "meta": {}
             }
           },
@@ -11056,14 +11056,14 @@
           "status": "not_met",
           "subject": "thing",
           "subjects": {
-            "matching": 0,
-            "total": 0
+            "matching": 1,
+            "total": 1
           }
         }
       },
       "results": [
         {
-          "cause": "value",
+          "cause": "satisfied",
           "check": "$well_formed",
           "inputs": [
             {
@@ -11075,19 +11075,174 @@
               "locations": [],
               "name": "require",
               "value": "every"
-            },
-            {
-              "locations": [],
-              "name": "checks.c",
-              "value": [
-                "a \"sum of\" or a \"plus\" in the \"whose\" of a \"count of\" or a \"sum of\" isn't supported yet"
-              ]
             }
           ],
-          "passed": false,
+          "passed": true,
           "requirement": "r1",
           "subject": {
             "id": null,
+            "type": "thing"
+          }
+        },
+        {
+          "cause": "satisfied",
+          "check": "$min_subjects",
+          "inputs": [
+            {
+              "locations": [
+                "/things/0"
+              ],
+              "name": "in-scope thing count",
+              "value": 1
+            }
+          ],
+          "passed": true,
+          "requirement": "r1",
+          "subject": {
+            "id": null,
+            "type": "thing"
+          }
+        },
+        {
+          "cause": "satisfied",
+          "check": "$unique_ids",
+          "inputs": [
+            {
+              "locations": [],
+              "name": "repeated thing ids",
+              "value": []
+            }
+          ],
+          "passed": true,
+          "requirement": "r1",
+          "subject": {
+            "id": null,
+            "type": "thing"
+          }
+        },
+        {
+          "cause": "absent",
+          "check": "c",
+          "failures": [
+            {
+              "cause": "absent",
+              "failures": [
+                {
+                  "cause": "absent",
+                  "failures": [],
+                  "inputs": [
+                    {
+                      "locations": [
+                        "/things/0/items/0"
+                      ],
+                      "name": "items[0].items.x",
+                      "outcome": "absent",
+                      "value": null
+                    }
+                  ],
+                  "kind": "item",
+                  "locations": [
+                    "/things/0/items/0"
+                  ],
+                  "message": "items is missing",
+                  "name": "item 1 of items",
+                  "value": {
+                    "k": "a",
+                    "subs": [
+                      {
+                        "w": 1
+                      }
+                    ],
+                    "v": 3,
+                    "x": 1
+                  }
+                },
+                {
+                  "cause": "absent",
+                  "failures": [],
+                  "inputs": [
+                    {
+                      "locations": [
+                        "/things/0/items/1"
+                      ],
+                      "name": "items[1].items.x",
+                      "outcome": "absent",
+                      "value": null
+                    }
+                  ],
+                  "kind": "item",
+                  "locations": [
+                    "/things/0/items/1"
+                  ],
+                  "message": "items is missing",
+                  "name": "item 2 of items",
+                  "value": {
+                    "k": "b",
+                    "subs": [],
+                    "v": 4,
+                    "x": 2
+                  }
+                }
+              ],
+              "inputs": [
+                {
+                  "locations": [
+                    "/things/0/items/0",
+                    "/things/0/items/1"
+                  ],
+                  "name": "count of items whose x equals sum of items.x",
+                  "value": null
+                }
+              ],
+              "kind": "assertion",
+              "locations": [
+                "$policy:/requirements/r1/checks/c"
+              ],
+              "message": "",
+              "name": "count of items whose x equals sum of items.x is 1"
+            }
+          ],
+          "inputs": [
+            {
+              "locations": [
+                "/things/0/items/0",
+                "/things/0/items/1"
+              ],
+              "name": "count of items whose x equals sum of items.x",
+              "value": null
+            },
+            {
+              "locations": [
+                "/things/0/items/0",
+                "/things/0/items/1"
+              ],
+              "name": "items[]",
+              "outcome": "usable",
+              "value": [
+                {
+                  "k": "a",
+                  "subs": [
+                    {
+                      "w": 1
+                    }
+                  ],
+                  "v": 3,
+                  "x": 1
+                },
+                {
+                  "k": "b",
+                  "subs": [],
+                  "v": 4,
+                  "x": 2
+                }
+              ]
+            }
+          ],
+          "message": "item 1 of items: items is missing; item 2 of items: items is missing",
+          "passed": false,
+          "requirement": "r1",
+          "subject": {
+            "id": "t0",
             "type": "thing"
           }
         }
