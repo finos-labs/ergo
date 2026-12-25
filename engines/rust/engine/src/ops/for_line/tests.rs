@@ -8766,3 +8766,131 @@ fn an_exists_in_a_that_that_reads_the_line_alias_leaves_an_item_out_before_any_i
         }
     }
 }
+
+fn path_key_said_before_any_item(
+    for_line: &str,
+    sentence: &str,
+    subject: Value,
+    params: Value,
+    input_k: Option<Value>,
+) -> Vec<(crate::cause::Cause, String)> {
+    read_before_any_item(for_line, sentence, subject, params, None, |check, ctx| {
+        let mut input = json!({});
+        if let Some(k) = &input_k {
+            input["k"] = k.clone();
+        }
+        let mut at = super::outer_ctx(ctx);
+        at.input = &input;
+        super::sentence_roots_listed(check, &at)
+            .into_iter()
+            .map(|clause| (clause.cause, clause.text))
+            .collect()
+    })
+}
+
+fn unread_key_states() -> Vec<(Option<Value>, crate::cause::Cause, &'static str)> {
+    use crate::cause::Cause;
+    vec![
+        (None, Cause::Absent, "is missing"),
+        (Some(Value::Null), Cause::Null, "is null"),
+        (Some(json!(5)), Cause::Unusable, "is 5, which isn't text"),
+        (
+            Some(json!(["a"])),
+            Cause::Unusable,
+            "is [\"a\"], which isn't text",
+        ),
+        (
+            Some(json!({"a": 1})),
+            Cause::Unusable,
+            "is {\"a\": 1}, which isn't text",
+        ),
+        (
+            Some(json!(true)),
+            Cause::Unusable,
+            "is true, which isn't text",
+        ),
+    ]
+}
+
+#[test]
+fn a_params_or_input_key_in_the_path_of_an_every_or_a_some_read_through_an_alias_is_said_before_any_item()
+ {
+    for (k, cause, said) in unread_key_states() {
+        for (sentence, name) in [
+            ("every x.g named by $params.k, if any, exists", "$params.k"),
+            ("every x.g named by $params.k exists", "$params.k"),
+            ("every x.o named by $params.k is 1", "$params.k"),
+            ("some x.g named by $params.k exists", "$params.k"),
+            ("some x.g named by $params.k, if any, exists", "$params.k"),
+            ("every x.g named by $input.k, if any, exists", "$input.k"),
+            ("some x.g named by $input.k exists", "$input.k"),
+        ] {
+            for for_line in [
+                "every xs, if any, as x",
+                "every ys as y, every y.xs, if any, as x",
+            ] {
+                let params = k.as_ref().map(|k| json!({"k": k})).unwrap_or(json!({}));
+                assert_eq!(
+                    path_key_said_before_any_item(
+                        for_line,
+                        sentence,
+                        json!({"xs": []}),
+                        params,
+                        k.clone()
+                    ),
+                    vec![(cause, format!("{name} {said}"))],
+                    "{for_line}: {sentence} with {k:?}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn a_subject_key_in_the_path_of_an_every_or_a_some_read_through_an_alias_is_said_before_any_item() {
+    for (k, cause, said) in unread_key_states() {
+        for sentence in [
+            "every x.g named by k, if any, exists",
+            "every x.g named by k exists",
+            "some x.g named by k exists",
+        ] {
+            let mut subject = json!({"xs": []});
+            if let Some(k) = &k {
+                subject["k"] = k.clone();
+            }
+            assert_eq!(
+                path_key_said_before_any_item(
+                    "every xs, if any, as x",
+                    sentence,
+                    subject,
+                    json!({}),
+                    None
+                ),
+                vec![(cause, format!("k {said}"))],
+                "{sentence} with {k:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_text_key_in_the_path_of_an_every_or_a_some_read_through_an_alias_says_nothing_before_any_item()
+{
+    for sentence in [
+        "every x.g named by $params.k, if any, exists",
+        "some x.g named by $input.k exists",
+        "every x.g named by k, if any, exists",
+    ] {
+        assert_eq!(
+            path_key_said_before_any_item(
+                "every xs, if any, as x",
+                sentence,
+                json!({"xs": [], "k": "g"}),
+                json!({"k": "g"}),
+                Some(json!("g")),
+            ),
+            vec![],
+            "{sentence}"
+        );
+    }
+}
