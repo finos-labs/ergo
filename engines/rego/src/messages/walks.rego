@@ -642,7 +642,15 @@ _m_record_shown(x, _) if {
 _m_params_item(src) if src.item.i[0] in _params_starts
 
 _m_tally_dropped(subj, side, cause, x) if {
-	roots := {m | some c in object.get(side, "whose", []); _root_read_flaw(subj, c) == cause; not _m_key_flawed(c); some m in array.concat(_m_root_texts(subj, c, cause), _m_walked_tally_texts(subj, _walked_tallies(c) | _whose_sums(subj, c), cause))}
+	roots := {m | some c in object.get(side, "whose", []); _root_read_flaw(subj, c) == cause; not _m_key_flawed(c); some m in array.concat(_m_root_texts(subj, c, cause), _m_walked_tally_texts(subj, _walked_tallies(c), cause))}
+	roots != set()
+	not x[1] in roots
+	not _items_judged_alone(subj, side)
+	x in _m_tally_items(subj, side)
+}
+
+_m_tally_dropped(subj, side, cause, x) if {
+	roots := {m | some c in _marked_whose(object.get(side, "whose", [])); some [st, m] in _m_whose_sums_said(subj, c); st == cause}
 	roots != set()
 	not x[1] in roots
 	not _items_judged_alone(subj, side)
