@@ -642,7 +642,7 @@ _m_record_shown(x, _) if {
 _m_params_item(src) if src.item.i[0] in _params_starts
 
 _m_tally_dropped(subj, side, cause, x) if {
-	roots := {m | some c in object.get(side, "whose", []); _root_read_flaw(subj, c) == cause; not _m_key_flawed(c); some m in array.concat(_m_root_texts(subj, c, cause), _m_walked_tally_texts(subj, _walked_tallies(c), cause))}
+	roots := {m | some c in object.get(side, "whose", []); _root_read_flaw(subj, c) == cause; not _m_key_flawed(c); some m in array.concat(_m_root_texts(subj, c, cause), _m_walked_tally_texts(subj, _walked_tallies(c) | _whose_sums(subj, c), cause))}
 	roots != set()
 	not x[1] in roots
 	not _items_judged_alone(subj, side)
@@ -746,8 +746,14 @@ _m_tally_walked_side(subj, side) := array.concat(
 	w := _tally_walk(subj, side)
 	roots := _dotted_roots([side[f]])
 	fs := array.concat(w.fails, _walk_stop(w))
-	said := _m_said_once([[concat("", ["root ", x[0]]), x[1]] | some c in _marked_whose(side.whose); some x in array.concat(_m_root_said_all(subj, c), _m_tally_walked(c, w))])
+	said := _m_said_once([[concat("", ["root ", x[0]]), x[1]] | some c in _marked_whose(side.whose); some x in array.concat(array.concat(_m_root_said_all(subj, c), _m_whose_sums_said(subj, c)), _m_tally_walked(c, w))])
 }
+
+_m_whose_sums_said(subj, c) := [[st, m] |
+	ys := _whose_sums(subj, c) - _walked_tallies(c)
+	some st in _cause_precedence
+	some m in _m_walked_tally_texts(subj, ys, st)
+]
 
 _m_said_once(xs) := [x | some i, x in xs; not x[1] in {y[1] | some y in array.slice(xs, 0, i)}]
 
@@ -1101,9 +1107,9 @@ _m_cond_pieces(c, item, cause) := array.concat(_m_null_before_key(item, c), [con
 
 _m_cond_parts(c, item, cause) := cs if {
 	cause in _no_value_states
-	cs := _once(array.concat(array.concat([_m_state_clause(s) | some s in _m_sources(item, c); s.state == cause], _m_item_tallies(item, c, cause)), [x.text | some x in _m_text_list_said(item, c, cause)]))
+	cs := _once(array.concat(array.concat(array.concat([_m_state_clause(s) | some s in _m_sources(item, c); s.state == cause], _m_item_tallies(item, c, cause)), _m_item_sums(item, c, cause)), [x.text | some x in _m_text_list_said(item, c, cause)]))
 	cs != []
-} else := _once([_m_piece_string(x) | some x in array.concat(array.concat(array.concat(array.concat(array.concat(_m_key_faults(item, wc), _m_blocked_early(item, wc)), _m_faults(item, wc)), _m_blocked_late(item, wc)), _m_walk_ref_faults(item, c)), _m_item_tallies(item, c, cause))]) if {
+} else := _once([_m_piece_string(x) | some x in array.concat(array.concat(array.concat(array.concat(array.concat(array.concat(_m_key_faults(item, wc), _m_blocked_early(item, wc)), _m_faults(item, wc)), _m_blocked_late(item, wc)), _m_walk_ref_faults(item, c)), _m_item_tallies(item, c, cause)), _m_item_sums(item, c, cause))]) if {
 	cause == "unusable"
 	wc := _m_walked(c, item)
 } else := []
@@ -1124,6 +1130,16 @@ _m_item_tallies(item, c, "unusable") := [_m_isnt(_input_name(p), v, _m_tally_wan
 	v := _value_at(item, p)
 	not _m_tally_fits(side, v)
 	v != null
+]
+
+_m_item_sums(item, c, cause) := [x[1] |
+	some side in _m_tally_sides(c)
+	_basic_form(side) == "sum_of"
+	not _m_off_path(side.sum_of)
+	w := _walk(_walk_start({"path": side.sum_of}, item), _walk_keys(_tally_walked(side, side.sum_of), item), true)
+	some e in w.items
+	some x in _m_tally_item("sum_of", e, _dotted_roots([side.sum_of]))
+	x[0] == cause
 ]
 
 _m_tally_wants(side) := "an object" if side.member == true
