@@ -141,7 +141,11 @@ _m_is(name, v) := concat("", [name, " is ", _m_print_at(v, name, null)])
 
 _m_isnt(name, v, kind) := _m_text_items(name, v) if kind == _text_items_kind
 
-else := concat("", [name, " is ", _m_print_at(v, name, null), ", which isn't ", kind])
+else := concat("", [name, " is ", _m_print_at(v, name, null), ", which isn't ", _m_kind_text(kind)])
+
+_m_kind_text(kind) := _m_time_like(kind.time_like) if is_object(kind)
+
+else := kind
 
 _m_isnt_piece(name, v, kind, cause) := _m_clause(_m_isnt_kind(kind), name, cause, _m_isnt(name, v, kind))
 

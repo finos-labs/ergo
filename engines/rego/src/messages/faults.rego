@@ -613,11 +613,9 @@ _m_fault_11(subj, check) := [[check.left, concat("", ["a time written like ", _m
 	not _timestamps(l, r)
 } else := []
 
-_m_time(v) if _rfc3339_shaped(v)
+_m_time(v) if _time_form(v)
 
-_m_time(v) if is_number(v)
-
-_m_time(v) if _date_shaped(v)
+_m_time_like(v) := concat("", ["a time written like ", _m_print(v)])
 
 _m_side_value(subj, side) := _found(subj, side) if is_array(side)
 
@@ -644,7 +642,7 @@ _m_parts_fault(subj, side) := fs if {
 	_side_form(side) == "elapsed"
 	fs := [[p, "a time"] | some p in [side.elapsed_from, side.elapsed_to]; v := _found(subj, p); not _m_time(v)]
 	fs != []
-} else := [[side.elapsed_from, concat("", ["a time written like ", _m_print(r)])]] if {
+} else := [[side.elapsed_from, _m_time_like(r)]] if {
 	_side_form(side) == "elapsed"
 	l := _found(subj, side.elapsed_from)
 	r := _found(subj, side.elapsed_to)
