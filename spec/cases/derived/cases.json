@@ -48165,5 +48165,209 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a root of a plus in the whose of a for line that isn't a number is read before any item",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "release": {
+          "from": "releases",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "release",
+          "checks": {
+            "c": {
+              "for": "every xs whose n is $params.m plus 1, if any, as x",
+              "assert": "x.k is 1"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "m": "1"
+    },
+    "cases": [
+      {
+        "description": "fails as unusable on an empty list, and says the root once",
+        "rules": [
+          "tally.whose",
+          "walk.flaws.root",
+          "tally.sum",
+          "sentence.derived.plus"
+        ],
+        "input": {
+          "releases": [
+            {
+              "id": "r1",
+              "xs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "xs[]",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "$params.m is \"1\", which isn't a number",
+                "name": "xs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.m is \"1\", which isn't a number",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "an elapsed time whose path is a root that isn't a time is read before any item",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "release": {
+          "from": "releases",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "release",
+          "checks": {
+            "count": "count of xs whose n is days elapsed from $params.a to $params.b is at least 0",
+            "every": "every xs whose n is days elapsed from $params.a to $params.b, if any, exists"
+          }
+        }
+      }
+    },
+    "params": {
+      "a": "x",
+      "b": "2026-01-02T00:00:00Z"
+    },
+    "cases": [
+      {
+        "description": "fails as unusable on an empty list, and says the root",
+        "rules": [
+          "tally.whose",
+          "tally.elapsed",
+          "walk.flaws.root",
+          "sentence.derived.elapsed"
+        ],
+        "input": {
+          "releases": [
+            {
+              "id": "r1",
+              "xs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of xs whose n equals days elapsed from $params.a to $params.b",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/count"
+                ],
+                "message": "$params.a is \"x\", which isn't a time",
+                "name": "count of xs whose n equals days elapsed from $params.a to $params.b is at least 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of xs whose n equals days elapsed from $params.a to $params.b",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.a is \"x\", which isn't a time",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "every",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/every"
+                ],
+                "message": "$params.a is \"x\", which isn't a time",
+                "name": "every xs whose n equals days elapsed from $params.a to $params.b, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.a is \"x\", which isn't a time",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

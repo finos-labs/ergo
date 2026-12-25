@@ -2988,6 +2988,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of xs whose n is days elapsed from $params.a to $params.b is at least 0",
+        "count of xs whose n equals days elapsed from $params.a to $params.b is at least 0",
+        &[],
+        &[],
+    ),
+    (
+        "every xs whose n is days elapsed from $params.a to $params.b, if any, exists",
+        "every xs whose n equals days elapsed from $params.a to $params.b, if any, exists",
+        &[],
+        &[],
+    ),
+    (
         "count of pull_requests.commits is 3",
         "count of pull_requests.commits is 3",
         &[],
@@ -18407,6 +18419,12 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
 ];
 
 pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
+    (
+        "every xs whose n is $params.m plus 1, if any, as x",
+        "every xs whose n equals $params.m plus 1, if any, as x",
+        &[],
+        &[],
+    ),
     (
         "$params.envs named by env.z as e, every e.hosts as h",
         "$params.envs named by env.z as e, every e.hosts as h",
