@@ -8894,3 +8894,39 @@ fn a_text_key_in_the_path_of_an_every_or_a_some_read_through_an_alias_says_nothi
         );
     }
 }
+
+#[test]
+fn a_subject_key_in_the_path_of_an_every_or_a_some_read_through_an_alias_is_an_input_of_the_line() {
+    for (k, _, _) in unread_key_states().into_iter().skip(1) {
+        let k = k.unwrap();
+        for sentence in [
+            "every x.g named by k, if any, exists",
+            "some x.g named by k exists",
+        ] {
+            for xs in [json!([]), json!([{"g": {}}])] {
+                let entries = on_line(
+                    "every xs, if any, as x",
+                    &[sentence],
+                    json!({"xs": xs, "k": k}),
+                    json!({}),
+                    |line, ctx| line.subject_inputs(ctx),
+                );
+                let keys: Vec<(&Value, Vec<&str>)> = entries
+                    .iter()
+                    .filter(|entry| entry.name == "k")
+                    .map(|entry| {
+                        (
+                            &entry.value,
+                            entry.locations.iter().map(String::as_str).collect(),
+                        )
+                    })
+                    .collect();
+                assert_eq!(
+                    keys,
+                    vec![(&k, vec!["/things/0/k"])],
+                    "{sentence} with {k} over {xs}"
+                );
+            }
+        }
+    }
+}
