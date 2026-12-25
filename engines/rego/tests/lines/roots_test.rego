@@ -47,6 +47,34 @@ test_a_ref_after_contains_ignoring_case_or_a_piece_of_followed_by_that_isnt_text
 	ergo._root_state({}, {"op": "includes", "path": ["f"], "value": {"ref": p}}, p, set()) == "value" with data.ergo_params as {"r": 3}
 }
 
+test_a_root_of_an_elapsed_time_that_isnt_a_time_is_a_root_no_item_can_pass if {
+	a := ["$$params", "a"]
+	b := ["$$params", "b"]
+	every x in [
+		[elapsed_side(a, b), a, "x", `$params.a is "x", which isn't a time`],
+		[elapsed_side(["t"], a), a, true, `$params.a is true, which isn't a time`],
+		[{"add": [elapsed_side(b, a), {"literal": 1}], "text": "t"}, a, {"k": 1}, `$params.a is {"k": 1}, which isn't a time`],
+		[{"add": [{"literal": 1}, elapsed_side(a, ["t"])], "text": "t"}, a, [1], `$params.a is [1], which isn't a time`],
+		[elapsed_side(a, b), a, 5, `$params.a is 5, which isn't a time written like "2026-01-02T00:00:00Z"`],
+		[elapsed_side(b, a), b, 5, `$params.b is "2026-01-02T00:00:00Z", which isn't a time written like 5`],
+	] {
+		c := {"op": "compare", "cmp": "lte", "left": ["n"], "right": x[0]}
+		params := {"a": x[2], "b": "2026-01-02T00:00:00Z"}
+		ergo._root_state({}, c, x[1], set()) == "unusable" with data.ergo_params as params
+		ergo._m_for_root_text({}, c, x[1], "unusable") == x[3] with data.ergo_params as params
+	}
+	every x in [
+		[elapsed_side(b, a), 5],
+		[elapsed_side(a, ["t"]), 5],
+		[elapsed_side(a, b), "2026-01-01T00:00:00Z"],
+	] {
+		c := {"op": "compare", "cmp": "lte", "left": ["n"], "right": x[0]}
+		ergo._root_state({}, c, a, set()) == "value" with data.ergo_params as {"a": x[1], "b": "2026-01-02T00:00:00Z"}
+	}
+}
+
+elapsed_side(from, to) := {"unit": "days", "elapsed_from": from, "elapsed_to": to, "text": "t"}
+
 test_a_piece_of_followed_by_on_a_for_line_reads_a_field_of_the_subject_as_a_root if {
 	x := {"op": "compare", "cmp": "includes", "left": ["$p", "f"], "right": {"join": [{"literal": "a"}, ["r"], ["$$params", "r"]], "text": "\"a\" followed by r followed by $params.r"}}
 	ergo._for_root_form(x, []).right.join == [{"literal": "a"}, [ergo._root_marker, "r"], ["$$params", "r"]]
