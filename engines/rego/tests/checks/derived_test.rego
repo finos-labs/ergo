@@ -404,6 +404,9 @@ test_a_plus_in_the_whose_of_a_count_decides_each_item_with_the_cause_of_its_term
 	ergo._tally_cond_cause(c, {"n": 2, "m": null, "k": 1}, "") == "null"
 	ergo._tally_cond_cause(c, {"n": 2, "m": "1", "k": 1}, "") == "unusable"
 	ergo._tally_cond_cause(c, {"n": 2, "m": [1], "k": 1}, "") == "unusable"
+	one := {"op": "compare", "cmp": "eq", "left": ["n"], "right": {"add": [["m"], {"literal": 1}], "text": "m plus 1"}}
+	ergo._tally_cond_cause(one, {"n": 2, "m": 1}, "") == "satisfied"
+	ergo._tally_cond_cause(one, {"n": 2, "m": "1"}, "") == "unusable"
 }
 
 test_a_sum_of_in_the_whose_of_a_count_adds_up_the_items_list_and_fails_on_a_value_it_cant_add if {
@@ -415,4 +418,9 @@ test_a_sum_of_in_the_whose_of_a_count_adds_up_the_items_list_and_fails_on_a_valu
 	ergo._tally_cond_cause(c, {"ys": [null]}, "") == "null"
 	ergo._tally_cond_cause(c, {}, "") == "absent"
 	ergo._tally_cond_cause(c, {"ys": "x"}, "") == "unusable"
+	ergo._tally_cond_cause(c, {"ys": null}, "") == "null"
+	ergo._tally_cond_cause(c, 5, "") == "not_an_object"
+	keyed := {"op": "compare", "cmp": "eq", "left": {"sum_of": ["m", {"named_by_field": "key"}], "text": "sum of m named by key", "whose": []}, "right": {"literal": 1}}
+	ergo._tally_cond_cause(keyed, {"m": {"a": [1]}, "key": "a"}, "") == "satisfied"
+	ergo._tally_cond_cause(keyed, {"m": {"a": [1]}, "key": 3}, "") == "unusable"
 }
