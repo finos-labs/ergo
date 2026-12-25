@@ -655,8 +655,6 @@ test_forms_ergo_does_not_run_yet_are_written_wrong_as_not_supported_yet if {
 	every pair in [
 		[`every xs is y plus 1`, "\"count of\", \"sum of\" and \"plus\" after \"every\" or \"some\" aren't supported yet"],
 		[`t is before y plus 1`, `"is before" can't take a "count of", a "sum of" or a "plus"`],
-		[`count of xs whose sum of ys is 1 is 2`, "a \"sum of\" or a \"plus\" in the \"whose\" of a \"count of\" or a \"sum of\" isn't supported yet"],
-		[`count of xs whose n is count of ys plus 1 is 2`, "a \"sum of\" or a \"plus\" in the \"whose\" of a \"count of\" or a \"sum of\" isn't supported yet"],
 		[`last of xs is 1`, "\"last of\" isn't supported yet here: pick the item on a for line, like \"for: last of commits as commit\""],
 	] {
 		_sentence_problems(pair[0]) == [pair[1]]

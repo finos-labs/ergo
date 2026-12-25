@@ -1141,8 +1141,6 @@ Follows from:
 - [sentence.derived.elapsed](#derived-values): an elapsed time is a term.
 - [tally.whose](semantics.md#counts-and-sums-in-sentences): a `count of` or a `sum of` in a `whose` that starts at a root is read.
 
-Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
-
 <!-- examples: sentence.derived.plus -->
 
 **Examples**

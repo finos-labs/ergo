@@ -1493,7 +1493,7 @@ fn lower_counted(
     let lower_whose = |conditions: &[s::Condition], problems: &mut Vec<String>| {
         let mut lowered = Vec::new();
         for condition in conditions {
-            match crate::lower::lower_tally_condition(condition, &item) {
+            match crate::lower::lower_condition(condition, &item) {
                 Ok(check) => lowered.push(check),
                 Err(found) => problems.extend(found),
             }

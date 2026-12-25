@@ -461,6 +461,25 @@ fn a_problem_in_the_path_of_a_condition_comes_back() {
 }
 
 #[test]
+fn a_plus_or_a_sum_of_in_the_whose_or_the_that_of_a_count_or_a_sum_is_read() {
+    for text in [
+        "count of xs whose n is m plus k is 1",
+        "count of xs whose n is $params.m plus $params.k is 1",
+        "count of xs whose n is 1 plus count of $params.l is 1",
+        "count of xs whose n is sum of $params.l is 1",
+        "count of xs whose n is more than sum of ys plus 1 is 1",
+        "count of xs whose sum of ys is 3 is 1",
+        "count of xs whose sum of ys is m plus k is 1",
+        "sum of v of xs whose n is m plus k is 1",
+        "sum of xs.n that is $params.m plus $params.k is 2",
+        "count of xs.n that is sum of $params.l is 1",
+    ] {
+        let lowered = lower_assertion(&s::parse_check(text).unwrap().assertions[0], &Scope::new());
+        assert!(lowered.is_ok(), "{text}: {:?}", lowered.err());
+    }
+}
+
+#[test]
 fn a_count_or_a_plus_on_the_right_of_a_from_condition_is_read_into_a_tally() {
     for text in [
         "x is at least count of ys",

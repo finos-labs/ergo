@@ -442,10 +442,6 @@ fn a_check_that_is_not_supported_yet_quotes_the_words_of_the_grammar_it_names() 
             "\"followed by\" isn't supported yet after \"every\" or \"some\", or in a \"whose\"",
         ),
         (
-            "count of xs whose y is z plus 1 is 1",
-            "a \"sum of\" or a \"plus\" in the \"whose\" of a \"count of\" or a \"sum of\" isn't supported yet",
-        ),
-        (
             "some xs is days elapsed from p to q",
             "an elapsed time isn't supported yet after \"every\" or \"some\", or in a from line",
         ),

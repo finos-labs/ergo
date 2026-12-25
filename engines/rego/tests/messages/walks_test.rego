@@ -796,3 +796,28 @@ test_an_undecided_item_of_a_count_with_one_part_has_no_parts if {
 	[item] := _tally_records("count of es whose v ends with x is 0", {"es": [{"x": "a"}]}, "absent")
 	not "ergo/parts" in object.keys(item.said[0])
 }
+
+test_a_sum_of_a_root_in_the_whose_of_a_count_says_each_value_it_cant_add_before_any_item if {
+	every row in [
+		[["x"], ["root unusable", `item 1 of $params.l is "x", which isn't a number`]],
+		[[null], ["root null", "item 1 of $params.l is null"]],
+	] {
+		[l, said] := row
+		side := ergo._m_tally_parts(ergo._s_written_check("count of xs whose n is sum of $params.l is 1"))[0]
+		said in ergo._m_tally_walked_side({"xs": []}, side) with data.ergo_params as {"l": l}
+	}
+}
+
+test_a_sum_of_the_items_list_in_the_whose_of_a_count_says_each_value_it_cant_add if {
+	every sentence in ["count of xs whose sum of ys is 3 is 1", "count of xs whose n is sum of ys is 1"] {
+		c := ergo._m_tally_parts(ergo._s_written_check(sentence))[0].whose[0]
+		ergo._m_cond_parts(c, {"n": 3, "ys": [1, "x"]}, "unusable") == [`item 2 of ys is "x", which isn't a number`]
+		ergo._m_cond_parts(c, {"n": 3, "ys": [null]}, "null") == ["item 1 of ys is null"]
+	}
+}
+
+test_a_sum_of_a_root_in_the_whose_of_a_count_beside_items_says_the_root_once_and_no_item_it_leaves_undecided if {
+	side := ergo._m_tally_parts(ergo._s_written_check("count of xs whose n is sum of $params.l is 1"))[0]
+	records := ergo._m_tally_records({"xs": [{"n": 1}, {"n": 2}]}, side, "unusable") with data.ergo_params as {"l": ["x"]}
+	[x[1] | some x in records] == [`item 1 of $params.l is "x", which isn't a number`]
+}
