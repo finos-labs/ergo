@@ -2237,8 +2237,13 @@ impl For {
             } else {
                 found.extend(named);
             }
-            if matches!(sentence.check, Check::Walk(_)) {
-                in_walk.extend(found.iter().map(|path| std::ptr::from_ref(*path)));
+            if let Check::Walk(walk) = &sentence.check {
+                in_walk.extend(
+                    found
+                        .iter()
+                        .filter(|path| !std::ptr::eq(**path, &walk.path))
+                        .map(|path| std::ptr::from_ref(*path)),
+                );
             }
             in_walk.extend(whose.iter().map(|path| std::ptr::from_ref(*path)));
             in_whose.extend(whose.iter().map(|path| std::ptr::from_ref(*path)));
