@@ -815,3 +815,9 @@ test_a_sum_of_the_items_list_in_the_whose_of_a_count_says_each_value_it_cant_add
 		ergo._m_cond_parts(c, {"n": 3, "ys": [null]}, "null") == ["item 1 of ys is null"]
 	}
 }
+
+test_a_sum_of_a_root_in_the_whose_of_a_count_beside_items_says_the_root_once_and_no_item_it_leaves_undecided if {
+	side := ergo._m_tally_parts(ergo._s_written_check("count of xs whose n is sum of $params.l is 1"))[0]
+	records := ergo._m_tally_records({"xs": [{"n": 1}, {"n": 2}]}, side, "unusable") with data.ergo_params as {"l": ["x"]}
+	[x[1] | some x in records] == [`item 1 of $params.l is "x", which isn't a number`]
+}
