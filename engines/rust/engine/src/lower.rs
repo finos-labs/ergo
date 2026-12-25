@@ -831,7 +831,6 @@ fn after_quantifier_problems(phrase: &s::Phrase) -> Vec<String> {
 
 pub const ELAPSED_AFTER_QUANTIFIER: &str =
     "an elapsed time isn't supported yet after \"every\" or \"some\", or in a from line";
-const IN_COUNT_WHOSE: &str = "a \"sum of\" or a \"plus\" in the \"whose\" of a \"count of\" or a \"sum of\" isn't supported yet";
 
 fn has_elapsed(terms: &[s::Term]) -> bool {
     terms.iter().any(|term| match term {
@@ -873,35 +872,6 @@ fn elapsed_after_quantifier_problems(phrase: &s::Phrase) -> Vec<String> {
     } else {
         Vec::new()
     }
-}
-
-fn counted_or_elapsed(terms: &[s::Term]) -> bool {
-    matches!(
-        terms,
-        [s::Term::Path(_)
-            | s::Term::Elapsed(_)
-            | s::Term::Derived(s::Derived {
-                kind: s::DerivedKind::Count,
-                ..
-            })]
-    )
-}
-
-pub fn tally_condition_problems(condition: &s::Condition) -> Vec<String> {
-    let left_flawed = matches!(
-        condition.left,
-        s::Left::Derived(s::Derived {
-            kind: s::DerivedKind::Sum,
-            ..
-        })
-    );
-    let terms = phrase_terms(&condition.phrase);
-    let right_flawed = !terms.is_empty() && !counted_or_elapsed(terms);
-    let mut problems = argument_problems(&condition.phrase);
-    if left_flawed || right_flawed {
-        problems.push(IN_COUNT_WHOSE.to_string());
-    }
-    problems
 }
 
 pub fn name_dotted(path: &s::Path, name: &str) -> s::Path {
@@ -964,19 +934,6 @@ fn left_mapped(condition: &s::Condition, map: impl Fn(&s::Path) -> s::Path) -> s
         left,
         ..condition.clone()
     }
-}
-
-pub fn lower_tally_condition(
-    condition: &s::Condition,
-    scope: &Scope,
-) -> Result<Check, Vec<String>> {
-    with_problems(
-        lower_condition(condition, scope),
-        tally_condition_problems(condition)
-            .into_iter()
-            .filter(|problem| problem == IN_COUNT_WHOSE)
-            .collect(),
-    )
 }
 
 fn with_problems(
