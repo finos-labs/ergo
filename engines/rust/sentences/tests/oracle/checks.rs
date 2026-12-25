@@ -14685,6 +14685,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of tests whose v equals m named by y.k is 0",
+        "count of tests whose v equals m named by y.k is 0",
+        &[],
+        &[],
+    ),
+    (
+        "every tests whose v equals m named by y.k, if any, exists",
+        "every tests whose v equals m named by y.k, if any, exists",
+        &[],
+        &[],
+    ),
+    (
         "every x.tests whose v equals y.m named by y.k, if any, exists",
         "every x.tests whose v equals y.m named by y.k, if any, exists",
         &[],
@@ -18472,6 +18484,7 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    ("every ys, if any, as y", "every ys, if any, as y", &[], &[]),
     (
         "some ys as y, every xs, if any, as x",
         "some ys as y, every xs, if any, as x",
