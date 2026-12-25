@@ -1384,3 +1384,41 @@ test_a_named_by_key_of_an_every_or_a_some_whose_list_is_read_through_an_alias_is
 		ergo._walk_key_said(check, {"cause": "satisfied", "failed": []}) == [["unusable", text]] with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}} with data.ergo_params as params with data.ergo_document as document
 	}
 }
+
+test_a_named_by_key_in_the_path_of_an_every_or_a_some_read_through_an_alias_is_read_before_any_item_of_the_for_line if {
+	every s in _unread_path_key_states {
+		[k, said] := s
+		subj := object.union({"xs": [], "ys": []}, k)
+		every c in [
+			["every xs, if any, as x", "every x.g named by $params.k, if any, exists", "$params.k"],
+			["every xs, if any, as x", "every x.g named by $params.k exists", "$params.k"],
+			["every xs, if any, as x", "every x.o named by $params.k is 1", "$params.k"],
+			["every xs, if any, as x", "some x.g named by $input.k exists", "$input.k"],
+			["every xs, if any, as x", "every x.g named by k, if any, exists", "k"],
+			["every xs, if any, as x", "some x.g named by k exists", "k"],
+			["every ys, if any, as y, every xs, if any, as x", "every x.g named by $input.k, if any, exists", "$input.k"],
+			["every ys, if any, as y, every xs, if any, as x", "some x.g named by $params.k exists", "$params.k"],
+		] {
+			[line, sentence, name] := c
+			check := ergo._s_written_check({"for": line, "assert": sentence})
+			ergo._walk_root_said(check, subj) == [[said[0], concat(" ", [name, said[1]])]] with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}} with data.ergo_params as k with data.ergo_document as k
+		}
+	}
+}
+
+test_a_text_named_by_key_in_the_path_of_an_every_or_a_some_read_through_an_alias_says_nothing_before_any_item if {
+	subj := {"xs": [], "k": "g"}
+	every sentence in ["every x.g named by $params.k, if any, exists", "some x.g named by $input.k exists", "every x.g named by k, if any, exists"] {
+		check := ergo._s_written_check({"for": "every xs, if any, as x", "assert": sentence})
+		ergo._walk_root_said(check, subj) == [] with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}} with data.ergo_params as {"k": "g"} with data.ergo_document as {"k": "g"}
+	}
+}
+
+_unread_path_key_states := [
+	[{}, ["absent", "is missing"]],
+	[{"k": null}, ["null", "is null"]],
+	[{"k": 5}, ["unusable", "is 5, which isn't text"]],
+	[{"k": ["a"]}, ["unusable", `is ["a"], which isn't text`]],
+	[{"k": {"a": 1}}, ["unusable", `is {"a": 1}, which isn't text`]],
+	[{"k": true}, ["unusable", "is true, which isn't text"]],
+]

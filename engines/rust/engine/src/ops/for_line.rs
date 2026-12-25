@@ -2237,8 +2237,13 @@ impl For {
             } else {
                 found.extend(named);
             }
-            if matches!(sentence.check, Check::Walk(_)) {
-                in_walk.extend(found.iter().map(|path| std::ptr::from_ref(*path)));
+            if let Check::Walk(walk) = &sentence.check {
+                in_walk.extend(
+                    found
+                        .iter()
+                        .filter(|path| !std::ptr::eq(**path, &walk.path))
+                        .map(|path| std::ptr::from_ref(*path)),
+                );
             }
             in_walk.extend(whose.iter().map(|path| std::ptr::from_ref(*path)));
             in_whose.extend(whose.iter().map(|path| std::ptr::from_ref(*path)));
@@ -4952,7 +4957,17 @@ fn root_forms(check: &Check) -> Vec<(Check, bool)> {
             right: t.right.as_ref().map(rooted_tally_side),
             ..t.clone()
         }),
-        Check::Walk(w) => return vec![((*w.check).clone(), false)],
+        Check::Walk(w) => {
+            let mut forms = vec![((*w.check).clone(), false)];
+            if matches!(w.path.start, Start::Alias(_)) {
+                let keys = Check::Present(super::present::Present {
+                    path: rooted_path(&w.path),
+                    missing: false,
+                });
+                forms.push((keys, true));
+            }
+            return forms;
+        }
         Check::AnyOf(any) => {
             return any.options.iter().flatten().flat_map(root_forms).collect();
         }

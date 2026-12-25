@@ -1132,3 +1132,19 @@ test_message_of_a_for_row_says_a_named_by_key_of_an_every_or_a_some_whose_list_i
 		ergo._for_said(ergo._for_row(check, subj)).message == message with input as {"ergo/names": names} with data.ergo_params as {"k": 5}
 	}
 }
+
+test_message_of_a_for_row_says_a_named_by_key_in_the_path_of_an_every_or_a_some_read_through_an_alias_once_before_any_item if {
+	every c in [
+		["every xs, if any, as x", "every x.g named by $params.k, if any, exists", {"xs": []}, `$params.k is 5, which isn't text`],
+		["every xs, if any, as x", "some x.g named by $params.k exists", {"xs": []}, `$params.k is 5, which isn't text`],
+		["every xs, if any, as x", "every x.o named by $params.k is 1", {"xs": [{"o": {"a": [1]}}]}, `$params.k is 5, which isn't text`],
+		["every xs, if any, as x", "every x.g named by k, if any, exists", {"xs": [{"g": {"a": [1]}}], "k": 5}, `k is 5, which isn't text`],
+		["every xs as x", "every x.g named by $params.k exists", {"xs": []}, `$params.k is 5, which isn't text; xs is []`],
+		["every ys, if any, as y, every xs, if any, as x", "every x.g named by $params.k, if any, exists", {"xs": [{"g": {"a": [1]}}], "ys": [1]}, `$params.k is 5, which isn't text`],
+	] {
+		[line, sentence, subj, message] := c
+		check := ergo._s_written_check({"for": line, "assert": sentence})
+		names := {"ergo/subject": subj, "$at": {"names": {}}}
+		ergo._for_said(ergo._for_row(check, subj)).message == message with input as {"ergo/names": names} with data.ergo_params as {"k": 5}
+	}
+}

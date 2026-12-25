@@ -771,15 +771,24 @@ _for_nested_conds(check) := [c |
 	some c in cs
 ]
 
-_for_sentence_conds(check) := [_for_root_form(x, path) |
+_for_sentence_conds(check) := [c |
 	check.op == "for"
 	some sentence in check.checks
 	walk(sentence, [path, x])
 	is_object(x)
 	is_string(object.get(x, "op", null))
 	not "whose" in path
-	_for_read_once(x, path)
+	some c in _for_sentence_forms(x, path)
 ]
+
+_for_sentence_forms(x, path) := [_for_root_form(x, path)] if {
+	_for_read_once(x, path)
+} else := [_for_root_form({"op": "present", "path": x.path}, [])] if {
+	x.op in _walk_ops
+	_alias_start(x.path)
+	some step in x.path
+	is_object(step)
+} else := []
 
 _for_read_once(x, path) if {
 	not x.op in {"every", "some", "all_of", "sentence_any_of"}
