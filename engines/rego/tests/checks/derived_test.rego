@@ -385,3 +385,34 @@ test_a_position_after_the_subjects_name_is_unread_when_the_subject_isnt_a_list_o
 		ergo._subject_keys_unread(c) == pair[1] with input as {"ergo/names": {"ergo/subject": pair[0]}}
 	}
 }
+
+test_a_sum_of_or_a_plus_in_a_whose_read_from_a_sentence_can_go_there if {
+	every side in [{"add": [["m"], ["k"]], "text": "m plus k"}, {"sum_of": ["$$params", "l"], "text": "sum of $params.l", "whose": []}] {
+		ergo._derived_placement_problem({"op": "compare", "cmp": "eq", "left": ["n"], "right": side}, ["assertion", "where"], true) == set()
+	}
+}
+
+test_a_plus_in_a_whose_that_is_not_read_from_a_sentence_still_cant_go_there if {
+	ergo._derived_placement_problem({"op": "compare", "cmp": "eq", "left": ["n"], "right": {"add": [["m"], ["k"]], "text": "m plus k"}}, ["assertion", "where"], false) == {"add can't go here"}
+}
+
+test_a_plus_in_the_whose_of_a_count_decides_each_item_with_the_cause_of_its_terms if {
+	c := {"op": "compare", "cmp": "eq", "left": ["n"], "right": {"add": [["m"], ["k"]], "text": "m plus k"}}
+	ergo._tally_cond_cause(c, {"n": 2, "m": 1, "k": 1}, "") == "satisfied"
+	ergo._tally_cond_cause(c, {"n": 3, "m": 1, "k": 1}, "") == "value"
+	ergo._tally_cond_cause(c, {"n": 2, "k": 1}, "") == "absent"
+	ergo._tally_cond_cause(c, {"n": 2, "m": null, "k": 1}, "") == "null"
+	ergo._tally_cond_cause(c, {"n": 2, "m": "1", "k": 1}, "") == "unusable"
+	ergo._tally_cond_cause(c, {"n": 2, "m": [1], "k": 1}, "") == "unusable"
+}
+
+test_a_sum_of_in_the_whose_of_a_count_adds_up_the_items_list_and_fails_on_a_value_it_cant_add if {
+	c := {"op": "compare", "cmp": "eq", "left": {"sum_of": ["ys"], "text": "sum of ys", "whose": []}, "right": {"literal": 3}}
+	ergo._tally_cond_cause(c, {"ys": [1, 2]}, "") == "satisfied"
+	ergo._tally_cond_cause(c, {"ys": [1]}, "") == "value"
+	ergo._tally_cond_cause(c, {"ys": []}, "") == "value"
+	ergo._tally_cond_cause(c, {"ys": ["x"]}, "") == "unusable"
+	ergo._tally_cond_cause(c, {"ys": [null]}, "") == "null"
+	ergo._tally_cond_cause(c, {}, "") == "absent"
+	ergo._tally_cond_cause(c, {"ys": "x"}, "") == "unusable"
+}

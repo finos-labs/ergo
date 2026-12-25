@@ -193,3 +193,17 @@ test_a_later_lookup_that_reads_a_parent_subject_is_written_right if {
 	ergo._p_for_form_problems({"for": "every xs as x, build.cfg named by x.k as c", "assert": "c is 1"}, set(), pc) == set()
 	ergo._p_for_form_problems({"for": "every xs as x, x.m named by build.key as c", "assert": "c is 1"}, set(), pc) == set()
 }
+
+test_a_plus_or_a_sum_of_in_the_whose_or_the_that_of_a_count_or_a_sum_is_not_refused if {
+	every sentence in [
+		"count of xs whose n is m plus k is 1",
+		"count of xs whose n is $params.m plus $params.k is 1",
+		"count of xs whose n is 1 plus count of $params.l is 1",
+		"count of xs whose n is sum of $params.l is 1",
+		"count of xs whose sum of ys is 3 is 1",
+		"sum of v of xs whose n is m plus k is 1",
+		"sum of xs.n that is $params.m plus $params.k is 2",
+	] {
+		ergo._s_unsupported(ergo._sentence(sentence)) == set()
+	}
+}
