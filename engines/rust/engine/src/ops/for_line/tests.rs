@@ -8972,3 +8972,58 @@ fn a_for_row_says_a_named_by_key_in_the_path_of_an_every_or_a_some_read_through_
         );
     }
 }
+
+#[test]
+fn a_key_read_through_an_earlier_alias_that_isnt_an_object_fails_its_item_though_the_later_list_holds_no_test()
+ {
+    let sentences = [
+        "count of x.tests whose v equals m named by y.k is 0",
+        "count of x.tests whose v equals m named by y.k.j is 0",
+        "every x.tests whose v equals m named by y.k, if any, exists",
+        "some x.tests whose v equals m named by y.k exists",
+    ];
+    for for_line in [
+        "every ys, if any, as y, every xs, if any, as x",
+        "every ys as y, every xs as x",
+        "some ys as y, some xs as x",
+    ] {
+        for sentence in sentences {
+            for (y, shown) in [
+                (json!(5), "5"),
+                (json!(null), "null"),
+                (json!(true), "true"),
+                (json!("a"), "\"a\""),
+                (json!(["a"]), "[\"a\"]"),
+            ] {
+                let found = row(
+                    for_line,
+                    json!(sentence),
+                    json!({"m": {"a": 1}, "xs": [{"tests": []}], "ys": [y]}),
+                );
+                assert_eq!(
+                    (&found["cause"], &found["message"]),
+                    (
+                        &json!("not_an_object"),
+                        &json!(format!("item 1 of ys is {shown}, which isn't an object"))
+                    ),
+                    "{for_line}: {sentence} over {shown}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn a_key_read_through_an_earlier_alias_that_isnt_an_object_leaves_an_empty_later_list_alone() {
+    for sentence in [
+        "count of x.tests whose v equals m named by y.k is 0",
+        "every x.tests whose v equals m named by y.k, if any, exists",
+    ] {
+        let found = row(
+            "every ys, if any, as y, every xs, if any, as x",
+            json!(sentence),
+            json!({"m": {"a": 1}, "xs": [], "ys": [5]}),
+        );
+        assert_eq!(found["cause"], json!("satisfied"), "{sentence}");
+    }
+}

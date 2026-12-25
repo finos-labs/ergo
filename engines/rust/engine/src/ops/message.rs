@@ -2398,6 +2398,10 @@ fn roots_with(checks: &[&Check], ctx: &Ctx, item_keys: bool, keep_lists: bool) -
                 if matches!(&key.start, Start::Alias(alias)
                     if alias != path::OUTER && ctx.aliases.contains_key(alias)) =>
             {
+                if path::read(key, ctx).outcome == Outcome::NotAnObject {
+                    let text = root_text(key, ctx, Cause::NotAnObject);
+                    return Some(Clause::root(&name::name(key), Cause::NotAnObject, text));
+                }
                 let (outcome, text, _) = super::key_base::key_flaw(key, ctx)?;
                 Some(Clause::root(&name::name(key), outcome.cause()?, text))
             }
