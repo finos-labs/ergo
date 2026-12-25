@@ -3000,6 +3000,12 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of xs whose n is days elapsed from $params.a to t is at least 0",
+        "count of xs whose n equals days elapsed from $params.a to t is at least 0",
+        &[],
+        &[],
+    ),
+    (
         "count of pull_requests.commits is 3",
         "count of pull_requests.commits is 3",
         &[],
