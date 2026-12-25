@@ -37,7 +37,12 @@ derived / a count, a sum or an add whose sides can't be read in different ways, 
 derived / a count, a sum or an add whose sides can't be read in different ways, with a named by key from $input.k / the key is null
 derived / a plus in the that of a sum is the right side of the condition / adds only the values that are $params.m plus $params.k, and passes when they add up to 2
 derived / a plus in the whose of a count is the right side of the condition / reads m plus k on each item, adds nothing to the count, and passes when one item's n is its m plus its k
+derived / a root of a plus in the whose of a count or an every that isn't a number is read before any item / fails as unusable beside items, and says the root once, before any item
+derived / a root of a plus in the whose of a count or an every that isn't a number is read before any item / fails as unusable on an empty list, and says the root
 derived / a sum of a params list in the whose of a count is read / reads the sum of $params.l once, counts the items whose n is that sum, and passes when one is
+derived / a sum of a params list in the whose of a count with a value that isn't a number is read before any item / fails as unusable on an empty list, and names the value
+derived / a sum of in the whose of a count adds up the item's list / counts the items whose ys add up to 3, and passes when one does
+derived / a sum of in the whose of a count adds up the item's list / fails as unusable with an item whose ys holds text, and names the value in the item
 derived / a sum whose that has a condition that leaves an item out and one that can't decide it, with a null or missing value / fails as absent when a value is missing, whatever order the conditions are in
 derived / a sum whose that has a condition that leaves an item out and one that can't decide it, with a null or missing value / fails as null when a value is null, whatever order the conditions are in
 derived / an every or some whose whose reads a part of the subject with a named by key from the item says the part once, first / the part is null and the first item is null

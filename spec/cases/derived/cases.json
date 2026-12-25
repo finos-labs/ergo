@@ -21249,6 +21249,564 @@
     ]
   },
   {
+    "description": "a root of a plus in the whose of a count or an every that isn't a number is read before any item",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "release": {
+          "from": "releases",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "release",
+          "checks": {
+            "count": "count of xs whose n is $params.m plus $params.k is 1",
+            "every": "every xs whose n is $params.m plus $params.k, if any, exists"
+          }
+        }
+      }
+    },
+    "params": {
+      "m": "1",
+      "k": 1
+    },
+    "cases": [
+      {
+        "description": "fails as unusable on an empty list, and says the root",
+        "rules": [
+          "tally.whose",
+          "walk.flaws",
+          "tally.sum",
+          "sentence.derived.plus",
+          "tally.inputs",
+          "walk.inputs"
+        ],
+        "input": {
+          "releases": [
+            {
+              "id": "r1",
+              "xs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of xs whose n equals $params.m plus $params.k",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/count"
+                ],
+                "message": "$params.m is \"1\", which isn't a number",
+                "name": "count of xs whose n equals $params.m plus $params.k is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of xs whose n equals $params.m plus $params.k",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.m is \"1\", which isn't a number",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "every",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/every"
+                ],
+                "message": "$params.m is \"1\", which isn't a number",
+                "name": "every xs whose n equals $params.m plus $params.k, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.m is \"1\", which isn't a number",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable beside items, and says the root once, before any item",
+        "rules": [
+          "tally.whose",
+          "walk.flaws",
+          "tally.sum",
+          "problems.where_said",
+          "location.worked_out"
+        ],
+        "input": {
+          "releases": [
+            {
+              "id": "r1",
+              "xs": [
+                {
+                  "n": 2
+                },
+                {
+                  "n": 3
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/releases/0/xs/0",
+                      "/releases/0/xs/1"
+                    ],
+                    "name": "count of xs whose n equals $params.m plus $params.k",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/count"
+                ],
+                "message": "$params.m is \"1\", which isn't a number",
+                "name": "count of xs whose n equals $params.m plus $params.k is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/xs/0",
+                  "/releases/0/xs/1"
+                ],
+                "name": "count of xs whose n equals $params.m plus $params.k",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/releases/0/xs/0",
+                  "/releases/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 2
+                  },
+                  {
+                    "n": 3
+                  }
+                ]
+              }
+            ],
+            "message": "$params.m is \"1\", which isn't a number",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "every",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/every"
+                ],
+                "message": "$params.m is \"1\", which isn't a number",
+                "name": "every xs whose n equals $params.m plus $params.k, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/xs/0",
+                  "/releases/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 2
+                  },
+                  {
+                    "n": 3
+                  }
+                ]
+              }
+            ],
+            "message": "$params.m is \"1\", which isn't a number",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a sum of a params list in the whose of a count with a value that isn't a number is read before any item",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "release": {
+          "from": "releases",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "release",
+          "checks": {
+            "c": "count of xs whose n is sum of $params.l is 1"
+          }
+        }
+      }
+    },
+    "params": {
+      "l": [
+        "x"
+      ]
+    },
+    "cases": [
+      {
+        "description": "fails as unusable on an empty list, and names the value",
+        "rules": [
+          "tally.whose",
+          "walk.flaws",
+          "tally.sum",
+          "tally.inputs"
+        ],
+        "input": {
+          "releases": [
+            {
+              "id": "r1",
+              "xs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of xs whose n equals sum of $params.l",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "item 1 of $params.l is \"x\", which isn't a number",
+                "name": "count of xs whose n equals sum of $params.l is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of xs whose n equals sum of $params.l",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 1 of $params.l is \"x\", which isn't a number",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a sum of in the whose of a count adds up the item's list",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "release": {
+          "from": "releases",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "release",
+          "checks": {
+            "c": "count of xs whose sum of ys is 3 is 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "counts the items whose ys add up to 3, and passes when one does",
+        "rules": [
+          "sentence.derived.sum",
+          "tally.whose",
+          "tally.sum",
+          "sentence.derived.count",
+          "tally.inputs"
+        ],
+        "input": {
+          "releases": [
+            {
+              "id": "r1",
+              "xs": [
+                {
+                  "ys": [
+                    1,
+                    2
+                  ]
+                },
+                {
+                  "ys": [
+                    1
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/xs/0",
+                  "/releases/0/xs/1"
+                ],
+                "name": "count of xs whose sum of ys is 3",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/releases/0/xs/0",
+                  "/releases/0/xs/1"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "ys": [
+                      1,
+                      2
+                    ]
+                  },
+                  {
+                    "ys": [
+                      1
+                    ]
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable with an item whose ys holds text, and names the value in the item",
+        "rules": [
+          "sentence.derived.sum",
+          "tally.whose",
+          "tally.sum",
+          "sentence.whose.undecided",
+          "location.worked_out"
+        ],
+        "input": {
+          "releases": [
+            {
+              "id": "r1",
+              "xs": [
+                {
+                  "ys": [
+                    1,
+                    2
+                  ]
+                },
+                {
+                  "ys": [
+                    "x"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/xs/1/ys"
+                        ],
+                        "name": "xs[1].ys",
+                        "outcome": "unusable",
+                        "value": [
+                          "x"
+                        ]
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/releases/0/xs/1"
+                    ],
+                    "message": "item 1 of ys is \"x\", which isn't a number",
+                    "name": "item 2 of xs",
+                    "value": {
+                      "ys": [
+                        "x"
+                      ]
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/releases/0/xs/0",
+                      "/releases/0/xs/1"
+                    ],
+                    "name": "count of xs whose sum of ys is 3",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "",
+                "name": "count of xs whose sum of ys is 3 is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/xs/0",
+                  "/releases/0/xs/1"
+                ],
+                "name": "count of xs whose sum of ys is 3",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/releases/0/xs/0",
+                  "/releases/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "ys": [
+                      1,
+                      2
+                    ]
+                  },
+                  {
+                    "ys": [
+                      "x"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of xs: item 1 of ys is \"x\", which isn't a number",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "days elapsed with is between",
     "policy": {
       "ergo_spec": "{{spec}}",
