@@ -458,7 +458,6 @@ _root_kind(subj, c, p) := _text_list_kind(_root_value(subj, p)) if {
 	_side_root(c, p)
 	k := _m_right_needs(c, _root_keyed_value(subj, p))
 } else := "a number" if {
-	object.get(c, "ergo/for", false) == true
 	_added_root(c, p)
 	v := _root_keyed_value(subj, p)
 	not is_number(v)
