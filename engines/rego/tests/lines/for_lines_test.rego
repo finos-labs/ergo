@@ -1128,3 +1128,31 @@ test_a_sentence_that_reads_no_alias_of_the_second_line_keeps_the_clauses_of_its_
 	merged["ergo/said"] == said
 	merged.msg == line.msg
 }
+
+test_a_for_row_fails_on_a_named_by_key_of_an_every_or_a_some_whose_list_is_read_through_an_alias_before_any_item_of_one_for_line if {
+	_alias_key_causes_hold("every xs, if any, as x")
+}
+
+test_a_for_row_fails_on_a_named_by_key_of_an_every_or_a_some_whose_list_is_read_through_an_alias_before_any_item_of_two_for_lines if {
+	_alias_key_causes_hold("every ys, if any, as y, every xs, if any, as x")
+}
+
+_alias_key_causes_hold(line) if {
+	full := [{"tests": [{"v": 1, "m": {"a": 1}}]}]
+	every c in [
+		[{}, [], "absent"],
+		[{"k": null}, [], "null"],
+		[{"k": 5}, [], "unusable"],
+		[{"k": ["a"]}, [], "unusable"],
+		[{"k": "a"}, [], "satisfied"],
+		[{"k": 5}, full, "unusable"],
+		[{"k": "a"}, full, "satisfied"],
+	] {
+		[root, xs, cause] := c
+		subj := {"xs": xs, "ys": [1]}
+		every sentence in ["every x.tests whose v equals m named by $params.k, if any, exists", "some x.tests whose v equals m named by $input.k exists"] {
+			check := ergo._s_written_check({"for": line, "assert": sentence})
+			ergo._for_row(check, subj).cause == cause with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}} with data.ergo_params as root with data.ergo_document as root
+		}
+	}
+}

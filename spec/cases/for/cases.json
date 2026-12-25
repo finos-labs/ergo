@@ -133673,5 +133673,1598 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a named by key read from $params, $input or the subject, in the path of an every or a some whose list is read through a for alias, fails the check when it is missing, null or isn't text, even when the for line's list is empty",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "every_path_input": {
+              "for": "every xs, if any, as x",
+              "assert": "every x.g named by $input.k, if any, exists"
+            },
+            "every_path_params": {
+              "for": "every xs, if any, as x",
+              "assert": "every x.g named by $params.k, if any, exists"
+            },
+            "every_path_params_is": {
+              "for": "every xs, if any, as x",
+              "assert": "every x.o named by $params.k is 1"
+            },
+            "every_path_subject": {
+              "for": "every xs, if any, as x",
+              "assert": "every x.g named by k, if any, exists"
+            },
+            "some_path_input": {
+              "for": "every xs, if any, as x",
+              "assert": "some x.g named by $input.k exists"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "k": 5
+    },
+    "cases": [
+      {
+        "description": "fails as unusable and says the key isn't text when k is a number, though xs is empty",
+        "rules": [
+          "for.roots.phrases",
+          "walk.flaws.key"
+        ],
+        "input": {
+          "k": 5,
+          "ts": [
+            {
+              "id": "t1",
+              "xs": [],
+              "k": 5
+            }
+          ]
+        },
+        "results": [
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "every_path_input",
+            "passed": false,
+            "cause": "unusable",
+            "message": "$input.k is 5, which isn't text",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "every x.g named by $input.k, if any, exists",
+                "cause": "unusable",
+                "message": "$input.k is 5, which isn't text",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/every_path_input/assert"
+                ]
+              }
+            ]
+          },
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "every_path_params",
+            "passed": false,
+            "cause": "unusable",
+            "message": "$params.k is 5, which isn't text",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "every x.g named by $params.k, if any, exists",
+                "cause": "unusable",
+                "message": "$params.k is 5, which isn't text",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/every_path_params/assert"
+                ]
+              }
+            ]
+          },
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "every_path_params_is",
+            "passed": false,
+            "cause": "unusable",
+            "message": "$params.k is 5, which isn't text",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "every x.o named by $params.k is 1",
+                "cause": "unusable",
+                "message": "$params.k is 5, which isn't text",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/every_path_params_is/assert"
+                ]
+              }
+            ]
+          },
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "every_path_subject",
+            "passed": false,
+            "cause": "unusable",
+            "message": "k is 5, which isn't text",
+            "inputs": [
+              {
+                "name": "k",
+                "value": 5,
+                "outcome": "unusable",
+                "locations": [
+                  "/ts/0/k"
+                ]
+              },
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "every x.g named by k, if any, exists",
+                "cause": "unusable",
+                "message": "k is 5, which isn't text",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/every_path_subject/assert"
+                ]
+              }
+            ]
+          },
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "some_path_input",
+            "passed": false,
+            "cause": "unusable",
+            "message": "$input.k is 5, which isn't text",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "some x.g named by $input.k exists",
+                "cause": "unusable",
+                "message": "$input.k is 5, which isn't text",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/some_path_input/assert"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "fails as null and says the key is null when k is null, though xs is empty, and the key from $params is still a number",
+        "rules": [
+          "for.roots.phrases",
+          "walk.flaws.key"
+        ],
+        "input": {
+          "k": null,
+          "ts": [
+            {
+              "id": "t1",
+              "xs": [],
+              "k": null
+            }
+          ]
+        },
+        "results": [
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "every_path_input",
+            "passed": false,
+            "cause": "null",
+            "message": "$input.k is null",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "every x.g named by $input.k, if any, exists",
+                "cause": "null",
+                "message": "$input.k is null",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/every_path_input/assert"
+                ]
+              }
+            ]
+          },
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "every_path_params",
+            "passed": false,
+            "cause": "unusable",
+            "message": "$params.k is 5, which isn't text",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "every x.g named by $params.k, if any, exists",
+                "cause": "unusable",
+                "message": "$params.k is 5, which isn't text",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/every_path_params/assert"
+                ]
+              }
+            ]
+          },
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "every_path_params_is",
+            "passed": false,
+            "cause": "unusable",
+            "message": "$params.k is 5, which isn't text",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "every x.o named by $params.k is 1",
+                "cause": "unusable",
+                "message": "$params.k is 5, which isn't text",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/every_path_params_is/assert"
+                ]
+              }
+            ]
+          },
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "every_path_subject",
+            "passed": false,
+            "cause": "null",
+            "message": "k is null",
+            "inputs": [
+              {
+                "name": "k",
+                "value": null,
+                "outcome": "null",
+                "locations": [
+                  "/ts/0/k"
+                ]
+              },
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "every x.g named by k, if any, exists",
+                "cause": "null",
+                "message": "k is null",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/every_path_subject/assert"
+                ]
+              }
+            ]
+          },
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "some_path_input",
+            "passed": false,
+            "cause": "null",
+            "message": "$input.k is null",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "some x.g named by $input.k exists",
+                "cause": "null",
+                "message": "$input.k is null",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/some_path_input/assert"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "fails as absent and says the key is missing when k is missing, though xs is empty, and the key from $params is still a number",
+        "rules": [
+          "for.roots.phrases",
+          "walk.flaws.key"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "t1",
+              "xs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "every_path_input",
+            "passed": false,
+            "cause": "absent",
+            "message": "$input.k is missing",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "every x.g named by $input.k, if any, exists",
+                "cause": "absent",
+                "message": "$input.k is missing",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/every_path_input/assert"
+                ]
+              }
+            ]
+          },
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "every_path_params",
+            "passed": false,
+            "cause": "unusable",
+            "message": "$params.k is 5, which isn't text",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "every x.g named by $params.k, if any, exists",
+                "cause": "unusable",
+                "message": "$params.k is 5, which isn't text",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/every_path_params/assert"
+                ]
+              }
+            ]
+          },
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "every_path_params_is",
+            "passed": false,
+            "cause": "unusable",
+            "message": "$params.k is 5, which isn't text",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "every x.o named by $params.k is 1",
+                "cause": "unusable",
+                "message": "$params.k is 5, which isn't text",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/every_path_params_is/assert"
+                ]
+              }
+            ]
+          },
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "every_path_subject",
+            "passed": false,
+            "cause": "absent",
+            "message": "k is missing",
+            "inputs": [
+              {
+                "name": "k",
+                "value": null,
+                "outcome": "absent",
+                "locations": [
+                  "/ts/0"
+                ]
+              },
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "every x.g named by k, if any, exists",
+                "cause": "absent",
+                "message": "k is missing",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/every_path_subject/assert"
+                ]
+              }
+            ]
+          },
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "some_path_input",
+            "passed": false,
+            "cause": "absent",
+            "message": "$input.k is missing",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "some x.g named by $input.k exists",
+                "cause": "absent",
+                "message": "$input.k is missing",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/some_path_input/assert"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a named by key read from $params, $input or the subject, in the path of an every or a some whose list is read through a for alias, fails the check as unusable when it is a list, even when the for line's list is empty",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "every_path_input": {
+              "for": "every xs, if any, as x",
+              "assert": "every x.g named by $input.k, if any, exists"
+            },
+            "every_path_params": {
+              "for": "every xs, if any, as x",
+              "assert": "every x.g named by $params.k, if any, exists"
+            },
+            "every_path_params_is": {
+              "for": "every xs, if any, as x",
+              "assert": "every x.o named by $params.k is 1"
+            },
+            "every_path_subject": {
+              "for": "every xs, if any, as x",
+              "assert": "every x.g named by k, if any, exists"
+            },
+            "some_path_input": {
+              "for": "every xs, if any, as x",
+              "assert": "some x.g named by $input.k exists"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "k": [
+        "a"
+      ]
+    },
+    "cases": [
+      {
+        "description": "fails as unusable and says the key isn't text when k is a list, though xs is empty",
+        "rules": [
+          "for.roots.phrases",
+          "walk.flaws.key"
+        ],
+        "input": {
+          "k": [
+            "a"
+          ],
+          "ts": [
+            {
+              "id": "t1",
+              "xs": [],
+              "k": [
+                "a"
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "every_path_input",
+            "passed": false,
+            "cause": "unusable",
+            "message": "$input.k is [\"a\"], which isn't text",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "every x.g named by $input.k, if any, exists",
+                "cause": "unusable",
+                "message": "$input.k is [\"a\"], which isn't text",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/every_path_input/assert"
+                ]
+              }
+            ]
+          },
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "every_path_params",
+            "passed": false,
+            "cause": "unusable",
+            "message": "$params.k is [\"a\"], which isn't text",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "every x.g named by $params.k, if any, exists",
+                "cause": "unusable",
+                "message": "$params.k is [\"a\"], which isn't text",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/every_path_params/assert"
+                ]
+              }
+            ]
+          },
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "every_path_params_is",
+            "passed": false,
+            "cause": "unusable",
+            "message": "$params.k is [\"a\"], which isn't text",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "every x.o named by $params.k is 1",
+                "cause": "unusable",
+                "message": "$params.k is [\"a\"], which isn't text",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/every_path_params_is/assert"
+                ]
+              }
+            ]
+          },
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "every_path_subject",
+            "passed": false,
+            "cause": "unusable",
+            "message": "k is [\"a\"], which isn't text",
+            "inputs": [
+              {
+                "name": "k",
+                "value": [
+                  "a"
+                ],
+                "outcome": "unusable",
+                "locations": [
+                  "/ts/0/k"
+                ]
+              },
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "every x.g named by k, if any, exists",
+                "cause": "unusable",
+                "message": "k is [\"a\"], which isn't text",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/every_path_subject/assert"
+                ]
+              }
+            ]
+          },
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "some_path_input",
+            "passed": false,
+            "cause": "unusable",
+            "message": "$input.k is [\"a\"], which isn't text",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "some x.g named by $input.k exists",
+                "cause": "unusable",
+                "message": "$input.k is [\"a\"], which isn't text",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/some_path_input/assert"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a named by key read from $params, $input or the subject, in the path of an every or a some whose list is read through a for alias, fails the check as unusable when it is an object, even when the for line's list is empty",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "every_path_input": {
+              "for": "every xs, if any, as x",
+              "assert": "every x.g named by $input.k, if any, exists"
+            },
+            "every_path_params": {
+              "for": "every xs, if any, as x",
+              "assert": "every x.g named by $params.k, if any, exists"
+            },
+            "every_path_params_is": {
+              "for": "every xs, if any, as x",
+              "assert": "every x.o named by $params.k is 1"
+            },
+            "every_path_subject": {
+              "for": "every xs, if any, as x",
+              "assert": "every x.g named by k, if any, exists"
+            },
+            "some_path_input": {
+              "for": "every xs, if any, as x",
+              "assert": "some x.g named by $input.k exists"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "k": {
+        "a": 1
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as unusable and says the key isn't text when k is an object, though xs is empty",
+        "rules": [
+          "for.roots.phrases",
+          "walk.flaws.key"
+        ],
+        "input": {
+          "k": {
+            "a": 1
+          },
+          "ts": [
+            {
+              "id": "t1",
+              "xs": [],
+              "k": {
+                "a": 1
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "every_path_input",
+            "passed": false,
+            "cause": "unusable",
+            "message": "$input.k is {\"a\": 1}, which isn't text",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "every x.g named by $input.k, if any, exists",
+                "cause": "unusable",
+                "message": "$input.k is {\"a\": 1}, which isn't text",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/every_path_input/assert"
+                ]
+              }
+            ]
+          },
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "every_path_params",
+            "passed": false,
+            "cause": "unusable",
+            "message": "$params.k is {\"a\": 1}, which isn't text",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "every x.g named by $params.k, if any, exists",
+                "cause": "unusable",
+                "message": "$params.k is {\"a\": 1}, which isn't text",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/every_path_params/assert"
+                ]
+              }
+            ]
+          },
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "every_path_params_is",
+            "passed": false,
+            "cause": "unusable",
+            "message": "$params.k is {\"a\": 1}, which isn't text",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "every x.o named by $params.k is 1",
+                "cause": "unusable",
+                "message": "$params.k is {\"a\": 1}, which isn't text",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/every_path_params_is/assert"
+                ]
+              }
+            ]
+          },
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "every_path_subject",
+            "passed": false,
+            "cause": "unusable",
+            "message": "k is {\"a\": 1}, which isn't text",
+            "inputs": [
+              {
+                "name": "k",
+                "value": {
+                  "a": 1
+                },
+                "outcome": "unusable",
+                "locations": [
+                  "/ts/0/k"
+                ]
+              },
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "every x.g named by k, if any, exists",
+                "cause": "unusable",
+                "message": "k is {\"a\": 1}, which isn't text",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/every_path_subject/assert"
+                ]
+              }
+            ]
+          },
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "some_path_input",
+            "passed": false,
+            "cause": "unusable",
+            "message": "$input.k is {\"a\": 1}, which isn't text",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "some x.g named by $input.k exists",
+                "cause": "unusable",
+                "message": "$input.k is {\"a\": 1}, which isn't text",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/some_path_input/assert"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a named by key read from $params, $input or the subject, in the path of an every or a some whose list is read through a for alias, fails the check as unusable when it is true, even when the for line's list is empty",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "every_path_input": {
+              "for": "every xs, if any, as x",
+              "assert": "every x.g named by $input.k, if any, exists"
+            },
+            "every_path_params": {
+              "for": "every xs, if any, as x",
+              "assert": "every x.g named by $params.k, if any, exists"
+            },
+            "every_path_params_is": {
+              "for": "every xs, if any, as x",
+              "assert": "every x.o named by $params.k is 1"
+            },
+            "every_path_subject": {
+              "for": "every xs, if any, as x",
+              "assert": "every x.g named by k, if any, exists"
+            },
+            "some_path_input": {
+              "for": "every xs, if any, as x",
+              "assert": "some x.g named by $input.k exists"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "k": true
+    },
+    "cases": [
+      {
+        "description": "fails as unusable and says the key isn't text when k is true, though xs is empty",
+        "rules": [
+          "for.roots.phrases",
+          "walk.flaws.key"
+        ],
+        "input": {
+          "k": true,
+          "ts": [
+            {
+              "id": "t1",
+              "xs": [],
+              "k": true
+            }
+          ]
+        },
+        "results": [
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "every_path_input",
+            "passed": false,
+            "cause": "unusable",
+            "message": "$input.k is true, which isn't text",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "every x.g named by $input.k, if any, exists",
+                "cause": "unusable",
+                "message": "$input.k is true, which isn't text",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/every_path_input/assert"
+                ]
+              }
+            ]
+          },
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "every_path_params",
+            "passed": false,
+            "cause": "unusable",
+            "message": "$params.k is true, which isn't text",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "every x.g named by $params.k, if any, exists",
+                "cause": "unusable",
+                "message": "$params.k is true, which isn't text",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/every_path_params/assert"
+                ]
+              }
+            ]
+          },
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "every_path_params_is",
+            "passed": false,
+            "cause": "unusable",
+            "message": "$params.k is true, which isn't text",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "every x.o named by $params.k is 1",
+                "cause": "unusable",
+                "message": "$params.k is true, which isn't text",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/every_path_params_is/assert"
+                ]
+              }
+            ]
+          },
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "every_path_subject",
+            "passed": false,
+            "cause": "unusable",
+            "message": "k is true, which isn't text",
+            "inputs": [
+              {
+                "name": "k",
+                "value": true,
+                "outcome": "unusable",
+                "locations": [
+                  "/ts/0/k"
+                ]
+              },
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "every x.g named by k, if any, exists",
+                "cause": "unusable",
+                "message": "k is true, which isn't text",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/every_path_subject/assert"
+                ]
+              }
+            ]
+          },
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "some_path_input",
+            "passed": false,
+            "cause": "unusable",
+            "message": "$input.k is true, which isn't text",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [],
+                "outcome": "usable",
+                "locations": []
+              }
+            ],
+            "failures": [
+              {
+                "kind": "assertion",
+                "name": "some x.g named by $input.k exists",
+                "cause": "unusable",
+                "message": "$input.k is true, which isn't text",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "$policy:/requirements/r/checks/some_path_input/assert"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "an earlier line's alias that isn't an object, read as a named by key in the whose of a list the later line's alias holds, fails the check for each item of the later line, even when that list is empty",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "ts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "count_key": {
+              "for": "every ys, if any, as y, every xs, if any, as x",
+              "assert": "count of x.tests whose v equals m named by y.k is 0"
+            },
+            "every_key": {
+              "for": "every ys, if any, as y, every xs, if any, as x",
+              "assert": "every x.tests whose v equals m named by y.k, if any, exists"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as not_an_object and names the item of ys by its value, though the item of xs has an empty tests",
+        "rules": [
+          "tally.whose",
+          "path.not_an_object",
+          "for.flaws"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "t1",
+              "m": {
+                "a": 1
+              },
+              "xs": [
+                {
+                  "tests": []
+                }
+              ],
+              "ys": [
+                5
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "count_key",
+            "passed": false,
+            "cause": "not_an_object",
+            "message": "item 1 of ys is 5, which isn't an object",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [
+                  {
+                    "tests": []
+                  }
+                ],
+                "outcome": "usable",
+                "locations": [
+                  "/ts/0/xs/0"
+                ]
+              },
+              {
+                "name": "ys[]",
+                "value": [
+                  5
+                ],
+                "outcome": "usable",
+                "locations": [
+                  "/ts/0/ys/0"
+                ]
+              }
+            ],
+            "failures": [
+              {
+                "kind": "item",
+                "name": "item 1 of ys",
+                "value": 5,
+                "cause": "not_an_object",
+                "message": "item 1 of ys is 5, which isn't an object",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "/ts/0/ys/0"
+                ]
+              }
+            ]
+          },
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "every_key",
+            "passed": false,
+            "cause": "not_an_object",
+            "message": "item 1 of ys is 5, which isn't an object",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [
+                  {
+                    "tests": []
+                  }
+                ],
+                "outcome": "usable",
+                "locations": [
+                  "/ts/0/xs/0"
+                ]
+              },
+              {
+                "name": "ys[]",
+                "value": [
+                  5
+                ],
+                "outcome": "usable",
+                "locations": [
+                  "/ts/0/ys/0"
+                ]
+              }
+            ],
+            "failures": [
+              {
+                "kind": "item",
+                "name": "item 1 of ys",
+                "value": 5,
+                "cause": "not_an_object",
+                "message": "item 1 of ys is 5, which isn't an object",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "/ts/0/ys/0"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "fails as not_an_object and names the item of ys as null, though the item of xs has an empty tests",
+        "rules": [
+          "tally.whose",
+          "path.not_an_object",
+          "for.flaws"
+        ],
+        "input": {
+          "ts": [
+            {
+              "id": "t1",
+              "m": {
+                "a": 1
+              },
+              "xs": [
+                {
+                  "tests": []
+                }
+              ],
+              "ys": [
+                null
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "count_key",
+            "passed": false,
+            "cause": "not_an_object",
+            "message": "item 1 of ys is null, which isn't an object",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [
+                  {
+                    "tests": []
+                  }
+                ],
+                "outcome": "usable",
+                "locations": [
+                  "/ts/0/xs/0"
+                ]
+              },
+              {
+                "name": "ys[]",
+                "value": [
+                  null
+                ],
+                "outcome": "usable",
+                "locations": [
+                  "/ts/0/ys/0"
+                ]
+              }
+            ],
+            "failures": [
+              {
+                "kind": "item",
+                "name": "item 1 of ys",
+                "value": null,
+                "cause": "not_an_object",
+                "message": "item 1 of ys is null, which isn't an object",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "/ts/0/ys/0"
+                ]
+              }
+            ]
+          },
+          {
+            "requirement": "r",
+            "subject": {
+              "type": "t",
+              "id": "t1"
+            },
+            "check": "every_key",
+            "passed": false,
+            "cause": "not_an_object",
+            "message": "item 1 of ys is null, which isn't an object",
+            "inputs": [
+              {
+                "name": "xs[]",
+                "value": [
+                  {
+                    "tests": []
+                  }
+                ],
+                "outcome": "usable",
+                "locations": [
+                  "/ts/0/xs/0"
+                ]
+              },
+              {
+                "name": "ys[]",
+                "value": [
+                  null
+                ],
+                "outcome": "usable",
+                "locations": [
+                  "/ts/0/ys/0"
+                ]
+              }
+            ],
+            "failures": [
+              {
+                "kind": "item",
+                "name": "item 1 of ys",
+                "value": null,
+                "cause": "not_an_object",
+                "message": "item 1 of ys is null, which isn't an object",
+                "inputs": [],
+                "failures": [],
+                "locations": [
+                  "/ts/0/ys/0"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]

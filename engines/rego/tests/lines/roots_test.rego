@@ -1370,3 +1370,17 @@ test_a_root_read_with_a_key_read_through_an_alias_that_isnt_an_object_is_not_an_
 		ergo._root_read_state(subj, c[0]) == c[2] with input as {"ergo/names": names}
 	}
 }
+
+test_a_named_by_key_of_an_every_or_a_some_whose_list_is_read_through_an_alias_is_read_before_any_item_of_the_for_line if {
+	subj := {"m": {"a": 1}, "xs": [], "ys": []}
+	every c in [
+		["every xs, if any, as x", "every x.tests whose v equals m named by $params.k, if any, exists", {"k": 5}, {}, `$params.k is 5, which isn't text`],
+		["every xs, if any, as x", "some x.tests whose v equals m named by $params.k exists", {"k": ["a"]}, {}, `$params.k is ["a"], which isn't text`],
+		["every ys, if any, as y, every xs, if any, as x", "every x.tests whose m named by $input.k equals v, if any, exists", {}, {"k": 5}, `$input.k is 5, which isn't text`],
+		["every ys, if any, as y, every xs, if any, as x", "some x.tests whose v equals m named by $input.k exists", {}, {"k": ["a"]}, `$input.k is ["a"], which isn't text`],
+	] {
+		[line, sentence, params, document, text] := c
+		check := ergo._s_written_check({"for": line, "assert": sentence})
+		ergo._walk_key_said(check, {"cause": "satisfied", "failed": []}) == [["unusable", text]] with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}} with data.ergo_params as params with data.ergo_document as document
+	}
+}

@@ -1117,3 +1117,18 @@ test_a_root_with_a_quoted_semicolon_is_said_once_and_not_again_under_each_item_i
 	rows[0].message == `$input.z is "a; b", which isn't a list`
 	count(rows[0].failures) == 1
 }
+
+test_message_of_a_for_row_says_a_named_by_key_of_an_every_or_a_some_whose_list_is_read_through_an_alias_once_before_any_item if {
+	every c in [
+		["every xs, if any, as x", "every x.tests whose v equals m named by $params.k, if any, exists", {"xs": []}, `$params.k is 5, which isn't text`],
+		["every xs, if any, as x", "some x.tests whose m named by $params.k equals v exists", {"xs": []}, `$params.k is 5, which isn't text`],
+		["every xs, if any, as x", "every x.tests whose v equals m named by $params.k, if any, exists", {"xs": [{"tests": []}]}, `$params.k is 5, which isn't text`],
+		["every xs as x", "some x.tests whose v equals m named by $params.k exists", {"xs": []}, `$params.k is 5, which isn't text; xs is []`],
+		["every ys, if any, as y, every xs, if any, as x", "every x.tests whose v equals m named by $params.k, if any, exists", {"xs": [], "ys": [1]}, `$params.k is 5, which isn't text`],
+	] {
+		[line, sentence, subj, message] := c
+		check := ergo._s_written_check({"for": line, "assert": sentence})
+		names := {"ergo/subject": subj, "$at": {"names": {}}}
+		ergo._for_said(ergo._for_row(check, subj)).message == message with input as {"ergo/names": names} with data.ergo_params as {"k": 5}
+	}
+}
