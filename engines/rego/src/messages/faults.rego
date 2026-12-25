@@ -604,7 +604,7 @@ _m_fault_10(subj, check) := fs if {
 	fs != []
 } else := []
 
-_m_fault_11(subj, check) := [[check.left, concat("", ["a time written like ", _m_print(r)])]] if {
+_m_fault_11(subj, check) := [[check.left, _m_time_like(r)]] if {
 	check.op == "compare_time"
 	l := _m_side_value(subj, check.left)
 	r := _m_side_value(subj, check.right)
