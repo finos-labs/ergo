@@ -1422,3 +1422,13 @@ _unread_path_key_states := [
 	[{"k": {"a": 1}}, ["unusable", `is {"a": 1}, which isn't text`]],
 	[{"k": true}, ["unusable", "is true, which isn't text"]],
 ]
+
+test_a_root_of_a_plus_in_a_whose_that_isnt_a_number_fails_the_side_before_any_item if {
+	c := {"op": "compare", "cmp": "eq", "left": ["n"], "right": {"add": [["$$params", "m"], ["$$params", "k"]], "text": "$params.m plus $params.k"}, "ergo/whose": true}
+	every m in ["1", {}, [1], true] {
+		ergo._root_read_flaw({}, c) == "unusable" with data.ergo_params as {"m": m, "k": 1}
+	}
+	ergo._root_read_flaw({}, c) == "" with data.ergo_params as {"m": 1, "k": 1}
+	ergo._root_read_flaw({}, c) == "absent" with data.ergo_params as {"k": 1}
+	ergo._root_read_flaw({}, c) == "null" with data.ergo_params as {"m": null, "k": 1}
+}
