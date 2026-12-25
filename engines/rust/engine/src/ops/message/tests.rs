@@ -24,9 +24,21 @@ fn root_clauses_of(
 fn root_clauses_in(
     scope: &crate::lower::Scope,
     sentence: &str,
-    (subject, input, params): (&Value, &Value, Option<&Value>),
+    found: (&Value, &Value, Option<&Value>),
     aliases: &[(&str, &Value)],
 ) -> Vec<(String, String)> {
+    root_clauses_with_causes(scope, sentence, found, aliases)
+        .into_iter()
+        .map(|(name, _, text)| (name, text))
+        .collect()
+}
+
+fn root_clauses_with_causes(
+    scope: &crate::lower::Scope,
+    sentence: &str,
+    (subject, input, params): (&Value, &Value, Option<&Value>),
+    aliases: &[(&str, &Value)],
+) -> Vec<(String, Cause, String)> {
     let tree = ergo_policy_sentences::parse_check(sentence).unwrap();
     let whole = crate::lower::lower_assertion(&tree.assertions[0], scope).unwrap();
     let inside: Vec<&super::Check> = match &whole {
@@ -62,7 +74,7 @@ fn root_clauses_in(
     };
     super::root_clauses(&inside, &ctx)
         .into_iter()
-        .map(|clause| (clause.name, clause.text))
+        .map(|clause| (clause.name, clause.cause, clause.text))
         .collect()
 }
 
@@ -263,6 +275,107 @@ fn root_clauses_say_a_for_alias_that_is_a_key_and_cant_be_read() {
         .map(|(_, text)| text)
         .collect();
         assert_eq!(text, said, "{alias}");
+    }
+}
+
+#[test]
+fn root_clauses_say_a_key_read_through_an_alias_that_isnt_an_object_as_not_an_object() {
+    let scope = crate::lower::Scope::new().with_for_alias("y");
+    let subject = json!({"id": "t", "es": []});
+    let input = json!({});
+    for sentence in [
+        "every es whose zz is m named by y.k, if any, exists",
+        "every es whose zz is m named by y.k.j, if any, exists",
+        "some es whose zz is m named by y.k exists",
+    ] {
+        for (alias, said) in [
+            (
+                json!(5),
+                vec![("y.k", Cause::NotAnObject, "y is 5, which isn't an object")],
+            ),
+            (
+                json!(null),
+                vec![(
+                    "y.k",
+                    Cause::NotAnObject,
+                    "y is null, which isn't an object",
+                )],
+            ),
+            (
+                json!(true),
+                vec![(
+                    "y.k",
+                    Cause::NotAnObject,
+                    "y is true, which isn't an object",
+                )],
+            ),
+            (
+                json!("a"),
+                vec![(
+                    "y.k",
+                    Cause::NotAnObject,
+                    "y is \"a\", which isn't an object",
+                )],
+            ),
+            (
+                json!(["a"]),
+                vec![(
+                    "y.k",
+                    Cause::NotAnObject,
+                    "y is [\"a\"], which isn't an object",
+                )],
+            ),
+        ] {
+            let said: Vec<(String, Cause, String)> = said
+                .into_iter()
+                .map(|(name, cause, text)| {
+                    let name = if sentence.contains("y.k.j") {
+                        "y.k.j"
+                    } else {
+                        name
+                    };
+                    (name.to_string(), cause, text.to_string())
+                })
+                .collect();
+            let found: Vec<(String, Cause, String)> = root_clauses_with_causes(
+                &scope,
+                sentence,
+                (&subject, &input, None),
+                &[("y", &alias)],
+            );
+            assert_eq!(found, said, "{sentence} {alias}");
+        }
+    }
+}
+
+#[test]
+fn root_clauses_say_nothing_new_for_a_key_read_through_an_alias_that_is_an_object() {
+    let scope = crate::lower::Scope::new().with_for_alias("y");
+    let subject = json!({"id": "t", "es": []});
+    let input = json!({});
+    for (alias, said) in [
+        (json!({"k": "m"}), vec![]),
+        (json!({}), vec![("y.k", Cause::Absent, "y.k is missing")]),
+        (
+            json!({"k": null}),
+            vec![("y.k", Cause::Null, "y.k is null")],
+        ),
+        (
+            json!({"k": 5}),
+            vec![("y.k", Cause::Unusable, "y.k is 5, which isn't text")],
+        ),
+    ] {
+        let said: Vec<(String, Cause, String)> = said
+            .into_iter()
+            .map(|(name, cause, text)| (name.to_string(), cause, text.to_string()))
+            .collect();
+        let found = root_clauses_with_causes(
+            &scope,
+            "every es whose zz is m named by y.k, if any, exists",
+            (&subject, &input, None),
+            &[("y", &alias)],
+        );
+        assert_eq!(found, said, "{alias}");
     }
 }
 
