@@ -1156,3 +1156,39 @@ _alias_key_causes_hold(line) if {
 		}
 	}
 }
+
+test_a_for_row_fails_on_a_named_by_key_in_the_path_of_an_every_or_a_some_read_through_an_alias_before_any_item_of_one_for_line if {
+	_alias_path_key_causes_hold("every xs, if any, as x")
+}
+
+test_a_for_row_fails_on_a_named_by_key_in_the_path_of_an_every_or_a_some_read_through_an_alias_before_any_item_of_two_for_lines if {
+	_alias_path_key_causes_hold("every ys, if any, as y, every xs, if any, as x")
+}
+
+_alias_path_key_causes_hold(line) if {
+	full := [{"g": {"a": [1]}, "o": {"a": [1]}}]
+	every c in [
+		[{}, [], "absent"],
+		[{"k": null}, [], "null"],
+		[{"k": 5}, [], "unusable"],
+		[{"k": ["a"]}, [], "unusable"],
+		[{"k": {"a": 1}}, [], "unusable"],
+		[{"k": true}, [], "unusable"],
+		[{"k": "a"}, [], "satisfied"],
+		[{"k": 5}, full, "unusable"],
+		[{}, full, "absent"],
+		[{"k": "a"}, full, "satisfied"],
+	] {
+		[root, xs, cause] := c
+		subj := object.union({"xs": xs, "ys": [1]}, root)
+		every sentence in [
+			"every x.g named by $params.k, if any, exists",
+			"every x.o named by $params.k is 1",
+			"some x.g named by $input.k exists",
+			"every x.g named by k, if any, exists",
+		] {
+			check := ergo._s_written_check({"for": line, "assert": sentence})
+			ergo._for_row(check, subj).cause == cause with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}} with data.ergo_params as root with data.ergo_document as root
+		}
+	}
+}
