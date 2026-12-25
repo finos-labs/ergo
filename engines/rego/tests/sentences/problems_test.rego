@@ -64,7 +64,6 @@ test_a_sentence_that_is_not_supported_yet_quotes_the_words_of_the_grammar_it_nam
 		"every xs is y plus 1": `"count of", "sum of" and "plus" after "every" or "some" aren't supported yet`,
 		"last of xs is 1": `"last of" isn't supported yet here: pick the item on a for line, like "for: last of commits as commit"`,
 		`every xs is "a" followed by y`: `"followed by" isn't supported yet after "every" or "some", or in a "whose"`,
-		"count of xs whose y is z plus 1 is 1": `a "sum of" or a "plus" in the "whose" of a "count of" or a "sum of" isn't supported yet`,
 		"every p1.p2.p3.p4.p5.p6.p7.p8.p9.p10.p11 is 1": `"every" and "some" over more than ten steps aren't supported yet`,
 		"some xs is days elapsed from p to q": `an elapsed time isn't supported yet after "every" or "some", or in a from line`,
 	} {

@@ -547,34 +547,47 @@ _tally_cond_cause(c, item, "") := _eval_cause(passed, _ref_cause(c), states) if 
 	states := (l.states | r.states) | {"unusable" | [lf] := l.found; [rf] := r.found; not _usable_sides(c, lf, rf, item)}
 }
 
-_cond_side(item, side) := {"v": v, "found": v, "states": _elapsed_states(item, side)} if {
+_cond_basic(item, side) := {"v": v, "found": v, "states": _elapsed_states(item, side)} if {
 	_basic_form(side) == "elapsed"
 	v := [x | x := _elapsed_units(side.unit, _value_at(item, side.elapsed_from), _value_at(item, side.elapsed_to))]
 }
 
-_cond_side(item, side) := {"v": [x | x := t.value], "found": [x | x := t.value], "states": t.states} if {
-	_basic_form(side) == "count_of"
-	t := _cond_tally(item, side)
+_cond_basic(item, side) := {"v": [x | x := t.value], "found": [x | x := t.value], "states": t.states} if {
+	f := _basic_form(side)
+	f in _tally_forms
+	t := _cond_tally(item, side, f)
 }
 
-_cond_tally(item, side) := {"states": {"not_an_object"}} if {
-	not _off_subject(side.count_of)
-	not _old_subject_part(side.count_of)
-	not _reads_subject(side.count_of)
-	not _list_start(side.count_of, item)
+_cond_side(item, side) := _cond_basic(item, side) if _basic_form(side)
+
+_cond_side(item, side) := {"v": v, "found": v, "states": (union({o.states | some o in ops}) | _add_states(ops))} if {
+	_side_form(side) == "add"
+	ops := [_cond_operand(item, operand) | some operand in side.add]
+	v := _added(side, ops)
+}
+
+_cond_operand(item, operand) := object.union(_cond_basic(item, operand), {"states": _number_states(item, operand)}) if _basic_form(operand) == "path"
+
+else := _cond_basic(item, operand)
+
+_cond_tally(item, side, f) := {"states": {"not_an_object"}} if {
+	not _off_subject(side[f])
+	not _old_subject_part(side[f])
+	not _reads_subject(side[f])
+	not _list_start(side[f], item)
 	not is_object(item)
-} else := {"states": {_walk_read_state(item, side.count_of)}} if {
-	not _walk_keys({"path": side.count_of}, item)
+} else := {"states": {_walk_read_state(item, side[f])}} if {
+	not _walk_keys({"path": side[f]}, item)
 } else := r if {
-	w := _walk(_walk_start({"path": side.count_of}, item), _walk_keys(_tally_walked(side, side.count_of), item), true)
+	w := _walk(_walk_start({"path": side[f]}, item), _walk_keys(_tally_walked(side, side[f]), item), true)
 	kept := [e.v | some e in w.items]
-	states := ({x.cause | some x in w.fails} | {x.cause | some x in _walk_stop(w)}) | {c | some e in w.items; some c in _tally_mark(true, e)}
-	r := object.union({"states": states}, _tally_value("count_of", _tally_distinct(side, kept, item, "kept"), states))
+	states := (({x.cause | some x in w.fails} | {x.cause | some x in _walk_stop(w)}) | {c | some e in w.items; some c in _tally_mark(true, e)}) | _tally_number_states(f, _tally_distinct(side, kept, item, "read"))
+	r := object.union({"states": states}, _tally_value(f, _tally_distinct(side, kept, item, "kept"), states))
 }
 
-_cond_side(item, side) := {"v": [x | x := _value_at(item, side)], "found": [x | x := _simple_found(item, side)], "states": {_read_state(item, side)}} if _basic_form(side) == "path"
+_cond_basic(item, side) := {"v": [x | x := _value_at(item, side)], "found": [x | x := _simple_found(item, side)], "states": {_read_state(item, side)}} if _basic_form(side) == "path"
 
-_cond_side(item, side) := {"v": [_written(side)], "found": [x | x := _simple_found(item, side)], "states": set()} if _basic_form(side) == "literal"
+_cond_basic(item, side) := {"v": [_written(side)], "found": [x | x := _simple_found(item, side)], "states": set()} if _basic_form(side) == "literal"
 
 _tally_cond_cause(c, item, "") := _leaf_cause(c, item) if not _derived_once(c)
 
@@ -789,7 +802,7 @@ _derived_placement_problem(node, kinds, here) := {concat("", [_side_form(side), 
 }
 
 _sentence_side_in_whose(side, kinds, node, here) if {
-	_basic_form(side) in {"elapsed", "count_of"}
+	_side_form(side) in {"elapsed", "count_of", "sum_of", "add"}
 	kinds[count(kinds) - 1] == "where"
 	_s_read(node, here)
 }

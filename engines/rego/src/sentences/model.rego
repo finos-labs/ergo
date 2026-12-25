@@ -450,29 +450,7 @@ _s_derived_too_long(a) := {"\"every\" and \"some\" over more than ten steps aren
 	count(_walk_steps(_s_model_path(object.get(t, "count", object.get(t, "sum", null))))) + _s_field_of_steps(t) > 10
 }
 
-_s_tally_cond_unsupported(c) := ({"a \"sum of\" or a \"plus\" in the \"whose\" of a \"count of\" or a \"sum of\" isn't supported yet" |
-	"terms" in object.keys(c)
-	not _s_one_elapsed(c.terms)
-	not _s_one_count(c.terms)
-} | {"a \"sum of\" or a \"plus\" in the \"whose\" of a \"count of\" or a \"sum of\" isn't supported yet" |
-	terms := object.get(c.phrase, "terms", [])
-	terms != []
-	not _s_one_path(terms)
-	not _s_one_elapsed(terms)
-	not _s_one_count(terms)
-}) | _s_argument_unsupported(c.phrase)
-
-_s_one_count(terms) if {
-	count(terms) == 1
-	is_object(terms[0])
-	"count" in object.keys(terms[0])
-}
-
-_s_one_elapsed(terms) if {
-	count(terms) == 1
-	is_object(terms[0])
-	"elapsed_from" in object.keys(terms[0])
-}
+_s_tally_cond_unsupported(c) := _s_argument_unsupported(c.phrase)
 
 _s_kind_unsupported(a) := (_s_paths_unsupported(a) | _s_argument_unsupported(a.phrase)) | _s_derived_too_long(a) if object.keys(a) & {"every", "some", "terms"} == set()
 
