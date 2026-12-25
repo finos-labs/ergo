@@ -2970,6 +2970,24 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of xs whose n is $params.m plus $params.k is 1",
+        "count of xs whose n equals $params.m plus $params.k is 1",
+        &[],
+        &[],
+    ),
+    (
+        "every xs whose n is $params.m plus $params.k, if any, exists",
+        "every xs whose n equals $params.m plus $params.k, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose sum of ys is 3 is 1",
+        "count of xs whose sum of ys is 3 is 1",
+        &[],
+        &[],
+    ),
+    (
         "count of pull_requests.commits is 3",
         "count of pull_requests.commits is 3",
         &[],
