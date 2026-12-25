@@ -8821,7 +8821,6 @@ fn a_params_or_input_key_in_the_path_of_an_every_or_a_some_read_through_an_alias
             ("every x.g named by $params.k exists", "$params.k"),
             ("every x.o named by $params.k is 1", "$params.k"),
             ("some x.g named by $params.k exists", "$params.k"),
-            ("some x.g named by $params.k, if any, exists", "$params.k"),
             ("every x.g named by $input.k, if any, exists", "$input.k"),
             ("some x.g named by $input.k exists", "$input.k"),
         ] {
@@ -8928,5 +8927,48 @@ fn a_subject_key_in_the_path_of_an_every_or_a_some_read_through_an_alias_is_an_i
                 );
             }
         }
+    }
+}
+
+#[test]
+fn a_for_row_says_a_named_by_key_in_the_path_of_an_every_or_a_some_read_through_an_alias_once() {
+    for (for_line, sentence, subject, message) in [
+        (
+            "every xs, if any, as x",
+            "every x.g named by $params.k, if any, exists",
+            json!({"xs": []}),
+            "$params.k is 5, which isn't text",
+        ),
+        (
+            "every xs, if any, as x",
+            "every x.o named by $params.k is 1",
+            json!({"xs": [{"o": {"a": [1]}}]}),
+            "$params.k is 5, which isn't text",
+        ),
+        (
+            "every xs, if any, as x",
+            "every x.g named by k, if any, exists",
+            json!({"xs": [{"g": {"a": [1]}}], "k": 5}),
+            "k is 5, which isn't text",
+        ),
+        (
+            "every xs as x",
+            "every x.g named by $params.k exists",
+            json!({"xs": []}),
+            "$params.k is 5, which isn't text; xs is []",
+        ),
+        (
+            "every ys, if any, as y, every xs, if any, as x",
+            "some x.g named by $params.k exists",
+            json!({"xs": [{"g": {"a": [1]}}], "ys": [1]}),
+            "$params.k is 5, which isn't text",
+        ),
+    ] {
+        let found = row_with(for_line, json!(sentence), subject, json!({"k": 5}));
+        assert_eq!(
+            (&found["cause"], &found["message"]),
+            (&json!("unusable"), &json!(message)),
+            "{for_line}: {sentence}"
+        );
     }
 }
