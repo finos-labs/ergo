@@ -48513,5 +48513,70 @@
         ]
       }
     ]
+  },
+  {
+    "description": "an elapsed time whose path is a root holding a number out of the range of a time is read before any item",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "release": {
+          "from": "releases",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "release",
+          "checks": {
+            "item": "count of xs whose n is days elapsed from $params.a to t is at least 0",
+            "roots": "every xs whose n is days elapsed from $params.c to $params.a, if any, exists"
+          }
+        }
+      }
+    },
+    "params": {
+      "a": 10000000000,
+      "c": 5
+    },
+    "cases": [
+      {
+        "description": "fails as unusable on an empty list, since a number above 9000000000 isn't a time whatever the other path holds",
+        "rules": [
+          "tally.whose",
+          "tally.elapsed",
+          "walk.flaws.root"
+        ],
+        "input": {
+          "releases": [
+            {
+              "id": "r1",
+              "xs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "requirement": "s",
+            "subject": {
+              "type": "release",
+              "id": "r1"
+            },
+            "check": "item",
+            "passed": false,
+            "cause": "unusable"
+          },
+          {
+            "requirement": "s",
+            "subject": {
+              "type": "release",
+              "id": "r1"
+            },
+            "check": "roots",
+            "passed": false,
+            "cause": "unusable"
+          }
+        ]
+      }
+    ]
   }
 ]
