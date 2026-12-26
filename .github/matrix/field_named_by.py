@@ -1,0 +1,347 @@
+import argparse
+import copy
+import json
+import os
+import random
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "spec"))
+
+TARGET = "target"
+GONE = "gone"
+TWIN = "w"
+MISSING = object()
+
+KEY_STATES = ["ok", "missing", "null", "number", "names_missing"]
+ALL_KINDS = ["bare", "path", "params", "input", "alias", "part"]
+SCALAR_STATES = ["match", "other", "null", "wrong"]
+LIST_STATES = ["empty", "items", "mixed", "null", "text"]
+ITEM_STATES = ["empty", "items", "differ", "mixed", "null", "text"]
+
+SCALAR_OPS = ['is "z"', "exists", "does not exist"]
+SHAPES = {}
+
+
+def shape(name, where, root, target, text, ops, kinds=ALL_KINDS, line=None, subject_text=None):
+    SHAPES[name] = {
+        "name": name,
+        "where": where,
+        "root": root,
+        "target": target,
+        "text": text,
+        "ops": ops,
+        "kinds": kinds,
+        "line": line,
+        "subject_text": subject_text,
+    }
+
+
+ITEM_KINDS = ["bare", "path", "params", "input", "alias"]
+FROM_KINDS = ["bare", "params", "input"]
+
+shape("top", "top of an assertion on the subject", "subject", "scalar", "{F} {OP}", SCALAR_OPS)
+shape("count", "after count of", "subject", "list", "count of {F} {OP}", ["is 0", "is 2", "is at least 1"])
+shape("sum", "after sum of", "subject", "list", "sum of {F} {OP}", ["is 3", "is at least 1", "is 0"])
+shape("every", "after every", "subject", "list", "every {F} {OP}", ["is 1", "is at least 1", "exists"])
+shape("some", "after some", "subject", "list", "some {F} {OP}", ["is 1", "exists", "does not exist"])
+shape("pick", "after a position pick", "subject", "list", "first of {F} {OP}", ["is 1", "exists"])
+shape("left_count", "left of a whose in count of", "item", "item", 'count of runs whose {F} is "z" {OP}', ["is 0", "is 1", "is at least 1"], ITEM_KINDS)
+shape("left_every", "left of a whose in every", "item", "item", 'every runs whose {F} is "z" {OP}', ["exists", "is 2"], ITEM_KINDS)
+shape("left_some", "left of a whose in some", "item", "item", 'some runs whose {F} is "z" {OP}', ["exists", "does not exist"], ITEM_KINDS)
+shape("left_for", "left of a whose in a for item", "item", "item", 'every runs whose {F} is "z" as r', ["r.n is 2"], ITEM_KINDS, line=True)
+shape("left_from", "left of a whose in a from line", "item", "item", 'runs whose {F} is "z"', ["n is 2"], FROM_KINDS, subject_text=True)
+shape("right_count", "right of a whose in count of", "item", "item", "count of runs whose v is {F} {OP}", ["is 0", "is 1", "is at least 1"], ITEM_KINDS)
+shape("right_every", "right of a whose in every", "item", "item", "every runs whose v is {F} {OP}", ["exists", "is 2"], ITEM_KINDS)
+shape("right_some", "right of a whose in some", "item", "item", "some runs whose v is {F} {OP}", ["exists", "does not exist"], ITEM_KINDS)
+shape("right_for", "right of a whose in a for item", "item", "item", "every runs whose v is {F} as r", ["r.n is 2"], ITEM_KINDS, line=True)
+shape("right_from", "right of a whose in a from line", "item", "item", "runs whose v is {F}", ["n is 2"], FROM_KINDS, subject_text=True)
+shape("for_line", "a for line", "subject", "items_list", "every {F} as r", ["r.n is 2", "r.ok is true"], line=True)
+shape("for_pick", "a for line with a position pick", "subject", "items_list", "first of {F} as r", ["r.n is 2"], line=True)
+shape("for_lookup", "a for item with a whose after the lookup", "subject", "items_list", "every {F} whose ok is true as r", ["r.n is 2"], line=True)
+shape("for_assertion", "a sentence under a for line", "subject", "scalar", "{F} {OP}", SCALAR_OPS, line="every ks as x")
+
+
+def key_text(kind):
+    return {"bare": "which", "path": "cfg.which", "params": "$params.which", "input": "$input.which", "alias": "x.which", "part": "cov"}[kind]
+
+
+def key_value(state):
+    return {"ok": TARGET, "number": 3, "null": None, "names_missing": GONE, "missing": MISSING}[state]
+
+
+def scalar_value(state):
+    return {"match": "z", "other": "y", "null": None, "wrong": ["z"]}[state]
+
+
+def list_value(sh, state):
+    if state == "null":
+        return None
+    if state == "text":
+        return "abc"
+    if sh["target"] == "items_list":
+        good = {"ok": True, "n": 2}
+        return {"empty": [], "items": [dict(good), dict(good)], "mixed": [dict(good), {"ok": "s", "n": "s"}, {}, 5]}[state]
+    return {"empty": [], "items": [1, 2], "mixed": [1, "s", None, 2]}[state]
+
+
+def item_states(state):
+    return {"items": ["match", "match"], "differ": ["other", "other"], "mixed": ["match", "missing", "null", "wrong", "not_object", "other"]}.get(state, [])
+
+
+def make_item(state):
+    if state == "not_object":
+        return 5
+    item = {"v": "z", "n": 2}
+    if state == "missing":
+        return item
+    item[TARGET] = {"match": "z", "other": "y", "null": None, "wrong": ["z"]}[state]
+    return item
+
+
+def lstates(sh):
+    if sh["target"] == "scalar":
+        return SCALAR_STATES
+    if sh["target"] == "item":
+        return ITEM_STATES
+    return LIST_STATES
+
+
+def base_data(sh, kind, kstate, lstate):
+    thing = {"id": "t"}
+    params = {}
+    extra = {}
+    value = key_value(kstate)
+    if sh["root"] == "subject":
+        if sh["target"] == "scalar":
+            target = scalar_value(lstate)
+        else:
+            target = list_value(sh, lstate)
+        if kstate != "names_missing":
+            thing[TARGET] = target
+        roots = [thing]
+    else:
+        if lstate == "null":
+            runs = None
+        elif lstate == "text":
+            runs = "abc"
+        else:
+            runs = [make_item(s) for s in item_states(lstate)]
+        if kstate == "names_missing" and isinstance(runs, list):
+            for item in runs:
+                if isinstance(item, dict):
+                    item.pop(TARGET, None)
+        roots = [item for item in runs if isinstance(item, dict)] if isinstance(runs, list) else []
+    if value is not MISSING:
+        if kind == "params":
+            params["which"] = value
+        elif kind == "input":
+            extra["which"] = value
+        elif kind == "part":
+            thing["d"] = {"which": value}
+        elif kind == "path":
+            for root in roots:
+                root["cfg"] = {"which": value}
+        elif kind == "bare":
+            for root in roots:
+                root["which"] = value
+    elif kind == "part":
+        thing["d"] = {}
+    if kind == "alias":
+        thing["ks"] = [] if value is MISSING else [{"which": value}]
+        if value is MISSING:
+            thing["ks"] = [{}]
+    return thing, params, extra, roots, runs if sh["root"] == "item" else None
+
+
+def decoy(sh):
+    if sh["target"] in ("scalar", "item"):
+        return "decoy"
+    if sh["target"] == "items_list":
+        return [{"ok": False, "n": 9}] * 5
+    return [5, 5, 5, 5, 5]
+
+
+def build(sh, kind, kstate, lstate, op, twin):
+    thing, params, extra, roots, runs = base_data(sh, kind, kstate, lstate)
+    for root in roots:
+        root["field"] = {TARGET: decoy(sh), GONE: decoy(sh)}
+    if twin:
+        for root in roots:
+            root[TWIN] = copy.deepcopy(root)
+    start = TWIN if twin else "field"
+    fnb = f"{start} named by {key_text(kind)}"
+    text = sh["text"].replace("{F}", fnb).replace("{OP}", op)
+    subjects = {"thing": {"from": "things", "identified_by": "id"}}
+    if kind == "part":
+        subjects["thing"]["has"] = {"cov": "d.which"}
+    if sh["root"] == "item":
+        thing["runs"] = runs
+    inp = {"things": [thing]}
+    inp.update(extra)
+    if sh["subject_text"]:
+        subjects = {"thing": {"from": text, "identified_by": "id"}}
+        inp = dict(extra, runs=thing.pop("runs") if "runs" in thing else runs)
+        if isinstance(inp["runs"], list):
+            for i, item in enumerate(inp["runs"]):
+                if isinstance(item, dict):
+                    item["id"] = f"r{i}"
+        check = op
+        return policy_of(subjects, "thing", check), inp, params
+    wrap = None
+    if sh["line"] is True:
+        wrap = {"for": text, "assert": op}
+    elif sh["line"]:
+        wrap = {"for": sh["line"], "assert": text}
+    if kind == "alias":
+        if wrap is None:
+            wrap = {"for": "every ks as x", "assert": text}
+        elif sh["line"] is True:
+            wrap = {"for": "every ks as x, " + text, "assert": op}
+    return policy_of(subjects, "thing", wrap if wrap is not None else text), inp, params
+
+
+def policy_of(subjects, subject, check):
+    return {"subjects": subjects, "requirements": {"r": {"subject": subject, "checks": {"c": check}}}}
+
+
+def cells_for(sh):
+    out = []
+    for kind in sh["kinds"]:
+        for kstate in KEY_STATES:
+            for lstate in lstates(sh):
+                for op in sh["ops"]:
+                    out.append((sh["name"], kind, kstate, lstate, op))
+    return out
+
+
+def pick(shape_names, limit, seed):
+    rng = random.Random(seed)
+    chosen = []
+    for name in shape_names:
+        cells = cells_for(SHAPES[name])
+        by_state = {}
+        for cell in cells:
+            by_state.setdefault(cell[2], []).append(cell)
+        for group in by_state.values():
+            rng.shuffle(group)
+        want = max(1, limit // len(shape_names))
+        taken = []
+        while len(taken) < want and any(by_state.values()):
+            for state in KEY_STATES:
+                if by_state.get(state) and len(taken) < want:
+                    taken.append(by_state[state].pop())
+        chosen.extend(taken)
+    return chosen
+
+
+def cell_name(cell):
+    return "fnb/" + "/".join(str(x).replace(" ", "-") for x in cell)
+
+
+def make_pairs(shape_names, limit, seed):
+    pairs = []
+    for cell in pick(shape_names, max(1, limit // 2), seed):
+        sh = SHAPES[cell[0]]
+        for twin in (False, True):
+            policy, inp, params = build(sh, *cell[1:], twin)
+            pairs.append({"name": cell_name(cell) + ("/twin" if twin else "/field"), "policy": policy, "input": inp, "params": params})
+    return pairs
+
+
+def strip_twin(value):
+    if isinstance(value, list):
+        return [strip_twin(v) for v in value]
+    if isinstance(value, dict):
+        return {k: strip_twin(v) for k, v in value.items() if k != TWIN}
+    if isinstance(value, str):
+        value = re.sub(r"\b" + TWIN + r" named by", "field named by", value)
+        return re.sub(r"/" + TWIN + r"(?=/|$)", "", value)
+    return value
+
+
+def twin_kind(sweep, field_report, twin_report):
+    return sweep.kind(field_report, strip_twin(twin_report))
+
+
+def run(args, pairs):
+    import sweep
+
+    found = {1: [], 2: [], 3: []}
+    twins = {1: [], 2: [], 3: []}
+    loaded = sweep.load_pairs(args.out)
+    for i, pair in enumerate(loaded):
+        pair["id"] = str(i)
+    subprocess.run([os.path.join(ROOT, ".github", "build-ergo.sh")], cwd=ROOT, check=True)
+    rust_command = args.rust
+    if args.ergo:
+        rust_command = f"PATH={os.path.dirname(os.path.abspath(args.ergo))}:$PATH sh -s"
+    try:
+        sweep.write_cells(loaded)
+        ids = [pair["id"] for pair in loaded]
+        rego = sweep.run_rego(args.opa, ids)
+        version, rust = sweep.run_rust(rust_command, ids)
+        print(f"rust engine: {version}")
+        reports = {"rego": rego, "rust": rust}
+        by_name = {pair["name"]: i for i, pair in enumerate(loaded)}
+        for i, pair in enumerate(loaded):
+            k = sweep.kind(rego[i], rust[i])
+            if k:
+                found[k].append(pair["name"])
+        for name, i in by_name.items():
+            if not name.endswith("/field"):
+                continue
+            j = by_name[name[: -len("field")] + "twin"]
+            for engine, rows in reports.items():
+                k = twin_kind(sweep, rows[i], rows[j])
+                if k:
+                    twins[k].append(f"{engine}: {name[: -len('/field')]}")
+        wrong = [pair["name"] for i, pair in enumerate(loaded) if any(sweep.written_wrong(rows[i]) for rows in reports.values())]
+        print(f"{len(wrong)} of {len(loaded)} pairs are written wrong in an engine" + (", like " + ", ".join(wrong[:3]) if wrong else ""))
+        print()
+        print("engines differ (Rust against ergo.rego):")
+        print("\n".join(sweep.type_lines(found)))
+        print()
+        print("twins differ (field named by against w named by, in one engine):")
+        print("\n".join(sweep.type_lines(twins)))
+        print()
+    finally:
+        shutil.rmtree(sweep.WORK, ignore_errors=True)
+    return 1 if args.require_no_type_1 and (found[1] or twins[1]) else 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Write pairs that read a key with field named by, each with a twin that reads the same list under another name.")
+    parser.add_argument("out", help="file to write the pairs to")
+    parser.add_argument("--limit", type=int, default=500, help="most pairs to write, two for each cell (default 500)")
+    parser.add_argument("--seed", type=int, default=1, help="seed of the sample (default 1)")
+    parser.add_argument("--shape", action="append", help="write only this position (repeatable)")
+    parser.add_argument("--list", action="store_true", help="print the position names and stop")
+    parser.add_argument("--run", action="store_true", help="also run the pairs in both engines and print where the engines differ and where a twin differs")
+    parser.add_argument("--opa", default="opa", help="command that runs OPA (default: opa)")
+    parser.add_argument("--rust", default="sh -s", help="command that reads a shell script and runs it with ergo on PATH (default: sh -s)")
+    parser.add_argument("--ergo", default=os.environ.get("ERGO_BIN"), help="path of the ergo command (default: the ERGO_BIN variable, else the one on PATH)")
+    parser.add_argument("--require-no-type-1", action="store_true", help="with --run, exit with 1 when a verdict differs between the engines or between twins")
+    args = parser.parse_args()
+    if args.list:
+        print("\n".join(f"{name}: {sh['where']}" for name, sh in SHAPES.items()))
+        return 0
+    names = args.shape or list(SHAPES)
+    for name in names:
+        if name not in SHAPES:
+            sys.exit(f"no position called {name}; --list shows them")
+    if args.limit < 2:
+        sys.exit("--limit must be 2 or more")
+    pairs = make_pairs(names, args.limit, args.seed)
+    with open(args.out, "w") as handle:
+        json.dump(pairs, handle, indent=1)
+    print(len(pairs), "pairs")
+    if args.run:
+        return run(args, pairs)
+    return 0
+
+
+sys.exit(main())
