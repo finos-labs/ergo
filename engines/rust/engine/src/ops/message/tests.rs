@@ -1021,7 +1021,7 @@ fn root_clauses_read_a_count_or_a_sum_in_a_whose_as_it_reads_on_its_own() {
 }
 
 #[test]
-fn root_clauses_say_a_root_of_an_elapsed_time_in_a_whose_that_isnt_a_time() {
+fn root_clauses_say_a_root_of_an_elapsed_time_in_a_whose_only_when_it_isnt_a_time() {
     let b = "2026-01-02T00:00:00Z";
     for (elapsed, a, said) in [
         (
@@ -1044,10 +1044,16 @@ fn root_clauses_say_a_root_of_an_elapsed_time_in_a_whose_that_isnt_a_time() {
             json!([1]),
             vec!["$params.a is [1], which isn't a time"],
         ),
+        ("days elapsed from $params.a to $params.b", json!(5), vec![]),
         (
-            "days elapsed from $params.a to $params.b",
+            "days elapsed from $params.a to $params.b plus days elapsed from t to $params.a",
             json!(5),
-            vec![r#"$params.a is 5, which isn't a time written like "2026-01-02T00:00:00Z""#],
+            vec![],
+        ),
+        (
+            "days elapsed from t to $params.a plus days elapsed from $params.a to $params.b",
+            json!(5),
+            vec![],
         ),
         ("days elapsed from $params.a to t", json!(5), vec![]),
         (
