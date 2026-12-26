@@ -48369,5 +48369,135 @@
         ]
       }
     ]
+  },
+  {
+    "description": "an elapsed time whose path is a root holding a number, beside a field of the item, is read on each item",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "release": {
+          "from": "releases",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "release",
+          "checks": {
+            "item": "count of xs whose n is days elapsed from $params.a to t is at least 0"
+          }
+        }
+      }
+    },
+    "params": {
+      "a": 5
+    },
+    "cases": [
+      {
+        "description": "passes on an empty list, since each item decides whether the field is a time written like the root",
+        "rules": [
+          "tally.whose",
+          "tally.elapsed",
+          "sentence.derived.elapsed"
+        ],
+        "input": {
+          "releases": [
+            {
+              "id": "r1",
+              "xs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "item",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of xs whose n equals days elapsed from $params.a to t",
+                "value": 0
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "an elapsed time whose path is a root holding a number out of the range of a time is read before any item",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "release": {
+          "from": "releases",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "release",
+          "checks": {
+            "item": "count of xs whose n is days elapsed from $params.a to t is at least 0",
+            "roots": "every xs whose n is days elapsed from $params.c to $params.a, if any, exists"
+          }
+        }
+      }
+    },
+    "params": {
+      "a": 10000000000,
+      "c": 5
+    },
+    "cases": [
+      {
+        "description": "fails as unusable on an empty list, since a number above 9000000000 isn't a time whatever the other path holds",
+        "rules": [
+          "tally.whose",
+          "tally.elapsed",
+          "walk.flaws.root"
+        ],
+        "input": {
+          "releases": [
+            {
+              "id": "r1",
+              "xs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "requirement": "s",
+            "subject": {
+              "type": "release",
+              "id": "r1"
+            },
+            "check": "item",
+            "passed": false,
+            "cause": "unusable"
+          },
+          {
+            "requirement": "s",
+            "subject": {
+              "type": "release",
+              "id": "r1"
+            },
+            "check": "roots",
+            "passed": false,
+            "cause": "unusable"
+          }
+        ]
+      }
+    ]
   }
 ]

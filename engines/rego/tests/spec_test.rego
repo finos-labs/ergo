@@ -10,7 +10,7 @@ known_differences := {
 	"derived / a count whose whose has a condition that leaves an item out and one that can't decide it / fails as absent when the item the name leaves out has no conclusion, whatever order the conditions are in, and some passes",
 	"derived / a count whose whose has a condition that leaves an item out and one that can't decide it / fails as null when the item the name leaves out has a null conclusion, whatever order the conditions are in, and some passes",
 	"derived / a parent's name used as the named by key of a count's whose, with no for line, is read before any item, so it fails on an empty list too / fails as unusable on a parent that isn't text, before any item, whether es is empty, null or missing",
-	"derived / an elapsed time whose path is a root that isn't a time is read before any item / fails as unusable on an empty list, and says the root",
+	"derived / an elapsed time whose path is a root holding a number out of the range of a time is read before any item / fails as unusable on an empty list, since a number above 9000000000 isn't a time whatever the other path holds",
 	"field_named_by / a field called field is written with a dot, and then named by reads a key of it / fails as value when that key holds another value, and the name keeps the dot",
 	"field_named_by / a field called field is written with a dot, and then named by reads a key of it / reads the key f holds inside the subject's field called field",
 	"field_named_by / a field named by a bare key reads the subject's field the key names / fails as value when the field that which names holds another value",

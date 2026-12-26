@@ -613,11 +613,7 @@ _m_fault_11(subj, check) := [[check.left, concat("", ["a time written like ", _m
 	not _timestamps(l, r)
 } else := []
 
-_m_time(v) if _rfc3339_shaped(v)
-
-_m_time(v) if is_number(v)
-
-_m_time(v) if _date_shaped(v)
+_m_time(v) if _time_value(v)
 
 _m_side_value(subj, side) := _found(subj, side) if is_array(side)
 

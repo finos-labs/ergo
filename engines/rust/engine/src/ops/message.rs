@@ -1928,6 +1928,22 @@ fn root_kind_text(check: &Check, root: &Path, ctx: &Ctx) -> Option<String> {
         return (!value.is_number()).then(|| isnt(&name::name(root), value, "a number"));
     }
     if let Check::Tally(tally) = check
+        && tally::tally_sides(tally)
+            .into_iter()
+            .filter_map(|side| match side {
+                TallySide::Derived(derived) => Some(derived),
+                _ => None,
+            })
+            .flat_map(|derived| tally::derived_operands(derived).2)
+            .any(|(from, to)| from == root || to == root)
+    {
+        let read = path::read(root, ctx);
+        let value = read.value.filter(|_| read.outcome == Outcome::Found)?;
+        return super::time::read_time(value)
+            .is_none()
+            .then(|| isnt(&name::name(root), value, "a time"));
+    }
+    if let Check::Tally(tally) = check
         && let Some(super::tally::Side::Plain(super::compare::Side::Path(right))) = &tally.right
         && right == root
         && let super::tally::Test::Compare { cmp, within } = &tally.test

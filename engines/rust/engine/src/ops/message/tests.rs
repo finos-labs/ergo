@@ -1021,6 +1021,63 @@ fn root_clauses_read_a_count_or_a_sum_in_a_whose_as_it_reads_on_its_own() {
 }
 
 #[test]
+fn root_clauses_say_a_root_of_an_elapsed_time_in_a_whose_only_when_it_isnt_a_time() {
+    let b = "2026-01-02T00:00:00Z";
+    for (elapsed, a, said) in [
+        (
+            "days elapsed from $params.a to $params.b",
+            json!("x"),
+            vec![r#"$params.a is "x", which isn't a time"#],
+        ),
+        (
+            "days elapsed from t to $params.a",
+            json!(true),
+            vec!["$params.a is true, which isn't a time"],
+        ),
+        (
+            "hours elapsed from $params.b to $params.a plus 1",
+            json!({"k": 1}),
+            vec![r#"$params.a is {"k": 1}, which isn't a time"#],
+        ),
+        (
+            "1 plus weeks elapsed from $params.a to t",
+            json!([1]),
+            vec!["$params.a is [1], which isn't a time"],
+        ),
+        ("days elapsed from $params.a to $params.b", json!(5), vec![]),
+        (
+            "days elapsed from $params.a to $params.b plus days elapsed from t to $params.a",
+            json!(5),
+            vec![],
+        ),
+        (
+            "days elapsed from t to $params.a plus days elapsed from $params.a to $params.b",
+            json!(5),
+            vec![],
+        ),
+        ("days elapsed from $params.a to t", json!(5), vec![]),
+        (
+            "days elapsed from $params.a to $params.b",
+            json!("2026-01-01T00:00:00Z"),
+            vec![],
+        ),
+    ] {
+        let params = json!({"a": a, "b": b});
+        for sentence in [
+            format!("every xs whose n is at most {elapsed}, if any, exists"),
+            format!("some xs whose n is at most {elapsed} exists"),
+        ] {
+            let text: Vec<String> =
+                root_clauses_of(&sentence, &json!({"xs": []}), &json!({}), Some(&params))
+                    .into_iter()
+                    .map(|(_, text)| text)
+                    .collect();
+            assert_eq!(text, said, "{sentence} {a}");
+        }
+    }
+}
+
+#[test]
 fn a_failed_date_or_time_check_says_the_value_and_the_word_of_its_own_check() {
     use crate::ops::Cause;
     for (sentence, subject, said) in [
