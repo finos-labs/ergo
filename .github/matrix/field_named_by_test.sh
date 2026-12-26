@@ -37,6 +37,32 @@ if {p["name"].split("/")[1] for p in few} != {"count", "left_from"}:
 if len(few) > 40:
     problems.append("--limit is not kept")
 by_name = {p["name"]: p for p in a}
+
+
+def without_w(value):
+    if isinstance(value, list):
+        return [without_w(v) for v in value]
+    if isinstance(value, dict):
+        return {k: without_w(v) for k, v in value.items() if k != "w"}
+    return value
+
+
+def without_id(value):
+    return {k: v for k, v in value.items() if k != "id"} if isinstance(value, dict) else value
+
+
+def copies_of_roots(value):
+    if isinstance(value, list):
+        return sum(copies_of_roots(v) for v in value)
+    if isinstance(value, dict):
+        own = 1 if "w" in value else 0
+        if own and without_id(value["w"]) != without_id(without_w(value)):
+            return -(10**9)
+        return own + sum(copies_of_roots(v) for v in value.values())
+    return 0
+
+
+copied = 0
 for name, pair in by_name.items():
     if not name.endswith("/field"):
         continue
@@ -51,6 +77,14 @@ for name, pair in by_name.items():
         problems.append(f"the twin of {name} says something else")
     if pair["params"] != twin["params"]:
         problems.append(f"the twin of {name} has other params")
+    if without_w(twin["input"]) != pair["input"]:
+        problems.append(f"the twin of {name} has another input")
+    n = copies_of_roots(twin["input"])
+    if n < 0:
+        problems.append(f"the w of a root in the twin of {name} is not a copy of the root")
+    copied += n
+if copied == 0:
+    problems.append("no twin holds a copy of a root under w")
 if problems:
     print("\n".join(problems[:5]), file=sys.stderr)
     sys.exit(1)
