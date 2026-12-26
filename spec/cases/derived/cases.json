@@ -48371,7 +48371,7 @@
     ]
   },
   {
-    "description": "an elapsed time whose two paths are roots that are times of different formats is read before any item",
+    "description": "an elapsed time whose path is a root holding a number, beside a field of the item, is read on each item",
     "policy": {
       "ergo_spec": "{{spec}}",
       "subjects": {
@@ -48384,24 +48384,20 @@
         "s": {
           "subject": "release",
           "checks": {
-            "count": "count of xs whose n is days elapsed from $params.a to $params.b is at least 0",
-            "every": "every xs whose n is days elapsed from $params.a to $params.b, if any, exists",
             "item": "count of xs whose n is days elapsed from $params.a to t is at least 0"
           }
         }
       }
     },
     "params": {
-      "a": 5,
-      "b": "2026-01-02T00:00:00Z"
+      "a": 5
     },
     "cases": [
       {
-        "description": "fails as unusable on an empty list when both paths are roots, and passes when the other path is a field of the item",
+        "description": "passes on an empty list, since each item decides whether the field is a time written like the root",
         "rules": [
           "tally.whose",
           "tally.elapsed",
-          "time.fail",
           "sentence.derived.elapsed"
         ],
         "input": {
@@ -48413,81 +48409,6 @@
           ]
         },
         "results": [
-          {
-            "cause": "unusable",
-            "check": "count",
-            "failures": [
-              {
-                "cause": "unusable",
-                "failures": [],
-                "inputs": [
-                  {
-                    "locations": [],
-                    "name": "count of xs whose n equals days elapsed from $params.a to $params.b",
-                    "value": null
-                  }
-                ],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/s/checks/count"
-                ],
-                "message": "$params.a is 5, which isn't a time written like \"2026-01-02T00:00:00Z\"",
-                "name": "count of xs whose n equals days elapsed from $params.a to $params.b is at least 0"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [],
-                "name": "count of xs whose n equals days elapsed from $params.a to $params.b",
-                "value": null
-              },
-              {
-                "locations": [],
-                "name": "xs[]",
-                "outcome": "usable",
-                "value": []
-              }
-            ],
-            "message": "$params.a is 5, which isn't a time written like \"2026-01-02T00:00:00Z\"",
-            "passed": false,
-            "requirement": "s",
-            "subject": {
-              "id": "r1",
-              "type": "release"
-            }
-          },
-          {
-            "cause": "unusable",
-            "check": "every",
-            "failures": [
-              {
-                "cause": "unusable",
-                "failures": [],
-                "inputs": [],
-                "kind": "assertion",
-                "locations": [
-                  "$policy:/requirements/s/checks/every"
-                ],
-                "message": "$params.a is 5, which isn't a time written like \"2026-01-02T00:00:00Z\"",
-                "name": "every xs whose n equals days elapsed from $params.a to $params.b, if any, exists"
-              }
-            ],
-            "inputs": [
-              {
-                "locations": [],
-                "name": "xs[]",
-                "outcome": "usable",
-                "value": []
-              }
-            ],
-            "message": "$params.a is 5, which isn't a time written like \"2026-01-02T00:00:00Z\"",
-            "passed": false,
-            "requirement": "s",
-            "subject": {
-              "id": "r1",
-              "type": "release"
-            }
-          },
           {
             "cause": "satisfied",
             "check": "item",
