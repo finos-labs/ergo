@@ -77,6 +77,25 @@ test_a_root_of_an_elapsed_time_that_isnt_a_time_is_a_root_no_item_can_pass_and_t
 
 elapsed_side(from, to) := {"unit": "days", "elapsed_from": from, "elapsed_to": to, "text": "t"}
 
+test_a_root_of_an_elapsed_time_holding_a_number_out_of_the_range_of_a_time_is_a_root_no_item_can_pass if {
+	a := ["$$params", "a"]
+	c := ["$$params", "c"]
+	every x in [
+		[elapsed_side(a, ["t"]), 10000000000, "$params.a is 10000000000, which isn't a time"],
+		[elapsed_side(c, a), -9000000001, "$params.a is -9000000001, which isn't a time"],
+		[{"add": [{"literal": 1}, elapsed_side(["t"], a)], "text": "t"}, 9000000000.5, "$params.a is 9000000000.5, which isn't a time"],
+	] {
+		check := {"op": "compare", "cmp": "lte", "left": ["n"], "right": x[0]}
+		params := {"a": x[1], "c": 5}
+		ergo._root_state({}, check, a, set()) == "unusable" with data.ergo_params as params
+		ergo._m_for_root_text({}, check, a, "unusable") == x[2] with data.ergo_params as params
+	}
+	every v in [9000000000, -9000000000] {
+		check := {"op": "compare", "cmp": "lte", "left": ["n"], "right": elapsed_side(a, ["t"])}
+		ergo._root_state({}, check, a, set()) == "value" with data.ergo_params as {"a": v}
+	}
+}
+
 test_a_piece_of_followed_by_on_a_for_line_reads_a_field_of_the_subject_as_a_root if {
 	x := {"op": "compare", "cmp": "includes", "left": ["$p", "f"], "right": {"join": [{"literal": "a"}, ["r"], ["$$params", "r"]], "text": "\"a\" followed by r followed by $params.r"}}
 	ergo._for_root_form(x, []).right.join == [{"literal": "a"}, [ergo._root_marker, "r"], ["$$params", "r"]]

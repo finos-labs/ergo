@@ -466,7 +466,7 @@ _root_kind(subj, c, p) := _text_list_kind(_root_value(subj, p)) if {
 	_elapsed_side(object.get(c, f, null))
 	_elapsed_terms_of(c, p) != []
 	v := _root_keyed_value(subj, p)
-	not _time_value(v)
+	not _elapsed_time_value(v)
 } else := "text" if {
 	object.get(c, "ergo/for", false) == true
 	_builtin(p)

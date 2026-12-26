@@ -77,6 +77,12 @@ _elapsed_times(x, y) if {
 	_elapsed_seconds_time(y)
 }
 
+_elapsed_time_value(v) if _elapsed_seconds_time(v)
+
+_elapsed_time_value(v) if _date_shaped(v)
+
+_elapsed_time_value(v) if _rfc3339_shaped(v)
+
 _time_value(v) if is_number(v)
 
 _time_value(v) if _date_shaped(v)

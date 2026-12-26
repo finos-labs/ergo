@@ -1561,17 +1561,15 @@ fn tally_faults(check: &tally::Tally, ctx: &Ctx) -> Vec<(String, Piece)> {
                     };
                     for part in [&a, &b] {
                         if part.state == Outcome::Found
-                            && super::time::read_time(&part.value).is_none()
+                            && tally::elapsed_time(&part.value).is_none()
                         {
                             out.push(said(fault(&part.name, &part.value, "a time")));
                             any = true;
                         }
                     }
                     if !any
-                        && let (Some(x), Some(y)) = (
-                            super::time::read_time(&a.value),
-                            super::time::read_time(&b.value),
-                        )
+                        && let (Some(x), Some(y)) =
+                            (tally::elapsed_time(&a.value), tally::elapsed_time(&b.value))
                         && std::mem::discriminant(&x) != std::mem::discriminant(&y)
                     {
                         out.push(said(fault(
@@ -1939,7 +1937,7 @@ fn root_kind_text(check: &Check, root: &Path, ctx: &Ctx) -> Option<String> {
     {
         let read = path::read(root, ctx);
         let value = read.value.filter(|_| read.outcome == Outcome::Found)?;
-        return super::time::read_time(value)
+        return tally::elapsed_time(value)
             .is_none()
             .then(|| isnt(&name::name(root), value, "a time"));
     }

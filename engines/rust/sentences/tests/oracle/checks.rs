@@ -3195,6 +3195,12 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "days elapsed from x.s to x.e is at least 0",
+        "days elapsed from x.s to x.e is at least 0",
+        &[],
+        &[],
+    ),
+    (
         "days elapsed from started to ended is 0",
         "days elapsed from started to ended is 0",
         &[],
@@ -3215,6 +3221,12 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "days elapsed from started to ended is at least 0",
         "days elapsed from started to ended is at least 0",
+        &[],
+        &[],
+    ),
+    (
+        "days elapsed from started to ended is at least 1",
+        "days elapsed from started to ended is at least 1",
         &[],
         &[],
     ),
