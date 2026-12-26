@@ -156,3 +156,12 @@ test_a_position_of_the_subjects_own_name_on_a_subject_that_isnt_a_list_says_the_
 	ergo._m_fk_problem({"id": "t1"}, {"named_by_field": "\u0003thing\u0003k"}) == ["absent", "thing.k is missing"]
 	ergo._m_fk_problem([], step) == ["absent", "item 1 of thing is missing"]
 }
+
+test_an_elapsed_side_says_a_number_out_of_the_range_of_a_time_as_a_value_that_isnt_a_time if {
+	side := {"unit": "days", "elapsed_from": ["s"], "elapsed_to": ["e"], "text": "days elapsed from s to e"}
+	ergo._m_parts_fault({"s": 0, "e": 9000000001}, side) == [[["e"], "a time"]]
+	ergo._m_parts_fault({"s": -10000000000, "e": "2026-01-01T00:00:00Z"}, side) == [[["s"], "a time"]]
+	ergo._m_parts_fault({"s": 1e20, "e": 9000000000.5}, side) == [[["s"], "a time"], [["e"], "a time"]]
+	ergo._m_parts_fault({"s": "2026-01-01", "e": 10000000000}, side) == [[["e"], "a time"]]
+	not ergo._m_parts_fault({"s": -9000000000, "e": 9000000000}, side)
+}
