@@ -1928,16 +1928,20 @@ fn root_kind_text(check: &Check, root: &Path, ctx: &Ctx) -> Option<String> {
         return (!value.is_number()).then(|| isnt(&name::name(root), value, "a number"));
     }
     if let Check::Tally(tally) = check
-        && let Some(elapsed) = tally::tally_sides(tally)
+        && tally::tally_sides(tally)
             .into_iter()
             .filter_map(|side| match side {
                 TallySide::Derived(derived) => Some(derived),
                 _ => None,
             })
             .flat_map(|derived| tally::derived_operands(derived).2)
-            .find(|(from, to)| *from == root || *to == root)
+            .any(|(from, to)| from == root || to == root)
     {
-        return elapsed_root_text(elapsed, root, ctx);
+        let read = path::read(root, ctx);
+        let value = read.value.filter(|_| read.outcome == Outcome::Found)?;
+        return super::time::read_time(value)
+            .is_none()
+            .then(|| isnt(&name::name(root), value, "a time"));
     }
     if let Check::Tally(tally) = check
         && let Some(super::tally::Side::Plain(super::compare::Side::Path(right))) = &tally.right
@@ -1982,26 +1986,6 @@ fn root_kind_text(check: &Check, root: &Path, ctx: &Ctx) -> Option<String> {
     let read = path::read(root, ctx);
     let value = read.value.filter(|_| read.outcome == Outcome::Found)?;
     super::walk::right_needs(check, value).map(|kind| isnt(&name::name(root), value, kind))
-}
-
-fn elapsed_root_text((from, to): (&Path, &Path), root: &Path, ctx: &Ctx) -> Option<String> {
-    let found = |path: &Path| {
-        let read = path::read(path, ctx);
-        read.value.filter(|_| read.outcome == Outcome::Found)
-    };
-    let value = found(root)?;
-    let Some(time) = super::time::read_time(value) else {
-        return Some(isnt(&name::name(root), value, "a time"));
-    };
-    let other = found(to).filter(|_| root == from && reads_from_a_root(to))?;
-    let other_time = super::time::read_time(other)?;
-    (std::mem::discriminant(&time) != std::mem::discriminant(&other_time)).then(|| {
-        isnt(
-            &name::name(root),
-            value,
-            &format!("a time written like {}", print(other)),
-        )
-    })
 }
 
 pub fn root_flaw_ordered(
