@@ -37,7 +37,11 @@ derived / a count, a sum or an add whose sides can't be read in different ways, 
 derived / a count, a sum or an add whose sides can't be read in different ways, with a named by key from $input.k / the key is null
 derived / a sum whose that has a condition that leaves an item out and one that can't decide it, with a null or missing value / fails as absent when a value is missing, whatever order the conditions are in
 derived / a sum whose that has a condition that leaves an item out and one that can't decide it, with a null or missing value / fails as null when a value is null, whatever order the conditions are in
-derived / an elapsed time whose path is a root holding a number out of the range of a time is read before any item / fails as unusable on an empty list, since a number above 9000000000 isn't a time whatever the other path holds
+derived / an elapsed time over the items of a for line with a number out of the range of a time / fails as unusable and says each number on its item, as any value that isn't a time
+derived / an elapsed time whose path is a root holding a number out of the range of a time is read before any item / fails as unusable on a list with items and says the number once, with no item in front
+derived / an elapsed time whose path is a root holding a number out of the range of a time is read before any item / fails as unusable on an empty list and says the number, since a number above 9000000000 isn't a time whatever the other path holds
+derived / an elapsed time with a number out of the range of a time / fails as unusable and says the number above 9000000000, as any value that isn't a time
+derived / an elapsed time with a number out of the range of a time / fails as unusable and says the number below -9000000000 beside a time of another format
 derived / an every or some whose whose reads a part of the subject with a named by key from the item says the part once, first / the part is null and the first item is null
 derived / days elapsed in the whose of a count / fails as absent when an item cannot be decided because its end is missing
 derived / days elapsed in the whose of an every / fails as value when whose leaves no item

@@ -2258,11 +2258,13 @@ Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#whe
 
 <!-- end examples -->
 
-**[tally.elapsed]** An `elapsed` side has `unit`, which is `seconds`, `minutes`, `hours`, `days` or `weeks`, two paths, `elapsed_from` and `elapsed_to`, and `text`. Its number MUST be the time from the first path to the second in that unit: the nanoseconds between them divided by 1, 60, 3600, 86400 or 604800 times 10^9, rounded down to 6 decimal places. Both paths MUST end `found` and hold two times of one format, as [time.format](#compare_time) says: two RFC 3339 strings, compared as the instants they name, two dates, read as midnight UTC on that day, or two numbers from -9000000000 to 9000000000, read as seconds and rounded to the nearest microsecond. When both paths end `found`, any other values MUST fail the side as `unusable`, as [time.fail](#compare_time) says, and a path that ends anything but `found` fails it as [tally.fail](#counts-and-sums-in-sentences) says. When `elapsed_to` is before `elapsed_from`, the side has no number and the check MUST fail as `value`. The row's `inputs` MUST have the entry named after `text`, then one for each path, `elapsed_from` first, each filled as a path in `compare` is.
+**[tally.elapsed]** An `elapsed` side has `unit`, which is `seconds`, `minutes`, `hours`, `days` or `weeks`, two paths, `elapsed_from` and `elapsed_to`, and `text`. Its number MUST be the time from the first path to the second in that unit: the nanoseconds between them divided by 1, 60, 3600, 86400 or 604800 times 10^9, rounded down to 6 decimal places. Both paths MUST end `found` and hold two times of one format, as [time.format](#compare_time) says: two RFC 3339 strings, compared as the instants they name, two dates, read as midnight UTC on that day, or two numbers from -9000000000 to 9000000000, read as seconds and rounded to the nearest microsecond. When both paths end `found`, any other values MUST fail the side as `unusable`, and a path that ends anything but `found` fails it as [tally.fail](#counts-and-sums-in-sentences) says. A number out of that range isn't a time, and the message SHOULD name it as any value that isn't a time. When `elapsed_to` is before `elapsed_from`, the side has no number and the check MUST fail as `value`. The row's `inputs` MUST have the entry named after `text`, then one for each path, `elapsed_from` first, each filled as a path in `compare` is.
 
 Follows from:
 
 - [sentence.derived.elapsed](syntax.md#derived-values): where an elapsed time goes, and that in a `whose` an item whose end is before its start is left out.
+- [time.fail](#compare_time): values that aren't two times of one format fail as `unusable`.
+- [message.cause](#messages): how a value that isn't a time is named.
 
 Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
@@ -2270,11 +2272,11 @@ Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#whe
 
 **Examples**
 
-| Check                                              | Input                                                                                                  | Result                                                                                    |
-|----------------------------------------------------|--------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| `days elapsed from first_seen_ts to now_ts is 3.5` | `{"vulns": [{"id": "v1", "first_seen_ts": "2026-10-01T00:00:00Z", "now_ts": "2026-10-04T12:00:00Z"}]}` | satisfied                                                                                 |
-| `days elapsed from started to ended is at most 5`  | `{"vulns": [{"id": "v1", "started": 5, "ended": 4}]}`                                                  | value, started is 5, and ended is 4                                                       |
-| `days elapsed from started to ended is 17`         | `{"vulns": [{"id": "v1", "started": "2026-09-15", "ended": "2026-10-02T00:00:00Z"}]}`                  | unusable, started is "2026-09-15", which isn't a time written like "2026-10-02T00:00:00Z" |
+| Check                                              | Input                                                                                                  | Result                                            |
+|----------------------------------------------------|--------------------------------------------------------------------------------------------------------|---------------------------------------------------|
+| `days elapsed from first_seen_ts to now_ts is 3.5` | `{"vulns": [{"id": "v1", "first_seen_ts": "2026-10-01T00:00:00Z", "now_ts": "2026-10-04T12:00:00Z"}]}` | satisfied                                         |
+| `days elapsed from started to ended is at most 5`  | `{"vulns": [{"id": "v1", "started": 5, "ended": 4}]}`                                                  | value, started is 5, and ended is 4               |
+| `days elapsed from started to ended is at least 1` | `{"vulns": [{"id": "v1", "started": 0, "ended": 9000000001}]}`                                         | unusable, ended is 9000000001, which isn't a time |
 
 <!-- end examples -->
 
