@@ -33,6 +33,8 @@ done
 mkdir -p "$repo/.github/matrix"
 printf '#!/bin/sh\n[ ! -e "%s/fail-for_test" ]\n' "$dir" > "$repo/.github/matrix/for_test.sh"
 chmod +x "$repo/.github/matrix/for_test.sh"
+printf '#!/bin/sh\n[ ! -e "%s/fail-field_named_by_test" ]\n' "$dir" > "$repo/.github/matrix/field_named_by_test.sh"
+chmod +x "$repo/.github/matrix/field_named_by_test.sh"
 cp "$script" "$repo/.github/checks.sh"
 git -C "$repo" init --quiet
 
