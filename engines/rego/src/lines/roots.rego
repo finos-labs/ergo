@@ -461,10 +461,12 @@ _root_kind(subj, c, p) := _text_list_kind(_root_value(subj, p)) if {
 	_added_root(c, p)
 	v := _root_keyed_value(subj, p)
 	not is_number(v)
-} else := k if {
+} else := "a time" if {
 	some f in _compare_side_list
 	_elapsed_side(object.get(c, f, null))
-	k := _elapsed_root_kind(subj, c, p)
+	_elapsed_terms_of(c, p) != []
+	v := _root_keyed_value(subj, p)
+	not _time_value(v)
 } else := "text" if {
 	object.get(c, "ergo/for", false) == true
 	_builtin(p)
@@ -504,18 +506,6 @@ _added_root(c, p) if {
 	side := object.get(c, f, null)
 	is_object(side)
 	p in object.get(side, "add", [])
-}
-
-_elapsed_root_kind(subj, c, p) := "a time" if {
-	_elapsed_terms_of(c, p) != []
-	v := _root_keyed_value(subj, p)
-	not _time_form(v)
-} else := {"time_like": r} if {
-	some e in _elapsed_terms_of(c, p)
-	e.elapsed_from == p
-	e.elapsed_to in _root_reads(c)
-	r := _root_keyed_value(subj, e.elapsed_to)
-	_time_form(_root_keyed_value(subj, p)) != _time_form(r)
 }
 
 _elapsed_side(side) if side.elapsed_from

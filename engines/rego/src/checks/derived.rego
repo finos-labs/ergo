@@ -77,11 +77,11 @@ _elapsed_times(x, y) if {
 	_elapsed_seconds_time(y)
 }
 
-_time_form(v) := "number" if is_number(v)
+_time_value(v) if is_number(v)
 
-else := "date" if _date_shaped(v)
+_time_value(v) if _date_shaped(v)
 
-else := "instant" if _rfc3339_shaped(v)
+_time_value(v) if _rfc3339_shaped(v)
 
 _time_ns(v) := time.parse_rfc3339_ns(v) if _rfc3339_shaped(v)
 
