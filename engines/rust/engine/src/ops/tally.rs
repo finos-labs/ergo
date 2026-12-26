@@ -1250,8 +1250,17 @@ fn work_elapsed(elapsed: &Elapsed, ctx: &Ctx) -> Worked<Number> {
     }
 }
 
+/// The time an elapsed time reads from `value`, as [`time::read_time`]
+/// reads it, but only a number from -9000000000 to 9000000000 is a time.
+pub fn elapsed_time(value: &Value) -> Option<Time> {
+    time::read_time(value).filter(|time| match time {
+        Time::Number(n) => seconds_in_micros(n).is_ok(),
+        _ => true,
+    })
+}
+
 fn elapsed_between(unit: Unit, from: &Value, to: &Value) -> Result<Number, Cause> {
-    let (Some(a), Some(b)) = (time::read_time(from), time::read_time(to)) else {
+    let (Some(a), Some(b)) = (elapsed_time(from), elapsed_time(to)) else {
         return Err(Cause::Unusable);
     };
     let nanos = match (&a, &b) {

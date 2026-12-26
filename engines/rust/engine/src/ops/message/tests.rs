@@ -1078,6 +1078,73 @@ fn root_clauses_say_a_root_of_an_elapsed_time_in_a_whose_only_when_it_isnt_a_tim
 }
 
 #[test]
+fn root_clauses_say_a_root_of_an_elapsed_time_holding_a_number_out_of_the_range_of_a_time() {
+    for (a, said) in [
+        (
+            json!(10000000000i64),
+            vec!["$params.a is 10000000000, which isn't a time"],
+        ),
+        (
+            json!(-9000000001i64),
+            vec!["$params.a is -9000000001, which isn't a time"],
+        ),
+        (
+            json!(9000000000.5),
+            vec!["$params.a is 9000000000.5, which isn't a time"],
+        ),
+        (json!(9000000000i64), vec![]),
+        (json!(-9000000000i64), vec![]),
+    ] {
+        let params = json!({"a": a, "c": 5});
+        for sentence in [
+            "every xs whose n is at most days elapsed from $params.a to t, if any, exists",
+            "every xs whose n is at most days elapsed from $params.c to $params.a, if any, exists",
+            "some xs whose n is at most 1 plus hours elapsed from t to $params.a exists",
+        ] {
+            let text: Vec<String> =
+                root_clauses_of(sentence, &json!({"xs": []}), &json!({}), Some(&params))
+                    .into_iter()
+                    .map(|(_, text)| text)
+                    .collect();
+            assert_eq!(text, said, "{sentence} {a}");
+        }
+    }
+}
+
+#[test]
+fn an_elapsed_time_says_a_number_out_of_the_range_of_a_time_as_a_value_that_isnt_a_time() {
+    use crate::ops::Cause;
+    for (sentence, subject, said) in [
+        (
+            "days elapsed from s to e is 1",
+            json!({"s": 0, "e": 9000000001i64}),
+            "e is 9000000001, which isn't a time",
+        ),
+        (
+            "days elapsed from s to e is 1",
+            json!({"s": -10000000000i64, "e": "2026-01-01T00:00:00Z"}),
+            "s is -10000000000, which isn't a time",
+        ),
+        (
+            "days elapsed from s to e plus 1 is 1",
+            json!({"s": 1e20, "e": 9000000000.5}),
+            "s is 100000000000000000000, which isn't a time, and e is 9000000000.5, which isn't a time",
+        ),
+        (
+            "count of xs whose n is at most days elapsed from s to e is 1",
+            json!({"xs": [{"n": 0, "s": 0, "e": 10000000000i64}]}),
+            "item 1 of xs: e is 10000000000, which isn't a time",
+        ),
+    ] {
+        assert_eq!(
+            sentence_said(sentence, subject, json!({})),
+            (Cause::Unusable, said.to_string()),
+            "{sentence}"
+        );
+    }
+}
+
+#[test]
 fn a_failed_date_or_time_check_says_the_value_and_the_word_of_its_own_check() {
     use crate::ops::Cause;
     for (sentence, subject, said) in [

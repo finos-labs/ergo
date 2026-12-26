@@ -638,7 +638,7 @@ _m_side_fault(subj, check, side) := f if {
 
 _m_parts_fault(subj, side) := fs if {
 	_side_form(side) == "elapsed"
-	fs := [[p, "a time"] | some p in [side.elapsed_from, side.elapsed_to]; v := _found(subj, p); not _m_time(v)]
+	fs := [[p, "a time"] | some p in [side.elapsed_from, side.elapsed_to]; v := _found(subj, p); not _elapsed_time_value(v)]
 	fs != []
 } else := [[side.elapsed_from, concat("", ["a time written like ", _m_print(r)])]] if {
 	_side_form(side) == "elapsed"
