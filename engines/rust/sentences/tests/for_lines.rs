@@ -354,6 +354,25 @@ fn a_lookup_takes_no_whose_and_no_if_any() {
 }
 
 #[test]
+fn a_lookup_with_sorted_by_lists_the_problems_of_its_sorted_by_too() {
+    assert_eq!(
+        for_failure("xs named by k sorted by $s.b ignoring case as y"),
+        vec![
+            "\"sorted by\" can't take \"ignoring case\": to put text in order, write \"sorted by $s.b alphabetically ignoring case\"",
+            "an item starts with \"every\", \"some\" or a position, like \"last of\"",
+            "unknown name $s",
+        ]
+    );
+    assert_eq!(
+        for_failure("xs named by k sorted by b named by c named by d as y"),
+        vec![
+            "an item starts with \"every\", \"some\" or a position, like \"last of\"",
+            "named by c named by d: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
+        ]
+    );
+}
+
+#[test]
 fn a_lookup_is_written_with_named_by_and_ends_its_path() {
     assert_eq!(
         for_failure("obj[$params.k] as o"),
