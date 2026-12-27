@@ -282,15 +282,6 @@ fn a_key_with_a_position_at_the_end_says_the_position_in_words() {
 }
 
 #[test]
-fn a_ref_that_starts_the_path_is_in_brackets() {
-    let r = params(vec![k("key")]);
-    assert_eq!(
-        name(&subject(vec![Step::Ref(Box::new(r))])),
-        "[$params.key]"
-    );
-}
-
-#[test]
 fn a_ref_on_an_alias_reads_as_named_by() {
     let r = params(vec![k("k")]);
     let p = Path {

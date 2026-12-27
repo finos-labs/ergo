@@ -497,6 +497,7 @@ struct Walk {
     out: BTreeSet<String>,
     counted: bool,
     from_line: bool,
+    subject_operand: bool,
 }
 
 impl Walk {
@@ -527,6 +528,13 @@ impl Walk {
 
     fn path(&mut self, path: &Path) {
         self.path_with_tail(path, "");
+    }
+
+    fn subject_path(&mut self, path: &Path) {
+        match &path.start {
+            Start::FieldNamedBy(key) if path.position.is_none() => self.key(key, ""),
+            _ => self.path(path),
+        }
     }
 
     fn path_with_tail(&mut self, path: &Path, tail: &str) {
@@ -662,9 +670,13 @@ impl Walk {
     }
 
     fn operand(&mut self, operand: &Operand) {
+        let subject = std::mem::take(&mut self.subject_operand);
         match operand {
             Operand::Value(value, _) => self.value(value),
-            Operand::Field(terms) => terms.iter().for_each(|t| self.term(t)),
+            Operand::Field(terms) => match terms.as_slice() {
+                [Term::Path(path)] if subject => self.subject_path(path),
+                _ => terms.iter().for_each(|t| self.term(t)),
+            },
             Operand::Joined(pieces) => pieces.iter().for_each(|p| self.operand(p)),
         }
     }
@@ -694,8 +706,10 @@ impl Walk {
     }
 
     fn list(&mut self, list: &List) {
+        let subject = std::mem::take(&mut self.subject_operand);
         match list {
             List::Values(values, _) => values.iter().for_each(|v| self.value(v)),
+            List::Path(path) if subject => self.subject_path(path),
             List::Path(path) => self.path(path),
         }
     }
@@ -1005,8 +1019,10 @@ impl Walk {
     fn assertion(&mut self, assertion: &Assertion) {
         match assertion {
             Assertion::Plain { path, phrase } => {
-                self.path(path);
+                self.subject_path(path);
+                self.subject_operand = true;
                 self.phrase(phrase, false);
+                self.subject_operand = false;
             }
             Assertion::Quantified {
                 quantifier,

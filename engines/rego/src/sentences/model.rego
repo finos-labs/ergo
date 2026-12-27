@@ -847,14 +847,18 @@ _s_model_start(p) := [] if {
 	_s_itself(p)
 }
 
+_s_model_start(p) := [] if object.get(p, "field_named_by", false) == true
+
 _s_model_start(p) := [concat("", ["$", p.steps[0]])] if {
 	not "start" in object.keys(p)
+	not "field_named_by" in object.keys(p)
 	not _s_itself(p)
 	object.get(p, "alias", false) == true
 }
 
 _s_model_start(p) := [{"literal": p.steps[0]}] if {
 	not "start" in object.keys(p)
+	not "field_named_by" in object.keys(p)
 	not _s_itself(p)
 	object.get(p, "alias", false) != true
 	_s_literal_start(p)
@@ -862,6 +866,7 @@ _s_model_start(p) := [{"literal": p.steps[0]}] if {
 
 _s_model_start(p) := [p.steps[0]] if {
 	not "start" in object.keys(p)
+	not "field_named_by" in object.keys(p)
 	not _s_itself(p)
 	object.get(p, "alias", false) != true
 	not _s_literal_start(p)

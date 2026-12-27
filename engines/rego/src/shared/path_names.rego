@@ -61,42 +61,30 @@ _plain_steps_name(path) := concat("", [_plain_step_name(i, path[i]) | some i in 
 
 _step_name(i, p) := _plain_step_name(i, p) if _nameable_step(p)
 
-_step_name(i, p) := concat("", [" named by ", _ref_name(p.ref)]) if {
-	i > 0
-	_named_by(p)
-}
+_step_name(i, p) := concat("", [_lookup_words(i), _ref_name(p.ref)]) if _named_by(p)
 
-_step_name(i, p) := concat("", [" named by ", _s_key_text(p.named_by)]) if {
-	i > 0
+_step_name(i, p) := concat("", [_lookup_words(i), _s_key_text(p.named_by)]) if {
 	_name_step(p)
 	not _name_path_step(p)
 }
 
-_step_name(i, p) := concat("", [" named by ", _fk_text(p)]) if {
-	i > 0
-	_field_step(p)
-}
+_step_name(i, p) := concat("", [_lookup_words(i), _fk_text(p)]) if _field_step(p)
 
-_step_name(i, p) := concat("", [" named by ", _worded_name(array.concat([p.named_by], p.steps))]) if {
-	i > 0
-	_name_path_step(p)
-}
+_step_name(i, p) := concat("", [_lookup_words(i), _worded_name(array.concat([p.named_by], p.steps))]) if _name_path_step(p)
+
+_lookup_words(0) := "field named by "
+
+_lookup_words(i) := " named by " if i > 0
 
 _step_name(i, p) := concat("", [_step_dot(i), _segment_name(p)]) if {
 	not _nameable_step(p)
 	not _is_ref(p)
-	not _name_step_after(i, p)
+	not _lookup_step(p)
 }
 
-_name_step_after(i, p) if {
-	i > 0
-	_name_step(p)
-}
+_lookup_step(p) if _name_step(p)
 
-_name_step_after(i, p) if {
-	i > 0
-	_field_step(p)
-}
+_lookup_step(p) if _field_step(p)
 
 _nameable_step(p) if is_string(p)
 
