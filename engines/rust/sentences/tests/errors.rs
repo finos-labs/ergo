@@ -234,6 +234,20 @@ fn a_bad_escape_in_a_key_is_an_invalid_string() {
 }
 
 #[test]
+fn field_before_named_by_each_of_is_a_word_of_the_grammar_and_not_a_lookup() {
+    for line in [
+        "field named by each of $params.l",
+        "field named by each of l",
+    ] {
+        assert_eq!(
+            failure(line),
+            vec!["\"field\" is a word of the grammar: write \".field\""],
+            "{line}"
+        );
+    }
+}
+
+#[test]
 fn a_grammar_word_as_a_first_key_says_to_write_a_dot() {
     assert_eq!(
         failure("empty whose y is 1"),

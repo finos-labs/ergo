@@ -742,6 +742,13 @@ impl Parser {
         let Some((_, j)) = self.bare_key(i).filter(|(word, _)| word == "field") else {
             return Vec::new();
         };
+        if self
+            .ws(j)
+            .and_then(|m| self.lead(m, "named by each of"))
+            .is_some()
+        {
+            return Vec::new();
+        }
         self.steps(j)
             .into_iter()
             .filter_map(|((steps, _), end)| match <[Step; 1]>::try_from(steps) {
