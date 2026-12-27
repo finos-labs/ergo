@@ -840,6 +840,9 @@ fn source_of(
         }
         _ => Vec::new(),
     };
+    if matches!(line.path.start, s::Start::FieldNamedBy(_)) {
+        return Err(vec![s::FIELD_NAMED_BY_NOT_YET.to_string()]);
+    }
     let mut steps = lower::keyed_steps(&line.path, &ancestors)?;
     match relation {
         Relation::Child(parent) => {
@@ -889,6 +892,9 @@ fn source_of(
                         }
                         s::Start::Unknown(unknown) => {
                             return Err(vec![format!("{}{unknown}", lower::UNKNOWN_NAME)]);
+                        }
+                        s::Start::FieldNamedBy(_) => {
+                            return Err(vec![s::FIELD_NAMED_BY_NOT_YET.to_string()]);
                         }
                     };
                     Some(path::Path {

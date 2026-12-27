@@ -479,8 +479,8 @@ test_distinct_before_named_by_is_a_key_that_is_a_word_of_the_grammar if {
 }
 
 test_field_named_by_a_key_reads_into_its_own_start_and_the_key_is_everything_after_it if {
-	ergo._s_path_of("field named by $params.f.g", ergo._s_key_patterns) == {"field_named_by": {"start": "params", "steps": ["f", "g"]}, "steps": []}
-	ergo._s_path_of("first of field named by k", ergo._s_key_patterns) == {"field_named_by": {"steps": ["k"]}, "position": "first", "steps": []}
+	ergo._s_path_of("field named by $params.f.g", ergo._s_key_patterns) == {"field_named_by": true, "steps": [{"named_by": {"start": "params", "steps": ["f", "g"]}}]}
+	ergo._s_path_of("first of field named by k", ergo._s_key_patterns) == {"field_named_by": true, "position": "first", "steps": [{"named_by": {"steps": ["k"]}}]}
 }
 
 test_a_field_called_field_is_written_with_a_dot_and_after_a_name_it_is_a_key if {

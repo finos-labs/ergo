@@ -644,6 +644,7 @@ pub enum Position {
 /// $other
 /// name
 /// .name
+/// field named by k
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
@@ -665,6 +666,8 @@ pub enum Start {
         /// True when written with a leading dot, like `.name`.
         dot: bool,
     },
+    /// `field named by` a key: the field of the root whose name the key holds, like `field named by $params.f`. The key is everything written after `named by`, so the path has no steps after it.
+    FieldNamedBy(Box<Path>),
 }
 
 /// The `step` rule: one move along a path.

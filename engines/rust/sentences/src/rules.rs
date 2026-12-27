@@ -535,6 +535,10 @@ impl Walk {
             Start::Unknown(name) => {
                 self.out.insert(format!("unknown name {name}"));
             }
+            Start::FieldNamedBy(key) => {
+                self.out.insert(FIELD_NAMED_BY_NOT_YET.to_string());
+                self.key(key, tail);
+            }
             _ => {}
         }
         let last = path
@@ -1106,6 +1110,7 @@ enum Kind {
     Input,
     Unknown(String),
     Field(String),
+    FieldNamedBy(Box<Path>),
 }
 
 fn normal_step(step: &Step) -> Step {
@@ -1143,6 +1148,7 @@ fn kind_of(path: &Path) -> Kind {
         Start::Input => Kind::Input,
         Start::Unknown(name) => Kind::Unknown(name.clone()),
         Start::Field { key, .. } | Start::Quoted(key) => Kind::Field(key.clone()),
+        Start::FieldNamedBy(key) => Kind::FieldNamedBy(key.clone()),
     }
 }
 
@@ -1193,6 +1199,9 @@ fn self_term(phrase: &Phrase) -> Option<&Path> {
         _ => None,
     }
 }
+
+/// The problem of a path that starts with `field named by`, which no place reads yet.
+pub const FIELD_NAMED_BY_NOT_YET: &str = "\"field named by\" isn't supported yet here";
 
 /// Stands for the subject's name in a problem, and the engine writes the name in its place.
 pub const SUBJECT_MARK: char = '\u{1}';
@@ -1457,7 +1466,7 @@ fn for_self(line: &ForLine, aliases: &[&str]) -> BTreeSet<String> {
 
 fn written_steps(path: &Path) -> usize {
     let start = match path.start {
-        Start::Field { .. } | Start::Quoted(_) => 1,
+        Start::Field { .. } | Start::Quoted(_) | Start::FieldNamedBy(_) => 1,
         Start::That | Start::Params | Start::Input | Start::Unknown(_) => 0,
     };
     start + path.steps.len() + usize::from(path.position.is_some())

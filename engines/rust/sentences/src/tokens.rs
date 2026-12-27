@@ -494,9 +494,13 @@ fn path_tokens_from(path: &Path, first: TokenKind, out: &mut Vec<Token>) {
         Start::That => None,
         Start::Params | Start::Input | Start::Unknown(_) => Some(TokenKind::Dollar),
         Start::Quoted(_) | Start::Field { .. } => Some(first),
+        Start::FieldNamedBy(_) => None,
     };
     if let Some(kind) = start {
         push(out, &path.places.start, kind);
+    }
+    if let Start::FieldNamedBy(key) = &path.start {
+        path_tokens_from(key, TokenKind::Alias, out);
     }
     for (step, place) in path.steps.iter().zip(&path.places.steps.0) {
         match step {

@@ -30,14 +30,18 @@ pub(crate) const LOOKUP_BRACKETS: &str = "write the lookup with \"named by\", no
 
 pub(crate) fn holds_lookup(path: &Path) -> bool {
     path.position.is_none()
-        && path
-            .steps
-            .iter()
-            .any(|step| matches!(step, Step::NamedBy(_) | Step::Brackets(_)))
+        && (matches!(path.start, Start::FieldNamedBy(_))
+            || path
+                .steps
+                .iter()
+                .any(|step| matches!(step, Step::NamedBy(_) | Step::Brackets(_))))
 }
 
 pub(crate) fn ends_with_named_by(path: &Path) -> bool {
-    matches!(path.steps.last(), Some(Step::NamedBy(_)))
+    match path.steps.last() {
+        Some(step) => matches!(step, Step::NamedBy(_)),
+        None => matches!(path.start, Start::FieldNamedBy(_)),
+    }
 }
 pub(crate) const DISTINCT_PLACE: &str =
     "\"distinct\" goes after \"every\", \"some\", \"count of\" or \"sum of\"";
@@ -61,6 +65,7 @@ fn kept(
         Some(field)
             if whose.is_empty()
                 && !matches!(&field.path.start, Start::Field { key, dot: false } if is_word(key))
+                && !matches!(field.path.start, Start::FieldNamedBy(_))
                 && !field
                     .that
                     .iter()
@@ -68,7 +73,9 @@ fn kept(
         {
             let key = match field.path.start {
                 Start::Field { key, .. } | Start::Quoted(key) | Start::Unknown(key) => key,
-                Start::That | Start::Params | Start::Input => String::new(),
+                Start::That | Start::Params | Start::Input | Start::FieldNamedBy(_) => {
+                    String::new()
+                }
             };
             let mut path = list.clone();
             path.places.whole = field.path.places.whole.joined(list.places.whole);
@@ -368,7 +375,12 @@ impl Parser {
             } else {
                 self.plain_path(j, Side::Left)
                     .into_iter()
-                    .filter(|(p, _)| matches!(p.start, Start::Field { .. } | Start::Quoted(_)))
+                    .filter(|(p, _)| {
+                        matches!(
+                            p.start,
+                            Start::Field { .. } | Start::Quoted(_) | Start::FieldNamedBy(_)
+                        )
+                    })
                     .collect()
             };
             for (path, k) in paths {

@@ -233,6 +233,7 @@ pub fn part_steps(path: &s::Path) -> Result<Vec<Step>, Vec<String>> {
             ]);
         }
         s::Start::Unknown(name) => return Err(vec![format!("{UNKNOWN_NAME}{name}")]),
+        s::Start::FieldNamedBy(_) => return Err(vec![s::FIELD_NAMED_BY_NOT_YET.to_string()]),
     };
     let mut steps = vec![first];
     steps.extend(keyed_steps(path, &[])?);
@@ -601,6 +602,7 @@ impl Scope {
             s::Start::Unknown(name) => return Err(vec![format!("{UNKNOWN_NAME}{name}")]),
             s::Start::Field { key, dot } => self.field_start(key, *dot, lookup, steps),
             s::Start::Quoted(key) => self.field_start(key, false, lookup, steps),
+            s::Start::FieldNamedBy(_) => return Err(vec![s::FIELD_NAMED_BY_NOT_YET.to_string()]),
         };
         Ok(path::Path { start, steps })
     }

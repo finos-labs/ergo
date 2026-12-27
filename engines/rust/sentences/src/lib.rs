@@ -21,8 +21,9 @@ pub use print::{
     print_term,
 };
 pub use rules::{
-    SUBJECT_MARK, check_problems, check_self_problems, example_for_problems, for_problems,
-    from_problems, from_self_problems, unread_aliases, when_problems,
+    FIELD_NAMED_BY_NOT_YET, SUBJECT_MARK, check_problems, check_self_problems,
+    example_for_problems, for_problems, from_problems, from_self_problems, unread_aliases,
+    when_problems,
 };
 pub use suggest::{LineKind, Suggestions, stop_as, suggest};
 pub use tokens::{

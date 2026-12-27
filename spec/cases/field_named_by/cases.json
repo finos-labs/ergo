@@ -6,7 +6,7 @@
     "cases": [
       {
         "description": "reads the subject with a field called field in it, which stays unread",
-        "rules": ["sentence.path.dynamic", "sentence.path.start", "path.ref_step", "name.ref_step"],
+        "rules": ["sentence.path.field", "sentence.path.dynamic", "sentence.path.start", "path.ref_step", "name.ref_step"],
         "input": {"prs": [{"id": "p1", "field": {"conclusion": "decoy", "status": "decoy"}, "conclusion": "success", "status": "failure"}]},
         "results": [
           {
@@ -39,7 +39,7 @@
     "cases": [
       {
         "description": "reads the subject with a field called field in it, which stays unread",
-        "rules": ["sentence.path.dynamic", "sentence.path.start", "path.ref_step", "name.ref_step"],
+        "rules": ["sentence.path.field", "sentence.path.dynamic", "sentence.path.start", "path.ref_step", "name.ref_step"],
         "input": {"prs": [{"id": "p1", "field": {"conclusion": "decoy", "status": "decoy"}, "conclusion": "success", "status": "failure"}]},
         "results": [
           {
@@ -96,7 +96,7 @@
     "cases": [
       {
         "description": "reads the subject with a field called field in it, which stays unread",
-        "rules": ["sentence.path.dynamic", "sentence.path.start", "path.ref_step", "name.ref_step"],
+        "rules": ["sentence.path.field", "sentence.path.dynamic", "sentence.path.start", "path.ref_step", "name.ref_step"],
         "input": {"prs": [{"id": "p1", "field": {"conclusion": "decoy", "status": "decoy"}, "conclusion": "failure", "status": "success"}]},
         "results": [
           {
@@ -129,7 +129,7 @@
     "cases": [
       {
         "description": "reads the subject with a field called field in it, which stays unread",
-        "rules": ["sentence.path.dynamic", "sentence.path.start", "path.ref_step", "name.ref_step"],
+        "rules": ["sentence.path.field", "sentence.path.dynamic", "sentence.path.start", "path.ref_step", "name.ref_step"],
         "input": {"prs": [{"id": "p1", "field": {"conclusion": "decoy", "status": "decoy"}, "conclusion": "success"}]},
         "results": [
           {
@@ -194,7 +194,7 @@
     "cases": [
       {
         "description": "reads the subject with a field called field in it, which stays unread",
-        "rules": ["sentence.path.dynamic", "sentence.path.start", "path.ref_step", "name.ref_step"],
+        "rules": ["sentence.path.field", "sentence.path.dynamic", "sentence.path.start", "path.ref_step", "name.ref_step"],
         "input": {"prs": [{"id": "p1", "field": {"conclusion": "decoy", "status": "decoy"}, "conclusion": "success"}]},
         "results": [
           {
@@ -259,7 +259,7 @@
     "cases": [
       {
         "description": "reads the subject with a field called field in it, which stays unread",
-        "rules": ["sentence.path.dynamic", "sentence.path.start", "path.ref_step", "name.ref_step"],
+        "rules": ["sentence.path.field", "sentence.path.dynamic", "sentence.path.start", "path.ref_step", "name.ref_step"],
         "input": {"prs": [{"id": "p1", "field": {"conclusion": "decoy", "status": "decoy"}, "conclusion": "success"}]},
         "results": [
           {
@@ -324,7 +324,7 @@
     "cases": [
       {
         "description": "reads the subject with a field called field in it, which stays unread",
-        "rules": ["sentence.path.dynamic", "sentence.path.start", "path.ref_step", "name.ref_step"],
+        "rules": ["sentence.path.field", "sentence.path.dynamic", "sentence.path.start", "path.ref_step", "name.ref_step"],
         "input": {"prs": [{"id": "p1", "field": {"conclusion": "decoy", "status": "decoy"}, "conclusion": "success"}]},
         "results": [
           {
@@ -381,7 +381,7 @@
     "cases": [
       {
         "description": "reads the subject with a field called field in it, which stays unread",
-        "rules": ["sentence.path.dynamic", "sentence.path.start", "path.ref_step", "name.ref_step"],
+        "rules": ["sentence.path.field", "sentence.path.dynamic", "sentence.path.start", "path.ref_step", "name.ref_step"],
         "input": {"prs": [{"id": "p1", "field": {"conclusion": "decoy", "status": "decoy"}, "meta": {"result": "success"}}]},
         "results": [
           {
@@ -438,7 +438,7 @@
     "cases": [
       {
         "description": "reads the subject with a field called field in it, which stays unread",
-        "rules": ["sentence.path.dynamic", "sentence.path.start", "path.ref_step", "name.ref_step"],
+        "rules": ["sentence.path.field", "sentence.path.dynamic", "sentence.path.start", "path.ref_step", "name.ref_step"],
         "input": {"prs": [{"id": "p1", "field": {"conclusion": "decoy", "status": "decoy"}, "conclusion": null}]},
         "results": [
           {
@@ -494,7 +494,7 @@
     "cases": [
       {
         "description": "passes when the subject's which names a field that holds the value",
-        "rules": ["sentence.path.dynamic", "sentence.path.start"],
+        "rules": ["sentence.path.field", "sentence.path.dynamic", "sentence.path.start"],
         "input": {"prs": [{"id": "p1", "which": "conclusion", "conclusion": "success"}]},
         "results": [
           {
@@ -520,7 +520,7 @@
       },
       {
         "description": "fails as value when the field that which names holds another value",
-        "rules": ["sentence.path.dynamic", "sentence.path.start"],
+        "rules": ["sentence.path.field", "sentence.path.dynamic", "sentence.path.start"],
         "input": {"prs": [{"id": "p1", "which": "conclusion", "conclusion": "failure"}]},
         "results": [
           {
@@ -576,7 +576,7 @@
     "cases": [
       {
         "description": "passes when $input.which names a field that holds the value",
-        "rules": ["sentence.path.dynamic", "sentence.path.start"],
+        "rules": ["sentence.path.field", "sentence.path.dynamic", "sentence.path.start"],
         "input": {"which": "conclusion", "prs": [{"id": "p1", "conclusion": "success"}]},
         "results": [
           {
@@ -602,7 +602,7 @@
       },
       {
         "description": "fails as value when the field that $input.which names holds another value",
-        "rules": ["sentence.path.dynamic", "sentence.path.start"],
+        "rules": ["sentence.path.field", "sentence.path.dynamic", "sentence.path.start"],
         "input": {"which": "conclusion", "prs": [{"id": "p1", "conclusion": "failure"}]},
         "results": [
           {
@@ -775,7 +775,7 @@
     "cases": [
       {
         "description": "passes when the list holds two items",
-        "rules": ["sentence.derived.count", "sentence.path.dynamic", "tally.count"],
+        "rules": ["sentence.path.field", "sentence.derived.count", "sentence.path.dynamic", "tally.count"],
         "input": {"prs": [{"id": "p1", "runs": ["a", "b"]}]},
         "results": [
           {
@@ -820,7 +820,7 @@
     "cases": [
       {
         "description": "fails as value when the list holds one item",
-        "rules": ["sentence.derived.count", "sentence.path.dynamic", "tally.count"],
+        "rules": ["sentence.path.field", "sentence.derived.count", "sentence.path.dynamic", "tally.count"],
         "input": {"prs": [{"id": "p1", "runs": ["a"]}]},
         "results": [
           {
@@ -885,7 +885,7 @@
     "cases": [
       {
         "description": "passes when every item is 1",
-        "rules": ["sentence.every.walk", "sentence.path.dynamic", "walk.every"],
+        "rules": ["sentence.path.field", "sentence.every.walk", "sentence.path.dynamic", "walk.every"],
         "input": {"prs": [{"id": "p1", "runs": [1, 1]}]},
         "results": [
           {
@@ -922,7 +922,7 @@
     "cases": [
       {
         "description": "passes when every item is ok",
-        "rules": ["for.walk", "sentence.path.dynamic", "sentence.for.line"],
+        "rules": ["sentence.path.field", "for.walk", "sentence.path.dynamic", "sentence.for.line"],
         "input": {"prs": [{"id": "p1", "runs": [{"ok": true}, {"ok": true}]}]},
         "results": [
           {
@@ -963,7 +963,7 @@
     "cases": [
       {
         "description": "counts no item when conclusion holds no failure, and passes",
-        "rules": ["tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count"],
+        "rules": ["sentence.path.field", "tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count"],
         "input": {"prs": [{"id": "p1", "check_runs": [{"name": "build", "conclusion": "success", "status": "completed"}]}]},
         "results": [
           {
@@ -1002,7 +1002,7 @@
       },
       {
         "description": "counts one item when conclusion holds a failure, and fails as value",
-        "rules": ["tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count"],
+        "rules": ["sentence.path.field", "tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count"],
         "input": {"prs": [{"id": "p1", "check_runs": [{"name": "build", "conclusion": "success", "status": "completed"}, {"name": "lint", "conclusion": "failure", "status": "completed"}]}]},
         "results": [
           {
@@ -1072,7 +1072,7 @@
       },
       {
         "description": "passes on an empty list",
-        "rules": ["tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count"],
+        "rules": ["sentence.path.field", "tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count"],
         "input": {"prs": [{"id": "p1", "check_runs": []}]},
         "results": [
           {
@@ -1108,7 +1108,7 @@
     "cases": [
       {
         "description": "counts no item, because no status is a failure",
-        "rules": ["tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count"],
+        "rules": ["sentence.path.field", "tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count"],
         "input": {"prs": [{"id": "p1", "check_runs": [{"name": "build", "conclusion": "success", "status": "completed"}, {"name": "lint", "conclusion": "failure", "status": "completed"}]}]},
         "results": [
           {
@@ -1161,7 +1161,7 @@
     "cases": [
       {
         "description": "fails as absent and names the param",
-        "rules": ["tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count", "walk.flaws.root"],
+        "rules": ["sentence.path.field", "tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count", "walk.flaws.root"],
         "input": {"prs": [{"id": "p1", "check_runs": []}]},
         "results": [
           {
@@ -1218,7 +1218,7 @@
     "cases": [
       {
         "description": "fails as null and names the param",
-        "rules": ["tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count", "walk.flaws.root"],
+        "rules": ["sentence.path.field", "tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count", "walk.flaws.root"],
         "input": {"prs": [{"id": "p1", "check_runs": []}]},
         "results": [
           {
@@ -1275,7 +1275,7 @@
     "cases": [
       {
         "description": "fails as unusable and names the param",
-        "rules": ["tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count", "walk.flaws.root"],
+        "rules": ["sentence.path.field", "tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count", "walk.flaws.root"],
         "input": {"prs": [{"id": "p1", "check_runs": []}]},
         "results": [
           {
@@ -1332,7 +1332,7 @@
     "cases": [
       {
         "description": "fails as absent and names the second item",
-        "rules": ["tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count", "message.items", "tally.fail"],
+        "rules": ["sentence.path.field", "tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count", "message.items", "tally.fail"],
         "input": {"prs": [{"id": "p1", "check_runs": [{"name": "build", "conclusion": "success"}, {"name": "lint"}]}]},
         "results": [
           {
@@ -1429,7 +1429,7 @@
     "cases": [
       {
         "description": "counts the item whose which names a field that holds a failure",
-        "rules": ["tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count"],
+        "rules": ["sentence.path.field", "tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count"],
         "input": {"prs": [{"id": "p1", "check_runs": [{"which": "conclusion", "conclusion": "failure"}, {"which": "conclusion", "conclusion": "success"}]}]},
         "results": [
           {
@@ -1479,7 +1479,7 @@
     "cases": [
       {
         "description": "counts the item whose conclusion is a failure when the subject's which is conclusion",
-        "rules": ["tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count"],
+        "rules": ["sentence.path.field", "tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count"],
         "input": {"prs": [{"id": "p1", "which": "conclusion", "check_runs": [{"conclusion": "failure"}, {"conclusion": "success"}]}]},
         "results": [
           {
@@ -1527,7 +1527,7 @@
     "cases": [
       {
         "description": "counts the item whose conclusion is a failure when $input.which is conclusion",
-        "rules": ["tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count"],
+        "rules": ["sentence.path.field", "tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count"],
         "input": {"which": "conclusion", "prs": [{"id": "p1", "check_runs": [{"conclusion": "failure"}, {"conclusion": "success"}]}]},
         "results": [
           {
@@ -1576,7 +1576,7 @@
     "cases": [
       {
         "description": "counts the item whose conclusion equals its status, and passes",
-        "rules": ["tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count"],
+        "rules": ["sentence.path.field", "tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count"],
         "input": {"prs": [{"id": "p1", "check_runs": [{"conclusion": "success", "status": "success"}, {"conclusion": "success", "status": "failure"}]}]},
         "results": [
           {
@@ -1620,7 +1620,7 @@
       },
       {
         "description": "counts the two items whose conclusion equals their status, and fails as value",
-        "rules": ["tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count"],
+        "rules": ["sentence.path.field", "tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count"],
         "input": {"prs": [{"id": "p1", "check_runs": [{"conclusion": "success", "status": "success"}, {"conclusion": "success", "status": "success"}]}]},
         "results": [
           {
@@ -1695,7 +1695,7 @@
     "cases": [
       {
         "description": "fails as absent and names the param",
-        "rules": ["tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count", "walk.flaws.root"],
+        "rules": ["sentence.path.field", "tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count", "walk.flaws.root"],
         "input": {"prs": [{"id": "p1", "check_runs": []}]},
         "results": [
           {
@@ -1752,7 +1752,7 @@
     "cases": [
       {
         "description": "fails as null and names the param",
-        "rules": ["tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count", "walk.flaws.root"],
+        "rules": ["sentence.path.field", "tally.whose", "sentence.resolve.clause", "sentence.path.dynamic", "tally.count", "walk.flaws.root"],
         "input": {"prs": [{"id": "p1", "check_runs": []}]},
         "results": [
           {
@@ -2357,7 +2357,7 @@
     "cases": [
       {
         "description": "is written wrong and says to write the key as a quoted name in the path",
-        "rules": ["sentence.path.dynamic", "sentence.path.brackets", "written_wrong.row"],
+        "rules": ["sentence.path.field", "sentence.path.dynamic", "sentence.path.brackets", "written_wrong.row"],
         "input": {"prs": [{"id": "p1", "obj": {"x": 1}, "x": 1, "check_runs": [{"x": 1}]}]},
         "results": [
           {
@@ -2460,7 +2460,7 @@
     "cases": [
       {
         "description": "is written wrong with the problem of the key",
-        "rules": ["sentence.path.subject.step", "sentence.path.part", "written_wrong.row"],
+        "rules": ["sentence.path.field", "sentence.path.subject.step", "sentence.path.part", "written_wrong.row"],
         "input": {"prs": [{"id": "p1", "which": "conclusion", "conclusion": "success", "d": {"k": 1}}]},
         "results": [
           {
@@ -2577,7 +2577,7 @@
     "cases": [
       {
         "description": "passes when the kept items pass, and an item whose leaves out is not checked (mirrors walks / whose under every / passes when the kept items pass, and an item whose leaves out is not checked; rules sentence.path.dynamic and sentence.whose.every)",
-        "rules": ["sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.walk", "sentence.whose.every", "walk.every", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "rules": ["sentence.path.field", "sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.walk", "sentence.whose.every", "walk.every", "sentence.path.dynamic", "sentence.resolve.clause"],
         "input": {"releases": [{"id": "r1", "approvers": [{"username": "ann", "state": "APPROVED"}, {"username": "zed", "state": "CHANGES"}]}]},
         "results": [
           {
@@ -2613,7 +2613,7 @@
       },
       {
         "description": "fails as value when a kept item fails, and lists only that item (mirrors walks / whose under every / fails as value when a kept item fails, and lists only that item; rules sentence.path.dynamic and sentence.whose.every)",
-        "rules": ["sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.walk", "sentence.whose.every", "walk.every", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "rules": ["sentence.path.field", "sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.walk", "sentence.whose.every", "walk.every", "sentence.path.dynamic", "sentence.resolve.clause"],
         "input": {"releases": [{"id": "r1", "approvers": [{"username": "ann", "state": "APPROVED"}, {"username": "zed", "state": "APPROVED"}, {"username": "bob", "state": "CHANGES"}]}]},
         "results": [
           {
@@ -2715,7 +2715,7 @@
       },
       {
         "description": "fails with the cause of an item that whose cannot decide, listed by the field whose could not read (mirrors walks / whose under every / fails with the cause of an item that whose cannot decide, listed by the field whose could not read; rules sentence.path.dynamic and sentence.whose.every)",
-        "rules": ["sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.walk", "sentence.whose.undecided", "walk.every", "path.absent", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "rules": ["sentence.path.field", "sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.walk", "sentence.whose.undecided", "walk.every", "path.absent", "sentence.path.dynamic", "sentence.resolve.clause"],
         "input": {"releases": [{"id": "r1", "approvers": [{"username": "ann", "state": "APPROVED"}, {"username": "zed"}]}]},
         "results": [
           {
@@ -2807,7 +2807,7 @@
       },
       {
         "description": "fails as null when the field whose reads is null (mirrors walks / whose under every / fails as null when the field whose reads is null; rules sentence.path.dynamic and sentence.whose.every)",
-        "rules": ["sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.walk", "sentence.whose.undecided", "walk.every", "path.null", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "rules": ["sentence.path.field", "sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.walk", "sentence.whose.undecided", "walk.every", "path.null", "sentence.path.dynamic", "sentence.resolve.clause"],
         "input": {"releases": [{"id": "r1", "approvers": [{"username": "ann", "state": "APPROVED"}, {"username": "zed", "state": null}]}]},
         "results": [
           {
@@ -2901,7 +2901,7 @@
       },
       {
         "description": "fails as value with no failed items when whose leaves no items (mirrors walks / whose under every / fails as value with no failed items when whose leaves no items; rules sentence.path.dynamic and sentence.whose.every)",
-        "rules": ["sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.walk", "sentence.whose.every", "sentence.every.empty", "walk.every", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "rules": ["sentence.path.field", "sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.walk", "sentence.whose.every", "sentence.every.empty", "walk.every", "sentence.path.dynamic", "sentence.resolve.clause"],
         "input": {"releases": [{"id": "r1", "approvers": [{"username": "ann", "state": "CHANGES"}]}]},
         "results": [
           {
@@ -2988,7 +2988,7 @@
       },
       {
         "description": "fails as value when the list is empty, and lists the list (mirrors walks / whose under every / fails as value when the list is empty, and lists the list; rules sentence.path.dynamic and sentence.whose.every)",
-        "rules": ["sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.empty", "walk.every", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "rules": ["sentence.path.field", "sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.empty", "walk.every", "sentence.path.dynamic", "sentence.resolve.clause"],
         "input": {"releases": [{"id": "r1", "approvers": []}]},
         "results": [
           {
@@ -3063,7 +3063,7 @@
       },
       {
         "description": "fails as absent when the list is missing, with nothing walked (mirrors walks / whose under every / fails as absent when the list is missing, with nothing walked; rules sentence.path.dynamic and sentence.whose.every)",
-        "rules": ["sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.walk", "walk.every", "path.absent", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "rules": ["sentence.path.field", "sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.walk", "walk.every", "path.absent", "sentence.path.dynamic", "sentence.resolve.clause"],
         "input": {"releases": [{"id": "r1"}]},
         "results": [
           {
@@ -3145,7 +3145,7 @@
     "cases": [
       {
         "description": "passes when whose leaves no items (mirrors walks / whose under every with if any / passes when whose leaves no items; rules sentence.path.dynamic and sentence.every.if_any)",
-        "rules": ["sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.if_any", "sentence.whose.every", "walk.every", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "rules": ["sentence.path.field", "sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.if_any", "sentence.whose.every", "walk.every", "sentence.path.dynamic", "sentence.resolve.clause"],
         "input": {"releases": [{"id": "r1", "approvers": [{"username": "ann", "state": "CHANGES"}]}]},
         "results": [
           {
@@ -3181,7 +3181,7 @@
       },
       {
         "description": "passes when the list is empty (mirrors walks / whose under every with if any / passes when the list is empty; rules sentence.path.dynamic and sentence.every.if_any)",
-        "rules": ["sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.if_any", "walk.every", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "rules": ["sentence.path.field", "sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.if_any", "walk.every", "sentence.path.dynamic", "sentence.resolve.clause"],
         "input": {"releases": [{"id": "r1", "approvers": []}]},
         "results": [
           {
@@ -3205,7 +3205,7 @@
       },
       {
         "description": "still fails when a kept item fails (mirrors walks / whose under every with if any / still fails when a kept item fails; rules sentence.path.dynamic and sentence.every.if_any)",
-        "rules": ["sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.if_any", "walk.every", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "rules": ["sentence.path.field", "sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.if_any", "walk.every", "sentence.path.dynamic", "sentence.resolve.clause"],
         "input": {"releases": [{"id": "r1", "approvers": [{"username": "zed", "state": "APPROVED"}]}]},
         "results": [
           {
@@ -3297,7 +3297,7 @@
       },
       {
         "description": "still fails when an item cannot be decided (mirrors walks / whose under every with if any / still fails when an item cannot be decided; rules sentence.path.dynamic and sentence.every.if_any)",
-        "rules": ["sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.if_any", "sentence.whose.undecided", "walk.every", "path.absent", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "rules": ["sentence.path.field", "sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.if_any", "sentence.whose.undecided", "walk.every", "path.absent", "sentence.path.dynamic", "sentence.resolve.clause"],
         "input": {"releases": [{"id": "r1", "approvers": [{"username": "ann"}]}]},
         "results": [
           {
@@ -3384,7 +3384,7 @@
       },
       {
         "description": "still fails as absent when the list is missing (mirrors walks / whose under every with if any / still fails as absent when the list is missing; rules sentence.path.dynamic and sentence.every.if_any)",
-        "rules": ["sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.if_any", "walk.every", "path.absent", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "rules": ["sentence.path.field", "sentence.whose.item", "walk.lists", "walk.items", "walk.inputs", "walk.failed_items", "sentence.phrase.one_of", "sentence.every.if_any", "walk.every", "path.absent", "sentence.path.dynamic", "sentence.resolve.clause"],
         "input": {"releases": [{"id": "r1"}]},
         "results": [
           {
@@ -3466,7 +3466,7 @@
     "cases": [
       {
         "description": "an item that whose leaves out is not checked, and is not listed (mirrors for / whose on a for item / an item that whose leaves out is not checked, and is not listed; rules sentence.path.dynamic and for.pass)",
-        "rules": ["for.walk", "for.try", "for.pass", "for.inputs", "for.failed_items", "sentence.whose.item", "sentence.for.line", "sentence.phrase.is", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "rules": ["sentence.path.field", "for.walk", "for.try", "for.pass", "for.inputs", "for.failed_items", "sentence.whose.item", "sentence.for.line", "sentence.phrase.is", "sentence.path.dynamic", "sentence.resolve.clause"],
         "input": {"releases": [{"id": "r1", "commits": [{"kind": "doc", "signed": false}, {"kind": "code", "signed": true}]}]},
         "results": [
           {
@@ -3560,7 +3560,7 @@
       },
       {
         "description": "an item that whose keeps and that fails is listed with its position in the whole list (mirrors for / whose on a for item / an item that whose keeps and that fails is listed with its position in the whole list; rules sentence.path.dynamic and for.pass)",
-        "rules": ["for.walk", "for.try", "for.pass", "for.inputs", "for.failed_items", "sentence.phrase.is", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "rules": ["sentence.path.field", "for.walk", "for.try", "for.pass", "for.inputs", "for.failed_items", "sentence.phrase.is", "sentence.path.dynamic", "sentence.resolve.clause"],
         "input": {"releases": [{"id": "r1", "commits": [{"kind": "doc", "signed": true}, {"kind": "code", "signed": false}]}]},
         "results": [
           {
@@ -3774,7 +3774,7 @@
       },
       {
         "description": "when whose leaves no item in, every and some fail as value and if any passes (mirrors for / whose on a for item / when whose leaves no item in, every and some fail as value and if any passes; rules sentence.path.dynamic and for.pass)",
-        "rules": ["for.walk", "for.try", "for.pass", "for.inputs", "for.failed_items", "sentence.whose.every", "sentence.for.fail", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "rules": ["sentence.path.field", "for.walk", "for.try", "for.pass", "for.inputs", "for.failed_items", "sentence.whose.every", "sentence.for.fail", "sentence.path.dynamic", "sentence.resolve.clause"],
         "input": {"releases": [{"id": "r1", "commits": [{"kind": "doc", "signed": true}]}]},
         "results": [
           {
@@ -3905,7 +3905,7 @@
       },
       {
         "description": "an item whose kind is missing is undecided: every fails as absent, listing it, with no sentence checked (mirrors for / whose on a for item / an item whose kind is missing is undecided: every fails as absent, listing it, with no sentence checked; rules sentence.path.dynamic and for.pass)",
-        "rules": ["for.walk", "for.try", "for.pass", "for.inputs", "for.failed_items", "sentence.whose.undecided", "sentence.for.fail", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "rules": ["sentence.path.field", "for.walk", "for.try", "for.pass", "for.inputs", "for.failed_items", "sentence.whose.undecided", "sentence.for.fail", "sentence.path.dynamic", "sentence.resolve.clause"],
         "input": {"releases": [{"id": "r1", "commits": [{"signed": true}, {"kind": "code", "signed": true}]}]},
         "results": [
           {
@@ -4050,7 +4050,7 @@
       },
       {
         "description": "under some, an undecided item and a failed item give the first cause, absent (mirrors for / whose on a for item / under some, an undecided item and a failed item give the first cause, absent; rules sentence.path.dynamic and for.pass)",
-        "rules": ["for.walk", "for.try", "for.pass", "for.inputs", "for.failed_items", "sentence.whose.undecided", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "rules": ["sentence.path.field", "for.walk", "for.try", "for.pass", "for.inputs", "for.failed_items", "sentence.whose.undecided", "sentence.path.dynamic", "sentence.resolve.clause"],
         "input": {"releases": [{"id": "r1", "commits": [{"signed": true}, {"kind": "code", "signed": false}]}]},
         "results": [
           {
@@ -4330,7 +4330,7 @@
       },
       {
         "description": "an item whose kind is null is undecided, and fails as null (mirrors for / whose on a for item / an item whose kind is null is undecided, and fails as null; rules sentence.path.dynamic and for.pass)",
-        "rules": ["for.walk", "for.try", "for.pass", "for.inputs", "for.failed_items", "sentence.whose.undecided", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "rules": ["sentence.path.field", "for.walk", "for.try", "for.pass", "for.inputs", "for.failed_items", "sentence.whose.undecided", "sentence.path.dynamic", "sentence.resolve.clause"],
         "input": {"releases": [{"id": "r1", "commits": [{"kind": null, "signed": true}]}]},
         "results": [
           {
@@ -4493,7 +4493,7 @@
       },
       {
         "description": "an item whose kind has the wrong type is undecided, but a string that differs is just left out (mirrors for / whose on a for item / an item whose kind has the wrong type is undecided, but a string that differs is just left out; rules sentence.path.dynamic and for.pass)",
-        "rules": ["for.walk", "for.try", "for.pass", "for.inputs", "for.failed_items", "sentence.whose.undecided", "sentence.whose.item", "sentence.path.dynamic", "sentence.resolve.clause"],
+        "rules": ["sentence.path.field", "for.walk", "for.try", "for.pass", "for.inputs", "for.failed_items", "sentence.whose.undecided", "sentence.whose.item", "sentence.path.dynamic", "sentence.resolve.clause"],
         "input": {"releases": [{"id": "r1", "commits": [{"kind": ["code"], "signed": true}]}]},
         "results": [
           {
@@ -4681,7 +4681,7 @@
     "cases": [
       {
         "description": "fails every check, says the param first and then the empty list (mirrors walks / an every, a some or a for item that reads a named by key from $input reads the key before any item, on an empty list too / the key is missing; rules sentence.path.dynamic and for.roots.phrases)",
-        "rules": ["walk.flaws", "walk.flaws.key", "path.ref_step", "tally.whose", "for.flaws", "message.cause", "sentence.path.dynamic", "for.roots.phrases"],
+        "rules": ["sentence.path.field", "walk.flaws", "walk.flaws.key", "path.ref_step", "tally.whose", "for.flaws", "message.cause", "sentence.path.dynamic", "for.roots.phrases"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "rs": [{"v": 2}], "es": []}]},
         "results": [
           {
@@ -4869,7 +4869,7 @@
     "cases": [
       {
         "description": "fails every check, says the param first and then the empty list (mirrors walks / an every, a some or a for item that reads a named by key from $input reads the key before any item, on an empty list too / the key is null; rules sentence.path.dynamic and for.roots.phrases)",
-        "rules": ["walk.flaws", "walk.flaws.key", "path.ref_step", "tally.whose", "for.flaws", "message.cause", "sentence.path.dynamic", "for.roots.phrases"],
+        "rules": ["sentence.path.field", "walk.flaws", "walk.flaws.key", "path.ref_step", "tally.whose", "for.flaws", "message.cause", "sentence.path.dynamic", "for.roots.phrases"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "rs": [{"v": 2}], "es": []}]},
         "results": [
           {
@@ -5057,7 +5057,7 @@
     "cases": [
       {
         "description": "fails every check, says the param first and then the empty list (mirrors walks / an every, a some or a for item that reads a named by key from $input reads the key before any item, on an empty list too / the key is a number; rules sentence.path.dynamic and for.roots.phrases)",
-        "rules": ["walk.flaws", "walk.flaws.key", "path.ref_step", "tally.whose", "for.flaws", "message.cause", "sentence.path.dynamic", "for.roots.phrases"],
+        "rules": ["sentence.path.field", "walk.flaws", "walk.flaws.key", "path.ref_step", "tally.whose", "for.flaws", "message.cause", "sentence.path.dynamic", "for.roots.phrases"],
         "input": {"things": [{"id": "t", "m": {"a": 2}, "rs": [{"v": 2}], "es": []}]},
         "results": [
           {
@@ -5268,7 +5268,7 @@
     "cases": [
       {
         "description": "passes when the list has that many items, and shows the number and the items (mirrors derived / count of a list / passes when the list has that many items, and shows the number and the items; rules sentence.path.dynamic and tally.count)",
-        "rules": ["sentence.derived.count", "tally.walk", "tally.count", "tally.inputs", "sentence.phrase.is", "sentence.path.dynamic"],
+        "rules": ["sentence.path.field", "sentence.derived.count", "tally.walk", "tally.count", "tally.inputs", "sentence.phrase.is", "sentence.path.dynamic"],
         "input": {"releases": [{"findings": [{"id": 1}, {"id": 2}], "id": "r1"}]},
         "results": [
           {
@@ -5315,7 +5315,7 @@
       },
       {
         "description": "fails as value when the count is different (mirrors derived / count of a list / fails as value when the count is different; rules sentence.path.dynamic and tally.count)",
-        "rules": ["sentence.derived.count", "tally.walk", "tally.count", "tally.inputs", "sentence.phrase.is", "sentence.path.dynamic"],
+        "rules": ["sentence.path.field", "sentence.derived.count", "tally.walk", "tally.count", "tally.inputs", "sentence.phrase.is", "sentence.path.dynamic"],
         "input": {"releases": [{"findings": [{"id": 1}, {"id": 2}, {"id": 3}], "id": "r1"}]},
         "results": [
           {
@@ -5387,7 +5387,7 @@
       },
       {
         "description": "counts an empty list as 0, so it fails as value here (mirrors derived / count of a list / counts an empty list as 0, so it fails as value here; rules sentence.path.dynamic and tally.count)",
-        "rules": ["sentence.derived.count", "tally.walk", "tally.count", "tally.inputs", "sentence.phrase.is", "sentence.path.dynamic"],
+        "rules": ["sentence.path.field", "sentence.derived.count", "tally.walk", "tally.count", "tally.inputs", "sentence.phrase.is", "sentence.path.dynamic"],
         "input": {"releases": [{"findings": [], "id": "r1"}]},
         "results": [
           {
@@ -5437,7 +5437,7 @@
       },
       {
         "description": "fails as absent when the list is missing, with the count shown as null (mirrors derived / count of a list / fails as absent when the list is missing, with the count shown as null; rules sentence.path.dynamic and tally.count)",
-        "rules": ["sentence.derived.count", "tally.walk", "tally.count", "tally.inputs", "tally.fail", "sentence.derived.fail", "sentence.phrase.is", "path.absent", "sentence.path.dynamic"],
+        "rules": ["sentence.path.field", "sentence.derived.count", "tally.walk", "tally.count", "tally.inputs", "tally.fail", "sentence.derived.fail", "sentence.phrase.is", "path.absent", "sentence.path.dynamic"],
         "input": {"releases": [{"id": "r1"}]},
         "results": [
           {
@@ -5505,7 +5505,7 @@
       },
       {
         "description": "fails as null when the list is null (mirrors derived / count of a list / fails as null when the list is null; rules sentence.path.dynamic and tally.count)",
-        "rules": ["sentence.derived.count", "tally.walk", "tally.count", "tally.inputs", "tally.fail", "sentence.derived.fail", "sentence.phrase.is", "path.null", "sentence.path.dynamic"],
+        "rules": ["sentence.path.field", "sentence.derived.count", "tally.walk", "tally.count", "tally.inputs", "tally.fail", "sentence.derived.fail", "sentence.phrase.is", "path.null", "sentence.path.dynamic"],
         "input": {"releases": [{"findings": null, "id": "r1"}]},
         "results": [
           {
@@ -5573,7 +5573,7 @@
       },
       {
         "description": "fails as unusable when the list is a string (mirrors derived / count of a list / fails as unusable when the list is a string; rules sentence.path.dynamic and tally.count)",
-        "rules": ["sentence.derived.count", "tally.walk", "tally.count", "tally.inputs", "tally.fail", "sentence.derived.fail", "sentence.phrase.is", "path.unusable", "sentence.path.dynamic"],
+        "rules": ["sentence.path.field", "sentence.derived.count", "tally.walk", "tally.count", "tally.inputs", "tally.fail", "sentence.derived.fail", "sentence.phrase.is", "path.unusable", "sentence.path.dynamic"],
         "input": {"releases": [{"findings": "abc", "id": "r1"}]},
         "results": [
           {
@@ -5641,7 +5641,7 @@
       },
       {
         "description": "fails as unusable when the list is an object (mirrors derived / count of a list / fails as unusable when the list is an object; rules sentence.path.dynamic and tally.count)",
-        "rules": ["sentence.derived.count", "tally.walk", "tally.count", "tally.inputs", "tally.fail", "sentence.derived.fail", "sentence.phrase.is", "path.unusable", "sentence.path.dynamic"],
+        "rules": ["sentence.path.field", "sentence.derived.count", "tally.walk", "tally.count", "tally.inputs", "tally.fail", "sentence.derived.fail", "sentence.phrase.is", "path.unusable", "sentence.path.dynamic"],
         "input": {"releases": [{"findings": {"id": 1}, "id": "r1"}]},
         "results": [
           {
@@ -5718,7 +5718,7 @@
     "cases": [
       {
         "description": "fails as value on an empty list, and lists the list (mirrors walks / every over one list of objects / fails as value on an empty list, and lists the list; rules sentence.path.dynamic and walk.lists)",
-        "rules": ["sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "sentence.every.empty", "sentence.path.dynamic"],
+        "rules": ["sentence.path.field", "sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "sentence.every.empty", "sentence.path.dynamic"],
         "input": {"releases": [{"id": "r1", "commits": []}]},
         "results": [
           {
@@ -5775,7 +5775,7 @@
       },
       {
         "description": "fails as absent when the list is missing, and lists the list (mirrors walks / every over one list of objects / fails as absent when the list is missing, and lists the list; rules sentence.path.dynamic and walk.lists)",
-        "rules": ["sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "path.absent", "sentence.path.dynamic"],
+        "rules": ["sentence.path.field", "sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "path.absent", "sentence.path.dynamic"],
         "input": {"releases": [{"id": "r1"}]},
         "results": [
           {
@@ -5832,7 +5832,7 @@
       },
       {
         "description": "fails as null when the list is null, and lists the list (mirrors walks / every over one list of objects / fails as null when the list is null, and lists the list; rules sentence.path.dynamic and walk.lists)",
-        "rules": ["sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "path.absent", "sentence.path.dynamic"],
+        "rules": ["sentence.path.field", "sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "path.absent", "sentence.path.dynamic"],
         "input": {"releases": [{"id": "r1", "commits": null}]},
         "results": [
           {
@@ -5889,7 +5889,7 @@
       },
       {
         "description": "fails as unusable when the list is a string, with nothing walked (mirrors walks / every over one list of objects / fails as unusable when the list is a string, with nothing walked; rules sentence.path.dynamic and walk.lists)",
-        "rules": ["sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "path.unusable", "sentence.path.dynamic"],
+        "rules": ["sentence.path.field", "sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "path.unusable", "sentence.path.dynamic"],
         "input": {"releases": [{"id": "r1", "commits": "abc"}]},
         "results": [
           {
@@ -5953,7 +5953,7 @@
     "cases": [
       {
         "description": "fails as absent when the list is missing, and lists the list (mirrors walks / every over one list of objects / fails as absent when the list is missing, and lists the list; rules sentence.path.dynamic and sentence.every.if_any)",
-        "rules": ["sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "path.absent", "sentence.path.dynamic", "sentence.every.if_any"],
+        "rules": ["sentence.path.field", "sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "path.absent", "sentence.path.dynamic", "sentence.every.if_any"],
         "input": {"releases": [{"id": "r1"}]},
         "results": [
           {
@@ -6010,7 +6010,7 @@
       },
       {
         "description": "fails as null when the list is null, and lists the list (mirrors walks / every over one list of objects / fails as null when the list is null, and lists the list; rules sentence.path.dynamic and sentence.every.if_any)",
-        "rules": ["sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "path.absent", "sentence.path.dynamic", "sentence.every.if_any"],
+        "rules": ["sentence.path.field", "sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "path.absent", "sentence.path.dynamic", "sentence.every.if_any"],
         "input": {"releases": [{"id": "r1", "commits": null}]},
         "results": [
           {
@@ -6067,7 +6067,7 @@
       },
       {
         "description": "fails as unusable when the list is a string, with nothing walked (mirrors walks / every over one list of objects / fails as unusable when the list is a string, with nothing walked; rules sentence.path.dynamic and sentence.every.if_any)",
-        "rules": ["sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "path.unusable", "sentence.path.dynamic", "sentence.every.if_any"],
+        "rules": ["sentence.path.field", "sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "path.unusable", "sentence.path.dynamic", "sentence.every.if_any"],
         "input": {"releases": [{"id": "r1", "commits": "abc"}]},
         "results": [
           {
@@ -6131,7 +6131,7 @@
     "cases": [
       {
         "description": "passes when the list is empty (mirrors walks / every with if any / passes when the outer list is empty; rules sentence.path.dynamic and sentence.every.if_any)",
-        "rules": ["sentence.every.if_any", "sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "sentence.path.dynamic"],
+        "rules": ["sentence.path.field", "sentence.every.if_any", "sentence.every.walk", "walk.lists", "walk.items", "walk.every", "walk.inputs", "walk.failed_items", "sentence.path.dynamic"],
         "input": {"releases": [{"id": "r1", "pull_requests": []}]},
         "results": [
           {
@@ -6162,7 +6162,7 @@
     "cases": [
       {
         "description": "says the sentence first and then the missing list (mirrors for / a for line whose list fails, with a sentence that reads no alias / says the sentence first and then the missing list; rules sentence.path.dynamic and for.walk)",
-        "rules": ["for.pass", "for.walk", "row.parts", "message.join", "sentence.path.dynamic"],
+        "rules": ["sentence.path.field", "for.pass", "for.walk", "row.parts", "message.join", "sentence.path.dynamic"],
         "input": {"things": [{"id": "t", "z": 2}]},
         "results": [
           {
@@ -6235,7 +6235,7 @@
       },
       {
         "description": "says the sentence first and then the null list (mirrors for / a for line whose list fails, with a sentence that reads no alias / says the sentence first and then the null list; rules sentence.path.dynamic and for.walk)",
-        "rules": ["for.pass", "for.walk", "row.parts", "message.join", "sentence.path.dynamic"],
+        "rules": ["sentence.path.field", "for.pass", "for.walk", "row.parts", "message.join", "sentence.path.dynamic"],
         "input": {"things": [{"id": "t", "z": 2, "xs": null}]},
         "results": [
           {
@@ -6308,7 +6308,7 @@
       },
       {
         "description": "says the sentence first and then the empty list (mirrors for / a for line whose list fails, with a sentence that reads no alias / says the sentence first and then the empty list; rules sentence.path.dynamic and for.walk)",
-        "rules": ["for.pass", "for.walk", "row.parts", "message.join", "sentence.path.dynamic"],
+        "rules": ["sentence.path.field", "for.pass", "for.walk", "row.parts", "message.join", "sentence.path.dynamic"],
         "input": {"things": [{"id": "t", "z": 2, "xs": []}]},
         "results": [
           {
@@ -6381,7 +6381,7 @@
       },
       {
         "description": "says the sentence first and then the list that isn't a list (mirrors for / a for line whose list fails, with a sentence that reads no alias / says the sentence first and then the list that isn't a list; rules sentence.path.dynamic and for.walk)",
-        "rules": ["for.pass", "for.walk", "row.parts", "message.join", "sentence.path.dynamic"],
+        "rules": ["sentence.path.field", "for.pass", "for.walk", "row.parts", "message.join", "sentence.path.dynamic"],
         "input": {"things": [{"id": "t", "z": 2, "xs": "s"}]},
         "results": [
           {
@@ -6454,7 +6454,7 @@
       },
       {
         "description": "says only the empty list when the sentence passes (mirrors for / a for line whose list fails, with a sentence that reads no alias / says only the empty list when the sentence passes; rules sentence.path.dynamic and for.walk)",
-        "rules": ["for.pass", "for.walk", "row.parts", "message.join", "sentence.path.dynamic"],
+        "rules": ["sentence.path.field", "for.pass", "for.walk", "row.parts", "message.join", "sentence.path.dynamic"],
         "input": {"things": [{"id": "t", "z": 3, "xs": []}]},
         "results": [
           {
@@ -6582,7 +6582,7 @@
             }
           }
         ],
-        "rules": ["for.named_by", "for.roots", "for.roots.earlier_alias", "for.roots.phrases", "for.try", "for.pass", "tally.whose", "tally.inputs", "for.failure_inputs", "for.inputs", "row.parts", "sentence.resolve.clause", "walk.items", "walk.inputs", "sentence.path.dynamic", "sentence.path.dynamic.end"]
+        "rules": ["sentence.path.field", "for.named_by", "for.roots", "for.roots.earlier_alias", "for.roots.phrases", "for.try", "for.pass", "tally.whose", "tally.inputs", "for.failure_inputs", "for.inputs", "row.parts", "sentence.resolve.clause", "walk.items", "walk.inputs", "sentence.path.dynamic", "sentence.path.dynamic.end"]
       }
     ]
   },
@@ -6732,7 +6732,7 @@
             }
           }
         ],
-        "rules": ["for.named_by", "for.roots", "for.roots.earlier_alias", "for.roots.phrases", "for.if_any", "for.failed_items", "for.failure_inputs", "for.inputs", "row.parts", "sentence.path.dynamic"]
+        "rules": ["sentence.path.field", "for.named_by", "for.roots", "for.roots.earlier_alias", "for.roots.phrases", "for.if_any", "for.failed_items", "for.failure_inputs", "for.inputs", "row.parts", "sentence.path.dynamic"]
       }
     ]
   },
@@ -6882,7 +6882,7 @@
             }
           }
         ],
-        "rules": ["for.named_by", "for.roots", "for.roots.earlier_alias", "for.roots.phrases", "for.if_any", "for.failed_items", "for.failure_inputs", "for.inputs", "row.parts", "sentence.path.dynamic"]
+        "rules": ["sentence.path.field", "for.named_by", "for.roots", "for.roots.earlier_alias", "for.roots.phrases", "for.if_any", "for.failed_items", "for.failure_inputs", "for.inputs", "row.parts", "sentence.path.dynamic"]
       }
     ]
   },
@@ -7032,7 +7032,7 @@
             }
           }
         ],
-        "rules": ["tally.whose", "for.roots", "for.roots.message", "for.roots.earlier_alias", "for.roots.phrases", "problems.where_said", "for.failed_items", "for.failure_inputs", "for.inputs", "row.parts", "sentence.path.dynamic"]
+        "rules": ["sentence.path.field", "tally.whose", "for.roots", "for.roots.message", "for.roots.earlier_alias", "for.roots.phrases", "problems.where_said", "for.failed_items", "for.failure_inputs", "for.inputs", "row.parts", "sentence.path.dynamic"]
       }
     ]
   },
@@ -7182,7 +7182,7 @@
             }
           }
         ],
-        "rules": ["tally.whose", "for.roots", "for.roots.message", "for.roots.earlier_alias", "for.roots.phrases", "problems.where_said", "for.failed_items", "for.failure_inputs", "for.inputs", "row.parts", "sentence.path.dynamic"]
+        "rules": ["sentence.path.field", "tally.whose", "for.roots", "for.roots.message", "for.roots.earlier_alias", "for.roots.phrases", "problems.where_said", "for.failed_items", "for.failure_inputs", "for.inputs", "row.parts", "sentence.path.dynamic"]
       }
     ]
   },
@@ -7332,7 +7332,7 @@
             }
           }
         ],
-        "rules": ["for.named_by", "for.roots", "for.roots.earlier_alias", "for.roots.phrases", "for.if_any", "for.failed_items", "for.failure_inputs", "for.inputs", "row.parts", "problems.where_said", "sentence.path.dynamic"]
+        "rules": ["sentence.path.field", "for.named_by", "for.roots", "for.roots.earlier_alias", "for.roots.phrases", "for.if_any", "for.failed_items", "for.failure_inputs", "for.inputs", "row.parts", "problems.where_said", "sentence.path.dynamic"]
       }
     ]
   },
@@ -7482,7 +7482,7 @@
             }
           }
         ],
-        "rules": ["for.named_by", "for.roots", "for.roots.earlier_alias", "for.roots.phrases", "for.if_any", "for.failed_items", "for.failure_inputs", "for.inputs", "row.parts", "problems.where_said", "sentence.path.dynamic"]
+        "rules": ["sentence.path.field", "for.named_by", "for.roots", "for.roots.earlier_alias", "for.roots.phrases", "for.if_any", "for.failed_items", "for.failure_inputs", "for.inputs", "row.parts", "problems.where_said", "sentence.path.dynamic"]
       }
     ]
   },
@@ -7561,7 +7561,7 @@
             }
           }
         ],
-        "rules": ["for.named_by", "for.roots", "for.roots.earlier_alias", "for.roots.phrases", "for.try", "for.pass", "tally.whose", "tally.inputs", "for.failure_inputs", "for.inputs", "row.parts", "sentence.resolve.clause", "walk.items", "walk.inputs", "sentence.path.dynamic", "sentence.path.dynamic.end"]
+        "rules": ["sentence.path.field", "for.named_by", "for.roots", "for.roots.earlier_alias", "for.roots.phrases", "for.try", "for.pass", "tally.whose", "tally.inputs", "for.failure_inputs", "for.inputs", "row.parts", "sentence.resolve.clause", "walk.items", "walk.inputs", "sentence.path.dynamic", "sentence.path.dynamic.end"]
       }
     ]
   }

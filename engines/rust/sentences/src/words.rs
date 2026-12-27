@@ -1,4 +1,4 @@
-pub(crate) const WORDS: [&str; 44] = [
+pub(crate) const WORDS: [&str; 45] = [
     "a",
     "after",
     "alphabetically",
@@ -16,6 +16,7 @@ pub(crate) const WORDS: [&str; 44] = [
     "equal",
     "every",
     "false",
+    "field",
     "first",
     "hours",
     "ignoring",

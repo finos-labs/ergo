@@ -180,7 +180,7 @@ _s_word("ignoring")
 
 _s_words := {
 	"a", "after", "alphabetically", "an", "and", "as", "at", "before", "between", "count", "days", "distinct",
-	"each", "empty", "equal", "every", "false", "first", "hours", "in", "item", "last", "less", "minutes",
+	"each", "empty", "equal", "every", "false", "field", "first", "hours", "in", "item", "last", "less", "minutes",
 	"more", "named", "not", "null", "of", "on", "one", "or", "plus", "seconds", "some", "sorted",
 	"sum", "that", "to", "true", "weeks", "whose", "within",
 }
@@ -659,8 +659,19 @@ _s_start_of(key, steps) := {"start": key, "steps": steps} if {
 	not key in _reserved_name_markers
 }
 
+_s_start_of("field", [step]) := {"field_named_by": true, "steps": [step]} if {
+	_s_named_by_step(step)
+	not _s_bracket_step(step)
+}
+
 _s_start_of(key, steps) := {"steps": array.concat([key], steps), "bare_word": key} if {
 	_s_word(key)
+	not _s_field_lookup(key, steps)
+}
+
+_s_field_lookup("field", [step]) if {
+	_s_named_by_step(step)
+	not _s_bracket_step(step)
 }
 
 _s_start_of(key, steps) := {"steps": array.concat([_s_key_of(key)], steps)} if {
