@@ -695,8 +695,11 @@ _s_steps_of(text, pat) := steps if {
 	steps := [_s_key_placed(st, pat) | some st in _s_keys_to_the_end(read)]
 }
 
-_s_key_placed(st, pat) := object.union(object.remove(st, ["named_by"]), {"named_by": object.union(object.remove(st.named_by, ["position"]), {"steps": array.concat(st.named_by.steps, [{"index": _s_key_index(st.named_by.position)}])})}) if {
-	not pat.key_picks
+_s_key_placed(st, pat) := _s_key_as_index(st) if not pat.key_picks
+
+else := st
+
+_s_key_as_index(st) := object.union(object.remove(st, ["named_by"]), {"named_by": object.union(object.remove(st.named_by, ["position"]), {"steps": array.concat(st.named_by.steps, [{"index": _s_key_index(st.named_by.position)}])})}) if {
 	_s_named_by_step(st)
 	not _s_bracket_step(st)
 	not object.get(st.named_by, "from_last", false)
