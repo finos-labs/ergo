@@ -125,6 +125,7 @@ test_a_that_in_front_of_the_list_with_of_on_its_right_side_is_written_wrong if {
 	}
 	every text in [
 		`every status that is not "skipped" of tests whose kind is "unit" is "passed"`,
+		`every status that is m named by ks[0] of tests is "passed"`,
 		`every status that is one of "a", "b" of tests whose kind is "unit" is "passed"`,
 		`every status of tests whose kind is first of build.kinds is "passed"`,
 		`every status that is m named by ks[0] of tests whose kind is "unit" is "passed"`,
@@ -132,6 +133,54 @@ test_a_that_in_front_of_the_list_with_of_on_its_right_side_is_written_wrong if {
 	] {
 		"assertions" in object.keys(ergo._sentence(text))
 	}
+}
+
+test_a_that_with_a_pick_in_its_named_by_key_is_written_wrong_with_no_whose_after_the_list if {
+	every text in [
+		`every n that is w named by first of ks of xs, if any, is 1`,
+		`every n that is w named by first of ks of xs is 1`,
+		`some n that is w named by item 2 of ks of xs is 1`,
+		`count of distinct n that is w named by first of $params.l of xs is 0`,
+		`count of n that is w named by item 2 of ks of xs is 0`,
+		`sum of n that is w named by first of ks of xs is 0`,
+	] {
+		ergo._sentence(text) == {"problems": [_that_of]}
+	}
+}
+
+test_a_pick_in_the_named_by_key_of_a_that_is_read_from_the_key_not_from_the_words_of_the_line if {
+	every text in [
+		`every n that is w named by first  of ks of xs is 1`,
+		`every n that is w named  by item 1 of ks of xs is 1`,
+		`every n that is w named by item  2 of ks of xs whose n exists is 1`,
+	] {
+		ergo._sentence(text) == {"problems": [_that_of]}
+	}
+	every text in [
+		`every name that is not "x named by item " of tags is "ok"`,
+		`every name that is not "x named by item " of tags whose name exists is "ok"`,
+		`count of n that is "a named by first of b" of xs is 0`,
+	] {
+		"assertions" in object.keys(ergo._sentence(text))
+	}
+	ergo._sentence(`every n that is w named by item ignoring case of xs is 1`) == {"problems": ["item can't be an alias"]}
+}
+
+test_a_pick_in_the_named_by_key_of_a_that_is_said_as_an_index_when_the_key_holds_another_named_by if {
+	nested := `: a key can't hold another "named by": name the first lookup on a for line, like "for: … named by … as x"`
+	every text, key in {
+		`every n that is w named by first of a_b named by k of xs is 1`: "a_b named by k[0]",
+		`every n that is w named by item 2 of a.b named by k of xs whose n exists is 1`: "a.b named by k[1]",
+		`count of n that is w named by first of a named by b named by c of xs is 0`: "a named by b named by c[0]",
+		`every n that is w named by last of a_b named by k of xs is 1`: "last of a_b named by k",
+	} {
+		ergo._sentence(text) == {"problems": [_that_of, concat("", ["named by ", key, nested])]}
+	}
+	ergo._sentence(`every n that is field named by first of a_b named by k of xs is 1`) == {"problems": [
+		"\"field named by\" isn't supported yet here",
+		_that_of,
+		concat("", ["named by a_b named by k[0]", nested]),
+	]}
 }
 
 test_a_field_in_front_of_a_list_named_like_a_word_of_the_grammar_is_written_wrong if {

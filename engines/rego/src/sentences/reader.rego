@@ -441,8 +441,8 @@ _s_kept_list(word, text, conds, pat) := object.union(object.union({word: list, "
 	list := _s_path_of(m[4], pat)
 	field := _s_unlifted_path_of(m[2], pat)
 	distinct := {"distinct": true | m[1] != ""}
-	front_where := _s_where_of(trim_left(m[3], " "), pat)
-	fronts := {"field_of_where": _s_worded_key_conds(w, m[3]) | some w in front_where}
+	front_where := _s_where_of(trim_left(m[3], " "), object.union(pat, {"key_picks": true}))
+	fronts := {"field_of_where": w | some w in front_where}
 	_s_kept_whose(conds, object.get(fronts, "field_of_where", []), field)
 } else := object.union(object.union({word: _s_path_of(concat(".", [m[4], trim_prefix(m[2], ".")]), pat)}, {"distinct": true | m[1] != ""}), _s_where_of(trim_left(m[3], " "), pat)) if {
 	conds == ""
@@ -450,11 +450,6 @@ _s_kept_list(word, text, conds, pat) := object.union(object.union({word: list, "
 	_s_field_name(m[2])
 	not regex.match(`^(?:item +[1-9][0-9]*(?: +from +last)?|first|last) +of +`, m[4])
 }
-
-_s_worded_key_conds(conds, text) := [object.union(c, {"worded_key": true}) | some c in conds] if {
-	some words in [" named by first of ", " named by item "]
-	contains(text, words)
-} else := conds
 
 _s_field_name(text) if not regex.match(`^member(?:[.\[ ]|$)`, text)
 
@@ -697,10 +692,14 @@ _s_steps_of(text, pat) := steps if {
 	concat("", [m[0] | some m in matches]) == text
 	read := [_s_step_of(m, pat) | some m in matches]
 	count(read) == count(matches)
-	steps := [_s_key_placed(st) | some st in _s_keys_to_the_end(read)]
+	steps := [_s_key_placed(st, pat) | some st in _s_keys_to_the_end(read)]
 }
 
-_s_key_placed(st) := object.union(object.remove(st, ["named_by"]), {"named_by": object.union(object.remove(st.named_by, ["position"]), {"steps": array.concat(st.named_by.steps, [{"index": _s_key_index(st.named_by.position)}])})}) if {
+_s_key_placed(st, pat) := _s_key_as_index(st) if not pat.key_picks
+
+else := st
+
+_s_key_as_index(st) := object.union(object.remove(st, ["named_by"]), {"named_by": object.union(object.remove(st.named_by, ["position"]), {"steps": array.concat(st.named_by.steps, [{"index": _s_key_index(st.named_by.position)}])})}) if {
 	_s_named_by_step(st)
 	not _s_bracket_step(st)
 	not object.get(st.named_by, "from_last", false)
