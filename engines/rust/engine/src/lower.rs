@@ -602,6 +602,14 @@ impl Scope {
             s::Start::Unknown(name) => return Err(vec![format!("{UNKNOWN_NAME}{name}")]),
             s::Start::Field { key, dot } => self.field_start(key, *dot, lookup, steps),
             s::Start::Quoted(key) => self.field_start(key, false, lookup, steps),
+            s::Start::FieldNamedBy(key)
+                if !self.item && !self.from_line && !self.reads_a_for_alias(key) =>
+            {
+                (
+                    self.field_root(Start::Subject, false),
+                    vec![self.key_step(key)?],
+                )
+            }
             s::Start::FieldNamedBy(_) => return Err(vec![s::FIELD_NAMED_BY_NOT_YET.to_string()]),
         };
         Ok(path::Path { start, steps })
@@ -658,6 +666,10 @@ impl Scope {
         }
         steps.insert(0, Step::Key(key.to_string()));
         (self.field_root(Start::Subject, false), steps)
+    }
+
+    fn reads_a_for_alias(&self, key: &s::Path) -> bool {
+        matches!(&key.start, s::Start::Field { key: name, dot: false } if self.for_aliases.contains(name))
     }
 
     fn field_root(&self, start: Start, own: bool) -> Start {

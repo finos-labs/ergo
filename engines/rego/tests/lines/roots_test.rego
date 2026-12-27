@@ -1145,6 +1145,22 @@ test_a_root_read_through_the_items_key_in_a_for_lines_whose_is_read_once_before_
 	}
 }
 
+test_a_field_named_by_at_the_top_of_a_for_lines_sentence_is_a_root_read_once_before_any_item if {
+	subj := {"t": null, "which": "t", "cfg": {"k": "t"}, "xs": [{"v": 1}]}
+	every key in ["$params.k", "which", "cfg.k", "item 1 of $params.ks"] {
+		check := ergo._s_written_check({"for": "every xs as x", "assert": concat("", ["field named by ", key, " is null"])})
+		ergo._walk_root_flaw(check, subj) == "null" with data.ergo_params as {"k": "t", "ks": ["t"]} with input as {"ergo/names": {"ergo/subject": subj}}
+	}
+}
+
+test_a_field_named_by_at_the_top_of_a_for_lines_sentence_over_no_items_fails_as_its_own_read if {
+	subj := {"t": null, "xs": []}
+	every row in [["is in xs.v", "nope", "absent"], ["is null", "t", "null"]] {
+		check := ergo._s_written_check({"for": "every xs as x", "assert": concat("", ["field named by $params.k ", row[0]])})
+		ergo._walk_root_flaw(check, subj) == row[2] with data.ergo_params as {"k": row[1]} with input as {"ergo/names": {"ergo/subject": subj}}
+	}
+}
+
 test_a_path_a_for_line_roots_is_never_asked_for_what_a_plus_adds if {
 	ergo._for_rooted_part(["$p", "v"]) == ergo._rooted_side(["$p", "v"])
 	ergo._for_rooted_part(["xs"]) == ergo._rooted_side(["xs"])

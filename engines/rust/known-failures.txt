@@ -49,22 +49,10 @@ distinct / distinct with a list read through an alias or a part / the list is ou
 distinct / distinct with a list that is the subject / the subject's name reads the subject, outside the item, so it reads
 distinct / every distinct with conditions / copies a condition can't decide fail one $applies row with every copy's location
 distinct / locations read through the subject and read from the input / a read through the subject lists every copy, and a path from the input lists only the location it names
-field_named_by / a field named by a bare key reads the subject's field the key names / fails as value when the field that which names holds another value
-field_named_by / a field named by a bare key reads the subject's field the key names / passes when the subject's which names a field that holds the value
-field_named_by / a field named by a key of the input reads the subject's field the key names / fails as value when the field that $input.which names holds another value
-field_named_by / a field named by a key of the input reads the subject's field the key names / passes when $input.which names a field that holds the value
-field_named_by / a field named by a param at the top of a check reads the subject's field the param holds, and passes when it is the value / reads the subject with a field called field in it, which stays unread
-field_named_by / a field named by a param passes when the field the param holds is the value, whatever the others hold / reads the subject with a field called field in it, which stays unread
-field_named_by / a field named by a param reads another field when the param holds another name, and fails as value when that field differs / reads the subject with a field called field in it, which stays unread
-field_named_by / a field named by a param that holds a path with a dot names one key, so a nested field isn't found and it fails as absent / reads the subject with a field called field in it, which stays unread
-field_named_by / a field named by a param that is missing fails as absent and names the param / reads the subject with a field called field in it, which stays unread
-field_named_by / a field named by a param that is null fails as null and names the param / reads the subject with a field called field in it, which stays unread
-field_named_by / a field named by a param that isn't text fails as unusable and names the param / reads the subject with a field called field in it, which stays unread
-field_named_by / a field named by a param that names a field the subject doesn't have fails as absent / reads the subject with a field called field in it, which stays unread
-field_named_by / a field named by a param whose field is null fails as null / reads the subject with a field called field in it, which stays unread
 field_named_by / a field named by on the left of a whose reads its key from the params before any item, so a key that is a number fails every check that reads it, on an empty list too / fails every check, says the param first and then the empty list (mirrors walks / an every, a some or a for item that reads a named by key from $input reads the key before any item, on an empty list too / the key is a number; rules sentence.path.dynamic and for.roots.phrases)
 field_named_by / a field named by on the left of a whose reads its key from the params before any item, so a key that is missing fails every check that reads it, on an empty list too / fails every check, says the param first and then the empty list (mirrors walks / an every, a some or a for item that reads a named by key from $input reads the key before any item, on an empty list too / the key is missing; rules sentence.path.dynamic and for.roots.phrases)
 field_named_by / a field named by on the left of a whose reads its key from the params before any item, so a key that is null fails every check that reads it, on an empty list too / fails every check, says the param first and then the empty list (mirrors walks / an every, a some or a for item that reads a named by key from $input reads the key before any item, on an empty list too / the key is null; rules sentence.path.dynamic and for.roots.phrases)
+field_named_by / a field named by under a for line that is missing is said beside a list after is in that can't be used, over an empty list / fails as unusable and says the list, the missing field and the empty list
 field_named_by / a for line reads the subject's list the param names / passes when every item is ok
 field_named_by / a key from the params that is a number fails the count with its cause, before any item, on an empty list too / fails as unusable and names the param
 field_named_by / a key from the params that is missing fails a count with the field on its right, before any item, on an empty list too / fails as absent and names the param
@@ -79,7 +67,6 @@ field_named_by / a key that is an alias of the for line, after field named by on
 field_named_by / a key that is an alias of the for line, after field named by on the right of a whose, like a bare key after named by / fails as unusable when the key x.k isn't text, even with es empty, because the key is read before any item
 field_named_by / a key that is an alias of the for line, after field named by on the right of a whose, like a bare key after named by / fails the item of xs as unusable when the key x isn't text and as null when it's null, with es empty, and passes when it's text (mirrors for / a named by key that is an alias of the for line, in the whose of its second list, is read before any item of that list, so it fails on an empty list too; rules sentence.path.dynamic and for.named_by)
 field_named_by / a key that is an alias of the for line, after field named by x.k on the left of a whose, is read before any item, so a number fails even with the list empty / fails as unusable when the key x.k isn't text, even with es empty, because the key is read before any item
-field_named_by / a key that is the whole subject or a part is written wrong after field named by, as after any named by / is written wrong with the problem of the key
 field_named_by / a lookup in the params with a key on the left of a whose is written wrong, whatever the key is / is written wrong and says to put the name on the right
 field_named_by / a name from the params on the left of the whose of a for line is written wrong, and says so after for: / is written wrong and says to put the name on the right
 field_named_by / a name from the params on the left of the whose of a from line is written wrong / is written wrong and says to put the name on the right
@@ -481,13 +468,6 @@ messages / two roots after is in that aren't lists, in one relative clause / nam
 messages / two roots after is in that aren't lists, in one relative clause / names both, worst cause first and then by name, on a list with items
 messages / two roots in one relative clause that fail in different ways / names every root that failed, whatever its cause, worst cause first and then by name
 messages / two roots in one relative clause that fail in different ways / names them in front of what the items say when an item fails in a worse way
-named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as absent when cfg has no k
-named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as absent when the key names a field the subject doesn't have
-named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as null when cfg.k is null
-named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as unusable when cfg is text, which can't take the key k
-named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as unusable when cfg.k isn't text
-named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / fails as value, and says the key, when the field the key names holds another value
-named_by_key / a field named by a key that is a path of two names reads the subject's field the key holds / passes when the field the key names is the value, and the subject's own k stays unread
 named_by_key / a key from $params that is null, after named by (key $params.a.b: first name null) / fails as null in an every, a count, a followed by piece, brackets and a for line
 named_by_key / a key from $params that is null, after named by (key $params.a.b: last name null) / fails as null in an every, a count, a followed by piece, brackets and a for line
 named_by_key / a key from $params that is text, after named by (key $params.a.b: first name is text) / fails as unusable in an every, a count, a followed by piece, brackets and a for line

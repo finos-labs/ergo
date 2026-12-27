@@ -226,6 +226,12 @@ test_the_read_of_the_input_named_by_a_key_is_named_with_the_input_in_front if {
 	ergo._ms_rooted({"subject": "s"}, "", [{"ref": ["$$params", "j"]}]) == "$input named by $params.j"
 }
 
+test_the_read_of_a_from_line_named_by_a_key_is_named_after_the_input_or_the_parent_and_not_as_a_field_of_the_subject if {
+	ergo._ms_rooted({"subject": "s"}, "field named by $params.j", [{"ref": ["$$params", "j"]}]) == "$input named by $params.j"
+	ergo._ms_rooted({"subject": "s"}, "field named by item 1 of $params.k", [{"ref": ["$$params", "k", 0]}]) == "$input named by item 1 of $params.k"
+	ergo._ms_rooted({"subject": "kid"}, "field named by $params.k", [{"ref": ["$$params", "k"]}]) == "parent named by $params.k" with data.ergo_subject_sentences as {"chains": {"kid": "parent"}}
+}
+
 test_a_min_subjects_row_lists_a_from_lines_key_from_a_parents_name_that_cant_be_read if {
 	req := {"subject": "test"}
 	ergo._ms_parent_key_reads({"a": {}}, req) == [{"name": "pr.a.b", "value": null, "locations": ["/prs/0/a"], "outcome": "absent"}] with data.ergo_parent as {"pr": {"a": {}}} with ergo._from_of as parent_key_from with ergo._doc_at as "/prs/0"

@@ -92,3 +92,11 @@ test_a_field_called_field_is_named_with_a_dot if {
 	ergo._path_name(["field", "a"]) == ".field.a"
 	ergo._path_name(["x", "field"]) == "x.field"
 }
+
+test_a_path_that_starts_with_a_lookup_is_named_field_named_by_its_key if {
+	ergo._path_name([{"ref": ["$$params", "f"]}]) == "field named by $params.f"
+	ergo._path_name([{"ref": ["$$input", "f"]}]) == "field named by $input.f"
+	ergo._path_name([{"named_by_field": "which"}]) == "field named by which"
+	ergo._path_name([{"named_by_field": "cfg", "steps": ["k"]}]) == "field named by cfg.k"
+	ergo._path_name([{"ref": ["$$params", "ks", 1]}]) == "field named by item 2 of $params.ks"
+}

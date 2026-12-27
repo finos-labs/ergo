@@ -494,7 +494,7 @@
     "cases": [
       {
         "description": "passes when the subject's which names a field that holds the value",
-        "rules": ["sentence.path.field", "sentence.path.dynamic", "sentence.path.start"],
+        "rules": ["sentence.path.field", "sentence.path.dynamic", "sentence.path.start", "path.field_step.inputs"],
         "input": {"prs": [{"id": "p1", "which": "conclusion", "conclusion": "success"}]},
         "results": [
           {
@@ -507,6 +507,13 @@
                 ],
                 "name": "field named by which",
                 "value": "success"
+              },
+              {
+                "locations": [
+                  "/prs/0/which"
+                ],
+                "name": "which",
+                "value": "conclusion"
               }
             ],
             "passed": true,
@@ -520,7 +527,7 @@
       },
       {
         "description": "fails as value when the field that which names holds another value",
-        "rules": ["sentence.path.field", "sentence.path.dynamic", "sentence.path.start"],
+        "rules": ["sentence.path.field", "sentence.path.dynamic", "sentence.path.start", "path.field_step.inputs"],
         "input": {"prs": [{"id": "p1", "which": "conclusion", "conclusion": "failure"}]},
         "results": [
           {
@@ -538,13 +545,21 @@
                     "name": "field named by which",
                     "outcome": "usable",
                     "value": "failure"
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/which"
+                    ],
+                    "name": "which",
+                    "outcome": "usable",
+                    "value": "conclusion"
                   }
                 ],
                 "kind": "assertion",
                 "locations": [
                   "$policy:/requirements/r/checks/c"
                 ],
-                "message": "field named by which is \"failure\", and which is \"conclusion\"",
+                "message": "field named by which is \"failure\"",
                 "name": "field named by which is \"success\""
               }
             ],
@@ -556,9 +571,17 @@
                 "name": "field named by which",
                 "outcome": "usable",
                 "value": "failure"
+              },
+              {
+                "locations": [
+                  "/prs/0/which"
+                ],
+                "name": "which",
+                "outcome": "usable",
+                "value": "conclusion"
               }
             ],
-            "message": "field named by which is \"failure\", and which is \"conclusion\"",
+            "message": "field named by which is \"failure\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -7566,7 +7589,7 @@
     ]
   },
   {
-    "description": "field named by is written wrong for now in a check, a for line, after sorted by and in a field before of",
+    "description": "field named by is written wrong for now with a plus, in a for line, after sorted by, in a field before of and with a key from a for alias",
     "policy": {
       "ergo_spec": "{{spec}}",
       "subjects": {
@@ -7579,7 +7602,7 @@
         "r": {
           "subject": "pr",
           "checks": {
-            "a": "field named by $params.f is 1",
+            "a": "field named by $params.f plus 1 is 2",
             "b": {
               "for": "every field named by $params.f as y",
               "assert": "y is 1"
@@ -7588,7 +7611,11 @@
               "for": "first of xs sorted by field named by $params.f as y",
               "assert": "y.n is 1"
             },
-            "d": "count of field named by $params.f of xs is 1"
+            "d": "count of field named by $params.f of xs is 1",
+            "e": {
+              "for": "every xs as x",
+              "assert": "field named by x.k is 1"
+            }
           }
         }
       }
@@ -7628,7 +7655,7 @@
               {
                 "locations": [],
                 "name": "count(checks)",
-                "value": 4
+                "value": 5
               },
               {
                 "locations": [],
@@ -7662,9 +7689,16 @@
                 "value": [
                   "\"field named by\" isn't supported yet here"
                 ]
+              },
+              {
+                "locations": [],
+                "name": "checks.e",
+                "value": [
+                  "\"field named by\" isn't supported yet here"
+                ]
               }
             ],
-            "message": "checks.a: \"field named by\" isn't supported yet here; checks.b: for: \"field named by\" isn't supported yet here; checks.c: for: \"field named by\" isn't supported yet here; checks.d: \"field named by\" isn't supported yet here",
+            "message": "checks.a: \"field named by\" isn't supported yet here; checks.b: for: \"field named by\" isn't supported yet here; checks.c: for: \"field named by\" isn't supported yet here; checks.d: \"field named by\" isn't supported yet here; checks.e: \"field named by\" isn't supported yet here",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -8233,6 +8267,1107 @@
             "requirement": "r",
             "subject": {
               "id": null,
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a field named by at the top of a sentence under a for line reads the subject, so it is a root, read once before any item, and a null field fails the check on an empty list too",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "checks": {"a": {"for": "every xs as x", "assert": "field named by $params.k is null"}, "b": {"for": "some xs as x", "assert": "field named by which is null"}, "c": {"for": "every xs, if any, as x", "assert": "field named by cfg.k is null"}, "d": {"for": "every xs, if any, as x", "assert": "field named by item 1 of $params.ks is null"}}}}},
+    "params": {"k": "t", "ks": ["t"]},
+    "cases": [
+      {
+        "description": "fails every check as null with no item in the list, with or without if any",
+        "rules": ["for.roots", "for.roots.phrases", "sentence.path.field"],
+        "input": {"prs": [{"id": "p1", "t": null, "which": "t", "cfg": {"k": "t"}, "xs": []}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "a",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/t"
+                    ],
+                    "name": "field named by $params.k",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/a/assert"
+                ],
+                "message": "field named by $params.k is null",
+                "name": "field named by $params.k is null"
+              },
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/xs"
+                    ],
+                    "name": "xs",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "xs is []",
+                "name": "xs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/t"
+                ],
+                "name": "field named by $params.k",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "field named by $params.k is null; xs is []",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "b",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/t"
+                    ],
+                    "name": "field named by which",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/b/assert"
+                ],
+                "message": "field named by which is null",
+                "name": "field named by which is null"
+              },
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/xs"
+                    ],
+                    "name": "xs",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "xs is []",
+                "name": "xs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/t"
+                ],
+                "name": "field named by which",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0/which"
+                ],
+                "name": "which",
+                "outcome": "usable",
+                "value": "t"
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "field named by which is null; xs is []",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/t"
+                    ],
+                    "name": "field named by cfg.k",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "field named by cfg.k is null",
+                "name": "field named by cfg.k is null"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/cfg/k"
+                ],
+                "name": "cfg.k",
+                "outcome": "usable",
+                "value": "t"
+              },
+              {
+                "locations": [
+                  "/prs/0/t"
+                ],
+                "name": "field named by cfg.k",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "field named by cfg.k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "d",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/t"
+                    ],
+                    "name": "field named by item 1 of $params.ks",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/d/assert"
+                ],
+                "message": "field named by item 1 of $params.ks is null",
+                "name": "field named by item 1 of $params.ks is null"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/t"
+                ],
+                "name": "field named by item 1 of $params.ks",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "field named by item 1 of $params.ks is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a field named by that a sentence under a for line compares an alias with reads the subject, so it is a root, read once before any item, and said with no item in front",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "checks": {"a": {"for": "every xs as x", "assert": "x.v is field named by $params.k"}, "b": {"for": "some xs as x", "assert": "x.v is field named by which"}, "c": {"for": "every xs, if any, as x", "assert": "x.v is field named by cfg.k"}, "d": {"for": "every xs, if any, as x", "assert": "x.v is field named by item 1 of $params.ks"}}}}},
+    "params": {"k": "t", "ks": ["t"]},
+    "cases": [
+      {
+        "description": "fails every check as null once, with no item in front, with an item in the list",
+        "rules": ["for.roots", "for.roots.phrases", "sentence.path.field"],
+        "input": {"prs": [{"id": "p1", "t": null, "which": "t", "cfg": {"k": "t"}, "xs": [{"v": 1}]}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "a",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/t"
+                    ],
+                    "name": "field named by $params.k",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/a/assert"
+                ],
+                "message": "field named by $params.k is null",
+                "name": "x.v equals field named by $params.k"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/t"
+                ],
+                "name": "field named by $params.k",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "v": 1
+                  }
+                ]
+              }
+            ],
+            "message": "field named by $params.k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "b",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/t"
+                    ],
+                    "name": "field named by which",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/which"
+                    ],
+                    "name": "which",
+                    "outcome": "usable",
+                    "value": "t"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/b/assert"
+                ],
+                "message": "field named by which is null",
+                "name": "x.v equals field named by which"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/t"
+                ],
+                "name": "field named by which",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0/which"
+                ],
+                "name": "which",
+                "outcome": "usable",
+                "value": "t"
+              },
+              {
+                "locations": [
+                  "/prs/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "v": 1
+                  }
+                ]
+              }
+            ],
+            "message": "field named by which is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/t"
+                    ],
+                    "name": "field named by cfg.k",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/cfg/k"
+                    ],
+                    "name": "cfg.k",
+                    "outcome": "usable",
+                    "value": "t"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "field named by cfg.k is null",
+                "name": "x.v equals field named by cfg.k"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/cfg/k"
+                ],
+                "name": "cfg.k",
+                "outcome": "usable",
+                "value": "t"
+              },
+              {
+                "locations": [
+                  "/prs/0/t"
+                ],
+                "name": "field named by cfg.k",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "v": 1
+                  }
+                ]
+              }
+            ],
+            "message": "field named by cfg.k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "d",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/t"
+                    ],
+                    "name": "field named by item 1 of $params.ks",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/d/assert"
+                ],
+                "message": "field named by item 1 of $params.ks is null",
+                "name": "x.v equals field named by item 1 of $params.ks"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/t"
+                ],
+                "name": "field named by item 1 of $params.ks",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "v": 1
+                  }
+                ]
+              }
+            ],
+            "message": "field named by item 1 of $params.ks is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails every check as null with no item in the list, with or without if any",
+        "rules": ["for.roots", "for.roots.phrases", "sentence.path.field"],
+        "input": {"prs": [{"id": "p1", "t": null, "which": "t", "cfg": {"k": "t"}, "xs": []}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "a",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/t"
+                    ],
+                    "name": "field named by $params.k",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/a/assert"
+                ],
+                "message": "field named by $params.k is null",
+                "name": "x.v equals field named by $params.k"
+              },
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/xs"
+                    ],
+                    "name": "xs",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "xs is []",
+                "name": "xs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/t"
+                ],
+                "name": "field named by $params.k",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "field named by $params.k is null; xs is []",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "b",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/t"
+                    ],
+                    "name": "field named by which",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/b/assert"
+                ],
+                "message": "field named by which is null",
+                "name": "x.v equals field named by which"
+              },
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/xs"
+                    ],
+                    "name": "xs",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "xs is []",
+                "name": "xs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/t"
+                ],
+                "name": "field named by which",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0/which"
+                ],
+                "name": "which",
+                "outcome": "usable",
+                "value": "t"
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "field named by which is null; xs is []",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/t"
+                    ],
+                    "name": "field named by cfg.k",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "field named by cfg.k is null",
+                "name": "x.v equals field named by cfg.k"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/cfg/k"
+                ],
+                "name": "cfg.k",
+                "outcome": "usable",
+                "value": "t"
+              },
+              {
+                "locations": [
+                  "/prs/0/t"
+                ],
+                "name": "field named by cfg.k",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "field named by cfg.k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "d",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/t"
+                    ],
+                    "name": "field named by item 1 of $params.ks",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/d/assert"
+                ],
+                "message": "field named by item 1 of $params.ks is null",
+                "name": "x.v equals field named by item 1 of $params.ks"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/t"
+                ],
+                "name": "field named by item 1 of $params.ks",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "field named by item 1 of $params.ks is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a field named by a parent's key under a for line lists the field it reads among the row's inputs, as it does with no for line and as a named by on a field does",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}, "test": {"from": "every pr.tests", "identified_by": "id"}}, "requirements": {"r": {"subject": "test", "checks": {"f": {"for": "every xs as x", "assert": "field named by pr.k is \"z\""}, "w": {"for": "every xs as x", "assert": "w named by pr.k is \"z\""}}}}},
+    "cases": [
+      {
+        "description": "fails as value and lists the field the key names and the parent's key",
+        "rules": ["for.inputs", "sentence.path.field"],
+        "input": {"prs": [{"id": "p1", "k": "t", "tests": [{"id": "t1", "t": "y", "w": {"t": "y"}, "xs": [{"v": 1}]}]}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "f",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/tests/0/t"
+                    ],
+                    "name": "field named by pr.k",
+                    "outcome": "usable",
+                    "value": "y"
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/k"
+                    ],
+                    "name": "pr.k",
+                    "outcome": "usable",
+                    "value": "t"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/f/assert"
+                ],
+                "message": "field named by pr.k is \"y\", and pr.k is \"t\"",
+                "name": "field named by pr.k is \"z\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/tests/0/t"
+                ],
+                "name": "field named by pr.k",
+                "outcome": "usable",
+                "value": "y"
+              },
+              {
+                "locations": [
+                  "/prs/0/k"
+                ],
+                "name": "pr.k",
+                "outcome": "usable",
+                "value": "t"
+              },
+              {
+                "locations": [
+                  "/prs/0/tests/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "v": 1
+                  }
+                ]
+              }
+            ],
+            "message": "field named by pr.k is \"y\", and pr.k is \"t\"",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "in": {
+                "pr": "p1"
+              },
+              "type": "test"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "w",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/tests/0/w/t"
+                    ],
+                    "name": "w named by pr.k",
+                    "outcome": "usable",
+                    "value": "y"
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/k"
+                    ],
+                    "name": "pr.k",
+                    "outcome": "usable",
+                    "value": "t"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/w/assert"
+                ],
+                "message": "w named by pr.k is \"y\", and pr.k is \"t\"",
+                "name": "w named by pr.k is \"z\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/k"
+                ],
+                "name": "pr.k",
+                "outcome": "usable",
+                "value": "t"
+              },
+              {
+                "locations": [
+                  "/prs/0/tests/0/w/t"
+                ],
+                "name": "w named by pr.k",
+                "outcome": "usable",
+                "value": "y"
+              },
+              {
+                "locations": [
+                  "/prs/0/tests/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "v": 1
+                  }
+                ]
+              }
+            ],
+            "message": "w named by pr.k is \"y\", and pr.k is \"t\"",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "in": {
+                "pr": "p1"
+              },
+              "type": "test"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by with a key from a for alias on one line of several stays written wrong for now, and the problem names its line",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "checks": {"c": {"for": "every xs as x", "assert": ["y is 1", "field named by x.which is \"z\""]}}}}},
+    "cases": [
+      {
+        "description": "the requirement has only its $well_formed row, whose problem starts with line 2",
+        "rules": ["sentence.check", "sentence.path.field"],
+        "input": {"prs": [{"id": "p1", "y": 1, "xs": []}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "line 2: \"field named by\" isn't supported yet here"
+                ]
+              }
+            ],
+            "message": "checks.c: line 2: \"field named by\" isn't supported yet here",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a field named by under a for line that is missing is said beside a list after is in that can't be used, over an empty list",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "checks": {"c": {"for": "every xs as x", "assert": "field named by which is in $params.l"}}}}},
+    "params": {"l": ["z", 3]},
+    "cases": [
+      {
+        "description": "fails as unusable and says the list, the missing field and the empty list",
+        "rules": ["problems.all_said", "for.roots.phrases", "sentence.path.field"],
+        "input": {"prs": [{"id": "p1", "which": "", "xs": []}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0"
+                    ],
+                    "name": "field named by which",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/which"
+                    ],
+                    "name": "which",
+                    "outcome": "usable",
+                    "value": ""
+                  },
+                  {
+                    "locations": [
+                      "$params:/l"
+                    ],
+                    "name": "$params.l",
+                    "outcome": "unusable",
+                    "value": [
+                      "z",
+                      3
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "$params.l is [\"z\", 3], which isn't a list of one kind of value; field named by which is missing",
+                "name": "field named by which is in $params.l"
+              },
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/xs"
+                    ],
+                    "name": "xs",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "xs is []",
+                "name": "xs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/l"
+                ],
+                "name": "$params.l",
+                "outcome": "unusable",
+                "value": [
+                  "z",
+                  3
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/0"
+                ],
+                "name": "field named by which",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0/which"
+                ],
+                "name": "which",
+                "outcome": "usable",
+                "value": ""
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.l is [\"z\", 3], which isn't a list of one kind of value; field named by which is missing; xs is []",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
               "type": "pr"
             }
           }

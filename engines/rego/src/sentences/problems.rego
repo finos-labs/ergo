@@ -225,9 +225,10 @@ _s_base_problems(parsed) := ((((((((((((((((((({concat("", [`"`, node.bare_word,
 	is_object(node)
 	"bare_word" in object.keys(node)
 } | {`"field named by" isn't supported yet here` |
-	some node in nodes
+	walk(parsed, [at, node])
 	is_object(node)
 	object.get(node, "field_named_by", false) == true
+	not _s_subject_field_lookup(parsed, at, node)
 }) | {"\"distinct\" can't go with \"every member of\"" |
 	some node in nodes
 	is_object(node)
@@ -624,3 +625,16 @@ _s_parsed_anyway(text, pat) := {"assertions": assertions} if {
 _s_number_problem(false) := "number out of range: "
 
 _s_number_problem(true) := concat("", [_too_long_problem, ": "])
+
+_s_subject_field_lookup(_, ["assertions", _, "path"], node) if not "position" in object.keys(node)
+
+_s_subject_field_lookup(parsed, ["assertions", i, "phrase", "terms", 0], node) if {
+	"path" in object.keys(parsed.assertions[i])
+	count(parsed.assertions[i].phrase.terms) == 1
+	not "position" in object.keys(node)
+}
+
+_s_subject_field_lookup(parsed, ["assertions", i, "phrase", "path"], node) if {
+	"path" in object.keys(parsed.assertions[i])
+	not "position" in object.keys(node)
+}

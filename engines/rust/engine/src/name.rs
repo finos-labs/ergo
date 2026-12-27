@@ -165,7 +165,9 @@ fn render(path: &Path, marks: Option<&BTreeSet<usize>>) -> String {
                 let lifted_after = at + 1 == last
                     && marks.is_none()
                     && matches!(path.steps.last(), Some(Step::Index(_)));
-                if (at == last || lifted_after) && !out.is_empty() {
+                if (at == last || lifted_after) && out.is_empty() && at == 0 {
+                    out.push_str(&format!("field named by {ref_name}"));
+                } else if (at == last || lifted_after) && !out.is_empty() {
                     out.push_str(&format!(" named by {ref_name}"));
                 } else {
                     out.push_str(&format!("[{ref_name}]"));

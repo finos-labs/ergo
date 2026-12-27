@@ -969,15 +969,20 @@ _check_key_ref_entries(check, inputs, cause, said) := _check_key_refs(check, inp
 _check_key_refs(check, inputs) := [x |
 	some x in _key_flaw_entries(_once([seg |
 		walk(check, [_, p])
-		is_array(p)
-		count(p) > 1
-		is_string(p[0])
-		some k, seg in p
-		k > 0
-		_is_ref(seg)
+		some seg in _path_key_refs(p)
 	]))
 	not x.name in {i.name | some i in inputs}
 ]
+
+_path_key_refs(p) := [seg | some k, seg in p; k > 0; _is_ref(seg)] if {
+	is_array(p)
+	count(p) > 1
+	is_string(p[0])
+} else := [p[0]] if {
+	is_array(p)
+	count(p) == 1
+	_is_ref(p[0])
+} else := []
 
 _key_base_entries(bases, at) := _anchored_all([object.union(object.remove(x.input, _input_stash_keys), {"outcome": _key_list_outcome(x.cause)}) | some x in bases], at)
 

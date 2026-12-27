@@ -668,3 +668,10 @@ test_an_item_whose_entry_leaves_out_a_root_is_not_said_again_in_the_assertion_me
 	texts := ergo._tally_item_texts(check, subj, "absent", said) with data.ergo_params as {"m": null}
 	ergo._tally_rest_of(said, set(), texts) == "$params.m is null"
 }
+
+test_a_key_from_the_params_is_listed_on_the_assertion_whether_its_lookup_ends_or_starts_the_path if {
+	ergo._path_key_refs(["obj", {"ref": ["$$params", "f"]}]) == [{"ref": ["$$params", "f"]}]
+	ergo._path_key_refs([{"ref": ["$$params", "f"]}]) == [{"ref": ["$$params", "f"]}]
+	ergo._path_key_refs(["$$params", "f"]) == []
+	ergo._check_key_refs(ergo._s_written_check("field named by $params.f is 1"), []) == ergo._check_key_refs(ergo._s_written_check("obj named by $params.f is 1"), []) with data.ergo_params as {}
+}

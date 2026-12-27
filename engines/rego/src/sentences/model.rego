@@ -58,7 +58,14 @@ _rooted_side(p) := array.concat([_root_marker], _root_fields(p)) if {
 	count(p) > 0
 	_is_literal(p[0])
 	is_string(p[0].literal)
+} else := array.concat([_root_marker], _root_fields(p)) if {
+	count(p) > 0
+	_s_lookup_start(p[0])
 } else := _root_fields(p)
+
+_s_lookup_start(step) if _is_ref(step)
+
+_s_lookup_start(step) if _lookup_step(step)
 
 _root_fields(p) := [_root_keyed_step(step) | some step in p]
 
@@ -132,7 +139,25 @@ _p_plain_check_problems(check, aliases, pc) := ((_s_form_problems(check) | _p_na
 
 _p_for_check_problems(check, aliases, pc) := (_p_for_form_problems(check, aliases, pc) | _p_part_walk_problems(_s_lines(check.assert), check.for, pc)) | _p_subject_follow_problems(check, _s_lines(check.assert), check.for, pc)
 
-_p_for_form_problems(check, aliases, pc) := (_s_form_problems(check) | _p_for_clash(check, pc)) | _p_named_by_problems(_s_lines(check.assert), object.get(check, "for", ""), aliases, pc)
+_p_for_form_problems(check, aliases, pc) := ((_s_form_problems(check) | _p_for_clash(check, pc)) | _p_named_by_problems(_s_lines(check.assert), object.get(check, "for", ""), aliases, pc)) | _p_for_alias_field_lookups(check)
+
+_p_for_alias_field_lookups(check) := _p_alias_lookups_on(_s_lines(object.get(check, "assert", [])), {item.as | some item in _p_for_items(check)})
+
+_p_alias_lookups_on([line], aliases) := _p_alias_lookup_problems(line, aliases)
+
+_p_alias_lookups_on(lines, aliases) := {concat("", ["line ", _literal_text(i + 1), ": ", p]) | some i, line in lines; some p in _p_alias_lookup_problems(line, aliases)} if count(lines) > 1
+
+_p_alias_lookups_on([], _) := set()
+
+_p_alias_lookup_problems(line, aliases) := {`"field named by" isn't supported yet here` |
+	is_string(line)
+	walk(_sentence(line), [_, node])
+	is_object(node)
+	object.get(node, "field_named_by", false) == true
+	key := node.steps[0].named_by
+	not "start" in object.keys(key)
+	key.steps[0] in aliases
+}
 
 _p_written(check, aliases, parents, pc) := _s_check_mixed([check], {}, ((_p_named_by_problems([check], "", aliases, pc) | _p_part_walk_problems([check], "", pc)) | _p_subject_follow_problems(check, [check], "", pc)), aliases | parents) if is_string(check)
 
@@ -847,14 +872,18 @@ _s_model_start(p) := [] if {
 	_s_itself(p)
 }
 
+_s_model_start(p) := [] if object.get(p, "field_named_by", false) == true
+
 _s_model_start(p) := [concat("", ["$", p.steps[0]])] if {
 	not "start" in object.keys(p)
+	not "field_named_by" in object.keys(p)
 	not _s_itself(p)
 	object.get(p, "alias", false) == true
 }
 
 _s_model_start(p) := [{"literal": p.steps[0]}] if {
 	not "start" in object.keys(p)
+	not "field_named_by" in object.keys(p)
 	not _s_itself(p)
 	object.get(p, "alias", false) != true
 	_s_literal_start(p)
@@ -862,6 +891,7 @@ _s_model_start(p) := [{"literal": p.steps[0]}] if {
 
 _s_model_start(p) := [p.steps[0]] if {
 	not "start" in object.keys(p)
+	not "field_named_by" in object.keys(p)
 	not _s_itself(p)
 	object.get(p, "alias", false) != true
 	not _s_literal_start(p)

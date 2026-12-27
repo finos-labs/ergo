@@ -15491,6 +15491,132 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     ("q exists", "q exists", &[], &[]),
+    (
+        "field named by cfg.k is \"z\"",
+        "field named by cfg.k is \"z\"",
+        &[],
+        &[],
+    ),
+    (
+        "field named by which is \"success\"",
+        "field named by which is \"success\"",
+        &[],
+        &[],
+    ),
+    (
+        "field named by pr.which is \"success\"",
+        "field named by pr.which is \"success\"",
+        &[],
+        &[],
+    ),
+    (
+        "field named by cov is 1",
+        "field named by cov is 1",
+        &[],
+        &[],
+    ),
+    (
+        "field named by $params.f is \"success\"",
+        "field named by $params.f is \"success\"",
+        &[],
+        &[],
+    ),
+    (
+        "field named by $input.which is \"success\"",
+        "field named by $input.which is \"success\"",
+        &[],
+        &[],
+    ),
+    (
+        "field named by x.k is \"z\"",
+        "field named by x.k is \"z\"",
+        &[],
+        &[],
+    ),
+    (
+        "field named by x.k is 1",
+        "field named by x.k is 1",
+        &[],
+        &[],
+    ),
+    (
+        "field named by $params.f is 1",
+        "field named by $params.f is 1",
+        &[],
+        &[],
+    ),
+    (
+        "field named by $params.k is null",
+        "field named by $params.k is null",
+        &[],
+        &[],
+    ),
+    (
+        "field named by cfg.k is null",
+        "field named by cfg.k is null",
+        &[],
+        &[],
+    ),
+    (
+        "field named by item 1 of $params.ks is null",
+        "field named by item 1 of $params.ks is null",
+        &[],
+        &[],
+    ),
+    (
+        "field named by pr.k is \"z\"",
+        "field named by pr.k is \"z\"",
+        &[],
+        &[],
+    ),
+    (
+        "field named by which is in $params.l",
+        "field named by which is in $params.l",
+        &[],
+        &[],
+    ),
+    (
+        "field named by which is null",
+        "field named by which is null",
+        &[],
+        &[],
+    ),
+    (
+        "field named by x.which is \"z\"",
+        "field named by x.which is \"z\"",
+        &[],
+        &[],
+    ),
+    (
+        "w named by pr.k is \"z\"",
+        "w named by pr.k is \"z\"",
+        &[],
+        &[],
+    ),
+    (
+        "x.v is field named by $params.k",
+        "x.v equals field named by $params.k",
+        &[],
+        &[],
+    ),
+    (
+        "x.v is field named by cfg.k",
+        "x.v equals field named by cfg.k",
+        &[],
+        &[],
+    ),
+    (
+        "x.v is field named by item 1 of $params.ks",
+        "x.v equals field named by item 1 of $params.ks",
+        &[],
+        &[],
+    ),
+    (
+        "x.v is field named by which",
+        "x.v equals field named by which",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -16698,10 +16824,6 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
 
 pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
-        "field named by cfg.k is \"z\"",
-        &["\"field named by\" isn't supported yet here"],
-    ),
-    (
         "some es whose field named by $params.k is \"z\" exists",
         &["\"field named by\" isn't supported yet here"],
     ),
@@ -16746,26 +16868,6 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         &["\"field named by\" isn't supported yet here"],
     ),
     (
-        "field named by which is \"success\"",
-        &["\"field named by\" isn't supported yet here"],
-    ),
-    (
-        "field named by pr.which is \"success\"",
-        &["\"field named by\" isn't supported yet here"],
-    ),
-    (
-        "field named by cov is 1",
-        &["\"field named by\" isn't supported yet here"],
-    ),
-    (
-        "field named by $params.f is \"success\"",
-        &["\"field named by\" isn't supported yet here"],
-    ),
-    (
-        "field named by $input.which is \"success\"",
-        &["\"field named by\" isn't supported yet here"],
-    ),
-    (
         "every field named by $params.l is 1",
         &["\"field named by\" isn't supported yet here"],
     ),
@@ -16791,10 +16893,6 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "count of check_runs whose conclusion equals field named by $params.f is 1",
-        &["\"field named by\" isn't supported yet here"],
-    ),
-    (
-        "field named by x.k is \"z\"",
         &["\"field named by\" isn't supported yet here"],
     ),
     (
@@ -18504,7 +18602,7 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         &["\"field named by\" isn't supported yet here"],
     ),
     (
-        "field named by $params.f is 1",
+        "field named by $params.f plus 1 is 2",
         &["\"field named by\" isn't supported yet here"],
     ),
 ];

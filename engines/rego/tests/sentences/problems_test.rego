@@ -101,12 +101,42 @@ test_field_alone_is_a_word_of_the_grammar if {
 	}
 }
 
+test_field_named_by_reads_on_the_left_and_the_right_of_an_assertion_on_the_subject if {
+	every line in [
+		"field named by $params.f is 1",
+		"field named by $input.f is 1",
+		"field named by k is 1 and x is 2",
+		"x is 2 and field named by cfg.k exists",
+		"field named by $params.ks[0] is 1",
+		"field named by item 2 of $params.ks is 1",
+		"x is field named by $params.f",
+		"x is in field named by $params.f",
+		"x is at least field named by k",
+		`field named by $params.f is "a" ignoring case`,
+	] {
+		"assertions" in object.keys(_read(line))
+	}
+}
+
+test_field_named_by_stays_written_wrong_where_it_is_picked_added_joined_or_timed if {
+	every line in [
+		"first of field named by $params.f is 1",
+		"item 2 of field named by $params.f is 1",
+		"x is first of field named by $params.f",
+		"field named by $params.f plus 1 is 2",
+		"x is y plus field named by $params.f",
+		`x is field named by $params.f followed by "a"`,
+		"hours elapsed from field named by $params.f to y is 1",
+		"count of xs is field named by k",
+		"every xs is field named by k",
+	] {
+		_read(line) == {"problems": [`"field named by" isn't supported yet here`]}
+	}
+}
+
 test_field_named_by_is_written_wrong_for_now_wherever_it_is_written if {
 	not_yet := {"problems": [`"field named by" isn't supported yet here`]}
 	every line in [
-		"field named by $params.f is 1",
-		"field named by k is 1 and x is 2",
-		"x is field named by $params.f",
 		"count of field named by $params.f is 1",
 		"every field named by $params.f is 1",
 		"count of xs whose field named by $params.f is 1 is 0",
@@ -137,4 +167,8 @@ test_a_message_that_writes_field_named_by_back_writes_it_as_written if {
 		`"field named by" isn't supported yet here`,
 		`"sorted by" can't take "ignoring case": to put text in order, write "sorted by field named by $params.k alphabetically ignoring case"`,
 	]}
+}
+
+test_an_empty_assert_under_a_for_line_has_no_alias_lookups_so_the_check_stays_in_the_report if {
+	ergo._p_for_alias_field_lookups({"for": "every xs as x", "assert": []}) == set()
 }
