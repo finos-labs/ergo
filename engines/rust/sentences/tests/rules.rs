@@ -1756,6 +1756,18 @@ fn a_step_after_a_reference_in_brackets_is_written_wrong_but_not_after_a_written
 const FIELD_NAMED_BY_NOT_YET: &str = "\"field named by\" isn't supported yet here";
 
 #[test]
+fn a_that_in_front_of_the_list_sees_the_of_in_the_key_of_field_named_by() {
+    assert_eq!(
+        problems("count of .k that contains field named by last of $params.i of xs is 1"),
+        [
+            FIELD_NAMED_BY_NOT_YET.to_string(),
+            "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line".to_string()
+        ]
+        .to_vec(),
+    );
+}
+
+#[test]
 fn a_field_before_of_goes_into_the_key_of_field_named_by_as_into_any_key() {
     let nested = |key: &str| {
         format!(
