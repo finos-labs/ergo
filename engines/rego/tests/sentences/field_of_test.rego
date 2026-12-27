@@ -166,6 +166,23 @@ test_a_pick_in_the_named_by_key_of_a_that_is_read_from_the_key_not_from_the_word
 	ergo._sentence(`every n that is w named by item ignoring case of xs is 1`) == {"problems": ["item can't be an alias"]}
 }
 
+test_a_pick_in_the_named_by_key_of_a_that_is_said_as_an_index_when_the_key_holds_another_named_by if {
+	nested := `: a key can't hold another "named by": name the first lookup on a for line, like "for: … named by … as x"`
+	every text, key in {
+		`every n that is w named by first of a_b named by k of xs is 1`: "a_b named by k[0]",
+		`every n that is w named by item 2 of a.b named by k of xs whose n exists is 1`: "a.b named by k[1]",
+		`count of n that is w named by first of a named by b named by c of xs is 0`: "a named by b named by c[0]",
+		`every n that is w named by last of a_b named by k of xs is 1`: "last of a_b named by k",
+	} {
+		ergo._sentence(text) == {"problems": [_that_of, concat("", ["named by ", key, nested])]}
+	}
+	ergo._sentence(`every n that is field named by first of a_b named by k of xs is 1`) == {"problems": [
+		"\"field named by\" isn't supported yet here",
+		_that_of,
+		concat("", ["named by a_b named by k[0]", nested]),
+	]}
+}
+
 test_a_field_in_front_of_a_list_named_like_a_word_of_the_grammar_is_written_wrong if {
 	ergo._sentence(`sum of seconds of tests whose kind is "unit" is at most 15`) == {"problems": ["\"seconds\" is a word of the grammar: write \".seconds\""]}
 }
