@@ -228,7 +228,7 @@ _s_base_problems(parsed) := ((((((((((((((((((({concat("", [`"`, node.bare_word,
 	walk(parsed, [at, node])
 	is_object(node)
 	object.get(node, "field_named_by", false) == true
-	not _s_subject_field_lookup(parsed, at, node)
+	not _s_subject_field_lookup(parsed, at)
 }) | {"\"distinct\" can't go with \"every member of\"" |
 	some node in nodes
 	is_object(node)
@@ -626,25 +626,25 @@ _s_number_problem(false) := "number out of range: "
 
 _s_number_problem(true) := concat("", [_too_long_problem, ": "])
 
-_s_subject_field_lookup(_, ["assertions", _, "path"], _)
+_s_subject_field_lookup(_, ["assertions", _, "path"])
 
-_s_subject_field_lookup(parsed, ["assertions", i, "phrase", "terms", 0], _) if {
+_s_subject_field_lookup(parsed, ["assertions", i, "phrase", "terms", 0]) if {
 	"path" in object.keys(parsed.assertions[i])
 	count(parsed.assertions[i].phrase.terms) == 1
 }
 
-_s_subject_field_lookup(parsed, ["assertions", i, "phrase", "path"], _) if "path" in object.keys(parsed.assertions[i])
+_s_subject_field_lookup(parsed, ["assertions", i, "phrase", "path"]) if "path" in object.keys(parsed.assertions[i])
 
-_s_subject_field_lookup(parsed, ["assertions", i, q], _) if {
+_s_subject_field_lookup(parsed, ["assertions", i, q]) if {
 	q in {"every", "some"}
 	not "field_of" in object.keys(parsed.assertions[i])
 }
 
-_s_subject_field_lookup(parsed, ["assertions", i, "terms", 0, d], _) if {
+_s_subject_field_lookup(parsed, ["assertions", i, "terms", 0, d]) if {
 	d in {"count", "sum"}
 	count(parsed.assertions[i].terms) == 1
 	not "field_of" in object.keys(parsed.assertions[i])
 	not "field_of" in object.keys(parsed.assertions[i].terms[0])
 }
 
-_s_subject_field_lookup(_, ["items", _, q], _) if q in {"every", "some", "pick"}
+_s_subject_field_lookup(_, ["items", _, q]) if q in {"every", "some", "pick"}
