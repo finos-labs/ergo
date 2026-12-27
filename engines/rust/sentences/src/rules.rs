@@ -301,6 +301,13 @@ pub(crate) fn for_base(line: &ForLine, hidden: &[Condition]) -> BTreeSet<String>
     walk.finish()
 }
 
+pub(crate) fn sorted_base(sorted: &SortedBy) -> BTreeSet<String> {
+    let mut walk = Walk::default();
+    walk.path(&sorted.path);
+    walk.sorted_ignoring(sorted);
+    walk.finish()
+}
+
 pub(crate) fn path_base(path: &Path) -> BTreeSet<String> {
     let mut walk = Walk::default();
     walk.path(path);

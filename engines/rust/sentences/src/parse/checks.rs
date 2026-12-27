@@ -4,6 +4,7 @@ use super::*;
 pub(crate) enum Note {
     Text(&'static str),
     Hidden(Chain<Condition>),
+    Sorted(SortedBy),
 }
 
 pub(crate) type Notes = Vec<Note>;
@@ -517,8 +518,9 @@ impl Parser {
                                 if if_any {
                                     notes.push(Note::Text(LOOKUP_IF_ANY));
                                 }
-                                if sorted_by.is_some() {
+                                if let Some(sorted) = &sorted_by {
                                     notes.push(Note::Text(ITEM_START));
+                                    notes.push(Note::Sorted(sorted.clone()));
                                 }
                                 if matches!(path.steps.last(), Some(Step::Brackets(_))) {
                                     notes.push(Note::Text(LOOKUP_BRACKETS));
