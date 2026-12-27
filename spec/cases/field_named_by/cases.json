@@ -9256,5 +9256,123 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a field named by under a for line that is missing is said beside a list after is in that can't be used, over an empty list",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "checks": {"c": {"for": "every xs as x", "assert": "field named by which is in $params.l"}}}}},
+    "params": {"l": ["z", 3]},
+    "cases": [
+      {
+        "description": "fails as unusable and says the list, the missing field and the empty list",
+        "rules": ["problems.all_said", "for.roots.phrases", "sentence.path.field"],
+        "input": {"prs": [{"id": "p1", "which": "", "xs": []}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0"
+                    ],
+                    "name": "field named by which",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/which"
+                    ],
+                    "name": "which",
+                    "outcome": "usable",
+                    "value": ""
+                  },
+                  {
+                    "locations": [
+                      "$params:/l"
+                    ],
+                    "name": "$params.l",
+                    "outcome": "unusable",
+                    "value": [
+                      "z",
+                      3
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "$params.l is [\"z\", 3], which isn't a list of one kind of value; field named by which is missing",
+                "name": "field named by which is in $params.l"
+              },
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/xs"
+                    ],
+                    "name": "xs",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "xs is []",
+                "name": "xs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "$params:/l"
+                ],
+                "name": "$params.l",
+                "outcome": "unusable",
+                "value": [
+                  "z",
+                  3
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/0"
+                ],
+                "name": "field named by which",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0/which"
+                ],
+                "name": "which",
+                "outcome": "usable",
+                "value": ""
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.l is [\"z\", 3], which isn't a list of one kind of value; field named by which is missing; xs is []",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
