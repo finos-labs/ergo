@@ -112,6 +112,9 @@ test_field_named_by_is_written_wrong_for_now_wherever_it_is_written if {
 		"count of xs whose field named by $params.f is 1 is 0",
 		"count of xs whose v is field named by k is 0",
 		"every field named by $params.f of xs whose ok is true is 1",
+		"count of field named by $params.f of xs is 1",
+		"some field named by $params.f of xs exists",
+		"sum of distinct field named by $params.f of xs is 1",
 	] {
 		_read(line) == not_yet
 	}
@@ -127,4 +130,11 @@ test_field_named_by_is_written_wrong_for_now_wherever_it_is_written if {
 		ergo._from_line(line) == not_yet
 	}
 	ergo._p_path_read("field named by $params.f") == not_yet
+}
+
+test_a_message_that_writes_field_named_by_back_writes_it_as_written if {
+	ergo._for_line("first of xs sorted by field named by $params.k ignoring case as r") == {"problems": [
+		`"field named by" isn't supported yet here`,
+		`"sorted by" can't take "ignoring case": to put text in order, write "sorted by field named by $params.k alphabetically ignoring case"`,
+	]}
 }
