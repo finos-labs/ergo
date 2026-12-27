@@ -22409,7 +22409,7 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         ],
     ),
     (
-        "field named by $params.f as y",
+        "every field named by $params.f as y",
         &["\"field named by\" isn't supported yet here"],
     ),
     (

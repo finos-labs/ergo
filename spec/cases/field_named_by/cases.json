@@ -7581,7 +7581,7 @@
           "checks": {
             "a": "field named by $params.f is 1",
             "b": {
-              "for": "field named by $params.f as y",
+              "for": "every field named by $params.f as y",
               "assert": "y is 1"
             },
             "c": {
