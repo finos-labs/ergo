@@ -385,3 +385,30 @@ fn a_ref_step_that_names_an_alias_is_written_with_named_by() {
     };
     assert_eq!(name(&path), "m named by k");
 }
+
+#[test]
+fn a_field_called_field_is_named_with_a_dot() {
+    assert_eq!(name(&subject(vec![k("field")])), ".field");
+    assert_eq!(name(&subject(vec![k("field"), k("a")])), ".field.a");
+    assert_eq!(name(&subject(vec![k("x"), k("field")])), "x.field");
+}
+
+#[test]
+fn a_name_without_its_root_keeps_the_dot_of_a_first_key_that_is_a_word() {
+    use super::without_root;
+    assert_eq!(without_root("$input.field", "$input"), ".field");
+    assert_eq!(without_root("$input.field.y", "$input"), ".field.y");
+    assert_eq!(without_root("parent.empty", "parent"), ".empty");
+    assert_eq!(
+        without_root("item 2 of $input.field", "$input"),
+        "item 2 of .field"
+    );
+    assert_eq!(
+        without_root("item 1 of parent.of", "parent"),
+        "item 1 of .of"
+    );
+    assert_eq!(without_root("$input.x.field", "$input"), "x.field");
+    assert_eq!(without_root("$input.field-x", "$input"), "field-x");
+    assert_eq!(without_root("$input.\"of\"", "$input"), "\"of\"");
+    assert_eq!(without_root("$params.field", "$input"), "$params.field");
+}

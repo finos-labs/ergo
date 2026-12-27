@@ -94,3 +94,47 @@ test_what_to_write_after_the_subjects_name_is_quoted_and_escaped_after_the_mark 
 	ergo._s_marked_example("x") == concat("", [`"`, "\u0001", `.x"`])
 	ergo._s_marked_example(`"a b"`) == concat("", [`"`, "\u0001", `.\"a b\""`])
 }
+
+test_field_alone_is_a_word_of_the_grammar if {
+	every line in ["field is 1", "x is field", "field.a is 1", "field[$params.k] is 1", "count of xs whose field is 1 is 0"] {
+		_read(line) == {"problems": [`"field" is a word of the grammar: write ".field"`]}
+	}
+}
+
+test_field_named_by_is_written_wrong_for_now_wherever_it_is_written if {
+	not_yet := {"problems": [`"field named by" isn't supported yet here`]}
+	every line in [
+		"field named by $params.f is 1",
+		"field named by k is 1 and x is 2",
+		"x is field named by $params.f",
+		"count of field named by $params.f is 1",
+		"every field named by $params.f is 1",
+		"count of xs whose field named by $params.f is 1 is 0",
+		"count of xs whose v is field named by k is 0",
+		"every field named by $params.f of xs whose ok is true is 1",
+		"count of field named by $params.f of xs is 1",
+		"some field named by $params.f of xs exists",
+		"sum of distinct field named by $params.f of xs is 1",
+	] {
+		_read(line) == not_yet
+	}
+	every line in [
+		"every field named by $params.f as r",
+		"every xs whose field named by k is 1 as r",
+		"first of xs sorted by field named by k as r",
+		"field named by $params.k as r",
+	] {
+		ergo._for_line(line) == not_yet
+	}
+	every line in ["field named by $params.f", "xs whose field named by $params.f is 1"] {
+		ergo._from_line(line) == not_yet
+	}
+	ergo._p_path_read("field named by $params.f") == not_yet
+}
+
+test_a_message_that_writes_field_named_by_back_writes_it_as_written if {
+	ergo._for_line("first of xs sorted by field named by $params.k ignoring case as r") == {"problems": [
+		`"field named by" isn't supported yet here`,
+		`"sorted by" can't take "ignoring case": to put text in order, write "sorted by field named by $params.k alphabetically ignoring case"`,
+	]}
+}

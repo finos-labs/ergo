@@ -49124,5 +49124,1535 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a from line that is a field named like a word of the grammar names it with its dot when it can't be read",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pr": {
+          "from": ".empty",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "pr",
+          "checks": {
+            "c": "it exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails $min_subjects as absent, and names the read .empty",
+        "rules": [
+          "name.keys",
+          "subjects.from.unreadable",
+          "subjects.failed_items.root",
+          "message.from"
+        ],
+        "input": {},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope pr count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  ""
+                ],
+                "name": ".empty",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": ".empty is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a child's from line that reads a field named like a word of the grammar names it after the parent with one dot",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "parent": {
+          "from": "every ps",
+          "identified_by": "id"
+        },
+        "kid": {
+          "from": "parent.field",
+          "identified_by": "id"
+        },
+        "second": {
+          "from": "parent.field[1]",
+          "identified_by": "id"
+        },
+        "named": {
+          "from": "parent.field named by $params.f",
+          "identified_by": "id"
+        },
+        "vacant": {
+          "from": "parent.empty",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "kid",
+          "checks": {
+            "c": "it exists"
+          }
+        },
+        "b": {
+          "subject": "second",
+          "checks": {
+            "c": "it exists"
+          }
+        },
+        "c": {
+          "subject": "named",
+          "checks": {
+            "c": "it exists"
+          }
+        },
+        "d": {
+          "subject": "vacant",
+          "checks": {
+            "c": "it exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails $min_subjects as absent, and names the read parent.field, not parent..field",
+        "rules": [
+          "name.keys",
+          "subjects.from.unreadable",
+          "message.from"
+        ],
+        "input": {
+          "ps": [
+            {
+              "id": "p1"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "a",
+            "subject": {
+              "id": null,
+              "type": "kid"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "b",
+            "subject": {
+              "id": null,
+              "type": "second"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "c",
+            "subject": {
+              "id": null,
+              "type": "named"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "d",
+            "subject": {
+              "id": null,
+              "type": "vacant"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope kid count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "/ps/0"
+                ],
+                "name": "parent.field",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": ".field is missing",
+            "passed": false,
+            "requirement": "a",
+            "subject": {
+              "id": null,
+              "in": {
+                "parent": "p1"
+              },
+              "type": "kid"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope second count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "/ps/0"
+                ],
+                "name": "item 2 of parent.field",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": ".field is missing",
+            "passed": false,
+            "requirement": "b",
+            "subject": {
+              "id": null,
+              "in": {
+                "parent": "p1"
+              },
+              "type": "second"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope named count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "/ps/0"
+                ],
+                "name": "parent.field named by $params.f",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": ".field is missing",
+            "passed": false,
+            "requirement": "c",
+            "subject": {
+              "id": null,
+              "in": {
+                "parent": "p1"
+              },
+              "type": "named"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope vacant count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "/ps/0"
+                ],
+                "name": "parent.empty",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": ".empty is missing",
+            "passed": false,
+            "requirement": "d",
+            "subject": {
+              "id": null,
+              "in": {
+                "parent": "p1"
+              },
+              "type": "vacant"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated kid ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "a",
+            "subject": {
+              "id": null,
+              "in": {
+                "parent": "p1"
+              },
+              "type": "kid"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated second ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "b",
+            "subject": {
+              "id": null,
+              "in": {
+                "parent": "p1"
+              },
+              "type": "second"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated named ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "c",
+            "subject": {
+              "id": null,
+              "in": {
+                "parent": "p1"
+              },
+              "type": "named"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated vacant ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "d",
+            "subject": {
+              "id": null,
+              "in": {
+                "parent": "p1"
+              },
+              "type": "vacant"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ancestor_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated parent ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "a",
+            "subject": {
+              "id": null,
+              "type": "parent"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ancestor_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated parent ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "b",
+            "subject": {
+              "id": null,
+              "type": "parent"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ancestor_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated parent ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "c",
+            "subject": {
+              "id": null,
+              "type": "parent"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ancestor_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated parent ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "d",
+            "subject": {
+              "id": null,
+              "type": "parent"
+            }
+          }
+        ],
+        "requirements": {
+          "a": {
+            "causes": [
+              {
+                "cause": "absent",
+                "rows": 1
+              }
+            ],
+            "checks": {
+              "$min_subjects": {
+                "description": "The in-scope kid count is at least 1",
+                "expression": "count(matching(parent.field)) >= 1",
+                "meta": {}
+              },
+              "$unique_ancestor_ids": {
+                "description": "Every parent has a unique id",
+                "expression": "count(missing(ids(every ps))) + count(repeated(ids(every ps))) == 0",
+                "meta": {}
+              },
+              "$unique_ids": {
+                "description": "Every kid has a unique id",
+                "expression": "count(missing(ids(parent.field))) + count(repeated(ids(parent.field))) == 0",
+                "meta": {}
+              },
+              "$well_formed": {
+                "description": "The requirement is written correctly",
+                "expression": "count(problems) == 0",
+                "meta": {}
+              },
+              "c": {
+                "description": "",
+                "expression": "it exists",
+                "meta": {}
+              }
+            },
+            "description": "",
+            "meta": {},
+            "require": "every",
+            "status": "not_met",
+            "subject": "kid",
+            "subjects": {
+              "matching": 0,
+              "total": 0
+            }
+          },
+          "b": {
+            "causes": [
+              {
+                "cause": "absent",
+                "rows": 1
+              }
+            ],
+            "checks": {
+              "$min_subjects": {
+                "description": "The in-scope second count is at least 1",
+                "expression": "count(matching(item 2 of parent.field)) >= 1",
+                "meta": {}
+              },
+              "$unique_ancestor_ids": {
+                "description": "Every parent has a unique id",
+                "expression": "count(missing(ids(every ps))) + count(repeated(ids(every ps))) == 0",
+                "meta": {}
+              },
+              "$unique_ids": {
+                "description": "Every second has a unique id",
+                "expression": "count(missing(ids(item 2 of parent.field))) + count(repeated(ids(item 2 of parent.field))) == 0",
+                "meta": {}
+              },
+              "$well_formed": {
+                "description": "The requirement is written correctly",
+                "expression": "count(problems) == 0",
+                "meta": {}
+              },
+              "c": {
+                "description": "",
+                "expression": "it exists",
+                "meta": {}
+              }
+            },
+            "description": "",
+            "meta": {},
+            "require": "every",
+            "status": "not_met",
+            "subject": "second",
+            "subjects": {
+              "matching": 0,
+              "total": 0
+            }
+          },
+          "c": {
+            "causes": [
+              {
+                "cause": "absent",
+                "rows": 1
+              }
+            ],
+            "checks": {
+              "$min_subjects": {
+                "$refs": [
+                  {
+                    "locations": [
+                      "$params:/f"
+                    ],
+                    "name": "$params.f",
+                    "outcome": "usable",
+                    "value": "x"
+                  }
+                ],
+                "description": "The in-scope named count is at least 1",
+                "expression": "count(matching(parent.field named by $params.f)) >= 1",
+                "meta": {}
+              },
+              "$unique_ancestor_ids": {
+                "description": "Every parent has a unique id",
+                "expression": "count(missing(ids(every ps))) + count(repeated(ids(every ps))) == 0",
+                "meta": {}
+              },
+              "$unique_ids": {
+                "$refs": [
+                  {
+                    "locations": [
+                      "$params:/f"
+                    ],
+                    "name": "$params.f",
+                    "outcome": "usable",
+                    "value": "x"
+                  }
+                ],
+                "description": "Every named has a unique id",
+                "expression": "count(missing(ids(parent.field named by $params.f))) + count(repeated(ids(parent.field named by $params.f))) == 0",
+                "meta": {}
+              },
+              "$well_formed": {
+                "description": "The requirement is written correctly",
+                "expression": "count(problems) == 0",
+                "meta": {}
+              },
+              "c": {
+                "description": "",
+                "expression": "it exists",
+                "meta": {}
+              }
+            },
+            "description": "",
+            "meta": {},
+            "require": "every",
+            "status": "not_met",
+            "subject": "named",
+            "subjects": {
+              "matching": 0,
+              "total": 0
+            }
+          },
+          "d": {
+            "causes": [
+              {
+                "cause": "absent",
+                "rows": 1
+              }
+            ],
+            "checks": {
+              "$min_subjects": {
+                "description": "The in-scope vacant count is at least 1",
+                "expression": "count(matching(parent.empty)) >= 1",
+                "meta": {}
+              },
+              "$unique_ancestor_ids": {
+                "description": "Every parent has a unique id",
+                "expression": "count(missing(ids(every ps))) + count(repeated(ids(every ps))) == 0",
+                "meta": {}
+              },
+              "$unique_ids": {
+                "description": "Every vacant has a unique id",
+                "expression": "count(missing(ids(parent.empty))) + count(repeated(ids(parent.empty))) == 0",
+                "meta": {}
+              },
+              "$well_formed": {
+                "description": "The requirement is written correctly",
+                "expression": "count(problems) == 0",
+                "meta": {}
+              },
+              "c": {
+                "description": "",
+                "expression": "it exists",
+                "meta": {}
+              }
+            },
+            "description": "",
+            "meta": {},
+            "require": "every",
+            "status": "not_met",
+            "subject": "vacant",
+            "subjects": {
+              "matching": 0,
+              "total": 0
+            }
+          }
+        },
+        "compliant": false
+      }
+    ],
+    "params": {
+      "f": "x"
+    }
+  },
+  {
+    "description": "a from line that reads a field named like a word of the grammar with a key that is missing names it with its dot",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "plain": {
+          "from": ".field named by $params.f",
+          "identified_by": "id"
+        },
+        "listed": {
+          "from": "every .field named by $params.f",
+          "identified_by": "id"
+        },
+        "opening": {
+          "from": "first of .field named by $params.f",
+          "identified_by": "id"
+        },
+        "deep": {
+          "from": ".field.y named by $params.f",
+          "identified_by": "id"
+        },
+        "vacant": {
+          "from": ".empty named by $params.f",
+          "identified_by": "id"
+        },
+        "keyed": {
+          "from": ".field named by $input.k",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "plain",
+          "checks": {
+            "c": "it exists"
+          }
+        },
+        "b": {
+          "subject": "listed",
+          "checks": {
+            "c": "it exists"
+          }
+        },
+        "c": {
+          "subject": "opening",
+          "checks": {
+            "c": "it exists"
+          }
+        },
+        "d": {
+          "subject": "deep",
+          "checks": {
+            "c": "it exists"
+          }
+        },
+        "e": {
+          "subject": "vacant",
+          "checks": {
+            "c": "it exists"
+          }
+        },
+        "g": {
+          "subject": "keyed",
+          "checks": {
+            "c": "it exists"
+          }
+        }
+      }
+    },
+    "params": {},
+    "cases": [
+      {
+        "description": "fails $min_subjects as absent, and names the field with its dot next to the key",
+        "rules": [
+          "name.keys",
+          "name.ref_step",
+          "subjects.from.unreadable",
+          "message.from"
+        ],
+        "input": {},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "a",
+            "subject": {
+              "id": null,
+              "type": "plain"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "b",
+            "subject": {
+              "id": null,
+              "type": "listed"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "c",
+            "subject": {
+              "id": null,
+              "type": "opening"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "d",
+            "subject": {
+              "id": null,
+              "type": "deep"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "e",
+            "subject": {
+              "id": null,
+              "type": "vacant"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "g",
+            "subject": {
+              "id": null,
+              "type": "keyed"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope plain count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.f",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.f is missing; .field is missing",
+            "passed": false,
+            "requirement": "a",
+            "subject": {
+              "id": null,
+              "type": "plain"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope listed count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.f",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.f is missing; .field is missing",
+            "passed": false,
+            "requirement": "b",
+            "subject": {
+              "id": null,
+              "type": "listed"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope opening count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.f",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.f is missing; .field is missing",
+            "passed": false,
+            "requirement": "c",
+            "subject": {
+              "id": null,
+              "type": "opening"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope deep count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.f",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.f is missing; .field.y is missing",
+            "passed": false,
+            "requirement": "d",
+            "subject": {
+              "id": null,
+              "type": "deep"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope vacant count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.f",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.f is missing; .empty is missing",
+            "passed": false,
+            "requirement": "e",
+            "subject": {
+              "id": null,
+              "type": "vacant"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope keyed count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  ""
+                ],
+                "name": "$input.k",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$input.k is missing; .field is missing",
+            "passed": false,
+            "requirement": "g",
+            "subject": {
+              "id": null,
+              "type": "keyed"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated plain ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "a",
+            "subject": {
+              "id": null,
+              "type": "plain"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated listed ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "b",
+            "subject": {
+              "id": null,
+              "type": "listed"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated opening ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "c",
+            "subject": {
+              "id": null,
+              "type": "opening"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated deep ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "d",
+            "subject": {
+              "id": null,
+              "type": "deep"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated vacant ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "e",
+            "subject": {
+              "id": null,
+              "type": "vacant"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated keyed ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "g",
+            "subject": {
+              "id": null,
+              "type": "keyed"
+            }
+          }
+        ],
+        "requirements": {
+          "a": {
+            "causes": [
+              {
+                "cause": "absent",
+                "rows": 1
+              }
+            ],
+            "checks": {
+              "$min_subjects": {
+                "$refs": [
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.f",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "description": "The in-scope plain count is at least 1",
+                "expression": "count(matching(.field named by $params.f)) >= 1",
+                "meta": {}
+              },
+              "$unique_ids": {
+                "$refs": [
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.f",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "description": "Every plain has a unique id",
+                "expression": "count(missing(ids(.field named by $params.f))) + count(repeated(ids(.field named by $params.f))) == 0",
+                "meta": {}
+              },
+              "$well_formed": {
+                "description": "The requirement is written correctly",
+                "expression": "count(problems) == 0",
+                "meta": {}
+              },
+              "c": {
+                "description": "",
+                "expression": "it exists",
+                "meta": {}
+              }
+            },
+            "description": "",
+            "meta": {},
+            "require": "every",
+            "status": "not_met",
+            "subject": "plain",
+            "subjects": {
+              "matching": 0,
+              "total": 0
+            }
+          },
+          "b": {
+            "causes": [
+              {
+                "cause": "absent",
+                "rows": 1
+              }
+            ],
+            "checks": {
+              "$min_subjects": {
+                "$refs": [
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.f",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "description": "The in-scope listed count is at least 1",
+                "expression": "count(matching(every .field named by $params.f)) >= 1",
+                "meta": {}
+              },
+              "$unique_ids": {
+                "$refs": [
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.f",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "description": "Every listed has a unique id",
+                "expression": "count(missing(ids(every .field named by $params.f))) + count(repeated(ids(every .field named by $params.f))) == 0",
+                "meta": {}
+              },
+              "$well_formed": {
+                "description": "The requirement is written correctly",
+                "expression": "count(problems) == 0",
+                "meta": {}
+              },
+              "c": {
+                "description": "",
+                "expression": "it exists",
+                "meta": {}
+              }
+            },
+            "description": "",
+            "meta": {},
+            "require": "every",
+            "status": "not_met",
+            "subject": "listed",
+            "subjects": {
+              "matching": 0,
+              "total": 0
+            }
+          },
+          "c": {
+            "causes": [
+              {
+                "cause": "absent",
+                "rows": 1
+              }
+            ],
+            "checks": {
+              "$min_subjects": {
+                "$refs": [
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.f",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "description": "The in-scope opening count is at least 1",
+                "expression": "count(matching(item 1 of .field named by $params.f)) >= 1",
+                "meta": {}
+              },
+              "$unique_ids": {
+                "$refs": [
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.f",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "description": "Every opening has a unique id",
+                "expression": "count(missing(ids(item 1 of .field named by $params.f))) + count(repeated(ids(item 1 of .field named by $params.f))) == 0",
+                "meta": {}
+              },
+              "$well_formed": {
+                "description": "The requirement is written correctly",
+                "expression": "count(problems) == 0",
+                "meta": {}
+              },
+              "c": {
+                "description": "",
+                "expression": "it exists",
+                "meta": {}
+              }
+            },
+            "description": "",
+            "meta": {},
+            "require": "every",
+            "status": "not_met",
+            "subject": "opening",
+            "subjects": {
+              "matching": 0,
+              "total": 0
+            }
+          },
+          "d": {
+            "causes": [
+              {
+                "cause": "absent",
+                "rows": 1
+              }
+            ],
+            "checks": {
+              "$min_subjects": {
+                "$refs": [
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.f",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "description": "The in-scope deep count is at least 1",
+                "expression": "count(matching(.field.y named by $params.f)) >= 1",
+                "meta": {}
+              },
+              "$unique_ids": {
+                "$refs": [
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.f",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "description": "Every deep has a unique id",
+                "expression": "count(missing(ids(.field.y named by $params.f))) + count(repeated(ids(.field.y named by $params.f))) == 0",
+                "meta": {}
+              },
+              "$well_formed": {
+                "description": "The requirement is written correctly",
+                "expression": "count(problems) == 0",
+                "meta": {}
+              },
+              "c": {
+                "description": "",
+                "expression": "it exists",
+                "meta": {}
+              }
+            },
+            "description": "",
+            "meta": {},
+            "require": "every",
+            "status": "not_met",
+            "subject": "deep",
+            "subjects": {
+              "matching": 0,
+              "total": 0
+            }
+          },
+          "e": {
+            "causes": [
+              {
+                "cause": "absent",
+                "rows": 1
+              }
+            ],
+            "checks": {
+              "$min_subjects": {
+                "$refs": [
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.f",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "description": "The in-scope vacant count is at least 1",
+                "expression": "count(matching(.empty named by $params.f)) >= 1",
+                "meta": {}
+              },
+              "$unique_ids": {
+                "$refs": [
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.f",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "description": "Every vacant has a unique id",
+                "expression": "count(missing(ids(.empty named by $params.f))) + count(repeated(ids(.empty named by $params.f))) == 0",
+                "meta": {}
+              },
+              "$well_formed": {
+                "description": "The requirement is written correctly",
+                "expression": "count(problems) == 0",
+                "meta": {}
+              },
+              "c": {
+                "description": "",
+                "expression": "it exists",
+                "meta": {}
+              }
+            },
+            "description": "",
+            "meta": {},
+            "require": "every",
+            "status": "not_met",
+            "subject": "vacant",
+            "subjects": {
+              "matching": 0,
+              "total": 0
+            }
+          },
+          "g": {
+            "causes": [
+              {
+                "cause": "absent",
+                "rows": 1
+              }
+            ],
+            "checks": {
+              "$min_subjects": {
+                "$refs": [
+                  {
+                    "locations": [
+                      ""
+                    ],
+                    "name": "$input.k",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "description": "The in-scope keyed count is at least 1",
+                "expression": "count(matching(.field named by $input.k)) >= 1",
+                "meta": {}
+              },
+              "$unique_ids": {
+                "$refs": [
+                  {
+                    "locations": [
+                      ""
+                    ],
+                    "name": "$input.k",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "description": "Every keyed has a unique id",
+                "expression": "count(missing(ids(.field named by $input.k))) + count(repeated(ids(.field named by $input.k))) == 0",
+                "meta": {}
+              },
+              "$well_formed": {
+                "description": "The requirement is written correctly",
+                "expression": "count(problems) == 0",
+                "meta": {}
+              },
+              "c": {
+                "description": "",
+                "expression": "it exists",
+                "meta": {}
+              }
+            },
+            "description": "",
+            "meta": {},
+            "require": "every",
+            "status": "not_met",
+            "subject": "keyed",
+            "subjects": {
+              "matching": 0,
+              "total": 0
+            }
+          }
+        },
+        "compliant": false
+      }
+    ]
   }
 ]

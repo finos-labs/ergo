@@ -2378,6 +2378,26 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("every build.arts", "every build.arts"),
     ("every art.ts", "every art.ts"),
     ("conf named by $params.s", "conf named by $params.s"),
+    (".field", ".field"),
+    (".field named by $params.f", ".field named by $params.f"),
+    (".empty named by $params.f", ".empty named by $params.f"),
+    (".field named by $input.k", ".field named by $input.k"),
+    (".field.y named by $params.f", ".field.y named by $params.f"),
+    (
+        "every .field named by $params.f",
+        "every .field named by $params.f",
+    ),
+    (
+        "first of .field named by $params.f",
+        "first of .field named by $params.f",
+    ),
+    ("parent.empty", "parent.empty"),
+    ("parent.field", "parent.field"),
+    (
+        "parent.field named by $params.f",
+        "parent.field named by $params.f",
+    ),
+    ("parent.field[1]", "item 2 of parent.field"),
 ];
 
 pub const FROM_ERRORS: &[(&str, &[&str])] = &[
@@ -3039,6 +3059,10 @@ pub const FROM_ERRORS: &[(&str, &[&str])] = &[
         "every ws that starts with \"b\" whose name ends with \"y\"",
         &["doesn't parse"],
     ),
+    (
+        "field named by each of $params.l",
+        &["\"field\" is a word of the grammar: write \".field\""],
+    ),
 ];
 
 pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
@@ -3528,6 +3552,21 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
             "obj[$params.k].v: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line",
         ],
     ),
+    (
+        "field named by $params.f",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "field named by $params.h",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "x named by $params.c named by each of $params.w named by $params.k[$params.b]",
+        &[
+            "named by $params.c named by each of $params.w named by $params.k[$params.b]: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+            "named by $params.k[$params.b]: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
 ];
 
 pub const FROM_PARTIAL: &[(&str, &[&str])] = &[
@@ -3855,4 +3894,7 @@ pub const PATH_ERRORS: &[&str] = &[
     "obj named by $params.a named by $params.b",
     "obj named by $params.a named by cfg",
     "obj[$params.k].v",
+    "field named by $params.g",
+    "field named by $params.h",
+    "field named by each of $params.l",
 ];

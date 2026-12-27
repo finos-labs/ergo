@@ -738,7 +738,43 @@ impl Parser {
         }
     }
 
+    fn field_lookup(&self, i: usize) -> Reads<Path> {
+        let Some((_, j)) = self.bare_key(i).filter(|(word, _)| word == "field") else {
+            return Vec::new();
+        };
+        if self
+            .ws(j)
+            .and_then(|m| self.lead(m, "named by each of"))
+            .is_some()
+        {
+            return Vec::new();
+        }
+        self.steps(j)
+            .into_iter()
+            .filter_map(|((steps, _), end)| match <[Step; 1]>::try_from(steps) {
+                Ok([Step::NamedBy(key)]) => Some((
+                    Path {
+                        position: None,
+                        start: Start::FieldNamedBy(key),
+                        steps: Vec::new(),
+                        places: PathPlaces {
+                            whole: Place::new(i, end),
+                            start: Place::new(i, j),
+                            steps: Places(Vec::new()),
+                        },
+                    },
+                    end,
+                )),
+                _ => None,
+            })
+            .collect()
+    }
+
     fn plain_path(&self, i: usize, side: Side) -> Reads<Path> {
+        let lookups = self.field_lookup(i);
+        if !lookups.is_empty() {
+            return lookups;
+        }
         let Some((start, j)) = self.start(i, side) else {
             self.expect(i, "a path");
             return Vec::new();
@@ -1490,7 +1526,7 @@ impl Parser {
         for (path, j) in self.plain_path(i, Side::Left) {
             let field = match &path.start {
                 Start::Field { key, dot } => *dot || key != "member",
-                Start::Quoted(_) => true,
+                Start::Quoted(_) | Start::FieldNamedBy(_) => true,
                 Start::That | Start::Params | Start::Input | Start::Unknown(_) => false,
             };
             if !field {

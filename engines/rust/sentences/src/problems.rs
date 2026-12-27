@@ -409,6 +409,7 @@ fn split_notes(notes: parse::Notes) -> (Vec<String>, Vec<Condition>) {
         match note {
             parse::Note::Text(text) => texts.push(text.to_string()),
             parse::Note::Hidden(conditions) => hidden.extend(parse::chain_items(&conditions)),
+            parse::Note::Sorted(sorted) => texts.extend(rules::sorted_base(&sorted)),
         }
     }
     (texts, hidden)

@@ -477,3 +477,22 @@ test_distinct_before_named_by_is_a_key_that_is_a_word_of_the_grammar if {
 	ergo._sentence(`every distinct named by $params.k is 1`) == {"problems": word}
 	ergo._sentence(`count of distinct named by $params.k is 1`) == {"problems": word}
 }
+
+test_field_named_by_a_key_reads_into_its_own_start_and_the_key_is_everything_after_it if {
+	ergo._s_path_of("field named by $params.f.g", ergo._s_key_patterns) == {"field_named_by": true, "steps": [{"named_by": {"start": "params", "steps": ["f", "g"]}}]}
+	ergo._s_path_of("first of field named by k", ergo._s_key_patterns) == {"field_named_by": true, "position": "first", "steps": [{"named_by": {"steps": ["k"]}}]}
+}
+
+test_a_field_called_field_is_written_with_a_dot_and_after_a_name_it_is_a_key if {
+	ergo._s_path_of(".field named by k", ergo._s_key_patterns) == {"dot": true, "steps": ["field", {"named_by": {"steps": ["k"]}}]}
+	ergo._s_path_of("x.field named by k", ergo._s_key_patterns) == {"steps": ["x", "field", {"named_by": {"steps": ["k"]}}]}
+}
+
+test_the_and_of_ignoring_case_and_surrounding_spaces_in_front_of_the_list_does_not_split_the_check if {
+	text := `count of distinct plus that is "a" ignoring case and surrounding spaces of xs is 1 and y is 2`
+	ergo._s_assertion_pieces(text, ergo._s_patterns_for(text)) == [
+		`count of distinct plus that is "a" ignoring case and surrounding spaces of xs is 1`,
+		"y is 2",
+	]
+	ergo._sentence(text) == {"problems": ["\"plus\" is a word of the grammar: write \".plus\""]}
+}

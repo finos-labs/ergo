@@ -86,3 +86,9 @@ test_a_key_read_from_an_alias_that_ends_with_a_position_is_named_in_the_word_for
 	ergo._input_name(["$$params", "m", {"named_by": "x", "steps": ["ks", 1, "z"]}]) == "$params.m named by x.ks[1].z"
 	ergo._input_name(["$$params", "m", {"named_by": "x", "steps": ["k"]}]) == "$params.m named by x.k"
 }
+
+test_a_field_called_field_is_named_with_a_dot if {
+	ergo._path_name(["field"]) == ".field"
+	ergo._path_name(["field", "a"]) == ".field.a"
+	ergo._path_name(["x", "field"]) == "x.field"
+}

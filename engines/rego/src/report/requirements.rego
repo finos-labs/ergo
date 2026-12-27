@@ -407,10 +407,10 @@ else := concat("", [_m_from_root(req), " named by ", _ref_label(p[0].ref)]) if {
 	name == ""
 	count(p) == 1
 	_is_ref(p[0])
-} else := concat("", [m[1], _m_from_root(req), ".", m[2]]) if {
+} else := concat("", [m[1], _m_from_root(req), ".", trim_prefix(m[2], ".")]) if {
 	_chained(req)
 	m := regex.find_all_string_submatch_n(`^(item [0-9]+ of )(.*)$`, name, 1)[0]
-} else := concat(".", [_m_from_root(req), name]) if _chained(req)
+} else := concat(".", [_m_from_root(req), trim_prefix(name, ".")]) if _chained(req)
 
 else := name
 

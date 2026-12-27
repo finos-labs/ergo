@@ -234,6 +234,20 @@ fn a_bad_escape_in_a_key_is_an_invalid_string() {
 }
 
 #[test]
+fn field_before_named_by_each_of_is_a_word_of_the_grammar_and_not_a_lookup() {
+    for line in [
+        "field named by each of $params.l",
+        "field named by each of l",
+    ] {
+        assert_eq!(
+            failure(line),
+            vec!["\"field\" is a word of the grammar: write \".field\""],
+            "{line}"
+        );
+    }
+}
+
+#[test]
 fn a_grammar_word_as_a_first_key_says_to_write_a_dot() {
     assert_eq!(
         failure("empty whose y is 1"),
@@ -617,4 +631,21 @@ fn a_syntax_error_displays_as_its_message_and_is_an_error() {
     assert_eq!(errors[0].to_string(), "unclosed quote at column 14");
     let boxed: Box<dyn std::error::Error> = Box::new(errors[0].clone());
     assert_eq!(boxed.to_string(), "unclosed quote at column 14");
+}
+
+#[test]
+fn field_alone_is_a_word_of_the_grammar() {
+    for line in [
+        "field is 1",
+        "x is field",
+        "field.a is 1",
+        "field[$params.k] is 1",
+        "count of xs whose field is 1 is 0",
+    ] {
+        assert_eq!(
+            check_failure(line),
+            vec!["\"field\" is a word of the grammar: write \".field\""],
+            "{line}"
+        );
+    }
 }

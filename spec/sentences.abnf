@@ -40,6 +40,7 @@ for-line          = for-item ["," WS for-item]
 for-item          = quantifier WS [distinct] [member-of] path [WS whose] [if-any] WS "as" WS alias
                   / position WS "of" WS plain-path [WS whose] [WS sorted-by] WS "as" WS alias
                   / start *step WS "named" WS "by" WS [position WS "of" WS] reference *step WS "as" WS alias
+                  / field-lookup *step WS "as" WS alias
 sorted-by         = "sorted" WS "by" WS first-key *step [WS "alphabetically"] [WS ignoring]
 alias             = bare-key
 
@@ -145,11 +146,14 @@ value             = string / number / "true" / "false" / "null"
 path              = plain-path / position WS "of" WS plain-path
 plain-path        = start *step
 right-path        = plain-right / position WS "of" WS plain-right
-plain-right       = (dollar-name / bare-key / "." key) *step
+plain-right       = (dollar-name / field-lookup / bare-key / "." key) *step
 position          = "item" WS positive [WS "from" WS "last"] / "first" / "last"
 positive          = %x31-39 *DIGIT
 start             = dollar-name / first-key
-first-key         = bare-key / "." key / quoted-key
+first-key         = field-lookup / bare-key / "." key / quoted-key
+; field named by a key reads the field whose name the key holds, and the
+; steps after it are the key's. syntax.md writes it wrong for now.
+field-lookup      = "field" WS "named" WS "by" WS [position WS "of" WS] reference
 step              = "." key / WS "named" WS "by" WS [position WS "of" WS] reference
                   / "[" reference *("." key) "]" / "[" quoted-key "]" / "[" int "]"
 key               = bare-key / quoted-key

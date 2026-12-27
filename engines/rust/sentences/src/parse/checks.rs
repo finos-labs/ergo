@@ -4,6 +4,7 @@ use super::*;
 pub(crate) enum Note {
     Text(&'static str),
     Hidden(Chain<Condition>),
+    Sorted(SortedBy),
 }
 
 pub(crate) type Notes = Vec<Note>;
@@ -30,15 +31,26 @@ pub(crate) const LOOKUP_BRACKETS: &str = "write the lookup with \"named by\", no
 
 pub(crate) fn holds_lookup(path: &Path) -> bool {
     path.position.is_none()
-        && path
-            .steps
-            .iter()
-            .any(|step| matches!(step, Step::NamedBy(_) | Step::Brackets(_)))
+        && (matches!(path.start, Start::FieldNamedBy(_))
+            || path
+                .steps
+                .iter()
+                .any(|step| matches!(step, Step::NamedBy(_) | Step::Brackets(_))))
 }
 
 pub(crate) fn ends_with_named_by(path: &Path) -> bool {
-    matches!(path.steps.last(), Some(Step::NamedBy(_)))
+    match path.steps.last() {
+        Some(step) => matches!(step, Step::NamedBy(_)),
+        None => matches!(path.start, Start::FieldNamedBy(_)),
+    }
 }
+fn last_lookup(path: &mut Path) -> Option<&mut Path> {
+    match (path.steps.last_mut(), &mut path.start) {
+        (Some(Step::NamedBy(lookup)), _) | (None, Start::FieldNamedBy(lookup)) => Some(lookup),
+        _ => None,
+    }
+}
+
 pub(crate) const DISTINCT_PLACE: &str =
     "\"distinct\" goes after \"every\", \"some\", \"count of\" or \"sum of\"";
 
@@ -61,6 +73,7 @@ fn kept(
         Some(field)
             if whose.is_empty()
                 && !matches!(&field.path.start, Start::Field { key, dot: false } if is_word(key))
+                && !matches!(field.path.start, Start::FieldNamedBy(_))
                 && !field
                     .that
                     .iter()
@@ -68,13 +81,15 @@ fn kept(
         {
             let key = match field.path.start {
                 Start::Field { key, .. } | Start::Quoted(key) | Start::Unknown(key) => key,
-                Start::That | Start::Params | Start::Input => String::new(),
+                Start::That | Start::Params | Start::Input | Start::FieldNamedBy(_) => {
+                    String::new()
+                }
             };
             let mut path = list.clone();
             path.places.whole = field.path.places.whole.joined(list.places.whole);
             let mut field_steps = field.path.steps;
-            let (steps, places, position) = match path.steps.last_mut() {
-                Some(Step::NamedBy(lookup)) => {
+            let (steps, places, position) = match last_lookup(&mut path) {
+                Some(lookup) => {
                     let position = position_in_words(lookup);
                     for step in &mut field_steps {
                         if let Step::NamedBy(inner) = step {
@@ -368,7 +383,12 @@ impl Parser {
             } else {
                 self.plain_path(j, Side::Left)
                     .into_iter()
-                    .filter(|(p, _)| matches!(p.start, Start::Field { .. } | Start::Quoted(_)))
+                    .filter(|(p, _)| {
+                        matches!(
+                            p.start,
+                            Start::Field { .. } | Start::Quoted(_) | Start::FieldNamedBy(_)
+                        )
+                    })
                     .collect()
             };
             for (path, k) in paths {
@@ -498,8 +518,9 @@ impl Parser {
                                 if if_any {
                                     notes.push(Note::Text(LOOKUP_IF_ANY));
                                 }
-                                if sorted_by.is_some() {
+                                if let Some(sorted) = &sorted_by {
                                     notes.push(Note::Text(ITEM_START));
+                                    notes.push(Note::Sorted(sorted.clone()));
                                 }
                                 if matches!(path.steps.last(), Some(Step::Brackets(_))) {
                                     notes.push(Note::Text(LOOKUP_BRACKETS));
