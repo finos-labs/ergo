@@ -1706,6 +1706,33 @@ fn the_list_of_named_by_each_of_in_the_key_of_a_from_line_is_named_as_a_list_is(
 }
 
 #[test]
+fn a_reference_in_brackets_inside_a_key_of_the_list_of_named_by_each_of_keeps_its_brackets() {
+    assert_eq!(
+        from_problems(&from(
+            "x named by $params.c named by each of w named by k[$params.b][0]"
+        )),
+        [
+            format!(
+                "named by $params.c named by each of w named by item 1 of k[$params.b]{NESTED_FROM}"
+            ),
+            format!("named by k[$params.b][0]{NESTED_FROM}"),
+        ]
+        .to_vec()
+    );
+    assert_eq!(
+        from_problems(&from(
+            "x named by $params.c named by each of field named by k[$params.b]"
+        )),
+        [
+            FIELD_NAMED_BY_NOT_YET.to_string(),
+            format!("named by $params.c named by each of field named by k[$params.b]{NESTED_FROM}"),
+            format!("named by k[$params.b]{NESTED_FROM}"),
+        ]
+        .to_vec()
+    );
+}
+
+#[test]
 fn a_key_that_holds_another_named_by_on_a_for_line_has_the_problem_of_a_check() {
     assert_eq!(
         for_problems(
