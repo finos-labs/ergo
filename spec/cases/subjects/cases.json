@@ -49124,5 +49124,66 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a from line that is a field named like a word of the grammar names it with its dot when it can't be read",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pr": {
+          "from": ".empty",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "pr",
+          "checks": {
+            "c": "it exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails $min_subjects as absent, and names the read .empty",
+        "rules": [
+          "name.keys",
+          "subjects.from.unreadable",
+          "subjects.failed_items.root",
+          "message.from"
+        ],
+        "input": {},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope pr count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  ""
+                ],
+                "name": ".empty",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": ".empty is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

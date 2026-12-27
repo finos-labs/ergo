@@ -15472,6 +15472,7 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    ("q exists", "q exists", &[], &[]),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -16663,6 +16664,18 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     ),
     ("field named by \"x\" is 1", &["doesn't parse"]),
     ("obj named by \"x\" is 1", &["doesn't parse"]),
+    (
+        "count of distinct plus that is \"a\" ignoring case and surrounding spaces of xs is 1",
+        &["\"plus\" is a word of the grammar: write \".plus\""],
+    ),
+    (
+        "field is 1",
+        &["\"field\" is a word of the grammar: write \".field\""],
+    ),
+    (
+        "n is field",
+        &["\"field\" is a word of the grammar: write \".field\""],
+    ),
 ];
 
 pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
@@ -18383,6 +18396,14 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         &[
             "named by $params.\"x y\" named by kk: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
         ],
+    ),
+    (
+        "count of field named by $params.f of xs is 1",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "field named by $params.f is 1",
+        &["\"field named by\" isn't supported yet here"],
     ),
 ];
 
@@ -22063,6 +22084,14 @@ pub const FOR_ERRORS: &[(&str, &[&str])] = &[
         "obj[$params.k] as o",
         &["write the lookup with \"named by\", not brackets"],
     ),
+    (
+        "xs named by k sorted by $s.b ignoring case as y",
+        &[
+            "\"sorted by\" can't take \"ignoring case\": to put text in order, write \"sorted by $s.b alphabetically ignoring case\"",
+            "an item starts with \"every\", \"some\" or a position, like \"last of\"",
+            "unknown name $s",
+        ],
+    ),
 ];
 
 pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
@@ -22378,6 +22407,14 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         &[
             "named by cfg.a named by cfg.b: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
         ],
+    ),
+    (
+        "field named by $params.f as y",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "first of xs sorted by field named by $params.f as y",
+        &["\"field named by\" isn't supported yet here"],
     ),
 ];
 

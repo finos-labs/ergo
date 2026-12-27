@@ -465,11 +465,6 @@ messages / a root on the right of the phrase and a root in a whose, both missing
 messages / a root on the right of the phrase and a root in a whose, both null, beside a list that is null, are all said, then the list / both params and the list null
 messages / a root on the right of the phrase of the wrong type, beside a list that can't be read, is said first and then the list / a list that is missing
 messages / a root on the right of the phrase of the wrong type, beside a list that can't be read, is said first and then the list / a list that is text
-messages / a subject read at the position of a list of the input / names the list when it is missing
-messages / a subject read at the position of a list of the input / says what the list is when it isn't a list or an object
-messages / a subject read at the position of a list of the input / says which item of the list is missing
-messages / a subject read from the first item of a list of the input / says the first item is missing when the list is empty
-messages / a subject read from the first item of a list of the input / says the list is missing
 messages / a whose that leaves no item of a part prints the part's list / the part's list is printed
 messages / an item of $input read on the right is a root, sorted with the others by the name of its path / the second subject has no id, and neither has the second item of $input
 messages / both sides of a comparison that can't be read / names the missing side and the null one
