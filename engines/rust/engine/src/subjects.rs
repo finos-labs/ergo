@@ -326,14 +326,7 @@ fn from_reads(env: &Env, source: &Source, anc: &[Anc]) -> Vec<Value> {
 }
 
 fn root_read_name(path: &Path) -> String {
-    if matches!(path.steps.first(), Some(Step::Key(_))) {
-        return crate::name::name(&Path {
-            start: Start::Subject,
-            steps: path.steps.clone(),
-        });
-    }
-    let name = crate::name::name(path);
-    name.strip_prefix("$input.").unwrap_or(&name).to_string()
+    crate::name::without_root(&crate::name::name(path), "$input")
 }
 
 fn last_index(path: &str) -> Option<(String, u64, String)> {
@@ -1463,11 +1456,9 @@ fn from_base(env: &Env, source: &Source, anc: &[Anc]) -> Option<(String, Cause)>
     let (Source::Root { path, .. } | Source::Child { path, .. }) = source;
     let ctx = context(env, input_root(env), anc);
     let (text, cause) = ops::key_base::from_base(path, &ctx)?;
-    let mut text = text.strip_prefix("$input.").unwrap_or(&text).to_string();
-    if let (Source::Child { .. }, Some(parent)) = (source, anc.last())
-        && let Some(rest) = text.strip_prefix(&format!("{}.", parent.name))
-    {
-        text = rest.to_string();
+    let mut text = crate::name::without_root(&text, "$input");
+    if let (Source::Child { .. }, Some(parent)) = (source, anc.last()) {
+        text = crate::name::without_root(&text, &parent.name);
     }
     Some((text, cause))
 }
@@ -1552,22 +1543,14 @@ fn read_entries<'a>(
 }
 
 fn from_name(path: &Path, source: &Source, anc: &[Anc], ctx: &Ctx, resolved: bool) -> String {
-    let mut name = if resolved {
+    let written = if resolved {
         ops::message::resolved_name(path, ctx)
     } else {
         crate::name::name(path)
     };
-    if let Some(bare) = name.strip_prefix("$input.") {
-        name = bare.to_string();
-    }
-    if let (Source::Child { .. }, Some(parent)) = (source, anc.last())
-        && let Some(rest) = name.strip_prefix(&format!("{}.", parent.name))
-    {
-        name = rest.to_string();
-    }
-    name = name.replace(" of $input.", " of ");
+    let mut name = crate::name::without_root(&written, "$input");
     if let (Source::Child { .. }, Some(parent)) = (source, anc.last()) {
-        name = name.replace(&format!(" of {}.", parent.name), " of ");
+        name = crate::name::without_root(&name, &parent.name);
     }
     if name.is_empty() {
         from_root(anc)

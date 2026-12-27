@@ -78,6 +78,26 @@ pub fn parent_key_text(key: &str) -> String {
     }
 }
 
+fn after_root(rest: &str) -> String {
+    let first: String = rest
+        .chars()
+        .take_while(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '-')
+        .collect();
+    let dot = if is_word(&first) { "." } else { "" };
+    format!("{dot}{rest}")
+}
+
+pub(crate) fn without_root(name: &str, root: &str) -> String {
+    let prefix = format!("{root}.");
+    let bare = name
+        .strip_prefix(&prefix)
+        .map_or_else(|| name.to_string(), after_root);
+    match bare.split_once(&format!(" of {prefix}")) {
+        Some((before, rest)) => format!("{before} of {}", after_root(rest)),
+        None => bare,
+    }
+}
+
 pub fn name(path: &Path) -> String {
     render(path, None)
 }
