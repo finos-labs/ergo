@@ -1192,3 +1192,11 @@ _alias_path_key_causes_hold(line) if {
 		}
 	}
 }
+
+test_a_for_lines_read_through_a_parents_key_is_listed_whole_and_one_through_an_alias_stops_before_the_alias if {
+	field := [ergo._root_marker, {"named_by": "pr", "steps": ["k"]}]
+	twin := [ergo._root_marker, "w", {"named_by": "pr", "steps": ["k"]}]
+	ergo._before_names(field) == field with data.ergo_parent as {"pr": {"k": "t"}}
+	ergo._before_names(twin) == twin with data.ergo_parent as {"pr": {"k": "t"}}
+	ergo._before_names([ergo._root_marker, "w", {"named_by": "x"}]) == [ergo._root_marker, "w"] with data.ergo_parent as {"pr": {"k": "t"}}
+}
