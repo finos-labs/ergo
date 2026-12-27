@@ -167,6 +167,8 @@ test_field_named_by_is_written_wrong_for_now_wherever_it_is_written if {
 	not_yet := {"problems": [`"field named by" isn't supported yet here`]}
 	every line in [
 		"count of xs whose field named by $params.f is 1 is 0",
+		"count of distinct n of field named by $params.f whose v is 1 is 1",
+		"sum of n that is 1 of field named by $params.f whose v is 1 is 1",
 		"count of xs whose v is field named by k is 0",
 		"every field named by $params.f of xs whose ok is true is 1",
 		"count of field named by $params.f of xs is 1",
