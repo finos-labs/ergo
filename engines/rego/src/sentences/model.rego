@@ -144,6 +144,8 @@ _p_for_form_problems(check, aliases, pc) := ((_s_form_problems(check) | _p_for_c
 _p_for_alias_field_lookups(check) := _p_alias_lookups_on(_s_lines(object.get(check, "assert", [])), {item.as | some item in _p_for_items(check)}) | _p_item_alias_lookups(check)
 
 _p_item_alias_lookups(check) := {`for: "field named by" isn't supported yet here` |
+	is_string(check.for)
+	contains(check.for, "field")
 	items := _p_for_items(check)
 	some i, item in items
 	walk(item, [_, node])

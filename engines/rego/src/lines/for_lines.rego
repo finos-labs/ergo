@@ -1468,30 +1468,31 @@ _for_verdict(item, w, judged, fails) := _walk_stop(w)[0].cause if {
 
 _for_dotted(check) := _dotted_roots([item.path | some item in check.items])
 
-_dotted_roots(paths) := {p[0].literal |
+_dotted_roots(paths) := {_dotted_root_name(p[0]) |
 	some p in paths
 	is_array(p)
-	_string_literal(p[0])
-	not startswith(p[0].literal, "$")
-} | {{"lookup": _path_name([p[0]])} |
-	count(paths) == 1
-	some p in paths
-	is_array(p)
-	_lookup_start(p[0])
+	_dotted_start(p[0], count(paths))
 }
+
+_dotted_start(s, _) if {
+	_string_literal(s)
+	not startswith(s.literal, "$")
+}
+
+_dotted_start(s, 1) if _lookup_start(s)
+
+_dotted_root_name(s) := s.literal if _string_literal(s)
+
+else := {"lookup": _path_name([s])}
 
 default _dotted_root(_, _) := false
 
 _dotted_root(path, roots) if path[0] in roots
 
-_lookup_root(path, roots) := r.lookup if {
+_failed_name(path, roots) := r.lookup if {
 	count(path) == 1
 	some r in roots
 	is_object(r)
-}
-
-_failed_name(path, roots) := n if {
-	n := _lookup_root(path, roots)
 } else := _input_name(path) if not _dotted_root(path, roots)
 
 else := _with_dot(_input_name(path), true)
