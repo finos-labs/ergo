@@ -37,10 +37,14 @@ front-that        = "that" WS phrase *(WS "and" WS "that" WS phrase)
 ; one item of a list by its position, or names one value with a lookup: a
 ; path that ends with named by and a key, and nothing in front of it.
 for-line          = for-item ["," WS for-item]
-for-item          = quantifier WS [distinct] [member-of] path [WS whose] [if-any] WS "as" WS alias
+for-item          = field-lookup-item
+                  / quantifier WS [distinct] [member-of] path [WS whose] [if-any] WS "as" WS alias
                   / position WS "of" WS plain-path [WS whose] [WS sorted-by] WS "as" WS alias
                   / start *step WS "named" WS "by" WS [position WS "of" WS] reference *step WS "as" WS alias
                   / field-lookup *step WS "as" WS alias
+; The same as the last form, tried first so that a lookup at the start isn't
+; read as a field called field.
+field-lookup-item = field-lookup *step WS "as" WS alias
 sorted-by         = "sorted" WS "by" WS first-key *step [WS "alphabetically"] [WS ignoring]
 alias             = bare-key
 
@@ -152,7 +156,7 @@ positive          = %x31-39 *DIGIT
 start             = dollar-name / first-key
 first-key         = field-lookup / bare-key / "." key / quoted-key
 ; field named by a key reads the field whose name the key holds, and the
-; steps after it are the key's. syntax.md writes it wrong for now.
+; steps after it are the key's. syntax.md says where it reads for now.
 field-lookup      = "field" WS "named" WS "by" WS [position WS "of" WS] reference
 step              = "." key / WS "named" WS "by" WS [position WS "of" WS] reference
                   / "[" reference *("." key) "]" / "[" quoted-key "]" / "[" int "]"
