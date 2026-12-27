@@ -224,3 +224,9 @@ test_field_named_by_a_key_that_reads_an_alias_of_the_for_line_stays_written_wron
 	ergo._p_for_form_problems({"for": "every ks as x", "assert": "field named by $params.which exists"}, set(), pc) == set()
 	ergo._p_for_form_problems({"for": "every ks as x", "assert": "w named by x.which exists"}, set(), pc) == set()
 }
+
+test_field_named_by_a_key_from_a_for_alias_on_one_line_of_several_names_the_line if {
+	pc := {"own": {}, "ancestors": {}, "part_owners": {}, "subjects": {"thing"}, "subject": "thing"}
+	ergo._p_for_form_problems({"for": "every ks as x", "assert": ["y is 1", "field named by x.which exists"]}, set(), pc) == {`line 2: "field named by" isn't supported yet here`}
+	ergo._p_for_form_problems({"for": "every ks as x", "assert": ["field named by x exists", "y is 1"]}, set(), pc) == {`line 1: "field named by" isn't supported yet here`}
+}
