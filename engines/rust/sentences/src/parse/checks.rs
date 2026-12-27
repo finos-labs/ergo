@@ -43,6 +43,13 @@ pub(crate) fn ends_with_named_by(path: &Path) -> bool {
         None => matches!(path.start, Start::FieldNamedBy(_)),
     }
 }
+fn last_lookup(path: &mut Path) -> Option<&mut Path> {
+    match (path.steps.last_mut(), &mut path.start) {
+        (Some(Step::NamedBy(lookup)), _) | (None, Start::FieldNamedBy(lookup)) => Some(lookup),
+        _ => None,
+    }
+}
+
 pub(crate) const DISTINCT_PLACE: &str =
     "\"distinct\" goes after \"every\", \"some\", \"count of\" or \"sum of\"";
 
@@ -80,8 +87,8 @@ fn kept(
             let mut path = list.clone();
             path.places.whole = field.path.places.whole.joined(list.places.whole);
             let mut field_steps = field.path.steps;
-            let (steps, places, position) = match path.steps.last_mut() {
-                Some(Step::NamedBy(lookup)) => {
+            let (steps, places, position) = match last_lookup(&mut path) {
+                Some(lookup) => {
                     let position = position_in_words(lookup);
                     for step in &mut field_steps {
                         if let Step::NamedBy(inner) = step {

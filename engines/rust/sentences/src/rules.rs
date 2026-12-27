@@ -1266,6 +1266,7 @@ fn index_in_words(path: &Path) -> bool {
 fn path_holds_of(path: &Path) -> bool {
     path.position.is_some()
         || index_in_words(path)
+        || matches!(&path.start, Start::FieldNamedBy(key) if path_holds_of(key))
         || path.steps.iter().any(|step| match step {
             Step::NamedBy(key) | Step::Brackets(key) => path_holds_of(key),
             _ => false,
