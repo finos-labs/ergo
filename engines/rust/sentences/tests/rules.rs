@@ -1756,6 +1756,33 @@ fn a_step_after_a_reference_in_brackets_is_written_wrong_but_not_after_a_written
 const FIELD_NAMED_BY_NOT_YET: &str = "\"field named by\" isn't supported yet here";
 
 #[test]
+fn a_field_before_of_goes_into_the_key_of_field_named_by_as_into_any_key() {
+    let nested = |key: &str| {
+        format!(
+            "named by {key}: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\""
+        )
+    };
+    for line in [
+        "some env of field named by $params.a named by $params.b exists",
+        "some env that is 1 of field named by $params.a named by $params.b exists",
+    ] {
+        assert_eq!(
+            problems(line),
+            [
+                FIELD_NAMED_BY_NOT_YET.to_string(),
+                nested("$params.a named by $params.b.env")
+            ]
+            .to_vec(),
+            "{line}"
+        );
+    }
+    assert_eq!(
+        problems("sum of y[k] of field named by $params.p is 1"),
+        [FIELD_NAMED_BY_NOT_YET.to_string(), nested("$params.p.y[k]")].to_vec(),
+    );
+}
+
+#[test]
 fn field_named_by_is_written_wrong_for_now_wherever_it_is_written() {
     for line in [
         "field named by $params.f is 1",
