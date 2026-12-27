@@ -1130,3 +1130,16 @@ fn field_named_by_a_part_or_a_parent_with_keys_reads_the_subject_through_that_ke
         }))]
     );
 }
+
+#[test]
+fn field_named_by_a_key_that_reads_a_for_alias_stays_written_wrong_for_now() {
+    let scope = Scope::new().with_for_alias("x");
+    for text in ["field named by x.which", "field named by x"] {
+        assert_eq!(
+            scope.path(&path(text)),
+            Err(vec![s::FIELD_NAMED_BY_NOT_YET.to_string()]),
+            "{text}"
+        );
+    }
+    assert!(scope.path(&path("field named by $params.which")).is_ok());
+}

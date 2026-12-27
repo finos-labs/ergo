@@ -215,3 +215,12 @@ test_field_named_by_reads_the_subject_through_its_key_as_the_first_step if {
 	ergo._s_written_check("field named by cfg.k is 1").path == [{"named_by_field": "cfg", "steps": ["k"]}]
 	ergo._s_written_check("x is field named by $params.f").right == [{"ref": ["$$params", "f"]}]
 }
+
+test_field_named_by_a_key_that_reads_an_alias_of_the_for_line_stays_written_wrong_for_now if {
+	pc := {"own": {}, "ancestors": {}, "part_owners": {}, "subjects": {"thing"}, "subject": "thing"}
+	not_yet := {`"field named by" isn't supported yet here`}
+	ergo._p_for_form_problems({"for": "every ks as x", "assert": "field named by x.which exists"}, set(), pc) == not_yet
+	ergo._p_for_form_problems({"for": "every ks as x", "assert": "y is 1 and field named by x is 1"}, set(), pc) == not_yet
+	ergo._p_for_form_problems({"for": "every ks as x", "assert": "field named by $params.which exists"}, set(), pc) == set()
+	ergo._p_for_form_problems({"for": "every ks as x", "assert": "w named by x.which exists"}, set(), pc) == set()
+}
