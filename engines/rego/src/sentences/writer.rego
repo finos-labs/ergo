@@ -390,6 +390,9 @@ _s_id_read(text) := {"form": _s_id_form(text)} if {
 	object.keys(fl) == {"path"}
 	not "start" in object.keys(fl.path)
 	count(_s_from_paths_unsupported({"path": fl.path})) == 0
+} else := {"problems": [problem]} if {
+	problem := `"field named by" isn't supported yet here`
+	problem in object.get(_from_line(text), "problems", [])
 } else := {"problems": [`identified_by is a path, like "id" or "build.number", or "its location", "its position" or "its value"`]}
 
 _s_id_form(text) := words[0] if {

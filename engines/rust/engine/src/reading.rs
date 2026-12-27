@@ -826,6 +826,17 @@ fn read_id(text: &str) -> Option<(Id, String)> {
     Some((Id::Path(steps), text))
 }
 
+fn id_problem(text: &str) -> &'static str {
+    match s::parse_from(text) {
+        Ok(line) if matches!(line.path.start, s::Start::FieldNamedBy(_)) => {
+            s::FIELD_NAMED_BY_NOT_YET
+        }
+        _ => {
+            "identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\""
+        }
+    }
+}
+
 fn source_of(
     name: &str,
     line: &s::FromLine,
@@ -1276,11 +1287,7 @@ impl Reading {
                         id_steps = Some(steps);
                         id_text = Some(text);
                     }
-                    None => add_problem(
-                        &mut problems,
-                        id_at.clone(),
-                        "identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"",
-                    ),
+                    None => add_problem(&mut problems, id_at.clone(), id_problem(text)),
                 },
                 Text::Missing | Text::Invalid => {}
             }
