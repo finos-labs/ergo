@@ -50654,5 +50654,86 @@
         "compliant": false
       }
     ]
+  },
+  {
+    "description": "a child whose from line is its parent named by the parent's own key, with no every, reads the key from each parent",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"artifact": {"from": "artifacts", "identified_by": "id"}, "k": {"from": "artifact named by artifact.k", "identified_by": "id"}}, "requirements": {"r": {"subject": "k", "checks": {"c": "v is 1"}}}},
+    "cases": [
+      {
+        "description": "reads the field each parent's k names, and fails the child whose v isn't 1",
+        "rules": ["sentence.subject.chain.parent", "sentence.subject.chain"],
+        "input": {"artifacts": [{"id": "a", "k": "q", "q": {"id": "k1", "v": 1}}, {"id": "b", "k": "z", "q": {"id": "k2", "v": 2}, "z": {"id": "k3", "v": 3}}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/artifacts/0/q/v"
+                ],
+                "name": "v",
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "k1",
+              "in": {
+                "artifact": "a"
+              },
+              "type": "k"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/artifacts/1/z/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "v is 3",
+                "name": "v is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/artifacts/1/z/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 3
+              }
+            ],
+            "message": "v is 3",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "k3",
+              "in": {
+                "artifact": "b"
+              },
+              "type": "k"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
