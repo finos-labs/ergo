@@ -160,6 +160,7 @@ else := _s_kept_patterns
 
 _s_kept_pattern_set(p) := {
 	"assertions": concat("", [`((?:(?:every|some) +`, p.qpath, `|`, p.left, `|(?:every|some|count +of|sum +of) +`, field_of, `)(?: +`, p.conds, `)?(?:, +if +any,)? +(?:`, p.phrase, `))(?: +and +|$)`]),
+	"assertions_field_of_first": concat("", [`((?:(?:every|some) +`, p.qpath, `|(?:every|some|count +of|sum +of) +`, field_of, `|`, p.left, `)(?: +`, p.conds, `)?(?:, +if +any,)? +(?:`, p.phrase, `))(?: +and +|$)`]),
 	"assertion": concat("", [`^(every|some|count +of|sum +of) +(`, field_of, `)(?: +(`, p.conds, `))?(, +if +any,)? +(`, p.phrase, `)$`]),
 	"field_of": concat("", [`^(?:(distinct) +)?(`, xpath, `)((?: +`, fronts, `)?) +of +(`, p.path, `)$`]),
 } if {
@@ -187,7 +188,10 @@ _s_words := {
 
 _s_assertion_pieces(text, pat) := pieces if {
 	pieces := _s_pieces(pat.assertions, text)
-} else := _s_pieces(_s_kept_patterns_for(pat).assertions, text) if _s_may_keep(text)
+} else := pieces if {
+	_s_may_keep(text)
+	pieces := _s_pieces(_s_kept_patterns_for(pat).assertions, text)
+} else := _s_pieces(_s_kept_patterns_for(pat).assertions_field_of_first, text) if _s_may_keep(text)
 
 _s_pieces(pattern, text) := [m[1] | some m in matches] if {
 	matches := regex.find_all_string_submatch_n(pattern, text, -1)
