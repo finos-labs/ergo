@@ -385,3 +385,10 @@ fn a_ref_step_that_names_an_alias_is_written_with_named_by() {
     };
     assert_eq!(name(&path), "m named by k");
 }
+
+#[test]
+fn a_field_called_field_is_named_with_a_dot() {
+    assert_eq!(name(&subject(vec![k("field")])), ".field");
+    assert_eq!(name(&subject(vec![k("field"), k("a")])), ".field.a");
+    assert_eq!(name(&subject(vec![k("x"), k("field")])), "x.field");
+}

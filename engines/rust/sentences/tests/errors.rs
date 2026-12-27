@@ -618,3 +618,20 @@ fn a_syntax_error_displays_as_its_message_and_is_an_error() {
     let boxed: Box<dyn std::error::Error> = Box::new(errors[0].clone());
     assert_eq!(boxed.to_string(), "unclosed quote at column 14");
 }
+
+#[test]
+fn field_alone_is_a_word_of_the_grammar() {
+    for line in [
+        "field is 1",
+        "x is field",
+        "field.a is 1",
+        "field[$params.k] is 1",
+        "count of xs whose field is 1 is 0",
+    ] {
+        assert_eq!(
+            check_failure(line),
+            vec!["\"field\" is a word of the grammar: write \".field\""],
+            "{line}"
+        );
+    }
+}

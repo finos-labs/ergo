@@ -1752,3 +1752,51 @@ fn a_step_after_a_reference_in_brackets_is_written_wrong_but_not_after_a_written
     assert_eq!(problems("xs[1].k is 1"), none());
     assert_eq!(problems("r[\"k\"].x is 1"), none());
 }
+
+const FIELD_NAMED_BY_NOT_YET: &str = "\"field named by\" isn't supported yet here";
+
+#[test]
+fn field_named_by_is_written_wrong_for_now_wherever_it_is_written() {
+    for line in [
+        "field named by $params.f is 1",
+        "field named by k is 1 and x is 2",
+        "x is field named by $params.f",
+        "count of field named by $params.f is 1",
+        "every field named by $params.f is 1",
+        "count of xs whose field named by $params.f is 1 is 0",
+        "count of xs whose v is field named by k is 0",
+        "every field named by $params.f of xs whose ok is true is 1",
+    ] {
+        assert_eq!(problems(line), one(FIELD_NAMED_BY_NOT_YET), "{line}");
+    }
+    for line in [
+        "every field named by $params.f as r",
+        "every xs whose field named by k is 1 as r",
+        "first of xs sorted by field named by k as r",
+        "field named by $params.k as r",
+    ] {
+        assert_eq!(
+            for_problems(&for_line(line), &[]),
+            one(FIELD_NAMED_BY_NOT_YET),
+            "{line}"
+        );
+    }
+    for line in [
+        "field named by $params.f",
+        "xs whose field named by $params.f is 1",
+    ] {
+        assert_eq!(
+            from_problems(&from(line)),
+            one(FIELD_NAMED_BY_NOT_YET),
+            "{line}"
+        );
+    }
+    assert_eq!(
+        when_problems(&parse_when("field named by k becomes 1").unwrap()),
+        one(FIELD_NAMED_BY_NOT_YET)
+    );
+    assert_eq!(
+        example_for_problems(&parse_example_for("every field named by k as x").unwrap()),
+        one(FIELD_NAMED_BY_NOT_YET)
+    );
+}
