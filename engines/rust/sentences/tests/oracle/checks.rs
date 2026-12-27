@@ -15516,6 +15516,12 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "field named by x.k is 1",
+        "field named by x.k is 1",
+        &[],
+        &[],
+    ),
+    (
         "field named by $params.f is 1",
         "field named by $params.f is 1",
         &[],

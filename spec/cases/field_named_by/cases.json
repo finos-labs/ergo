@@ -7589,7 +7589,7 @@
     ]
   },
   {
-    "description": "field named by is written wrong for now in a check, a for line, after sorted by and in a field before of",
+    "description": "field named by is written wrong for now with a plus, in a for line, after sorted by, in a field before of and with a key from a for alias",
     "policy": {
       "ergo_spec": "{{spec}}",
       "subjects": {
@@ -7611,7 +7611,11 @@
               "for": "first of xs sorted by field named by $params.f as y",
               "assert": "y.n is 1"
             },
-            "d": "count of field named by $params.f of xs is 1"
+            "d": "count of field named by $params.f of xs is 1",
+            "e": {
+              "for": "every xs as x",
+              "assert": "field named by x.k is 1"
+            }
           }
         }
       }
@@ -7651,7 +7655,7 @@
               {
                 "locations": [],
                 "name": "count(checks)",
-                "value": 4
+                "value": 5
               },
               {
                 "locations": [],
@@ -7685,9 +7689,16 @@
                 "value": [
                   "\"field named by\" isn't supported yet here"
                 ]
+              },
+              {
+                "locations": [],
+                "name": "checks.e",
+                "value": [
+                  "\"field named by\" isn't supported yet here"
+                ]
               }
             ],
-            "message": "checks.a: \"field named by\" isn't supported yet here; checks.b: for: \"field named by\" isn't supported yet here; checks.c: for: \"field named by\" isn't supported yet here; checks.d: \"field named by\" isn't supported yet here",
+            "message": "checks.a: \"field named by\" isn't supported yet here; checks.b: for: \"field named by\" isn't supported yet here; checks.c: for: \"field named by\" isn't supported yet here; checks.d: \"field named by\" isn't supported yet here; checks.e: \"field named by\" isn't supported yet here",
             "passed": false,
             "requirement": "r",
             "subject": {

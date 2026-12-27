@@ -444,7 +444,7 @@ Follows from:
 - [subjects.chain.parent](semantics.md#requirements): a parent's name after `named by` reads the parent.
 - [sentence.path.part](#paths), [parts.swap](semantics.md#parts): a part's alias reads the path it stands for.
 
-**[sentence.path.field]** `field named by <key>` at the start of a path MUST read the field whose name the key holds, of what a bare first key reads in the same place: the subject at the top of an assertion and the item on either side of a `whose`. The key is read as the key of any `named by` is, so it is everything written after `named by`. Only the start of a path reads it so: after a name, `field` is a key, so `r.field named by k` reads the key that `k` holds in `r.field`, and a field called `field` at the start is written `.field`. For now, `field named by` MUST make the line written wrong, with `"field named by" isn't supported yet here`, wherever it is written: in a check, in a `for` line, in a `from` line, in a part, after `sorted by`, in an `identified_by`, in a field written before `of`, and in an example's `when` and `for` lines.
+**[sentence.path.field]** `field named by <key>` at the start of a path MUST read the field whose name the key holds, of what a bare first key reads in the same place: the subject at the top of an assertion and the item on either side of a `whose`. The key is read as the key of any `named by` is, so it is everything written after `named by`. Only the start of a path reads it so: after a name, `field` is a key, so `r.field named by k` reads the key `k` holds in `r.field`, and a field called `field` at the start is written `.field`. For now, it reads only on the subject at the top of an assertion that starts with a path, in a check, an `and` assertion, an `any_of` option or under a `for` line: as that path, or as the one path its phrase compares with or reads a list from, with no position in front, and its key reads no `for` alias. Elsewhere it MUST make the line written wrong, with `"field named by" isn't supported yet here`: after `count of`, `sum of`, `every`, `some` or a position, beside `plus` or `followed by`, in a time elapsed, in a `whose`, a `for` line, a `from` line, a part or an `identified_by`, after `sorted by`, before `of`, and in an example's `when` and `for` lines.
 
 Follows from:
 
@@ -1877,7 +1877,7 @@ Follows from:
 
 <!-- end examples -->
 
-**[name.ref_step]** A ref step that ends a name MUST be written ` named by ` and its key, like `obj named by $params.a.b`, and no step follows it. A ref step that starts the name MUST be written in brackets, like `k[$params.a.b]`. This MUST hold in a row's `inputs` and in `$refs`, and SHOULD in an input of an entry under `failures` and in an `expression`.
+**[name.ref_step]** A ref step that ends a name MUST be written ` named by ` and its key, like `obj named by $params.a.b`, and no step follows it. A ref step that starts the name, which only [sentence.path.field](#paths) writes, MUST be written `field named by` and its key, like `field named by $params.a.b`, and one that another step follows MUST be written in brackets, like `k[$params.a.b]`. This MUST hold in a row's `inputs` and in `$refs`, and SHOULD in an input of an entry under `failures` and in an `expression`.
 
 Follows from:
 
