@@ -352,6 +352,10 @@ fn key_path_text(key: &Path, lift: bool, brackets: bool) -> String {
             out.push_str(name)
         }
         Start::That => out.push_str("that"),
+        Start::FieldNamedBy(inner) => {
+            out.push_str("field named by ");
+            out.push_str(&key_path_text(inner, lift, brackets));
+        }
     }
     for step in steps {
         out.push_str(&step_text_with(step, lift, brackets));
@@ -384,6 +388,10 @@ pub(crate) fn path_with_brackets(path: &Path) -> String {
             }
             out.push_str(&key_text(key));
         }
+        Start::FieldNamedBy(key) => {
+            out.push_str("field named by ");
+            out.push_str(&key_as_written(key));
+        }
     }
     for step in &path.steps {
         out.push_str(&step_text_with(step, false, true));
@@ -411,7 +419,7 @@ fn step_text_with(step: &Step, lift: bool, brackets: bool) -> String {
         Step::Key(key) | Step::BracketKey(key) => format!(".{}", key_text(key)),
         Step::Brackets(key) if brackets => format!("[{}]", key_path_text(key, lift, brackets)),
         Step::NamedBy(key) | Step::Brackets(key) => {
-            format!(" named by {}", key_path_text(key, lift, brackets))
+            format!(" named by {}", key_path_text(key, lift, true))
         }
         Step::Index(number) => format!("[{number}]"),
     }
@@ -449,6 +457,10 @@ fn path_text_with(path: &Path, side: Side, aliases: &[&str], own: bool, lift: bo
                 out.push('.');
             }
             out.push_str(&key_text(key));
+        }
+        Start::FieldNamedBy(key) => {
+            out.push_str("field named by ");
+            out.push_str(&key_path_text(key, true, true));
         }
     }
     for step in steps {

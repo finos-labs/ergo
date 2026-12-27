@@ -3199,3 +3199,31 @@ fn a_from_lines_keys_are_its_refs_and_the_keys_it_reads_from_an_ancestor() {
     };
     assert_eq!(super::source_keys(&path), [from_params]);
 }
+
+#[test]
+fn the_read_of_a_from_line_is_named_with_the_dot_of_a_first_key_that_is_a_word() {
+    use crate::path::{Path, Start, Step};
+    let key = |k: &str| Step::Key(k.to_string());
+    let input = |steps| Path {
+        start: Start::Input,
+        steps,
+    };
+    let params = Path {
+        start: Start::Params,
+        steps: vec![key("f")],
+    };
+    assert_eq!(super::root_read_name(&input(vec![key("empty")])), ".empty");
+    assert_eq!(super::root_read_name(&input(vec![key("field")])), ".field");
+    assert_eq!(
+        super::root_read_name(&input(vec![key("field"), Step::Ref(Box::new(params))])),
+        ".field named by $params.f"
+    );
+    assert_eq!(
+        super::root_read_name(&input(vec![key("empty"), Step::Index(0)])),
+        "item 1 of .empty"
+    );
+    assert_eq!(
+        super::root_read_name(&input(vec![key("prs"), key("empty")])),
+        "prs.empty"
+    );
+}

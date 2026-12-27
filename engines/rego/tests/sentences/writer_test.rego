@@ -16,6 +16,12 @@ test_an_id_is_a_path_inside_each_subject_so_it_cannot_start_at_the_input_or_the_
 	ergo._s_id_read("meta.id") == {"path": ["meta", "id"]}
 }
 
+test_an_id_that_holds_field_named_by_is_not_supported_yet if {
+	every text in ["field named by $params.f", "field named by k", "field named by k.z", "every field named by $params.f", "field named by $params.f whose x is 1"] {
+		ergo._s_id_read(text) == {"problems": [`"field named by" isn't supported yet here`]}
+	}
+}
+
 test_its_location_its_position_and_its_value_are_forms_and_quoted_they_are_paths if {
 	ergo._s_id_read("its location") == {"form": "location"}
 	ergo._s_id_read("its position") == {"form": "position"}

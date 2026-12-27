@@ -620,3 +620,15 @@ fn a_reference_in_brackets_takes_a_key_of_more_than_one_name() {
     );
     assert_eq!(printed_check("m[cfg.k.v] is 1"), "m named by cfg.k.v is 1");
 }
+
+#[test]
+fn field_named_by_prints_as_written() {
+    for line in [
+        "field named by $params.f is 1",
+        "field named by k.v is 1",
+        "count of xs whose field named by item 2 of $params.k is 1 is 0",
+        ".field named by k is 1",
+    ] {
+        assert_eq!(printed_check(line), line);
+    }
+}

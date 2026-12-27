@@ -153,7 +153,7 @@ The grammar in [`sentences.abnf`](sentences.abnf) had to pick where the prose le
 - A position has both spellings: `item 3 of items`, `first of items` and `last of items` count from 1, and `items[2]` from 0. The word form takes the whole rest of the path after `of`, so a field of the picked item needs the brackets, `commits[2].sha`, and the report prints brackets only then. `first`, `item` and `last` join the grammar words.
 - `is a list` and `is an object` take either article, and the report prints `an` before `object` and `a` before the rest.
 - Spaces: any run of spaces between two words reads as one, and a comma between values can have any number of spaces after it. The report prints one space and `, `.
-- The made-up corpus line `count of x whose field is "v" equals a plus b` became `equals y plus z`, because `a` is a grammar word.
+- The made-up corpus line `count of x whose field is "v" equals a plus b` became `equals y plus z`, because `a` is a grammar word, and `whose field` became `whose .field` when `field` joined the grammar words.
 - `count of x whose n is m plus k is t` is no longer written wrong. It reads one way, with `m plus k` as the condition's right side. The prose had forbidden it because a tokenizer without a grammar found three readings.
 - A quoted string on the right side is a value, never a key, and that's in the grammar itself as `right-path`, not only in the prose. A field whose key needs quotes is written `."$schema"` on the right, as the prose already said.
 

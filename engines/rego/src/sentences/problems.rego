@@ -220,11 +220,15 @@ _s_text_names(text) := {concat("", ["unknown name ", m[1]]) |
 
 else := set()
 
-_s_base_problems(parsed) := (((((((((((((((((({concat("", [`"`, node.bare_word, `" is a word of the grammar: write ".`, node.bare_word, `"`]) |
+_s_base_problems(parsed) := ((((((((((((((((((({concat("", [`"`, node.bare_word, `" is a word of the grammar: write ".`, node.bare_word, `"`]) |
 	some node in nodes
 	is_object(node)
 	"bare_word" in object.keys(node)
-} | {"\"distinct\" can't go with \"every member of\"" |
+} | {`"field named by" isn't supported yet here` |
+	some node in nodes
+	is_object(node)
+	object.get(node, "field_named_by", false) == true
+}) | {"\"distinct\" can't go with \"every member of\"" |
 	some node in nodes
 	is_object(node)
 	object.get(node, "member", false) == true

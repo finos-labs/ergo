@@ -136,6 +136,24 @@ fn a_path_in_identified_by_that_does_not_parse_is_listed_under_identified_by() {
 }
 
 #[test]
+fn an_identified_by_that_holds_field_named_by_is_not_supported_yet() {
+    for written in [
+        "field named by $params.f",
+        "field named by k",
+        "field named by k.z",
+        "every field named by $params.f",
+        "field named by $params.f whose x is 1",
+    ] {
+        let (_, r) = reading(json!({"d": {"from": "ds", "identified_by": written}}));
+        assert_eq!(
+            texts(&r, "d", "subjects.d.identified_by"),
+            ["\"field named by\" isn't supported yet here"],
+            "{written}"
+        );
+    }
+}
+
+#[test]
 fn its_location_its_position_and_its_value_are_forms_of_identified_by_with_no_problem() {
     for (written, shown) in [
         ("its location", "its location"),

@@ -232,3 +232,10 @@ test_a_min_subjects_row_lists_a_from_lines_key_from_a_parents_name_that_cant_be_
 	ergo._ms_parent_key_reads({"a": {"b": 3}}, req) == [{"name": "pr.a.b", "value": 3, "locations": ["/prs/0/a/b"], "outcome": "unusable"}] with data.ergo_parent as {"pr": {"a": {"b": 3}}} with ergo._from_of as parent_key_from with ergo._doc_at as "/prs/0"
 	ergo._ms_parent_key_reads({"a": {"b": "x"}}, req) == [] with data.ergo_parent as {"pr": {"a": {"b": "x"}}} with ergo._from_of as parent_key_from with ergo._doc_at as "/prs/0"
 }
+
+test_a_childs_read_of_a_word_field_is_named_after_its_parent_with_one_dot if {
+	chains := {"chains": {"kid": "parent"}}
+	ergo._ms_rooted({"subject": "kid"}, ".field", ["field"]) == "parent.field" with data.ergo_subject_sentences as chains
+	ergo._ms_rooted({"subject": "kid"}, ".empty.y", ["empty", "y"]) == "parent.empty.y" with data.ergo_subject_sentences as chains
+	ergo._ms_rooted({"subject": "kid"}, "item 2 of .of", ["of", 1]) == "item 2 of parent.of" with data.ergo_subject_sentences as chains
+}

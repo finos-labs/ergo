@@ -303,7 +303,9 @@ impl<'a> Env<'a> {
                 },
                 Vec::new(),
             ),
-            Start::That | Start::Unknown(_) => return Err("the path can't be read".to_string()),
+            Start::That | Start::Unknown(_) | Start::FieldNamedBy(_) => {
+                return Err("the path can't be read".to_string());
+            }
         };
         for step in &path.steps {
             segs.push(match step {

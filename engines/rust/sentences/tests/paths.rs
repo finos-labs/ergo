@@ -420,6 +420,7 @@ fn grammar_words_are_not_bare_first_keys() {
         "equal",
         "every",
         "false",
+        "field",
         "first",
         "hours",
         "in",
@@ -718,4 +719,38 @@ fn the_right_side_of_each_of_is_a_right_path() {
     assert!(parse_from("x named by each of .\"a b\"").is_ok());
     assert!(parse_from("x named by each of empty").is_err());
     assert!(parse_from("x named by each of .empty").is_ok());
+}
+
+#[test]
+fn field_named_by_a_key_starts_a_path_with_a_lookup_and_the_key_is_everything_after_it() {
+    assert_eq!(
+        path("field named by $params.f.g"),
+        Path {
+            position: None,
+            start: Start::FieldNamedBy(Box::new(rooted(Start::Params, &["f", "g"]))),
+            steps: vec![],
+            places: Default::default()
+        }
+    );
+    assert_eq!(
+        path("first of field named by k"),
+        Path {
+            position: Some(Position::First),
+            start: Start::FieldNamedBy(Box::new(key("k"))),
+            steps: vec![],
+            places: Default::default()
+        }
+    );
+}
+
+#[test]
+fn a_field_called_field_is_written_with_a_dot_and_after_a_name_it_is_a_key() {
+    assert_eq!(
+        path(".field named by k"),
+        with_steps(dotted("field"), vec![named_by(key("k"))])
+    );
+    assert_eq!(
+        path("x.field named by k"),
+        with_steps(key("x"), vec![dot("field"), named_by(key("k"))])
+    );
 }
