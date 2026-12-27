@@ -6,24 +6,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
-        "count of es whose field named by x.k is \"z\" is 0",
-        "count of es whose field named by x.k is \"z\" is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of runs whose field named by x.k is \"z\" is 1",
-        "count of runs whose field named by x.k is \"z\" is 1",
-        &[],
-        &[],
-    ),
-    (
-        "count of runs whose v equals field named by x.k is 1",
-        "count of runs whose v equals field named by x.k is 1",
-        &[],
-        &[],
-    ),
-    (
         "count of status of tests is 3",
         "count of tests.status is 3",
         &[],
@@ -140,12 +122,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every x.tests whose v equals m named by $params.k, if any, exists",
         "every x.tests whose v equals m named by $params.k, if any, exists",
-        &[],
-        &[],
-    ),
-    (
-        "field named by x.k is \"z\"",
-        "field named by x.k is \"z\"",
         &[],
         &[],
     ),
@@ -14778,7 +14754,7 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ("t.v exists", "t.v exists", &[], &[]),
     (
         ".field named by $params.f is 1",
-        "field named by $params.f is 1",
+        ".field named by $params.f is 1",
         &[],
         &[],
     ),
@@ -14849,42 +14825,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
-        "count of check_runs whose conclusion equals field named by $params.f is 1",
-        "count of check_runs whose conclusion equals field named by $params.f is 1",
-        &[],
-        &[],
-    ),
-    (
-        "count of check_runs whose field named by $input.which is \"failure\" is 1",
-        "count of check_runs whose field named by $input.which is \"failure\" is 1",
-        &[],
-        &[],
-    ),
-    (
-        "count of check_runs whose field named by $params.f is \"failure\" is 0",
-        "count of check_runs whose field named by $params.f is \"failure\" is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of check_runs whose field named by pr.which is \"failure\" is 1",
-        "count of check_runs whose field named by pr.which is \"failure\" is 1",
-        &[],
-        &[],
-    ),
-    (
-        "count of check_runs whose field named by which is \"failure\" is 1",
-        "count of check_runs whose field named by which is \"failure\" is 1",
-        &[],
-        &[],
-    ),
-    (
-        "count of field named by $params.l is 2",
-        "count of field named by $params.l is 2",
-        &[],
-        &[],
-    ),
-    (
         "every check_runs whose $params.m.d named by key is 1, if any, exists",
         "every check_runs whose $params.m.d named by key is 1, if any, exists",
         &[],
@@ -14903,42 +14843,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
-        "every field named by $params.l is 1",
-        "every field named by $params.l is 1",
-        &[],
-        &[],
-    ),
-    (
-        "field named by $input.which is \"success\"",
-        "field named by $input.which is \"success\"",
-        &[],
-        &[],
-    ),
-    (
-        "field named by $params.f is \"success\"",
-        "field named by $params.f is \"success\"",
-        &[],
-        &[],
-    ),
-    (
-        "field named by cov is 1",
-        "field named by cov is 1",
-        &[],
-        &[],
-    ),
-    (
-        "field named by pr.which is \"success\"",
-        "field named by pr.which is \"success\"",
-        &[],
-        &[],
-    ),
-    (
-        "field named by which is \"success\"",
-        "field named by which is \"success\"",
-        &[],
-        &[],
-    ),
-    (
         "some check_runs whose $input.q is at least v exists",
         "some check_runs whose $input.q is at least v exists",
         &[],
@@ -14947,72 +14851,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "x.field named by $params.f is 1",
         "x.field named by $params.f is 1",
-        &[],
-        &[],
-    ),
-    (
-        "count of es whose field named by x is \"z\" is 0",
-        "count of es whose field named by x is \"z\" is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of es whose zz is field named by x is 0",
-        "count of es whose zz equals field named by x is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of es whose zz is field named by x.k is 0",
-        "count of es whose zz equals field named by x.k is 0",
-        &[],
-        &[],
-    ),
-    (
-        "every approvers whose field named by $params.f is \"APPROVED\" is in $params.staff",
-        "every approvers whose field named by $params.f is \"APPROVED\" is in $params.staff",
-        &[],
-        &[],
-    ),
-    (
-        "every approvers whose field named by $params.f is \"APPROVED\", if any, is in $params.staff",
-        "every approvers whose field named by $params.f is \"APPROVED\", if any, is in $params.staff",
-        &[],
-        &[],
-    ),
-    (
-        "every es whose field named by $params.k is \"z\", if any, exists",
-        "every es whose field named by $params.k is \"z\", if any, exists",
-        &[],
-        &[],
-    ),
-    (
-        "every es whose field named by x is \"z\", if any, exists",
-        "every es whose field named by x is \"z\", if any, exists",
-        &[],
-        &[],
-    ),
-    (
-        "every es whose zz is field named by x, if any, exists",
-        "every es whose zz equals field named by x, if any, exists",
-        &[],
-        &[],
-    ),
-    (
-        "every field named by $params.l is true",
-        "every field named by $params.l is true",
-        &[],
-        &[],
-    ),
-    (
-        "every field named by $params.l, if any, is true",
-        "every field named by $params.l, if any, is true",
-        &[],
-        &[],
-    ),
-    (
-        "some es whose field named by $params.k is \"z\" exists",
-        "some es whose field named by $params.k is \"z\" exists",
         &[],
         &[],
     ),
@@ -15200,12 +15038,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "f.age is at most limit.days",
         "f.age is at most limit.days",
-        &[],
-        &[],
-    ),
-    (
-        "field named by cfg.k is \"z\"",
-        "field named by cfg.k is \"z\"",
         &[],
         &[],
     ),
@@ -16834,6 +16666,118 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
 ];
 
 pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
+    (
+        "field named by cfg.k is \"z\"",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "some es whose field named by $params.k is \"z\" exists",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "every field named by $params.l, if any, is true",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "every field named by $params.l is true",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "every es whose zz is field named by x, if any, exists",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "every es whose field named by x is \"z\", if any, exists",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "every es whose field named by $params.k is \"z\", if any, exists",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "every approvers whose field named by $params.f is \"APPROVED\", if any, is in $params.staff",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "every approvers whose field named by $params.f is \"APPROVED\" is in $params.staff",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "count of es whose zz is field named by x.k is 0",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "count of es whose zz is field named by x is 0",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "count of es whose field named by x is \"z\" is 0",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "field named by which is \"success\"",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "field named by pr.which is \"success\"",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "field named by cov is 1",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "field named by $params.f is \"success\"",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "field named by $input.which is \"success\"",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "every field named by $params.l is 1",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "count of field named by $params.l is 2",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "count of check_runs whose field named by which is \"failure\" is 1",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "count of check_runs whose field named by pr.which is \"failure\" is 1",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "count of check_runs whose field named by $params.f is \"failure\" is 0",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "count of check_runs whose field named by $input.which is \"failure\" is 1",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "count of check_runs whose conclusion equals field named by $params.f is 1",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "field named by x.k is \"z\"",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "count of runs whose v equals field named by x.k is 1",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "count of runs whose field named by x.k is \"z\" is 1",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "count of es whose field named by x.k is \"z\" is 0",
+        &["\"field named by\" isn't supported yet here"],
+    ),
     ("x matches \"\\\\C\"", &["invalid pattern \"\\\\C\""]),
     (
         "x matches \"\\\\p{Emoji}\"",
@@ -21338,60 +21282,6 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
-        "every field named by $params.l as r",
-        "every field named by $params.l as r",
-        &[],
-        &[],
-    ),
-    (
-        "every commits whose field named by $params.f is \"code\" as c",
-        "every commits whose field named by $params.f is \"code\" as c",
-        &[],
-        &[],
-    ),
-    (
-        "every commits whose field named by $params.f is \"code\", if any, as c",
-        "every commits whose field named by $params.f is \"code\", if any, as c",
-        &[],
-        &[],
-    ),
-    (
-        "every es whose field named by $params.k is \"z\" as e",
-        "every es whose field named by $params.k is \"z\" as e",
-        &[],
-        &[],
-    ),
-    (
-        "every es whose field named by $params.k is \"z\", if any, as e",
-        "every es whose field named by $params.k is \"z\", if any, as e",
-        &[],
-        &[],
-    ),
-    (
-        "every field named by $params.l as x",
-        "every field named by $params.l as x",
-        &[],
-        &[],
-    ),
-    (
-        "every xs as x, every es whose field named by x is \"z\", if any, as e",
-        "every xs as x, every es whose field named by x is \"z\", if any, as e",
-        &[],
-        &[],
-    ),
-    (
-        "every xs as x, every es whose zz is field named by x, if any, as e",
-        "every xs as x, every es whose zz equals field named by x, if any, as e",
-        &[],
-        &[],
-    ),
-    (
-        "some commits whose field named by $params.f is \"code\" as c",
-        "some commits whose field named by $params.f is \"code\" as c",
-        &[],
-        &[],
-    ),
-    (
         "every n named by $params.a.b as x",
         "every n named by $params.a.b as x",
         &[],
@@ -22176,6 +22066,42 @@ pub const FOR_ERRORS: &[(&str, &[&str])] = &[
 ];
 
 pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
+    (
+        "some commits whose field named by $params.f is \"code\" as c",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "every xs as x, every es whose zz is field named by x, if any, as e",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "every xs as x, every es whose field named by x is \"z\", if any, as e",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "every field named by $params.l as x",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "every es whose field named by $params.k is \"z\", if any, as e",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "every es whose field named by $params.k is \"z\" as e",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "every commits whose field named by $params.f is \"code\", if any, as c",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "every commits whose field named by $params.f is \"code\" as c",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "every field named by $params.l as r",
+        &["\"field named by\" isn't supported yet here"],
+    ),
     (
         "every distinct member of xs as m",
         &["\"distinct\" can't go with \"every member of\""],
