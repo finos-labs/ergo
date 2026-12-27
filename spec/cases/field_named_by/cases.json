@@ -9052,5 +9052,166 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a field named by a parent's key under a for line lists the field it reads among the row's inputs, as it does with no for line and as a named by on a field does",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}, "test": {"from": "every pr.tests", "identified_by": "id"}}, "requirements": {"r": {"subject": "test", "checks": {"f": {"for": "every xs as x", "assert": "field named by pr.k is \"z\""}, "w": {"for": "every xs as x", "assert": "w named by pr.k is \"z\""}}}}},
+    "cases": [
+      {
+        "description": "fails as value and lists the field the key names and the parent's key",
+        "rules": ["for.inputs", "sentence.path.field"],
+        "input": {"prs": [{"id": "p1", "k": "t", "tests": [{"id": "t1", "t": "y", "w": {"t": "y"}, "xs": [{"v": 1}]}]}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "f",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/tests/0/t"
+                    ],
+                    "name": "field named by pr.k",
+                    "outcome": "usable",
+                    "value": "y"
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/k"
+                    ],
+                    "name": "pr.k",
+                    "outcome": "usable",
+                    "value": "t"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/f/assert"
+                ],
+                "message": "field named by pr.k is \"y\", and pr.k is \"t\"",
+                "name": "field named by pr.k is \"z\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/tests/0/t"
+                ],
+                "name": "field named by pr.k",
+                "outcome": "usable",
+                "value": "y"
+              },
+              {
+                "locations": [
+                  "/prs/0/k"
+                ],
+                "name": "pr.k",
+                "outcome": "usable",
+                "value": "t"
+              },
+              {
+                "locations": [
+                  "/prs/0/tests/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "v": 1
+                  }
+                ]
+              }
+            ],
+            "message": "field named by pr.k is \"y\", and pr.k is \"t\"",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "in": {
+                "pr": "p1"
+              },
+              "type": "test"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "w",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/tests/0/w/t"
+                    ],
+                    "name": "w named by pr.k",
+                    "outcome": "usable",
+                    "value": "y"
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/k"
+                    ],
+                    "name": "pr.k",
+                    "outcome": "usable",
+                    "value": "t"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/w/assert"
+                ],
+                "message": "w named by pr.k is \"y\", and pr.k is \"t\"",
+                "name": "w named by pr.k is \"z\""
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/k"
+                ],
+                "name": "pr.k",
+                "outcome": "usable",
+                "value": "t"
+              },
+              {
+                "locations": [
+                  "/prs/0/tests/0/w/t"
+                ],
+                "name": "w named by pr.k",
+                "outcome": "usable",
+                "value": "y"
+              },
+              {
+                "locations": [
+                  "/prs/0/tests/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "v": 1
+                  }
+                ]
+              }
+            ],
+            "message": "w named by pr.k is \"y\", and pr.k is \"t\"",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t1",
+              "in": {
+                "pr": "p1"
+              },
+              "type": "test"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
