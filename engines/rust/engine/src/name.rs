@@ -102,6 +102,21 @@ pub fn name(path: &Path) -> String {
     render(path, None)
 }
 
+/// The name of the list `field named by` reads at the start of `path`, as
+/// written, like `field named by $params.l`, or `None` when the path doesn't
+/// start that way on the subject.
+pub fn field_lookup_name(path: &Path) -> Option<String> {
+    let first = path.steps.first()?;
+    let on_subject = path.start == Start::Subject
+        || (crate::path::is_root(&path.start) && !crate::path::is_root_own(&path.start));
+    (on_subject && matches!(first, Step::Ref(_) | Step::Field(_))).then(|| {
+        name(&Path {
+            start: path.start.clone(),
+            steps: vec![first.clone()],
+        })
+    })
+}
+
 pub fn marked_name(path: &Path, marks: &BTreeSet<usize>) -> String {
     render(path, Some(marks))
 }

@@ -605,10 +605,11 @@ impl Scope {
             s::Start::FieldNamedBy(key)
                 if !self.item && !self.from_line && !self.reads_a_for_alias(key) =>
             {
-                (
-                    self.field_root(Start::Subject, false),
-                    vec![self.key_step(key)?],
-                )
+                (self.field_root(Start::Subject, false), {
+                    let mut lookup = vec![self.key_step(key)?];
+                    lookup.extend(steps);
+                    lookup
+                })
             }
             s::Start::FieldNamedBy(_) => return Err(vec![s::FIELD_NAMED_BY_NOT_YET.to_string()]),
         };

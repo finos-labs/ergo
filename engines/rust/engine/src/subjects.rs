@@ -2947,8 +2947,12 @@ fn walk_base(walk: &ops::walk::Walk, ctx: &Ctx, said: &mut Vec<Clause>) -> Vec<F
 }
 
 fn push_params_refs(check: &Check, ctx: &Ctx, inputs: &[Value], keys: &mut Vec<Value>) {
+    let walked = match check {
+        Check::Walk(walk) => path::step_refs(&walk.path),
+        _ => Vec::new(),
+    };
     for reference in check.refs() {
-        if reference.start != Start::Params {
+        if reference.start != Start::Params || walked.contains(&reference) {
             continue;
         }
         let name = crate::name::name(&reference);

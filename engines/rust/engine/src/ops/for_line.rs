@@ -5166,8 +5166,15 @@ fn with_read_keys(path: &Path, ctx: &Ctx) -> Path {
     }
 }
 
+fn root_name(written: &Path, read: &Path) -> String {
+    crate::name::field_lookup_name(written)
+        .filter(|_| read.steps.len() == 1)
+        .unwrap_or_else(|| crate::name::name(read))
+}
+
 fn counted_root_fault(root: &Path, ctx: &Ctx) -> Option<(Cause, String)> {
     let members = matches!(root.steps.last(), Some(Step::Members));
+    let written = root;
     let root = &with_read_keys(root, ctx);
     if !path::is_root(&root.start) {
         let read = path::read(root, ctx);
@@ -5177,7 +5184,7 @@ fn counted_root_fault(root: &Path, ctx: &Ctx) -> Option<(Cause, String)> {
         return counted_kind(value, true, members).map(|kind| {
             (
                 Cause::Unusable,
-                super::message::isnt(&crate::name::name(root), value, kind),
+                super::message::isnt(&root_name(written, root), value, kind),
             )
         });
     }
@@ -5192,7 +5199,7 @@ fn counted_root_fault(root: &Path, ctx: &Ctx) -> Option<(Cause, String)> {
         };
         let last = end == ends;
         let read = path::read(&prefix, ctx);
-        let name = crate::name::name(&prefix);
+        let name = root_name(written, &prefix);
         match (read.outcome, read.value) {
             (path::Outcome::Absent, _) => {
                 return Some((Cause::Absent, format!("{name} is missing")));
