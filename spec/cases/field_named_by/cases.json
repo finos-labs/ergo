@@ -494,7 +494,7 @@
     "cases": [
       {
         "description": "passes when the subject's which names a field that holds the value",
-        "rules": ["sentence.path.field", "sentence.path.dynamic", "sentence.path.start"],
+        "rules": ["sentence.path.field", "sentence.path.dynamic", "sentence.path.start", "path.field_step.inputs"],
         "input": {"prs": [{"id": "p1", "which": "conclusion", "conclusion": "success"}]},
         "results": [
           {
@@ -507,6 +507,13 @@
                 ],
                 "name": "field named by which",
                 "value": "success"
+              },
+              {
+                "locations": [
+                  "/prs/0/which"
+                ],
+                "name": "which",
+                "value": "conclusion"
               }
             ],
             "passed": true,
@@ -520,7 +527,7 @@
       },
       {
         "description": "fails as value when the field that which names holds another value",
-        "rules": ["sentence.path.field", "sentence.path.dynamic", "sentence.path.start"],
+        "rules": ["sentence.path.field", "sentence.path.dynamic", "sentence.path.start", "path.field_step.inputs"],
         "input": {"prs": [{"id": "p1", "which": "conclusion", "conclusion": "failure"}]},
         "results": [
           {
@@ -538,13 +545,21 @@
                     "name": "field named by which",
                     "outcome": "usable",
                     "value": "failure"
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/which"
+                    ],
+                    "name": "which",
+                    "outcome": "usable",
+                    "value": "conclusion"
                   }
                 ],
                 "kind": "assertion",
                 "locations": [
                   "$policy:/requirements/r/checks/c"
                 ],
-                "message": "field named by which is \"failure\", and which is \"conclusion\"",
+                "message": "field named by which is \"failure\"",
                 "name": "field named by which is \"success\""
               }
             ],
@@ -556,9 +571,17 @@
                 "name": "field named by which",
                 "outcome": "usable",
                 "value": "failure"
+              },
+              {
+                "locations": [
+                  "/prs/0/which"
+                ],
+                "name": "which",
+                "outcome": "usable",
+                "value": "conclusion"
               }
             ],
-            "message": "field named by which is \"failure\", and which is \"conclusion\"",
+            "message": "field named by which is \"failure\"",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -7579,7 +7602,7 @@
         "r": {
           "subject": "pr",
           "checks": {
-            "a": "field named by $params.f is 1",
+            "a": "field named by $params.f plus 1 is 2",
             "b": {
               "for": "every field named by $params.f as y",
               "assert": "y is 1"
