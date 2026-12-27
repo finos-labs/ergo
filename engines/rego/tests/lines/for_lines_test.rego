@@ -1200,3 +1200,13 @@ test_a_for_lines_read_through_a_parents_key_is_listed_whole_and_one_through_an_a
 	ergo._before_names(twin) == twin with data.ergo_parent as {"pr": {"k": "t"}}
 	ergo._before_names([ergo._root_marker, "w", {"named_by": "x"}]) == [ergo._root_marker, "w"] with data.ergo_parent as {"pr": {"k": "t"}}
 }
+
+test_a_list_that_field_named_by_reads_on_a_for_line_of_two_items_is_named_as_written_when_it_fails if {
+	first := ergo._s_written_check({"for": "every field named by cfg.which as x, every x.ys as y", "assert": "y is 1"})
+	ergo._for_item_name(first, ["nope"]) == "field named by cfg.which" with input as {"ergo/names": {"ergo/subject": {"cfg": {"which": "nope"}}}}
+	ergo._for_item_name(first, [""]) == "field named by cfg.which" with input as {"ergo/names": {"ergo/subject": {"cfg": {"which": ""}}}}
+	second := ergo._s_written_check({"for": "every ks as k, every field named by $params.which as x", "assert": "x is 1"})
+	ergo._for_item_name(second, ["nope"]) == "field named by $params.which" with input as {"ergo/names": {"ergo/subject": {}}} with data.ergo_params as {"which": "nope"}
+	ergo._for_item_name(second, ["ks"]) == "ks" with input as {"ergo/names": {"ergo/subject": {}}} with data.ergo_params as {"which": "nope"}
+	ergo._for_item_name(second, ["nope", 0]) == "item 1 of nope" with input as {"ergo/names": {"ergo/subject": {}}} with data.ergo_params as {"which": "nope"}
+}
