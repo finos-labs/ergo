@@ -2481,13 +2481,13 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "named by pr: pr is the whole subject, so it can't name a key"
+                  "\"named by cov\" reads a part, which isn't supported yet"
                 ]
               }
             ],
-            "message": "checks.c: named by pr: pr is the whole subject, so it can't name a key",
+            "message": "checks.c: \"named by cov\" reads a part, which isn't supported yet",
             "passed": false,
-            "requirement": "whole",
+            "requirement": "part",
             "subject": {
               "id": null,
               "type": "pr"
@@ -2511,13 +2511,13 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "\"named by cov\" reads a part, which isn't supported yet"
+                  "named by pr: pr is the whole subject, so it can't name a key"
                 ]
               }
             ],
-            "message": "checks.c: \"named by cov\" reads a part, which isn't supported yet",
+            "message": "checks.c: named by pr: pr is the whole subject, so it can't name a key",
             "passed": false,
-            "requirement": "part",
+            "requirement": "whole",
             "subject": {
               "id": null,
               "type": "pr"
