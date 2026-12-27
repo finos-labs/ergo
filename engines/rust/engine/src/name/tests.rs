@@ -412,3 +412,16 @@ fn a_name_without_its_root_keeps_the_dot_of_a_first_key_that_is_a_word() {
     assert_eq!(without_root("$input.\"of\"", "$input"), "\"of\"");
     assert_eq!(without_root("$params.field", "$input"), "$params.field");
 }
+
+#[test]
+fn a_path_that_starts_with_a_lookup_is_named_field_named_by_its_key() {
+    let by_param = subject(vec![Step::Ref(Box::new(params(vec![k("f")])))]);
+    assert_eq!(name(&by_param), "field named by $params.f");
+    let by_own = subject(vec![Step::Field(Box::new(subject(vec![k("cfg"), k("k")])))]);
+    assert_eq!(name(&by_own), "field named by cfg.k");
+    let by_position = subject(vec![Step::Ref(Box::new(params(vec![
+        k("ks"),
+        Step::Index(1),
+    ])))]);
+    assert_eq!(name(&by_position), "field named by item 2 of $params.ks");
+}

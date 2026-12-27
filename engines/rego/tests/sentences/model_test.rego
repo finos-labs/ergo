@@ -207,3 +207,11 @@ test_a_plus_or_a_sum_of_in_the_whose_or_the_that_of_a_count_or_a_sum_is_not_refu
 		ergo._s_unsupported(ergo._sentence(sentence)) == set()
 	}
 }
+
+test_field_named_by_reads_the_subject_through_its_key_as_the_first_step if {
+	ergo._s_written_check("field named by $params.f is 1").path == [{"ref": ["$$params", "f"]}]
+	ergo._s_written_check("field named by $input.f is 1").path == [{"ref": ["$$input", "f"]}]
+	ergo._s_written_check("field named by which is 1").path == [{"named_by_field": "which"}]
+	ergo._s_written_check("field named by cfg.k is 1").path == [{"named_by_field": "cfg", "steps": ["k"]}]
+	ergo._s_written_check("x is field named by $params.f").right == [{"ref": ["$$params", "f"]}]
+}

@@ -1822,11 +1822,43 @@ fn a_field_before_of_goes_into_the_key_of_field_named_by_as_into_any_key() {
 }
 
 #[test]
-fn field_named_by_is_written_wrong_for_now_wherever_it_is_written() {
+fn field_named_by_reads_on_the_left_and_the_right_of_an_assertion_on_the_subject() {
     for line in [
         "field named by $params.f is 1",
+        "field named by $input.f is 1",
         "field named by k is 1 and x is 2",
+        "x is 2 and field named by cfg.k exists",
+        "field named by $params.ks[0] is 1",
+        "field named by item 2 of $params.ks is 1",
         "x is field named by $params.f",
+        "x is in field named by $params.f",
+        "x is at least field named by k",
+        "field named by $params.f is \"a\" ignoring case",
+    ] {
+        assert_eq!(problems(line), none(), "{line}");
+    }
+}
+
+#[test]
+fn field_named_by_stays_written_wrong_where_it_is_picked_added_joined_or_timed() {
+    for line in [
+        "first of field named by $params.f is 1",
+        "item 2 of field named by $params.f is 1",
+        "x is first of field named by $params.f",
+        "field named by $params.f plus 1 is 2",
+        "x is y plus field named by $params.f",
+        "x is field named by $params.f followed by \"a\"",
+        "hours elapsed from field named by $params.f to y is 1",
+        "count of xs is field named by k",
+        "every xs is field named by k",
+    ] {
+        assert_eq!(problems(line), one(FIELD_NAMED_BY_NOT_YET), "{line}");
+    }
+}
+
+#[test]
+fn field_named_by_is_written_wrong_for_now_wherever_it_is_written() {
+    for line in [
         "count of field named by $params.f is 1",
         "every field named by $params.f is 1",
         "count of xs whose field named by $params.f is 1 is 0",

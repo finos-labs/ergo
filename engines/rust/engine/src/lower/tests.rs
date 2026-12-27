@@ -1082,3 +1082,51 @@ fn the_subjects_name_with_keys_outside_a_relative_clause_and_a_from_line_is_the_
         );
     }
 }
+
+#[test]
+fn field_named_by_params_reads_the_subject_through_one_ref_step() {
+    let p = lowered(&Scope::new(), "field named by $params.f");
+    assert_eq!(p.start, Start::Subject);
+    assert_eq!(
+        p.steps,
+        [Step::Ref(Box::new(path::Path {
+            start: Start::Params,
+            steps: vec![key("f")],
+        }))]
+    );
+}
+
+#[test]
+fn field_named_by_a_bare_key_reads_the_subjects_own_field_as_the_key() {
+    let p = lowered(&Scope::new(), "field named by cfg.k");
+    assert_eq!(p.start, Start::Subject);
+    assert_eq!(
+        p.steps,
+        [Step::Field(Box::new(path::Path {
+            start: Start::Subject,
+            steps: vec![key("cfg"), key("k")],
+        }))]
+    );
+}
+
+#[test]
+fn field_named_by_a_part_or_a_parent_with_keys_reads_the_subject_through_that_key() {
+    let by_part = lowered(&scope(), "field named by cov.k");
+    assert_eq!(by_part.start, Start::Subject);
+    let [Step::Field(key_path)] = by_part.steps.as_slice() else {
+        panic!("not one field step: {by_part:?}");
+    };
+    let Start::Part(found) = &key_path.start else {
+        panic!("the key doesn't start at the part");
+    };
+    assert_eq!(found.name, "cov");
+    assert_eq!(key_path.steps, [key("k")]);
+    let by_parent = lowered(&scope(), "field named by artifact.k");
+    assert_eq!(
+        by_parent.steps,
+        [Step::Field(Box::new(path::Path {
+            start: Start::Alias("artifact".to_string()),
+            steps: vec![key("k")],
+        }))]
+    );
+}
