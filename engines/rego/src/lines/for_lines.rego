@@ -1473,15 +1473,28 @@ _dotted_roots(paths) := {p[0].literal |
 	is_array(p)
 	_string_literal(p[0])
 	not startswith(p[0].literal, "$")
+} | {{"lookup": _path_name([p[0]])} |
+	count(paths) == 1
+	some p in paths
+	is_array(p)
+	_lookup_start(p[0])
 }
 
 default _dotted_root(_, _) := false
 
 _dotted_root(path, roots) if path[0] in roots
 
-_failed_name(path, roots) := _input_name(path) if not _dotted_root(path, roots)
+_lookup_root(path, roots) := r.lookup if {
+	count(path) == 1
+	some r in roots
+	is_object(r)
+}
 
-_failed_name(path, roots) := _with_dot(_input_name(path), true) if _dotted_root(path, roots)
+_failed_name(path, roots) := n if {
+	n := _lookup_root(path, roots)
+} else := _input_name(path) if not _dotted_root(path, roots)
+
+else := _with_dot(_input_name(path), true)
 
 _failed_read_name(path, roots) := _item_read_name(path) if not _dotted_root(path, roots)
 

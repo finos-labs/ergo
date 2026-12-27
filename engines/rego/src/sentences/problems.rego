@@ -626,15 +626,24 @@ _s_number_problem(false) := "number out of range: "
 
 _s_number_problem(true) := concat("", [_too_long_problem, ": "])
 
-_s_subject_field_lookup(_, ["assertions", _, "path"], node) if not "position" in object.keys(node)
+_s_subject_field_lookup(_, ["assertions", _, "path"], _)
 
-_s_subject_field_lookup(parsed, ["assertions", i, "phrase", "terms", 0], node) if {
+_s_subject_field_lookup(parsed, ["assertions", i, "phrase", "terms", 0], _) if {
 	"path" in object.keys(parsed.assertions[i])
 	count(parsed.assertions[i].phrase.terms) == 1
-	not "position" in object.keys(node)
 }
 
-_s_subject_field_lookup(parsed, ["assertions", i, "phrase", "path"], node) if {
-	"path" in object.keys(parsed.assertions[i])
-	not "position" in object.keys(node)
+_s_subject_field_lookup(parsed, ["assertions", i, "phrase", "path"], _) if "path" in object.keys(parsed.assertions[i])
+
+_s_subject_field_lookup(parsed, ["assertions", i, q], _) if {
+	q in {"every", "some"}
+	not "field_of" in object.keys(parsed.assertions[i])
 }
+
+_s_subject_field_lookup(parsed, ["assertions", i, "terms", 0, d], _) if {
+	d in {"count", "sum"}
+	count(parsed.assertions[i].terms) == 1
+	not "field_of" in object.keys(parsed.assertions[i])
+}
+
+_s_subject_field_lookup(_, ["items", _, q], _) if q in {"every", "some", "pick"}

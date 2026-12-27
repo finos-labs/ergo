@@ -141,7 +141,13 @@ _p_for_check_problems(check, aliases, pc) := (_p_for_form_problems(check, aliase
 
 _p_for_form_problems(check, aliases, pc) := ((_s_form_problems(check) | _p_for_clash(check, pc)) | _p_named_by_problems(_s_lines(check.assert), object.get(check, "for", ""), aliases, pc)) | _p_for_alias_field_lookups(check)
 
-_p_for_alias_field_lookups(check) := _p_alias_lookups_on(_s_lines(object.get(check, "assert", [])), {item.as | some item in _p_for_items(check)})
+_p_for_alias_field_lookups(check) := _p_alias_lookups_on(_s_lines(object.get(check, "assert", [])), {item.as | some item in _p_for_items(check)}) | _p_item_alias_lookups(_p_for_items(check))
+
+_p_item_alias_lookups(items) := {`for: "field named by" isn't supported yet here` |
+	some i, item in items
+	walk(item, [_, node])
+	_p_alias_lookup(node, {e.as | some j, e in items; j < i})
+}
 
 _p_alias_lookups_on([line], aliases) := _p_alias_lookup_problems(line, aliases)
 
@@ -152,6 +158,10 @@ _p_alias_lookups_on([], _) := set()
 _p_alias_lookup_problems(line, aliases) := {`"field named by" isn't supported yet here` |
 	is_string(line)
 	walk(_sentence(line), [_, node])
+	_p_alias_lookup(node, aliases)
+}
+
+_p_alias_lookup(node, aliases) if {
 	is_object(node)
 	object.get(node, "field_named_by", false) == true
 	key := node.steps[0].named_by

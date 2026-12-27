@@ -692,6 +692,11 @@ _tally_list_names(check) := {_m_aliased(_input_name(array.slice(p, 0, i))) |
 	every seg in array.slice(p, 0, i) {
 		is_string(seg)
 	}
+} | {_input_name([p[0]]) |
+	some side in _m_tally_parts(check)
+	p := side[_basic_form(side)]
+	is_array(p)
+	_lookup_start(p[0])
 }
 
 _tally_list_entries(row, at, lists, ins) := [] if count(lists) == 0

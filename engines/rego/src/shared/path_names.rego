@@ -86,6 +86,10 @@ _lookup_step(p) if _name_step(p)
 
 _lookup_step(p) if _field_step(p)
 
+_lookup_start(p) if _named_by(p)
+
+_lookup_start(p) if _lookup_step(p)
+
 _nameable_step(p) if is_string(p)
 
 _nameable_step(p) if _index_step(p)
