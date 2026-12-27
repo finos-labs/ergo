@@ -644,6 +644,7 @@ _s_subject_field_lookup(parsed, ["assertions", i, "terms", 0, d], _) if {
 	d in {"count", "sum"}
 	count(parsed.assertions[i].terms) == 1
 	not "field_of" in object.keys(parsed.assertions[i])
+	not "field_of" in object.keys(parsed.assertions[i].terms[0])
 }
 
 _s_subject_field_lookup(_, ["items", _, q], _) if q in {"every", "some", "pick"}
