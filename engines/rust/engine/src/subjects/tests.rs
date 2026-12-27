@@ -56,6 +56,26 @@ fn rows(report: &Value, check: &str) -> Vec<Value> {
         .collect()
 }
 
+#[test]
+fn the_assertion_of_a_walk_over_a_list_read_through_a_params_key_does_not_list_the_key() {
+    let policy = json!({
+        "ergo_spec": SPEC,
+        "subjects": {"thing": {"from": "things", "identified_by": "id"}},
+        "requirements": {"s": {"subject": "thing", "checks": {"c": "every w named by $params.k is 1"}}}
+    });
+    let input = json!({"things": [{"id": 1, "w": {"a": [2]}}]});
+    let found = report(&input, &policy, &json!({"k": "a"}));
+    let row = &rows(&found, "c")[0];
+    let assertion = row["failures"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|entry| entry["kind"] == "assertion")
+        .unwrap()
+        .clone();
+    assert_eq!(assertion["inputs"], json!([]), "{row}");
+}
+
 fn run(subjects: Value, input: Value) -> Value {
     report(&input, &policy(subjects, json!(0)), &json!({}))
 }

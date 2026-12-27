@@ -87,6 +87,45 @@ fn a_for_item_that_names_an_earlier_alias_in_its_path_is_read() {
     assert_eq!(found["cause"], "satisfied");
 }
 
+#[test]
+fn a_for_item_of_field_named_by_whose_key_reads_an_earlier_alias_stays_written_wrong() {
+    assert_eq!(
+        problems("every ys as y, field named by y as x"),
+        json!(["for: \"field named by\" isn't supported yet here"])
+    );
+}
+
+#[test]
+fn a_for_item_of_field_named_by_walks_the_subjects_field_the_key_names() {
+    let found = row_with(
+        "every field named by $params.k as x",
+        json!("x is 1"),
+        json!({"zs": [1, 2]}),
+        json!({"k": "zs"}),
+    );
+    assert_eq!(found["cause"], "value");
+    assert_eq!(found["message"], "item 2 of zs is 2");
+}
+
+#[test]
+fn a_count_of_field_named_by_under_a_for_line_names_the_list_as_written_once() {
+    for (value, message) in [
+        (json!(null), "field named by $params.k is null"),
+        (
+            json!("abc"),
+            "field named by $params.k is \"abc\", which isn't a list or an object",
+        ),
+    ] {
+        let found = row_with(
+            "every ys as y",
+            json!("count of field named by $params.k is 2"),
+            json!({"zs": value, "ys": [1]}),
+            json!({"k": "zs"}),
+        );
+        assert_eq!(found["message"], message);
+    }
+}
+
 fn times_tried(for_line: &str, assertions: Value, subject: Value) -> Vec<usize> {
     super::TRIED.with(|tried| tried.borrow_mut().clear());
     row(for_line, assertions.clone(), subject);

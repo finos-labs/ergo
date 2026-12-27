@@ -1132,6 +1132,22 @@ fn field_named_by_a_part_or_a_parent_with_keys_reads_the_subject_through_that_ke
 }
 
 #[test]
+fn field_named_by_keeps_the_position_in_front_of_it() {
+    let p = lowered(&Scope::new(), "item 2 of field named by $params.f");
+    assert_eq!(p.start, Start::Subject);
+    assert_eq!(
+        p.steps,
+        [
+            Step::Ref(Box::new(path::Path {
+                start: Start::Params,
+                steps: vec![key("f")],
+            })),
+            Step::Index(1),
+        ]
+    );
+}
+
+#[test]
 fn field_named_by_a_key_that_reads_a_for_alias_stays_written_wrong_for_now() {
     let scope = Scope::new().with_for_alias("x");
     for text in ["field named by x.which", "field named by x"] {
