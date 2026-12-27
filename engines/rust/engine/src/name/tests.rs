@@ -403,7 +403,10 @@ fn a_name_without_its_root_keeps_the_dot_of_a_first_key_that_is_a_word() {
         without_root("item 2 of $input.field", "$input"),
         "item 2 of .field"
     );
-    assert_eq!(without_root("item 1 of parent.of", "parent"), "item 1 of .of");
+    assert_eq!(
+        without_root("item 1 of parent.of", "parent"),
+        "item 1 of .of"
+    );
     assert_eq!(without_root("$input.x.field", "$input"), "x.field");
     assert_eq!(without_root("$input.field-x", "$input"), "field-x");
     assert_eq!(without_root("$input.\"of\"", "$input"), "\"of\"");

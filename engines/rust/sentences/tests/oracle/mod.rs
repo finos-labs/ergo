@@ -2380,6 +2380,24 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("conf named by $params.s", "conf named by $params.s"),
     (".field", ".field"),
     (".field named by $params.f", ".field named by $params.f"),
+    (".empty named by $params.f", ".empty named by $params.f"),
+    (".field named by $input.k", ".field named by $input.k"),
+    (".field.y named by $params.f", ".field.y named by $params.f"),
+    (
+        "every .field named by $params.f",
+        "every .field named by $params.f",
+    ),
+    (
+        "first of .field named by $params.f",
+        "first of .field named by $params.f",
+    ),
+    ("parent.empty", "parent.empty"),
+    ("parent.field", "parent.field"),
+    (
+        "parent.field named by $params.f",
+        "parent.field named by $params.f",
+    ),
+    ("parent.field[1]", "item 2 of parent.field"),
 ];
 
 pub const FROM_ERRORS: &[(&str, &[&str])] = &[
