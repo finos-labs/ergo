@@ -148,6 +148,24 @@ test_a_that_with_a_pick_in_its_named_by_key_is_written_wrong_with_no_whose_after
 	}
 }
 
+test_a_pick_in_the_named_by_key_of_a_that_is_read_from_the_key_not_from_the_words_of_the_line if {
+	every text in [
+		`every n that is w named by first  of ks of xs is 1`,
+		`every n that is w named  by item 1 of ks of xs is 1`,
+		`every n that is w named by item  2 of ks of xs whose n exists is 1`,
+	] {
+		ergo._sentence(text) == {"problems": [_that_of]}
+	}
+	every text in [
+		`every name that is not "x named by item " of tags is "ok"`,
+		`every name that is not "x named by item " of tags whose name exists is "ok"`,
+		`count of n that is "a named by first of b" of xs is 0`,
+	] {
+		"assertions" in object.keys(ergo._sentence(text))
+	}
+	ergo._sentence(`every n that is w named by item ignoring case of xs is 1`) == {"problems": ["item can't be an alias"]}
+}
+
 test_a_field_in_front_of_a_list_named_like_a_word_of_the_grammar_is_written_wrong if {
 	ergo._sentence(`sum of seconds of tests whose kind is "unit" is at most 15`) == {"problems": ["\"seconds\" is a word of the grammar: write \".seconds\""]}
 }
