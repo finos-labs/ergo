@@ -1497,3 +1497,8 @@ test_a_root_of_a_plus_in_a_whose_that_isnt_a_number_fails_the_side_before_any_it
 	ergo._root_read_flaw({}, c) == "absent" with data.ergo_params as {"k": 1}
 	ergo._root_read_flaw({}, c) == "null" with data.ergo_params as {"m": null, "k": 1}
 }
+
+test_a_counted_root_that_field_named_by_reads_under_a_for_line_is_named_as_written if {
+	steps := ergo._tally_steps({}, [ergo._root_marker, {"ref": ["$$params", "k"]}], false) with data.ergo_params as {"k": "target"}
+	[s.msg | some s in steps; not s.go] == ["field named by $params.k is missing"]
+}

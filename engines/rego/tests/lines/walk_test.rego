@@ -12,6 +12,12 @@ test_a_row_whose_list_after_the_words_holds_text_and_a_number_says_the_list_and_
 	[f.item | some f in r.failed] == ["item 1 of xs"]
 }
 
+test_a_list_that_field_named_by_reads_is_named_as_written_when_it_fails if {
+	path := [{"ref": ["$$params", "l"]}]
+	ergo._failed_name(["xs"], ergo._dotted_roots([path])) == "field named by $params.l"
+	ergo._failed_name(["xs", 1], ergo._dotted_roots([path])) == "item 2 of xs"
+}
+
 test_a_walk_that_starts_at_a_name_with_no_location_still_walks_its_items if {
 	start := ergo._walk_start({"path": ["$x", "a"]}, {}) with input as {"ergo/names": {"x": {"a": [1]}}}
 	start.v == {"a": [1]}

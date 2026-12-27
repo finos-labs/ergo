@@ -675,3 +675,8 @@ test_a_key_from_the_params_is_listed_on_the_assertion_whether_its_lookup_ends_or
 	ergo._path_key_refs(["$$params", "f"]) == []
 	ergo._check_key_refs(ergo._s_written_check("field named by $params.f is 1"), []) == ergo._check_key_refs(ergo._s_written_check("obj named by $params.f is 1"), []) with data.ergo_params as {}
 }
+
+test_a_count_of_a_list_that_field_named_by_reads_names_its_list_entry_as_written if {
+	"field named by $params.l" in ergo._tally_list_names(ergo._s_written_check("count of field named by $params.l is 2"))
+	"field named by k" in ergo._tally_list_names(ergo._s_written_check("sum of field named by k is 2"))
+}

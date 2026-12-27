@@ -225,6 +225,15 @@ test_field_named_by_a_key_that_reads_an_alias_of_the_for_line_stays_written_wron
 	ergo._p_for_form_problems({"for": "every ks as x", "assert": "w named by x.which exists"}, set(), pc) == set()
 }
 
+test_field_named_by_in_a_for_item_whose_key_reads_an_earlier_alias_stays_written_wrong_for_now if {
+	pc := {"own": {}, "ancestors": {}, "part_owners": {}, "subjects": {"thing"}, "subject": "thing"}
+	not_yet := {`for: "field named by" isn't supported yet here`}
+	ergo._p_for_form_problems({"for": "every ks as x, field named by x.which as y", "assert": "y is 1"}, set(), pc) == not_yet
+	ergo._p_for_form_problems({"for": "every ks as x, every field named by x as y", "assert": "y is 1"}, set(), pc) == not_yet
+	ergo._p_for_form_problems({"for": "every ks as x, every field named by which as y", "assert": "y is 1"}, set(), pc) == set()
+	ergo._p_for_form_problems({"for": "every ks as x, field named by $params.k as y", "assert": "y is 1"}, set(), pc) == set()
+}
+
 test_field_named_by_a_key_from_a_for_alias_on_one_line_of_several_names_the_line if {
 	pc := {"own": {}, "ancestors": {}, "part_owners": {}, "subjects": {"thing"}, "subject": "thing"}
 	ergo._p_for_form_problems({"for": "every ks as x", "assert": ["y is 1", "field named by x.which exists"]}, set(), pc) == {`line 2: "field named by" isn't supported yet here`}
