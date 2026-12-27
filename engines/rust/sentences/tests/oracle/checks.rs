@@ -15527,6 +15527,78 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "field named by $params.k is null",
+        "field named by $params.k is null",
+        &[],
+        &[],
+    ),
+    (
+        "field named by cfg.k is null",
+        "field named by cfg.k is null",
+        &[],
+        &[],
+    ),
+    (
+        "field named by item 1 of $params.ks is null",
+        "field named by item 1 of $params.ks is null",
+        &[],
+        &[],
+    ),
+    (
+        "field named by pr.k is \"z\"",
+        "field named by pr.k is \"z\"",
+        &[],
+        &[],
+    ),
+    (
+        "field named by which is in $params.l",
+        "field named by which is in $params.l",
+        &[],
+        &[],
+    ),
+    (
+        "field named by which is null",
+        "field named by which is null",
+        &[],
+        &[],
+    ),
+    (
+        "field named by x.which is \"z\"",
+        "field named by x.which is \"z\"",
+        &[],
+        &[],
+    ),
+    (
+        "w named by pr.k is \"z\"",
+        "w named by pr.k is \"z\"",
+        &[],
+        &[],
+    ),
+    (
+        "x.v is field named by $params.k",
+        "x.v equals field named by $params.k",
+        &[],
+        &[],
+    ),
+    (
+        "x.v is field named by cfg.k",
+        "x.v equals field named by cfg.k",
+        &[],
+        &[],
+    ),
+    (
+        "x.v is field named by item 1 of $params.ks",
+        "x.v equals field named by item 1 of $params.ks",
+        &[],
+        &[],
+    ),
+    (
+        "x.v is field named by which",
+        "x.v equals field named by which",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[

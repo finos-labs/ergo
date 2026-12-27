@@ -2398,6 +2398,11 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "parent.field named by $params.f",
     ),
     ("parent.field[1]", "item 2 of parent.field"),
+    (
+        "artifact named by artifact.k",
+        "artifact named by artifact.k",
+    ),
+    ("every pr.tests", "every pr.tests"),
 ];
 
 pub const FROM_ERRORS: &[(&str, &[&str])] = &[
