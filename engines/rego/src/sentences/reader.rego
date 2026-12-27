@@ -458,7 +458,7 @@ _s_kept_whose(conds, _, _) if conds != ""
 
 _s_kept_whose("", fronts, _) if {
 	some c in fronts
-	_s_holds_of(c)
+	_s_that_holds_of(c)
 }
 
 _s_kept_whose("", _, field) if "bare_word" in object.keys(field)

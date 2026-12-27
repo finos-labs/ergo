@@ -16882,6 +16882,66 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         ],
     ),
     (
+        "count of distinct n that is w named by first of $params.l of xs is 0",
+        &[
+            "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line",
+        ],
+    ),
+    (
+        "count of n that is w named by item 1 of $params.l of xs is 0",
+        &[
+            "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line",
+        ],
+    ),
+    (
+        "every distinct n that is w named by first of ks of xs is 1",
+        &[
+            "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line",
+        ],
+    ),
+    (
+        "every n that is w named by first of ks of x.vs, if any, is 1",
+        &[
+            "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line",
+        ],
+    ),
+    (
+        "every n that is w named by first of ks of xs whose n exists is 1",
+        &[
+            "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line",
+        ],
+    ),
+    (
+        "every n that is w named by first of ks of xs, if any, is 1",
+        &[
+            "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line",
+        ],
+    ),
+    (
+        "every n that is w named by item 1 from last of ks of xs is 1",
+        &[
+            "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line",
+        ],
+    ),
+    (
+        "every n that is w named by last of ks of xs is 1",
+        &[
+            "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line",
+        ],
+    ),
+    (
+        "some n that is w named by item 2 of ks of xs is 1",
+        &[
+            "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line",
+        ],
+    ),
+    (
+        "sum of n that is w named by first of ks of xs is 0",
+        &[
+            "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line",
+        ],
+    ),
+    (
         "every cost that is at least count of $params.allowed of tests is 1",
         &[
             "a \"that\" in front of the list can't have \"of\" on its right side: put the list on a for line",
