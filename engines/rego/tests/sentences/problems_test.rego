@@ -168,3 +168,7 @@ test_a_message_that_writes_field_named_by_back_writes_it_as_written if {
 		`"sorted by" can't take "ignoring case": to put text in order, write "sorted by field named by $params.k alphabetically ignoring case"`,
 	]}
 }
+
+test_an_empty_assert_under_a_for_line_has_no_alias_lookups_so_the_check_stays_in_the_report if {
+	ergo._p_for_alias_field_lookups({"for": "every xs as x", "assert": []}) == set()
+}
