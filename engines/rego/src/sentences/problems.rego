@@ -630,7 +630,7 @@ _s_number_problem(false) := "number out of range: "
 
 _s_number_problem(true) := concat("", [_too_long_problem, ": "])
 
-_s_subject_field_lookup(parsed, ["assertions", _, "path"], node) if not "position" in object.keys(node)
+_s_subject_field_lookup(_, ["assertions", _, "path"], node) if not "position" in object.keys(node)
 
 _s_subject_field_lookup(parsed, ["assertions", i, "phrase", "terms", 0], node) if {
 	"path" in object.keys(parsed.assertions[i])
