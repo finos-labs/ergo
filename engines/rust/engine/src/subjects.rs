@@ -315,15 +315,25 @@ fn from_reads(env: &Env, source: &Source, anc: &[Anc]) -> Vec<Value> {
         return keys;
     }
     let read = path::read(path, &ctx);
-    let name = crate::name::name(path);
     let name = match source {
-        Source::Root { .. } => name.strip_prefix("$input.").unwrap_or(&name).to_string(),
-        Source::Child { .. } => name,
+        Source::Root { .. } => root_read_name(path),
+        Source::Child { .. } => crate::name::name(path),
     };
     match read.outcome {
         Outcome::Found => Vec::new(),
         _ => vec![read_input(name, &read, false)],
     }
+}
+
+fn root_read_name(path: &Path) -> String {
+    if matches!(path.steps.first(), Some(Step::Key(_))) {
+        return crate::name::name(&Path {
+            start: Start::Subject,
+            steps: path.steps.clone(),
+        });
+    }
+    let name = crate::name::name(path);
+    name.strip_prefix("$input.").unwrap_or(&name).to_string()
 }
 
 fn last_index(path: &str) -> Option<(String, u64, String)> {
