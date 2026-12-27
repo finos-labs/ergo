@@ -1879,11 +1879,21 @@ _starts_at_name(p) if {
 
 _before_names(p) := p if {
 	not _starts_at_name(p)
-	not _has_name_step(p)
+	not _has_item_name_step(p)
 } else := array.slice(p, 0, i) if {
 	not _starts_at_name(p)
-	i := min([j | some j, step in p; _name_step(step)])
+	i := min([j | some j, step in p; _item_name_step(step)])
 	i > 0
+}
+
+_has_item_name_step(p) if {
+	some step in p
+	_item_name_step(step)
+}
+
+_item_name_step(step) if {
+	_name_step(step)
+	not _parent_key_step(step)
 }
 
 _before_later_names(p) := array.slice(p, 0, min(array.concat([count(p)], [j | some j, step in p; j > 0; _name_step(step)])))
