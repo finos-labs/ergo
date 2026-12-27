@@ -58,7 +58,14 @@ _rooted_side(p) := array.concat([_root_marker], _root_fields(p)) if {
 	count(p) > 0
 	_is_literal(p[0])
 	is_string(p[0].literal)
+} else := array.concat([_root_marker], _root_fields(p)) if {
+	count(p) > 0
+	_s_lookup_start(p[0])
 } else := _root_fields(p)
+
+_s_lookup_start(step) if _is_ref(step)
+
+_s_lookup_start(step) if _lookup_step(step)
 
 _root_fields(p) := [_root_keyed_step(step) | some step in p]
 
