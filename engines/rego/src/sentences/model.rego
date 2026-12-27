@@ -141,15 +141,22 @@ _p_for_check_problems(check, aliases, pc) := (_p_for_form_problems(check, aliase
 
 _p_for_form_problems(check, aliases, pc) := ((_s_form_problems(check) | _p_for_clash(check, pc)) | _p_named_by_problems(_s_lines(check.assert), object.get(check, "for", ""), aliases, pc)) | _p_for_alias_field_lookups(check)
 
-_p_for_alias_field_lookups(check) := {`"field named by" isn't supported yet here` |
-	some line in _s_lines(check.assert)
+_p_for_alias_field_lookups(check) := _p_alias_lookups_on(_s_lines(object.get(check, "assert", [])), {item.as | some item in _p_for_items(check)})
+
+_p_alias_lookups_on([line], aliases) := _p_alias_lookup_problems(line, aliases)
+
+_p_alias_lookups_on(lines, aliases) := {concat("", ["line ", _literal_text(i + 1), ": ", p]) | some i, line in lines; some p in _p_alias_lookup_problems(line, aliases)} if count(lines) > 1
+
+_p_alias_lookups_on([], _) := set()
+
+_p_alias_lookup_problems(line, aliases) := {`"field named by" isn't supported yet here` |
 	is_string(line)
 	walk(_sentence(line), [_, node])
 	is_object(node)
 	object.get(node, "field_named_by", false) == true
 	key := node.steps[0].named_by
 	not "start" in object.keys(key)
-	key.steps[0] in {item.as | some item in _p_for_items(check)}
+	key.steps[0] in aliases
 }
 
 _p_written(check, aliases, parents, pc) := _s_check_mixed([check], {}, ((_p_named_by_problems([check], "", aliases, pc) | _p_part_walk_problems([check], "", pc)) | _p_subject_follow_problems(check, [check], "", pc)), aliases | parents) if is_string(check)
