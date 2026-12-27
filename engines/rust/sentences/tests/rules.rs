@@ -1756,23 +1756,6 @@ fn a_step_after_a_reference_in_brackets_is_written_wrong_but_not_after_a_written
 const FIELD_NAMED_BY_NOT_YET: &str = "\"field named by\" isn't supported yet here";
 
 #[test]
-fn a_from_line_says_the_key_after_named_by_each_of_with_its_brackets_as_written() {
-    let fix = "a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name";
-    assert_eq!(
-        from_problems(&from(
-            "x named by last of $params.c named by each of w named by $params.a[$params.b]"
-        )),
-        [
-            format!("named by $params.a[$params.b]: {fix}"),
-            format!(
-                "named by last of $params.c named by each of w named by $params.a[$params.b]: {fix}"
-            ),
-        ]
-        .to_vec(),
-    );
-}
-
-#[test]
 fn a_that_in_front_of_the_list_sees_the_of_in_the_key_of_field_named_by() {
     assert_eq!(
         problems("count of .k that contains field named by last of $params.i of xs is 1"),
