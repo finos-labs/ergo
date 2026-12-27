@@ -463,6 +463,8 @@ _s_kept_whose("", fronts, _) if {
 
 _s_kept_whose("", _, field) if "bare_word" in object.keys(field)
 
+_s_kept_whose("", _, field) if "field_named_by" in object.keys(field)
+
 _s_holds_of(c) if {
 	walk(c.phrase, [_, node])
 	is_object(node)

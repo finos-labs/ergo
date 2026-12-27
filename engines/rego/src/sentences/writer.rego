@@ -128,7 +128,12 @@ else := ""
 
 _s_first_step(p) := 0 if "start" in object.keys(p)
 
-_s_first_step(p) := 1 if not "start" in object.keys(p)
+_s_first_step(p) := 0 if "field_named_by" in object.keys(p)
+
+_s_first_step(p) := 1 if {
+	not "start" in object.keys(p)
+	not "field_named_by" in object.keys(p)
+}
 
 _s_start_text(p, _) := "$params" if object.get(p, "start", "") == "params"
 
@@ -136,7 +141,12 @@ _s_start_text(p, _) := "$input" if object.get(p, "start", "") == "input"
 
 _s_start_text(p, _) := p.start if startswith(object.get(p, "start", ""), "$")
 
-_s_start_text(p, side) := concat("", [_s_start_dot(p, side), _s_start_key(p)]) if not "start" in object.keys(p)
+_s_start_text(p, _) := "field" if "field_named_by" in object.keys(p)
+
+_s_start_text(p, side) := concat("", [_s_start_dot(p, side), _s_start_key(p)]) if {
+	not "start" in object.keys(p)
+	not "field_named_by" in object.keys(p)
+}
 
 _s_start_key(p) := _json_text(p.steps[0]) if _s_quoted_start(p)
 
