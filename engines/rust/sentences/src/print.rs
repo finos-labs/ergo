@@ -419,7 +419,7 @@ fn step_text_with(step: &Step, lift: bool, brackets: bool) -> String {
         Step::Key(key) | Step::BracketKey(key) => format!(".{}", key_text(key)),
         Step::Brackets(key) if brackets => format!("[{}]", key_path_text(key, lift, brackets)),
         Step::NamedBy(key) | Step::Brackets(key) => {
-            format!(" named by {}", key_path_text(key, lift, brackets))
+            format!(" named by {}", key_path_text(key, lift, true))
         }
         Step::Index(number) => format!("[{number}]"),
     }
@@ -460,7 +460,7 @@ fn path_text_with(path: &Path, side: Side, aliases: &[&str], own: bool, lift: bo
         }
         Start::FieldNamedBy(key) => {
             out.push_str("field named by ");
-            out.push_str(&key_path_text(key, true, !lift));
+            out.push_str(&key_path_text(key, true, true));
         }
     }
     for step in steps {
