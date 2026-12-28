@@ -15677,6 +15677,48 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "count of es whose field named by x is \"z\" is 0",
+        "count of es whose field named by x is \"z\" is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of check_runs whose field named by which is \"failure\" is 1",
+        "count of check_runs whose field named by which is \"failure\" is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of check_runs whose field named by pr.which is \"failure\" is 1",
+        "count of check_runs whose field named by pr.which is \"failure\" is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of check_runs whose field named by $params.f is \"failure\" is 0",
+        "count of check_runs whose field named by $params.f is \"failure\" is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of check_runs whose field named by $input.which is \"failure\" is 1",
+        "count of check_runs whose field named by $input.which is \"failure\" is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of runs whose field named by x.k is \"z\" is 1",
+        "count of runs whose field named by x.k is \"z\" is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of es whose field named by x.k is \"z\" is 0",
+        "count of es whose field named by x.k is \"z\" is 0",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -16916,39 +16958,11 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         &["\"field named by\" isn't supported yet here"],
     ),
     (
-        "count of es whose field named by x is \"z\" is 0",
-        &["\"field named by\" isn't supported yet here"],
-    ),
-    (
-        "count of check_runs whose field named by which is \"failure\" is 1",
-        &["\"field named by\" isn't supported yet here"],
-    ),
-    (
-        "count of check_runs whose field named by pr.which is \"failure\" is 1",
-        &["\"field named by\" isn't supported yet here"],
-    ),
-    (
-        "count of check_runs whose field named by $params.f is \"failure\" is 0",
-        &["\"field named by\" isn't supported yet here"],
-    ),
-    (
-        "count of check_runs whose field named by $input.which is \"failure\" is 1",
-        &["\"field named by\" isn't supported yet here"],
-    ),
-    (
         "count of check_runs whose conclusion equals field named by $params.f is 1",
         &["\"field named by\" isn't supported yet here"],
     ),
     (
         "count of runs whose v equals field named by x.k is 1",
-        &["\"field named by\" isn't supported yet here"],
-    ),
-    (
-        "count of runs whose field named by x.k is \"z\" is 1",
-        &["\"field named by\" isn't supported yet here"],
-    ),
-    (
-        "count of es whose field named by x.k is \"z\" is 0",
         &["\"field named by\" isn't supported yet here"],
     ),
     ("x matches \"\\\\C\"", &["invalid pattern \"\\\\C\""]),
