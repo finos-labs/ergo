@@ -381,6 +381,10 @@ _min_subjects_row(doc, req, req_name, matching, at) := _ms_parted(doc, req, _m_f
 	"cause": _min_subjects_cause(doc, req, matching),
 }))
 
+_ms_with_cond_keys(row, _, _) := row
+
+_ms_cond_key_said(req) := [x | some x in _applies_to_of(req); is_null(x)]
+
 _m_from_row(doc, req, row) := object.union(row, _m_from_message(doc, req, row.passed, row.cause))
 
 _ms_parted(_, _, row) := row if row.passed == true
