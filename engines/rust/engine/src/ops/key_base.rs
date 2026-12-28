@@ -701,16 +701,47 @@ pub fn condition_key_reads(check: &Check, ctx: &Ctx) -> Vec<(Cause, String, Inpu
             for step in part_steps.iter().chain(&read.steps) {
                 if let Step::Ref(key) = step
                     && matches!(key.start, path::Start::Params | path::Start::Input)
-                    && let Some((outcome, text, input)) = key_flaw(key, ctx)
+                    && let Some((cause, text, input)) = condition_key_flaw(key, ctx)
                     && !out.iter().any(|(_, said, _)| *said == text)
                 {
-                    out.push((outcome.cause().unwrap_or(Cause::Unusable), text, input));
+                    out.push((cause, text, input));
                 }
             }
         }
     }
     out.sort_by(|a, b| (a.0, &a.2.name).cmp(&(b.0, &b.2.name)));
     out
+}
+
+fn condition_key_flaw(key: &Path, ctx: &Ctx) -> Option<(Cause, String, Input)> {
+    if let Some((outcome, text, input)) = key_flaw(key, ctx) {
+        return Some((outcome.cause().unwrap_or(Cause::Unusable), text, input));
+    }
+    let read = path::read(key, ctx);
+    if read.outcome != Outcome::NotAnObject {
+        return None;
+    }
+    let start = Path {
+        start: key.start.clone(),
+        steps: Vec::new(),
+    };
+    let value = path::read(&start, ctx)
+        .value
+        .cloned()
+        .unwrap_or(Value::Null);
+    Some((
+        Cause::NotAnObject,
+        message::isnt(&name::name(&start), &value, "an object"),
+        Input {
+            name: name::name(key),
+            value: Value::Null,
+            locations: read.location.iter().map(|l| l.render()).collect(),
+            part: None,
+            state: Outcome::NotAnObject,
+            null_at: None,
+            worked: false,
+        },
+    ))
 }
 
 /// Whether `path` has a `named by` key read from the subject or an alias,

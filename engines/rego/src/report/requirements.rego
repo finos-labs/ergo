@@ -408,9 +408,20 @@ _ms_cond_key_said(req) := [x |
 ] if {
 	all := [x |
 		some n in _applies_to_names(req)
-		some x in _ms_worst_first(_key_flaw_said(_ms_cond_key_segs(_applies_to_of(req)[n])))
+		some x in _ms_worst_first(_ms_key_said(_ms_cond_key_segs(_applies_to_of(req)[n])))
 	]
 }
+
+_ms_key_said(segs) := [[e, _ms_key_text(seg.ref, e)] |
+	some seg in segs
+	f := _ref_step_flaw(seg)
+	some x in _ref_read_entries({seg.ref})
+	e := object.union(object.remove(x, _input_stash_keys), {"outcome": f})
+]
+
+_ms_key_text(r, e) := _m_ref_unusable_text(r) if e.outcome == "not_an_object"
+
+else := _key_ref_text(r, e)
 
 _ms_cond_key_segs(check) := sort({seg |
 	walk(check, [p, seg])
