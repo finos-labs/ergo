@@ -2611,8 +2611,48 @@ fn applies_row(env: &Env, judged: &Judged, applied: &Applied, anc: &[Anc]) -> Ro
     with_in(row, anc)
 }
 
-fn with_condition_keys(row: Row, said: &[(Cause, String, Value)]) -> Row {
-    let _ = said;
+fn condition_keys(env: &Env, lowered: &Lowered, anc: &[Anc]) -> Vec<(Cause, String, Value)> {
+    if !env.unreadable.is_empty() {
+        return Vec::new();
+    }
+    let ctx = context(env, input_root(env), anc);
+    let mut out: Vec<(Cause, String, Value)> = Vec::new();
+    for filter in &lowered.filters {
+        for (cause, text, read) in ops::key_base::condition_key_reads(&filter.check, &ctx) {
+            if !out.iter().any(|(_, said, _)| *said == text) {
+                out.push((cause, text, parts::with_outcome(&read, false)));
+            }
+        }
+    }
+    out
+}
+
+fn with_condition_keys(mut row: Row, said: &[(Cause, String, Value)]) -> Row {
+    if said.is_empty() {
+        return row;
+    }
+    let own = !matches!(row.cause, Cause::Satisfied | Cause::Value);
+    let mut texts: Vec<String> = Vec::new();
+    let own_text = row.message.clone().filter(|_| own);
+    for text in said.iter().map(|(_, text, _)| text.clone()).chain(own_text) {
+        if !texts.contains(&text) {
+            texts.push(text);
+        }
+    }
+    row.cause = Cause::worst(
+        said.iter()
+            .map(|(cause, _, _)| *cause)
+            .chain(own.then_some(row.cause)),
+    )
+    .unwrap_or(row.cause);
+    row.message = Some(texts.join("; "));
+    let mut keys: Vec<Value> = said.iter().map(|(_, _, read)| read.clone()).collect();
+    keys.sort_by(|a, b| a["name"].as_str().cmp(&b["name"].as_str()));
+    let rest = row.inputs.split_off(row.inputs.len().min(1));
+    for input in keys.into_iter().chain(rest) {
+        ops::push_new(&mut row.inputs, input);
+    }
+    row.failures.get_or_insert_with(|| Value::Array(Vec::new()));
     row
 }
 
@@ -2656,6 +2696,12 @@ fn evaluate_level(env: &Env, lowered: &Lowered, anc: &[Anc], empty: &Value) -> E
                     row.failed_items = Some(Value::Array(Vec::new()));
                 }
             }
+            let keys = condition_keys(env, lowered, anc);
+            level.min_subjects = level
+                .min_subjects
+                .into_iter()
+                .map(|row| with_condition_keys(row, &keys))
+                .collect();
             return level;
         }
     };
@@ -2719,6 +2765,9 @@ fn evaluate_level(env: &Env, lowered: &Lowered, anc: &[Anc], empty: &Value) -> E
                 min.message = Some(clauses_once(sorted.into_iter()).join("; "));
             }
         }
+    }
+    if judged.is_empty() {
+        min = with_condition_keys(min, &condition_keys(env, lowered, anc));
     }
     let unique = with_id_faults(
         unique_ids_row(

@@ -688,8 +688,25 @@ pub fn unreadable_key_reads(check: &Check, ctx: &Ctx) -> Vec<(Cause, String, Inp
 /// from `$params` or `$input` anywhere in it and can't read, with its cause,
 /// what it says and its read.
 pub fn condition_key_reads(check: &Check, ctx: &Ctx) -> Vec<(Cause, String, Input)> {
-    let _ = (check, ctx);
-    Vec::new()
+    let mut out: Vec<(Cause, String, Input)> = Vec::new();
+    for inner in super::for_line::nested_checks(check) {
+        let paths = super::for_line::all_paths(inner)
+            .into_iter()
+            .chain(super::lists::right_paths(inner));
+        for read in paths {
+            for step in &read.steps {
+                if let Step::Ref(key) = step
+                    && matches!(key.start, path::Start::Params | path::Start::Input)
+                    && let Some((outcome, text, input)) = key_flaw(key, ctx)
+                    && !out.iter().any(|(_, said, _)| *said == text)
+                {
+                    out.push((outcome.cause().unwrap_or(Cause::Unusable), text, input));
+                }
+            }
+        }
+    }
+    out.sort_by(|a, b| (a.0, &a.2.name).cmp(&(b.0, &b.2.name)));
+    out
 }
 
 /// Whether `path` has a `named by` key read from the subject or an alias,
