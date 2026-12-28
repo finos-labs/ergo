@@ -76,6 +76,32 @@ fn the_assertion_of_a_walk_over_a_list_read_through_a_params_key_does_not_list_t
     assert_eq!(assertion["inputs"], json!([]), "{row}");
 }
 
+#[test]
+fn the_assertion_of_a_walk_over_a_list_read_through_a_params_key_lists_the_key_when_the_phrase_compares_with_it() {
+    let policy = json!({
+        "ergo_spec": SPEC,
+        "subjects": {"thing": {"from": "things", "identified_by": "id"}},
+        "requirements": {"s": {"subject": "thing", "checks": {"c": "every w named by $params.k is $params.k"}}}
+    });
+    let input = json!({"things": [{"id": 1, "w": {"xs": ["a", "xs"]}}]});
+    let found = report(&input, &policy, &json!({"k": "xs"}));
+    let row = &rows(&found, "c")[0];
+    let assertion = row["failures"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|entry| entry["kind"] == "assertion")
+        .unwrap()
+        .clone();
+    let names: Vec<&str> = assertion["inputs"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|input| input["name"].as_str())
+        .collect();
+    assert_eq!(names, vec!["$params.k"], "{row}");
+}
+
 fn run(subjects: Value, input: Value) -> Value {
     report(&input, &policy(subjects, json!(0)), &json!({}))
 }
