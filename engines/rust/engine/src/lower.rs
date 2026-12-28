@@ -66,7 +66,6 @@ pub struct Scope {
     left_reads_parents: bool,
     as_left: bool,
     item: bool,
-    tally_item: bool,
     from_line: bool,
     parts: BTreeMap<String, PartDef>,
     parents: BTreeMap<String, BTreeMap<String, PartDef>>,
@@ -517,7 +516,6 @@ impl Scope {
     pub fn in_tally_item(&self) -> Scope {
         Scope {
             item: true,
-            tally_item: true,
             as_left: false,
             ..self.clone()
         }
@@ -670,7 +668,7 @@ impl Scope {
     }
 
     fn reads_field_named_by(&self, key: &s::Path) -> bool {
-        !self.from_line && (self.tally_item || (!self.item && !self.reads_a_for_alias(key)))
+        self.item || self.from_line || !self.reads_a_for_alias(key)
     }
 
     fn reads_a_for_alias(&self, key: &s::Path) -> bool {
