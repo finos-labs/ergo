@@ -1466,7 +1466,16 @@ _for_verdict(item, w, judged, fails) := _walk_stop(w)[0].cause if {
 	"looked" in object.keys(j.failure)
 } else := _walk_verdict(item.q, item.if_any == true, judged, fails)
 
-_for_dotted(check) := _dotted_roots([item.path | some item in check.items])
+_for_dotted(check) := _dotted_roots([item.path | some item in check.items]) | _for_lookup_roots(check.items)
+
+_for_lookup_roots(items) := set() if count(items) == 1
+
+else := {{"lookup": _path_name([item.path[0]]), "key": k} |
+	some item in items
+	is_array(item.path)
+	_lookup_start(item.path[0])
+	[k] := _keys_in(object.get(_for_names, "ergo/subject", null), [item.path[0]])
+}
 
 _dotted_roots(paths) := {_dotted_root_name(p[0]) |
 	some p in paths
@@ -1489,13 +1498,19 @@ default _dotted_root(_, _) := false
 
 _dotted_root(path, roots) if path[0] in roots
 
-_failed_name(path, roots) := r.lookup if {
+_failed_name(path, roots) := n if {
 	count(path) == 1
-	some r in roots
-	is_object(r)
+	n := min({r.lookup | some r in roots; _lookup_root(r, path[0])})
 } else := _input_name(path) if not _dotted_root(path, roots)
 
 else := _with_dot(_input_name(path), true)
+
+_lookup_root(r, _) if {
+	is_object(r)
+	not "key" in object.keys(r)
+}
+
+_lookup_root(r, k) if r.key == k
 
 _failed_read_name(path, roots) := _item_read_name(path) if not _dotted_root(path, roots)
 
