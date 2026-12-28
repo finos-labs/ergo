@@ -62,6 +62,17 @@ fn count_of_field_named_by_counts_the_list_the_key_names() {
     );
 }
 
+#[test]
+fn a_params_key_on_the_left_is_read_before_any_item() {
+    let sentence = "count of xs whose field named by $params.f is \"a\" is 0";
+    let subject = json!({"xs": []});
+    let cause_with = |params: Value| run_on(sentence, subject.clone(), json!({}), params).cause;
+    assert_eq!(cause_with(json!({})), Cause::Absent);
+    assert_eq!(cause_with(json!({"f": null})), Cause::Null);
+    assert_eq!(cause_with(json!({"f": 3})), Cause::Unusable);
+    assert_eq!(cause_with(json!({"f": "v"})), Cause::Satisfied);
+}
+
 fn verdict_of(sentence: &str, subject: Value) -> Verdict {
     verdict_on_input(sentence, json!({"things": [subject]}))
 }
