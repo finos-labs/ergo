@@ -336,3 +336,33 @@ test_a_part_alias_with_a_key_after_it_on_the_item_side_of_a_walk_reads_the_part 
 	ergo._p_subject_key(["m", {"named_by_field": "kp", "steps": ["k"]}], pc) == ["m", part]
 	ergo._p_subject_key(["m", {"named_by_field": "k", "steps": ["z"], "root": true}], pc) == ["m", {"named_by_field": "k", "steps": ["z"], "root": true}]
 }
+
+test_a_from_line_reads_field_named_by_on_the_right_of_a_whose_whatever_its_left_side_is if {
+	every line in [
+		"runs whose count of tags is field named by $params.k",
+		"runs whose sum of ns is at least field named by k",
+		`runs whose id is "a" and whose count of tags is field named by $params.k`,
+		"runs whose v is field named by $params.k",
+	] {
+		own := {"run": {"from": line, "identified_by": "id"}}
+		read := ergo._s_from_reads(own, ergo._p_parts(own)).run
+		read.problems == []
+		every f in read.fields.applies_to {
+			not "$sentence" in object.keys(f)
+		}
+	}
+	child := {"art": {"from": "arts", "identified_by": "id"}, "t": {"from": "every art.ts whose count of tags is field named by $params.k", "identified_by": "id"}}
+	ergo._s_from_reads(child, ergo._p_parts(child)).t.problems == []
+	narrow := {"run": {"from": "runs", "identified_by": "id"}, "big": {"from": "run whose count of tags is field named by $params.k"}}
+	ergo._s_from_reads(narrow, ergo._p_parts(narrow)).big.problems == []
+}
+
+test_a_from_line_keeps_field_named_by_written_wrong_beside_plus_and_after_that if {
+	every line in [
+		"runs whose count of tags is field named by $params.k plus 1",
+		"runs that is field named by $params.k",
+	] {
+		own := {"run": {"from": line, "identified_by": "id"}}
+		ergo._s_from_reads(own, ergo._p_parts(own)).run.problems == [`"field named by" isn't supported yet here`]
+	}
+}
