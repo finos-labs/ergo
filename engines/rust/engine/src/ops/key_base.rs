@@ -222,7 +222,7 @@ pub fn of_path(path: &Path, tally: bool, ctx: &Ctx) -> Option<KeyBase> {
         key_name: key_input.name,
         base,
         off_object: matches!(path.start, path::Start::Subject | path::Start::Own)
-            && matches!(path.steps.first(), Some(Step::Key(_)))
+            && (at == 0 || matches!(path.steps.first(), Some(Step::Key(_))))
             && path::start_of(&path.start, ctx).is_ok_and(|(value, _, _)| !value.is_object()),
         key_cause: key_outcome.cause().unwrap_or(Cause::Unusable),
     })
