@@ -15738,6 +15738,24 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of es whose field named by thing.which is \"z\" is 0",
+        "count of es whose field named by thing.which is \"z\" is 0",
+        &[],
+        &[],
+    ),
+    (
+        "every es whose field named by thing.which is \"z\", if any, exists",
+        "every es whose field named by thing.which is \"z\", if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "some es whose field named by thing.which is \"z\" exists",
+        "some es whose field named by thing.which is \"z\" exists",
+        &[],
+        &[],
+    ),
+    (
         "every approvers whose field named by $params.f is \"APPROVED\", if any, is in $params.staff",
         "every approvers whose field named by $params.f is \"APPROVED\", if any, is in $params.staff",
         &[],

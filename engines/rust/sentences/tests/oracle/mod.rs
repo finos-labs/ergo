@@ -2289,6 +2289,10 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "prs whose field named by $params.k is \"x\"",
     ),
     (
+        "prs whose w named by $params.k is \"x\"",
+        "prs whose w named by $params.k is \"x\"",
+    ),
+    (
         "things whose v is m named by thing",
         "things whose v equals m named by thing",
     ),
