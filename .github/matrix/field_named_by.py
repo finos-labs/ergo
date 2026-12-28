@@ -51,6 +51,7 @@ shape("every", "after every", "subject", "list", "every {F} {OP}", ["is 1", "is 
 shape("some", "after some", "subject", "list", "some {F} {OP}", ["is 1", "exists", "does not exist"])
 shape("pick", "after a position pick", "subject", "list", "first of {F} {OP}", ["is 1", "exists"])
 shape("left_count", "left of a whose in count of", "item", "item", 'count of runs whose {F} is "z" {OP}', ["is 0", "is 1", "is at least 1"], ITEM_KINDS)
+shape("left_sum", "left of a whose in sum of", "item", "item", 'sum of n of runs whose {F} is "z" {OP}', ["is 0", "is 4", "is at least 1"], ITEM_KINDS)
 shape("left_every", "left of a whose in every", "item", "item", 'every runs whose {F} is "z" {OP}', ["exists", "is 2"], ITEM_KINDS)
 shape("left_some", "left of a whose in some", "item", "item", 'some runs whose {F} is "z" {OP}', ["exists", "does not exist"], ITEM_KINDS)
 shape("left_for", "left of a whose in a for item", "item", "item", 'every runs whose {F} is "z" as r', ["r.n is 2"], ITEM_KINDS, line=True)

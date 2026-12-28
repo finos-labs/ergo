@@ -243,3 +243,10 @@ test_field_named_by_a_key_from_a_for_alias_on_one_line_of_several_names_the_line
 	ergo._p_for_form_problems({"for": "every ks as x", "assert": ["y is 1", "field named by x.which exists"]}, set(), pc) == {`line 2: "field named by" isn't supported yet here`}
 	ergo._p_for_form_problems({"for": "every ks as x", "assert": ["field named by x exists", "y is 1"]}, set(), pc) == {`line 1: "field named by" isn't supported yet here`}
 }
+
+test_field_named_by_with_a_key_from_a_for_alias_reads_on_the_left_of_the_whose_of_a_count_of_or_a_sum_of if {
+	pc := {"own": {}, "ancestors": {}, "part_owners": {}, "subjects": {"thing"}, "subject": "thing"}
+	ergo._p_for_form_problems({"for": "every xs as x", "assert": `count of es whose field named by x is "z" is 0`}, set(), pc) == set()
+	ergo._p_for_form_problems({"for": "every xs as x", "assert": `sum of n of es whose field named by x.k is "z" is 0`}, set(), pc) == set()
+	ergo._p_for_form_problems({"for": "every xs as x", "assert": `count of es whose field named by x is "z" is 0 and field named by x exists`}, set(), pc) == {`"field named by" isn't supported yet here`}
+}

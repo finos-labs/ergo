@@ -648,3 +648,11 @@ _s_subject_field_lookup(parsed, ["assertions", i, "terms", 0, d]) if {
 }
 
 _s_subject_field_lookup(_, ["items", _, q]) if q in {"every", "some", "pick"}
+
+_s_subject_field_lookup(parsed, at) if _s_tally_whose_left(parsed, at)
+
+_s_tally_whose_left(parsed, ["assertions", i, "where", _, "path"]) if {
+	count(parsed.assertions[i].terms) == 1
+	some d in {"count", "sum"}
+	d in object.keys(parsed.assertions[i].terms[0])
+}

@@ -441,3 +441,9 @@ test_a_walk_lists_a_key_from_a_parent_on_its_right_side if {
 	[i.name | some i in ins] == ["build.k"]
 	[i.value | some i in ins] == ["a"]
 }
+
+test_a_whose_path_that_starts_with_a_lookup_on_the_item_lists_only_the_subjects_key if {
+	p := [{"named_by_field": concat("", [ergo._subject_key, "pr", ergo._subject_key, "which"])}]
+	ins := ergo._field_named_inputs({"which": "conclusion"}, [p])
+	[[i.name, i.value] | some i in ins] == [["which", "conclusion"]]
+}

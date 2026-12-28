@@ -955,3 +955,15 @@ fn a_field_of_an_unbound_line_alias_read_through_the_items_key_is_not_read_befor
         ("x.m is 3, which isn't an object", Cause::Unusable)
     );
 }
+
+#[test]
+fn a_key_that_cant_be_read_right_at_a_value_that_isnt_an_object_says_the_value_isnt_an_object() {
+    let subject = json!(5);
+    let params = json!({});
+    let at_start = keyed(Start::Subject, &[], "f");
+    let found = of_path(&at_start, true, &ctx(&subject, &params, &[])).unwrap();
+    assert!(found.off_object);
+    let object = json!({"v": 1});
+    let found = of_path(&at_start, true, &ctx(&object, &params, &[])).unwrap();
+    assert!(!found.off_object);
+}

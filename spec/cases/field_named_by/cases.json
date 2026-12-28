@@ -1199,6 +1199,14 @@
                     "locations": [],
                     "name": "count of check_runs whose field named by $params.f is \"failure\"",
                     "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.f",
+                    "outcome": "absent",
+                    "value": null
                   }
                 ],
                 "kind": "assertion",
@@ -1255,6 +1263,14 @@
                   {
                     "locations": [],
                     "name": "count of check_runs whose field named by $params.f is \"failure\"",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/f"
+                    ],
+                    "name": "$params.f",
+                    "outcome": "null",
                     "value": null
                   }
                 ],
@@ -1313,6 +1329,14 @@
                     "locations": [],
                     "name": "count of check_runs whose field named by $params.f is \"failure\"",
                     "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/f"
+                    ],
+                    "name": "$params.f",
+                    "outcome": "unusable",
+                    "value": 3
                   }
                 ],
                 "kind": "assertion",
@@ -1373,7 +1397,7 @@
                         "locations": [
                           "/prs/0/check_runs/1"
                         ],
-                        "name": "check_runs[1].field named by $params.f",
+                        "name": "check_runs[1] named by $params.f",
                         "outcome": "absent",
                         "value": null
                       }
@@ -1531,6 +1555,13 @@
                     "conclusion": "success"
                   }
                 ]
+              },
+              {
+                "locations": [
+                  "/prs/0/which"
+                ],
+                "name": "which",
+                "value": "conclusion"
               }
             ],
             "passed": true,
