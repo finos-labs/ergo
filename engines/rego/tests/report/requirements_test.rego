@@ -301,3 +301,9 @@ test_a_min_subjects_row_with_no_candidate_and_keys_that_read_fine_stays_as_it_is
 	row := {"check": "$min_subjects", "inputs": [ms_count], "passed": true, "cause": "satisfied"}
 	ergo._ms_with_cond_keys(row, {"subject": "pr"}, 0) == row with ergo._applies_to_of as cond_keyed with data.ergo_params as {"k": "b", "a": "c"} with data.ergo_document as {"j": "d"}
 }
+
+test_a_from_lines_condition_says_a_key_from_an_input_that_isnt_an_object_as_a_check_does if {
+	conds := {"        0 pr whose 0": {"op": "equals", "path": ["w", {"ref": ["$$input", "k"]}], "value": 1}}
+	said := ergo._ms_cond_key_said({"subject": "pr"}) with ergo._applies_to_of as conds with data.ergo_params as {} with data.ergo_document as []
+	said == [[{"name": "$input.k", "value": null, "locations": [""], "outcome": "not_an_object"}, "$input is [], which isn't an object"]]
+}

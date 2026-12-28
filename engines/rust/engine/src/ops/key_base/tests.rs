@@ -1070,3 +1070,15 @@ fn a_from_lines_condition_says_a_key_from_the_params_that_a_part_it_reads_cant_r
         vec![(Cause::Absent, "$params.k is missing".to_string())]
     );
 }
+
+#[test]
+fn a_from_lines_condition_says_a_key_from_an_input_that_isnt_an_object_as_a_check_does() {
+    assert_eq!(
+        condition_said("w named by $input.k is 1", &json!([]), &json!({})),
+        vec![(
+            Cause::NotAnObject,
+            "$input is [], which isn't an object".to_string(),
+            json!({"name": "$input.k", "value": null, "locations": [""], "outcome": "not_an_object"}),
+        )]
+    );
+}
