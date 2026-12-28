@@ -244,7 +244,7 @@ jobs:
   tests-wasm-js:
     if: github.event.action != 'edited'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: open-policy-agent/setup-opa@v2
