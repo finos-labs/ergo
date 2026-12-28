@@ -984,9 +984,9 @@ _path_key_refs(p) := [seg | some k, seg in p; k > 0; _is_ref(seg)] if {
 	is_array(p)
 	count(p) > 1
 	is_string(p[0])
-} else := [p[0]] if {
+} else := [seg | some seg in p; _is_ref(seg)] if {
 	is_array(p)
-	count(p) == 1
+	count(p) > 0
 	_is_ref(p[0])
 } else := []
 
