@@ -381,9 +381,49 @@ _min_subjects_row(doc, req, req_name, matching, at) := _ms_parted(doc, req, _m_f
 	"cause": _min_subjects_cause(doc, req, matching),
 }))
 
-_ms_with_cond_keys(row, _, _) := row
+_ms_with_cond_keys(row, req, total) := object.union(row, {
+	"passed": false,
+	"cause": _worst_of({x[0].outcome | some x in said} | _ms_own_fault(row)),
+	"message": concat("; ", _once(array.concat([x[1] | some x in said], _ms_own_text(row)))),
+	"inputs": _once(array.concat(array.concat([row.inputs[0]], [x[0] | some n in sort({x[0].name | some x in said}); some x in said; x[0].name == n]), array.slice(row.inputs, 1, count(row.inputs)))),
+	"failures": object.get(row, "failures", []),
+}) if {
+	total == 0
+	not _unreadable_input
+	said := _ms_cond_key_said(req)
+	said != []
+} else := row
 
-_ms_cond_key_said(req) := [x | some x in _applies_to_of(req); is_null(x)]
+_ms_own_fault(row) := {row.cause} if not row.cause in {"satisfied", "value"}
+
+else := set()
+
+_ms_own_text(row) := [row.message] if not row.cause in {"satisfied", "value"}
+
+else := []
+
+_ms_cond_key_said(req) := [x |
+	some i, x in all
+	not x[1] in {y[1] | some y in array.slice(all, 0, i)}
+] if {
+	all := [x |
+		some n in _applies_to_names(req)
+		some x in _ms_worst_first(_key_flaw_said(_ms_cond_key_segs(_applies_to_of(req)[n])))
+	]
+}
+
+_ms_cond_key_segs(check) := sort({seg |
+	walk(check, [p, seg])
+	count(p) > 0
+	is_number(p[count(p) - 1])
+	_is_ref(seg)
+	is_array(seg.ref)
+	seg.ref[0] in {"$$params", "$$input"}
+})
+
+_ms_worst_first(said) := [said[t[2]] | some t in sort([[_ms_cause_rank(x[0].outcome), x[0].name, i] | some i, x in said])]
+
+_ms_cause_rank(c) := [i | some i, x in _cause_precedence; x == c][0]
 
 _m_from_row(doc, req, row) := object.union(row, _m_from_message(doc, req, row.passed, row.cause))
 
