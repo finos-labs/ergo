@@ -15797,6 +15797,25 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    ("c.n is 2", "c.n is 2", &[], &[]),
+    (
+        "every n of check_runs whose conclusion equals field named by $params.f is 2",
+        "every n of check_runs whose conclusion equals field named by $params.f is 2",
+        &[],
+        &[],
+    ),
+    (
+        "some n of check_runs whose conclusion equals field named by $params.f is 2",
+        "some n of check_runs whose conclusion equals field named by $params.f is 2",
+        &[],
+        &[],
+    ),
+    (
+        "sum of n of check_runs whose conclusion equals field named by $params.f is 2",
+        "sum of n of check_runs whose conclusion equals field named by $params.f is 2",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -18699,6 +18718,22 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "field named by $params.f plus 1 is 2",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "count of c.tags that is field named by $params.f is 0",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "count of check_runs that is field named by $params.f is 0",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "every check_runs that is field named by $params.f exists",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "some check_runs that is at least field named by $params.f exists",
         &["\"field named by\" isn't supported yet here"],
     ),
 ];
@@ -21977,6 +22012,13 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    ("every check_runs as c", "every check_runs as c", &[], &[]),
+    (
+        "every check_runs whose conclusion equals field named by $params.f as c",
+        "every check_runs whose conclusion equals field named by $params.f as c",
+        &[],
+        &[],
+    ),
 ];
 
 pub const FOR_ERRORS: &[(&str, &[&str])] = &[
@@ -22748,6 +22790,10 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "first of xs sorted by field named by $params.f as y",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "every check_runs that is field named by $params.f as c",
         &["\"field named by\" isn't supported yet here"],
     ),
 ];
