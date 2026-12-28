@@ -410,6 +410,9 @@ else := object.union(
 _whose_read_name(p, f, check) := concat("", [_for_read_name(check, f["ergo/steps"]), ".", _path_name(array.slice(p, 0, i))]) if {
 	i := min({j | some j, seg in p; _ref_step_flaw(seg)})
 	i > 0
+} else := concat("", array.concat([_for_read_name(check, f["ergo/steps"])], [_step_name(i + 1, seg) | some i, seg in p])) if {
+	p != []
+	_lookup_start(p[0])
 } else := concat("", [_for_read_name(check, f["ergo/steps"]), ".", _path_name(p)]) if p != []
 
 else := _for_read_name(check, f["ergo/steps"])
