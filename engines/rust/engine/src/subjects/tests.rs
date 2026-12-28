@@ -77,7 +77,7 @@ fn the_assertion_of_a_walk_over_a_list_read_through_a_params_key_does_not_list_t
 }
 
 #[test]
-fn the_assertion_of_a_walk_over_a_list_read_through_a_params_key_lists_the_key_when_the_phrase_compares_with_it() {
+fn a_walk_assertion_lists_a_params_key_that_its_phrase_compares_with() {
     let policy = json!({
         "ergo_spec": SPEC,
         "subjects": {"thing": {"from": "things", "identified_by": "id"}},
