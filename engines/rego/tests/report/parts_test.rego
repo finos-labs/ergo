@@ -680,3 +680,8 @@ test_a_count_of_a_list_that_field_named_by_reads_names_its_list_entry_as_written
 	"field named by $params.l" in ergo._tally_list_names(ergo._s_written_check("count of field named by $params.l is 2"))
 	"field named by k" in ergo._tally_list_names(ergo._s_written_check("sum of field named by k is 2"))
 }
+
+test_a_key_from_the_params_is_listed_on_the_assertion_when_a_position_picks_from_the_list_field_named_by_reads if {
+	ergo._path_key_refs([{"ref": ["$$params", "f"]}, 0]) == [{"ref": ["$$params", "f"]}]
+	[x.name | some x in ergo._check_key_refs(ergo._s_written_check("first of field named by $params.f is 1"), [])] == ["$params.f"] with data.ergo_params as {"f": ["xs"]}
+}
