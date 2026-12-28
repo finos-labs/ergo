@@ -160,8 +160,10 @@ _p_alias_lookups_on([], _) := set()
 
 _p_alias_lookup_problems(line, aliases) := {`"field named by" isn't supported yet here` |
 	is_string(line)
-	walk(_sentence(line), [_, node])
+	parsed := _sentence(line)
+	walk(parsed, [at, node])
 	_p_alias_lookup(node, aliases)
+	not _s_tally_whose_left(parsed, at)
 }
 
 _p_alias_lookup(node, aliases) if {
