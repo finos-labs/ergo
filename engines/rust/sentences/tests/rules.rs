@@ -1997,6 +1997,36 @@ fn field_named_by_stays_written_wrong_on_the_right_of_a_whose_when_added_or_join
 }
 
 #[test]
+fn field_named_by_stays_written_wrong_after_that_because_only_the_sides_of_a_whose_read_it() {
+    for line in [
+        "count of xs that is field named by k is 0",
+        "sum of xs that is at least field named by $params.f is 0",
+        "every xs that is field named by k exists",
+        "some xs that is in field named by $input.l exists",
+    ] {
+        assert_eq!(problems(line), one(FIELD_NAMED_BY_NOT_YET), "{line}");
+    }
+    assert_eq!(
+        problems_with("count of es that is field named by x is 0", &["x"]),
+        one(FIELD_NAMED_BY_NOT_YET)
+    );
+    for line in [
+        "every xs that is field named by k as r",
+        "first of xs that is field named by $params.f as r",
+    ] {
+        assert_eq!(
+            for_problems(&for_line(line), &[]),
+            one(FIELD_NAMED_BY_NOT_YET),
+            "{line}"
+        );
+    }
+    assert_eq!(
+        from_problems(&from("xs that is field named by $params.f")),
+        one(FIELD_NAMED_BY_NOT_YET)
+    );
+}
+
+#[test]
 fn field_named_by_stays_written_wrong_where_it_is_picked_added_joined_or_timed() {
     for line in [
         "count of field named by $params.f plus 1 is 2",
