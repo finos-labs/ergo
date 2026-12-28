@@ -251,7 +251,7 @@ cond_keyed := {
 	"        1 pr whose 1": {"cmp": "eq", "op": "compare", "left": ["k"], "right": ["m", {"ref": ["$$input", "j"]}, {"ref": ["$$params", "a"]}]},
 }
 
-test_a_from_lines_condition_says_each_key_from_the_params_or_the_input_it_cant_read_in_the_order_written_and_worst_first if {
+test_a_from_lines_condition_says_each_key_from_the_params_or_the_input_it_cant_read_worst_first if {
 	said := ergo._ms_cond_key_said({"subject": "pr"}) with ergo._applies_to_of as cond_keyed with data.ergo_params as {"a": null, "k": 3} with data.ergo_document as {}
 	[x[1] | some x in said] == ["$params.k is 3, which isn't text", "$input.j is missing", "$params.a is null"]
 	[x[0].outcome | some x in said] == ["unusable", "absent", "null"]
@@ -329,9 +329,9 @@ test_a_min_subjects_row_lists_each_key_of_its_from_lines_condition_that_says_the
 
 test_a_from_lines_condition_says_a_key_from_an_input_that_is_text_a_number_true_or_null_isnt_an_object if {
 	conds := {"        0 pr whose 0": {"op": "equals", "path": ["w", {"ref": ["$$input", "k"]}], "value": 1}}
-	every doc, text in {"s": `$input is "s", which isn't an object`, "3": "$input is 3, which isn't an object", "true": "$input is true, which isn't an object", "null": "$input is null, which isn't an object"} {
-		said := ergo._ms_cond_key_said({"subject": "pr"}) with ergo._applies_to_of as conds with data.ergo_params as {} with data.ergo_document as json.unmarshal(doc)
-		said == [[{"name": "$input.k", "value": null, "locations": [""], "outcome": "not_an_object"}, text]]
+	every x in [["s", `$input is "s", which isn't an object`], [3, "$input is 3, which isn't an object"], [true, "$input is true, which isn't an object"], [null, "$input is null, which isn't an object"]] {
+		said := ergo._ms_cond_key_said({"subject": "pr"}) with ergo._applies_to_of as conds with data.ergo_params as {} with data.ergo_document as x[0]
+		said == [[{"name": "$input.k", "value": null, "locations": [""], "outcome": "not_an_object"}, x[1]]]
 	}
 }
 

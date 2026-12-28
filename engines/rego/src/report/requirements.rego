@@ -398,30 +398,35 @@ _ms_own_fault(row) := {row.cause} if not row.cause in {"satisfied", "value"}
 
 else := set()
 
-_ms_own_text(row) := [row.message] if not row.cause in {"satisfied", "value"}
+_ms_own_text(row) := [_m_count_row(row).message] if not row.cause in {"satisfied", "value"}
 
 else := []
 
-_ms_cond_key_said(req) := [x |
+_ms_cond_key_said(req) := _ms_worst_first([x |
 	some i, x in said
-	not x[1] in {y[1] | some y in array.slice(said, 0, i)}
-] if {
+	not x in array.slice(said, 0, i)
+]) if {
 	said := [x |
 		some n in _applies_to_names(req)
-		some x in _ms_worst_first(_ms_key_said(_ms_cond_key_segs(_applies_to_of(req)[n])))
+		some x in _ms_key_said(_ms_cond_key_segs(_applies_to_of(req)[n]))
 	]
 }
 
 _ms_key_said(segs) := [[e, _ms_key_text(seg.ref, e)] |
 	some seg in segs
-	f := _ref_step_flaw(seg)
+	f := _ms_key_flaw(seg)
 	some x in _ref_read_entries({seg.ref})
 	e := object.union(object.remove(x, _input_stash_keys), {"outcome": f})
 ]
 
-_ms_key_text(r, e) := _m_ref_unusable_text(r) if e.outcome == "not_an_object"
+_ms_key_flaw(seg) := "not_an_object" if {
+	seg.ref[0] == "$$input"
+	not is_object(data.ergo_document)
+} else := _ref_step_flaw(seg)
 
-else := _key_ref_text(r, e)
+_ms_key_text(_, e) := _m_isnt("$input", data.ergo_document, "an object") if e.outcome == "not_an_object"
+
+_ms_key_text(r, e) := _key_ref_text(r, e) if e.outcome != "not_an_object"
 
 _ms_cond_key_segs(check) := sort({seg |
 	walk(check, [p, seg])
