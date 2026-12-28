@@ -2616,21 +2616,21 @@ fn condition_keys(env: &Env, lowered: &Lowered, anc: &[Anc]) -> Vec<(Cause, Stri
         return Vec::new();
     }
     let ctx = context(env, input_root(env), anc);
-    let mut out: Vec<(Cause, String, Value)> = Vec::new();
-    for filter in &lowered.filters {
-        for (cause, text, read) in ops::key_base::condition_key_reads(&filter.check, &ctx) {
-            if !out.iter().any(|(_, said, _)| *said == text) {
-                out.push((cause, text, parts::with_outcome(&read, false)));
-            }
-        }
-    }
-    out
+    lowered
+        .filters
+        .iter()
+        .flat_map(|filter| ops::key_base::condition_key_reads(&filter.check, &ctx))
+        .map(|(cause, text, read)| (cause, text, parts::with_outcome(&read, false)))
+        .collect()
 }
 
 fn with_condition_keys(mut row: Row, said: &[(Cause, String, Value)]) -> Row {
     if said.is_empty() {
         return row;
     }
+    let mut said: Vec<&(Cause, String, Value)> = said.iter().collect();
+    said.sort_by(|a, b| (a.0, a.2["name"].as_str()).cmp(&(b.0, b.2["name"].as_str())));
+    said.dedup();
     let own = !matches!(row.cause, Cause::Satisfied | Cause::Value);
     let mut texts: Vec<String> = Vec::new();
     let own_text = row.message.clone().filter(|_| own);

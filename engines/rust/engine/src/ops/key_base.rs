@@ -702,7 +702,7 @@ pub fn condition_key_reads(check: &Check, ctx: &Ctx) -> Vec<(Cause, String, Inpu
                 if let Step::Ref(key) = step
                     && matches!(key.start, path::Start::Params | path::Start::Input)
                     && let Some((cause, text, input)) = condition_key_flaw(key, ctx)
-                    && !out.iter().any(|(_, said, _)| *said == text)
+                    && !out.iter().any(|(_, _, read)| read.name == input.name)
                 {
                     out.push((cause, text, input));
                 }
