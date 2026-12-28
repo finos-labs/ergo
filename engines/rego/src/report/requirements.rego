@@ -403,10 +403,10 @@ _ms_own_text(row) := [row.message] if not row.cause in {"satisfied", "value"}
 else := []
 
 _ms_cond_key_said(req) := [x |
-	some i, x in all
-	not x[1] in {y[1] | some y in array.slice(all, 0, i)}
+	some i, x in said
+	not x[1] in {y[1] | some y in array.slice(said, 0, i)}
 ] if {
-	all := [x |
+	said := [x |
 		some n in _applies_to_names(req)
 		some x in _ms_worst_first(_ms_key_said(_ms_cond_key_segs(_applies_to_of(req)[n])))
 	]
