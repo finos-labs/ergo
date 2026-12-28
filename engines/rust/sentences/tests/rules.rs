@@ -1887,8 +1887,6 @@ fn field_named_by_reads_on_the_left_of_the_whose_of_a_count_of_or_a_sum_of_the_s
 #[test]
 fn field_named_by_stays_written_wrong_beside_the_whose_of_a_count_of_or_a_sum_of() {
     for line in [
-        "count of xs whose v is field named by k is 0",
-        "count of xs whose field named by k is field named by j is 0",
         "x plus count of xs whose field named by k is 1 is 2",
         "sum of n of field named by $params.l whose v is 1 is 0",
         "count of xs whose count of field named by k is 1 is 0",
@@ -1914,8 +1912,6 @@ fn field_named_by_reads_on_the_left_of_the_whose_of_an_every_or_a_some() {
 #[test]
 fn field_named_by_stays_written_wrong_beside_the_whose_of_an_every_or_a_some() {
     for line in [
-        "every xs whose v is field named by k exists",
-        "some xs whose field named by k is field named by j exists",
         "every xs whose count of field named by k is 1 exists",
         "every field named by $params.f of xs whose ok is true is 1",
     ] {
@@ -1935,10 +1931,7 @@ fn field_named_by_reads_on_the_left_of_the_whose_of_a_for_item() {
     ] {
         assert_eq!(for_problems(&for_line(line), &[]), none(), "{line}");
     }
-    for line in [
-        "every xs whose v is field named by k as r",
-        "every xs whose count of field named by k is 1 as r",
-    ] {
+    for line in ["every xs whose count of field named by k is 1 as r"] {
         assert_eq!(
             for_problems(&for_line(line), &[]),
             one(FIELD_NAMED_BY_NOT_YET),
@@ -1956,15 +1949,52 @@ fn field_named_by_reads_on_the_left_of_the_whose_of_a_from_line() {
     ] {
         assert_eq!(from_problems(&from(line)), none(), "{line}");
     }
-    for line in [
-        "xs whose v is field named by $params.f",
-        "xs whose every ys is field named by k",
-    ] {
+    for line in ["xs whose every ys is field named by k"] {
         assert_eq!(
             from_problems(&from(line)),
             one(FIELD_NAMED_BY_NOT_YET),
             "{line}"
         );
+    }
+}
+
+#[test]
+fn field_named_by_reads_on_the_right_of_the_whose_of_a_count_an_every_a_some_a_for_item_and_a_from_line() {
+    for line in [
+        "count of xs whose v is field named by k is 0",
+        "sum of n of xs whose v equals field named by $params.f is 0",
+        "count of xs whose field named by k is field named by j is 0",
+        "count of xs whose v is 1 and whose w is at least field named by pr.k is 0",
+        "count of xs whose v is in field named by $input.l is 0",
+        "every xs whose v is field named by k exists",
+        "some xs whose field named by k is field named by j exists",
+        "every v of xs whose w starts with field named by $params.f is 2",
+        "count of xs whose count of ys is field named by k is 0",
+    ] {
+        assert_eq!(problems(line), none(), "{line}");
+    }
+    for line in [
+        "every xs whose v is field named by k as r",
+        "first of xs whose v is field named by $params.f as r",
+        "every ys as y, every xs whose v is field named by y, if any, as r",
+    ] {
+        assert_eq!(for_problems(&for_line(line), &[]), none(), "{line}");
+    }
+    assert_eq!(
+        from_problems(&from("xs whose v is field named by $params.f")),
+        none()
+    );
+}
+
+#[test]
+fn field_named_by_stays_written_wrong_on_the_right_of_a_whose_when_added_or_joined() {
+    for line in [
+        "count of xs whose v is field named by k plus 1 is 0",
+        "every xs whose v is field named by k followed by \"a\" exists",
+        "x plus count of xs whose v is field named by k is 2",
+        "count of xs is field named by k",
+    ] {
+        assert_eq!(problems(line), one(FIELD_NAMED_BY_NOT_YET), "{line}");
     }
 }
 
@@ -1985,16 +2015,11 @@ fn field_named_by_stays_written_wrong_where_it_is_picked_added_joined_or_timed()
 
 #[test]
 fn field_named_by_is_written_wrong_for_now_wherever_it_is_written() {
-    for line in [
-        "count of xs whose v is field named by k is 0",
-        "every field named by $params.f of xs whose ok is true is 1",
-    ] {
-        assert_eq!(problems(line), one(FIELD_NAMED_BY_NOT_YET), "{line}");
-    }
-    for line in [
-        "first of xs sorted by field named by k as r",
-        "every xs whose v is field named by k as r",
-    ] {
+    assert_eq!(
+        problems("every field named by $params.f of xs whose ok is true is 1"),
+        one(FIELD_NAMED_BY_NOT_YET)
+    );
+    for line in ["first of xs sorted by field named by k as r"] {
         assert_eq!(
             for_problems(&for_line(line), &[]),
             one(FIELD_NAMED_BY_NOT_YET),
