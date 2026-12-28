@@ -56,24 +56,58 @@ fn rows(report: &Value, check: &str) -> Vec<Value> {
         .collect()
 }
 
+fn params_keys_of_walk(sentence: &str) -> Vec<String> {
+    let subject = json!({"w": {"a": [9]}, "m": {"a": 1}, "a": [9]});
+    let input = json!({});
+    let params = json!({"k": "a"});
+    let ctx = crate::path::Ctx {
+        label: None,
+        item_by_item: false,
+        subject: crate::path::Located {
+            value: &subject,
+            location: crate::path::Location::input_root().key("s"),
+        },
+        input: &input,
+        params: Some(&params),
+        aliases: std::collections::BTreeMap::new(),
+    };
+    let check = crate::ops::Check::Walk(Box::new(walk_of(sentence)));
+    let mut keys = Vec::new();
+    super::push_params_refs(&check, &ctx, &[], &mut keys);
+    keys.iter()
+        .filter_map(|key| key["name"].as_str().map(str::to_string))
+        .collect()
+}
+
 #[test]
-fn the_assertion_of_a_walk_over_a_list_read_through_a_params_key_does_not_list_the_key() {
-    let policy = json!({
-        "ergo_spec": SPEC,
-        "subjects": {"thing": {"from": "things", "identified_by": "id"}},
-        "requirements": {"s": {"subject": "thing", "checks": {"c": "every w named by $params.k is 1"}}}
-    });
-    let input = json!({"things": [{"id": 1, "w": {"a": [2]}}]});
-    let found = report(&input, &policy, &json!({"k": "a"}));
-    let row = &rows(&found, "c")[0];
-    let assertion = row["failures"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|entry| entry["kind"] == "assertion")
-        .unwrap()
-        .clone();
-    assert_eq!(assertion["inputs"], json!([]), "{row}");
+fn a_walk_over_a_list_field_named_by_reads_does_not_list_its_key() {
+    assert!(params_keys_of_walk("every field named by $params.k is 1").is_empty());
+    assert!(params_keys_of_walk("some field named by $params.k, if any, is 1").is_empty());
+}
+
+#[test]
+fn a_walk_over_a_list_field_named_by_reads_lists_its_key_when_the_phrase_reads_it_too() {
+    for sentence in [
+        "every field named by $params.k is m named by $params.k",
+        "every field named by $params.k is in m named by $params.k",
+        "every field named by $params.k is m[$params.k]",
+        "every field named by $params.k, if any, is m named by $params.k",
+        "every field named by $params.k is $params.k",
+    ] {
+        assert_eq!(params_keys_of_walk(sentence), vec!["$params.k"], "{sentence}");
+    }
+}
+
+#[test]
+fn a_walk_over_a_list_read_through_a_key_on_a_field_lists_the_key() {
+    for sentence in [
+        "every w named by $params.k is 1",
+        "some w named by $params.k, if any, is 1",
+        "every w named by $params.k is m named by $params.k",
+        "every w named by $params.k is in m named by $params.k",
+    ] {
+        assert_eq!(params_keys_of_walk(sentence), vec!["$params.k"], "{sentence}");
+    }
 }
 
 #[test]
