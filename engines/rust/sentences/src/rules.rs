@@ -332,7 +332,7 @@ pub(crate) fn from_base(line: &FromLine) -> BTreeSet<String> {
     for condition in &line.whose {
         match condition {
             FromCondition::Condition(condition) => {
-                walk.condition_reading(condition, Walk::subject_path);
+                walk.condition_reading(condition, true);
             }
             FromCondition::Quantified {
                 quantifier,
@@ -655,19 +655,14 @@ impl Walk {
     }
 
     fn derived(&mut self, derived: &Derived) {
-        self.derived_reading(derived, Self::path, Self::path);
+        self.derived_reading(derived, Self::path, false);
     }
 
-    fn derived_reading(
-        &mut self,
-        derived: &Derived,
-        list: fn(&mut Self, &Path),
-        left: fn(&mut Self, &Path),
-    ) {
+    fn derived_reading(&mut self, derived: &Derived, list: fn(&mut Self, &Path), item: bool) {
         self.member_with_distinct(derived.distinct, derived.member);
         list(self, &derived.path);
         for condition in &derived.whose {
-            self.condition_reading(condition, left);
+            self.condition_reading(condition, item);
         }
     }
 
@@ -996,16 +991,17 @@ impl Walk {
     }
 
     fn condition(&mut self, condition: &Condition) {
-        self.condition_reading(condition, Self::path);
+        self.condition_reading(condition, false);
     }
 
-    fn condition_reading(&mut self, condition: &Condition, read: fn(&mut Self, &Path)) {
+    fn condition_reading(&mut self, condition: &Condition, item: bool) {
         if condition.that {
-            self.phrase(&condition.phrase, false);
+            self.item_phrase(&condition.phrase, item);
             return;
         }
         match &condition.left {
-            Left::Path(path) => read(self, path),
+            Left::Path(path) if item => self.subject_path(path),
+            Left::Path(path) => self.path(path),
             Left::Derived(derived) => {
                 self.derived(derived);
                 self.after_terms(&[], &condition.phrase);
@@ -1015,7 +1011,13 @@ impl Walk {
                 self.after_terms(&[], &condition.phrase);
             }
         }
-        self.phrase(&condition.phrase, false);
+        self.item_phrase(&condition.phrase, item);
+    }
+
+    fn item_phrase(&mut self, phrase: &Phrase, item: bool) {
+        self.subject_operand = item;
+        self.phrase(phrase, false);
+        self.subject_operand = false;
     }
 
     fn field_of(&mut self, field: &Option<FieldOf>) {
@@ -1060,7 +1062,7 @@ impl Walk {
                     Some(_) => self.path(path),
                 }
                 for condition in whose {
-                    self.condition_reading(condition, Self::subject_path);
+                    self.condition_reading(condition, true);
                 }
                 self.phrase(phrase, true);
             }
@@ -1072,10 +1074,10 @@ impl Walk {
                 self.field_of(field);
                 match (terms.as_slice(), field) {
                     ([Term::Derived(derived)], None) => {
-                        self.derived_reading(derived, Self::subject_path, Self::subject_path);
+                        self.derived_reading(derived, Self::subject_path, true);
                     }
                     ([Term::Derived(derived)], Some(_)) => {
-                        self.derived_reading(derived, Self::path, Self::subject_path);
+                        self.derived_reading(derived, Self::path, true);
                     }
                     _ => {
                         for term in terms {
@@ -1111,7 +1113,7 @@ impl Walk {
                 self.member_with_distinct(*distinct, *member);
                 self.subject_path(path);
                 for condition in whose {
-                    self.condition_reading(condition, Self::subject_path);
+                    self.condition_reading(condition, true);
                 }
             }
             ForItem::Pick {
@@ -1126,7 +1128,7 @@ impl Walk {
                 }
                 self.subject_path(path);
                 for condition in whose {
-                    self.condition_reading(condition, Self::subject_path);
+                    self.condition_reading(condition, true);
                 }
                 if let Some(sorted) = sorted_by {
                     self.path(&sorted.path);

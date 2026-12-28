@@ -1959,7 +1959,8 @@ fn field_named_by_reads_on_the_left_of_the_whose_of_a_from_line() {
 }
 
 #[test]
-fn field_named_by_reads_on_the_right_of_the_whose_of_a_count_an_every_a_some_a_for_item_and_a_from_line() {
+fn field_named_by_reads_on_the_right_of_the_whose_of_a_count_an_every_a_some_a_for_item_and_a_from_line()
+ {
     for line in [
         "count of xs whose v is field named by k is 0",
         "sum of n of xs whose v equals field named by $params.f is 0",
