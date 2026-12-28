@@ -1021,7 +1021,8 @@ fn a_from_lines_condition_says_a_key_from_the_input_it_cant_read_inside_a_walk_t
 }
 
 #[test]
-fn a_from_lines_condition_says_its_keys_worst_cause_first_and_says_nothing_of_a_value_or_a_key_that_reads() {
+fn a_from_lines_condition_says_its_keys_worst_cause_first_and_says_nothing_of_a_value_or_a_key_that_reads()
+ {
     let said = condition_said(
         "w named by $params.k is v named by $params.a",
         &json!({}),
@@ -1036,6 +1037,36 @@ fn a_from_lines_condition_says_its_keys_worst_cause_first_and_says_nothing_of_a_
             (Cause::Null, "$params.a is null"),
         ]
     );
-    assert!(condition_said("w named by $params.k is \"x\"", &json!({}), &json!({"k": "a"})).is_empty());
+    assert!(
+        condition_said(
+            "w named by $params.k is \"x\"",
+            &json!({}),
+            &json!({"k": "a"})
+        )
+        .is_empty()
+    );
     assert!(condition_said("w is $params.v", &json!({}), &json!({})).is_empty());
+}
+
+#[test]
+fn a_from_lines_condition_says_a_key_from_the_params_that_a_part_it_reads_cant_read() {
+    let scope = crate::lower::Scope::new().with_part(
+        "p",
+        crate::lower::PartDef {
+            steps: keyed(Start::Subject, &["m"], "k").steps,
+            id: None,
+        },
+    );
+    let tree = ergo_policy_sentences::parse_check("p is \"x\"").unwrap();
+    let check = crate::lower::lower_assertion(&tree.assertions[0], &scope).unwrap();
+    let input = json!({});
+    let params = json!({});
+    let said: Vec<(Cause, String)> = condition_key_reads(&check, &ctx(&input, &params, &[]))
+        .into_iter()
+        .map(|(cause, text, _)| (cause, text))
+        .collect();
+    assert_eq!(
+        said,
+        vec![(Cause::Absent, "$params.k is missing".to_string())]
+    );
 }
