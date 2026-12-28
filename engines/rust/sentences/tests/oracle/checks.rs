@@ -15641,6 +15641,42 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "every field named by which is at least 1",
+        "every field named by which is at least 1",
+        &[],
+        &[],
+    ),
+    (
+        "every member of field named by obj is 1",
+        "every member of field named by obj is 1",
+        &[],
+        &[],
+    ),
+    (
+        "first of field named by which is 1",
+        "first of field named by which is 1",
+        &[],
+        &[],
+    ),
+    (
+        "item 2 of field named by which is 2",
+        "item 2 of field named by which is 2",
+        &[],
+        &[],
+    ),
+    (
+        "some field named by which is 2",
+        "some field named by which is 2",
+        &[],
+        &[],
+    ),
+    (
+        "sum of field named by which is 3",
+        "sum of field named by which is 3",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -21832,6 +21868,18 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every xs as x, field named by x.k as y",
         "every xs as x, field named by x.k as y",
+        &[],
+        &[],
+    ),
+    (
+        "every ks as k, every field named by which as x",
+        "every ks as k, every field named by which as x",
+        &[],
+        &[],
+    ),
+    (
+        "field named by which as x",
+        "field named by which as x",
         &[],
         &[],
     ),
