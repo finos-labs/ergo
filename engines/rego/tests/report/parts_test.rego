@@ -685,3 +685,10 @@ test_a_key_from_the_params_is_listed_on_the_assertion_when_a_position_picks_from
 	ergo._path_key_refs([{"ref": ["$$params", "f"]}, 0]) == [{"ref": ["$$params", "f"]}]
 	[x.name | some x in ergo._check_key_refs(ergo._s_written_check("first of field named by $params.f is 1"), [])] == ["$params.f"] with data.ergo_params as {"f": ["xs"]}
 }
+
+test_a_key_from_outside_the_items_in_the_path_of_a_whose_is_read_for_the_assertion_whatever_the_phrase if {
+	ergo._walk_cond_refs(ergo._s_written_check("every tests whose $params.m named by $params.k is 1 exists")) == {["$$params", "k"]}
+	ergo._walk_cond_refs(ergo._s_written_check(`some es whose field named by $params.k is "z" exists`)) == {["$$params", "k"]}
+	ergo._walk_cond_refs(ergo._s_written_check(`every es whose field named by $input.k is "z", if any, exists`)) == {["$$input", "k"]}
+	ergo._walk_cond_refs(ergo._s_written_check(`every es whose v is "z" exists`)) == set()
+}
