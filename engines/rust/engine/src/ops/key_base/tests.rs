@@ -1082,3 +1082,29 @@ fn a_from_lines_condition_says_a_key_from_an_input_that_isnt_an_object_as_a_chec
         )]
     );
 }
+
+#[test]
+fn a_from_lines_condition_says_each_key_it_cant_read_even_when_another_key_says_the_same() {
+    let said = condition_said(
+        "w named by $params.a.c is v named by $params.a.b",
+        &json!({}),
+        &json!({"a": 3}),
+    );
+    assert_eq!(
+        said.iter()
+            .map(|(cause, text, read)| (*cause, text.as_str(), read["name"].as_str().unwrap()))
+            .collect::<Vec<_>>(),
+        vec![
+            (
+                Cause::Unusable,
+                "$params.a is 3, which isn't an object",
+                "$params.a.b"
+            ),
+            (
+                Cause::Unusable,
+                "$params.a is 3, which isn't an object",
+                "$params.a.c"
+            ),
+        ]
+    );
+}

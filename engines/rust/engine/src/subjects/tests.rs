@@ -3425,3 +3425,41 @@ fn a_min_subjects_row_with_no_key_its_condition_cant_read_stays_as_it_is() {
     assert_eq!(row.message, None);
     assert_eq!(row.inputs, vec![pr_count()]);
 }
+
+fn absent_key(name: &str) -> (crate::cause::Cause, String, Value) {
+    (
+        crate::cause::Cause::Absent,
+        format!("{name} is missing"),
+        json!({"name": name, "value": null, "locations": ["$params:"], "outcome": "absent"}),
+    )
+}
+
+#[test]
+fn a_min_subjects_row_says_the_keys_of_its_from_lines_conditions_worst_cause_first_and_then_by_name()
+ {
+    let c = (
+        crate::cause::Cause::Unusable,
+        "$params.c is 3, which isn't text".to_string(),
+        json!({"name": "$params.c", "value": 3, "locations": ["$params:/c"], "outcome": "unusable"}),
+    );
+    let row = super::with_condition_keys(
+        min_row(crate::cause::Cause::Satisfied, None, vec![pr_count()]),
+        &[
+            absent_key("$params.b"),
+            absent_key("$params.a"),
+            c.clone(),
+            absent_key("$params.a"),
+        ],
+    );
+    assert_eq!(
+        row.message.as_deref(),
+        Some("$params.c is 3, which isn't text; $params.a is missing; $params.b is missing")
+    );
+    assert_eq!(
+        row.inputs
+            .iter()
+            .map(|i| i["name"].as_str().unwrap())
+            .collect::<Vec<_>>(),
+        vec!["in-scope pr count", "$params.a", "$params.b", "$params.c"]
+    );
+}
