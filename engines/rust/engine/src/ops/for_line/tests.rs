@@ -126,6 +126,32 @@ fn a_count_of_field_named_by_under_a_for_line_names_the_list_as_written_once() {
     }
 }
 
+#[test]
+fn a_for_item_whose_field_named_by_keeps_the_items_whose_field_the_key_names_holds_the_value() {
+    let found = row_with(
+        "every xs whose field named by $params.k is \"z\" as x",
+        json!("x.n is 2"),
+        json!({"xs": [
+            {"s": "z", "n": 2, "field": {"s": "y"}},
+            {"s": "y", "n": 3, "field": {"s": "z"}}
+        ]}),
+        json!({"k": "s"}),
+    );
+    assert_eq!(found["cause"], "satisfied");
+}
+
+#[test]
+fn a_for_item_whose_field_named_by_reads_a_key_from_an_earlier_alias_for_each_of_its_items() {
+    let found = row_with(
+        "every ks as k, every xs whose field named by k is \"z\", if any, as x",
+        json!("x.n is 2"),
+        json!({"ks": ["s", 3], "xs": []}),
+        json!({}),
+    );
+    assert_eq!(found["cause"], "unusable");
+    assert_eq!(found["message"], "item 2 of ks: k is 3, which isn't text");
+}
+
 fn times_tried(for_line: &str, assertions: Value, subject: Value) -> Vec<usize> {
     super::TRIED.with(|tried| tried.borrow_mut().clear());
     row(for_line, assertions.clone(), subject);
