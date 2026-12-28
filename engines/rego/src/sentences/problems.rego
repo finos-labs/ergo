@@ -649,7 +649,7 @@ _s_subject_field_lookup(parsed, ["assertions", i, "terms", 0, d]) if {
 
 _s_subject_field_lookup(_, ["items", _, q]) if q in {"every", "some", "pick"}
 
-_s_subject_field_lookup(parsed, at) if _s_whose_side(parsed, at)
+_s_subject_field_lookup(parsed, at) if _s_whose_either_side(parsed, at)
 
 _s_whose_left(parsed, ["assertions", i, "where", _, "path"]) if {
 	count(parsed.assertions[i].terms) == 1
@@ -688,9 +688,9 @@ _s_whose_right(parsed, ["where", j, "phrase", "path"]) if {
 	_s_plain_condition(parsed.where[j])
 }
 
-_s_whose_side(parsed, at) if _s_whose_left(parsed, at)
+_s_whose_either_side(parsed, at) if _s_whose_left(parsed, at)
 
-_s_whose_side(parsed, at) if _s_whose_right(parsed, at)
+_s_whose_either_side(parsed, at) if _s_whose_right(parsed, at)
 
 _s_one_term(condition) if count(condition.phrase.terms) == 1
 
