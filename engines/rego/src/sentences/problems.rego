@@ -649,7 +649,7 @@ _s_subject_field_lookup(parsed, ["assertions", i, "terms", 0, d]) if {
 
 _s_subject_field_lookup(_, ["items", _, q]) if q in {"every", "some", "pick"}
 
-_s_subject_field_lookup(parsed, at) if _s_whose_left(parsed, at)
+_s_subject_field_lookup(parsed, at) if _s_whose_side(parsed, at)
 
 _s_whose_left(parsed, ["assertions", i, "where", _, "path"]) if {
 	count(parsed.assertions[i].terms) == 1
@@ -665,3 +665,36 @@ _s_whose_left(parsed, ["assertions", i, "where", _, "path"]) if {
 _s_whose_left(_, ["items", _, "where", _, "path"])
 
 _s_whose_left(parsed, ["where", _, "path"]) if "path" in object.keys(parsed)
+
+_s_whose_right(parsed, ["assertions", i, "where", j, "phrase", "terms", 0]) if {
+	_s_whose_left(parsed, ["assertions", i, "where", j, "path"])
+	_s_one_term(parsed.assertions[i].where[j])
+}
+
+_s_whose_right(parsed, ["assertions", i, "where", j, "phrase", "path"]) if _s_whose_left(parsed, ["assertions", i, "where", j, "path"])
+
+_s_whose_right(parsed, ["items", i, "where", j, "phrase", "terms", 0]) if _s_one_term(parsed.items[i].where[j])
+
+_s_whose_right(_, ["items", _, "where", _, "phrase", "path"])
+
+_s_whose_right(parsed, ["where", j, "phrase", "terms", 0]) if {
+	"path" in object.keys(parsed)
+	_s_one_term(parsed.where[j])
+	_s_plain_condition(parsed.where[j])
+}
+
+_s_whose_right(parsed, ["where", j, "phrase", "path"]) if {
+	"path" in object.keys(parsed)
+	_s_plain_condition(parsed.where[j])
+}
+
+_s_whose_side(parsed, at) if _s_whose_left(parsed, at)
+
+_s_whose_side(parsed, at) if _s_whose_right(parsed, at)
+
+_s_one_term(condition) if count(condition.phrase.terms) == 1
+
+_s_plain_condition(condition) if {
+	not "every" in object.keys(condition)
+	not "some" in object.keys(condition)
+}
