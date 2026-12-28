@@ -256,6 +256,26 @@ test_field_named_by_stays_written_wrong_on_the_right_of_a_whose_when_added_or_jo
 	}
 }
 
+test_field_named_by_stays_written_wrong_after_that_because_only_the_sides_of_a_whose_read_it if {
+	every line in [
+		"count of xs that is field named by k is 0",
+		"sum of xs that is at least field named by $params.f is 0",
+		"every xs that is field named by k exists",
+		"some xs that is in field named by $input.l exists",
+		"count of es that is field named by x is 0",
+	] {
+		_read(line) == {"problems": [`"field named by" isn't supported yet here`]}
+	}
+	every line in [
+		"every xs that is field named by k as r",
+		"first of xs that is field named by $params.f as r",
+		"every xs as x, every es that is field named by x, if any, as e",
+	] {
+		ergo._for_line(line) == {"problems": [`"field named by" isn't supported yet here`]}
+	}
+	ergo._from_line("xs that is field named by $params.f").problems == [`"field named by" isn't supported yet here`]
+}
+
 test_field_named_by_stays_written_wrong_where_it_is_picked_added_joined_or_timed if {
 	every line in [
 		"count of field named by $params.f plus 1 is 2",
