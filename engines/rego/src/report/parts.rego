@@ -845,7 +845,7 @@ _tallied_entry(e, said, c, o, at, where, row) := object.union(e, {"inputs": x.in
 
 else := e
 
-_tallied_where(where, c, e) := object.union(where, {"check": object.union(c, {"expression": e.name}), "ats": {"": e.locations}})
+_tallied_where(where, c, e) := object.union(where, {"check": object.union(c, {"expression": e.name}), "ats": {"": e.locations}, "ergo/for": where.check.op == "for"})
 
 _row_failures(row, at, where, _) := [_policy_entry(
 	"option",
@@ -1010,7 +1010,15 @@ _sentence_ref_entries(c, inputs) := _walk_cond_ref_entries(_walk_cond_refs(c), i
 	c.op != "for"
 } else := []
 
-_where_cond_refs(where) := _walk_cond_refs(where.check)
+_where_cond_refs(where) := _phrase_cond_refs(where.check) if where["ergo/for"] == true
+
+else := _walk_cond_refs(where.check)
+
+_phrase_cond_refs(c) := _check_refs(conds) if {
+	conds := array.concat([c.check], c.whose)
+	some d in conds
+	_phrase_may_ref(d)
+} else := set()
 
 _walk_cond_refs(c) := _check_refs(conds) if {
 	conds := array.concat([c.check], c.whose)
@@ -1018,13 +1026,15 @@ _walk_cond_refs(c) := _check_refs(conds) if {
 	_cond_may_ref(d)
 } else := set()
 
-_cond_may_ref(d) if {
+_cond_may_ref(d) if _phrase_may_ref(d)
+
+_phrase_may_ref(d) if {
 	some k, v in d
 	k != "path"
 	is_object(v)
 }
 
-_cond_may_ref(d) if {
+_phrase_may_ref(d) if {
 	some k, v in d
 	k != "path"
 	is_array(v)
