@@ -243,6 +243,8 @@ _item_start(p) if {
 	not startswith(p[0], "$")
 }
 
+_item_start(p) if _field_step(p[0])
+
 _alias_start(p) if {
 	is_string(p[0])
 	startswith(p[0], "$")
