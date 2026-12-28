@@ -250,3 +250,15 @@ test_field_named_by_with_a_key_from_a_for_alias_reads_on_the_left_of_the_whose_o
 	ergo._p_for_form_problems({"for": "every xs as x", "assert": `sum of n of es whose field named by x.k is "z" is 0`}, set(), pc) == set()
 	ergo._p_for_form_problems({"for": "every xs as x", "assert": `count of es whose field named by x is "z" is 0 and field named by x exists`}, set(), pc) == {`"field named by" isn't supported yet here`}
 }
+
+test_field_named_by_with_a_key_from_a_for_alias_reads_on_the_left_of_the_whose_of_an_every_or_a_some if {
+	pc := {"own": {}, "ancestors": {}, "part_owners": {}, "subjects": {"thing"}, "subject": "thing"}
+	ergo._p_for_form_problems({"for": "every xs as x", "assert": `every es whose field named by x is "z", if any, exists`}, set(), pc) == set()
+	ergo._p_for_form_problems({"for": "every xs as x", "assert": `some es whose field named by x.k is "z" exists`}, set(), pc) == set()
+	ergo._p_for_form_problems({"for": "every xs as x", "assert": `every es whose v is field named by x exists`}, set(), pc) == {`"field named by" isn't supported yet here`}
+}
+
+test_field_named_by_with_a_key_from_an_earlier_for_alias_reads_on_the_left_of_the_whose_of_a_later_item if {
+	ergo._p_item_alias_lookups({"for": `every xs as x, every es whose field named by x is "z", if any, as e`, "assert": "e.v is 1"}) == set()
+	ergo._p_item_alias_lookups({"for": `every xs as x, field named by x as e`, "assert": "e.v is 1"}) == {`for: "field named by" isn't supported yet here`}
+}

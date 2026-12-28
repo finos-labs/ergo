@@ -171,10 +171,67 @@ test_field_named_by_stays_written_wrong_beside_the_whose_of_a_count_of_or_a_sum_
 		"x plus count of xs whose field named by k is 1 is 2",
 		"sum of n of field named by $params.l whose v is 1 is 0",
 		"count of xs whose count of field named by k is 1 is 0",
-		"every xs whose field named by k is 1 exists",
-		"some xs whose field named by k is 1 exists",
 	] {
 		_read(line) == {"problems": [`"field named by" isn't supported yet here`]}
+	}
+}
+
+test_field_named_by_reads_on_the_left_of_the_whose_of_an_every_or_a_some if {
+	every line in [
+		"every xs whose field named by $params.f is 1 exists",
+		`some xs whose field named by $input.f is "a" exists`,
+		"every xs whose field named by k is 1, if any, is in $params.l",
+		"every xs whose v is 1 and whose field named by pr.k exists is 2",
+		"every v of xs whose field named by k is 1 is 2",
+		"x is 2 and some xs whose field named by k is 1 exists",
+	] {
+		"assertions" in object.keys(_read(line))
+	}
+}
+
+test_field_named_by_stays_written_wrong_beside_the_whose_of_an_every_or_a_some if {
+	every line in [
+		"every xs whose v is field named by k exists",
+		"some xs whose field named by k is field named by j exists",
+		"every xs whose count of field named by k is 1 exists",
+		"every field named by $params.f of xs whose ok is true is 1",
+	] {
+		_read(line) == {"problems": [`"field named by" isn't supported yet here`]}
+	}
+}
+
+test_field_named_by_reads_on_the_left_of_the_whose_of_a_for_item if {
+	every line in [
+		"every xs whose field named by $params.f is 1 as r",
+		"some xs whose field named by k is 1 as r",
+		"every xs whose field named by k is 1, if any, as r",
+		"first of xs whose field named by pr.k is 1 as r",
+		"every ys as y, every xs whose field named by y is 1 as r",
+		"every ys as y, every xs whose field named by y.k is 1, if any, as r",
+	] {
+		"items" in object.keys(ergo._for_line(line))
+	}
+	every line in [
+		"every xs whose v is field named by k as r",
+		"every xs whose count of field named by k is 1 as r",
+	] {
+		ergo._for_line(line) == {"problems": [`"field named by" isn't supported yet here`]}
+	}
+}
+
+test_field_named_by_reads_on_the_left_of_the_whose_of_a_from_line if {
+	every line in [
+		"xs whose field named by $params.f is 1",
+		`xs whose field named by k is "a"`,
+		"xs whose v is 1 and whose field named by $input.f exists",
+	] {
+		not "problems" in object.keys(ergo._from_line(line))
+	}
+	every line in [
+		"xs whose v is field named by $params.f",
+		"xs whose every ys is field named by k",
+	] {
+		ergo._from_line(line) == {"problems": [`"field named by" isn't supported yet here`]}
 	}
 }
 
@@ -205,15 +262,8 @@ test_field_named_by_is_written_wrong_for_now_wherever_it_is_written if {
 	] {
 		_read(line) == not_yet
 	}
-	every line in [
-		"every xs whose field named by k is 1 as r",
-		"first of xs sorted by field named by k as r",
-	] {
-		ergo._for_line(line) == not_yet
-	}
-	every line in ["field named by $params.f", "xs whose field named by $params.f is 1"] {
-		ergo._from_line(line) == not_yet
-	}
+	ergo._for_line("first of xs sorted by field named by k as r") == not_yet
+	ergo._from_line("field named by $params.f") == not_yet
 	ergo._p_path_read("field named by $params.f") == not_yet
 }
 
