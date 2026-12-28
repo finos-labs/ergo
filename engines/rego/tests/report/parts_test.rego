@@ -607,6 +607,12 @@ test_a_whose_read_of_a_for_item_starts_at_the_items_own_read if {
 	ergo._whose_read_name(["v"], {"item": "item 1 of x.ys", "ergo/steps": ["$x", "ys", 0]}, check) == "x.ys[0].v"
 }
 
+test_a_whose_read_of_a_for_item_that_starts_with_a_lookup_names_the_key_after_the_item if {
+	check := {"items": [{"as": "x", "path": ["xs"]}]}
+	f := {"item": "item 3 of xs", "ergo/steps": ["xs", 2]}
+	ergo._whose_read_name([{"ref": ["$$params", "f"]}], f, check) == "xs[2] named by $params.f"
+}
+
 test_a_list_entry_of_a_for_row_is_said_under_its_sentences_when_each_line_it_says_is_said_there if {
 	asserted := [{"failures": [{"name": "item 1 of xs", "message": "v is 1"}, {"name": "item 2 of xs", "message": "v is 2"}]}]
 	ergo._for_said_under(["list", "xs", "", null, ["item 1 of xs: v is 1", "item 2 of xs: v is 2"]], asserted)
