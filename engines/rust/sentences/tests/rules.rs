@@ -1991,7 +1991,10 @@ fn field_named_by_is_written_wrong_for_now_wherever_it_is_written() {
     ] {
         assert_eq!(problems(line), one(FIELD_NAMED_BY_NOT_YET), "{line}");
     }
-    for line in ["first of xs sorted by field named by k as r"] {
+    for line in [
+        "first of xs sorted by field named by k as r",
+        "every xs whose v is field named by k as r",
+    ] {
         assert_eq!(
             for_problems(&for_line(line), &[]),
             one(FIELD_NAMED_BY_NOT_YET),
