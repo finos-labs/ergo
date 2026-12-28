@@ -149,6 +149,35 @@ test_field_named_by_reads_as_a_for_item_on_the_subject if {
 	}
 }
 
+test_field_named_by_reads_on_the_left_of_the_whose_of_a_count_of_or_a_sum_of_the_subject if {
+	every line in [
+		"count of xs whose field named by $params.f is 1 is 0",
+		`sum of n of xs whose field named by $input.f is "a" is 0`,
+		"count of n of xs whose field named by k is 1 is 0",
+		"count of xs whose field named by k exists is 1",
+		"count of xs whose field named by pr.k is at least 2 is 1",
+		"count of xs whose v is 1 and whose field named by k is 1 is 0",
+		"count of field named by $params.l whose field named by k is 1 is 0",
+		"x is 2 and count of xs whose field named by k is 1 is 0",
+	] {
+		"assertions" in object.keys(_read(line))
+	}
+}
+
+test_field_named_by_stays_written_wrong_beside_the_whose_of_a_count_of_or_a_sum_of if {
+	every line in [
+		"count of xs whose v is field named by k is 0",
+		"count of xs whose field named by k is field named by j is 0",
+		"x plus count of xs whose field named by k is 1 is 2",
+		"sum of n of field named by $params.l whose v is 1 is 0",
+		"count of xs whose count of field named by k is 1 is 0",
+		"every xs whose field named by k is 1 exists",
+		"some xs whose field named by k is 1 exists",
+	] {
+		_read(line) == {"problems": [`"field named by" isn't supported yet here`]}
+	}
+}
+
 test_field_named_by_stays_written_wrong_where_it_is_picked_added_joined_or_timed if {
 	every line in [
 		"count of field named by $params.f plus 1 is 2",
@@ -166,7 +195,6 @@ test_field_named_by_stays_written_wrong_where_it_is_picked_added_joined_or_timed
 test_field_named_by_is_written_wrong_for_now_wherever_it_is_written if {
 	not_yet := {"problems": [`"field named by" isn't supported yet here`]}
 	every line in [
-		"count of xs whose field named by $params.f is 1 is 0",
 		"count of distinct n of field named by $params.f whose v is 1 is 1",
 		"sum of n that is 1 of field named by $params.f whose v is 1 is 1",
 		"count of xs whose v is field named by k is 0",
