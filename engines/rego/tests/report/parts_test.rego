@@ -698,3 +698,13 @@ test_a_key_from_outside_the_items_in_the_path_of_a_whose_is_read_for_the_asserti
 	ergo._walk_cond_refs(ergo._s_written_check(`every es whose field named by $input.k is "z", if any, exists`)) == {["$$input", "k"]}
 	ergo._walk_cond_refs(ergo._s_written_check(`every es whose v is "z" exists`)) == set()
 }
+
+test_a_key_from_outside_the_items_that_only_the_path_of_a_whose_reads_is_not_listed_on_a_sentence_under_a_for_line if {
+	c := ergo._s_written_check("every es whose m named by $params.k is 1 exists")
+	e := {"name": "every es whose m named by $params.k is 1 exists", "locations": [""]}
+	ergo._where_cond_refs(ergo._tallied_where({"check": {"op": "for"}}, c, e)) == set()
+	ergo._where_cond_refs(ergo._tallied_where({"check": {"op": "all_of"}}, c, e)) == {["$$params", "k"]}
+	ergo._where_cond_refs({"check": c}) == {["$$params", "k"]}
+	r := ergo._s_written_check("every es whose m named by $params.k is $params.v exists")
+	ergo._where_cond_refs(ergo._tallied_where({"check": {"op": "for"}}, r, e)) == ergo._where_cond_refs({"check": r})
+}
