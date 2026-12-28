@@ -94,7 +94,11 @@ fn a_walk_over_a_list_field_named_by_reads_lists_its_key_when_the_phrase_reads_i
         "every field named by $params.k, if any, is m named by $params.k",
         "every field named by $params.k is $params.k",
     ] {
-        assert_eq!(params_keys_of_walk(sentence), vec!["$params.k"], "{sentence}");
+        assert_eq!(
+            params_keys_of_walk(sentence),
+            vec!["$params.k"],
+            "{sentence}"
+        );
     }
 }
 
@@ -106,7 +110,11 @@ fn a_walk_over_a_list_read_through_a_key_on_a_field_lists_the_key() {
         "every w named by $params.k is m named by $params.k",
         "every w named by $params.k is in m named by $params.k",
     ] {
-        assert_eq!(params_keys_of_walk(sentence), vec!["$params.k"], "{sentence}");
+        assert_eq!(
+            params_keys_of_walk(sentence),
+            vec!["$params.k"],
+            "{sentence}"
+        );
     }
 }
 

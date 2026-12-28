@@ -2946,24 +2946,26 @@ fn walk_base(walk: &ops::walk::Walk, ctx: &Ctx, said: &mut Vec<Clause>) -> Vec<F
     })]
 }
 
-fn push_params_refs(check: &Check, ctx: &Ctx, inputs: &[Value], keys: &mut Vec<Value>) {
-    let walked = match check {
-        Check::Walk(walk) => {
-            let read: Vec<&Path> = walk
-                .whose
-                .iter()
-                .chain(std::iter::once(&*walk.check))
-                .flat_map(Check::paths)
-                .collect();
-            path::step_refs(&walk.path)
-                .into_iter()
-                .filter(|reference| !read.contains(&reference))
-                .collect()
-        }
-        _ => Vec::new(),
+fn unread_field_lookup_key(check: &Check) -> Option<Path> {
+    let Check::Walk(walk) = check else {
+        return None;
     };
+    crate::name::field_lookup_name(&walk.path)?;
+    let Some(Step::Ref(key)) = walk.path.steps.first() else {
+        return None;
+    };
+    let read = walk
+        .whose
+        .iter()
+        .chain(std::iter::once(&*walk.check))
+        .any(|phrase| phrase.paths().contains(&&**key) || phrase.refs().contains(key));
+    (!read).then(|| (**key).clone())
+}
+
+fn push_params_refs(check: &Check, ctx: &Ctx, inputs: &[Value], keys: &mut Vec<Value>) {
+    let walked = unread_field_lookup_key(check);
     for reference in check.refs() {
-        if reference.start != Start::Params || walked.contains(&reference) {
+        if reference.start != Start::Params || walked.as_ref() == Some(&reference) {
             continue;
         }
         let name = crate::name::name(&reference);
