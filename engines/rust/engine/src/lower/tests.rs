@@ -1184,3 +1184,46 @@ fn field_named_by_on_the_left_of_whose_reads_the_focus() {
         })
     );
 }
+
+#[test]
+fn field_named_by_on_the_left_of_the_whose_of_an_every_or_a_for_item_reads_the_item() {
+    let item = Scope::new().with_for_alias("x").in_item();
+    assert_eq!(
+        item.left_path(&path("field named by $params.f")),
+        Ok(path::Path {
+            start: Start::Subject,
+            steps: vec![Step::Ref(Box::new(path::Path {
+                start: Start::Params,
+                steps: vec![key("f")],
+            }))],
+        })
+    );
+    for text in ["field named by x", "field named by x.k", "field named by which"] {
+        assert!(item.left_path(&path(text)).is_ok(), "{text}");
+    }
+}
+
+#[test]
+fn field_named_by_on_the_left_of_the_whose_of_a_from_line_reads_the_candidate() {
+    let from = Scope::new().with_subject("pr").for_from_line();
+    assert_eq!(
+        from.left_path(&path("field named by $params.f")),
+        Ok(path::Path {
+            start: Start::Subject,
+            steps: vec![Step::Ref(Box::new(path::Path {
+                start: Start::Params,
+                steps: vec![key("f")],
+            }))],
+        })
+    );
+    assert_eq!(
+        from.left_path(&path("field named by which")),
+        Ok(path::Path {
+            start: Start::Subject,
+            steps: vec![Step::Field(Box::new(path::Path {
+                start: Start::Subject,
+                steps: vec![key("which")],
+            }))],
+        })
+    );
+}
