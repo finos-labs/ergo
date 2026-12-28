@@ -825,7 +825,7 @@ _tallied_entry(e, said, c, o, at, where, row) := object.union(e, {"inputs": x.in
 	raw := _scoped_walk_outcome(c, row["ergo/req"], row["ergo/subj"], where.check.op)
 	raw.passed == false
 	wrow := object.union(_anchored(raw, at), {"ergo/subj": row["ergo/subj"], "ergo/req": row["ergo/req"]})
-	x := _walk_assertion_entry(wrow, at, object.union(where, {"check": object.union(c, {"expression": e.name}), "ats": {"": e.locations}}), _with_outcomes(wrow.inputs))
+	x := _walk_assertion_entry(wrow, at, _tallied_where(where, c, e), _with_outcomes(wrow.inputs))
 } else := object.union(e, {"inputs": [i | some i in e.inputs; not i.name in names; not _item_input(i, lists); not _tally_own_read(i, c, names, items)], "failures": array.concat(ls, items), "message": _tally_rest_of(said, names, texts)}) if {
 	not _walks(c)
 	count(_m_tally_parts(c)) > 0
@@ -844,6 +844,8 @@ _tallied_entry(e, said, c, o, at, where, row) := object.union(e, {"inputs": x.in
 }
 
 else := e
+
+_tallied_where(where, c, e) := object.union(where, {"check": object.union(c, {"expression": e.name}), "ats": {"": e.locations}})
 
 _row_failures(row, at, where, _) := [_policy_entry(
 	"option",
@@ -879,7 +881,7 @@ _walk_assertion_entry(row, at, where, ins) := _policy_entry(
 	"assertion",
 	where.check.expression,
 	row.cause,
-	_once(array.concat(array.concat(array.concat([ins[j] | some j, i in row.inputs; not _item_input(i, lists); not _walked_path_read(i, wname); not _kept_field_input(i, where.check)], _key_flaw_entries(where.check.path)), _walk_cond_ref_entries(_walk_cond_refs(where.check), row.inputs)), _walk_param_entries(where.check, row.inputs))),
+	_once(array.concat(array.concat(array.concat([ins[j] | some j, i in row.inputs; not _item_input(i, lists); not _walked_path_read(i, wname); not _kept_field_input(i, where.check)], _key_flaw_entries(where.check.path)), _walk_cond_ref_entries(_where_cond_refs(where), row.inputs)), _walk_param_entries(where.check, row.inputs))),
 	array.concat([_keyed_walk_entry(x, where.check, row) | some x in entries], flaws),
 	_walk_rest([m | some m in _once(array.concat(object.get(row, "ergo/own", [row.message]), _walk_root_texts(row, clauses))); not m in {e.message | some e in kls}], {e.name | some e in flaws}),
 	[_assertion_at(where, null, 0)],
@@ -1007,6 +1009,8 @@ _sentence_ref_entries(c, inputs) := _walk_cond_ref_entries(_walk_cond_refs(c), i
 	_walks(c)
 	c.op != "for"
 } else := []
+
+_where_cond_refs(where) := _walk_cond_refs(where.check)
 
 _walk_cond_refs(c) := _check_refs(conds) if {
 	conds := array.concat([c.check], c.whose)
