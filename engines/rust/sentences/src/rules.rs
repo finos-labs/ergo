@@ -996,7 +996,7 @@ impl Walk {
 
     fn condition_reading(&mut self, condition: &Condition, item: bool) {
         if condition.that {
-            self.item_phrase(&condition.phrase, item);
+            self.phrase(&condition.phrase, false);
             return;
         }
         match &condition.left {
