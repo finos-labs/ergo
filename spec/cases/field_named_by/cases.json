@@ -10313,5 +10313,779 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a field named by a key from the subject on the left of a whose, beside an item that isn't an object, fails as not_an_object like its twin w named by and says the key and the item",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "thing",
+          "checks": {
+            "count": "count of es whose field named by thing.which is \"z\" is 0",
+            "every": "every es whose field named by thing.which is \"z\", if any, exists",
+            "some": "some es whose field named by thing.which is \"z\" exists"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as not_an_object and says the key that is null and the item that isn't an object",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.subject.step",
+          "path.ref_step",
+          "tally.whose",
+          "row.parts.keys",
+          "problems.item_order"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "which": null,
+              "es": [
+                5
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [
+                  {
+                    "cause": "not_an_object",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/es/0"
+                        ],
+                        "name": "es[0] named by thing.which",
+                        "outcome": "not_an_object",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/es/0"
+                    ],
+                    "message": "item 1 of es is 5, which isn't an object",
+                    "name": "item 1 of es",
+                    "value": 5
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/es/0"
+                    ],
+                    "name": "count of es whose field named by thing.which is \"z\"",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/which"
+                    ],
+                    "name": "thing.which",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count"
+                ],
+                "message": "thing.which is null",
+                "name": "count of es whose field named by thing.which is \"z\" is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/es/0"
+                ],
+                "name": "count of es whose field named by thing.which is \"z\"",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/es/0"
+                ],
+                "name": "es[]",
+                "outcome": "usable",
+                "value": [
+                  5
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/which"
+                ],
+                "name": "thing.which",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "thing.which is null; item 1 of es is 5, which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "not_an_object",
+            "check": "every",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [
+                  {
+                    "cause": "not_an_object",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/es/0"
+                        ],
+                        "name": "es[0] named by thing.which",
+                        "outcome": "not_an_object",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/es/0"
+                    ],
+                    "message": "item 1 of es is 5, which isn't an object",
+                    "name": "item 1 of es",
+                    "value": 5
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/which"
+                    ],
+                    "name": "thing.which",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/every"
+                ],
+                "message": "thing.which is null",
+                "name": "every es whose field named by thing.which is \"z\", if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/es/0"
+                ],
+                "name": "es[]",
+                "outcome": "usable",
+                "value": [
+                  5
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/which"
+                ],
+                "name": "thing.which",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "thing.which is null; item 1 of es is 5, which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "not_an_object",
+            "check": "some",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [
+                  {
+                    "cause": "not_an_object",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/es/0"
+                        ],
+                        "name": "es[0] named by thing.which",
+                        "outcome": "not_an_object",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/es/0"
+                    ],
+                    "message": "item 1 of es is 5, which isn't an object",
+                    "name": "item 1 of es",
+                    "value": 5
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/which"
+                    ],
+                    "name": "thing.which",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/some"
+                ],
+                "message": "thing.which is null",
+                "name": "some es whose field named by thing.which is \"z\" exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/es/0"
+                ],
+                "name": "es[]",
+                "outcome": "usable",
+                "value": [
+                  5
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/which"
+                ],
+                "name": "thing.which",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "thing.which is null; item 1 of es is 5, which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as not_an_object and says the key that isn't text and the item that isn't an object",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.subject.step",
+          "path.ref_step",
+          "tally.whose",
+          "row.parts.keys",
+          "problems.item_order"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "which": 3,
+              "es": [
+                [
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [
+                  {
+                    "cause": "not_an_object",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/es/0"
+                        ],
+                        "name": "es[0] named by thing.which",
+                        "outcome": "not_an_object",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/es/0"
+                    ],
+                    "message": "item 1 of es is [1], which isn't an object",
+                    "name": "item 1 of es",
+                    "value": [
+                      1
+                    ]
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/es/0"
+                    ],
+                    "name": "count of es whose field named by thing.which is \"z\"",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/which"
+                    ],
+                    "name": "thing.which",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count"
+                ],
+                "message": "thing.which is 3, which isn't text",
+                "name": "count of es whose field named by thing.which is \"z\" is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/es/0"
+                ],
+                "name": "count of es whose field named by thing.which is \"z\"",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/es/0"
+                ],
+                "name": "es[]",
+                "outcome": "usable",
+                "value": [
+                  [
+                    1
+                  ]
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/which"
+                ],
+                "name": "thing.which",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "thing.which is 3, which isn't text; item 1 of es is [1], which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "not_an_object",
+            "check": "every",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [
+                  {
+                    "cause": "not_an_object",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/es/0"
+                        ],
+                        "name": "es[0] named by thing.which",
+                        "outcome": "not_an_object",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/es/0"
+                    ],
+                    "message": "item 1 of es is [1], which isn't an object",
+                    "name": "item 1 of es",
+                    "value": [
+                      1
+                    ]
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/which"
+                    ],
+                    "name": "thing.which",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/every"
+                ],
+                "message": "thing.which is 3, which isn't text",
+                "name": "every es whose field named by thing.which is \"z\", if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/es/0"
+                ],
+                "name": "es[]",
+                "outcome": "usable",
+                "value": [
+                  [
+                    1
+                  ]
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/which"
+                ],
+                "name": "thing.which",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "thing.which is 3, which isn't text; item 1 of es is [1], which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "not_an_object",
+            "check": "some",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [
+                  {
+                    "cause": "not_an_object",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/es/0"
+                        ],
+                        "name": "es[0] named by thing.which",
+                        "outcome": "not_an_object",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/es/0"
+                    ],
+                    "message": "item 1 of es is [1], which isn't an object",
+                    "name": "item 1 of es",
+                    "value": [
+                      1
+                    ]
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/which"
+                    ],
+                    "name": "thing.which",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/some"
+                ],
+                "message": "thing.which is 3, which isn't text",
+                "name": "some es whose field named by thing.which is \"z\" exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/es/0"
+                ],
+                "name": "es[]",
+                "outcome": "usable",
+                "value": [
+                  [
+                    1
+                  ]
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/which"
+                ],
+                "name": "thing.which",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "thing.which is 3, which isn't text; item 1 of es is [1], which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a key from the params that is missing, on the left of the whose of a from line, fails min_subjects over an empty list, with field named by and with its twin w named by",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pr": {
+          "from": "prs whose field named by $params.k is \"x\"",
+          "identified_by": "id"
+        },
+        "qr": {
+          "from": "prs whose w named by $params.k is \"x\"",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "q": {
+          "subject": "qr",
+          "min_subjects": 0,
+          "checks": {
+            "c": "id exists"
+          }
+        },
+        "r": {
+          "subject": "pr",
+          "min_subjects": 0,
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "params": {},
+    "cases": [
+      {
+        "description": "fails min_subjects as absent with min_subjects 0 and no candidate, and names the param",
+        "rules": [
+          "walk.flaws.key",
+          "subjects.from.unreadable",
+          "sentence.path.field",
+          "path.ref_step"
+        ],
+        "input": {
+          "prs": []
+        },
+        "compliant": false,
+        "results": [
+          {
+            "cause": "absent",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope qr count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.k",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.k is missing",
+            "passed": false,
+            "requirement": "q",
+            "subject": {
+              "id": null,
+              "type": "qr"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope pr count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.k",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.k is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a key from the params that is a number, on the left of the whose of a from line, fails min_subjects over an empty list, with field named by and with its twin w named by",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pr": {
+          "from": "prs whose field named by $params.k is \"x\"",
+          "identified_by": "id"
+        },
+        "qr": {
+          "from": "prs whose w named by $params.k is \"x\"",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "q": {
+          "subject": "qr",
+          "min_subjects": 0,
+          "checks": {
+            "c": "id exists"
+          }
+        },
+        "r": {
+          "subject": "pr",
+          "min_subjects": 0,
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "params": {
+      "k": 3
+    },
+    "cases": [
+      {
+        "description": "fails min_subjects as unusable with min_subjects 0 and no candidate, and names the param",
+        "rules": [
+          "walk.flaws.key",
+          "subjects.from.unreadable",
+          "sentence.path.field",
+          "path.ref_step"
+        ],
+        "input": {
+          "prs": []
+        },
+        "compliant": false,
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope qr count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "$params:/k"
+                ],
+                "name": "$params.k",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "$params.k is 3, which isn't text",
+            "passed": false,
+            "requirement": "q",
+            "subject": {
+              "id": null,
+              "type": "qr"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope pr count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "$params:/k"
+                ],
+                "name": "$params.k",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "$params.k is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
