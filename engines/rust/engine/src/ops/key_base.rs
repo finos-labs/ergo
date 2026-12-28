@@ -694,7 +694,11 @@ pub fn condition_key_reads(check: &Check, ctx: &Ctx) -> Vec<(Cause, String, Inpu
             .into_iter()
             .chain(super::lists::right_paths(inner));
         for read in paths {
-            for step in &read.steps {
+            let part_steps = match &read.start {
+                path::Start::Part(part) => part.steps.as_slice(),
+                _ => &[],
+            };
+            for step in part_steps.iter().chain(&read.steps) {
                 if let Step::Ref(key) = step
                     && matches!(key.start, path::Start::Params | path::Start::Input)
                     && let Some((outcome, text, input)) = key_flaw(key, ctx)
