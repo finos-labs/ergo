@@ -126,7 +126,7 @@ _ref_step_flawed(path) if {
 	_ref_step_flaw(seg)
 }
 
-_path_read_state(subj, path) := _field_step_state(subj, path)
+_path_read_state(subj, path) := _field_step_state(subj, path) if not _starts_at_non_object(subj, path)
 
 _field_step_state(subj, path) := "not_an_object" if {
 	_has_field_step(path)
