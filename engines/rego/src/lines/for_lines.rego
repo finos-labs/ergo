@@ -1466,33 +1466,28 @@ _for_verdict(item, w, judged, fails) := _walk_stop(w)[0].cause if {
 	"looked" in object.keys(j.failure)
 } else := _walk_verdict(item.q, item.if_any == true, judged, fails)
 
-_for_dotted(check) := _dotted_roots([item.path | some item in check.items]) | _for_lookup_roots(check.items)
+_for_dotted(check) := _dotted_roots([item.path | some item in check.items])
 
-_for_lookup_roots(items) := set() if count(items) == 1
-
-else := {{"lookup": _path_name([item.path[0]]), "key": k} |
-	some item in items
-	is_array(item.path)
-	_lookup_start(item.path[0])
-	[k] := _keys_in(object.get(_for_names, "ergo/subject", null), [item.path[0]])
-}
-
-_dotted_roots(paths) := {_dotted_root_name(p[0]) |
+_dotted_roots(paths) := {_dotted_root_name(p[0], count(paths)) |
 	some p in paths
 	is_array(p)
-	_dotted_start(p[0], count(paths))
+	_dotted_start(p[0])
 }
 
-_dotted_start(s, _) if {
+_dotted_start(s) if {
 	_string_literal(s)
 	not startswith(s.literal, "$")
 }
 
-_dotted_start(s, 1) if _lookup_start(s)
+_dotted_start(s) if _lookup_start(s)
 
-_dotted_root_name(s) := s.literal if _string_literal(s)
-
-else := {"lookup": _path_name([s])}
+_dotted_root_name(s, n) := s.literal if {
+	_string_literal(s)
+} else := {"lookup": _path_name([s])} if {
+	n == 1
+} else := {"lookup": _path_name([s]), "key": k} if {
+	[k] := _keys_in(object.get(_for_names, "ergo/subject", null), [s])
+}
 
 default _dotted_root(_, _) := false
 
