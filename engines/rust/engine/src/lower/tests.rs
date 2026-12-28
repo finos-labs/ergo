@@ -1159,3 +1159,28 @@ fn field_named_by_a_key_that_reads_a_for_alias_stays_written_wrong_for_now() {
     }
     assert!(scope.path(&path("field named by $params.which")).is_ok());
 }
+
+#[test]
+fn field_named_by_on_the_left_of_whose_reads_the_focus() {
+    let item = Scope::new().in_tally_item();
+    assert_eq!(
+        item.left_path(&path("field named by $params.f")),
+        Ok(path::Path {
+            start: Start::Subject,
+            steps: vec![Step::Ref(Box::new(path::Path {
+                start: Start::Params,
+                steps: vec![key("f")],
+            }))],
+        })
+    );
+    assert_eq!(
+        item.left_path(&path("field named by which")),
+        Ok(path::Path {
+            start: Start::Subject,
+            steps: vec![Step::Field(Box::new(path::Path {
+                start: Start::Subject,
+                steps: vec![key("which")],
+            }))],
+        })
+    );
+}
