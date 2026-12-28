@@ -1931,13 +1931,13 @@ fn field_named_by_reads_on_the_left_of_the_whose_of_a_for_item() {
     ] {
         assert_eq!(for_problems(&for_line(line), &[]), none(), "{line}");
     }
-    for line in ["every xs whose count of field named by k is 1 as r"] {
-        assert_eq!(
-            for_problems(&for_line(line), &[]),
-            one(FIELD_NAMED_BY_NOT_YET),
-            "{line}"
-        );
-    }
+    assert_eq!(
+        for_problems(
+            &for_line("every xs whose count of field named by k is 1 as r"),
+            &[]
+        ),
+        one(FIELD_NAMED_BY_NOT_YET)
+    );
 }
 
 #[test]
@@ -1949,13 +1949,10 @@ fn field_named_by_reads_on_the_left_of_the_whose_of_a_from_line() {
     ] {
         assert_eq!(from_problems(&from(line)), none(), "{line}");
     }
-    for line in ["xs whose every ys is field named by k"] {
-        assert_eq!(
-            from_problems(&from(line)),
-            one(FIELD_NAMED_BY_NOT_YET),
-            "{line}"
-        );
-    }
+    assert_eq!(
+        from_problems(&from("xs whose every ys is field named by k")),
+        one(FIELD_NAMED_BY_NOT_YET)
+    );
 }
 
 #[test]
@@ -2020,13 +2017,13 @@ fn field_named_by_is_written_wrong_for_now_wherever_it_is_written() {
         problems("every field named by $params.f of xs whose ok is true is 1"),
         one(FIELD_NAMED_BY_NOT_YET)
     );
-    for line in ["first of xs sorted by field named by k as r"] {
-        assert_eq!(
-            for_problems(&for_line(line), &[]),
-            one(FIELD_NAMED_BY_NOT_YET),
-            "{line}"
-        );
-    }
+    assert_eq!(
+        for_problems(
+            &for_line("first of xs sorted by field named by k as r"),
+            &[]
+        ),
+        one(FIELD_NAMED_BY_NOT_YET)
+    );
     assert_eq!(
         from_problems(&from("field named by $params.f")),
         one(FIELD_NAMED_BY_NOT_YET)
