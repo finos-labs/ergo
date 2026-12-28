@@ -388,6 +388,14 @@ fn walk<'a>(path: &Path, ctx: &Ctx<'a>) -> Read<'a> {
         }
         let resolved = match resolve(step, ctx) {
             Ok(resolved) => resolved,
+            Err(_)
+                if at == 0
+                    && from_subject
+                    && !value.is_object()
+                    && matches!(step, Step::Field(key) if !matches!(key.start, Start::Subject | Start::Own)) =>
+            {
+                return ended(Outcome::NotAnObject, location);
+            }
             Err(outcome) => {
                 let mut stopped = ended(outcome, location);
                 stopped.step_unreadable = true;

@@ -331,7 +331,9 @@ pub(crate) fn from_base(line: &FromLine) -> BTreeSet<String> {
     }
     for condition in &line.whose {
         match condition {
-            FromCondition::Condition(condition) => walk.condition(condition),
+            FromCondition::Condition(condition) => {
+                walk.condition_reading(condition, Walk::subject_path);
+            }
             FromCondition::Quantified {
                 quantifier,
                 path,
@@ -1058,7 +1060,7 @@ impl Walk {
                     Some(_) => self.path(path),
                 }
                 for condition in whose {
-                    self.condition(condition);
+                    self.condition_reading(condition, Self::subject_path);
                 }
                 self.phrase(phrase, true);
             }
@@ -1109,7 +1111,7 @@ impl Walk {
                 self.member_with_distinct(*distinct, *member);
                 self.subject_path(path);
                 for condition in whose {
-                    self.condition(condition);
+                    self.condition_reading(condition, Self::subject_path);
                 }
             }
             ForItem::Pick {
@@ -1124,7 +1126,7 @@ impl Walk {
                 }
                 self.subject_path(path);
                 for condition in whose {
-                    self.condition(condition);
+                    self.condition_reading(condition, Self::subject_path);
                 }
                 if let Some(sorted) = sorted_by {
                     self.path(&sorted.path);

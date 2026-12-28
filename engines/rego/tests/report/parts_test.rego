@@ -607,6 +607,12 @@ test_a_whose_read_of_a_for_item_starts_at_the_items_own_read if {
 	ergo._whose_read_name(["v"], {"item": "item 1 of x.ys", "ergo/steps": ["$x", "ys", 0]}, check) == "x.ys[0].v"
 }
 
+test_a_whose_read_of_a_for_item_that_starts_with_a_lookup_names_the_key_after_the_item if {
+	check := {"items": [{"as": "x", "path": ["xs"]}]}
+	f := {"item": "item 3 of xs", "ergo/steps": ["xs", 2]}
+	ergo._whose_read_name([{"ref": ["$$params", "f"]}], f, check) == "xs[2] named by $params.f"
+}
+
 test_a_list_entry_of_a_for_row_is_said_under_its_sentences_when_each_line_it_says_is_said_there if {
 	asserted := [{"failures": [{"name": "item 1 of xs", "message": "v is 1"}, {"name": "item 2 of xs", "message": "v is 2"}]}]
 	ergo._for_said_under(["list", "xs", "", null, ["item 1 of xs: v is 1", "item 2 of xs: v is 2"]], asserted)
@@ -684,4 +690,21 @@ test_a_count_of_a_list_that_field_named_by_reads_names_its_list_entry_as_written
 test_a_key_from_the_params_is_listed_on_the_assertion_when_a_position_picks_from_the_list_field_named_by_reads if {
 	ergo._path_key_refs([{"ref": ["$$params", "f"]}, 0]) == [{"ref": ["$$params", "f"]}]
 	[x.name | some x in ergo._check_key_refs(ergo._s_written_check("first of field named by $params.f is 1"), [])] == ["$params.f"] with data.ergo_params as {"f": ["xs"]}
+}
+
+test_a_key_from_outside_the_items_in_the_path_of_a_whose_is_read_for_the_assertion_whatever_the_phrase if {
+	ergo._walk_cond_refs(ergo._s_written_check("every tests whose $params.m named by $params.k is 1 exists")) == {["$$params", "k"]}
+	ergo._walk_cond_refs(ergo._s_written_check(`some es whose field named by $params.k is "z" exists`)) == {["$$params", "k"]}
+	ergo._walk_cond_refs(ergo._s_written_check(`every es whose field named by $input.k is "z", if any, exists`)) == {["$$input", "k"]}
+	ergo._walk_cond_refs(ergo._s_written_check(`every es whose v is "z" exists`)) == set()
+}
+
+test_a_key_from_outside_the_items_that_only_the_path_of_a_whose_reads_is_not_listed_on_a_sentence_under_a_for_line if {
+	c := ergo._s_written_check("every es whose m named by $params.k is 1 exists")
+	e := {"name": "every es whose m named by $params.k is 1 exists", "locations": [""]}
+	ergo._where_cond_refs(ergo._tallied_where({"check": {"op": "for"}}, c, e)) == set()
+	ergo._where_cond_refs(ergo._tallied_where({"check": {"op": "all_of"}}, c, e)) == {["$$params", "k"]}
+	ergo._where_cond_refs({"check": c}) == {["$$params", "k"]}
+	r := ergo._s_written_check("every es whose m named by $params.k is $params.v exists")
+	ergo._where_cond_refs(ergo._tallied_where({"check": {"op": "for"}}, r, e)) == ergo._where_cond_refs({"check": r})
 }

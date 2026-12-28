@@ -166,3 +166,14 @@ test_a_path_with_a_key_read_through_an_alias_that_isnt_an_object_cant_be_read_as
 		ergo._any_read_state(subj, c[0]) == c[2] with input as {"ergo/names": names}
 	}
 }
+
+test_an_item_that_isnt_an_object_read_through_a_field_key_from_the_subject_that_cant_be_read_is_not_an_object if {
+	every key in [null, 3, ["a"]] {
+		every item in [5, null, [1], "s"] {
+			every seg in [{"named_by_field": "\u0003t\u0003which"}, {"named_by_field": "\u0003t\u0003which", "steps": []}] {
+				ergo._path_read_state(item, [seg]) == "not_an_object" with input as {"ergo/names": {"ergo/subject": {"which": key}}}
+			}
+		}
+	}
+	ergo._path_read_state(5, [{"named_by_field": "\u0003t\u0003which"}]) == "not_an_object" with input as {"ergo/names": {"ergo/subject": {}}}
+}

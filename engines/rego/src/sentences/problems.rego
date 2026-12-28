@@ -649,10 +649,19 @@ _s_subject_field_lookup(parsed, ["assertions", i, "terms", 0, d]) if {
 
 _s_subject_field_lookup(_, ["items", _, q]) if q in {"every", "some", "pick"}
 
-_s_subject_field_lookup(parsed, at) if _s_tally_whose_left(parsed, at)
+_s_subject_field_lookup(parsed, at) if _s_whose_left(parsed, at)
 
-_s_tally_whose_left(parsed, ["assertions", i, "where", _, "path"]) if {
+_s_whose_left(parsed, ["assertions", i, "where", _, "path"]) if {
 	count(parsed.assertions[i].terms) == 1
 	some d in {"count", "sum"}
 	d in object.keys(parsed.assertions[i].terms[0])
 }
+
+_s_whose_left(parsed, ["assertions", i, "where", _, "path"]) if {
+	some q in {"every", "some"}
+	q in object.keys(parsed.assertions[i])
+}
+
+_s_whose_left(_, ["items", _, "where", _, "path"])
+
+_s_whose_left(parsed, ["where", _, "path"]) if "path" in object.keys(parsed)

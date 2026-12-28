@@ -1892,10 +1892,79 @@ fn field_named_by_stays_written_wrong_beside_the_whose_of_a_count_of_or_a_sum_of
         "x plus count of xs whose field named by k is 1 is 2",
         "sum of n of field named by $params.l whose v is 1 is 0",
         "count of xs whose count of field named by k is 1 is 0",
-        "every xs whose field named by k is 1 exists",
-        "some xs whose field named by k is 1 exists",
     ] {
         assert_eq!(problems(line), one(FIELD_NAMED_BY_NOT_YET), "{line}");
+    }
+}
+
+#[test]
+fn field_named_by_reads_on_the_left_of_the_whose_of_an_every_or_a_some() {
+    for line in [
+        "every xs whose field named by $params.f is 1 exists",
+        "some xs whose field named by $input.f is \"a\" exists",
+        "every xs whose field named by k is 1, if any, is in $params.l",
+        "every xs whose v is 1 and whose field named by pr.k exists is 2",
+        "every v of xs whose field named by k is 1 is 2",
+        "x is 2 and some xs whose field named by k is 1 exists",
+    ] {
+        assert_eq!(problems(line), none(), "{line}");
+    }
+}
+
+#[test]
+fn field_named_by_stays_written_wrong_beside_the_whose_of_an_every_or_a_some() {
+    for line in [
+        "every xs whose v is field named by k exists",
+        "some xs whose field named by k is field named by j exists",
+        "every xs whose count of field named by k is 1 exists",
+        "every field named by $params.f of xs whose ok is true is 1",
+    ] {
+        assert_eq!(problems(line), one(FIELD_NAMED_BY_NOT_YET), "{line}");
+    }
+}
+
+#[test]
+fn field_named_by_reads_on_the_left_of_the_whose_of_a_for_item() {
+    for line in [
+        "every xs whose field named by $params.f is 1 as r",
+        "some xs whose field named by k is 1 as r",
+        "every xs whose field named by k is 1, if any, as r",
+        "first of xs whose field named by pr.k is 1 as r",
+        "every ys as y, every xs whose field named by y is 1 as r",
+        "every ys as y, every xs whose field named by y.k is 1, if any, as r",
+    ] {
+        assert_eq!(for_problems(&for_line(line), &[]), none(), "{line}");
+    }
+    for line in [
+        "every xs whose v is field named by k as r",
+        "every xs whose count of field named by k is 1 as r",
+    ] {
+        assert_eq!(
+            for_problems(&for_line(line), &[]),
+            one(FIELD_NAMED_BY_NOT_YET),
+            "{line}"
+        );
+    }
+}
+
+#[test]
+fn field_named_by_reads_on_the_left_of_the_whose_of_a_from_line() {
+    for line in [
+        "xs whose field named by $params.f is 1",
+        "xs whose field named by k is \"a\"",
+        "xs whose v is 1 and whose field named by $input.f exists",
+    ] {
+        assert_eq!(from_problems(&from(line)), none(), "{line}");
+    }
+    for line in [
+        "xs whose v is field named by $params.f",
+        "xs whose every ys is field named by k",
+    ] {
+        assert_eq!(
+            from_problems(&from(line)),
+            one(FIELD_NAMED_BY_NOT_YET),
+            "{line}"
+        );
     }
 }
 
@@ -1923,8 +1992,8 @@ fn field_named_by_is_written_wrong_for_now_wherever_it_is_written() {
         assert_eq!(problems(line), one(FIELD_NAMED_BY_NOT_YET), "{line}");
     }
     for line in [
-        "every xs whose field named by k is 1 as r",
         "first of xs sorted by field named by k as r",
+        "every xs whose v is field named by k as r",
     ] {
         assert_eq!(
             for_problems(&for_line(line), &[]),
@@ -1932,16 +2001,10 @@ fn field_named_by_is_written_wrong_for_now_wherever_it_is_written() {
             "{line}"
         );
     }
-    for line in [
-        "field named by $params.f",
-        "xs whose field named by $params.f is 1",
-    ] {
-        assert_eq!(
-            from_problems(&from(line)),
-            one(FIELD_NAMED_BY_NOT_YET),
-            "{line}"
-        );
-    }
+    assert_eq!(
+        from_problems(&from("field named by $params.f")),
+        one(FIELD_NAMED_BY_NOT_YET)
+    );
     assert_eq!(
         when_problems(&parse_when("field named by k becomes 1").unwrap()),
         one(FIELD_NAMED_BY_NOT_YET)

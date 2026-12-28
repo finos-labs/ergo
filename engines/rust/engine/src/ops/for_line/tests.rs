@@ -126,6 +126,32 @@ fn a_count_of_field_named_by_under_a_for_line_names_the_list_as_written_once() {
     }
 }
 
+#[test]
+fn a_for_item_whose_field_named_by_keeps_the_items_whose_field_the_key_names_holds_the_value() {
+    let found = row_with(
+        "every xs whose field named by $params.k is \"z\" as x",
+        json!("x.n is 2"),
+        json!({"xs": [
+            {"s": "z", "n": 2, "field": {"s": "y"}},
+            {"s": "y", "n": 3, "field": {"s": "z"}}
+        ]}),
+        json!({"k": "s"}),
+    );
+    assert_eq!(found["cause"], "satisfied");
+}
+
+#[test]
+fn a_for_item_whose_field_named_by_reads_a_key_from_an_earlier_alias_for_each_of_its_items() {
+    let found = row_with(
+        "every ks as k, every xs whose field named by k is \"z\", if any, as x",
+        json!("x.n is 2"),
+        json!({"ks": ["s", 3], "xs": []}),
+        json!({}),
+    );
+    assert_eq!(found["cause"], "unusable");
+    assert_eq!(found["message"], "item 2 of ks: k is 3, which isn't text");
+}
+
 fn times_tried(for_line: &str, assertions: Value, subject: Value) -> Vec<usize> {
     super::TRIED.with(|tried| tried.borrow_mut().clear());
     row(for_line, assertions.clone(), subject);
@@ -9064,5 +9090,45 @@ fn a_key_read_through_an_earlier_alias_that_isnt_an_object_leaves_an_empty_later
             json!({"m": {"a": 1}, "xs": [], "ys": [5]}),
         );
         assert_eq!(found["cause"], json!("satisfied"), "{sentence}");
+    }
+}
+
+#[test]
+fn a_for_item_whose_field_named_by_a_subject_key_that_cant_be_read_fails_an_item_that_isnt_an_object_like_its_twin()
+ {
+    for key in [None, Some(json!(null)), Some(json!(3))] {
+        for items in [json!([5]), json!([null]), json!([[1]])] {
+            for line in [
+                "every es whose {} named by thing.which is \"z\" as e",
+                "every es whose {} named by thing.which is \"z\", if any, as e",
+                "first of es whose {} named by thing.which is \"z\" as e",
+            ] {
+                let mut subject = json!({"es": items});
+                if let Some(key) = &key {
+                    subject["which"] = key.clone();
+                }
+                let field = row_with(
+                    &line.replace("{}", "field"),
+                    json!("e.v is 2"),
+                    subject.clone(),
+                    json!({}),
+                );
+                let twin = row_with(
+                    &line.replace("{}", "w"),
+                    json!("e.v is 2"),
+                    subject,
+                    json!({}),
+                );
+                assert_eq!(field["cause"], twin["cause"], "{line} {items}");
+                assert_eq!(
+                    field["message"]
+                        .as_str()
+                        .unwrap()
+                        .replace("field named by", "w named by"),
+                    twin["message"].as_str().unwrap(),
+                    "{line} {items}"
+                );
+            }
+        }
     }
 }

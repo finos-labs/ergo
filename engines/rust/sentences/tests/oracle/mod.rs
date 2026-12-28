@@ -2285,6 +2285,14 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "things whose v equals m named by cfg.key",
     ),
     (
+        "prs whose field named by $params.k is \"x\"",
+        "prs whose field named by $params.k is \"x\"",
+    ),
+    (
+        "prs whose w named by $params.k is \"x\"",
+        "prs whose w named by $params.k is \"x\"",
+    ),
+    (
         "things whose v is m named by thing",
         "things whose v equals m named by thing",
     ),
