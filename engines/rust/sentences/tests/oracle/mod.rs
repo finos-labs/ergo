@@ -2326,6 +2326,22 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "$input whose w named by $input.k is 1",
     ),
     (
+        "prs whose w named by $params.a.c is v named by $params.a.b",
+        "prs whose w named by $params.a.c equals v named by $params.a.b",
+    ),
+    (
+        "prs whose n named by $params.y is 1 and whose w named by $params.x is \"x\"",
+        "prs whose n named by $params.y is 1 and whose w named by $params.x is \"x\"",
+    ),
+    (
+        "prs whose n named by $params.x is 1 and whose w named by $params.z is \"x\"",
+        "prs whose n named by $params.x is 1 and whose w named by $params.z is \"x\"",
+    ),
+    (
+        "prs whose w named by $input.k is \"x\"",
+        "prs whose w named by $input.k is \"x\"",
+    ),
+    (
         "things whose v is m named by thing",
         "things whose v equals m named by thing",
     ),

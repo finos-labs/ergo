@@ -11459,7 +11459,7 @@
     ]
   },
   {
-    "description": "two keys that a from line's condition can't read are each said once over an empty list, in the order written, and the row takes the worst cause",
+    "description": "two keys that a from line's condition can't read are each said once over an empty list, worst cause first, and the row takes the worst cause",
     "policy": {
       "ergo_spec": "{{spec}}",
       "subjects": {
@@ -11786,6 +11786,612 @@
             "subject": {
               "id": null,
               "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the keys that the conditions of a from line can't read are said worst cause first and then by name, whatever condition reads them, and each is listed, though two say the same",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pa": {
+          "from": "prs whose w named by $params.a.c is v named by $params.a.b",
+          "identified_by": "id"
+        },
+        "pb": {
+          "from": "prs whose n named by $params.y is 1 and whose w named by $params.x is \"x\"",
+          "identified_by": "id"
+        },
+        "pc": {
+          "from": "prs whose n named by $params.x is 1 and whose w named by $params.z is \"x\"",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "a": {
+          "subject": "pa",
+          "min_subjects": 0,
+          "checks": {
+            "c": "id exists"
+          }
+        },
+        "b": {
+          "subject": "pb",
+          "min_subjects": 0,
+          "checks": {
+            "c": "id exists"
+          }
+        },
+        "c": {
+          "subject": "pc",
+          "min_subjects": 0,
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "params": {
+      "a": 3,
+      "z": 3
+    },
+    "cases": [
+      {
+        "description": "fails min_subjects with each key listed, says what two keys share once, and puts a worse cause or a name that comes first before the order written",
+        "rules": [
+          "walk.flaws.key",
+          "problems.item_order",
+          "message.join",
+          "min_subjects"
+        ],
+        "input": {
+          "prs": []
+        },
+        "compliant": false,
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope pa count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "$params:/a"
+                ],
+                "name": "$params.a.b",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
+                  "$params:/a"
+                ],
+                "name": "$params.a.c",
+                "outcome": "unusable",
+                "value": null
+              }
+            ],
+            "message": "$params.a is 3, which isn't an object",
+            "passed": false,
+            "requirement": "a",
+            "subject": {
+              "id": null,
+              "type": "pa"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope pb count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.x",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.y",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.x is missing; $params.y is missing",
+            "passed": false,
+            "requirement": "b",
+            "subject": {
+              "id": null,
+              "type": "pb"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope pc count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.x",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "$params:/z"
+                ],
+                "name": "$params.z",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "$params.z is 3, which isn't text; $params.x is missing",
+            "passed": false,
+            "requirement": "c",
+            "subject": {
+              "id": null,
+              "type": "pc"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a key that a from line's condition reads from an input that isn't an object ends not_an_object over a list it can't read, and the row says the key, then the list",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pk": {
+          "from": "prs whose w named by $input.k is \"x\"",
+          "identified_by": "id"
+        },
+        "pp": {
+          "from": "prs whose w named by $params.k is \"x\"",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "k": {
+          "subject": "pk",
+          "min_subjects": 0,
+          "checks": {
+            "c": "id exists"
+          }
+        },
+        "p": {
+          "subject": "pp",
+          "min_subjects": 0,
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "params": {},
+    "cases": [
+      {
+        "description": "the input is text: the key fails as not_an_object, and a key from the params is said before the list",
+        "rules": [
+          "path.not_an_object.key",
+          "path.not_an_object",
+          "problems.where_said",
+          "problems.all_said"
+        ],
+        "input": "s",
+        "compliant": false,
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope pk count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  ""
+                ],
+                "name": "$input.k",
+                "outcome": "not_an_object",
+                "value": null
+              },
+              {
+                "locations": [
+                  ""
+                ],
+                "name": "prs",
+                "outcome": "not_an_object",
+                "value": null
+              }
+            ],
+            "message": "$input is \"s\", which isn't an object; $input is \"s\", which isn't a list or an object",
+            "passed": false,
+            "requirement": "k",
+            "subject": {
+              "id": null,
+              "type": "pk"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope pp count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.k",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  ""
+                ],
+                "name": "prs",
+                "outcome": "not_an_object",
+                "value": null
+              }
+            ],
+            "message": "$params.k is missing; $input is \"s\", which isn't a list or an object",
+            "passed": false,
+            "requirement": "p",
+            "subject": {
+              "id": null,
+              "type": "pp"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the input is a number: the key fails as not_an_object, and a key from the params is said before the list",
+        "rules": [
+          "path.not_an_object.key",
+          "path.not_an_object",
+          "problems.where_said",
+          "problems.all_said"
+        ],
+        "input": 3,
+        "compliant": false,
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope pk count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  ""
+                ],
+                "name": "$input.k",
+                "outcome": "not_an_object",
+                "value": null
+              },
+              {
+                "locations": [
+                  ""
+                ],
+                "name": "prs",
+                "outcome": "not_an_object",
+                "value": null
+              }
+            ],
+            "message": "$input is 3, which isn't an object; $input is 3, which isn't a list or an object",
+            "passed": false,
+            "requirement": "k",
+            "subject": {
+              "id": null,
+              "type": "pk"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope pp count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.k",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  ""
+                ],
+                "name": "prs",
+                "outcome": "not_an_object",
+                "value": null
+              }
+            ],
+            "message": "$params.k is missing; $input is 3, which isn't a list or an object",
+            "passed": false,
+            "requirement": "p",
+            "subject": {
+              "id": null,
+              "type": "pp"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the input is true: the key fails as not_an_object, and a key from the params is said before the list",
+        "rules": [
+          "path.not_an_object.key",
+          "path.not_an_object",
+          "problems.where_said",
+          "problems.all_said"
+        ],
+        "input": true,
+        "compliant": false,
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope pk count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  ""
+                ],
+                "name": "$input.k",
+                "outcome": "not_an_object",
+                "value": null
+              },
+              {
+                "locations": [
+                  ""
+                ],
+                "name": "prs",
+                "outcome": "not_an_object",
+                "value": null
+              }
+            ],
+            "message": "$input is true, which isn't an object; $input is true, which isn't a list or an object",
+            "passed": false,
+            "requirement": "k",
+            "subject": {
+              "id": null,
+              "type": "pk"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope pp count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.k",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  ""
+                ],
+                "name": "prs",
+                "outcome": "not_an_object",
+                "value": null
+              }
+            ],
+            "message": "$params.k is missing; $input is true, which isn't a list or an object",
+            "passed": false,
+            "requirement": "p",
+            "subject": {
+              "id": null,
+              "type": "pp"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the input is a list: the key fails as not_an_object, and both rows say the key and then what the line says of its list on its own",
+        "rules": [
+          "path.not_an_object.key",
+          "problems.all_said"
+        ],
+        "input": [],
+        "compliant": false,
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope pk count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  ""
+                ],
+                "name": "$input.k",
+                "outcome": "not_an_object",
+                "value": null
+              },
+              {
+                "locations": [
+                  ""
+                ],
+                "name": "prs",
+                "outcome": "not_an_object",
+                "value": null
+              }
+            ],
+            "message": "$input is [], which isn't an object; in-scope pk count is 0",
+            "passed": false,
+            "requirement": "k",
+            "subject": {
+              "id": null,
+              "type": "pk"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope pp count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.k",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  ""
+                ],
+                "name": "prs",
+                "outcome": "not_an_object",
+                "value": null
+              }
+            ],
+            "message": "$params.k is missing; in-scope pp count is 0",
+            "passed": false,
+            "requirement": "p",
+            "subject": {
+              "id": null,
+              "type": "pp"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a key that a from line's condition reads from an input that is null ends not_an_object, and the row says the key, then the list",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pk": {
+          "from": "prs whose w named by $input.k is \"x\"",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "k": {
+          "subject": "pk",
+          "min_subjects": 0,
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "params": {},
+    "cases": [
+      {
+        "description": "fails min_subjects as not_an_object and says the key, then the list",
+        "rules": [
+          "path.not_an_object.key",
+          "path.not_an_object",
+          "problems.where_said",
+          "problems.all_said"
+        ],
+        "input": null,
+        "compliant": false,
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope pk count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  ""
+                ],
+                "name": "$input.k",
+                "outcome": "not_an_object",
+                "value": null
+              },
+              {
+                "locations": [
+                  ""
+                ],
+                "name": "prs",
+                "outcome": "not_an_object",
+                "value": null
+              }
+            ],
+            "message": "$input is null, which isn't an object; $input is null",
+            "passed": false,
+            "requirement": "k",
+            "subject": {
+              "id": null,
+              "type": "pk"
             }
           }
         ]
