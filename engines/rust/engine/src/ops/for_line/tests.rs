@@ -9092,3 +9092,43 @@ fn a_key_read_through_an_earlier_alias_that_isnt_an_object_leaves_an_empty_later
         assert_eq!(found["cause"], json!("satisfied"), "{sentence}");
     }
 }
+
+#[test]
+fn a_for_item_whose_field_named_by_a_subject_key_that_cant_be_read_fails_an_item_that_isnt_an_object_like_its_twin()
+ {
+    for key in [None, Some(json!(null)), Some(json!(3))] {
+        for items in [json!([5]), json!([null]), json!([[1]])] {
+            for line in [
+                "every es whose {} named by thing.which is \"z\" as e",
+                "every es whose {} named by thing.which is \"z\", if any, as e",
+                "first of es whose {} named by thing.which is \"z\" as e",
+            ] {
+                let mut subject = json!({"es": items});
+                if let Some(key) = &key {
+                    subject["which"] = key.clone();
+                }
+                let field = row_with(
+                    &line.replace("{}", "field"),
+                    json!("e.v is 2"),
+                    subject.clone(),
+                    json!({}),
+                );
+                let twin = row_with(
+                    &line.replace("{}", "w"),
+                    json!("e.v is 2"),
+                    subject,
+                    json!({}),
+                );
+                assert_eq!(field["cause"], twin["cause"], "{line} {items}");
+                assert_eq!(
+                    field["message"]
+                        .as_str()
+                        .unwrap()
+                        .replace("field named by", "w named by"),
+                    twin["message"].as_str().unwrap(),
+                    "{line} {items}"
+                );
+            }
+        }
+    }
+}
