@@ -684,6 +684,14 @@ pub fn unreadable_key_reads(check: &Check, ctx: &Ctx) -> Vec<(Cause, String, Inp
     out
 }
 
+/// Each `named by` key that `check`, a condition of a `from` line, reads
+/// from `$params` or `$input` anywhere in it and can't read, with its cause,
+/// what it says and its read.
+pub fn condition_key_reads(check: &Check, ctx: &Ctx) -> Vec<(Cause, String, Input)> {
+    let _ = (check, ctx);
+    Vec::new()
+}
+
 /// Whether `path` has a `named by` key read from the subject or an alias,
 /// not from `$params` or `$input`, that can't be read or isn't text.
 pub fn field_key_flawed(path: &Path, ctx: &Ctx) -> bool {

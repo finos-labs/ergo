@@ -2611,6 +2611,11 @@ fn applies_row(env: &Env, judged: &Judged, applied: &Applied, anc: &[Anc]) -> Ro
     with_in(row, anc)
 }
 
+fn with_condition_keys(row: Row, said: &[(Cause, String, Value)]) -> Row {
+    let _ = said;
+    row
+}
+
 fn min_row(env: &Env, count: u64, locations: &[String], read: Option<Cause>) -> Row {
     let read = if env.unreadable.is_empty() {
         read

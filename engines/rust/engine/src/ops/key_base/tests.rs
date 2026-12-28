@@ -967,3 +967,75 @@ fn a_key_that_cant_be_read_right_at_a_value_that_isnt_an_object_says_the_value_i
     let found = of_path(&at_start, true, &ctx(&object, &params, &[])).unwrap();
     assert!(!found.off_object);
 }
+
+fn condition_said(sentence: &str, input: &Value, params: &Value) -> Vec<(Cause, String, Value)> {
+    let tree = ergo_policy_sentences::parse_check(sentence).unwrap();
+    let check =
+        crate::lower::lower_assertion(&tree.assertions[0], &crate::lower::Scope::new()).unwrap();
+    condition_key_reads(&check, &ctx(input, params, &[]))
+        .into_iter()
+        .map(|(cause, text, read)| (cause, text, crate::parts::with_outcome(&read, false)))
+        .collect()
+}
+
+#[test]
+fn a_from_lines_condition_says_a_key_from_the_params_it_cant_read_on_the_left_or_the_right() {
+    let input = json!({});
+    let missing = (
+        Cause::Absent,
+        "$params.k is missing".to_string(),
+        json!({"name": "$params.k", "value": null, "locations": ["$params:"], "outcome": "absent"}),
+    );
+    assert_eq!(
+        condition_said("w named by $params.k is \"x\"", &input, &json!({})),
+        vec![missing.clone()]
+    );
+    assert_eq!(
+        condition_said("field named by $params.k is \"x\"", &input, &json!({})),
+        vec![missing.clone()]
+    );
+    assert_eq!(
+        condition_said("k is m named by $params.k", &input, &json!({})),
+        vec![missing.clone()]
+    );
+    assert_eq!(
+        condition_said("k is in m named by $params.k", &input, &json!({})),
+        vec![missing]
+    );
+}
+
+#[test]
+fn a_from_lines_condition_says_a_key_from_the_input_it_cant_read_inside_a_walk_too() {
+    assert_eq!(
+        condition_said(
+            "every es.v, if any, is m named by $input.k",
+            &json!({}),
+            &json!({})
+        ),
+        vec![(
+            Cause::Absent,
+            "$input.k is missing".to_string(),
+            json!({"name": "$input.k", "value": null, "locations": [""], "outcome": "absent"}),
+        )]
+    );
+}
+
+#[test]
+fn a_from_lines_condition_says_its_keys_worst_cause_first_and_says_nothing_of_a_value_or_a_key_that_reads() {
+    let said = condition_said(
+        "w named by $params.k is v named by $params.a",
+        &json!({}),
+        &json!({"a": null, "k": 3}),
+    );
+    assert_eq!(
+        said.iter()
+            .map(|(cause, text, _)| (*cause, text.as_str()))
+            .collect::<Vec<_>>(),
+        vec![
+            (Cause::Unusable, "$params.k is 3, which isn't text"),
+            (Cause::Null, "$params.a is null"),
+        ]
+    );
+    assert!(condition_said("w named by $params.k is \"x\"", &json!({}), &json!({"k": "a"})).is_empty());
+    assert!(condition_said("w is $params.v", &json!({}), &json!({})).is_empty());
+}

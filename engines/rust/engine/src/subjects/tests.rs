@@ -3315,3 +3315,76 @@ fn the_read_of_a_from_line_is_named_with_the_dot_of_a_first_key_that_is_a_word()
         "prs.empty"
     );
 }
+
+fn min_row(cause: crate::cause::Cause, message: Option<&str>, inputs: Vec<Value>) -> crate::report::Row {
+    crate::report::Row {
+        requirement: "r".to_string(),
+        subject_type: json!("pr"),
+        subject_id: Value::Null,
+        subject_in: None,
+        check: "$min_subjects".to_string(),
+        cause,
+        inputs,
+        message: message.map(str::to_string),
+        failed_items: None,
+        failed_assertions: None,
+        failures: message.map(|_| json!([])),
+    }
+}
+
+fn pr_count() -> Value {
+    json!({"name": "in-scope pr count", "value": 0, "locations": []})
+}
+
+fn key_said(cause: crate::cause::Cause, text: &str, entry: Value) -> Vec<(crate::cause::Cause, String, Value)> {
+    vec![(cause, text.to_string(), entry)]
+}
+
+#[test]
+fn a_min_subjects_row_with_no_candidate_fails_with_the_outcome_of_a_key_its_from_lines_condition_cant_read() {
+    let key = json!({"name": "$params.k", "value": null, "locations": ["$params:"], "outcome": "absent"});
+    let row = super::with_condition_keys(
+        min_row(crate::cause::Cause::Satisfied, None, vec![pr_count()]),
+        &key_said(crate::cause::Cause::Absent, "$params.k is missing", key.clone()),
+    );
+    assert_eq!(row.cause, crate::cause::Cause::Absent);
+    assert_eq!(row.message.as_deref(), Some("$params.k is missing"));
+    assert_eq!(row.failures, Some(json!([])));
+    assert_eq!(row.inputs, vec![pr_count(), key]);
+}
+
+#[test]
+fn a_min_subjects_row_with_too_few_subjects_and_no_candidate_says_the_key_and_not_the_count() {
+    let key = json!({"name": "$params.k", "value": 3, "locations": ["$params:/k"], "outcome": "unusable"});
+    let row = super::with_condition_keys(
+        min_row(crate::cause::Cause::Value, Some("in-scope pr count is 0"), vec![pr_count()]),
+        &key_said(crate::cause::Cause::Unusable, "$params.k is 3, which isn't text", key.clone()),
+    );
+    assert_eq!(row.cause, crate::cause::Cause::Unusable);
+    assert_eq!(row.message.as_deref(), Some("$params.k is 3, which isn't text"));
+    assert_eq!(row.inputs, vec![pr_count(), key]);
+}
+
+#[test]
+fn a_min_subjects_row_whose_list_cant_be_read_says_the_conditions_key_first_and_takes_the_worst_cause() {
+    let key = json!({"name": "$params.k", "value": 3, "locations": ["$params:/k"], "outcome": "unusable"});
+    let list = json!({"name": "prs", "value": null, "locations": [""], "outcome": "null"});
+    let row = super::with_condition_keys(
+        min_row(crate::cause::Cause::Null, Some("prs is null"), vec![pr_count(), list.clone()]),
+        &key_said(crate::cause::Cause::Unusable, "$params.k is 3, which isn't text", key.clone()),
+    );
+    assert_eq!(row.cause, crate::cause::Cause::Unusable);
+    assert_eq!(row.message.as_deref(), Some("$params.k is 3, which isn't text; prs is null"));
+    assert_eq!(row.inputs, vec![pr_count(), key, list]);
+}
+
+#[test]
+fn a_min_subjects_row_with_no_key_its_condition_cant_read_stays_as_it_is() {
+    let row = super::with_condition_keys(
+        min_row(crate::cause::Cause::Satisfied, None, vec![pr_count()]),
+        &[],
+    );
+    assert_eq!(row.cause, crate::cause::Cause::Satisfied);
+    assert_eq!(row.message, None);
+    assert_eq!(row.inputs, vec![pr_count()]);
+}
