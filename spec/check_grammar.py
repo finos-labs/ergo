@@ -5,7 +5,7 @@ SEED = 231
 GENERATED = {"check": 2500, "for-line": 300, "from-line": 300}
 RUST_ONLY = {"when-line": 300, "example-for-line": 300}
 MUTATIONS_PER_SAMPLE = 1
-UNGENERATED = {"pick-kept"}
+UNGENERATED = {"pick-kept", "field-lookup-item"}
 RULES = {"check": "_sentence", "for-line": "_for_line", "from-line": "_from_line"}
 
 NON_SYNTAX = [

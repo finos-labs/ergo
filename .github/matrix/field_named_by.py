@@ -24,6 +24,7 @@ ITEM_STATES = ["empty", "items", "differ", "mixed", "null", "text"]
 
 SCALAR_OPS = ['is "z"', "exists", "does not exist"]
 SHAPES = {}
+LINE_ITEMS = ("for_second", "count_for", "every_for")
 
 
 def shape(name, where, root, target, text, ops, kinds=ALL_KINDS, line=None, subject_text=None):
@@ -63,6 +64,12 @@ shape("for_line", "a for line", "subject", "items_list", "every {F} as r", ["r.n
 shape("for_pick", "a for line with a position pick", "subject", "items_list", "first of {F} as r", ["r.n is 2"], line=True)
 shape("for_lookup", "a for item with a whose after the lookup", "subject", "items_list", "every {F} whose ok is true as r", ["r.n is 2"], line=True)
 shape("for_assertion", "a sentence under a for line", "subject", "scalar", "{F} {OP}", SCALAR_OPS, line="every ks as x")
+shape("every_if_any", "after every with if any", "subject", "list", "every {F}, if any, {OP}", ["is 1", "exists"])
+shape("item_pick", "after a numbered position", "subject", "list", "item 2 of {F} {OP}", ["is 2", "exists"])
+shape("for_named", "a for line that looks one value up", "subject", "scalar", "{F} as r", ['r is "z"', "r exists"], line=True)
+shape("for_second", "the second item of a for line", "subject", "items_list", "every ks as x, every {F} as r", ["r.n is 2"], ["bare", "path", "params", "input", "part"], line=True)
+shape("count_for", "after count of in a sentence under a for line", "subject", "list", "count of {F} {OP}", ["is 2", "is at least 1"], line="every ks as x")
+shape("every_for", "after every in a sentence under a for line", "subject", "list", "every {F} {OP}", ["is 1", "exists"], line="every ks as x")
 
 
 def key_text(kind):
@@ -167,6 +174,8 @@ def decoy(sh):
 
 def build(sh, kind, kstate, lstate, op, twin):
     thing, params, extra, roots, runs = base_data(sh, kind, kstate, lstate)
+    if sh["name"] in LINE_ITEMS and "ks" not in thing:
+        thing["ks"] = [{}]
     for root in roots:
         root["field"] = {TARGET: decoy(sh), GONE: decoy(sh)}
     if twin:
@@ -259,12 +268,24 @@ def strip_twin(value):
         return {k: strip_twin(v) for k, v in value.items() if k != TWIN}
     if isinstance(value, str):
         value = re.sub(r"\b" + TWIN + r" named by", "field named by", value)
+        value = re.sub(r"(?<![\w.$])" + TWIN + r"\.", "", value)
         return re.sub(r"/" + TWIN + r"(?=/|$)", "", value)
     return value
 
 
+def inputs_by_name(value):
+    if isinstance(value, list):
+        return [inputs_by_name(v) for v in value]
+    if isinstance(value, dict):
+        out = {k: inputs_by_name(v) for k, v in value.items()}
+        if isinstance(out.get("inputs"), list) and all(isinstance(i, dict) for i in out["inputs"]):
+            out["inputs"] = sorted(out["inputs"], key=lambda i: json.dumps(i, sort_keys=True))
+        return out
+    return value
+
+
 def twin_kind(sweep, field_report, twin_report):
-    return sweep.kind(field_report, strip_twin(twin_report))
+    return sweep.kind(inputs_by_name(field_report), inputs_by_name(strip_twin(twin_report)))
 
 
 def run(args, pairs):

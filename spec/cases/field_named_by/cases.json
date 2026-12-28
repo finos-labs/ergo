@@ -7589,7 +7589,7 @@
     ]
   },
   {
-    "description": "field named by is written wrong for now with a plus, in a for line, after sorted by, in a field before of and with a key from a for alias",
+    "description": "field named by is written wrong for now with a plus, after sorted by, in a field before of and with a key from a for alias, in a sentence and in a for item",
     "policy": {
       "ergo_spec": "{{spec}}",
       "subjects": {
@@ -7604,7 +7604,7 @@
           "checks": {
             "a": "field named by $params.f plus 1 is 2",
             "b": {
-              "for": "every field named by $params.f as y",
+              "for": "every xs as x, field named by x.k as y",
               "assert": "y is 1"
             },
             "c": {
@@ -9365,6 +9365,711 @@
             ],
             "message": "$params.l is [\"z\", 3], which isn't a list of one kind of value; field named by which is missing; xs is []",
             "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by reads a list after sum of, some, a position and every member of, as a for lookup and as a second for item",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "checks": {"sum": "sum of field named by which is 3", "some": "some field named by which is 2", "first": "first of field named by which is 1", "second": "item 2 of field named by which is 2", "members": "every member of field named by obj is 1", "lookup": {"for": "field named by which as x", "assert": "x exists"}, "later": {"for": "every ks as k, every field named by which as x", "assert": "x is at least 1"}}}}},
+    "cases": [
+      {
+        "description": "reads the list the key names, and not the field called field, after sum of, some, a position and every member of, as a for lookup and as the second item of a for line, so every check passes",
+        "rules": ["sentence.path.field", "sentence.derived.sum", "tally.sum", "sentence.some.walk", "walk.some", "name.index", "walk.member", "sentence.for.lookup", "for.lookup", "for.walk", "sentence.every.walk"],
+        "input": {"prs": [{"id": "p1", "which": "ns", "obj": "o", "ns": [1, 2], "o": {"a": 1, "b": 1}, "ks": [1], "field": {"ns": [9, 9], "o": {"a": 9}}}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "first",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/ns/0"
+                ],
+                "name": "item 1 of field named by which",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/prs/0/which"
+                ],
+                "name": "which",
+                "value": "ns"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "later",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/ns/0",
+                  "/prs/0/ns/1"
+                ],
+                "name": "field named by which[]",
+                "value": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/0/ks/0"
+                ],
+                "name": "ks[]",
+                "value": [
+                  1
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/0/which"
+                ],
+                "name": "which",
+                "value": "ns"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "lookup",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/ns"
+                ],
+                "name": "field named by which",
+                "value": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/0/which"
+                ],
+                "name": "which",
+                "value": "ns"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "members",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/o/a",
+                  "/prs/0/o/b"
+                ],
+                "name": "field named by obj",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/0/obj"
+                ],
+                "name": "obj",
+                "value": "o"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "second",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/ns/1"
+                ],
+                "name": "item 2 of field named by which",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/prs/0/which"
+                ],
+                "name": "which",
+                "value": "ns"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "some",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/ns/0",
+                  "/prs/0/ns/1"
+                ],
+                "name": "field named by which[]",
+                "value": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/0/which"
+                ],
+                "name": "which",
+                "value": "ns"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "sum",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/ns/0",
+                  "/prs/0/ns/1"
+                ],
+                "name": "sum of field named by which",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/prs/0/ns/0",
+                  "/prs/0/ns/1"
+                ],
+                "name": "field named by which[]",
+                "value": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/0/which"
+                ],
+                "name": "which",
+                "value": "ns"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails each check as absent when the key names a field the subject doesn't have, and names the list as written",
+        "rules": ["sentence.path.field", "path.absent", "tally.fail", "walk.lists", "for.lookup", "for.walk", "name.index"],
+        "input": {"prs": [{"id": "p1", "which": "nope", "obj": "nope", "ns": [1, 2], "o": {"a": 1, "b": 1}, "ks": [1]}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "first",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0"
+                    ],
+                    "name": "item 1 of field named by which",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/which"
+                    ],
+                    "name": "which",
+                    "outcome": "usable",
+                    "value": "nope"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/first"
+                ],
+                "message": "item 1 of field named by which is missing",
+                "name": "first of field named by which is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0"
+                ],
+                "name": "item 1 of field named by which",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0/which"
+                ],
+                "name": "which",
+                "outcome": "usable",
+                "value": "nope"
+              }
+            ],
+            "message": "item 1 of field named by which is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "later",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0"
+                    ],
+                    "name": "field named by which",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "list",
+                "message": "field named by which is missing",
+                "name": "field named by which"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "field named by which",
+                "outcome": "absent",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/prs/0/ks/0"
+                ],
+                "name": "ks[]",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/0/which"
+                ],
+                "name": "which",
+                "outcome": "usable",
+                "value": "nope"
+              }
+            ],
+            "message": "field named by which is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "lookup",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0"
+                ],
+                "name": "field named by which",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0/which"
+                ],
+                "name": "which",
+                "outcome": "usable",
+                "value": "nope"
+              }
+            ],
+            "message": "field named by which is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "members",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/prs/0"
+                        ],
+                        "name": "field named by obj",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "field named by obj is missing",
+                    "name": "field named by obj"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/obj"
+                    ],
+                    "name": "obj",
+                    "outcome": "usable",
+                    "value": "nope"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/members"
+                ],
+                "message": "",
+                "name": "every member of field named by obj is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "field named by obj",
+                "outcome": "absent",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/prs/0/obj"
+                ],
+                "name": "obj",
+                "outcome": "usable",
+                "value": "nope"
+              }
+            ],
+            "message": "field named by obj is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "second",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0"
+                    ],
+                    "name": "item 2 of field named by which",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/which"
+                    ],
+                    "name": "which",
+                    "outcome": "usable",
+                    "value": "nope"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/second"
+                ],
+                "message": "item 2 of field named by which is missing",
+                "name": "item 2 of field named by which is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0"
+                ],
+                "name": "item 2 of field named by which",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/prs/0/which"
+                ],
+                "name": "which",
+                "outcome": "usable",
+                "value": "nope"
+              }
+            ],
+            "message": "item 2 of field named by which is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "some",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/prs/0"
+                        ],
+                        "name": "field named by which",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "field named by which is missing",
+                    "name": "field named by which"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/which"
+                    ],
+                    "name": "which",
+                    "outcome": "usable",
+                    "value": "nope"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/some"
+                ],
+                "message": "",
+                "name": "some field named by which is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "field named by which",
+                "outcome": "absent",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/prs/0/which"
+                ],
+                "name": "which",
+                "outcome": "usable",
+                "value": "nope"
+              }
+            ],
+            "message": "field named by which is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "sum",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/prs/0"
+                        ],
+                        "name": "field named by which",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "field named by which is missing",
+                    "name": "field named by which"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "sum of field named by which",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/prs/0/which"
+                    ],
+                    "name": "which",
+                    "outcome": "usable",
+                    "value": "nope"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum"
+                ],
+                "message": "",
+                "name": "sum of field named by which is 3"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "sum of field named by which",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "field named by which",
+                "outcome": "absent",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/prs/0/which"
+                ],
+                "name": "which",
+                "outcome": "usable",
+                "value": "nope"
+              }
+            ],
+            "message": "field named by which is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "every field named by in a sentence under a for line reads the subject's list the key names",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "checks": {"under": {"for": "every ks as k", "assert": "every field named by which is at least 1"}}}}},
+    "cases": [
+      {
+        "description": "reads the list the key names, and not the field called field, so the check passes",
+        "rules": ["sentence.path.field", "for.roots", "sentence.every.walk", "walk.every"],
+        "input": {"prs": [{"id": "p1", "which": "ns", "obj": "o", "ns": [1, 2], "o": {"a": 1, "b": 1}, "ks": [1], "field": {"ns": [9, 9], "o": {"a": 9}}}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "under",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/ns/0",
+                  "/prs/0/ns/1"
+                ],
+                "name": "field named by which[]",
+                "value": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/0/ks/0"
+                ],
+                "name": "ks[]",
+                "value": [
+                  1
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/0/which"
+                ],
+                "name": "which",
+                "value": "ns"
+              }
+            ],
+            "passed": true,
             "requirement": "r",
             "subject": {
               "id": "p1",

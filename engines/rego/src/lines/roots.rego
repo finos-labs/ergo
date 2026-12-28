@@ -926,9 +926,14 @@ _root_written_label(p) := concat("", array.concat([_root_label(array.slice(p, 0,
 	i > 0
 } else := _root_label(p)
 
-_tally_steps(subj, shown, list_end) := [_tally_step(subj, array.slice(keyed, 0, j), list_end, j == count(keyed)) | some j in numbers.range(2, count(keyed))] if {
+_tally_steps(subj, shown, list_end) := [_tally_step(subj, array.slice(keyed, 0, j), _tally_step_name(shown, array.slice(keyed, 0, j)), list_end, j == count(keyed)) | some j in numbers.range(2, count(keyed))] if {
 	keyed := [_tally_key(s) | some s in shown]
 }
+
+_tally_step_name(shown, pre) := _path_name([shown[1]]) if {
+	count(pre) == 2
+	_lookup_start(shown[1])
+} else := _input_name(pre)
 
 _tally_key(s) := k if {
 	_is_ref(s)
@@ -940,15 +945,15 @@ _tally_key(s) := k if {
 	k := _field_step_key(null, s)
 } else := s
 
-_tally_step(subj, pre, list_end, last) := {"state": "", "go": false} if {
+_tally_step(subj, pre, name, list_end, last) := {"state": "", "go": false} if {
 	not type_name(pre[count(pre) - 1]) in {"string", "number"}
-} else := {"state": st, "msg": concat("", [_input_name(pre), " is ", _m_state_word(st)]), "go": false} if {
+} else := {"state": st, "msg": concat("", [name, " is ", _m_state_word(st)]), "go": false} if {
 	st := _any_read_state(subj, pre)
 	st in _no_value_states
 } else := {"state": "", "go": false} if {
 	is_array(_value_at(subj, pre))
 	_tally_walks_list(last, list_end)
-} else := {"state": "unusable", "msg": _m_isnt(_input_name(pre), v, k), "go": false} if {
+} else := {"state": "unusable", "msg": _m_isnt(name, v, k), "go": false} if {
 	v := _value_at(subj, pre)
 	k := _tally_kind(v, last, list_end)
 } else := {"state": "", "go": false} if last

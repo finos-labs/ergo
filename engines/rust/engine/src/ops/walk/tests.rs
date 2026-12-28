@@ -38,6 +38,30 @@ fn walked(subject: Value, steps: &[&str], options: Options) -> (Vec<Value>, Vec<
     )
 }
 
+#[test]
+fn a_list_that_field_named_by_reads_is_named_as_written_when_it_fails() {
+    let subject = json!({"other": [1]});
+    let input = json!({});
+    let params = json!({"l": "xs"});
+    let path = Path {
+        start: Start::Subject,
+        steps: vec![Step::Ref(Box::new(at(Start::Params, &["l"])))],
+    };
+    let result = walk(
+        &path,
+        &ctx(&subject, &input, Some(&params)),
+        Options::default(),
+    );
+    let failures: Vec<Value> = result.failures.iter().map(Failure::to_json).collect();
+    assert_eq!(failures.len(), 1);
+    assert_eq!(failures[0]["path"], "field named by $params.l");
+    assert_eq!(failures[0]["item"], "field named by $params.l");
+    assert_eq!(
+        result.failures[0].msg,
+        "field named by $params.l is missing"
+    );
+}
+
 fn every(steps: &[&str], whose: Vec<Check>, check: Check, if_any: bool) -> Walk {
     Walk {
         quantifier: Quantifier::Every,

@@ -15617,6 +15617,66 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "every field named by $params.l, if any, is true",
+        "every field named by $params.l, if any, is true",
+        &[],
+        &[],
+    ),
+    (
+        "every field named by $params.l is true",
+        "every field named by $params.l is true",
+        &[],
+        &[],
+    ),
+    (
+        "every field named by $params.l is 1",
+        "every field named by $params.l is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of field named by $params.l is 2",
+        "count of field named by $params.l is 2",
+        &[],
+        &[],
+    ),
+    (
+        "every field named by which is at least 1",
+        "every field named by which is at least 1",
+        &[],
+        &[],
+    ),
+    (
+        "every member of field named by obj is 1",
+        "every member of field named by obj is 1",
+        &[],
+        &[],
+    ),
+    (
+        "first of field named by which is 1",
+        "first of field named by which is 1",
+        &[],
+        &[],
+    ),
+    (
+        "item 2 of field named by which is 2",
+        "item 2 of field named by which is 2",
+        &[],
+        &[],
+    ),
+    (
+        "some field named by which is 2",
+        "some field named by which is 2",
+        &[],
+        &[],
+    ),
+    (
+        "sum of field named by which is 3",
+        "sum of field named by which is 3",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -16828,14 +16888,6 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         &["\"field named by\" isn't supported yet here"],
     ),
     (
-        "every field named by $params.l, if any, is true",
-        &["\"field named by\" isn't supported yet here"],
-    ),
-    (
-        "every field named by $params.l is true",
-        &["\"field named by\" isn't supported yet here"],
-    ),
-    (
         "every es whose zz is field named by x, if any, exists",
         &["\"field named by\" isn't supported yet here"],
     ),
@@ -16865,14 +16917,6 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "count of es whose field named by x is \"z\" is 0",
-        &["\"field named by\" isn't supported yet here"],
-    ),
-    (
-        "every field named by $params.l is 1",
-        &["\"field named by\" isn't supported yet here"],
-    ),
-    (
-        "count of field named by $params.l is 2",
         &["\"field named by\" isn't supported yet here"],
     ),
     (
@@ -21803,6 +21847,42 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "every field named by $params.l as x",
+        "every field named by $params.l as x",
+        &[],
+        &[],
+    ),
+    (
+        "every field named by $params.l as r",
+        "every field named by $params.l as r",
+        &[],
+        &[],
+    ),
+    (
+        "every field named by $params.f as y",
+        "every field named by $params.f as y",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as x, field named by x.k as y",
+        "every xs as x, field named by x.k as y",
+        &[],
+        &[],
+    ),
+    (
+        "every ks as k, every field named by which as x",
+        "every ks as k, every field named by which as x",
+        &[],
+        &[],
+    ),
+    (
+        "field named by which as x",
+        "field named by which as x",
+        &[],
+        &[],
+    ),
 ];
 
 pub const FOR_ERRORS: &[(&str, &[&str])] = &[
@@ -22308,10 +22388,6 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         &["\"field named by\" isn't supported yet here"],
     ),
     (
-        "every field named by $params.l as x",
-        &["\"field named by\" isn't supported yet here"],
-    ),
-    (
         "every es whose field named by $params.k is \"z\", if any, as e",
         &["\"field named by\" isn't supported yet here"],
     ),
@@ -22325,10 +22401,6 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "every commits whose field named by $params.f is \"code\" as c",
-        &["\"field named by\" isn't supported yet here"],
-    ),
-    (
-        "every field named by $params.l as r",
         &["\"field named by\" isn't supported yet here"],
     ),
     (
@@ -22607,10 +22679,6 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         &[
             "named by cfg.a named by cfg.b: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
         ],
-    ),
-    (
-        "every field named by $params.f as y",
-        &["\"field named by\" isn't supported yet here"],
     ),
     (
         "first of xs sorted by field named by $params.f as y",

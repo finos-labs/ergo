@@ -1807,17 +1807,13 @@ fn a_field_before_of_goes_into_the_key_of_field_named_by_as_into_any_key() {
     ] {
         assert_eq!(
             problems(line),
-            [
-                FIELD_NAMED_BY_NOT_YET.to_string(),
-                nested("$params.a named by $params.b.env")
-            ]
-            .to_vec(),
+            [nested("$params.a named by $params.b.env")].to_vec(),
             "{line}"
         );
     }
     assert_eq!(
         problems("sum of y[k] of field named by $params.p is 1"),
-        [FIELD_NAMED_BY_NOT_YET.to_string(), nested("$params.p.y[k]")].to_vec(),
+        [nested("$params.p.y[k]")].to_vec(),
     );
 }
 
@@ -1840,11 +1836,42 @@ fn field_named_by_reads_on_the_left_and_the_right_of_an_assertion_on_the_subject
 }
 
 #[test]
-fn field_named_by_stays_written_wrong_where_it_is_picked_added_joined_or_timed() {
+fn field_named_by_reads_as_the_list_of_an_assertion_on_the_subject() {
     for line in [
+        "count of field named by $params.f is 1",
+        "sum of field named by $params.f is 1",
+        "count of distinct field named by $params.f is 1",
+        "every field named by $params.f is 1",
+        "every field named by k, if any, exists",
+        "x is first of field named by $params.f",
         "first of field named by $params.f is 1",
         "item 2 of field named by $params.f is 1",
-        "x is first of field named by $params.f",
+        "x is 2 and count of field named by k is 1",
+    ] {
+        assert_eq!(problems(line), none(), "{line}");
+    }
+}
+
+#[test]
+fn field_named_by_reads_as_a_for_item_on_the_subject() {
+    for line in [
+        "every field named by $params.f as r",
+        "every field named by $params.f, if any, as r",
+        "some field named by $params.f as r",
+        "first of field named by $params.f as r",
+        "every field named by k whose v is 1 as r",
+        "field named by $params.k as r",
+        "every xs as x, every field named by $params.f as r",
+        "every xs as x, field named by k as r",
+    ] {
+        assert_eq!(for_problems(&for_line(line), &[]), none(), "{line}");
+    }
+}
+
+#[test]
+fn field_named_by_stays_written_wrong_where_it_is_picked_added_joined_or_timed() {
+    for line in [
+        "count of field named by $params.f plus 1 is 2",
         "field named by $params.f plus 1 is 2",
         "x is y plus field named by $params.f",
         "x is field named by $params.f followed by \"a\"",
@@ -1859,8 +1886,6 @@ fn field_named_by_stays_written_wrong_where_it_is_picked_added_joined_or_timed()
 #[test]
 fn field_named_by_is_written_wrong_for_now_wherever_it_is_written() {
     for line in [
-        "count of field named by $params.f is 1",
-        "every field named by $params.f is 1",
         "count of xs whose field named by $params.f is 1 is 0",
         "count of xs whose v is field named by k is 0",
         "every field named by $params.f of xs whose ok is true is 1",
@@ -1868,10 +1893,8 @@ fn field_named_by_is_written_wrong_for_now_wherever_it_is_written() {
         assert_eq!(problems(line), one(FIELD_NAMED_BY_NOT_YET), "{line}");
     }
     for line in [
-        "every field named by $params.f as r",
         "every xs whose field named by k is 1 as r",
         "first of xs sorted by field named by k as r",
-        "field named by $params.k as r",
     ] {
         assert_eq!(
             for_problems(&for_line(line), &[]),

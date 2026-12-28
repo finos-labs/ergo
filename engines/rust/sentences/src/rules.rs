@@ -532,7 +532,12 @@ impl Walk {
 
     fn subject_path(&mut self, path: &Path) {
         match &path.start {
-            Start::FieldNamedBy(key) if path.position.is_none() => self.key(key, ""),
+            Start::FieldNamedBy(key) => {
+                if let Some(Position::Item { number, .. }) = &path.position {
+                    self.index(number);
+                }
+                self.key(key, "");
+            }
             _ => self.path(path),
         }
     }
@@ -648,8 +653,12 @@ impl Walk {
     }
 
     fn derived(&mut self, derived: &Derived) {
+        self.derived_reading(derived, Self::path);
+    }
+
+    fn derived_reading(&mut self, derived: &Derived, read: fn(&mut Self, &Path)) {
         self.member_with_distinct(derived.distinct, derived.member);
-        self.path(&derived.path);
+        read(self, &derived.path);
         for condition in &derived.whose {
             self.condition(condition);
         }
@@ -1035,7 +1044,10 @@ impl Walk {
                 self.if_any_with_some(*quantifier, options.if_any);
                 self.member_with_distinct(options.distinct, options.member);
                 self.field_of(field);
-                self.path(path);
+                match field {
+                    None => self.subject_path(path),
+                    Some(_) => self.path(path),
+                }
                 for condition in whose {
                     self.condition(condition);
                 }
@@ -1047,10 +1059,17 @@ impl Walk {
                 field,
             } => {
                 self.field_of(field);
-                for term in terms {
-                    match term {
-                        Term::Derived(derived) => self.derived(derived),
-                        other => self.term(other),
+                match (terms.as_slice(), field) {
+                    ([Term::Derived(derived)], None) => {
+                        self.derived_reading(derived, Self::subject_path);
+                    }
+                    _ => {
+                        for term in terms {
+                            match term {
+                                Term::Derived(derived) => self.derived(derived),
+                                other => self.term(other),
+                            }
+                        }
                     }
                 }
                 self.after_terms(terms, phrase);
@@ -1076,7 +1095,7 @@ impl Walk {
             } => {
                 self.if_any_with_some(*quantifier, *if_any);
                 self.member_with_distinct(*distinct, *member);
-                self.path(path);
+                self.subject_path(path);
                 for condition in whose {
                     self.condition(condition);
                 }
@@ -1091,7 +1110,7 @@ impl Walk {
                 if let Position::Item { number, .. } = position {
                     self.index(number);
                 }
-                self.path(path);
+                self.subject_path(path);
                 for condition in whose {
                     self.condition(condition);
                 }
@@ -1121,7 +1140,7 @@ impl Walk {
                     }
                 }
             }
-            ForItem::Lookup { path, .. } => self.path(path),
+            ForItem::Lookup { path, .. } => self.subject_path(path),
         }
     }
 }

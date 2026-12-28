@@ -684,10 +684,16 @@ _tally_said_rest(said, names) := said.message if count(names) == 0
 
 else := concat(_said_joint(said), [c.text | some c in _said_clauses(said); not c.name in names])
 
-_tally_list_names(check) := {_m_aliased(_input_name(array.slice(p, 0, i))) |
+_tally_list_names(check) := {n |
 	some side in _m_tally_parts(check)
 	p := side[_basic_form(side)]
 	is_array(p)
+	some n in _tally_path_list_names(p)
+}
+
+_tally_path_list_names(p) := {_input_name([p[0]])} if _lookup_start(p[0])
+
+else := {_m_aliased(_input_name(array.slice(p, 0, i))) |
 	some i in numbers.range(1, count(p))
 	every seg in array.slice(p, 0, i) {
 		is_string(seg)
@@ -978,9 +984,9 @@ _path_key_refs(p) := [seg | some k, seg in p; k > 0; _is_ref(seg)] if {
 	is_array(p)
 	count(p) > 1
 	is_string(p[0])
-} else := [p[0]] if {
+} else := [seg | some seg in p; _is_ref(seg)] if {
 	is_array(p)
-	count(p) == 1
+	count(p) > 0
 	_is_ref(p[0])
 } else := []
 

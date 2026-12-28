@@ -49,6 +49,19 @@ fn a_tally_reads_every_path_of_its_terms() {
     assert_eq!(check.paths().len(), 3);
 }
 
+#[test]
+fn count_of_field_named_by_counts_the_list_the_key_names() {
+    let subject = json!({"which": "xs", "xs": [1, 2], "ys": [1]});
+    assert_eq!(
+        cause("count of field named by which is 2", subject.clone()),
+        Cause::Satisfied
+    );
+    assert_eq!(
+        cause("count of field named by which is 1", subject),
+        Cause::Value
+    );
+}
+
 fn verdict_of(sentence: &str, subject: Value) -> Verdict {
     verdict_on_input(sentence, json!({"things": [subject]}))
 }

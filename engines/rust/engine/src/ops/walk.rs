@@ -656,27 +656,32 @@ pub(super) fn walk_kept<'a>(
         start: path.start.clone(),
         keeps_dot: path.start == Start::Own,
     };
+    let lookup = name::field_lookup_name(path);
     let mut failures: Vec<Failure> = raws
         .into_iter()
-        .map(|raw| Failure {
-            wants_object: raw.kind == member::WANTS,
-            path: walked_all.name_of(&raw.segs, raw.unaliased),
-            item: walked_all.name_of(&raw.segs, raw.unaliased),
-            said: walked_all.item_name_dotted(&raw.segs),
-            rank: rank_of(&path.start, &raw.segs),
-            msg: message::stated(
-                &walked_all.item_name(&raw.segs),
-                raw.cause,
-                &raw.value,
-                raw.kind,
-            ),
-            order: raw.segs,
-            cause: raw.cause,
-            value: raw.value,
-            location: Some(raw.location),
-            copies: Vec::new(),
-            seen: None,
-            outcome: None,
+        .map(|raw| {
+            let written = lookup.clone().filter(|_| raw.segs.len() == 1);
+            let named = |name: String| written.clone().unwrap_or(name);
+            Failure {
+                wants_object: raw.kind == member::WANTS,
+                path: named(walked_all.name_of(&raw.segs, raw.unaliased)),
+                item: named(walked_all.name_of(&raw.segs, raw.unaliased)),
+                said: named(walked_all.item_name_dotted(&raw.segs)),
+                rank: rank_of(&path.start, &raw.segs),
+                msg: message::stated(
+                    &named(walked_all.item_name(&raw.segs)),
+                    raw.cause,
+                    &raw.value,
+                    raw.kind,
+                ),
+                order: raw.segs,
+                cause: raw.cause,
+                value: raw.value,
+                location: Some(raw.location),
+                copies: Vec::new(),
+                seen: None,
+                outcome: None,
+            }
         })
         .collect();
     failures.sort_by(|a, b| a.order.cmp(&b.order));
