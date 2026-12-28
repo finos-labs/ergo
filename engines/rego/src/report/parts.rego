@@ -1023,6 +1023,12 @@ _cond_may_ref(d) if {
 	is_array(v)
 }
 
+_cond_may_ref(d) if {
+	is_array(d.path)
+	some seg in d.path
+	_is_ref(seg)
+}
+
 _walk_cond_ref_entries(refs, inputs) := [] if count(refs) == 0
 
 else := [x |
