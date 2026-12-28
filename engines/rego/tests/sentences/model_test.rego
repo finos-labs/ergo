@@ -255,7 +255,7 @@ test_field_named_by_with_a_key_from_a_for_alias_reads_on_the_left_of_the_whose_o
 	pc := {"own": {}, "ancestors": {}, "part_owners": {}, "subjects": {"thing"}, "subject": "thing"}
 	ergo._p_for_form_problems({"for": "every xs as x", "assert": `every es whose field named by x is "z", if any, exists`}, set(), pc) == set()
 	ergo._p_for_form_problems({"for": "every xs as x", "assert": `some es whose field named by x.k is "z" exists`}, set(), pc) == set()
-	ergo._p_for_form_problems({"for": "every xs as x", "assert": `every es whose v is field named by x exists`}, set(), pc) == {`"field named by" isn't supported yet here`}
+	ergo._p_for_form_problems({"for": "every xs as x", "assert": `every es whose field named by x is "z" exists and field named by x exists`}, set(), pc) == {`"field named by" isn't supported yet here`}
 }
 
 test_field_named_by_with_a_key_from_an_earlier_for_alias_reads_on_the_left_of_the_whose_of_a_later_item if {

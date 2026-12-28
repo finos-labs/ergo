@@ -148,8 +148,9 @@ _p_item_alias_lookups(check) := {`for: "field named by" isn't supported yet here
 	contains(check.for, "field")
 	items := _p_for_items(check)
 	some i, item in items
-	walk(item, [_, node])
+	walk(item, [at, node])
 	_p_alias_lookup(node, {e.as | some j, e in items; j < i})
+	not _s_whose_left({}, array.concat(["items", i], at))
 }
 
 _p_alias_lookups_on([line], aliases) := _p_alias_lookup_problems(line, aliases)
@@ -163,7 +164,7 @@ _p_alias_lookup_problems(line, aliases) := {`"field named by" isn't supported ye
 	parsed := _sentence(line)
 	walk(parsed, [at, node])
 	_p_alias_lookup(node, aliases)
-	not _s_tally_whose_left(parsed, at)
+	not _s_whose_left(parsed, at)
 }
 
 _p_alias_lookup(node, aliases) if {
