@@ -671,11 +671,14 @@ _s_whose_right(parsed, ["assertions", i, "where", j, "phrase", "terms", 0]) if {
 	_s_one_term(parsed.assertions[i].where[j])
 }
 
-_s_whose_right(parsed, ["assertions", i, "where", j, "phrase", "path"]) if _s_whose_left(parsed, ["assertions", i, "where", j, "path"])
+_s_whose_right(parsed, ["assertions", i, "where", j, "phrase", "path"]) if {
+	_s_whose_left(parsed, ["assertions", i, "where", j, "path"])
+	_s_whose_condition(parsed.assertions[i].where[j])
+}
 
 _s_whose_right(parsed, ["items", i, "where", j, "phrase", "terms", 0]) if _s_one_term(parsed.items[i].where[j])
 
-_s_whose_right(_, ["items", _, "where", _, "phrase", "path"])
+_s_whose_right(parsed, ["items", i, "where", j, "phrase", "path"]) if _s_whose_condition(parsed.items[i].where[j])
 
 _s_whose_right(parsed, ["where", j, "phrase", "terms", 0]) if {
 	"path" in object.keys(parsed)
@@ -692,9 +695,15 @@ _s_whose_either_side(parsed, at) if _s_whose_left(parsed, at)
 
 _s_whose_either_side(parsed, at) if _s_whose_right(parsed, at)
 
-_s_one_term(condition) if count(condition.phrase.terms) == 1
+_s_one_term(condition) if {
+	count(condition.phrase.terms) == 1
+	_s_whose_condition(condition)
+}
 
 _s_plain_condition(condition) if {
 	not "every" in object.keys(condition)
 	not "some" in object.keys(condition)
+	_s_whose_condition(condition)
 }
+
+_s_whose_condition(condition) if not _s_that(condition)
