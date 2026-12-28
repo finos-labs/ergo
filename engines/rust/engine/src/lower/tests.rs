@@ -1198,7 +1198,11 @@ fn field_named_by_on_the_left_of_the_whose_of_an_every_or_a_for_item_reads_the_i
             }))],
         })
     );
-    for text in ["field named by x", "field named by x.k", "field named by which"] {
+    for text in [
+        "field named by x",
+        "field named by x.k",
+        "field named by which",
+    ] {
         assert!(item.left_path(&path(text)).is_ok(), "{text}");
     }
 }
