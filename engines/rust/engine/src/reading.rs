@@ -1139,7 +1139,7 @@ impl Reading {
                     let parent_names = scope.parent_names();
                     let parent_refs: Vec<&str> = parent_names.iter().map(String::as_str).collect();
                     let syntax_problems = s::from_problems(line);
-                    let reads = syntax_problems.is_empty();
+                    let reads = s::from_conditions_read(line);
                     found_problems.retain(|found| {
                         found.strip_prefix("unknown alias ").is_none_or(|name| {
                             !syntax_problems.contains(&format!("{name} can't be an alias"))

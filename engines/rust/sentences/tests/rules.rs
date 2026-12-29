@@ -2199,3 +2199,21 @@ fn a_root_on_the_right_of_whose_or_after_that_is_not_moved() {
         none()
     );
 }
+
+#[test]
+fn a_from_line_whose_only_problems_are_roots_on_the_left_of_its_whose_reads_its_conditions() {
+    for line in [
+        "prs whose $params.q is 1",
+        "prs whose last of $params.l is 1",
+        "xs named by each of $params.l whose v is 1 and whose $input.q is 1",
+        "prs whose v is 1",
+    ] {
+        assert!(from_conditions_read(&parse_from(line).unwrap()), "{line}");
+    }
+    for line in [
+        "prs whose $params.q is 1 and whose $w is 1",
+        "prs whose $w is 1",
+    ] {
+        assert!(!from_conditions_read(&parse_from(line).unwrap()), "{line}");
+    }
+}

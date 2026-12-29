@@ -102,6 +102,19 @@ pub fn from_problems(line: &FromLine) -> Vec<String> {
     from_base(line).into_iter().collect()
 }
 
+/// Tells whether the engine reads the conditions of a `from` line that was read: when nothing is wrong, or only a root on the left of a `whose`.
+///
+/// ```
+/// use ergo_policy_sentences::{from_conditions_read, parse_from};
+///
+/// assert!(from_conditions_read(&parse_from("prs whose $params.q is 1").unwrap()));
+/// assert!(!from_conditions_read(&parse_from("prs whose $w is 1").unwrap()));
+/// ```
+pub fn from_conditions_read(line: &FromLine) -> bool {
+    let walk = from_walk(line);
+    walk.out.is_subset(&walk.roots)
+}
+
 /// Lists what is written wrong in an example's `when` line that was read.
 ///
 /// The messages are the ones a check gives for the same rule, like `unknown name $foo` or `number out of range: 1e400`, and the ones only a `when` line gives, like `a when line changes the input, never $params`, sorted. The list is empty when nothing is wrong.
@@ -315,6 +328,10 @@ pub(crate) fn path_base(path: &Path) -> BTreeSet<String> {
 }
 
 pub(crate) fn from_base(line: &FromLine) -> BTreeSet<String> {
+    from_walk(line).finish()
+}
+
+fn from_walk(line: &FromLine) -> Walk {
     let mut walk = Walk {
         from_line: true,
         ..Walk::default()
@@ -348,7 +365,7 @@ pub(crate) fn from_base(line: &FromLine) -> BTreeSet<String> {
             }
         }
     }
-    walk.finish()
+    walk
 }
 
 fn alias_of(item: &ForItem) -> &str {
@@ -498,6 +515,7 @@ fn in_range_number(value: &Value) -> bool {
 #[derive(Default)]
 struct Walk {
     out: BTreeSet<String>,
+    roots: BTreeSet<String>,
     counted: bool,
     from_line: bool,
     subject_operand: bool,
@@ -1033,9 +1051,11 @@ impl Walk {
         } else {
             String::new()
         };
-        self.out.insert(format!(
+        let problem = format!(
             "{left} can't follow \"whose\", which reads a field of each item: put it on the right of the phrase{field_named_by}"
-        ));
+        );
+        self.roots.insert(problem.clone());
+        self.out.insert(problem);
     }
 
     fn item_phrase(&mut self, phrase: &Phrase, item: bool) {
