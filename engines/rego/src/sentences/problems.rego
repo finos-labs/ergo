@@ -17,6 +17,12 @@ _s_left_root_problems(parsed) := {_s_left_root_problem(left[0], left[1]) |
 	object.get(left[0], "start", null) in {"params", "input"}
 }
 
+_s_left_roots_of_a_from_shape(parsed, from_line) := _s_left_root_problems(parsed) if {
+	not from_line
+	not "assertions" in object.keys(parsed)
+	not "items" in object.keys(parsed)
+} else := set()
+
 _s_whose_lefts(condition) := ({[condition.path, true] | is_object(condition.path)} | {[condition[q], false] |
 	some q in {"every", "some"}
 	is_object(condition[q])
@@ -568,7 +574,7 @@ _s_names(aliases, parts) := {"for": aliases, "all": (aliases | parts)}
 
 _s_aliased_item(item, names) := object.union(object.union(item, {q: _s_marked(item[q], names, false) | some q in _item_quantifier_keys; q in object.keys(item)}), {"where": [_s_marked_cond(c, names) | some c in item.where] | is_array(object.get(item, "where", null))})
 
-_s_problems(text, pat) := [concat("", ["unclosed quote at column ", _json_text(count(closed) + 1)])] if {
+_s_problems(text, pat, from_line) := [concat("", ["unclosed quote at column ", _json_text(count(closed) + 1)])] if {
 	closed := regex.find_all_string_submatch_n(pat.quotes, text, 1)[0][0]
 	count(closed) < count(text)
 } else := invalid if {
@@ -580,7 +586,8 @@ _s_problems(text, pat) := [concat("", ["unclosed quote at column ", _json_text(c
 	]
 	count(invalid) > 0
 } else := sort(problems) if {
-	problems := _s_sentence_problems(_s_parsed_anyway(text, pat), pat) | _s_text_names(text)
+	parsed := _s_parsed_anyway(text, pat)
+	problems := (_s_sentence_problems(parsed, pat) - _s_left_roots_of_a_from_shape(parsed, from_line)) | _s_text_names(text)
 	count(problems) > 0
 } else := ["two quantifiers in one sentence: put them on a for line"] if {
 	regex.match(`^(?:every|some) +\S+ +(?:every|some) `, text)

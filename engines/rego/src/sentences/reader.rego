@@ -219,7 +219,7 @@ _sentence(raw) := {"assertions": [assertion]} if {
 	count(pieces) > 0
 	count(_s_sentence_problems({"assertions": assertions}, pat)) == 0
 	count(_s_text_names(text)) == 0
-} else := {"problems": _s_problems(trim_space(raw), _s_patterns_for(raw))}
+} else := {"problems": _s_problems(trim_space(raw), _s_patterns_for(raw), false)}
 
 _for_line(raw) := {"items": items} if {
 	pat := _s_patterns_for(raw)
@@ -251,7 +251,7 @@ _for_line_problems(text, pat) := ["a for line holds two items at most"] if {
 	not _s_looks_like_lookup(text)
 } else := [`an item ends with "as" and a name, like "every pull_requests as pr"`] if {
 	not regex.match(` as +[^ ,]+$`, text)
-} else := _s_problems(text, pat)
+} else := _s_problems(text, pat, false)
 
 _from_line(raw) := line if {
 	pat := _s_patterns_for(raw)
@@ -273,9 +273,9 @@ _from_line(raw) := line if {
 } else := {"problems": _from_problems(_s_after_every(trim_space(raw)), _s_patterns_for(raw))}
 
 _from_problems(text, pat) := ["a condition after \"whose\" can't have a \"whose\" of its own"] if {
-	_s_problems(text, pat) in [["doesn't parse"], [_s_bare_and]]
+	_s_problems(text, pat, true) in [["doesn't parse"], [_s_bare_and]]
 	regex.match(` +whose +(?:.* +and +whose +)?(?:(?:every|some) +|(?:count|sum) +of +)\S+ +whose +`, text)
-} else := _s_problems(text, pat)
+} else := _s_problems(text, pat, true)
 
 _s_pick_problems(parsed) := _s_pick_shape_problems(parsed) | _s_sort_ignoring_problems(parsed.items) if is_array(parsed.items)
 
