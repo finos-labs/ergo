@@ -3669,6 +3669,12 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
             "$params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.q\" to read the field it names",
         ],
     ),
+    (
+        "xs named by each of $params.l whose v is 1 and whose $input.q is 1",
+        &[
+            "$input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $input.q\" to read the field it names",
+        ],
+    ),
 ];
 
 pub const FROM_PARTIAL: &[(&str, &[&str])] = &[

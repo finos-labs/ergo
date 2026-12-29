@@ -22775,6 +22775,12 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         ],
     ),
     (
+        "every xs whose last of $params.l is 1 as x",
+        &[
+            "last of $params.l can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+        ],
+    ),
+    (
         "every check_runs whose $params.m named by key is 1, if any, as x",
         &[
             "$params.m named by key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
