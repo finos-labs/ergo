@@ -1764,6 +1764,14 @@
                     "locations": [],
                     "name": "count of check_runs whose conclusion equals field named by $params.f",
                     "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.f",
+                    "outcome": "absent",
+                    "value": null
                   }
                 ],
                 "kind": "assertion",
@@ -1820,6 +1828,14 @@
                   {
                     "locations": [],
                     "name": "count of check_runs whose conclusion equals field named by $params.f",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/f"
+                    ],
+                    "name": "$params.f",
+                    "outcome": "null",
                     "value": null
                   }
                 ],
