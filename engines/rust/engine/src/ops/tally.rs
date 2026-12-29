@@ -544,6 +544,7 @@ pub fn unusable_whose_roots(check: &Tally, ctx: &Ctx) -> Vec<String> {
 
 fn decide(test: &Test, left: &Value, right: Option<Value>, ctx: &Ctx) -> Cause {
     match (test, right) {
+        (Test::Compare { cmp, .. }, Some(Value::Null)) => verdict(*cmp == Cmp::Ne),
         (Test::Compare { cmp, within }, Some(right)) => {
             let compare = Compare {
                 left: compare::Side::Value(left.clone()),
@@ -573,6 +574,11 @@ fn merged(entries: Vec<Input>) -> Vec<Input> {
 
 fn work_side(side: &Side, ctx: &Ctx) -> Worked<Value> {
     match side {
+        Side::Plain(compare::Side::Value(written)) => Worked {
+            result: Ok(written.clone()),
+            entries: Vec::new(),
+            located: Vec::new(),
+        },
         Side::Plain(side) => {
             let read = compare::read_side(side, ctx);
             let result = match (read.outcome.cause(), read.value) {

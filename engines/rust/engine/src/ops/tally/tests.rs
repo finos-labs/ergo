@@ -332,6 +332,36 @@ fn a_missing_or_null_path_fails_as_absent_or_null_and_the_worst_wins() {
 }
 
 #[test]
+fn a_number_worked_out_is_never_null_so_is_null_fails_as_value() {
+    let subject = json!({"t": "2024-01-02T00:00:00Z", "l": [1], "n": 2});
+    for sentence in [
+        "count of l is null",
+        "sum of l is null",
+        "n plus 1 is null",
+        "count of l plus 1 is null",
+        "days elapsed from t to t is null",
+    ] {
+        assert_eq!(cause(sentence, subject.clone()), Cause::Value, "{sentence}");
+    }
+}
+
+#[test]
+fn is_null_after_a_number_worked_out_in_a_whose_leaves_the_item_out() {
+    let subject = json!({"xs": [{"t": "2024-01-02T00:00:00Z", "l": [1]}]});
+    for sentence in [
+        "count of xs whose count of l is null is 0",
+        "count of xs whose sum of l is null is 0",
+        "count of xs whose days elapsed from t to t is null is 0",
+    ] {
+        assert_eq!(
+            cause(sentence, subject.clone()),
+            Cause::Satisfied,
+            "{sentence}"
+        );
+    }
+}
+
+#[test]
 fn a_subject_that_is_not_an_object_fails_as_not_an_object() {
     assert_eq!(
         cause("days elapsed from x to y is at least 0", json!("s")),
@@ -627,8 +657,8 @@ fn a_plain_side_that_is_not_a_number_is_unusable() {
 }
 
 #[test]
-fn a_null_value_on_the_right_fails_as_null_and_a_missing_path_as_absent() {
-    assert_eq!(cause("x plus 1 is null", json!({"x": 1})), Cause::Null);
+fn a_written_null_on_the_right_fails_as_value_and_a_path_with_its_outcome() {
+    assert_eq!(cause("x plus 1 is null", json!({"x": 1})), Cause::Value);
     assert_eq!(cause("x plus 1 is y", json!({"x": 1})), Cause::Absent);
     assert_eq!(
         cause("x plus 1 is y", json!({"x": 1, "y": null})),
