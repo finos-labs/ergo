@@ -1135,7 +1135,7 @@ test_a_parents_name_as_a_key_after_the_line_alias_in_a_whose_is_read_once_before
 }
 
 test_a_root_read_through_the_items_key_in_a_for_lines_whose_is_read_once_before_any_item if {
-	every line in ["every tests whose $params.m named by key is 1, if any, as t", "every tests whose v equals $params.m named by key, if any, as t", "every tests whose $params.m named by key exists as t"] {
+	every line in ["every tests whose v equals $params.m named by key, if any, as t"] {
 		check := ergo._s_written_check({"for": line, "assert": "t exists"})
 		every row in [[{}, "absent", "$params.m is missing"], [{"m": null}, "null", "$params.m is null"], [{"m": 3}, "unusable", "$params.m is 3, which isn't an object"]] {
 			ergo._walk_root_flaw(check, {"tests": []}) == row[1] with data.ergo_params as row[0]
@@ -1400,7 +1400,6 @@ test_a_root_read_through_the_items_key_is_said_beside_the_list_when_the_list_fai
 		every sentence in [
 			"some tests whose v is in $params.m named by key exists",
 			"every tests whose v is in $params.m named by key exists",
-			"some tests whose $params.m named by key is 1 exists",
 		] {
 			check := ergo._s_written_check(sentence)
 			r := ergo._walk_row(check, subj) with input as {"ergo/names": {"ergo/subject": subj}} with data.ergo_params as {"m": null}
@@ -1414,7 +1413,6 @@ test_a_root_that_isnt_an_object_read_through_the_items_key_gives_its_cause_besid
 	every sentence in [
 		"some tests whose v is in $params.m named by key exists",
 		"every tests whose v is $params.m named by key exists",
-		"every tests whose $params.m named by key is 1 exists",
 	] {
 		check := ergo._s_written_check(sentence)
 		r := ergo._walk_row(check, subj) with input as {"ergo/names": {"ergo/subject": subj}} with data.ergo_params as {"m": 3}

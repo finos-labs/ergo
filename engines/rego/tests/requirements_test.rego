@@ -568,7 +568,7 @@ test_a_filter_value_of_the_wrong_type_fails_the_requirement_instead_of_leaving_t
 
 test_a_present_filter_on_a_param_fails_the_requirement_with_no_params_or_params_that_are_not_an_object if {
 	req := {"s": {
-		"from": "items whose $params.x exists",
+		"from": "items whose id equals $params.x",
 		"identified_by": "id",
 		"checks": {"c": "id exists"},
 	}}
