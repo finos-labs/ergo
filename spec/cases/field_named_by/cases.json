@@ -12003,6 +12003,20 @@
           "problems.all_said"
         ],
         "input": "s",
+        "refs": {
+          "k": {
+            "$applies": [
+              {
+                "locations": [
+                  ""
+                ],
+                "name": "$input.k",
+                "outcome": "not_an_object",
+                "value": null
+              }
+            ]
+          }
+        },
         "compliant": false,
         "results": [
           {
@@ -12357,6 +12371,20 @@
           "problems.all_said"
         ],
         "input": null,
+        "refs": {
+          "k": {
+            "$applies": [
+              {
+                "locations": [
+                  ""
+                ],
+                "name": "$input.k",
+                "outcome": "not_an_object",
+                "value": null
+              }
+            ]
+          }
+        },
         "compliant": false,
         "results": [
           {

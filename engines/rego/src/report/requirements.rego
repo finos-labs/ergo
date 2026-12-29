@@ -412,6 +412,21 @@ _ms_cond_key_said(req) := _ms_worst_first([x |
 	]
 }
 
+_with_cond_key_outcomes(defs, req) := object.union(defs, {"$applies": {"$refs": [_cond_key_ref(e, names) | some e in defs["$applies"]["$refs"]]}}) if {
+	not is_object(data.ergo_document)
+	not _unreadable_input
+	names := {_ref_label(seg.ref) |
+		some n in _applies_to_names(req)
+		some seg in _ms_cond_key_segs(_applies_to_of(req)[n])
+		seg.ref[0] == "$$input"
+	}
+	count(names) > 0
+} else := defs
+
+_cond_key_ref(e, names) := object.union(e, {"outcome": "not_an_object"}) if e.name in names
+
+else := e
+
 _ms_key_said(segs) := [[e, _ms_key_text(seg.ref, e)] |
 	some seg in segs
 	f := _ms_key_flaw(seg)
