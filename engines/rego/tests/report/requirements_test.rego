@@ -245,3 +245,118 @@ test_a_childs_read_of_a_word_field_is_named_after_its_parent_with_one_dot if {
 	ergo._ms_rooted({"subject": "kid"}, ".empty.y", ["empty", "y"]) == "parent.empty.y" with data.ergo_subject_sentences as chains
 	ergo._ms_rooted({"subject": "kid"}, "item 2 of .of", ["of", 1]) == "item 2 of parent.of" with data.ergo_subject_sentences as chains
 }
+
+cond_keyed := {
+	"        0 pr whose 0": {"op": "equals", "path": ["w", {"ref": ["$$params", "k"]}], "value": "x"},
+	"        1 pr whose 1": {"cmp": "eq", "op": "compare", "left": ["k"], "right": ["m", {"ref": ["$$input", "j"]}, {"ref": ["$$params", "a"]}]},
+}
+
+test_a_from_lines_condition_says_each_key_from_the_params_or_the_input_it_cant_read_worst_first if {
+	said := ergo._ms_cond_key_said({"subject": "pr"}) with ergo._applies_to_of as cond_keyed with data.ergo_params as {"a": null, "k": 3} with data.ergo_document as {}
+	[x[1] | some x in said] == ["$params.k is 3, which isn't text", "$input.j is missing", "$params.a is null"]
+	[x[0].outcome | some x in said] == ["unusable", "absent", "null"]
+	[x[0].name | some x in said] == ["$params.k", "$input.j", "$params.a"]
+}
+
+test_a_from_lines_condition_says_nothing_of_a_key_it_reads_as_text_or_a_value_that_isnt_a_key if {
+	conds := {"        0 pr whose 0": {"cmp": "eq", "op": "compare", "left": ["w", {"ref": ["$$params", "k"]}], "right": ["$$params", "v"]}}
+	ergo._ms_cond_key_said({"subject": "pr"}) == [] with ergo._applies_to_of as conds with data.ergo_params as {"k": "a"} with data.ergo_document as {}
+}
+
+ms_count := {"name": "in-scope pr count", "value": 0, "locations": []}
+
+test_a_min_subjects_row_with_no_candidate_fails_with_the_outcome_of_a_key_its_from_lines_condition_cant_read if {
+	row := {"check": "$min_subjects", "inputs": [ms_count], "passed": true, "cause": "satisfied"}
+	r := ergo._ms_with_cond_keys(row, {"subject": "pr"}, 0) with ergo._applies_to_of as {"        0 pr whose 0": cond_keyed["        0 pr whose 0"]} with data.ergo_params as {} with data.ergo_document as {}
+	r.passed == false
+	r.cause == "absent"
+	r.message == "$params.k is missing"
+	r.failures == []
+	r.inputs == [ms_count, {"name": "$params.k", "value": null, "locations": ["$params:"], "outcome": "absent"}]
+}
+
+test_a_min_subjects_row_with_too_few_subjects_and_no_candidate_says_the_key_and_not_the_count if {
+	row := {"check": "$min_subjects", "inputs": [ms_count], "passed": false, "cause": "value", "message": "in-scope pr count is 0", "failures": []}
+	r := ergo._ms_with_cond_keys(row, {"subject": "pr"}, 0) with ergo._applies_to_of as {"        0 pr whose 0": cond_keyed["        0 pr whose 0"]} with data.ergo_params as {"k": 3} with data.ergo_document as {}
+	r.cause == "unusable"
+	r.message == "$params.k is 3, which isn't text"
+	r.inputs == [ms_count, {"name": "$params.k", "value": 3, "locations": ["$params:/k"], "outcome": "unusable"}]
+}
+
+test_a_min_subjects_row_whose_list_cant_be_read_says_the_conditions_key_first_and_takes_the_worst_cause if {
+	list := {"name": "prs", "value": null, "locations": [""], "outcome": "null"}
+	row := {"check": "$min_subjects", "inputs": [ms_count, list], "passed": false, "cause": "null", "message": "prs is null", "failures": []}
+	r := ergo._ms_with_cond_keys(row, {"subject": "pr"}, 0) with ergo._applies_to_of as {"        0 pr whose 0": cond_keyed["        0 pr whose 0"]} with data.ergo_params as {"k": 3} with data.ergo_document as {}
+	r.cause == "unusable"
+	r.message == "$params.k is 3, which isn't text; prs is null"
+	r.inputs == [ms_count, {"name": "$params.k", "value": 3, "locations": ["$params:/k"], "outcome": "unusable"}, list]
+}
+
+test_a_min_subjects_row_with_a_candidate_leaves_a_conditions_key_to_the_applies_rows if {
+	row := {"check": "$min_subjects", "inputs": [ms_count], "passed": true, "cause": "satisfied"}
+	ergo._ms_with_cond_keys(row, {"subject": "pr"}, 1) == row with ergo._applies_to_of as cond_keyed with data.ergo_params as {} with data.ergo_document as {}
+}
+
+test_a_min_subjects_row_with_no_candidate_and_keys_that_read_fine_stays_as_it_is if {
+	row := {"check": "$min_subjects", "inputs": [ms_count], "passed": true, "cause": "satisfied"}
+	ergo._ms_with_cond_keys(row, {"subject": "pr"}, 0) == row with ergo._applies_to_of as cond_keyed with data.ergo_params as {"k": "b", "a": "c"} with data.ergo_document as {"j": "d"}
+}
+
+test_a_from_lines_condition_says_a_key_from_an_input_that_isnt_an_object_as_a_check_does if {
+	conds := {"        0 pr whose 0": {"op": "equals", "path": ["w", {"ref": ["$$input", "k"]}], "value": 1}}
+	said := ergo._ms_cond_key_said({"subject": "pr"}) with ergo._applies_to_of as conds with data.ergo_params as {} with data.ergo_document as []
+	said == [[{"name": "$input.k", "value": null, "locations": [""], "outcome": "not_an_object"}, "$input is [], which isn't an object"]]
+}
+
+test_a_from_lines_condition_says_its_keys_worst_cause_first_and_then_by_name_whatever_condition_reads_them if {
+	conds := {
+		"        0 pr whose 0": {"op": "equals", "path": ["w", {"ref": ["$$params", "b"]}], "value": "x"},
+		"        1 pr whose 1": {"op": "equals", "path": ["v", {"ref": ["$$params", "a"]}], "value": "x"},
+		"        2 pr whose 2": {"op": "equals", "path": ["u", {"ref": ["$$params", "c"]}], "value": "x"},
+	}
+	said := ergo._ms_cond_key_said({"subject": "pr"}) with ergo._applies_to_of as conds with data.ergo_params as {"c": 3} with data.ergo_document as {}
+	[x[1] | some x in said] == ["$params.c is 3, which isn't text", "$params.a is missing", "$params.b is missing"]
+}
+
+test_a_min_subjects_row_lists_each_key_of_its_from_lines_condition_that_says_the_same_as_another_and_says_it_once if {
+	conds := {"        0 pr whose 0": {"cmp": "eq", "op": "compare", "left": ["w", {"ref": ["$$params", "a", "c"]}], "right": ["v", {"ref": ["$$params", "a", "b"]}]}}
+	row := {"check": "$min_subjects", "inputs": [ms_count], "passed": true, "cause": "satisfied"}
+	r := ergo._ms_with_cond_keys(row, {"subject": "pr"}, 0) with ergo._applies_to_of as conds with data.ergo_params as {"a": 3} with data.ergo_document as {}
+	r.cause == "unusable"
+	r.message == "$params.a is 3, which isn't an object"
+	[x.name | some x in r.inputs] == ["in-scope pr count", "$params.a.b", "$params.a.c"]
+}
+
+test_a_from_lines_condition_says_a_key_from_an_input_that_is_text_a_number_true_or_null_isnt_an_object if {
+	conds := {"        0 pr whose 0": {"op": "equals", "path": ["w", {"ref": ["$$input", "k"]}], "value": 1}}
+	every x in [["s", `$input is "s", which isn't an object`], [3, "$input is 3, which isn't an object"], [true, "$input is true, which isn't an object"], [null, "$input is null, which isn't an object"]] {
+		said := ergo._ms_cond_key_said({"subject": "pr"}) with ergo._applies_to_of as conds with data.ergo_params as {} with data.ergo_document as x[0]
+		said == [[{"name": "$input.k", "value": null, "locations": [""], "outcome": "not_an_object"}, x[1]]]
+	}
+}
+
+test_a_min_subjects_row_whose_list_cant_be_read_says_the_conditions_key_and_then_the_count_it_says_on_its_own if {
+	list := {"name": "prs", "value": null, "locations": [""], "outcome": "not_an_object"}
+	row := {"check": "$min_subjects", "inputs": [ms_count, list], "passed": false, "cause": "unusable"}
+	r := ergo._ms_with_cond_keys(row, {"subject": "pr"}, 0) with ergo._applies_to_of as {"        0 pr whose 0": cond_keyed["        0 pr whose 0"]} with data.ergo_params as {} with data.ergo_document as []
+	r.cause == "unusable"
+	r.message == "$params.k is missing; in-scope pr count is 0"
+}
+
+test_the_applies_refs_say_a_from_lines_condition_key_from_an_input_that_isnt_an_object_as_not_an_object_and_leave_checks_alone if {
+	conds := {"        0 pr whose 0": {"op": "equals", "path": ["w", {"ref": ["$$input", "k"]}], "value": "x"}}
+	check := {"op": "equals", "path": ["w", {"ref": ["$$input", "k"]}], "value": "x"}
+	parts := {"defs": {"$applies": {"$refs_of": {"$applies": conds}}, "c": {"$refs_of": check}}}
+	every x in [["s", "unusable"], [3, "unusable"], [true, "unusable"], [null, "absent"]] {
+		defs := ergo._ahead_check_defs({"subject": "pr"}, parts) with ergo._applies_to_of as conds with data.ergo_params as {} with data.ergo_document as x[0]
+		[e.outcome | some e in defs["$applies"]["$refs"]] == ["not_an_object"]
+		[e.outcome | some e in defs.c["$refs"]] == [x[1]]
+	}
+}
+
+test_only_the_refs_of_a_from_lines_condition_keys_from_the_input_take_not_an_object_from_an_input_that_isnt_one if {
+	conds := {"        0 pr whose 0": {"op": "equals", "path": ["w", {"ref": ["$$input", "k"]}], "value": 1}}
+	defs := {"$applies": {"$refs": [{"name": "$input.k", "outcome": "unusable"}, {"name": "$params.j", "outcome": "absent"}]}}
+	r := ergo._with_cond_key_outcomes(defs, {"subject": "pr"}) with ergo._applies_to_of as conds with data.ergo_params as {} with data.ergo_document as "s"
+	r["$applies"]["$refs"] == [{"name": "$input.k", "outcome": "not_an_object"}, {"name": "$params.j", "outcome": "absent"}]
+}

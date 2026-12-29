@@ -3929,11 +3929,12 @@ Follows from:
 
 Known gaps: [OPEN.md](OPEN.md#where-both-engines-differ-from-a-rule)
 
-**[min_subjects]** `min_subjects` MUST be a whole number from 0 to 1,000,000, and MUST be read as 1 when it isn't written. Anything else written there MUST make the requirement written wrong, with one problem under `min_subjects`: `number with more than 15 significant digits` or `number out of range` for a number that [sentence.value.scalar](syntax.md#values) refuses for that reason, and otherwise `not a whole number from 0 to 1000000`, whatever its type, `null`, text, `true` and an object included. The `$min_subjects` row MUST pass when `from` could be read and at least that many subjects are left after the subject's filters, and its input MUST be the number left. Otherwise it MUST fail with `value`, or with the cause [subjects.from.unreadable](#requirements) gives.
+**[min_subjects]** `min_subjects` MUST be a whole number from 0 to 1,000,000, and MUST be read as 1 when it isn't written. Anything else written there MUST make the requirement written wrong, with one problem under `min_subjects`: `number with more than 15 significant digits` or `number out of range` for a number that [sentence.value.scalar](syntax.md#values) refuses for that reason, and otherwise `not a whole number from 0 to 1000000`, whatever its type, `null`, text, `true` and an object included. The `$min_subjects` row MUST pass when `from` could be read and at least that many subjects are left after the subject's filters, and its input MUST be the number left. Otherwise it MUST fail with `value`, or with the cause [subjects.from.unreadable](#requirements) gives. When `from` gives no subject to try, a `named by` key from `$params` or `$input` that its conditions can't read MUST fail the row instead, with the key's outcome, even with `min_subjects: 0`.
 
 Follows from:
 
 - [value.number](#values): a number in the policy with more than 15 significant digits is written wrong.
+- [walk.flaws.key](#every-and-some): a condition of `from` reads such a key once, before any item.
 - [well_formed](#requirements): a requirement written wrong gets only its `$well_formed` row.
 - [added.inputs](syntax.md#checks-ergo-adds): the name of the row's input.
 

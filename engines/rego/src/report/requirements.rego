@@ -381,6 +381,81 @@ _min_subjects_row(doc, req, req_name, matching, at) := _ms_parted(doc, req, _m_f
 	"cause": _min_subjects_cause(doc, req, matching),
 }))
 
+_ms_with_cond_keys(row, req, total) := object.union(row, {
+	"passed": false,
+	"cause": _worst_of({x[0].outcome | some x in said} | _ms_own_fault(row)),
+	"message": concat("; ", _once(array.concat([x[1] | some x in said], _ms_own_text(row)))),
+	"inputs": _once(array.concat(array.concat([row.inputs[0]], [x[0] | some n in sort({x[0].name | some x in said}); some x in said; x[0].name == n]), array.slice(row.inputs, 1, count(row.inputs)))),
+	"failures": object.get(row, "failures", []),
+}) if {
+	total == 0
+	not _unreadable_input
+	said := _ms_cond_key_said(req)
+	said != []
+} else := row
+
+_ms_own_fault(row) := {row.cause} if not row.cause in {"satisfied", "value"}
+
+else := set()
+
+_ms_own_text(row) := [_m_count_row(row).message] if not row.cause in {"satisfied", "value"}
+
+else := []
+
+_ms_cond_key_said(req) := _ms_worst_first([x |
+	some i, x in said
+	not x in array.slice(said, 0, i)
+]) if {
+	said := [x |
+		some n in _applies_to_names(req)
+		some x in _ms_key_said(_ms_cond_key_segs(_applies_to_of(req)[n]))
+	]
+}
+
+_with_cond_key_outcomes(defs, req) := object.union(defs, {"$applies": {"$refs": [_cond_key_ref(e, names) | some e in defs["$applies"]["$refs"]]}}) if {
+	not is_object(data.ergo_document)
+	not _unreadable_input
+	names := {_ref_label(seg.ref) |
+		some n in _applies_to_names(req)
+		some seg in _ms_cond_key_segs(_applies_to_of(req)[n])
+		seg.ref[0] == "$$input"
+	}
+	count(names) > 0
+} else := defs
+
+_cond_key_ref(e, names) := object.union(e, {"outcome": "not_an_object"}) if e.name in names
+
+else := e
+
+_ms_key_said(segs) := [[e, _ms_key_text(seg.ref, e)] |
+	some seg in segs
+	f := _ms_key_flaw(seg)
+	some x in _ref_read_entries({seg.ref})
+	e := object.union(object.remove(x, _input_stash_keys), {"outcome": f})
+]
+
+_ms_key_flaw(seg) := "not_an_object" if {
+	seg.ref[0] == "$$input"
+	not is_object(data.ergo_document)
+} else := _ref_step_flaw(seg)
+
+_ms_key_text(_, e) := _m_isnt("$input", data.ergo_document, "an object") if e.outcome == "not_an_object"
+
+_ms_key_text(r, e) := _key_ref_text(r, e) if e.outcome != "not_an_object"
+
+_ms_cond_key_segs(check) := sort({seg |
+	walk(check, [p, seg])
+	count(p) > 0
+	is_number(p[count(p) - 1])
+	_is_ref(seg)
+	is_array(seg.ref)
+	seg.ref[0] in {"$$params", "$$input"}
+})
+
+_ms_worst_first(said) := [said[t[2]] | some t in sort([[_ms_cause_rank(x[0].outcome), x[0].name, i] | some i, x in said])]
+
+_ms_cause_rank(c) := [i | some i, x in _cause_precedence; x == c][0]
+
 _m_from_row(doc, req, row) := object.union(row, _m_from_message(doc, req, row.passed, row.cause))
 
 _ms_parted(_, _, row) := row if row.passed == true
