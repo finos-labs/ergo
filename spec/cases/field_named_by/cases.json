@@ -1878,7 +1878,7 @@
     "cases": [
       {
         "description": "is written wrong and says to put the name on the right",
-        "rules": ["sentence.resolve.clause", "written_wrong.row", "tally.whose"],
+        "rules": ["sentence.resolve.clause", "sentence.resolve.clause.root", "written_wrong.row", "tally.whose"],
         "input": {"prs": [{"id": "p1", "check_runs": [{"v": 1}]}]},
         "results": [
           {
@@ -2191,7 +2191,7 @@
     "cases": [
       {
         "description": "is written wrong and says to put the name on the right",
-        "rules": ["sentence.resolve.clause", "written_wrong.row", "tally.whose"],
+        "rules": ["sentence.resolve.clause", "sentence.resolve.clause.root", "written_wrong.row", "tally.whose"],
         "input": {"prs": [{"id": "p1", "check_runs": [{"v": 1}]}]},
         "results": [
           {
@@ -2354,7 +2354,7 @@
     "cases": [
       {
         "description": "is written wrong and says to put the name on the right",
-        "rules": ["sentence.resolve.clause", "written_wrong.row", "for.roots.phrases"],
+        "rules": ["sentence.resolve.clause", "sentence.resolve.clause.root", "written_wrong.row", "for.roots.phrases"],
         "input": {"prs": [{"id": "p1", "check_runs": [{"v": 1}]}]},
         "results": [
           {
@@ -2603,7 +2603,7 @@
     "cases": [
       {
         "description": "is written wrong and says to put the name on the right",
-        "rules": ["sentence.resolve.clause", "sentence.subject.from", "written_wrong.row"],
+        "rules": ["sentence.resolve.clause", "sentence.resolve.clause.root", "sentence.subject.from", "written_wrong.row"],
         "input": {"prs": [{"id": "p1", "q": 1}]},
         "results": [
           {
