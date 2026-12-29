@@ -384,3 +384,7 @@ test_a_root_on_the_right_of_whose_or_after_that_is_not_moved if {
 	}
 	not ergo._from_line("$input.prs whose v is $params.q").problems
 }
+
+test_a_check_that_reads_as_a_from_line_with_a_root_on_the_left_of_its_whose_still_doesnt_parse if {
+	ergo._sentence(`artifact.attestations named by each of $params.required_tests whose $input.deployment.change_type is "normal"`).problems == ["doesn't parse"]
+}
