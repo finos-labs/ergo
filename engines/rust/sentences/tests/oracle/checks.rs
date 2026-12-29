@@ -9046,6 +9046,40 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    ("count of l is null", "count of l is null", &[], &[]),
+    ("sum of l is null", "sum of l is null", &[], &[]),
+    ("n plus 1 is null", "n plus 1 is null", &[], &[]),
+    (
+        "days elapsed from s to t is null",
+        "days elapsed from s to t is null",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose count of l is null is 0",
+        "count of xs whose count of l is null is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose sum of l is null is 0",
+        "count of xs whose sum of l is null is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose days elapsed from s to t is null is 0",
+        "count of xs whose days elapsed from s to t is null is 0",
+        &[],
+        &[],
+    ),
+    (
+        "every xs whose count of l is null, if any, exists",
+        "every xs whose count of l is null, if any, exists",
+        &[],
+        &[],
+    ),
+    ("x.l exists", "x.l exists", &[], &[]),
     (
         "every xs whose n is at most sum of x.z exists",
         "every xs whose n is at most sum of x.z exists",
@@ -18742,6 +18776,12 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every xs whose n is $params.m plus 1, if any, as x",
         "every xs whose n equals $params.m plus 1, if any, as x",
+        &[],
+        &[],
+    ),
+    (
+        "every xs whose days elapsed from s to t is null, if any, as x",
+        "every xs whose days elapsed from s to t is null, if any, as x",
         &[],
         &[],
     ),
