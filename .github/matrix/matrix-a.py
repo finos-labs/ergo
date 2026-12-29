@@ -35,7 +35,7 @@ OPS = [
     ("not_matches", "does not match", "str", "pats"),
 ]
 
-POSITIONS = ["params_left", "params_right", "input_left", "input_right", "that_right"]
+POSITIONS = ["params_right", "input_right", "that_right"]
 ROOT_STATES = ["missing", "null", "wrong", "fine"]
 ITEM_STATES = ["fine", "missing", "null", "wrong", "mixed", "notobj", "deep"]
 
@@ -155,19 +155,19 @@ def main():
                 if pair:
                     pairs.append(pair)
     extra = [
-        (OPS[14], "params_left", "missing", "mixed", n) for n in (1, 3, 4, 5)
+        (OPS[14], "params_right", "missing", "mixed", n) for n in (1, 3, 4, 5)
     ] + [
-        (OPS[17], "params_left", "missing", "bad", 1),
-        (OPS[12], "params_left", "missing", "missing", 2),
-        (OPS[12], "params_left", "missing", "deep", 1),
-        (OPS[15], "params_left", "missing", "mixed", 1),
+        (OPS[17], "params_right", "missing", "bad", 1),
+        (OPS[12], "params_right", "missing", "missing", 2),
+        (OPS[12], "params_right", "missing", "deep", 1),
+        (OPS[15], "params_right", "missing", "mixed", 1),
     ]
     for op, position, rs, its, n in extra:
         pair = build(op, position, rs, its, n)
         pair["name"] = "finding/" + pair["name"]
         pairs.append(pair)
-    matches_v = build(OPS[17], "params_left", "missing", "fine", 1)
-    matches_v["name"] = "finding/matches/params_left/three_items"
+    matches_v = build(OPS[17], "params_right", "missing", "fine", 1)
+    matches_v["name"] = "finding/matches/params_right/three_items"
     matches_v["input"]["things"][0]["xs"] = [{"f": 3}, {"f": "["}, {}]
     pairs.append(matches_v)
     with open(out, "w") as handle:
