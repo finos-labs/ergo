@@ -45843,7 +45843,7 @@
       "ergo_spec": "{{spec}}",
       "subjects": {
         "thing": {
-          "from": "things whose n is at least $params.p and whose count of $params.q is 1 and whose n is in $params.l",
+          "from": "things whose n is at least $params.p and whose n is at least count of $params.q and whose n is in $params.l",
           "identified_by": "id"
         }
       },

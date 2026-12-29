@@ -359,7 +359,7 @@ test_an_item_record_keeps_a_piece_whole_though_it_holds_a_semicolon if {
 }
 
 test_an_undecided_item_keeps_the_pieces_its_condition_says_apart if {
-	c := ergo._s_written_check("count of xs whose $params.m named by key is 1 is 0").left.whose[0]
+	c := ergo._s_written_check("count of xs whose v is $params.m named by key is 0").left.whose[0]
 	led := ergo._m_undecided_led({}, c, {"i": ["xs", 1], "iv": {"v": 1}, "v": {"v": 1}, "r": []}, "absent", set()) with data.ergo_params as {"m": null}
 	led == {"text": "item 2 of xs: $params.m is null; key is missing", "lead": "item 2 of xs", "pieces": ["$params.m is null", "key is missing"]}
 	ergo._m_cond_pieces(c, {"v": 1}, "absent") == ["$params.m is null", "key is missing"] with data.ergo_params as {"m": null}

@@ -987,7 +987,7 @@ test_a_named_by_that_names_a_part_alias_is_written_wrong_because_it_would_read_t
 	has := {"cov": "dd.k"}
 	checks := {
 		"a": "$params.m named by cov is 1",
-		"b": "every dd.items.z whose $params.m named by cov is 1 is 2",
+		"b": "every dd.items.z whose v is $params.m named by cov is 2",
 		"c": {"for": "every dd.items as entry", "assert": "$params.m named by entry is 1"},
 	}
 	problems := _parts_problems(_parts_report(has, checks, {"k": "q"}))

@@ -6083,7 +6083,7 @@ const UNDECIDED_COUNTS: [(&str, &str, &str); 7] = [
         "member b of zm: k is null",
     ),
     (
-        "1 plus count of zw whose $params.q is at most k is at most x.n",
+        "1 plus count of zw whose k is at least $params.q is at most x.n",
         "unusable",
         "item 2 of zw: k is \"z\", which isn't a number",
     ),
@@ -7250,7 +7250,7 @@ fn the_part_before_a_named_by_key_that_is_the_line_alias_is_not_a_root_read_befo
         "count of zw whose k is in $input.m named by x is at most x.n",
         "count of zw whose k is in $params.m named by x is at most 5",
         "count of zw.k that is in $params.m named by x is at most 5",
-        "count of tests whose $params.m named by x.k exists is 0",
+        "count of tests whose v is in $params.m named by x.k is 0",
     ] {
         assert_eq!(
             faults_before_any_item(
@@ -7276,7 +7276,7 @@ fn a_root_whose_keys_do_not_read_the_line_alias_is_still_read_before_any_item() 
     let subject = json!({"xs": [], "zw": [{"k": 1}], "tests": [], "k": 3});
     assert!(
         said(
-            "count of tests whose $params.m named by $params.k exists is 0",
+            "count of tests whose v is in $params.m named by $params.k is 0",
             subject.clone(),
             json!({}),
         )
@@ -7382,7 +7382,7 @@ fn the_part_before_a_named_by_key_that_is_the_alias_of_a_line_over_the_earlier_i
     for sentence in [
         "count of zw whose k is in $params.m named by x is at most 5",
         "count of zw.k that is in $params.m named by x is at most 5",
-        "count of tests whose $params.m named by x.k exists is 0",
+        "count of tests whose v is in $params.m named by x.k is 0",
     ] {
         assert_eq!(
             faults_before_any_later_item(

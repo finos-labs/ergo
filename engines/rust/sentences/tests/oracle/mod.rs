@@ -403,8 +403,8 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "\"$s\" whose \"a.b\" is not empty",
     ),
     (
-        "\"$s\" whose count of first of .it equals days elapsed from k1 to zz.\"w v\".z and whose $input.i.y.\"w v\" starts with \"s\" and whose some .empty is sum of .\"a.b\"",
-        "\"$s\" whose count of first of it equals days elapsed from k1 to zz.\"w v\".z and whose $input.i.y.\"w v\" starts with \"s\" and whose some .empty equals sum of \"a.b\"",
+        "\"$s\" whose count of first of .it equals days elapsed from k1 to zz.\"w v\".z and whose input.i.y.\"w v\" starts with \"s\" and whose some .empty is sum of .\"a.b\"",
+        "\"$s\" whose count of first of it equals days elapsed from k1 to zz.\"w v\".z and whose input.i.y.\"w v\" starts with \"s\" and whose some .empty equals sum of \"a.b\"",
     ),
     (
         "\"$s\" whose sum of \"$s\".q.z is between 1 and 3",
@@ -464,8 +464,8 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "$input.i whose \"q r\" is \"aé\"",
     ),
     (
-        "$input.i whose $params.p.\"w v\" equals \"a\\u00e9\"",
-        "$input.i whose $params.p.\"w v\" is \"aé\"",
+        "$input.i whose params.p.\"w v\" equals \"a\\u00e9\"",
+        "$input.i whose params.p.\"w v\" is \"aé\"",
     ),
     (
         "$input.i whose count of k1 is \"s\"",
@@ -496,8 +496,8 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "$params.p named by each of $params.p",
     ),
     (
-        "$params.p whose $input.i.q.\"\" is -2.50 and whose y equals \"a\\u00e9\" and whose x is between 2.5 and 3",
-        "$params.p whose $input.i.q.\"\" is -2.5 and whose y is \"aé\" and whose x is between 2.5 and 3",
+        "$params.p whose input.i.q.\"\" is -2.50 and whose y equals \"a\\u00e9\" and whose x is between 2.5 and 3",
+        "$params.p whose input.i.q.\"\" is -2.5 and whose y is \"aé\" and whose x is between 2.5 and 3",
     ),
     (
         "$params.p whose .empty.z.\"é\" is not one of 0.10, \"a\\u00e9\", 'b\\c' and whose days elapsed from \"$s\" named by k[3] to \"$s\" is 'b\\c'",
@@ -530,12 +530,12 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "\"a.b\" whose \"q r\".\"w v\".y equals first of $input.i._k",
     ),
     (
-        ".\"a.b\" whose $params.p starts with zz plus count of .true named by $params.\"x y\" plus item 3 of y and whose some $params.p[0]._k equals ._x-1",
-        "\"a.b\" whose $params.p starts with zz plus count of .true named by $params.\"x y\" plus item 3 of y and whose some $params.p[0]._k equals _x-1",
+        ".\"a.b\" whose params.p starts with zz plus count of .true named by $params.\"x y\" plus item 3 of y and whose some params.p[0]._k equals ._x-1",
+        "\"a.b\" whose params.p starts with zz plus count of .true named by $params.\"x y\" plus item 3 of y and whose some params.p[0]._k equals _x-1",
     ),
     (
-        ".\"a.b\" whose $params.p[3].\"é\" equals 0.10 and whose weeks elapsed from ._x-1._k.\"é\" to $params.p is equal to null",
-        "\"a.b\" whose $params.p[3].\"é\" is 0.1 and whose weeks elapsed from _x-1._k.\"é\" to $params.p is null",
+        ".\"a.b\" whose params.p[3].\"é\" equals 0.10 and whose weeks elapsed from ._x-1._k.\"é\" to params.p is equal to null",
+        "\"a.b\" whose params.p[3].\"é\" is 0.1 and whose weeks elapsed from _x-1._k.\"é\" to params.p is null",
     ),
     (
         ".\"a.b\" whose days elapsed from item 3 of .true to .\"a.b\" is null",
@@ -567,15 +567,15 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "_x-1 whose days elapsed from \"a.b\" to .true named by $params.\"x y\" is between 1 and 3",
     ),
     (
-        "._x-1 whose some $input.i is equal to null and whose x.q is alphabetically after .true",
-        "_x-1 whose some $input.i is null and whose x.q is alphabetically after .true",
+        "._x-1 whose some input.i is equal to null and whose x.q is alphabetically after .true",
+        "_x-1 whose some input.i is null and whose x.q is alphabetically after .true",
     ),
     (".aa", "aa"),
     (".aa.b", "aa.b"),
     (".empty", ".empty"),
     (
-        ".empty named by each of .true whose weeks elapsed from $params.p to .\"a.b\" equals null",
-        ".empty named by each of .true whose weeks elapsed from $params.p to \"a.b\" is null",
+        ".empty named by each of .true whose weeks elapsed from params.p to .\"a.b\" equals null",
+        ".empty named by each of .true whose weeks elapsed from params.p to \"a.b\" is null",
     ),
     (
         ".empty whose .empty[0] named by $params.\"x y\" is between -1 and 4e2",
@@ -641,16 +641,16 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "it whose \"$s\" is a string and whose y equals days elapsed from $params.p to k1 within 2",
     ),
     (
-        ".it whose $params.p is more than 1",
-        "it whose $params.p is more than 1",
+        ".it whose params.p is more than 1",
+        "it whose params.p is more than 1",
     ),
     (
         ".it whose .\"a.b\" is true and whose \"$s\" does not contain 1",
         "it whose \"a.b\" is true and whose \"$s\" does not contain 1",
     ),
     (
-        ".it.\"é\" whose zz is not empty and whose days elapsed from last of $params.p to $params.p is more than -2.50",
-        "it.\"é\" whose zz is not empty and whose days elapsed from last of $params.p to $params.p is more than -2.5",
+        ".it.\"é\" whose zz is not empty and whose days elapsed from last of params.p to params.p is more than -2.50",
+        "it.\"é\" whose zz is not empty and whose days elapsed from last of params.p to params.p is more than -2.5",
     ),
     (
         ".it.q whose some .\"a.b\" named by $params.k is true",
@@ -671,12 +671,12 @@ pub const FROM_OK: &[(&str, &str)] = &[
         ".true named by each of _x-1",
     ),
     (
-        ".true whose $input.i is a string",
-        ".true whose $input.i is a string",
+        ".true whose input.i is a string",
+        ".true whose input.i is a string",
     ),
     (
-        ".true whose .empty equals null and whose weeks elapsed from .empty._k.q to $params.p is 'b\\c' and whose $input.i is between 1 and 4e2",
-        ".true whose .empty is null and whose weeks elapsed from .empty._k.q to $params.p is 'b\\c' and whose $input.i is between 1 and 400",
+        ".true whose .empty equals null and whose weeks elapsed from .empty._k.q to params.p is 'b\\c' and whose input.i is between 1 and 4e2",
+        ".true whose .empty is null and whose weeks elapsed from .empty._k.q to params.p is 'b\\c' and whose input.i is between 1 and 400",
     ),
     (
         ".true.\"w v\".q whose ._x-1.\"\" equals 1",
@@ -774,8 +774,8 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ),
     ("every \"q r\".\"w v\"", "every \"q r\".\"w v\""),
     (
-        "every \"q r\".\"w v\"[$params.k] whose count of .empty is hours elapsed from \"q r\" to \"$s\".\"w v\".z plus days elapsed from .\"a.b\" to item 3 of .true plus .empty and whose $params.p equals \"s\" and whose .true equals count of .it",
-        "every \"q r\".\"w v\" named by $params.k whose count of .empty equals hours elapsed from \"q r\" to \"$s\".\"w v\".z plus days elapsed from \"a.b\" to item 3 of .true plus .empty and whose $params.p is \"s\" and whose .true equals count of it",
+        "every \"q r\".\"w v\"[$params.k] whose count of .empty is hours elapsed from \"q r\" to \"$s\".\"w v\".z plus days elapsed from .\"a.b\" to item 3 of .true plus .empty and whose params.p equals \"s\" and whose .true equals count of .it",
+        "every \"q r\".\"w v\" named by $params.k whose count of .empty equals hours elapsed from \"q r\" to \"$s\".\"w v\".z plus days elapsed from \"a.b\" to item 3 of .true plus .empty and whose params.p is \"s\" and whose .true equals count of it",
     ),
     (
         "every \"q r\".\"é\" whose last of .true.\"w v\" named by $params.\"x y\" is alphabetically after \"a\\u00e9\"",
@@ -790,8 +790,8 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "every $input.i named by $input.q whose item 3 of \"$s\" matches \"aé\"",
     ),
     (
-        "every $input.i named by kk whose zz is sum of $params.p.z plus 5 plus y and whose $input.i equals -2.50 and whose days elapsed from .empty.\"w v\" named by k to k1 is $params.p",
-        "every $input.i named by kk whose zz equals sum of $params.p.z plus 5 plus y and whose $input.i is -2.5 and whose days elapsed from .empty.\"w v\" named by k to k1 equals $params.p",
+        "every $input.i named by kk whose zz is sum of $params.p.z plus 5 plus y and whose input.i equals -2.50 and whose days elapsed from .empty.\"w v\" named by k to k1 is $params.p",
+        "every $input.i named by kk whose zz equals sum of $params.p.z plus 5 plus y and whose input.i is -2.5 and whose days elapsed from .empty.\"w v\" named by k to k1 equals $params.p",
     ),
     ("every $input.i.a", "every $input.i.a"),
     (
@@ -811,8 +811,8 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "every $params.p.\"w v\"._k whose \"q r\" equals 5 plus count of .empty and whose it is 'b\\c'",
     ),
     (
-        "every $params.p.\"é\".\"\" whose count of item 2 from last of $params.p named by kk is between 2.5 and 4e2 and whose x equals -2.50",
-        "every $params.p.\"é\".\"\" whose count of item 2 from last of $params.p named by kk is between 2.5 and 400 and whose x is -2.5",
+        "every $params.p.\"é\".\"\" whose count of item 2 from last of params.p named by kk is between 2.5 and 4e2 and whose x equals -2.50",
+        "every $params.p.\"é\".\"\" whose count of item 2 from last of params.p named by kk is between 2.5 and 400 and whose x is -2.5",
     ),
     (
         "every .\"a.b\" whose count of .empty equals null",
@@ -866,12 +866,12 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "every item 2 from last of it whose zz named by $params.k is not 0.1 and whose _x-1 matches zz and whose every zz, if any, is not in first of k1",
     ),
     (
-        "every last of ._x-1.\"é\" whose every $input.i, if any, is alphabetically after .\"a.b\" and whose days elapsed from $params.p to .\"a.b\".q equals \"s\" and whose ._x-1 is not \"$s\"",
-        "every last of _x-1.\"é\" whose every $input.i, if any, is alphabetically after .\"a.b\" and whose days elapsed from $params.p to \"a.b\".q is \"s\" and whose _x-1 is not \"$s\"",
+        "every last of ._x-1.\"é\" whose every input.i, if any, is alphabetically after .\"a.b\" and whose days elapsed from params.p to .\"a.b\".q equals \"s\" and whose ._x-1 is not \"$s\"",
+        "every last of _x-1.\"é\" whose every input.i, if any, is alphabetically after .\"a.b\" and whose days elapsed from params.p to \"a.b\".q is \"s\" and whose _x-1 is not \"$s\"",
     ),
     (
-        "every last of x whose $input.i._k.\"é\" is between 2.5 and 3 and whose last of zz.\"\" named by k is at least .\"a.b\" and whose weeks elapsed from $params.p to \"$s\" equals hours elapsed from .empty to y",
-        "every last of x whose $input.i._k.\"é\" is between 2.5 and 3 and whose last of zz.\"\" named by k is at least .\"a.b\" and whose weeks elapsed from $params.p to \"$s\" equals hours elapsed from .empty to y",
+        "every last of x whose input.i._k.\"é\" is between 2.5 and 3 and whose last of zz.\"\" named by k is at least .\"a.b\" and whose weeks elapsed from params.p to \"$s\" equals hours elapsed from .empty to y",
+        "every last of x whose input.i._k.\"é\" is between 2.5 and 3 and whose last of zz.\"\" named by k is at least .\"a.b\" and whose weeks elapsed from params.p to \"$s\" equals hours elapsed from .empty to y",
     ),
     ("every lists", "every lists"),
     ("every orgs.repos", "every orgs.repos"),
@@ -895,8 +895,8 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("every x", "every x"),
     ("every x named by each of y", "every x named by each of y"),
     (
-        "every x whose $input.i is not one of 'b\\c', 'b\\c'",
-        "every x whose $input.i is not one of 'b\\c', 'b\\c'",
+        "every x whose input.i is not one of 'b\\c', 'b\\c'",
+        "every x whose input.i is not one of 'b\\c', 'b\\c'",
     ),
     ("every x whose aa is 1", "every x whose aa is 1"),
     (
@@ -914,8 +914,8 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "every y whose every .empty.y.\"s t\", if any, is a list and whose _x-1 equals zz",
     ),
     (
-        "every y._k whose $params.p named by $params.\"x y\" is between 2.5 and 3",
-        "every y._k whose $params.p named by $params.\"x y\" is between 2.5 and 3",
+        "every y._k whose params.p named by $params.\"x y\" is between 2.5 and 3",
+        "every y._k whose params.p named by $params.\"x y\" is between 2.5 and 3",
     ),
     (
         "every zz named by each of ._x-1.\"é\" whose zz._k is equal to 'b\\c' and whose y is -2.50",
@@ -933,8 +933,8 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("gps", "gps"),
     ("info.who", "info.who"),
     (
-        "is.\"w v\" whose is equals 1 and whose some $params.p named by k is in 'b\\c'",
-        "is.\"w v\" whose is is 1 and whose some $params.p named by k is one of 'b\\c'",
+        "is.\"w v\" whose is equals 1 and whose some params.p named by k is in 'b\\c'",
+        "is.\"w v\" whose is is 1 and whose some params.p named by k is one of 'b\\c'",
     ),
     ("is.empty", "is.empty"),
     ("is.q.empty", "is.q.empty"),
@@ -947,8 +947,8 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "item 2 from last of _x-1 whose every k1, if any, is 5",
     ),
     (
-        "item 2 from last of ._x-1._k.\"\" whose $input.i is not sum of zz",
-        "item 2 from last of _x-1._k.\"\" whose $input.i does not equal sum of zz",
+        "item 2 from last of ._x-1._k.\"\" whose input.i is not sum of zz",
+        "item 2 from last of _x-1._k.\"\" whose input.i does not equal sum of zz",
     ),
     (
         "item 2 from last of x.q named by $params.\"x y\" whose .true is empty",
@@ -963,8 +963,8 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("item 3 of .it", "item 3 of it"),
     ("item 3 of d.items", "item 3 of d.items"),
     (
-        "item 3 of k1 whose $input.i equals 0.10 and whose k1 equals -2.50",
-        "item 3 of k1 whose $input.i is 0.1 and whose k1 is -2.5",
+        "item 3 of k1 whose input.i equals 0.10 and whose k1 equals -2.50",
+        "item 3 of k1 whose input.i is 0.1 and whose k1 is -2.5",
     ),
     (
         "item 3 of k1 whose some ._x-1 is between 1 and 4e2",
@@ -1001,8 +1001,8 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("k1 whose zz is \"s\"", "k1 whose zz is \"s\""),
     ("k1 whose zz is empty", "k1 whose zz is empty"),
     (
-        "k1._k named by each of item 3 of k1 whose $params.p[0].z is last of .it and whose $input.i is a list and whose weeks elapsed from .true to zz equals \"a\\u00e9\"",
-        "k1._k named by each of item 3 of k1 whose $params.p[0].z equals last of it and whose $input.i is a list and whose weeks elapsed from .true to zz is \"aé\"",
+        "k1._k named by each of item 3 of k1 whose params.p[0].z is last of .it and whose input.i is a list and whose weeks elapsed from .true to zz equals \"a\\u00e9\"",
+        "k1._k named by each of item 3 of k1 whose params.p[0].z equals last of it and whose input.i is a list and whose weeks elapsed from .true to zz is \"aé\"",
     ),
     ("k1.k2.k3", "k1.k2.k3"),
     ("k1.k2.k3.k4.k5.k6.k7.k8.k9", "k1.k2.k3.k4.k5.k6.k7.k8.k9"),
@@ -1019,8 +1019,8 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("kids whose .att.id is 1", "kids whose att.id is 1"),
     ("last of x", "last of x"),
     (
-        "last of x whose $params.p[k] is not \"a\\u00e9\" and whose sum of first of .true named by k.y does not equal sum of $params.p._k plus days elapsed from x to x plus sum of x named by $input.q",
-        "last of x whose $params.p named by k is not \"aé\" and whose sum of first of .true named by k.y does not equal sum of $params.p._k plus days elapsed from x to x plus sum of x named by $input.q",
+        "last of x whose params.p[k] is not \"a\\u00e9\" and whose sum of first of .true named by k.y does not equal sum of $params.p._k plus days elapsed from x to x plus sum of x named by $input.q",
+        "last of x whose params.p named by k is not \"aé\" and whose sum of first of .true named by k.y does not equal sum of $params.p._k plus days elapsed from x to x plus sum of x named by $input.q",
     ),
     ("last of x[2]", "last of x[2]"),
     (
@@ -1691,8 +1691,8 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("x.\"a b\".c", "x.\"a b\".c"),
     ("x.\"w v\"", "x.\"w v\""),
     (
-        "x.\"é\" whose $input.i[$params.k] is between 1 and 3 and whose \"q r\" is between 2.5 and 3 and whose .it.y.y is between 2.5 and 3",
-        "x.\"é\" whose $input.i named by $params.k is between 1 and 3 and whose \"q r\" is between 2.5 and 3 and whose it.y.y is between 2.5 and 3",
+        "x.\"é\" whose input.i[$params.k] is between 1 and 3 and whose \"q r\" is between 2.5 and 3 and whose .it.y.y is between 2.5 and 3",
+        "x.\"é\" whose input.i named by $params.k is between 1 and 3 and whose \"q r\" is between 2.5 and 3 and whose it.y.y is between 2.5 and 3",
     ),
     ("x.empty", "x.empty"),
     ("x.every", "x.every"),
@@ -1745,8 +1745,8 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("ys", "ys"),
     ("zart.releases", "zart.releases"),
     (
-        "zz whose last of ._x-1._k named by $params.\"x y\" is 0.10 and whose every k1 equals \"s\" and whose $input.i.\"w v\" named by $params.\"x y\" is in \"s\", 0.10, 0.10",
-        "zz whose last of _x-1._k named by $params.\"x y\" is 0.1 and whose every k1 is \"s\" and whose $input.i.\"w v\" named by $params.\"x y\" is one of \"s\", 0.1, 0.1",
+        "zz whose last of ._x-1._k named by $params.\"x y\" is 0.10 and whose every k1 equals \"s\" and whose input.i.\"w v\" named by $params.\"x y\" is in \"s\", 0.10, 0.10",
+        "zz whose last of _x-1._k named by $params.\"x y\" is 0.1 and whose every k1 is \"s\" and whose input.i.\"w v\" named by $params.\"x y\" is one of \"s\", 0.1, 0.1",
     ),
     ("zz.empty", "zz.empty"),
     ("zz[0].y", "zz[0].y"),
@@ -2197,8 +2197,8 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("every c.kids", "every c.kids"),
     ("every cs", "every cs"),
     (
-        "things whose n is at least $params.p and whose count of $params.q is 1 and whose n is in $params.l",
-        "things whose n is at least $params.p and whose count of $params.q is 1 and whose n is in $params.l",
+        "things whose n is at least $params.p and whose n is at least count of $params.q and whose n is in $params.l",
+        "things whose n is at least $params.p and whose n is at least count of $params.q and whose n is in $params.l",
     ),
     ("things whose c.z is d.z", "things whose c.z equals d.z"),
     (
@@ -2523,12 +2523,12 @@ pub const FROM_ERRORS: &[(&str, &[&str])] = &[
         &["\"is one of\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
-        "._x-1[3] whose .true is equal to hours elapsed from \"q r\" to .true plus item 3 of .\"a.b\" named by $params.k plus count of y and whose count of $input.i does not match x",
+        "._x-1[3] whose .true is equal to hours elapsed from \"q r\" to .true plus item 3 of .\"a.b\" named by $params.k plus count of y and whose count of input.i does not match x",
         &["\"does not match\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (".aa.", &["doesn't parse"]),
     (
-        ".empty whose weeks elapsed from ._x-1 to $input.i is empty",
+        ".empty whose weeks elapsed from ._x-1 to input.i is empty",
         &["\"is empty\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
@@ -2544,7 +2544,7 @@ pub const FROM_ERRORS: &[(&str, &[&str])] = &[
         &["a condition after \"and\" starts with \"whose\" or \"that\""],
     ),
     (
-        ".true[0].\"é\" whose item 0 of $input.i.\"\".z is 1e2 and item 2 from last of y is not in .empty and y is before 'b\\c'",
+        ".true[0].\"é\" whose item 0 of input.i.\"\".z is 1e2 and item 2 from last of y is not in .empty and y is before 'b\\c'",
         &["a condition after \"and\" starts with \"whose\" or \"that\""],
     ),
     ("1a", &["doesn't parse"]),
@@ -2703,7 +2703,7 @@ pub const FROM_ERRORS: &[(&str, &[&str])] = &[
     ),
     ("item 3 of item 2 of x", &["doesn't parse"]),
     (
-        "item 3 of x whose plus named by $input.q.q is between 1 and 3 and whose $params.p.\"w v\".empty equals first.a.z plus in.q",
+        "item 3 of x whose plus named by $input.q.q is between 1 and 3 and whose params.p.\"w v\".empty equals first.a.z plus in.q",
         &[
             "\"first\" is a word of the grammar: write \".first\"",
             "\"in\" is a word of the grammar: write \".in\"",
@@ -2718,7 +2718,7 @@ pub const FROM_ERRORS: &[(&str, &[&str])] = &[
         &["doesn't parse"],
     ),
     (
-        "k1 whose days elapsed from item 2 from last of it to item 2 from last of first is not count of every and whose every $params.p does not equal sum of item 3 of \"q r\"[$params.k] plus it plus .it",
+        "k1 whose days elapsed from item 2 from last of it to item 2 from last of first is not count of every and whose every params.p does not equal sum of item 3 of \"q r\"[$params.k] plus it plus .it",
         &[
             "\"every\" is a word of the grammar: write \".every\"",
             "\"first\" is a word of the grammar: write \".first\"",
@@ -3108,7 +3108,7 @@ pub const FROM_ERRORS: &[(&str, &[&str])] = &[
     ("x[00]", &["doesn't parse"]),
     ("x[1.5]", &["doesn't parse"]),
     (
-        "zz.q.\"w v\" whose days elapsed from $params.p to k1.y named by k is empty and whose count[3].y is not one of last and whose count of empty is empty",
+        "zz.q.\"w v\" whose days elapsed from params.p to k1.y named by k is empty and whose count[3].y is not one of last and whose count of empty is empty",
         &[
             "\"count\" is a word of the grammar: write \".count\"",
             "\"empty\" is a word of the grammar: write \".empty\"",
@@ -3190,7 +3190,7 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         &["invalid pattern -2.5", "invalid pattern 100"],
     ),
     (
-        "$input.i named by kk whose $params.p is at most \"s\"",
+        "$input.i named by kk whose params.p is at most \"s\"",
         &["\"is at most\" takes a number"],
     ),
     (
@@ -3205,7 +3205,7 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         &["\"if any\" can't go with \"some\""],
     ),
     (
-        "$params.p named by each of k1 whose ._x-1.\"é\".\"\" is equal to 1 and whose weeks elapsed from $input.i to k1 is at most 'b\\c' and whose $input.i.\"\" contains 0.10",
+        "$params.p named by each of k1 whose ._x-1.\"é\".\"\" is equal to 1 and whose weeks elapsed from input.i to k1 is at most 'b\\c' and whose input.i.\"\" contains 0.10",
         &["\"is at most\" takes a number"],
     ),
     (
@@ -3227,7 +3227,7 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         ],
     ),
     (
-        ".it whose item 2 from last of $params.p is true and whose \"$s\" is not one of -2.50 and whose .it is at most 'b\\c'",
+        ".it whose item 2 from last of params.p is true and whose \"$s\" is not one of -2.50 and whose .it is at most 'b\\c'",
         &["\"is at most\" takes a number"],
     ),
     (
@@ -3254,7 +3254,7 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         &["invalid pattern 0.1"],
     ),
     (
-        "first of .\"a.b\" whose \"q r\" is .true.y plus $params.p and whose some .it[k].\"w v\", if any, is not one of \"a\\u00e9\" and whose weeks elapsed from $params.p[3]._k to x does not equal 0.10",
+        "first of .\"a.b\" whose \"q r\" is .true.y plus $params.p and whose some .it[k].\"w v\", if any, is not one of \"a\\u00e9\" and whose weeks elapsed from params.p[3]._k to x does not equal 0.10",
         &[
             "\"if any\" can't go with \"some\"",
             "it[k].\"w v\": nothing can follow [k], which looks up a key: name the lookup as a part or on a for line",
@@ -3295,14 +3295,14 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ("x named by empty", &["empty can't be an alias"]),
     ("x named by input", &["input can't be an alias"]),
     (
-        "x named by it whose .it is equal to -2.50 and whose some x contains none of true and whose count of $params.p is \"a\\u00e9\"",
+        "x named by it whose .it is equal to -2.50 and whose some x contains none of true and whose count of params.p is \"a\\u00e9\"",
         &[
             "\"contains none of\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
         ],
     ),
     ("x named by params", &["params can't be an alias"]),
     (
-        "x whose .true is on or after \"s\" and whose weeks elapsed from $params.p to item 3 of $params.p is equal to 0.10",
+        "x whose .true is on or after \"s\" and whose weeks elapsed from params.p to item 3 of params.p is equal to 0.10",
         &["\"is on or after\" takes a time or a number"],
     ),
     (
@@ -3345,7 +3345,7 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         ],
     ),
     (
-        "x[3] named by k whose $input.i.y.\"\" is equal to true and whose some $params.p, if any, starts with \"a\\u00e9\"",
+        "x[3] named by k whose input.i.y.\"\" is equal to true and whose some params.p, if any, starts with \"a\\u00e9\"",
         &["\"if any\" can't go with \"some\""],
     ),
     (
@@ -3354,7 +3354,7 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     ("x[empty]", &["empty can't be an alias"]),
     (
-        "y named by k named by $params.\"x y\" whose zz does not equal 1e2 plus .it named by $params.\"x y\" and whose sum of $params.p is equal to $params.p and whose every first of ._x-1.\"é\".q is before null",
+        "y named by k named by $params.\"x y\" whose zz does not equal 1e2 plus .it named by $params.\"x y\" and whose sum of params.p is equal to $params.p and whose every first of ._x-1.\"é\".q is before null",
         &[
             "\"is before\" takes a time or a number",
             "named by k named by $params.\"x y\": a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
@@ -3373,7 +3373,7 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         &["\"is less than\" takes a number", "empty can't be an alias"],
     ),
     (
-        "\"$s\" named by $params.k named by kk whose $input.i named by $params.k._k is equal to -2.50",
+        "\"$s\" named by $params.k named by kk whose input.i named by $params.k._k is equal to -2.50",
         &[
             "named by $params.k named by kk: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
         ],
@@ -3427,7 +3427,7 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         ],
     ),
     (
-        ".\"a.b\" named by kk.q named by each of zz.y whose last of $input.i is a list and whose .empty equals null",
+        ".\"a.b\" named by kk.q named by each of zz.y whose last of input.i is a list and whose .empty equals null",
         &[
             "named by kk.q named by each of zz.y: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
         ],
@@ -3577,7 +3577,7 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         ],
     ),
     (
-        "every item 2 from last of x named by each of .it named by kk[k] whose some $input.i is a list",
+        "every item 2 from last of x named by each of .it named by kk[k] whose some input.i is a list",
         &[
             "named by kk[k]: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
         ],
@@ -3589,7 +3589,7 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         ],
     ),
     (
-        "last of $params.p.\"w v\" whose weeks elapsed from \"$s\" named by k[$params.k] to $input.i is not \"s\"",
+        "last of $params.p.\"w v\" whose weeks elapsed from \"$s\" named by k[$params.k] to input.i is not \"s\"",
         &[
             "named by k[$params.k]: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
         ],
@@ -3601,7 +3601,7 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         ],
     ),
     (
-        "x.z.q whose \"$s\" named by k[$params.k] is \"a\\u00e9\" and whose .\"a.b\" equals 1e2 and whose $input.i is not one of ._x-1",
+        "x.z.q whose \"$s\" named by k[$params.k] is \"a\\u00e9\" and whose .\"a.b\" equals 1e2 and whose input.i is not one of ._x-1",
         &[
             "named by k[$params.k]: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
         ],
@@ -3653,7 +3653,7 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
 
 pub const FROM_PARTIAL: &[(&str, &[&str])] = &[
     (
-        "\"q r\" whose some $input.i.it.a, if any, contains none of \"s\", 1e2, 1e2 and whose some first of empty, if any, does not match \"s\", 0.10, 1",
+        "\"q r\" whose some input.i.it.a, if any, contains none of \"s\", 1e2, 1e2 and whose some first of empty, if any, does not match \"s\", 0.10, 1",
         &[
             "\"contains none of\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
             "\"empty\" is a word of the grammar: write \".empty\"",
@@ -3795,7 +3795,7 @@ pub const FROM_PARTIAL: &[(&str, &[&str])] = &[
         ],
     ),
     (
-        "x whose $input.i is 'b\\c' and whose some .it, if any, is between 1 and 3 and whose days elapsed from ._x-1 to \"$s\" is not in first of $params.p",
+        "x whose input.i is 'b\\c' and whose some .it, if any, is between 1 and 3 and whose days elapsed from ._x-1 to \"$s\" is not in first of $params.p",
         &[
             "\"if any\" can't go with \"some\"",
             "\"is not one of\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
@@ -3809,7 +3809,7 @@ pub const FROM_PARTIAL: &[(&str, &[&str])] = &[
         ],
     ),
     (
-        "y whose days elapsed from empty named by k.q to $input.i is not last plus days elapsed from in to first of not plus hours elapsed from not.z to empty and whose some of named by k, if any, does not exist",
+        "y whose days elapsed from empty named by k.q to input.i is not last plus days elapsed from in to first of not plus hours elapsed from not.z to empty and whose some of named by k, if any, does not exist",
         &[
             "\"empty\" is a word of the grammar: write \".empty\"",
             "\"if any\" can't go with \"some\"",

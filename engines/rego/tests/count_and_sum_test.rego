@@ -73,7 +73,7 @@ test_min_subjects_names_its_input_after_what_it_counts if {
 test_a_condition_on_the_input_can_make_a_requirement_not_applicable_while_unknown_values_still_count if {
 	req := {"s": {
 		"subject_type": "deployment",
-		"from": "$input whose $params.untested_change_types does not contain $input.deployment.change_type",
+		"from": "$input whose deployment.change_type is not in $params.untested_change_types",
 		"identified_by": "its location",
 		"min_subjects": 0,
 		"checks": {
@@ -717,13 +717,13 @@ test_a_count_in_the_whose_of_a_count_counts_through_a_list_it_walks if {
 	_elapsed_rows("count of xs whose count of ys.z is 3 is 2", doc, {})[0][1] == false
 }
 
-_named_count_in_whose(xs) := [[r.passed, r.cause] | some r in ergo.report({"things": [{"id": "t", "xs": xs}]}, _sentence_policy({"c": "count of xs whose count of $params.lists named by kind is 1 is 1"}), {"lists": {"a": [1]}}).results; r.check == "c"]
+_named_count_in_whose(xs) := [[r.passed, r.cause] | some r in ergo.report({"things": [{"id": "t", "xs": xs}]}, _sentence_policy({"c": "count of xs whose n is count of $params.lists named by kind is 1"}), {"lists": {"a": [1]}}).results; r.check == "c"]
 
 test_a_count_named_by_a_missing_or_wrong_key_in_a_whose_fails_closed if {
-	_named_count_in_whose([{"kind": "a"}]) == [[true, "satisfied"]]
-	_named_count_in_whose([{}]) == [[false, "absent"]]
-	_named_count_in_whose([{"kind": 5}]) == [[false, "unusable"]]
-	_named_count_in_whose([{"kind": "b"}]) == [[false, "absent"]]
+	_named_count_in_whose([{"kind": "a", "n": 1}]) == [[true, "satisfied"]]
+	_named_count_in_whose([{"n": 1}]) == [[false, "absent"]]
+	_named_count_in_whose([{"kind": 5, "n": 1}]) == [[false, "unusable"]]
+	_named_count_in_whose([{"kind": "b", "n": 1}]) == [[false, "absent"]]
 }
 
 test_a_failed_line_that_counts_through_an_alias_lists_the_number_then_the_list if {
