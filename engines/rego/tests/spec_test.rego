@@ -417,9 +417,24 @@ test_the_field_of_parts_hold_every_field_of_case if {
 	sum([count(g.cases) | some i in numbers.range(0, 5); some g in _case_part("field_of", i, 6)]) == sum([count(g.cases) | some g in _topic_cases("field_of")])
 }
 
-test_the_field_named_by_cases_pass if {
-	_topic_failures("field_named_by") == _known_in("field_named_by")
-	_compiled_differences("field_named_by") == set()
+test_the_field_named_by_cases_pass_part_1_of_4 if _case_part_passes("field_named_by", 0, 4)
+
+test_the_field_named_by_cases_pass_part_2_of_4 if _case_part_passes("field_named_by", 1, 4)
+
+test_the_field_named_by_cases_pass_part_3_of_4 if _case_part_passes("field_named_by", 2, 4)
+
+test_the_field_named_by_cases_pass_part_4_of_4 if _case_part_passes("field_named_by", 3, 4)
+
+test_the_field_named_by_cases_pass_compiled_part_1_of_4 if _differences_compiled("field_named_by", _case_part("field_named_by", 0, 4)) == set()
+
+test_the_field_named_by_cases_pass_compiled_part_2_of_4 if _differences_compiled("field_named_by", _case_part("field_named_by", 1, 4)) == set()
+
+test_the_field_named_by_cases_pass_compiled_part_3_of_4 if _differences_compiled("field_named_by", _case_part("field_named_by", 2, 4)) == set()
+
+test_the_field_named_by_cases_pass_compiled_part_4_of_4 if _differences_compiled("field_named_by", _case_part("field_named_by", 3, 4)) == set()
+
+test_the_field_named_by_parts_hold_every_field_named_by_case if {
+	sum([count(g.cases) | some i in numbers.range(0, 3); some g in _case_part("field_named_by", i, 4)]) == sum([count(g.cases) | some g in _topic_cases("field_named_by")])
 }
 
 test_the_in_cases_pass_part_1_of_4 if _part_passes("in", 0, 4)
