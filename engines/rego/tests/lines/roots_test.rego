@@ -876,7 +876,7 @@ test_an_item_a_count_whose_cant_decide_in_a_sentence_under_a_for_line_is_read_be
 		["count of zw whose k is at least $params.q is at most x.n", "unusable", [`item 2 of zw: k is "z", which isn't a number`]],
 		["count of zw whose k is at least $params.min is at most x.n", "unusable", [`item 2 of zw: k is "z", which isn't a number`, "$params.min is missing"]],
 		["count of member of zm whose k is at least 1 is at most x.n", "null", ["member b of zm: k is null"]],
-		["1 plus count of zw whose $params.q is at most k is at most x.n", "unusable", [`item 2 of zw: k is "z", which isn't a number`]],
+		["1 plus count of zw whose k is at least $params.q is at most x.n", "unusable", [`item 2 of zw: k is "z", which isn't a number`]],
 		["count of zw.k that is at least $params.q is at most x.n", "unusable", [`item 2 of zw: k is "z", which isn't a number`]],
 		["count of zw whose k is at least zr is at most x.n", "absent", ["item 1 of zw: zr is missing; item 2 of zw: zr is missing"]],
 		["count of zw whose k is at least x.n is 0", "", []],
@@ -1220,7 +1220,7 @@ test_a_whose_root_read_through_a_named_by_key_that_is_the_line_alias_holding_a_n
 }
 
 test_a_one_line_walk_reads_a_root_through_the_items_key_before_any_item if {
-	every sentence in ["every tests whose $params.m named by key is 1, if any, exists", "some tests whose $params.m named by key is 1 exists"] {
+	every sentence in ["every tests whose v is $params.m named by key, if any, exists", "some tests whose v is $params.m named by key exists"] {
 		check := ergo._s_written_check(sentence)
 		subj := {"tests": []}
 		names := {"ergo/names": {"ergo/subject": subj}}

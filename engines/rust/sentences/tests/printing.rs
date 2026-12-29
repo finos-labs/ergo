@@ -445,8 +445,8 @@ fn values_print_every_kind() {
 #[test]
 fn params_and_input_print_with_their_dollar() {
     assert_eq!(
-        printed("$params.x whose $input.y is 1"),
-        "$params.x whose $input.y is 1"
+        printed("$params.x whose y is $input.y"),
+        "$params.x whose y equals $input.y"
     );
     assert_eq!(printed("$input"), "$input");
 }

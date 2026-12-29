@@ -15897,7 +15897,7 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
         &["doesn't parse"],
     ),
     (
-        "\"$s\".y is a string and sum of k1._k whose first of $params.p is a is true",
+        "\"$s\".y is a string and sum of k1._k whose first of params.p is a is true",
         &["\"a\" is a word of the grammar: write \".a\""],
     ),
     (
@@ -15937,7 +15937,7 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
         &["doesn't parse"],
     ),
     (
-        ".\"a.b\".y named by $params.\"x y\" plus $input.i is less than 'b\\c' and sum of \"q r\" whose every item 3 of $params.p[\"s t\"].q, if any, is k1 plus null and weeks elapsed from $params.p to .it is x plus $params.p plus sum of \"$s\" is between 2.5 and 3 and count of .\"a.b\"[\"s t\"].\"\" whose every x[$params.k] is at most .empty.q.\"w v\" and $params.p.\"é\".\"\" ends with hours elapsed from .it to k1.\"é\".\"\" is null",
+        ".\"a.b\".y named by $params.\"x y\" plus $input.i is less than 'b\\c' and sum of \"q r\" whose every item 3 of params.p[\"s t\"].q, if any, is k1 plus null and weeks elapsed from $params.p to .it is x plus $params.p plus sum of \"$s\" is between 2.5 and 3 and count of .\"a.b\"[\"s t\"].\"\" whose every x[$params.k] is at most .empty.q.\"w v\" and $params.p.\"é\".\"\" ends with hours elapsed from .it to k1.\"é\".\"\" is null",
         &["a condition after \"and\" starts with \"whose\" or \"that\""],
     ),
     ("._x-1 is between and 3", &["doesn't parse"]),
@@ -15967,7 +15967,7 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
         &["doesn't parse"],
     ),
     (
-        ".true is between 2.5 and 4e2 and sum of x is not empty and every $params.p whose count of k1 is less than sum of k1 plus .\"a.b\" and whose .\"a.b\".\"é\".\"\" is \"s\" and whose $input.i does not contain 1e2 contains x",
+        ".true is between 2.5 and 4e2 and sum of x is not empty and every $params.p whose count of k1 is less than sum of k1 plus .\"a.b\" and whose .\"a.b\".\"é\".\"\" is \"s\" and whose input.i does not contain 1e2 contains x",
         &[
             "\"contains\" after \"every\" or \"some\" would check each item of the last list, not the list: put the walk on a for line",
             "\"is not empty\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
@@ -16090,7 +16090,7 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
         &["a condition after \"and\" starts with \"whose\" or \"that\""],
     ),
     (
-        "count of item 2 from last of \"q r\"._k.\"é\" whose every $input.i.\"\" named by kk equals days elapsed from $input.i to item 0 of $input.i and weeks elapsed from ._x-1.\"é\" to .\"a.b\" named by $params.k equals count of \"q r\" plus sum of .empty plus item 2 from last of ._x-1[$params.k].\"\" is empty",
+        "count of item 2 from last of \"q r\"._k.\"é\" whose every input.i.\"\" named by kk equals days elapsed from $input.i to item 0 of $input.i and weeks elapsed from ._x-1.\"é\" to .\"a.b\" named by $params.k equals count of \"q r\" plus sum of .empty plus item 2 from last of ._x-1[$params.k].\"\" is empty",
         &["a condition after \"and\" starts with \"whose\" or \"that\""],
     ),
     (
@@ -16229,12 +16229,12 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
         &["\"matches\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
     (
-        "count of last of $input.i whose some $input.i is 'b\\c' and k1 is not -2.50 plus count of x.q.\"é\" plus 5 within 2 is at most -2.50 and sum of .it.y whose every .true is true is on or after sum of $params.p named by kk.z and some item 0 of zz whose count of .\"a.b\" equals .it, if any, is true",
+        "count of last of $input.i whose some input.i is 'b\\c' and k1 is not -2.50 plus count of x.q.\"é\" plus 5 within 2 is at most -2.50 and sum of .it.y whose every .true is true is on or after sum of $params.p named by kk.z and some item 0 of zz whose count of .\"a.b\" equals .it, if any, is true",
         &["a condition after \"and\" starts with \"whose\" or \"that\""],
     ),
     ("count of x is count of y whose a is 1", &["doesn't parse"]),
     (
-        "count of y.\"w v\" is \"s\" and item 3 of .\"a.b\" plus 5 plus hours elapsed from y named by $input.q to \"$s\" whose $params.p is true is alphabetically after 1",
+        "count of y.\"w v\" is \"s\" and item 3 of .\"a.b\" plus 5 plus hours elapsed from y named by $input.q to \"$s\" whose params.p is true is alphabetically after 1",
         &[
             "\"is alphabetically after\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "\"is alphabetically after\" takes text",
@@ -16679,7 +16679,7 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
         &["doesn't parse"],
     ),
     (
-        "k1 equals count of zz and some zz.q whose sum of $params.p is between 2.5 and 4e2 and weeks elapsed from item 3 of $params.p to $input.i equals \"q r\"[0] named by $input.q equals \"$s\"",
+        "k1 equals count of zz and some zz.q whose sum of params.p is between 2.5 and 4e2 and weeks elapsed from item 3 of $params.p to $input.i equals \"q r\"[0] named by $input.q equals \"$s\"",
         &["a condition after \"and\" starts with \"whose\" or \"that\""],
     ),
     (
@@ -16842,7 +16842,7 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
     ("x is 1 within", &["\"within\" needs a number after it"]),
     ("x is a thing", &["doesn't parse"]),
     (
-        "x is more than count of .true plus hours elapsed from \"$s\" to .it[\"s t\"] plus sum of k1 and sum of $input.i.\"w v\" whose days elapsed from \"q r\" to $params.p is a string equals item 2 from last of y.q.q and count of y does not match \"a\\u00e9\"",
+        "x is more than count of .true plus hours elapsed from \"$s\" to .it[\"s t\"] plus sum of k1 and sum of $input.i.\"w v\" whose days elapsed from \"q r\" to params.p is a string equals item 2 from last of y.q.q and count of y does not match \"a\\u00e9\"",
         &[
             "\"does not match\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
             "\"is a\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
@@ -17293,7 +17293,7 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     ("$params.p._k.q matches -2.50", &["invalid pattern -2.5"]),
     (
-        "$params.p.q equals 1 and sum of item 3 of .empty whose $params.p.\"é\".q equals \"s\" equals 1 and some last of \"$s\", if any, is .true named by $params.\"x y\"",
+        "$params.p.q equals 1 and sum of item 3 of .empty whose params.p.\"é\".q equals \"s\" equals 1 and some last of \"$s\", if any, is .true named by $params.\"x y\"",
         &["\"if any\" can't go with \"some\""],
     ),
     (
@@ -17353,7 +17353,7 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         &["\"is alphabetically after\" takes text"],
     ),
     (
-        "count of $params.p whose $params.p equals \"a\\u00e9\" is more than true",
+        "count of $params.p whose params.p equals \"a\\u00e9\" is more than true",
         &["\"is more than\" takes a number"],
     ),
     (
@@ -17399,7 +17399,7 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         &["invalid pattern 1"],
     ),
     (
-        "count of zz equals .true and sum of .empty whose weeks elapsed from item 3 of .true named by k to item 3 of $params.p is between 1 and 4e2 equals -2.50 and some $params.p.\"é\".q, if any, is not in \"a\\u00e9\", 1e2, null",
+        "count of zz equals .true and sum of .empty whose weeks elapsed from item 3 of .true named by k to item 3 of params.p is between 1 and 4e2 equals -2.50 and some $params.p.\"é\".q, if any, is not in \"a\\u00e9\", 1e2, null",
         &["\"if any\" can't go with \"some\""],
     ),
     (
@@ -18153,7 +18153,7 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         ],
     ),
     (
-        "sum of .empty.z named by $params.\"x y\" whose $input.i is more than null and whose weeks elapsed from .true to first of .it is more than -2.50 is $params.p",
+        "sum of .empty.z named by $params.\"x y\" whose input.i is more than null and whose weeks elapsed from .true to first of .it is more than -2.50 is $params.p",
         &["\"is more than\" takes a number"],
     ),
     (
@@ -18575,7 +18575,7 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         ],
     ),
     (
-        "count of check_runs whose $params.m named by pr.key named by pr.j exists is 0",
+        "count of check_runs whose params.m named by pr.key named by pr.j exists is 0",
         &[
             "named by pr.key named by pr.j: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
         ],
@@ -18587,13 +18587,13 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         ],
     ),
     (
-        "count of tests whose $params.m named by key named by pr.key exists is 0",
+        "count of tests whose params.m named by key named by pr.key exists is 0",
         &[
             "named by key named by pr.key: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
         ],
     ),
     (
-        "count of tests whose $params.m named by pr.key named by pr.j exists is 0",
+        "count of tests whose params.m named by pr.key named by pr.j exists is 0",
         &[
             "named by pr.key named by pr.j: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
         ],
@@ -19168,8 +19168,8 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
-        "every .\"a.b\"[k], if any, as j, item 2 of y whose days elapsed from \"$s\"[\"s t\"] to $params.p is 1 as i",
-        "every \"a.b\" named by k, if any, as j, item 2 of y whose days elapsed from \"$s\".\"s t\" to $params.p is 1 as i",
+        "every .\"a.b\"[k], if any, as j, item 2 of y whose days elapsed from \"$s\"[\"s t\"] to params.p is 1 as i",
+        "every \"a.b\" named by k, if any, as j, item 2 of y whose days elapsed from \"$s\".\"s t\" to params.p is 1 as i",
         &[],
         &[],
     ),
@@ -19182,8 +19182,8 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ("every ._x-1 as pr", "every _x-1 as pr", &[], &[]),
     ("every .empty as i", "every .empty as i", &[], &[]),
     (
-        "every .empty as pr, last of ._x-1._k whose $input.i is count of \"q r\" sorted by .i as j",
-        "every .empty as pr, last of _x-1._k whose $input.i equals count of \"q r\" sorted by i as j",
+        "every .empty as pr, last of ._x-1._k whose input.i is count of \"q r\" sorted by .i as j",
+        "every .empty as pr, last of _x-1._k whose input.i equals count of \"q r\" sorted by i as j",
         &[],
         &[],
     ),
@@ -22068,7 +22068,7 @@ pub const FOR_ERRORS: &[(&str, &[&str])] = &[
         &["an item starts with \"every\", \"some\" or a position, like \"last of\""],
     ),
     (
-        "$params.p.\"\" named by k whose $input.i is not empty sorted by .it as x, every \"$s\" as it of",
+        "$params.p.\"\" named by k whose input.i is not empty sorted by .it as x, every \"$s\" as it of",
         &["an item ends with \"as\" and a name, like \"every pull_requests as pr\""],
     ),
     (
@@ -22533,7 +22533,7 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         &["params can't be an alias"],
     ),
     (
-        "every .\"a.b\".z whose $input.i is zz within 2 as params",
+        "every .\"a.b\".z whose input.i is zz within 2 as params",
         &["params can't be an alias"],
     ),
     (
@@ -22614,7 +22614,7 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         &["params can't be an alias"],
     ),
     (
-        "item 2 of .it whose $input.i is less than true as x",
+        "item 2 of .it whose input.i is less than true as x",
         &["\"is less than\" takes a number"],
     ),
     (
@@ -22695,7 +22695,7 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         &["\"if any\" can't go with \"some\""],
     ),
     (
-        "some \"$s\" whose $input.i is count of zz plus item 3 of $params.p.\"\".\"w v\" plus $params.p and whose .it[$params.k] is alphabetically after 1e2 as it, every item 2 from last of k1.q as j",
+        "some \"$s\" whose input.i is count of zz plus item 3 of $params.p.\"\".\"w v\" plus $params.p and whose .it[$params.k] is alphabetically after 1e2 as it, every item 2 from last of k1.q as j",
         &["\"is alphabetically after\" takes text"],
     ),
     (
