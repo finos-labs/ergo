@@ -342,3 +342,14 @@ test_a_min_subjects_row_whose_list_cant_be_read_says_the_conditions_key_and_then
 	r.cause == "unusable"
 	r.message == "$params.k is missing; in-scope pr count is 0"
 }
+
+test_the_applies_refs_say_a_from_lines_condition_key_from_an_input_that_isnt_an_object_as_not_an_object_and_leave_checks_alone if {
+	conds := {"        0 pr whose 0": {"op": "equals", "path": ["w", {"ref": ["$$input", "k"]}], "value": "x"}}
+	check := {"op": "equals", "path": ["w", {"ref": ["$$input", "k"]}], "value": "x"}
+	parts := {"defs": {"$applies": {"$refs_of": {"$applies": conds}}, "c": {"$refs_of": check}}}
+	every x in [["s", "unusable"], [3, "unusable"], [true, "unusable"], [null, "absent"]] {
+		defs := ergo._ahead_check_defs({"subject": "pr"}, parts) with ergo._applies_to_of as conds with data.ergo_params as {} with data.ergo_document as x[0]
+		[e.outcome | some e in defs["$applies"]["$refs"]] == ["not_an_object"]
+		[e.outcome | some e in defs.c["$refs"]] == [x[1]]
+	}
+}
