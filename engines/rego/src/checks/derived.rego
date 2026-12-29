@@ -452,32 +452,23 @@ _tally_keyed_root_states(subj, side, items) := {f.cause | some f in b.faults} | 
 
 _keyed_own_cause(c, e, paths) := _worst_of(states) if {
 	o := _keyed_own(c, e, paths)
-	states := {s | some s in array.concat([o.operand], o.keys); not s in _tally_decided_causes}
+	states := {s | some s in [o.operand, o.key]; not s in _tally_decided_causes}
 	states != set()
 }
 
-_keyed_own(c, e, paths) := {"sides": sides, "stand": s, "operand": _tally_focus_cause(s, e, ""), "keys": [_keyed_key_state(_keyed_focus_value(e), c[f]) | some f in sides]} if {
+_keyed_own(c, e, paths) := {"stand": s, "operand": _tally_focus_cause(s, e, ""), "key": _keyed_key_state(_keyed_focus_value(e), c.right)} if {
 	c.op in _two_sided_ops
-	sides := [x | some x in _compare_side_list; c[x] in paths]
-	sides != []
-	s := _keyed_stand_in_all(c, sides)
+	c.right in paths
+	s := _keyed_stand_in(c)
 }
 
-_keyed_stand_in_all(c, [f]) := _keyed_stand_in(c, f)
-
-_keyed_stand_in_all(c, [_, _]) := object.union(c, {"op": "compare", "cmp": "eq", "left": {"literal": 0}, "right": {"literal": 0}})
-
-_keyed_stand_in(c, f) := _typed_stand_in(c.cmp, c.left) if {
-	f == "right"
+_keyed_stand_in(c) := _typed_stand_in(c.cmp, c.left) if {
 	c.cmp in ((_contain_ops | _all_cmps) | _pattern_ops)
-} else := _typed_stand_in("excludes", c.right) if {
-	f == "left"
-	c.cmp in ((_all_cmps | _membership_ops) | _pattern_ops)
-} else := object.union(c, {f: {"literal": _stand_in_value[c.op]}}) if {
+} else := object.union(c, {"right": {"literal": _stand_in_value[c.op]}}) if {
 	_keyed_ordered(c)
-} else := object.union(c, {f: {"literal": "x"}}) if {
+} else := object.union(c, {"right": {"literal": "x"}}) if {
 	c.cmp in _text_cmps
-} else := object.union(c, {"cmp": "eq", f: c[_keyed_other_side(f)]})
+} else := object.union(c, {"cmp": "eq", "right": c.left})
 
 _typed_stand_in(op, path) := {"op": "not_matches_any", "path": path, "patterns": {"literal": []}} if op in _pattern_ops
 
@@ -486,10 +477,6 @@ else := {"op": "excludes", "path": path, "values": {"literal": []}}
 _keyed_ordered(c) if c.cmp in {"gt", "gte", "lt", "lte"}
 
 _keyed_ordered(c) if "within" in object.keys(c)
-
-_keyed_other_side("left") := "right"
-
-_keyed_other_side("right") := "left"
 
 _keyed_focus_value(e) := e.iv if e.r == []
 
