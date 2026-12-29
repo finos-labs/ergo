@@ -721,13 +721,13 @@ Every phrase, counted from the parses, twins included: 233 checks and 74 filters
 | `is`                    | 14            | 34     | 23          | 1    | 3          | 79           | 154   |
 | `is not empty`          | 9             | 11     | 2           | 1    |            | 31           | 54    |
 | `$params`               | 11            | 31     |             |      | 1          | 9            | 52    |
-| `whose` (in `from`)     | 3             | 3      | 14          | 1    | 3          | 28           | 52    |
+| `whose` (in `from`)     | 3             | 3      | 14          | 1    | 3          | 26           | 50    |
 | `named by $params.x`    | 8             | 29     |             |      |            |              | 37    |
 | `and` (in `whose`)      | 1             | 1      | 9           |      |            | 21           | 32    |
 | `is before`             |               |        |             |      |            | 21           | 21    |
 | `some`                  | 3             | 4      | 3           |      |            | 10           | 20    |
 | `is one of`             |               |        | 9           |      |            | 9            | 18    |
-| `$input`                |               |        |             |      |            | 17           | 17    |
+| `$input`                |               |        |             |      |            | 15           | 15    |
 | `as`                    | 2             | 1      | 1           |      |            | 12           | 16    |
 | `every`                 | 2             | 1      | 1           |      |            | 12           | 16    |
 | `whose`                 | 1             | 1      | 3           |      |            | 10           | 15    |
