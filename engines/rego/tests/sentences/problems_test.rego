@@ -219,6 +219,7 @@ test_field_named_by_reads_on_the_left_of_the_whose_of_a_from_line if {
 		not "problems" in object.keys(ergo._from_line(line))
 	}
 	ergo._from_line("xs whose every ys is field named by k") == {"problems": [`"field named by" isn't supported yet here`]}
+	ergo._from_line("xs whose count of field named by k is field named by j") == {"problems": [`"field named by" isn't supported yet here`]}
 }
 
 test_field_named_by_reads_on_the_right_of_the_whose_of_a_count_an_every_a_some_a_for_item_and_a_from_line if {
@@ -239,10 +240,12 @@ test_field_named_by_reads_on_the_right_of_the_whose_of_a_count_an_every_a_some_a
 		"every xs whose v is field named by k as r",
 		"first of xs whose v is field named by $params.f as r",
 		"every ys as y, every xs whose v is field named by y, if any, as r",
+		"every xs whose v is in field named by k as r",
 	] {
 		"items" in object.keys(ergo._for_line(line))
 	}
 	not "problems" in object.keys(ergo._from_line("xs whose v is field named by $params.f"))
+	not "problems" in object.keys(ergo._from_line("xs whose v is in field named by $params.f"))
 }
 
 test_field_named_by_stays_written_wrong_on_the_right_of_a_whose_when_added_or_joined if {
