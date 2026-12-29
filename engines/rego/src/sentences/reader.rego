@@ -264,12 +264,12 @@ _from_line(raw) := line if {
 	count(_s_sentence_problems(line, pat)) == 0
 	names := _s_text_names(trim_space(raw))
 	count(names) > 0
-} else := {"problems": sort(keys | _s_text_names(trim_space(raw))), "parsed": line} if {
+} else := {"problems": sort(own | _s_text_names(trim_space(raw))), "parsed": line} if {
 	pat := _s_patterns_for(raw)
 	line := _s_from_of(trim_space(raw), pat)
-	keys := _s_key_problems_of(line, pat)
-	count(keys) > 0
-	_s_sentence_problems(line, pat) == keys
+	own := _s_key_problems_of(line, pat) | _s_left_root_problems(line)
+	count(own) > 0
+	_s_sentence_problems(line, pat) == own
 } else := {"problems": _from_problems(_s_after_every(trim_space(raw)), _s_patterns_for(raw))}
 
 _from_problems(text, pat) := ["a condition after \"whose\" can't have a \"whose\" of its own"] if {
