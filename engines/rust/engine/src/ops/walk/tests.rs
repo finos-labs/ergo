@@ -1216,22 +1216,21 @@ fn absent_null_and(rest: &[(Cause, &str)]) -> Vec<Option<(Cause, String)>> {
 }
 
 #[test]
-fn an_item_says_its_own_time_beside_a_time_root_on_either_side_it_cant_read() {
-    for sentence in ["every items whose v is before $params.t exists"] {
-        assert_eq!(
-            own_beside_broken_roots(
-                sentence,
-                &json!([{}, {"v": null}, {"v": true}, {"v": "2026-01-01T00:00:00Z"}]),
-                json!({"t": "2026-01-01T00:00:00Z"}),
-                &[json!({}), json!({"t": null}), json!({"t": true})],
-            ),
-            absent_null_and(&[
-                (Cause::Unusable, "v is true, which isn't a time"),
-                (Cause::Satisfied, ""),
-            ]),
-            "{sentence}"
-        );
-    }
+fn an_item_says_its_own_time_beside_a_time_root_it_cant_read() {
+    let sentence = "every items whose v is before $params.t exists";
+    assert_eq!(
+        own_beside_broken_roots(
+            sentence,
+            &json!([{}, {"v": null}, {"v": true}, {"v": "2026-01-01T00:00:00Z"}]),
+            json!({"t": "2026-01-01T00:00:00Z"}),
+            &[json!({}), json!({"t": null}), json!({"t": true})],
+        ),
+        absent_null_and(&[
+            (Cause::Unusable, "v is true, which isn't a time"),
+            (Cause::Satisfied, ""),
+        ]),
+        "{sentence}"
+    );
 }
 
 #[test]
