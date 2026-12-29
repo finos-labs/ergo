@@ -2293,6 +2293,55 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "prs whose w named by $params.k is \"x\"",
     ),
     (
+        "prs whose k is m named by $params.k",
+        "prs whose k equals m named by $params.k",
+    ),
+    (
+        "prs whose n is 1 and whose w named by $params.k is \"x\"",
+        "prs whose n is 1 and whose w named by $params.k is \"x\"",
+    ),
+    (
+        "prs whose every es.v, if any, is m named by $input.k",
+        "prs whose every es.v, if any, equals m named by $input.k",
+    ),
+    (
+        "every ts.rs whose w named by $params.k is \"x\"",
+        "every ts.rs whose w named by $params.k is \"x\"",
+    ),
+    (
+        "o named by each of $params.ks whose w named by $params.k is \"x\"",
+        "o named by each of $params.ks whose w named by $params.k is \"x\"",
+    ),
+    ("prs whose p is \"x\"", "prs whose p is \"x\""),
+    (
+        "prs whose w named by $params.k is \"x\" and whose v named by $input.j is 1 and whose u named by $params.k is 2",
+        "prs whose w named by $params.k is \"x\" and whose v named by $input.j is 1 and whose u named by $params.k is 2",
+    ),
+    (
+        "every p.cs whose w named by $params.k is \"x\"",
+        "every p.cs whose w named by $params.k is \"x\"",
+    ),
+    (
+        "$input whose w named by $input.k is 1",
+        "$input whose w named by $input.k is 1",
+    ),
+    (
+        "prs whose w named by $params.a.c is v named by $params.a.b",
+        "prs whose w named by $params.a.c equals v named by $params.a.b",
+    ),
+    (
+        "prs whose n named by $params.y is 1 and whose w named by $params.x is \"x\"",
+        "prs whose n named by $params.y is 1 and whose w named by $params.x is \"x\"",
+    ),
+    (
+        "prs whose n named by $params.x is 1 and whose w named by $params.z is \"x\"",
+        "prs whose n named by $params.x is 1 and whose w named by $params.z is \"x\"",
+    ),
+    (
+        "prs whose w named by $input.k is \"x\"",
+        "prs whose w named by $input.k is \"x\"",
+    ),
+    (
         "things whose v is m named by thing",
         "things whose v equals m named by thing",
     ),
@@ -3873,6 +3922,7 @@ pub const PATH_OK: &[(&str, &str)] = &[
     ("obj named by cfg.k.z", "obj named by cfg.k.z"),
     ("obj named by thing.k.z", "obj named by thing.k.z"),
     ("conf named by $params.s", "conf named by $params.s"),
+    ("m named by $params.k", "m named by $params.k"),
 ];
 
 pub const PATH_ERRORS: &[&str] = &[

@@ -245,7 +245,7 @@ _reads_by_item(c) if {
 }
 
 _evaluation_with(doc, written, name, fixed) := {
-	"min_subjects": [_min_subjects_row(doc, req, name, count(matching), _matching_ats(matching, req))],
+	"min_subjects": [_ms_with_cond_keys(_min_subjects_row(doc, req, name, count(matching), _matching_ats(matching, req)), req, count(raw))],
 	"unique_ids": [_unique_ids_row(doc, raw, refs, req, name)],
 	"applies": applies,
 	"subject_rows": groups,
@@ -472,9 +472,9 @@ _names(x) := sort(object.keys(x)) if is_object(x)
 
 _names(x) := [i | some i, _ in x] if is_array(x)
 
-_ahead_check_defs(req, parts) := {n: _ahead_refs(def) | some n, def in parts.defs} if {
+_ahead_check_defs(req, parts) := _with_cond_key_outcomes({n: _ahead_refs(def) | some n, def in parts.defs}, req) if {
 	parts.defs
-} else := _requirement_check_defs(req)
+} else := _with_cond_key_outcomes(_requirement_check_defs(req), req)
 
 _ahead_refs(def) := object.union(object.remove(def, ["$refs_of"]), {"$refs": _ref_entries_in(_listed_refs(def["$refs_of"]), def["$refs_of"])}) if "$refs_of" in object.keys(def)
 

@@ -12,9 +12,7 @@ known_differences := {
 	"derived / a parent's name used as the named by key of a count's whose, with no for line, is read before any item, so it fails on an empty list too / fails as unusable on a parent that isn't text, before any item, whether es is empty, null or missing",
 	"field_named_by / a field named by a key from the subject on the left of a whose, beside an item that isn't an object, fails as not_an_object like its twin w named by and says the key and the item / fails as not_an_object and says the key that is null and the item that isn't an object",
 	"field_named_by / a field named by a key from the subject on the left of a whose, beside an item that isn't an object, fails as not_an_object like its twin w named by and says the key and the item / fails as not_an_object and says the key that isn't text and the item that isn't an object",
-	"field_named_by / a key from the params that is a number, on the left of the whose of a from line, fails min_subjects over an empty list, with field named by and with its twin w named by / fails min_subjects as unusable with min_subjects 0 and no candidate, and names the param",
 	"field_named_by / a key from the params that is missing fails a count with the field on its right, before any item, on an empty list too / fails as absent and names the param",
-	"field_named_by / a key from the params that is missing, on the left of the whose of a from line, fails min_subjects over an empty list, with field named by and with its twin w named by / fails min_subjects as absent with min_subjects 0 and no candidate, and names the param",
 	"field_named_by / a key from the params that is null fails a count with the field on its right, before any item, on an empty list too / fails as null and names the param",
 	"field_named_by / a key that is an alias of the for line, after field named by on the left of a whose, like a bare key after named by / fails the item of xs as unusable when the key x isn't text and as null when it's null, with es empty, and passes when it's text (mirrors for / a named by key that is an alias of the for line, in the whose of its second list, is read before any item of that list, so it fails on an empty list too; rules sentence.path.dynamic and for.named_by)",
 	"field_named_by / a key that is an alias of the for line, after field named by on the right of a whose, like a bare key after named by / fails the item of xs as unusable when the key x isn't text and as null when it's null, with es empty, and passes when it's text (mirrors for / a named by key that is an alias of the for line, in the whose of its second list, is read before any item of that list, so it fails on an empty list too; rules sentence.path.dynamic and for.named_by)",
@@ -419,9 +417,24 @@ test_the_field_of_parts_hold_every_field_of_case if {
 	sum([count(g.cases) | some i in numbers.range(0, 5); some g in _case_part("field_of", i, 6)]) == sum([count(g.cases) | some g in _topic_cases("field_of")])
 }
 
-test_the_field_named_by_cases_pass if {
-	_topic_failures("field_named_by") == _known_in("field_named_by")
-	_compiled_differences("field_named_by") == set()
+test_the_field_named_by_cases_pass_part_1_of_4 if _case_part_passes("field_named_by", 0, 4)
+
+test_the_field_named_by_cases_pass_part_2_of_4 if _case_part_passes("field_named_by", 1, 4)
+
+test_the_field_named_by_cases_pass_part_3_of_4 if _case_part_passes("field_named_by", 2, 4)
+
+test_the_field_named_by_cases_pass_part_4_of_4 if _case_part_passes("field_named_by", 3, 4)
+
+test_the_field_named_by_cases_pass_compiled_part_1_of_4 if _differences_compiled("field_named_by", _case_part("field_named_by", 0, 4)) == set()
+
+test_the_field_named_by_cases_pass_compiled_part_2_of_4 if _differences_compiled("field_named_by", _case_part("field_named_by", 1, 4)) == set()
+
+test_the_field_named_by_cases_pass_compiled_part_3_of_4 if _differences_compiled("field_named_by", _case_part("field_named_by", 2, 4)) == set()
+
+test_the_field_named_by_cases_pass_compiled_part_4_of_4 if _differences_compiled("field_named_by", _case_part("field_named_by", 3, 4)) == set()
+
+test_the_field_named_by_parts_hold_every_field_named_by_case if {
+	sum([count(g.cases) | some i in numbers.range(0, 3); some g in _case_part("field_named_by", i, 4)]) == sum([count(g.cases) | some g in _topic_cases("field_named_by")])
 }
 
 test_the_in_cases_pass_part_1_of_4 if _part_passes("in", 0, 4)
