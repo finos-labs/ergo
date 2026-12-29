@@ -342,6 +342,7 @@ pub(crate) fn from_base(line: &FromLine) -> BTreeSet<String> {
             } => {
                 walk.if_any_with_some(*quantifier, options.if_any);
                 walk.member_with_distinct(options.distinct, options.member);
+                walk.left_root(path, false);
                 walk.path(path);
                 walk.phrase(phrase, true);
             }
@@ -1000,6 +1001,14 @@ impl Walk {
             return;
         }
         match &condition.left {
+            Left::Path(path) => self.left_root(path, true),
+            Left::Derived(derived) => self.left_root(&derived.path, false),
+            Left::Elapsed(elapsed) => {
+                self.left_root(&elapsed.from, false);
+                self.left_root(&elapsed.to, false);
+            }
+        }
+        match &condition.left {
             Left::Path(path) if item => self.subject_path(path),
             Left::Path(path) => self.path(path),
             Left::Derived(derived) => {
@@ -1012,6 +1021,21 @@ impl Walk {
             }
         }
         self.item_phrase(&condition.phrase, item);
+    }
+
+    fn left_root(&mut self, path: &Path, in_place: bool) {
+        if !matches!(path.start, Start::Params | Start::Input) {
+            return;
+        }
+        let left = path_with_brackets(path);
+        let field_named_by = if in_place && reads_as_key(path) {
+            format!(", or write \"field named by {left}\" to read the field it names")
+        } else {
+            String::new()
+        };
+        self.out.insert(format!(
+            "{left} can't follow \"whose\", which reads a field of each item: put it on the right of the phrase{field_named_by}"
+        ));
     }
 
     fn item_phrase(&mut self, phrase: &Phrase, item: bool) {
@@ -1169,6 +1193,22 @@ enum Kind {
     Unknown(String),
     Field(String),
     FieldNamedBy(Box<Path>),
+}
+
+fn reads_as_key(path: &Path) -> bool {
+    !path.steps.is_empty()
+        && matches!(
+            path.position,
+            None | Some(Position::First)
+                | Some(Position::Item {
+                    from_last: false,
+                    ..
+                })
+        )
+        && path
+            .steps
+            .iter()
+            .all(|step| matches!(step, Step::Key(_) | Step::BracketKey(_) | Step::Index(_)))
 }
 
 fn normal_step(step: &Step) -> Step {

@@ -774,16 +774,8 @@ fn a_sum_whose_whose_reads_a_name_against_the_focus_names_the_first_one() {
     assert_eq!(problems("sum of xs.v whose k is 1 is 3"), message("k"));
     assert_eq!(problems("sum of xs whose k is 1 is 3"), message("k"));
     assert_eq!(
-        problems("sum of xs.v whose $params.k is lo is 3"),
-        message("lo")
-    );
-    assert_eq!(
         problems("sum of xs.v whose count of ys is 1 is 3"),
         message("ys")
-    );
-    assert_eq!(
-        problems("sum of xs.v whose $params.k is in ls is 3"),
-        message("ls")
     );
     assert_eq!(problems("sum of xs.v that is 1 is 3"), none());
     assert_eq!(
@@ -795,15 +787,6 @@ fn a_sum_whose_whose_reads_a_name_against_the_focus_names_the_first_one() {
     assert_eq!(
         problems("sum of xs.v that is at least $params.lo is 3"),
         none()
-    );
-    assert_eq!(problems("sum of xs.v whose $params.k is 1 is 3"), none());
-    assert_eq!(
-        problems_with("sum of xs.v whose $params.k is pr is 3", &["pr"]),
-        none()
-    );
-    assert_eq!(
-        problems_with("sum of xs.v whose $params.k is .pr is 3", &["pr"]),
-        message("pr")
     );
     assert_eq!(problems("count of xs whose k is 1 is 3"), none());
 }
@@ -2112,7 +2095,14 @@ fn a_params_path_on_the_left_of_whose_is_written_wrong() {
             "count of xs whose $params.\"a b\" is 1 is 0",
             "$params.\"a b\"",
         ),
-        ("x is count of xs whose $params.q is 1", "$params.q"),
+        (
+            "count of ys plus count of xs whose $params.q is 1 is 0",
+            "$params.q",
+        ),
+        (
+            "count of xs whose $params[\"a b\"] is 1 is 0",
+            "$params.\"a b\"",
+        ),
     ] {
         assert_eq!(problems(line), one(&left_root(left)), "{line}");
     }
@@ -2130,10 +2120,6 @@ fn a_root_on_the_left_of_whose_where_field_named_by_would_not_read_is_only_told_
             "$params.m named by $input.k",
         ),
         ("count of xs whose $params.m[k] is 1 is 0", "$params.m[k]"),
-        (
-            "count of xs whose $params[\"a b\"] is 1 is 0",
-            "$params[\"a b\"]",
-        ),
         ("count of xs whose $params is 1 is 0", "$params"),
         ("count of xs whose $input exists is 0", "$input"),
         (

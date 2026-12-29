@@ -1899,13 +1899,13 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "$params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase"
+                  "$params.z can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.z\" to read the field it names"
                 ]
               }
             ],
-            "message": "checks.c: $params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+            "message": "checks.c: $params.z can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.z\" to read the field it names",
             "passed": false,
-            "requirement": "params_count",
+            "requirement": "equals_right",
             "subject": {
               "id": null,
               "type": "pr"
@@ -1929,221 +1929,11 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "$input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase"
+                  "$params.k can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.k\" to read the field it names"
                 ]
               }
             ],
-            "message": "checks.c: $input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
-            "passed": false,
-            "requirement": "input_count",
-            "subject": {
-              "id": null,
-              "type": "pr"
-            }
-          },
-          {
-            "cause": "value",
-            "check": "$well_formed",
-            "inputs": [
-              {
-                "locations": [],
-                "name": "count(checks)",
-                "value": 1
-              },
-              {
-                "locations": [],
-                "name": "require",
-                "value": "every"
-              },
-              {
-                "locations": [],
-                "name": "checks.c",
-                "value": [
-                  "$params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase"
-                ]
-              }
-            ],
-            "message": "checks.c: $params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
-            "passed": false,
-            "requirement": "params_every",
-            "subject": {
-              "id": null,
-              "type": "pr"
-            }
-          },
-          {
-            "cause": "value",
-            "check": "$well_formed",
-            "inputs": [
-              {
-                "locations": [],
-                "name": "count(checks)",
-                "value": 1
-              },
-              {
-                "locations": [],
-                "name": "require",
-                "value": "every"
-              },
-              {
-                "locations": [],
-                "name": "checks.c",
-                "value": [
-                  "$input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase"
-                ]
-              }
-            ],
-            "message": "checks.c: $input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
-            "passed": false,
-            "requirement": "input_some",
-            "subject": {
-              "id": null,
-              "type": "pr"
-            }
-          },
-          {
-            "cause": "value",
-            "check": "$well_formed",
-            "inputs": [
-              {
-                "locations": [],
-                "name": "count(checks)",
-                "value": 1
-              },
-              {
-                "locations": [],
-                "name": "require",
-                "value": "every"
-              },
-              {
-                "locations": [],
-                "name": "checks.c",
-                "value": [
-                  "$params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase"
-                ]
-              }
-            ],
-            "message": "checks.c: $params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
-            "passed": false,
-            "requirement": "params_exists",
-            "subject": {
-              "id": null,
-              "type": "pr"
-            }
-          },
-          {
-            "cause": "value",
-            "check": "$well_formed",
-            "inputs": [
-              {
-                "locations": [],
-                "name": "count(checks)",
-                "value": 1
-              },
-              {
-                "locations": [],
-                "name": "require",
-                "value": "every"
-              },
-              {
-                "locations": [],
-                "name": "checks.c",
-                "value": [
-                  "$params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase"
-                ]
-              }
-            ],
-            "message": "checks.c: $params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
-            "passed": false,
-            "requirement": "params_not_exists",
-            "subject": {
-              "id": null,
-              "type": "pr"
-            }
-          },
-          {
-            "cause": "value",
-            "check": "$well_formed",
-            "inputs": [
-              {
-                "locations": [],
-                "name": "count(checks)",
-                "value": 1
-              },
-              {
-                "locations": [],
-                "name": "require",
-                "value": "every"
-              },
-              {
-                "locations": [],
-                "name": "checks.c",
-                "value": [
-                  "$input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase"
-                ]
-              }
-            ],
-            "message": "checks.c: $input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
-            "passed": false,
-            "requirement": "input_is_null",
-            "subject": {
-              "id": null,
-              "type": "pr"
-            }
-          },
-          {
-            "cause": "value",
-            "check": "$well_formed",
-            "inputs": [
-              {
-                "locations": [],
-                "name": "count(checks)",
-                "value": 1
-              },
-              {
-                "locations": [],
-                "name": "require",
-                "value": "every"
-              },
-              {
-                "locations": [],
-                "name": "checks.c",
-                "value": [
-                  "$input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase"
-                ]
-              }
-            ],
-            "message": "checks.c: $input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
-            "passed": false,
-            "requirement": "second_whose",
-            "subject": {
-              "id": null,
-              "type": "pr"
-            }
-          },
-          {
-            "cause": "value",
-            "check": "$well_formed",
-            "inputs": [
-              {
-                "locations": [],
-                "name": "count(checks)",
-                "value": 1
-              },
-              {
-                "locations": [],
-                "name": "require",
-                "value": "every"
-              },
-              {
-                "locations": [],
-                "name": "checks.c",
-                "value": [
-                  "$params.k can't follow \"whose\", which reads a field of each item: put it on the right of the phrase"
-                ]
-              }
-            ],
-            "message": "checks.c: $params.k can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+            "message": "checks.c: $params.k can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.k\" to read the field it names",
             "passed": false,
             "requirement": "in_ignoring",
             "subject": {
@@ -2169,13 +1959,223 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "$params.z can't follow \"whose\", which reads a field of each item: put it on the right of the phrase"
+                  "$input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $input.q\" to read the field it names"
                 ]
               }
             ],
-            "message": "checks.c: $params.z can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+            "message": "checks.c: $input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $input.q\" to read the field it names",
             "passed": false,
-            "requirement": "equals_right",
+            "requirement": "input_count",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "$input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $input.q\" to read the field it names"
+                ]
+              }
+            ],
+            "message": "checks.c: $input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $input.q\" to read the field it names",
+            "passed": false,
+            "requirement": "input_is_null",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "$input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $input.q\" to read the field it names"
+                ]
+              }
+            ],
+            "message": "checks.c: $input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $input.q\" to read the field it names",
+            "passed": false,
+            "requirement": "input_some",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "$params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.q\" to read the field it names"
+                ]
+              }
+            ],
+            "message": "checks.c: $params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.q\" to read the field it names",
+            "passed": false,
+            "requirement": "params_count",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "$params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.q\" to read the field it names"
+                ]
+              }
+            ],
+            "message": "checks.c: $params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.q\" to read the field it names",
+            "passed": false,
+            "requirement": "params_every",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "$params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.q\" to read the field it names"
+                ]
+              }
+            ],
+            "message": "checks.c: $params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.q\" to read the field it names",
+            "passed": false,
+            "requirement": "params_exists",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "$params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.q\" to read the field it names"
+                ]
+              }
+            ],
+            "message": "checks.c: $params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.q\" to read the field it names",
+            "passed": false,
+            "requirement": "params_not_exists",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "$input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $input.q\" to read the field it names"
+                ]
+              }
+            ],
+            "message": "checks.c: $input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $input.q\" to read the field it names",
+            "passed": false,
+            "requirement": "second_whose",
             "subject": {
               "id": null,
               "type": "pr"
@@ -2212,13 +2212,13 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "$params.limits named by kind can't follow \"whose\", which reads a field of each item: put it on the right of the phrase"
+                  "$input.m named by key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase"
                 ]
               }
             ],
-            "message": "checks.c: $params.limits named by kind can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+            "message": "checks.c: $input.m named by key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
             "passed": false,
-            "requirement": "limits_kind",
+            "requirement": "input_lookup",
             "subject": {
               "id": null,
               "type": "pr"
@@ -2302,13 +2302,13 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "$params.m.d named by key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase"
+                  "$params.limits named by kind can't follow \"whose\", which reads a field of each item: put it on the right of the phrase"
                 ]
               }
             ],
-            "message": "checks.c: $params.m.d named by key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+            "message": "checks.c: $params.limits named by kind can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
             "passed": false,
-            "requirement": "nested",
+            "requirement": "limits_kind",
             "subject": {
               "id": null,
               "type": "pr"
@@ -2332,13 +2332,13 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "$input.m named by key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase"
+                  "$params.m.d named by key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase"
                 ]
               }
             ],
-            "message": "checks.c: $input.m named by key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+            "message": "checks.c: $params.m.d named by key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
             "passed": false,
-            "requirement": "input_lookup",
+            "requirement": "nested",
             "subject": {
               "id": null,
               "type": "pr"
@@ -2375,13 +2375,13 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "for: $params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase"
+                  "for: $params.m named by key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase"
                 ]
               }
             ],
-            "message": "checks.c: for: $params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+            "message": "checks.c: for: $params.m named by key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
             "passed": false,
-            "requirement": "for_params",
+            "requirement": "for_lookup",
             "subject": {
               "id": null,
               "type": "pr"
@@ -2405,13 +2405,13 @@
                 "locations": [],
                 "name": "checks.c",
                 "value": [
-                  "for: $params.m named by key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase"
+                  "for: $params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.q\" to read the field it names"
                 ]
               }
             ],
-            "message": "checks.c: for: $params.m named by key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+            "message": "checks.c: for: $params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.q\" to read the field it names",
             "passed": false,
-            "requirement": "for_lookup",
+            "requirement": "for_params",
             "subject": {
               "id": null,
               "type": "pr"
@@ -2624,11 +2624,11 @@
                 "locations": [],
                 "name": "subjects.pr.from",
                 "value": [
-                  "$params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase"
+                  "$params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.q\" to read the field it names"
                 ]
               }
             ],
-            "message": "subjects.pr.from: $params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+            "message": "subjects.pr.from: $params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.q\" to read the field it names",
             "passed": false,
             "requirement": "r",
             "subject": {

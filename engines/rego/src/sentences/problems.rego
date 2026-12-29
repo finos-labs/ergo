@@ -2,9 +2,50 @@ package ergo
 
 import rego.v1
 
-_s_sentence_problems(parsed, pat) := (((_s_base_problems(parsed) | _s_join_problems(parsed)) | _s_ignoring_problems(parsed)) | _s_that_of_problems(parsed)) | _s_key_problems_of(parsed, pat) if pat.ignoring
+_s_sentence_problems(parsed, pat) := ((((_s_base_problems(parsed) | _s_join_problems(parsed)) | _s_ignoring_problems(parsed)) | _s_that_of_problems(parsed)) | _s_key_problems_of(parsed, pat)) | _s_left_root_problems(parsed) if pat.ignoring
 
-else := ((_s_base_problems(parsed) | _s_join_problems(parsed)) | _s_that_of_problems(parsed)) | _s_key_problems_of(parsed, pat)
+else := (((_s_base_problems(parsed) | _s_join_problems(parsed)) | _s_that_of_problems(parsed)) | _s_key_problems_of(parsed, pat)) | _s_left_root_problems(parsed)
+
+_s_left_root_problems(parsed) := {_s_left_root_problem(left[0], left[1]) |
+	walk(parsed, [at, conditions])
+	count(at) > 0
+	at[count(at) - 1] == "where"
+	is_array(conditions)
+	some condition in conditions
+	is_object(condition)
+	some left in _s_whose_lefts(condition)
+	object.get(left[0], "start", null) in {"params", "input"}
+}
+
+_s_whose_lefts(condition) := ({[condition.path, true] | is_object(condition.path)} | {[condition[q], false] |
+	some q in {"every", "some"}
+	is_object(condition[q])
+}) | {[term[k], false] |
+	some term in object.get(condition, "terms", [])
+	is_object(term)
+	some k in {"count", "sum", "elapsed_from", "elapsed_to"}
+	is_object(term[k])
+}
+
+_s_left_root_problem(path, in_place) := concat("", [left, ` can't follow "whose", which reads a field of each item: put it on the right of the phrase`, _s_field_named_by_fix(path, left, in_place)]) if left := _s_as_written_text(path)
+
+_s_field_named_by_fix(path, left, in_place) := concat("", [`, or write "field named by `, left, `" to read the field it names`]) if {
+	in_place
+	_s_reads_as_key(path)
+} else := ""
+
+_s_reads_as_key(path) if {
+	count(path.steps) > 0
+	object.get(path, "position", null) != "last"
+	object.get(path, "from_last", false) != true
+	every step in path.steps {
+		_s_key_or_index(step)
+	}
+}
+
+_s_key_or_index(step) if is_string(step)
+
+_s_key_or_index(step) if object.keys(step) == {"index"}
 
 _s_key_problems_of(parsed, pat) := _s_key_problems(parsed) if pat.keyed
 

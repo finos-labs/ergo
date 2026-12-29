@@ -84,7 +84,6 @@ test_a_sum_or_a_self_comparison_in_a_whose_quotes_the_words_of_the_grammar_and_w
 test_a_sum_names_only_the_first_name_of_a_key_read_from_the_item if {
 	every sentence, problem in {
 		"sum of tests.v that equals $params.m named by pr.key is 0": concat("", [`that pr: "sum of" adds up numbers, which have no fields, so pr can't be read from one: to read the subject's pr, write "`, "\u0001", `.pr"`]),
-		"sum of tests.v whose $params.m named by pr.key is 1 is 0": `whose pr: "sum of" adds up numbers, which have no fields: to keep numbers by their value, write "that" instead of "whose"`,
 	} {
 		problem in ergo._s_self_problems([ergo._s_aliased(a, ergo._s_names(set(), set())) | some a in ergo._sentence(sentence).assertions])
 	}
@@ -338,7 +337,8 @@ test_a_params_path_on_the_left_of_whose_is_written_wrong if {
 		"count of xs whose first of $params.l is 1 is 0": "first of $params.l",
 		"count of xs whose item 2 of $params.l is 1 is 0": "item 2 of $params.l",
 		`count of xs whose $params."a b" is 1 is 0`: `$params."a b"`,
-		"x is count of xs whose $params.q is 1": "$params.q",
+		"count of ys plus count of xs whose $params.q is 1 is 0": "$params.q",
+		`count of xs whose $params["a b"] is 1 is 0`: `$params."a b"`,
 	} {
 		ergo._sentence(sentence).problems == [_left_root(left)]
 	}
@@ -349,7 +349,6 @@ test_a_root_on_the_left_of_whose_where_field_named_by_would_not_read_is_only_tol
 		"count of xs whose $params.limits named by kind is 1 is 0": "$params.limits named by kind",
 		"count of xs whose $params.m named by $input.k is 1 is 0": "$params.m named by $input.k",
 		"count of xs whose $params.m[k] is 1 is 0": "$params.m[k]",
-		`count of xs whose $params["a b"] is 1 is 0`: `$params["a b"]`,
 		"count of xs whose $params is 1 is 0": "$params",
 		"count of xs whose $input exists is 0": "$input",
 		"count of xs whose count of $params.l is 1 is 0": "$params.l",

@@ -763,9 +763,7 @@ test_a_sum_whose_whose_reads_a_name_against_the_focus_is_written_wrong if {
 	message := "\"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\""
 	_sentence_problems(`sum of items.x whose k is "a" is 1`) == [concat("", ["whose k: ", message])]
 	_sentence_problems(`sum of items whose k is "a" is 1`) == [concat("", ["whose k: ", message])]
-	_sentence_problems(`sum of items.x whose $params.k is lo is 1`) == [concat("", ["whose lo: ", message])]
 	_sentence_problems(`sum of items.x whose count of ys is 1 is 1`) == [concat("", ["whose ys: ", message])]
-	not _sentence_problems(`sum of items.x whose $params.k is 1 is 1`)
 	not _sentence_problems(`sum of items.x that is at least 1 is 1`)
 }
 
