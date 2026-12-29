@@ -147,6 +147,13 @@ test_a_later_lookup_written_wrong_says_only_its_own_problem_as_the_rust_engine_d
 	ergo._s_for_problems([], "every xs as x, obj named by x, if any, as o") == {`for: a lookup names one value, so it takes no "if any"`}
 }
 
+test_a_for_line_with_a_root_on_the_left_of_its_whose_still_says_what_isnt_supported_yet if {
+	ergo._s_for_problems([], "every xs whose last of $params.l is 1 as x") == {
+		`for: last of $params.l can't follow "whose", which reads a field of each item: put it on the right of the phrase`,
+		`for: "last of" isn't supported yet here: pick the item on a for line, like "for: last of commits as commit"`,
+	}
+}
+
 test_a_pick_sorted_by_alphabetically_ignoring_the_words_keeps_the_words_in_its_model if {
 	check := ergo._s_written_check({"for": "first of owners sorted by name alphabetically ignoring case as owner", "assert": "owner exists"})
 	check.items[0].pick == {"at": 1, "from_last": false, "by": ["name"], "alphabetically": true, "ignoring": "case"}

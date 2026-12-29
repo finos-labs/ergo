@@ -240,6 +240,16 @@ _for_line(raw) := {"items": items} if {
 	count(items) == count(pieces)
 	count(pieces) in {1, 2}
 	count(_s_sentence_problems({"items": items}, pat)) == 0
+} else := {"problems": sort(lefts | _s_text_names(text)), "parsed": {"items": items}} if {
+	pat := _s_patterns_for(raw)
+	text := trim_space(raw)
+	pieces := _s_pieces(pat.for_items, text)
+	items := [_s_for_item_of(a, pat) | some a in pieces]
+	count(items) == count(pieces)
+	count(pieces) in {1, 2}
+	lefts := _s_left_root_problems({"items": items})
+	count(lefts) > 0
+	_s_sentence_problems({"items": items}, pat) == lefts
 } else := {"problems": _for_line_problems(trim_space(raw), _s_patterns_for(raw))}
 
 _for_line_problems(text, pat) := ["a for line holds two items at most"] if {
