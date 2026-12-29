@@ -334,6 +334,7 @@ test_a_params_path_on_the_left_of_whose_is_written_wrong if {
 		"every xs whose n is at least 1 and whose $input.q is at least z exists": "$input.q",
 		"count of xs whose $params.k is in $params.l ignoring case is 0": "$params.k",
 		"count of xs whose $params.l[0] is 1 is 0": "$params.l[0]",
+		"count of xs whose $params.l[0].k is 1 is 0": "$params.l[0].k",
 		"count of xs whose first of $params.l is 1 is 0": "first of $params.l",
 		"count of xs whose item 2 of $params.l is 1 is 0": "item 2 of $params.l",
 		`count of xs whose $params."a b" is 1 is 0`: `$params."a b"`,
