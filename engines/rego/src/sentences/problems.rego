@@ -727,8 +727,6 @@ _s_condition_read(raw) := parsed if {
 	}
 } else := _sentence(raw)
 
-_s_condition_field_lookup(parsed, at) if _s_subject_field_lookup(parsed, at)
-
 _s_condition_field_lookup(parsed, at) if {
 	at[0] == "assertions"
 	_s_whose_right({"path": {}, "where": parsed.assertions}, array.concat(["where"], array.slice(at, 1, count(at))))
