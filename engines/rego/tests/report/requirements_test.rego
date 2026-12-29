@@ -353,3 +353,10 @@ test_the_applies_refs_say_a_from_lines_condition_key_from_an_input_that_isnt_an_
 		[e.outcome | some e in defs.c["$refs"]] == [x[1]]
 	}
 }
+
+test_only_the_refs_of_a_from_lines_condition_keys_from_the_input_take_not_an_object_from_an_input_that_isnt_one if {
+	conds := {"        0 pr whose 0": {"op": "equals", "path": ["w", {"ref": ["$$input", "k"]}], "value": 1}}
+	defs := {"$applies": {"$refs": [{"name": "$input.k", "outcome": "unusable"}, {"name": "$params.j", "outcome": "absent"}]}}
+	r := ergo._with_cond_key_outcomes(defs, {"subject": "pr"}) with ergo._applies_to_of as conds with data.ergo_params as {} with data.ergo_document as "s"
+	r["$applies"]["$refs"] == [{"name": "$input.k", "outcome": "not_an_object"}, {"name": "$params.j", "outcome": "absent"}]
+}
