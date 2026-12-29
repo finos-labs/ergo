@@ -2067,3 +2067,149 @@ fn field_named_by_is_written_wrong_for_now_wherever_it_is_written() {
         one(FIELD_NAMED_BY_NOT_YET)
     );
 }
+
+fn left_root(left: &str) -> String {
+    format!(
+        "{left} can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by {left}\" to read the field it names"
+    )
+}
+
+fn left_root_on_the_right(left: &str) -> String {
+    format!(
+        "{left} can't follow \"whose\", which reads a field of each item: put it on the right of the phrase"
+    )
+}
+
+#[test]
+fn a_params_path_on_the_left_of_whose_is_written_wrong() {
+    for (line, left) in [
+        ("count of xs whose $params.q is 1 is 0", "$params.q"),
+        ("count of xs whose $input.q is null is 0", "$input.q"),
+        ("sum of xs.v whose $params.q exists is 0", "$params.q"),
+        ("every xs whose $params.q is at most v exists", "$params.q"),
+        (
+            "some xs whose $input.a.b does not exist exists",
+            "$input.a.b",
+        ),
+        (
+            "every xs whose n is at least 1 and whose $input.q is at least z exists",
+            "$input.q",
+        ),
+        (
+            "count of xs whose $params.k is in $params.l ignoring case is 0",
+            "$params.k",
+        ),
+        ("count of xs whose $params.l[0] is 1 is 0", "$params.l[0]"),
+        (
+            "count of xs whose first of $params.l is 1 is 0",
+            "first of $params.l",
+        ),
+        (
+            "count of xs whose item 2 of $params.l is 1 is 0",
+            "item 2 of $params.l",
+        ),
+        (
+            "count of xs whose $params.\"a b\" is 1 is 0",
+            "$params.\"a b\"",
+        ),
+        ("x is count of xs whose $params.q is 1", "$params.q"),
+    ] {
+        assert_eq!(problems(line), one(&left_root(left)), "{line}");
+    }
+}
+
+#[test]
+fn a_root_on_the_left_of_whose_where_field_named_by_would_not_read_is_only_told_to_move() {
+    for (line, left) in [
+        (
+            "count of xs whose $params.limits named by kind is 1 is 0",
+            "$params.limits named by kind",
+        ),
+        (
+            "count of xs whose $params.m named by $input.k is 1 is 0",
+            "$params.m named by $input.k",
+        ),
+        ("count of xs whose $params.m[k] is 1 is 0", "$params.m[k]"),
+        (
+            "count of xs whose $params[\"a b\"] is 1 is 0",
+            "$params[\"a b\"]",
+        ),
+        ("count of xs whose $params is 1 is 0", "$params"),
+        ("count of xs whose $input exists is 0", "$input"),
+        (
+            "count of xs whose count of $params.l is 1 is 0",
+            "$params.l",
+        ),
+        ("count of xs whose sum of $input.l is 1 is 0", "$input.l"),
+        (
+            "count of xs whose days elapsed from $params.a to t is at most 3 is 0",
+            "$params.a",
+        ),
+        (
+            "count of xs whose hours elapsed from t to $input.b is at most 3 is 0",
+            "$input.b",
+        ),
+    ] {
+        assert_eq!(problems(line), one(&left_root_on_the_right(left)), "{line}");
+    }
+    assert_eq!(
+        problems("count of xs whose days elapsed from $params.a to $input.b is at most 3 is 0"),
+        vec![
+            left_root_on_the_right("$input.b"),
+            left_root_on_the_right("$params.a")
+        ]
+    );
+}
+
+#[test]
+fn a_root_on_the_left_of_the_whose_of_a_for_or_from_line_is_written_wrong() {
+    assert_eq!(
+        for_problems(
+            &for_line("every xs whose $params.q is more than v as x"),
+            &[]
+        ),
+        one(&left_root("$params.q"))
+    );
+    assert_eq!(
+        for_problems(&for_line("first of xs whose $input.q is 1 as x"), &[]),
+        one(&left_root("$input.q"))
+    );
+    assert_eq!(
+        for_problems(
+            &for_line("every xs whose $params.m named by key is 1, if any, as x"),
+            &[]
+        ),
+        one(&left_root_on_the_right("$params.m named by key"))
+    );
+    assert_eq!(
+        from_problems(&from("prs whose $params.q is 1")),
+        one(&left_root("$params.q"))
+    );
+    assert_eq!(
+        from_problems(&from("prs whose every $params.l is 1")),
+        one(&left_root_on_the_right("$params.l"))
+    );
+    assert_eq!(
+        from_problems(&from("prs whose some $input.l exists")),
+        one(&left_root_on_the_right("$input.l"))
+    );
+}
+
+#[test]
+fn a_root_on_the_right_of_whose_or_after_that_is_not_moved() {
+    for line in [
+        "count of xs whose v is $params.q is 0",
+        "count of xs whose field named by $params.q is 1 is 0",
+        "count of xs that is $params.q is 0",
+        "count of xs whose v is count of $params.l is 0",
+        "count of xs whose days elapsed from t to u is at most $params.n is 0",
+        "$params.q is 1",
+        "count of $params.l whose v is 1 is 0",
+    ] {
+        assert_eq!(problems(line), none(), "{line}");
+    }
+    assert_eq!(
+        from_problems(&from("$input.prs whose v is $params.q")),
+        none()
+    );
+}

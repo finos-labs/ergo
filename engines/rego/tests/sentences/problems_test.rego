@@ -320,3 +320,68 @@ test_a_message_that_writes_field_named_by_back_writes_it_as_written if {
 test_an_empty_assert_under_a_for_line_has_no_alias_lookups_so_the_check_stays_in_the_report if {
 	ergo._p_for_alias_field_lookups({"for": "every xs as x", "assert": []}) == set()
 }
+
+_left_root(left) := concat("", [left, ` can't follow "whose", which reads a field of each item: put it on the right of the phrase, or write "field named by `, left, `" to read the field it names`])
+
+_left_root_on_the_right(left) := concat("", [left, ` can't follow "whose", which reads a field of each item: put it on the right of the phrase`])
+
+test_a_params_path_on_the_left_of_whose_is_written_wrong if {
+	every sentence, left in {
+		"count of xs whose $params.q is 1 is 0": "$params.q",
+		"count of xs whose $input.q is null is 0": "$input.q",
+		"sum of xs.v whose $params.q exists is 0": "$params.q",
+		"every xs whose $params.q is at most v exists": "$params.q",
+		"some xs whose $input.a.b does not exist exists": "$input.a.b",
+		"every xs whose n is at least 1 and whose $input.q is at least z exists": "$input.q",
+		"count of xs whose $params.k is in $params.l ignoring case is 0": "$params.k",
+		"count of xs whose $params.l[0] is 1 is 0": "$params.l[0]",
+		"count of xs whose first of $params.l is 1 is 0": "first of $params.l",
+		"count of xs whose item 2 of $params.l is 1 is 0": "item 2 of $params.l",
+		`count of xs whose $params."a b" is 1 is 0`: `$params."a b"`,
+		"x is count of xs whose $params.q is 1": "$params.q",
+	} {
+		ergo._sentence(sentence).problems == [_left_root(left)]
+	}
+}
+
+test_a_root_on_the_left_of_whose_where_field_named_by_would_not_read_is_only_told_to_move if {
+	every sentence, left in {
+		"count of xs whose $params.limits named by kind is 1 is 0": "$params.limits named by kind",
+		"count of xs whose $params.m named by $input.k is 1 is 0": "$params.m named by $input.k",
+		"count of xs whose $params.m[k] is 1 is 0": "$params.m[k]",
+		`count of xs whose $params["a b"] is 1 is 0`: `$params["a b"]`,
+		"count of xs whose $params is 1 is 0": "$params",
+		"count of xs whose $input exists is 0": "$input",
+		"count of xs whose count of $params.l is 1 is 0": "$params.l",
+		"count of xs whose sum of $input.l is 1 is 0": "$input.l",
+		"count of xs whose days elapsed from $params.a to t is at most 3 is 0": "$params.a",
+		"count of xs whose hours elapsed from t to $input.b is at most 3 is 0": "$input.b",
+	} {
+		ergo._sentence(sentence).problems == [_left_root_on_the_right(left)]
+	}
+	ergo._sentence("count of xs whose days elapsed from $params.a to $input.b is at most 3 is 0").problems == [_left_root_on_the_right("$input.b"), _left_root_on_the_right("$params.a")]
+}
+
+test_a_root_on_the_left_of_the_whose_of_a_for_or_from_line_is_written_wrong if {
+	ergo._for_line("every xs whose $params.q is more than v as x").problems == [_left_root("$params.q")]
+	ergo._for_line("first of xs whose $input.q is 1 as x").problems == [_left_root("$input.q")]
+	ergo._for_line("every xs whose $params.m named by key is 1, if any, as x").problems == [_left_root_on_the_right("$params.m named by key")]
+	ergo._from_line("prs whose $params.q is 1").problems == [_left_root("$params.q")]
+	ergo._from_line("prs whose every $params.l is 1").problems == [_left_root_on_the_right("$params.l")]
+	ergo._from_line("prs whose some $input.l exists").problems == [_left_root_on_the_right("$input.l")]
+}
+
+test_a_root_on_the_right_of_whose_or_after_that_is_not_moved if {
+	every sentence in [
+		"count of xs whose v is $params.q is 0",
+		"count of xs whose field named by $params.q is 1 is 0",
+		"count of xs that is $params.q is 0",
+		"count of xs whose v is count of $params.l is 0",
+		"count of xs whose days elapsed from t to u is at most $params.n is 0",
+		"$params.q is 1",
+		"count of $params.l whose v is 1 is 0",
+	] {
+		not ergo._sentence(sentence).problems
+	}
+	not ergo._from_line("$input.prs whose v is $params.q").problems
+}
