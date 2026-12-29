@@ -225,9 +225,7 @@ _s_base_problems(parsed) := ((((((((((((((((((({concat("", [`"`, node.bare_word,
 	is_object(node)
 	"bare_word" in object.keys(node)
 } | {`"field named by" isn't supported yet here` |
-	walk(parsed, [at, node])
-	is_object(node)
-	object.get(node, "field_named_by", false) == true
+	some at in _s_field_named_by_places(parsed)
 	not _s_subject_field_lookup(parsed, at)
 }) | {"\"distinct\" can't go with \"every member of\"" |
 	some node in nodes
@@ -649,7 +647,7 @@ _s_subject_field_lookup(parsed, ["assertions", i, "terms", 0, d]) if {
 
 _s_subject_field_lookup(_, ["items", _, q]) if q in {"every", "some", "pick"}
 
-_s_subject_field_lookup(parsed, at) if _s_whose_left(parsed, at)
+_s_subject_field_lookup(parsed, at) if _s_whose_either_side(parsed, at)
 
 _s_whose_left(parsed, ["assertions", i, "where", _, "path"]) if {
 	count(parsed.assertions[i].terms) == 1
@@ -665,3 +663,71 @@ _s_whose_left(parsed, ["assertions", i, "where", _, "path"]) if {
 _s_whose_left(_, ["items", _, "where", _, "path"])
 
 _s_whose_left(parsed, ["where", _, "path"]) if "path" in object.keys(parsed)
+
+_s_whose_right(parsed, ["assertions", i, "where", j, "phrase", "terms", 0]) if {
+	_s_whose_left(parsed, ["assertions", i, "where", j, "path"])
+	_s_one_term(parsed.assertions[i].where[j])
+}
+
+_s_whose_right(parsed, ["assertions", i, "where", j, "phrase", "path"]) if {
+	_s_whose_left(parsed, ["assertions", i, "where", j, "path"])
+	_s_whose_condition(parsed.assertions[i].where[j])
+}
+
+_s_whose_right(parsed, ["items", i, "where", j, "phrase", "terms", 0]) if _s_one_term(parsed.items[i].where[j])
+
+_s_whose_right(parsed, ["items", i, "where", j, "phrase", "path"]) if _s_whose_condition(parsed.items[i].where[j])
+
+_s_whose_right(parsed, ["where", j, "phrase", "terms", 0]) if {
+	"path" in object.keys(parsed)
+	_s_one_term(parsed.where[j])
+	_s_plain_condition(parsed.where[j])
+}
+
+_s_whose_right(parsed, ["where", j, "phrase", "path"]) if {
+	"path" in object.keys(parsed)
+	_s_plain_condition(parsed.where[j])
+}
+
+_s_whose_either_side(parsed, at) if _s_whose_left(parsed, at)
+
+_s_whose_either_side(parsed, at) if _s_whose_right(parsed, at)
+
+_s_one_term(condition) if {
+	count(condition.phrase.terms) == 1
+	_s_whose_condition(condition)
+}
+
+_s_plain_condition(condition) if {
+	not "every" in object.keys(condition)
+	not "some" in object.keys(condition)
+	_s_whose_condition(condition)
+}
+
+_s_whose_condition(condition) if not _s_that(condition)
+
+_s_field_named_by_places(parsed) := {at |
+	walk(parsed, [at, node])
+	is_object(node)
+	object.get(node, "field_named_by", false) == true
+}
+
+_s_condition_read(raw) := parsed if {
+	parsed := _sentence(raw)
+	"assertions" in object.keys(parsed)
+} else := anyway if {
+	pat := _s_patterns_for(raw)
+	text := trim_space(raw)
+	count(_s_text_names(text)) == 0
+	anyway := _s_parsed_anyway(text, pat)
+	count(anyway.assertions) == 1
+	_s_sentence_problems(anyway, pat) == {`"field named by" isn't supported yet here`}
+	every at in _s_field_named_by_places(anyway) {
+		_s_condition_field_lookup(anyway, at)
+	}
+} else := _sentence(raw)
+
+_s_condition_field_lookup(parsed, at) if {
+	at[0] == "assertions"
+	_s_whose_right({"path": {}, "where": parsed.assertions}, array.concat(["where"], array.slice(at, 1, count(at))))
+}

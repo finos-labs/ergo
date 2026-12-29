@@ -1764,6 +1764,14 @@
                     "locations": [],
                     "name": "count of check_runs whose conclusion equals field named by $params.f",
                     "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.f",
+                    "outcome": "absent",
+                    "value": null
                   }
                 ],
                 "kind": "assertion",
@@ -1820,6 +1828,14 @@
                   {
                     "locations": [],
                     "name": "count of check_runs whose conclusion equals field named by $params.f",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/f"
+                    ],
+                    "name": "$params.f",
+                    "outcome": "null",
                     "value": null
                   }
                 ],
@@ -12420,6 +12436,3189 @@
             "subject": {
               "id": null,
               "type": "pk"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the right of the whose of a from line reads field named by after a count of, a sum of and a second whose, as after a path",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "run": {
+          "from": "runs whose count of tags is field named by $params.k",
+          "identified_by": "id"
+        },
+        "big": {
+          "from": "runs whose sum of ns is at least field named by $params.k",
+          "identified_by": "id"
+        },
+        "two": {
+          "from": "runs whose id is \"a\" and whose count of tags is field named by $params.k",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "rrun": {
+          "subject": "run",
+          "checks": {
+            "c": "id exists"
+          }
+        },
+        "rbig": {
+          "subject": "big",
+          "checks": {
+            "c": "id exists"
+          }
+        },
+        "rtwo": {
+          "subject": "two",
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "params": {
+      "k": "n"
+    },
+    "cases": [
+      {
+        "description": "keeps a run whose count of tags, or sum of ns, is its own field the param names",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.dynamic",
+          "sentence.resolve.clause",
+          "tally.whose",
+          "tally.count",
+          "tally.sum",
+          "applies.inputs"
+        ],
+        "input": {
+          "runs": [
+            {
+              "id": "a",
+              "tags": [
+                "x"
+              ],
+              "ns": [
+                1
+              ],
+              "n": 1
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$applies",
+            "inputs": [
+              {
+                "locations": [
+                  "/runs/0/n"
+                ],
+                "name": "field named by $params.k",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/runs/0/ns/0"
+                ],
+                "name": "ns[]",
+                "value": [
+                  1
+                ]
+              },
+              {
+                "locations": [
+                  "/runs/0/ns/0"
+                ],
+                "name": "sum of ns",
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "rbig",
+            "subject": {
+              "id": "a",
+              "type": "big"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$applies",
+            "inputs": [
+              {
+                "locations": [
+                  "/runs/0/tags/0"
+                ],
+                "name": "count of tags",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/runs/0/n"
+                ],
+                "name": "field named by $params.k",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/runs/0/tags/0"
+                ],
+                "name": "tags[]",
+                "value": [
+                  "x"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "rrun",
+            "subject": {
+              "id": "a",
+              "type": "run"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$applies",
+            "inputs": [
+              {
+                "locations": [
+                  "/runs/0/tags/0"
+                ],
+                "name": "count of tags",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/runs/0/n"
+                ],
+                "name": "field named by $params.k",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/runs/0/id"
+                ],
+                "name": "id",
+                "value": "a"
+              },
+              {
+                "locations": [
+                  "/runs/0/tags/0"
+                ],
+                "name": "tags[]",
+                "value": [
+                  "x"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "rtwo",
+            "subject": {
+              "id": "a",
+              "type": "two"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/runs/0/id"
+                ],
+                "name": "id",
+                "value": "a"
+              }
+            ],
+            "passed": true,
+            "requirement": "rbig",
+            "subject": {
+              "id": "a",
+              "type": "big"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/runs/0/id"
+                ],
+                "name": "id",
+                "value": "a"
+              }
+            ],
+            "passed": true,
+            "requirement": "rrun",
+            "subject": {
+              "id": "a",
+              "type": "run"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/runs/0/id"
+                ],
+                "name": "id",
+                "value": "a"
+              }
+            ],
+            "passed": true,
+            "requirement": "rtwo",
+            "subject": {
+              "id": "a",
+              "type": "two"
+            }
+          }
+        ]
+      },
+      {
+        "description": "leaves out a run whose count of tags isn't its own field the param names, and says both values",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.dynamic",
+          "sentence.resolve.clause",
+          "tally.whose",
+          "tally.count",
+          "tally.sum",
+          "applies.inputs"
+        ],
+        "input": {
+          "runs": [
+            {
+              "id": "a",
+              "tags": [
+                "x",
+                "y"
+              ],
+              "ns": [
+                1
+              ],
+              "n": 1
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$applies",
+            "inputs": [
+              {
+                "locations": [
+                  "/runs/0/n"
+                ],
+                "name": "field named by $params.k",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/runs/0/ns/0"
+                ],
+                "name": "ns[]",
+                "value": [
+                  1
+                ]
+              },
+              {
+                "locations": [
+                  "/runs/0/ns/0"
+                ],
+                "name": "sum of ns",
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "rbig",
+            "subject": {
+              "id": "a",
+              "type": "big"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "$applies",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/runs/0/tags/0",
+                      "/runs/0/tags/1"
+                    ],
+                    "name": "count of tags",
+                    "value": 2
+                  },
+                  {
+                    "locations": [
+                      "/runs/0/n"
+                    ],
+                    "name": "field named by $params.k",
+                    "outcome": "usable",
+                    "value": 1
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/run/from"
+                ],
+                "message": "count of tags is 2, and field named by $params.k is 1",
+                "name": "count of tags equals field named by $params.k"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/runs/0/tags/0",
+                  "/runs/0/tags/1"
+                ],
+                "name": "count of tags",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/runs/0/n"
+                ],
+                "name": "field named by $params.k",
+                "outcome": "usable",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/runs/0/tags/0",
+                  "/runs/0/tags/1"
+                ],
+                "name": "tags[]",
+                "outcome": "usable",
+                "value": [
+                  "x",
+                  "y"
+                ]
+              }
+            ],
+            "message": "count of tags is 2, and field named by $params.k is 1",
+            "passed": false,
+            "requirement": "rrun",
+            "subject": {
+              "id": "a",
+              "type": "run"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "$applies",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/runs/0/tags/0",
+                      "/runs/0/tags/1"
+                    ],
+                    "name": "count of tags",
+                    "value": 2
+                  },
+                  {
+                    "locations": [
+                      "/runs/0/n"
+                    ],
+                    "name": "field named by $params.k",
+                    "outcome": "usable",
+                    "value": 1
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/two/from#2"
+                ],
+                "message": "count of tags is 2, and field named by $params.k is 1",
+                "name": "count of tags equals field named by $params.k"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/runs/0/tags/0",
+                  "/runs/0/tags/1"
+                ],
+                "name": "count of tags",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/runs/0/n"
+                ],
+                "name": "field named by $params.k",
+                "outcome": "usable",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/runs/0/id"
+                ],
+                "name": "id",
+                "outcome": "usable",
+                "value": "a"
+              },
+              {
+                "locations": [
+                  "/runs/0/tags/0",
+                  "/runs/0/tags/1"
+                ],
+                "name": "tags[]",
+                "outcome": "usable",
+                "value": [
+                  "x",
+                  "y"
+                ]
+              }
+            ],
+            "message": "count of tags is 2, and field named by $params.k is 1",
+            "passed": false,
+            "requirement": "rtwo",
+            "subject": {
+              "id": "a",
+              "type": "two"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/runs/0/id"
+                ],
+                "name": "id",
+                "value": "a"
+              }
+            ],
+            "passed": true,
+            "requirement": "rbig",
+            "subject": {
+              "id": "a",
+              "type": "big"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the right of the whose of a from line with a key from the params that is missing fails every candidate as absent, after a count of, a sum of and a second whose",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "run": {
+          "from": "runs whose count of tags is field named by $params.k",
+          "identified_by": "id"
+        },
+        "big": {
+          "from": "runs whose sum of ns is at least field named by $params.k",
+          "identified_by": "id"
+        },
+        "two": {
+          "from": "runs whose id is \"a\" and whose count of tags is field named by $params.k",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "rrun": {
+          "subject": "run",
+          "checks": {
+            "c": "id exists"
+          }
+        },
+        "rbig": {
+          "subject": "big",
+          "checks": {
+            "c": "id exists"
+          }
+        },
+        "rtwo": {
+          "subject": "two",
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "params": {},
+    "cases": [
+      {
+        "description": "fails each candidate as absent, names the param and lists it on the assertion",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.dynamic",
+          "sentence.resolve.clause",
+          "tally.whose",
+          "tally.count",
+          "tally.sum",
+          "applies.inputs",
+          "walk.flaws.key",
+          "row.parts.inputs"
+        ],
+        "input": {
+          "runs": [
+            {
+              "id": "a",
+              "tags": [
+                "x"
+              ],
+              "ns": [
+                1
+              ],
+              "n": 1
+            },
+            {
+              "id": "b",
+              "tags": [],
+              "ns": [],
+              "n": 1
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "$applies",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/runs/0"
+                    ],
+                    "name": "field named by $params.k",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/runs/0/ns/0"
+                    ],
+                    "name": "sum of ns",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/big/from"
+                ],
+                "message": "$params.k is missing",
+                "name": "sum of ns is at least field named by $params.k"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/runs/0"
+                ],
+                "name": "field named by $params.k",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/runs/0/ns/0"
+                ],
+                "name": "ns[]",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              },
+              {
+                "locations": [
+                  "/runs/0/ns/0"
+                ],
+                "name": "sum of ns",
+                "value": 1
+              }
+            ],
+            "message": "$params.k is missing",
+            "passed": false,
+            "requirement": "rbig",
+            "subject": {
+              "id": "a",
+              "type": "big"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "$applies",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/runs/1"
+                    ],
+                    "name": "field named by $params.k",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [],
+                    "name": "sum of ns",
+                    "value": 0
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/big/from"
+                ],
+                "message": "$params.k is missing",
+                "name": "sum of ns is at least field named by $params.k"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/runs/1"
+                ],
+                "name": "field named by $params.k",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "ns[]",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "sum of ns",
+                "value": 0
+              }
+            ],
+            "message": "$params.k is missing",
+            "passed": false,
+            "requirement": "rbig",
+            "subject": {
+              "id": "b",
+              "type": "big"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "$applies",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/runs/0/tags/0"
+                    ],
+                    "name": "count of tags",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "/runs/0"
+                    ],
+                    "name": "field named by $params.k",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/run/from"
+                ],
+                "message": "$params.k is missing",
+                "name": "count of tags equals field named by $params.k"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/runs/0/tags/0"
+                ],
+                "name": "count of tags",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/runs/0"
+                ],
+                "name": "field named by $params.k",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/runs/0/tags/0"
+                ],
+                "name": "tags[]",
+                "outcome": "usable",
+                "value": [
+                  "x"
+                ]
+              }
+            ],
+            "message": "$params.k is missing",
+            "passed": false,
+            "requirement": "rrun",
+            "subject": {
+              "id": "a",
+              "type": "run"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "$applies",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of tags",
+                    "value": 0
+                  },
+                  {
+                    "locations": [
+                      "/runs/1"
+                    ],
+                    "name": "field named by $params.k",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/run/from"
+                ],
+                "message": "$params.k is missing",
+                "name": "count of tags equals field named by $params.k"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of tags",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "/runs/1"
+                ],
+                "name": "field named by $params.k",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "tags[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.k is missing",
+            "passed": false,
+            "requirement": "rrun",
+            "subject": {
+              "id": "b",
+              "type": "run"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "$applies",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/runs/0/tags/0"
+                    ],
+                    "name": "count of tags",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "/runs/0"
+                    ],
+                    "name": "field named by $params.k",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/two/from#2"
+                ],
+                "message": "$params.k is missing",
+                "name": "count of tags equals field named by $params.k"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/runs/0/tags/0"
+                ],
+                "name": "count of tags",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/runs/0"
+                ],
+                "name": "field named by $params.k",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/runs/0/id"
+                ],
+                "name": "id",
+                "outcome": "usable",
+                "value": "a"
+              },
+              {
+                "locations": [
+                  "/runs/0/tags/0"
+                ],
+                "name": "tags[]",
+                "outcome": "usable",
+                "value": [
+                  "x"
+                ]
+              }
+            ],
+            "message": "$params.k is missing",
+            "passed": false,
+            "requirement": "rtwo",
+            "subject": {
+              "id": "a",
+              "type": "two"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "$applies",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/runs/1/id"
+                    ],
+                    "name": "id",
+                    "outcome": "usable",
+                    "value": "b"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/two/from#1"
+                ],
+                "message": "id is \"b\"",
+                "name": "id is \"a\""
+              },
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of tags",
+                    "value": 0
+                  },
+                  {
+                    "locations": [
+                      "/runs/1"
+                    ],
+                    "name": "field named by $params.k",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/two/from#2"
+                ],
+                "message": "$params.k is missing",
+                "name": "count of tags equals field named by $params.k"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of tags",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "/runs/1"
+                ],
+                "name": "field named by $params.k",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/runs/1/id"
+                ],
+                "name": "id",
+                "outcome": "usable",
+                "value": "b"
+              },
+              {
+                "locations": [],
+                "name": "tags[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "id is \"b\"; $params.k is missing",
+            "passed": false,
+            "requirement": "rtwo",
+            "subject": {
+              "id": "b",
+              "type": "two"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the right of the whose of an every or a some reads the item's field the param names, like its twin w named by",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "pr",
+          "checks": {
+            "every": "every n of check_runs whose conclusion equals field named by $params.f is 2",
+            "some": "some n of check_runs whose conclusion equals field named by $params.f is 2"
+          }
+        }
+      }
+    },
+    "params": {
+      "f": "status"
+    },
+    "cases": [
+      {
+        "description": "passes when the item kept because its conclusion equals its own status has the value",
+        "rules": [
+          "sentence.path.field",
+          "sentence.whose.item",
+          "walk.lists",
+          "walk.items",
+          "walk.inputs",
+          "walk.failed_items",
+          "sentence.every.walk",
+          "sentence.whose.every",
+          "walk.every",
+          "sentence.path.dynamic",
+          "sentence.resolve.clause"
+        ],
+        "input": {
+          "prs": [
+            {
+              "id": "p1",
+              "check_runs": [
+                {
+                  "conclusion": "success",
+                  "status": "success",
+                  "n": 2
+                },
+                {
+                  "conclusion": "success",
+                  "status": "failure",
+                  "n": 5
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "every",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/check_runs/0",
+                  "/prs/0/check_runs/1"
+                ],
+                "name": "check_runs[]",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "n": 2,
+                    "status": "success"
+                  },
+                  {
+                    "conclusion": "success",
+                    "n": 5,
+                    "status": "failure"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/0/check_runs/0/n"
+                ],
+                "name": "n of check_runs whose conclusion equals field named by $params.f",
+                "value": [
+                  2
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "some",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/check_runs/0",
+                  "/prs/0/check_runs/1"
+                ],
+                "name": "check_runs[]",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "n": 2,
+                    "status": "success"
+                  },
+                  {
+                    "conclusion": "success",
+                    "n": 5,
+                    "status": "failure"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/0/check_runs/0/n"
+                ],
+                "name": "n of check_runs whose conclusion equals field named by $params.f",
+                "value": [
+                  2
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value when the kept items don't have the value, and lists only them",
+        "rules": [
+          "sentence.path.field",
+          "sentence.whose.item",
+          "walk.lists",
+          "walk.items",
+          "walk.inputs",
+          "walk.failed_items",
+          "sentence.every.walk",
+          "sentence.whose.every",
+          "walk.every",
+          "sentence.path.dynamic",
+          "sentence.resolve.clause"
+        ],
+        "input": {
+          "prs": [
+            {
+              "id": "p1",
+              "check_runs": [
+                {
+                  "conclusion": "success",
+                  "status": "success",
+                  "n": 5
+                },
+                {
+                  "conclusion": "failure",
+                  "status": "failure",
+                  "n": 7
+                },
+                {
+                  "conclusion": "success",
+                  "status": "failure",
+                  "n": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "every",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/prs/0/check_runs/0/n"
+                        ],
+                        "name": "check_runs[0].n",
+                        "outcome": "usable",
+                        "value": 5
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/prs/0/check_runs/0"
+                    ],
+                    "message": "n is 5",
+                    "name": "item 1 of check_runs",
+                    "value": {
+                      "conclusion": "success",
+                      "n": 5,
+                      "status": "success"
+                    }
+                  },
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/prs/0/check_runs/1/n"
+                        ],
+                        "name": "check_runs[1].n",
+                        "outcome": "usable",
+                        "value": 7
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/prs/0/check_runs/1"
+                    ],
+                    "message": "n is 7",
+                    "name": "item 2 of check_runs",
+                    "value": {
+                      "conclusion": "failure",
+                      "n": 7,
+                      "status": "failure"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/f"
+                    ],
+                    "name": "$params.f",
+                    "outcome": "usable",
+                    "value": "status"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/every"
+                ],
+                "message": "",
+                "name": "every n of check_runs whose conclusion equals field named by $params.f is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/check_runs/0",
+                  "/prs/0/check_runs/1",
+                  "/prs/0/check_runs/2"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "n": 5,
+                    "status": "success"
+                  },
+                  {
+                    "conclusion": "failure",
+                    "n": 7,
+                    "status": "failure"
+                  },
+                  {
+                    "conclusion": "success",
+                    "n": 2,
+                    "status": "failure"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/0/check_runs/0/n",
+                  "/prs/0/check_runs/1/n"
+                ],
+                "name": "n of check_runs whose conclusion equals field named by $params.f",
+                "outcome": "usable",
+                "value": [
+                  5,
+                  7
+                ]
+              }
+            ],
+            "message": "item 1 of check_runs: n is 5; item 2 of check_runs: n is 7",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "some",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/prs/0/check_runs/0/n"
+                        ],
+                        "name": "check_runs[0].n",
+                        "outcome": "usable",
+                        "value": 5
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/prs/0/check_runs/0"
+                    ],
+                    "message": "n is 5",
+                    "name": "item 1 of check_runs",
+                    "value": {
+                      "conclusion": "success",
+                      "n": 5,
+                      "status": "success"
+                    }
+                  },
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/prs/0/check_runs/1/n"
+                        ],
+                        "name": "check_runs[1].n",
+                        "outcome": "usable",
+                        "value": 7
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/prs/0/check_runs/1"
+                    ],
+                    "message": "n is 7",
+                    "name": "item 2 of check_runs",
+                    "value": {
+                      "conclusion": "failure",
+                      "n": 7,
+                      "status": "failure"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/f"
+                    ],
+                    "name": "$params.f",
+                    "outcome": "usable",
+                    "value": "status"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/some"
+                ],
+                "message": "",
+                "name": "some n of check_runs whose conclusion equals field named by $params.f is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/check_runs/0",
+                  "/prs/0/check_runs/1",
+                  "/prs/0/check_runs/2"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "n": 5,
+                    "status": "success"
+                  },
+                  {
+                    "conclusion": "failure",
+                    "n": 7,
+                    "status": "failure"
+                  },
+                  {
+                    "conclusion": "success",
+                    "n": 2,
+                    "status": "failure"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/0/check_runs/0/n",
+                  "/prs/0/check_runs/1/n"
+                ],
+                "name": "n of check_runs whose conclusion equals field named by $params.f",
+                "outcome": "usable",
+                "value": [
+                  5,
+                  7
+                ]
+              }
+            ],
+            "message": "item 1 of check_runs: n is 5; item 2 of check_runs: n is 7",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when an item has no field the param names, because whose can't decide it",
+        "rules": [
+          "sentence.path.field",
+          "sentence.whose.item",
+          "walk.lists",
+          "walk.items",
+          "walk.inputs",
+          "walk.failed_items",
+          "sentence.every.walk",
+          "sentence.whose.every",
+          "walk.every",
+          "sentence.path.dynamic",
+          "sentence.resolve.clause",
+          "sentence.whose.undecided",
+          "path.absent"
+        ],
+        "input": {
+          "prs": [
+            {
+              "id": "p1",
+              "check_runs": [
+                {
+                  "conclusion": "success",
+                  "n": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "every",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/prs/0/check_runs/0"
+                        ],
+                        "name": "check_runs[0] named by $params.f",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/prs/0/check_runs/0"
+                    ],
+                    "message": "field named by $params.f is missing",
+                    "name": "item 1 of check_runs",
+                    "value": {
+                      "conclusion": "success",
+                      "n": 2
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/f"
+                    ],
+                    "name": "$params.f",
+                    "outcome": "usable",
+                    "value": "status"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/every"
+                ],
+                "message": "",
+                "name": "every n of check_runs whose conclusion equals field named by $params.f is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/check_runs/0"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "n": 2
+                  }
+                ]
+              },
+              {
+                "locations": [],
+                "name": "n of check_runs whose conclusion equals field named by $params.f",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 1 of check_runs: field named by $params.f is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "some",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/prs/0/check_runs/0"
+                        ],
+                        "name": "check_runs[0] named by $params.f",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/prs/0/check_runs/0"
+                    ],
+                    "message": "field named by $params.f is missing",
+                    "name": "item 1 of check_runs",
+                    "value": {
+                      "conclusion": "success",
+                      "n": 2
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/f"
+                    ],
+                    "name": "$params.f",
+                    "outcome": "usable",
+                    "value": "status"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/some"
+                ],
+                "message": "",
+                "name": "some n of check_runs whose conclusion equals field named by $params.f is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/check_runs/0"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "n": 2
+                  }
+                ]
+              },
+              {
+                "locations": [],
+                "name": "n of check_runs whose conclusion equals field named by $params.f",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "item 1 of check_runs: field named by $params.f is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the right of the whose of an every or a some with a key from the params that isn't text fails as unusable, like its twin w named by",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "pr",
+          "checks": {
+            "every": "every n of check_runs whose conclusion equals field named by $params.f is 2",
+            "some": "some n of check_runs whose conclusion equals field named by $params.f is 2"
+          }
+        }
+      }
+    },
+    "params": {
+      "f": 3
+    },
+    "cases": [
+      {
+        "description": "fails as unusable and names the param",
+        "rules": [
+          "sentence.path.field",
+          "sentence.whose.item",
+          "walk.lists",
+          "walk.items",
+          "walk.inputs",
+          "walk.failed_items",
+          "sentence.every.walk",
+          "sentence.whose.every",
+          "walk.every",
+          "sentence.path.dynamic",
+          "sentence.resolve.clause",
+          "walk.flaws.key"
+        ],
+        "input": {
+          "prs": [
+            {
+              "id": "p1",
+              "check_runs": [
+                {
+                  "conclusion": "success",
+                  "status": "success",
+                  "n": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "every",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/f"
+                    ],
+                    "name": "$params.f",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/every"
+                ],
+                "message": "$params.f is 3, which isn't text",
+                "name": "every n of check_runs whose conclusion equals field named by $params.f is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/check_runs/0"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "n": 2,
+                    "status": "success"
+                  }
+                ]
+              },
+              {
+                "locations": [],
+                "name": "n of check_runs whose conclusion equals field named by $params.f",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.f is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "some",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "$params:/f"
+                    ],
+                    "name": "$params.f",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/some"
+                ],
+                "message": "$params.f is 3, which isn't text",
+                "name": "some n of check_runs whose conclusion equals field named by $params.f is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/check_runs/0"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "n": 2,
+                    "status": "success"
+                  }
+                ]
+              },
+              {
+                "locations": [],
+                "name": "n of check_runs whose conclusion equals field named by $params.f",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.f is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the right of the whose of a sum of reads the item's field the param names, like its twin w named by",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "pr",
+          "checks": {
+            "sum": "sum of n of check_runs whose conclusion equals field named by $params.f is 2"
+          }
+        }
+      }
+    },
+    "params": {
+      "f": "status"
+    },
+    "cases": [
+      {
+        "description": "adds up the item kept because its conclusion equals its own status, and passes",
+        "rules": [
+          "sentence.path.field",
+          "tally.whose",
+          "tally.sum",
+          "tally.inputs",
+          "sentence.resolve.clause",
+          "sentence.path.dynamic"
+        ],
+        "input": {
+          "prs": [
+            {
+              "id": "p1",
+              "check_runs": [
+                {
+                  "conclusion": "success",
+                  "status": "success",
+                  "n": 2
+                },
+                {
+                  "conclusion": "success",
+                  "status": "failure",
+                  "n": 5
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "sum",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/check_runs/0/n"
+                ],
+                "name": "sum of n of check_runs whose conclusion equals field named by $params.f",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/prs/0/check_runs/0/n"
+                ],
+                "name": "n of check_runs whose conclusion equals field named by $params.f",
+                "value": [
+                  2
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/0/check_runs/0",
+                  "/prs/0/check_runs/1"
+                ],
+                "name": "check_runs[]",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "n": 2,
+                    "status": "success"
+                  },
+                  {
+                    "conclusion": "success",
+                    "n": 5,
+                    "status": "failure"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          }
+        ]
+      },
+      {
+        "description": "adds up the two kept items, and fails as value",
+        "rules": [
+          "sentence.path.field",
+          "tally.whose",
+          "tally.sum",
+          "tally.inputs",
+          "sentence.resolve.clause",
+          "sentence.path.dynamic"
+        ],
+        "input": {
+          "prs": [
+            {
+              "id": "p1",
+              "check_runs": [
+                {
+                  "conclusion": "success",
+                  "status": "success",
+                  "n": 5
+                },
+                {
+                  "conclusion": "failure",
+                  "status": "failure",
+                  "n": 7
+                },
+                {
+                  "conclusion": "success",
+                  "status": "failure",
+                  "n": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "sum",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/check_runs/0/n",
+                      "/prs/0/check_runs/1/n"
+                    ],
+                    "name": "sum of n of check_runs whose conclusion equals field named by $params.f",
+                    "value": 12
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum"
+                ],
+                "message": "sum of n of check_runs whose conclusion equals field named by $params.f is 12",
+                "name": "sum of n of check_runs whose conclusion equals field named by $params.f is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/check_runs/0/n",
+                  "/prs/0/check_runs/1/n"
+                ],
+                "name": "sum of n of check_runs whose conclusion equals field named by $params.f",
+                "value": 12
+              },
+              {
+                "locations": [
+                  "/prs/0/check_runs/0/n",
+                  "/prs/0/check_runs/1/n"
+                ],
+                "name": "n of check_runs whose conclusion equals field named by $params.f",
+                "outcome": "usable",
+                "value": [
+                  5,
+                  7
+                ]
+              },
+              {
+                "locations": [
+                  "/prs/0/check_runs/0",
+                  "/prs/0/check_runs/1",
+                  "/prs/0/check_runs/2"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "n": 5,
+                    "status": "success"
+                  },
+                  {
+                    "conclusion": "failure",
+                    "n": 7,
+                    "status": "failure"
+                  },
+                  {
+                    "conclusion": "success",
+                    "n": 2,
+                    "status": "failure"
+                  }
+                ]
+              }
+            ],
+            "message": "sum of n of check_runs whose conclusion equals field named by $params.f is 12",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when an item has no field the param names, and says the item",
+        "rules": [
+          "sentence.path.field",
+          "tally.whose",
+          "tally.sum",
+          "tally.inputs",
+          "sentence.resolve.clause",
+          "sentence.path.dynamic",
+          "sentence.whose.undecided",
+          "message.items.tally"
+        ],
+        "input": {
+          "prs": [
+            {
+              "id": "p1",
+              "check_runs": [
+                {
+                  "conclusion": "success",
+                  "n": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "sum",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/prs/0/check_runs/0"
+                        ],
+                        "name": "check_runs[0] named by $params.f",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/prs/0/check_runs/0"
+                    ],
+                    "message": "field named by $params.f is missing",
+                    "name": "item 1 of check_runs",
+                    "value": {
+                      "conclusion": "success",
+                      "n": 2
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "sum of n of check_runs whose conclusion equals field named by $params.f",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum"
+                ],
+                "message": "",
+                "name": "sum of n of check_runs whose conclusion equals field named by $params.f is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "sum of n of check_runs whose conclusion equals field named by $params.f",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "n of check_runs whose conclusion equals field named by $params.f",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/prs/0/check_runs/0"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "n": 2
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of check_runs: field named by $params.f is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the right of the whose of a sum of with a key from the params that isn't text fails as unusable and names the param, like its twin w named by",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "pr",
+          "checks": {
+            "sum": "sum of n of check_runs whose conclusion equals field named by $params.f is 2"
+          }
+        }
+      }
+    },
+    "params": {
+      "f": 3
+    },
+    "cases": [
+      {
+        "description": "fails as unusable and says the param isn't text",
+        "rules": [
+          "sentence.path.field",
+          "tally.whose",
+          "tally.sum",
+          "tally.inputs",
+          "sentence.resolve.clause",
+          "sentence.path.dynamic",
+          "walk.flaws.key"
+        ],
+        "input": {
+          "prs": [
+            {
+              "id": "p1",
+              "check_runs": [
+                {
+                  "conclusion": "success",
+                  "status": "success",
+                  "n": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "sum",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "sum of n of check_runs whose conclusion equals field named by $params.f",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/f"
+                    ],
+                    "name": "$params.f",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum"
+                ],
+                "message": "$params.f is 3, which isn't text",
+                "name": "sum of n of check_runs whose conclusion equals field named by $params.f is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "sum of n of check_runs whose conclusion equals field named by $params.f",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "n of check_runs whose conclusion equals field named by $params.f",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [
+                  "/prs/0/check_runs/0"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "n": 2,
+                    "status": "success"
+                  }
+                ]
+              }
+            ],
+            "message": "$params.f is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the right of the whose of a for item reads the item's field the param names, like its twin w named by",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "pr",
+          "checks": {
+            "e": {
+              "for": "every check_runs whose conclusion equals field named by $params.f as c",
+              "assert": "c.n is 2"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "f": "status"
+    },
+    "cases": [
+      {
+        "description": "checks only the item kept because its conclusion equals its own status, and passes",
+        "rules": [
+          "sentence.path.field",
+          "for.walk",
+          "for.try",
+          "for.pass",
+          "for.inputs",
+          "for.failed_items",
+          "sentence.whose.item",
+          "sentence.for.line",
+          "sentence.path.dynamic",
+          "sentence.resolve.clause"
+        ],
+        "input": {
+          "prs": [
+            {
+              "id": "p1",
+              "check_runs": [
+                {
+                  "conclusion": "success",
+                  "status": "success",
+                  "n": 2
+                },
+                {
+                  "conclusion": "success",
+                  "status": "failure",
+                  "n": 5
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "e",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/check_runs/0",
+                  "/prs/0/check_runs/1"
+                ],
+                "name": "check_runs[]",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "n": 2,
+                    "status": "success"
+                  },
+                  {
+                    "conclusion": "success",
+                    "n": 5,
+                    "status": "failure"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value when kept items fail, and lists them with their position in the whole list",
+        "rules": [
+          "sentence.path.field",
+          "for.walk",
+          "for.try",
+          "for.pass",
+          "for.inputs",
+          "for.failed_items",
+          "sentence.whose.item",
+          "sentence.for.line",
+          "sentence.path.dynamic",
+          "sentence.resolve.clause"
+        ],
+        "input": {
+          "prs": [
+            {
+              "id": "p1",
+              "check_runs": [
+                {
+                  "conclusion": "success",
+                  "status": "success",
+                  "n": 5
+                },
+                {
+                  "conclusion": "failure",
+                  "status": "failure",
+                  "n": 7
+                },
+                {
+                  "conclusion": "success",
+                  "status": "failure",
+                  "n": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "e",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/prs/0/check_runs/0/n"
+                        ],
+                        "name": "c.n",
+                        "outcome": "usable",
+                        "value": 5
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/prs/0/check_runs/0"
+                    ],
+                    "message": "c.n is 5",
+                    "name": "item 1 of check_runs",
+                    "value": {
+                      "conclusion": "success",
+                      "n": 5,
+                      "status": "success"
+                    }
+                  },
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/prs/0/check_runs/1/n"
+                        ],
+                        "name": "c.n",
+                        "outcome": "usable",
+                        "value": 7
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/prs/0/check_runs/1"
+                    ],
+                    "message": "c.n is 7",
+                    "name": "item 2 of check_runs",
+                    "value": {
+                      "conclusion": "failure",
+                      "n": 7,
+                      "status": "failure"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/e/assert"
+                ],
+                "message": "",
+                "name": "c.n is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/check_runs/0",
+                  "/prs/0/check_runs/1",
+                  "/prs/0/check_runs/2"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "n": 5,
+                    "status": "success"
+                  },
+                  {
+                    "conclusion": "failure",
+                    "n": 7,
+                    "status": "failure"
+                  },
+                  {
+                    "conclusion": "success",
+                    "n": 2,
+                    "status": "failure"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of check_runs: c.n is 5; item 2 of check_runs: c.n is 7",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          }
+        ]
+      },
+      {
+        "description": "an item without the field the param names is undecided: every fails as absent, listing it",
+        "rules": [
+          "sentence.path.field",
+          "for.walk",
+          "for.try",
+          "for.pass",
+          "for.inputs",
+          "for.failed_items",
+          "sentence.whose.item",
+          "sentence.for.line",
+          "sentence.path.dynamic",
+          "sentence.resolve.clause",
+          "sentence.whose.undecided",
+          "sentence.for.fail"
+        ],
+        "input": {
+          "prs": [
+            {
+              "id": "p1",
+              "check_runs": [
+                {
+                  "conclusion": "success",
+                  "n": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "e",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/check_runs/0"
+                    ],
+                    "name": "check_runs[0] named by $params.f",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/prs/0/check_runs/0"
+                ],
+                "message": "field named by $params.f is missing",
+                "name": "item 1 of check_runs",
+                "value": {
+                  "conclusion": "success",
+                  "n": 2
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/check_runs/0"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "n": 2
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of check_runs: field named by $params.f is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the right of the whose of a for item with a key from the params that isn't text fails as unusable before any item, like its twin w named by",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "pr",
+          "checks": {
+            "e": {
+              "for": "every check_runs whose conclusion equals field named by $params.f as c",
+              "assert": "c.n is 2"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "f": 3
+    },
+    "cases": [
+      {
+        "description": "fails as unusable and names the param",
+        "rules": [
+          "sentence.path.field",
+          "for.walk",
+          "for.try",
+          "for.pass",
+          "for.inputs",
+          "for.failed_items",
+          "sentence.whose.item",
+          "sentence.for.line",
+          "sentence.path.dynamic",
+          "sentence.resolve.clause",
+          "for.named_by"
+        ],
+        "input": {
+          "prs": [
+            {
+              "id": "p1",
+              "check_runs": [
+                {
+                  "conclusion": "success",
+                  "status": "success",
+                  "n": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "e",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/check_runs/0"
+                ],
+                "name": "check_runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "conclusion": "success",
+                    "n": 2,
+                    "status": "success"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/f"
+                ],
+                "name": "$params.f",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "$params.f is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the right of the whose of a from line reads each candidate's field the param names, like its twin w named by",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pr": {
+          "from": "prs whose conclusion equals field named by $params.f",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "pr",
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "params": {
+      "f": "status"
+    },
+    "cases": [
+      {
+        "description": "keeps a pr whose conclusion equals its own status and leaves out one whose doesn't, saying both values",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.dynamic",
+          "sentence.resolve.clause",
+          "path.ref_step",
+          "name.ref_step",
+          "applies.inputs"
+        ],
+        "input": {
+          "prs": [
+            {
+              "conclusion": "success",
+              "status": "success",
+              "n": 2,
+              "id": "p1"
+            },
+            {
+              "conclusion": "success",
+              "status": "failure",
+              "n": 5,
+              "id": "p2"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$applies",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/conclusion"
+                ],
+                "name": "conclusion",
+                "value": "success"
+              },
+              {
+                "locations": [
+                  "/prs/0/status"
+                ],
+                "name": "field named by $params.f",
+                "value": "success"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "$applies",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/1/conclusion"
+                    ],
+                    "name": "conclusion",
+                    "outcome": "usable",
+                    "value": "success"
+                  },
+                  {
+                    "locations": [
+                      "/prs/1/status"
+                    ],
+                    "name": "field named by $params.f",
+                    "outcome": "usable",
+                    "value": "failure"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/pr/from"
+                ],
+                "message": "conclusion is \"success\", and field named by $params.f is \"failure\"",
+                "name": "conclusion equals field named by $params.f"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/1/conclusion"
+                ],
+                "name": "conclusion",
+                "outcome": "usable",
+                "value": "success"
+              },
+              {
+                "locations": [
+                  "/prs/1/status"
+                ],
+                "name": "field named by $params.f",
+                "outcome": "usable",
+                "value": "failure"
+              }
+            ],
+            "message": "conclusion is \"success\", and field named by $params.f is \"failure\"",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p2",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/id"
+                ],
+                "name": "id",
+                "value": "p1"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          }
+        ]
+      },
+      {
+        "description": "can't tell whether a pr without the field the param names is in scope, so it fails as absent",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.dynamic",
+          "sentence.resolve.clause",
+          "path.ref_step",
+          "name.ref_step",
+          "applies.inputs",
+          "scope.unreadable"
+        ],
+        "input": {
+          "prs": [
+            {
+              "conclusion": "success",
+              "n": 2,
+              "id": "p1"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "$applies",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/conclusion"
+                    ],
+                    "name": "conclusion",
+                    "outcome": "usable",
+                    "value": "success"
+                  },
+                  {
+                    "locations": [
+                      "/prs/0"
+                    ],
+                    "name": "field named by $params.f",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/pr/from"
+                ],
+                "message": "field named by $params.f is missing",
+                "name": "conclusion equals field named by $params.f"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/conclusion"
+                ],
+                "name": "conclusion",
+                "outcome": "usable",
+                "value": "success"
+              },
+              {
+                "locations": [
+                  "/prs/0"
+                ],
+                "name": "field named by $params.f",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "field named by $params.f is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the right of the whose of a from line with a key from the params that isn't text fails each candidate as unusable, like its twin w named by",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pr": {
+          "from": "prs whose conclusion equals field named by $params.f",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "pr",
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "params": {
+      "f": 3
+    },
+    "cases": [
+      {
+        "description": "fails the candidate as unusable and names the param",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.dynamic",
+          "sentence.resolve.clause",
+          "path.ref_step",
+          "name.ref_step",
+          "applies.inputs",
+          "scope.unreadable",
+          "walk.flaws.key"
+        ],
+        "input": {
+          "prs": [
+            {
+              "conclusion": "success",
+              "status": "success",
+              "n": 2,
+              "id": "p1"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "$applies",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/conclusion"
+                    ],
+                    "name": "conclusion",
+                    "outcome": "usable",
+                    "value": "success"
+                  },
+                  {
+                    "locations": [
+                      "/prs/0"
+                    ],
+                    "name": "field named by $params.f",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/pr/from"
+                ],
+                "message": "$params.f is 3, which isn't text",
+                "name": "conclusion equals field named by $params.f"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/conclusion"
+                ],
+                "name": "conclusion",
+                "outcome": "usable",
+                "value": "success"
+              },
+              {
+                "locations": [
+                  "/prs/0"
+                ],
+                "name": "field named by $params.f",
+                "outcome": "unusable",
+                "value": null
+              }
+            ],
+            "message": "$params.f is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "p1",
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by after that is written wrong for now, in a count of, an every, a some, a for item, a sentence under a for line and a from line",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        },
+        "q": {
+          "from": "prs that is field named by $params.f",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "pr",
+          "checks": {
+            "count": "count of check_runs that is field named by $params.f is 0",
+            "every": "every check_runs that is field named by $params.f exists",
+            "some": "some check_runs that is at least field named by $params.f exists",
+            "item": {
+              "for": "every check_runs that is field named by $params.f as c",
+              "assert": "c exists"
+            },
+            "under": {
+              "for": "every check_runs as c",
+              "assert": "count of c.tags that is field named by $params.f is 0"
+            }
+          }
+        },
+        "s": {
+          "subject": "q",
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "params": {
+      "f": "status"
+    },
+    "cases": [
+      {
+        "description": "each check and the from line say the form isn't supported yet",
+        "rules": [
+          "sentence.path.field",
+          "written_wrong.row"
+        ],
+        "input": {
+          "prs": [
+            {
+              "id": "p1",
+              "status": "x",
+              "check_runs": [
+                {
+                  "status": "x",
+                  "k": "a",
+                  "tags": []
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 5
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.count",
+                "value": [
+                  "\"field named by\" isn't supported yet here"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.every",
+                "value": [
+                  "\"field named by\" isn't supported yet here"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.item",
+                "value": [
+                  "for: \"field named by\" isn't supported yet here"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.some",
+                "value": [
+                  "\"field named by\" isn't supported yet here"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.under",
+                "value": [
+                  "\"field named by\" isn't supported yet here"
+                ]
+              }
+            ],
+            "message": "checks.count: \"field named by\" isn't supported yet here; checks.every: \"field named by\" isn't supported yet here; checks.item: for: \"field named by\" isn't supported yet here; checks.some: \"field named by\" isn't supported yet here; checks.under: \"field named by\" isn't supported yet here",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.q.from",
+                "value": [
+                  "\"field named by\" isn't supported yet here"
+                ]
+              }
+            ],
+            "message": "subjects.q.from: \"field named by\" isn't supported yet here",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "q"
             }
           }
         ]

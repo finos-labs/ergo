@@ -15767,6 +15767,55 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "every es whose zz is field named by x, if any, exists",
+        "every es whose zz equals field named by x, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "count of es whose zz is field named by x.k is 0",
+        "count of es whose zz equals field named by x.k is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of es whose zz is field named by x is 0",
+        "count of es whose zz equals field named by x is 0",
+        &[],
+        &[],
+    ),
+    (
+        "count of check_runs whose conclusion equals field named by $params.f is 1",
+        "count of check_runs whose conclusion equals field named by $params.f is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of runs whose v equals field named by x.k is 1",
+        "count of runs whose v equals field named by x.k is 1",
+        &[],
+        &[],
+    ),
+    ("c.n is 2", "c.n is 2", &[], &[]),
+    (
+        "every n of check_runs whose conclusion equals field named by $params.f is 2",
+        "every n of check_runs whose conclusion equals field named by $params.f is 2",
+        &[],
+        &[],
+    ),
+    (
+        "some n of check_runs whose conclusion equals field named by $params.f is 2",
+        "some n of check_runs whose conclusion equals field named by $params.f is 2",
+        &[],
+        &[],
+    ),
+    (
+        "sum of n of check_runs whose conclusion equals field named by $params.f is 2",
+        "sum of n of check_runs whose conclusion equals field named by $params.f is 2",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -16973,26 +17022,6 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
 ];
 
 pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
-    (
-        "every es whose zz is field named by x, if any, exists",
-        &["\"field named by\" isn't supported yet here"],
-    ),
-    (
-        "count of es whose zz is field named by x.k is 0",
-        &["\"field named by\" isn't supported yet here"],
-    ),
-    (
-        "count of es whose zz is field named by x is 0",
-        &["\"field named by\" isn't supported yet here"],
-    ),
-    (
-        "count of check_runs whose conclusion equals field named by $params.f is 1",
-        &["\"field named by\" isn't supported yet here"],
-    ),
-    (
-        "count of runs whose v equals field named by x.k is 1",
-        &["\"field named by\" isn't supported yet here"],
-    ),
     ("x matches \"\\\\C\"", &["invalid pattern \"\\\\C\""]),
     (
         "x matches \"\\\\p{Emoji}\"",
@@ -18689,6 +18718,22 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "field named by $params.f plus 1 is 2",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "count of c.tags that is field named by $params.f is 0",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "count of check_runs that is field named by $params.f is 0",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "every check_runs that is field named by $params.f exists",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "some check_runs that is at least field named by $params.f exists",
         &["\"field named by\" isn't supported yet here"],
     ),
 ];
@@ -21961,6 +22006,19 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "every xs as x, every es whose zz is field named by x, if any, as e",
+        "every xs as x, every es whose zz equals field named by x, if any, as e",
+        &[],
+        &[],
+    ),
+    ("every check_runs as c", "every check_runs as c", &[], &[]),
+    (
+        "every check_runs whose conclusion equals field named by $params.f as c",
+        "every check_runs whose conclusion equals field named by $params.f as c",
+        &[],
+        &[],
+    ),
 ];
 
 pub const FOR_ERRORS: &[(&str, &[&str])] = &[
@@ -22454,10 +22512,6 @@ pub const FOR_ERRORS: &[(&str, &[&str])] = &[
 
 pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
-        "every xs as x, every es whose zz is field named by x, if any, as e",
-        &["\"field named by\" isn't supported yet here"],
-    ),
-    (
         "every distinct member of xs as m",
         &["\"distinct\" can't go with \"every member of\""],
     ),
@@ -22736,6 +22790,10 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     ),
     (
         "first of xs sorted by field named by $params.f as y",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "every check_runs that is field named by $params.f as c",
         &["\"field named by\" isn't supported yet here"],
     ),
 ];

@@ -150,7 +150,7 @@ _p_item_alias_lookups(check) := {`for: "field named by" isn't supported yet here
 	some i, item in items
 	walk(item, [at, node])
 	_p_alias_lookup(node, {e.as | some j, e in items; j < i})
-	not _s_whose_left({}, array.concat(["items", i], at))
+	not _s_whose_either_side({"items": items}, array.concat(["items", i], at))
 }
 
 _p_alias_lookups_on([line], aliases) := _p_alias_lookup_problems(line, aliases)
@@ -164,7 +164,7 @@ _p_alias_lookup_problems(line, aliases) := {`"field named by" isn't supported ye
 	parsed := _sentence(line)
 	walk(parsed, [at, node])
 	_p_alias_lookup(node, aliases)
-	not _s_whose_left(parsed, at)
+	not _s_whose_either_side(parsed, at)
 }
 
 _p_alias_lookup(node, aliases) if {
@@ -331,9 +331,10 @@ _s_assert_problem(a) := {"invalid assert"} if {
 	not is_array(a)
 }
 
-_s_check(lines, wording, problems, parts) := object.union(wording, object.union(model, {"expression": _s_check_text({"assertions": marked})})) if {
+_s_check(lines, wording, problems, parts) := _s_check_read(lines, [_s_line_read(line) | some line in lines], wording, problems, parts)
+
+_s_check_read(lines, parsed, wording, problems, parts) := object.union(wording, object.union(model, {"expression": _s_check_text({"assertions": marked})})) if {
 	count(problems) == 0
-	parsed := [_sentence(line) | some line in lines]
 	every p in parsed {
 		"assertions" in object.keys(p)
 	}
@@ -342,7 +343,11 @@ _s_check(lines, wording, problems, parts) := object.union(wording, object.union(
 	marked := [_s_aliased(a, _s_names(set(), parts)) | some a in assertions]
 	count(_s_self_problems(marked)) == 0
 	model := _s_model_of(marked)
-} else := object.union(wording, {"expression": concat(" and ", [_s_written_text(line) | some line in lines]), "$sentence": sort(_s_or_unrunnable(((problems | _s_lines_problems(lines)) | _s_lines_self(lines, _s_names(set(), parts)))))})
+} else := object.union(wording, {"expression": concat(" and ", [_s_written_text(line) | some line in lines]), "$sentence": sort(_s_or_unrunnable(((problems | _s_read_problems(parsed)) | _s_lines_self(lines, _s_names(set(), parts)))))})
+
+_s_line_read(line) := _sentence(line) if is_string(line)
+
+else := {}
 
 _s_check_mixed(lines, wording, problems, parts) := m if {
 	m := _s_check(lines, wording, problems, parts)
@@ -417,11 +422,13 @@ _s_mixed_for(lines, ftext, parts) := _s_mixed_lines(lines, _s_names({item.as | s
 	"items" in object.keys(fl)
 } else := _s_mixed_lines(lines, _s_names(set(), parts))
 
-_s_lines_problems([line]) := _s_unread_problems(line)
+_s_lines_problems(lines) := _s_read_problems([_s_line_read(line) | some line in lines])
 
-_s_lines_problems(lines) := {concat("", ["line ", _literal_text(i + 1), ": ", p]) | some i, line in lines; some p in _s_unread_problems(line)} if count(lines) > 1
+_s_read_problems([parsed]) := _s_parsed_problems(parsed)
 
-_s_lines_problems([]) := set()
+_s_read_problems(read) := {concat("", ["line ", _literal_text(i + 1), ": ", p]) | some i, parsed in read; some p in _s_parsed_problems(parsed)} if count(read) > 1
+
+_s_read_problems([]) := set()
 
 _s_or_unrunnable(problems) := problems if count(problems) > 0
 
@@ -431,12 +438,7 @@ _s_written_text(text) := trim_space(text) if is_string(text)
 
 _s_written_text(text) := "<invalid assert>" if not is_string(text)
 
-_s_unread_problems(text) := set() if not is_string(text)
-
-_s_unread_problems(text) := {p | some p in object.get(parsed, "problems", [])} | _s_unsupported(parsed) if {
-	is_string(text)
-	parsed := _sentence(text)
-}
+_s_parsed_problems(parsed) := {p | some p in object.get(parsed, "problems", [])} | _s_unsupported(parsed)
 
 _s_unread(node, here) if {
 	_s_read(node, here)

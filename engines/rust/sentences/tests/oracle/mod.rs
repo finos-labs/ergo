@@ -2460,6 +2460,22 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "artifact named by artifact.k",
     ),
     ("every pr.tests", "every pr.tests"),
+    (
+        "prs whose conclusion equals field named by $params.f",
+        "prs whose conclusion equals field named by $params.f",
+    ),
+    (
+        "runs whose count of tags is field named by $params.k",
+        "runs whose count of tags equals field named by $params.k",
+    ),
+    (
+        "runs whose id is \"a\" and whose count of tags is field named by $params.k",
+        "runs whose id is \"a\" and whose count of tags equals field named by $params.k",
+    ),
+    (
+        "runs whose sum of ns is at least field named by $params.k",
+        "runs whose sum of ns is at least field named by $params.k",
+    ),
 ];
 
 pub const FROM_ERRORS: &[(&str, &[&str])] = &[
@@ -3628,6 +3644,10 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
             "named by $params.c named by each of $params.w named by $params.k[$params.b]: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
             "named by $params.k[$params.b]: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
         ],
+    ),
+    (
+        "prs that is field named by $params.f",
+        &["\"field named by\" isn't supported yet here"],
     ),
 ];
 

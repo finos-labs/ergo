@@ -231,7 +231,7 @@ _s_from_read_of(name, fl, subjects, chains) := object.union(
 	every_list := object.get(fl, "every", false) == true
 }
 
-_s_from_filter(name, c, names, keep, pc) := object.union(_rooted(_p_applied(_s_parent_named(t, _s_check([t], {}, _p_part_walk_problems([t], "", pc_named), keep_named), names), pc_named)), {"expression": _s_cond_body(_s_from_cond(c, names, keep_named))}) if {
+_s_from_filter(name, c, names, keep, pc) := object.union(_rooted(_p_applied(_s_parent_named(t, _s_check_read([t], [_s_condition_read(t)], {}, _p_part_walk_problems([t], "", pc_named), keep_named), names), pc_named)), {"expression": _s_cond_body(_s_from_cond(c, names, keep_named))}) if {
 	not _s_that(c)
 	keep_named := keep | {name}
 	pc_named := _s_whose_context(name, c, pc)
