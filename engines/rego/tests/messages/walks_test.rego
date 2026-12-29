@@ -315,6 +315,15 @@ test_a_count_says_the_root_a_key_from_the_item_is_read_in_once_and_then_what_eac
 	}
 }
 
+test_an_item_without_its_key_in_a_plus_beside_a_null_root_keeps_the_root_and_its_key_as_pieces if {
+	side := _keyed_count_side("count of xs whose v is $input.m named by key plus 1 is 0")
+	records := ergo._m_tally_items_at({"xs": [{"key": "a", "v": 1}, {"v": 1}]}, side) with data.ergo_document as {"m": null}
+	[[r[0], r[1], object.remove(r[2], ["item"])] | some x in records; r := x[2]] == [
+		["null", "item 1 of xs: $input.m is null", {}],
+		["absent", "item 2 of xs: $input.m is null; key is missing", {"ergo/lead": "item 2 of xs", "ergo/pieces": ["$input.m is null", "key is missing"]}],
+	]
+}
+
 test_a_count_says_the_root_a_key_from_the_item_is_read_in_once_and_then_the_items_without_their_own_value_with_a_phrase_that_takes_any_kind if {
 	every s in [
 		"count of xs whose v is not one of $input.m named by key is 0",
