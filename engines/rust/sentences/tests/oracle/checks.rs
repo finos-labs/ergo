@@ -22013,6 +22013,18 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "first of xs sorted by o named by pr.sk as y",
+        "first of xs sorted by o named by pr.sk as y",
+        &[],
+        &[],
+    ),
+    (
+        "every ws as w, last of w.xs sorted by o named by pr.sk alphabetically as y",
+        "every ws as w, last of w.xs sorted by o named by pr.sk alphabetically as y",
+        &[],
+        &[],
+    ),
 ];
 
 pub const FOR_ERRORS: &[(&str, &[&str])] = &[

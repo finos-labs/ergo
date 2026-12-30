@@ -135601,5 +135601,116 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a sort key read through the subject's name and a key is outside a relative clause, so the for line is written wrong",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "pr",
+          "checks": {
+            "c": {
+              "for": "first of xs sorted by o named by pr.sk as y",
+              "assert": "y.v is 1"
+            },
+            "d": {
+              "for": "every ws as w, last of w.xs sorted by o named by pr.sk alphabetically as y",
+              "assert": "y.v is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "is written wrong in both checks, though the subject's sk names a field that each item's o holds",
+        "rules": [
+          "sentence.path.subject.step",
+          "sentence.path.dynamic.first",
+          "sentence.for.line",
+          "written_wrong.row"
+        ],
+        "input": {
+          "prs": [
+            {
+              "id": "a",
+              "sk": "n",
+              "xs": [
+                {
+                  "v": 2,
+                  "o": {
+                    "n": 5
+                  }
+                },
+                {
+                  "v": 1,
+                  "o": {
+                    "n": 3
+                  }
+                }
+              ],
+              "ws": [
+                {
+                  "xs": [
+                    {
+                      "v": 1,
+                      "o": {
+                        "n": "b"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 2
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.c",
+                "value": [
+                  "for: named by pr: pr is the whole subject, so it can't name a key"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.d",
+                "value": [
+                  "for: named by pr: pr is the whole subject, so it can't name a key"
+                ]
+              }
+            ],
+            "message": "checks.c: for: named by pr: pr is the whole subject, so it can't name a key; checks.d: for: named by pr: pr is the whole subject, so it can't name a key",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

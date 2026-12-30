@@ -73,6 +73,7 @@ pub struct Scope {
     pending: BTreeSet<String>,
     subject: Option<String>,
     rooted: bool,
+    sort_key: bool,
 }
 
 fn not_a_position(number: &str) -> Vec<String> {
@@ -298,6 +299,7 @@ impl Scope {
             _ => false,
         };
         let mut scope = self.clone();
+        scope.sort_key = true;
         if named_like_subject {
             scope.subject = None;
         }
@@ -360,7 +362,7 @@ impl Scope {
         let rest = key_steps(key)?;
         let names = key_names(key);
         if self.subject.as_deref() == Some(name.as_str()) {
-            let in_clause = self.item && !self.rooted && !self.from_line;
+            let in_clause = self.item && !self.rooted && !self.from_line && !self.sort_key;
             if (in_clause || self.from_line) && names > 0 {
                 let whole = PartDef {
                     steps: Vec::new(),
