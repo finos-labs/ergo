@@ -1275,8 +1275,17 @@ test_a_sentence_of_field_named_by_an_alias_key_adds_no_entry_when_a_for_item_rea
 	}
 }
 
-test_the_row_lists_no_field_named_by_an_alias_key_when_no_item_is_read if {
-	_alias_field_inputs("field named by x.k is 1", {"xs": [], "a": 1}) == []
+test_the_row_lists_a_field_named_by_an_alias_key_that_no_item_reads_with_no_value if {
+	every assert in ["field named by x.k is 1", "count of field named by x.k is 1"] {
+		_alias_field_inputs(assert, {"xs": [], "a": 1}) == [{"name": "field named by x.k", "value": [], "locations": []}]
+	}
+	check := ergo._s_written_check({"for": "every xs as x, every x.ys as y", "assert": "field named by y.k is 1"})
+	subj := {"xs": [{"ys": []}]}
+	names := {"ergo/subject": subj, "$at": {"names": {}}}
+	ergo._for_alias_field_inputs(check, subj, names) == [{"name": "field named by y.k", "value": [], "locations": []}] with input as {"ergo/names": names}
+}
+
+test_the_row_lists_no_field_named_by_an_alias_key_for_a_sentence_without_one if {
 	_alias_field_inputs("x.k is 1", {"xs": [{"k": "a"}], "a": 1}) == []
 }
 

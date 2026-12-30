@@ -145,6 +145,45 @@ fn two_sentences_of_field_named_by_the_same_alias_key_list_each_items_read_once(
 }
 
 #[test]
+fn a_sentence_of_field_named_by_an_alias_key_that_no_item_reads_lists_the_path_with_no_value() {
+    for (line, assertion, subject) in [
+        (
+            "every ys as y",
+            "field named by y.k is 1",
+            json!({"ys": []}),
+        ),
+        (
+            "every ys as y",
+            "count of field named by y.k is 1",
+            json!({"ys": []}),
+        ),
+        (
+            "every ys as y, every y.zs as z",
+            "field named by z.k is 1",
+            json!({"ys": [{"zs": []}]}),
+        ),
+    ] {
+        let found = row(line, json!(assertion), subject);
+        let name = if line.contains("zs") {
+            "field named by z.k"
+        } else {
+            "field named by y.k"
+        };
+        let entry = found["inputs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|input| input["name"] == name)
+            .cloned();
+        assert_eq!(
+            entry,
+            Some(json!({"name": name, "value": [], "locations": [], "outcome": "usable"})),
+            "{line} / {assertion}"
+        );
+    }
+}
+
+#[test]
 fn a_sentence_of_field_named_by_an_alias_key_adds_no_entry_when_a_for_item_reads_the_same_path() {
     for line in [
         "every ys as y, field named by y.k as x",
