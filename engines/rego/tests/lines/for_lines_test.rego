@@ -1254,3 +1254,10 @@ test_the_row_lists_no_field_named_by_an_alias_key_when_no_item_is_read if {
 	_alias_field_inputs("field named by x.k is 1", {"xs": [], "a": 1}) == []
 	_alias_field_inputs("x.k is 1", {"xs": [{"k": "a"}], "a": 1}) == []
 }
+
+test_a_list_that_field_named_by_an_alias_key_cant_walk_adds_no_value_to_the_rows_entry if {
+	subj := {"xs": [{"k": "a"}, {"k": "b"}, 7], "a": "abc", "b": null}
+	every assert in ["count of field named by x.k is 2", "every field named by x.k is 1"] {
+		_alias_field_inputs(assert, subj) == [{"name": "field named by x.k", "value": [], "locations": []}]
+	}
+}
