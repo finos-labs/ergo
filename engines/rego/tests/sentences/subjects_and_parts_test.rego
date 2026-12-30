@@ -371,3 +371,11 @@ test_a_from_line_keeps_field_named_by_written_wrong_beside_plus_and_after_that i
 		ergo._s_from_reads(own, ergo._p_parts(own)).run.problems == [`"field named by" isn't supported yet here`]
 	}
 }
+
+test_a_sort_key_named_by_a_key_through_a_part_reads_the_part_on_the_subject if {
+	pc := {"own": {"pc": ["conf"]}, "ancestors": {}}
+	twin := ergo._p_smodel(ergo._s_written_check({"for": "first of xs sorted by o named by pc.k as y", "assert": "y.n is 2"}), pc)
+	twin.items[0].pick.by == ["o", {"named_by_field": "conf", "steps": ["k"], "root": true, "part": [ergo._p_marker("pc", 1, null, false)]}]
+	field := ergo._p_smodel(ergo._s_written_check({"for": "first of xs sorted by field named by pc.k as y", "assert": "y.n is 2"}), pc)
+	field.items[0].pick.by == [{"named_by_field": "conf", "steps": ["k"], "root": true, "part": [ergo._p_marker("pc", 1, null, false)]}]
+}
