@@ -23,9 +23,14 @@ test_an_id_key_of_any_length_that_starts_at_neither_params_nor_input_is_not_a_pa
 	ergo._s_id_read("meta named by $params.g.x") == {"path": ["meta", {"ref": ["$$params", "g", "x"]}]}
 }
 
-test_an_id_that_holds_field_named_by_is_not_supported_yet if {
-	every text in ["field named by $params.f", "field named by k", "field named by k.z", "every field named by $params.f", "field named by $params.f whose x is 1"] {
-		ergo._s_id_read(text) == {"problems": [`"field named by" isn't supported yet here`]}
+test_an_id_field_named_by_a_param_reads_each_subjects_field if {
+	ergo._s_id_read("field named by $params.g") == {"path": [{"ref": ["$$params", "g"]}]}
+	ergo._s_id_read("field named by $input.k") == {"path": [{"ref": ["$$input", "k"]}]}
+}
+
+test_an_id_with_field_named_by_a_key_from_neither_params_nor_input_or_more_than_a_path_is_not_a_path if {
+	every text in ["field named by name", "field named by kind.a", "field named by kind.a.b", "every field named by $params.f", "field named by $params.f whose x is 1"] {
+		ergo._s_id_read(text) == {"problems": [`identified_by is a path, like "id" or "build.number", or "its location", "its position" or "its value"`]}
 	}
 }
 
