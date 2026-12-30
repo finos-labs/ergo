@@ -269,6 +269,17 @@ fn an_alias_the_when_line_reads_is_read() {
 }
 
 #[test]
+fn an_alias_in_the_key_of_field_named_by_is_read() {
+    assert!(unread("every ps as p", "field named by p.which becomes 0").is_empty());
+    assert!(unread("every ps as p", "x becomes field named by p.which").is_empty());
+    assert!(unread("every ws as w, every field named by w.k as d", "d.n becomes 0").is_empty());
+    assert_eq!(
+        unread("every ps as p", "field named by which becomes 0"),
+        ["nothing reads the alias p"]
+    );
+}
+
+#[test]
 fn an_alias_nothing_reads_is_named() {
     assert_eq!(
         unread(

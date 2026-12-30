@@ -2041,6 +2041,52 @@ fn field_named_by_is_written_wrong_for_now_wherever_it_is_written() {
 }
 
 #[test]
+fn field_named_by_in_a_when_line_has_no_problem() {
+    for line in [
+        "field named by k becomes 1",
+        "field named by $params.k goes missing",
+        "every field named by $input.k becomes 1",
+        "field named by p.which gets 1",
+        "field named by item 2 of $params.ks appears as 1",
+        "field named by k goes in reverse order",
+        "author becomes field named by $params.k",
+        "list gets field named by which",
+    ] {
+        assert_eq!(when_problems(&parse_when(line).unwrap()), none(), "{line}");
+    }
+}
+
+#[test]
+fn field_named_by_in_a_when_line_keeps_the_problems_of_its_key() {
+    assert_eq!(
+        when_problems(&parse_when("field named by $foo becomes 1").unwrap()),
+        one("unknown name $foo")
+    );
+    assert_eq!(
+        when_problems(&parse_when("x becomes field named by $params.a named by k").unwrap()),
+        one(
+            "named by $params.a named by k: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\""
+        )
+    );
+}
+
+#[test]
+fn field_named_by_on_an_example_for_line_has_no_problem() {
+    for line in [
+        "every field named by k as x",
+        "one of field named by $params.k as x",
+        "first of field named by $input.k as x",
+        "every ws as w, every field named by w.k as d",
+    ] {
+        assert_eq!(
+            example_for_problems(&parse_example_for(line).unwrap()),
+            none(),
+            "{line}"
+        );
+    }
+}
+
+#[test]
 fn field_named_by_reads_as_a_from_lines_path_but_not_as_the_list_after_named_by_each_of() {
     for line in [
         "field named by $params.f",
