@@ -1257,6 +1257,15 @@ test_the_row_lists_a_field_named_by_a_later_lookups_alias_with_the_read_of_each_
 	ergo._for_alias_field_inputs(check, subj, names) == [{"name": "field named by k", "value": [1, 2], "locations": ["~~/a", "~~/b"]}] with input as {"ergo/names": names}
 }
 
+test_a_sentence_of_field_named_by_an_alias_key_adds_no_entry_when_a_for_item_reads_the_same_path if {
+	subj := {"xs": [{"k": "a"}, {"k": "zz"}], "a": [1]}
+	names := {"ergo/subject": subj, "$at": {"names": {}}}
+	every line in ["every xs as x, field named by x.k as y", "every xs as x, every field named by x.k as y"] {
+		check := ergo._s_written_check({"for": line, "assert": ["y is 1", "field named by x.k is 1", "count of field named by x.k is 1"]})
+		ergo._for_alias_field_inputs(check, subj, names) == [] with input as {"ergo/names": names}
+	}
+}
+
 test_the_row_lists_no_field_named_by_an_alias_key_when_no_item_is_read if {
 	_alias_field_inputs("field named by x.k is 1", {"xs": [], "a": 1}) == []
 	_alias_field_inputs("x.k is 1", {"xs": [{"k": "a"}], "a": 1}) == []

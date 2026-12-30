@@ -145,6 +145,33 @@ fn two_sentences_of_field_named_by_the_same_alias_key_list_each_items_read_once(
 }
 
 #[test]
+fn a_sentence_of_field_named_by_an_alias_key_adds_no_entry_when_a_for_item_reads_the_same_path() {
+    for line in [
+        "every ys as y, field named by y.k as x",
+        "every ys as y, every field named by y.k as x",
+    ] {
+        for second in [
+            "field named by y.k is 1",
+            "count of field named by y.k is 1",
+            "field named by y.k exists",
+        ] {
+            let found = row(
+                line,
+                json!(["x is 1", second]),
+                json!({"ys": [{"k": "a"}, {"k": "zz"}], "a": [1]}),
+            );
+            let named: Vec<&Value> = found["inputs"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|input| input["name"] == "field named by y.k")
+                .collect();
+            assert_eq!(named.len(), 1, "{line} / {second}: {named:?}");
+        }
+    }
+}
+
+#[test]
 fn a_sentence_of_field_named_by_a_for_lookups_alias_lists_the_whole_path() {
     let found = row(
         "cfg named by pick as k",
