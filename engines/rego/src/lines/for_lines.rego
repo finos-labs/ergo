@@ -1011,8 +1011,12 @@ _for_later_input(check, raw) := [{"name": reads[0].name, "value": [r.value | som
 
 _for_alias_field_inputs(check, subj, names) := [] if count(_for_alias_field_paths(check)) == 0
 
-else := [_for_alias_field_merged(n, [r | some r in reads; r.read[0] == n]) | some n in {r.read[0] | some r in reads}] if {
-	reads := [r | some b in _for_alias_field_bindings(check, subj, names); some r in _for_alias_field_reads(check, subj, b.names, b.aliases)]
+else := array.concat([_for_alias_field_merged(n, [r | some r in reads; r.read[0] == n]) | some n in read], [{"name": n, "value": [], "locations": []} | some n in unread]) if {
+	bindings := _for_alias_field_bindings(check, subj, names)
+	reads := [r | some b in bindings; some r in _for_alias_field_reads(check, subj, b.names, b.aliases)]
+	read := {r.read[0] | some r in reads}
+	bound := {a | some b in bindings; some a in b.aliases}
+	unread := {_input_name(p) | some [p, _] in _for_alias_field_paths(check); not p[0].named_by in bound} - read
 }
 
 _for_alias_field_paths(check) := ({[p, false] |

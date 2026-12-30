@@ -1556,6 +1556,7 @@ struct Collect {
     keyed: bool,
     looked: Vec<Looked>,
     fields: Vec<(bool, Input)>,
+    bound: Vec<String>,
 }
 
 struct Looked {
@@ -1795,6 +1796,11 @@ impl For {
             collect
                 .fields
                 .extend(self.field_alias_inputs(&bound_here, &bound));
+            for alias in &bound_here {
+                if !collect.bound.iter().any(|seen| seen == alias) {
+                    collect.bound.push((*alias).to_string());
+                }
+            }
             let entry = Dead {
                 bare: live.bare.clone(),
                 order: live.order.clone(),
@@ -2334,7 +2340,7 @@ impl For {
         let mut reads: Vec<(bool, Input)> = Vec::new();
         for read in self.sentence_path_inputs(ctx, &|path| {
             field_alias_key(path).is_some_and(|alias| bound.contains(&alias))
-                && !self.items.iter().chain(&self.later).any(|item| &item.path == path)
+                && !self.is_an_item_path(path)
         }) {
             if !reads.contains(&read) {
                 reads.push(read);
@@ -2481,6 +2487,38 @@ impl For {
             }
         }
         inputs
+    }
+
+    fn is_an_item_path(&self, path: &Path) -> bool {
+        self.items
+            .iter()
+            .chain(&self.later)
+            .any(|item| &item.path == path)
+    }
+
+    fn unread_field_alias_names(&self, bound: &[String]) -> Vec<String> {
+        let aliases = self.alias_names();
+        let mut names: Vec<String> = Vec::new();
+        for sentence in &self.sentences {
+            for check in nested_checks(&sentence.check) {
+                for path in all_paths(check) {
+                    let Some(alias) = field_alias_key(path) else {
+                        continue;
+                    };
+                    if !aliases.contains(&alias)
+                        || bound.iter().any(|seen| seen == alias)
+                        || self.is_an_item_path(path)
+                    {
+                        continue;
+                    }
+                    let name = crate::name::name(path);
+                    if !names.contains(&name) {
+                        names.push(name);
+                    }
+                }
+            }
+        }
+        names
     }
 
     fn looks_up_key_of(&self, path: &Path) -> bool {
@@ -3457,6 +3495,7 @@ impl For {
             keyed: false,
             looked: Vec::new(),
             fields: Vec::new(),
+            bound: Vec::new(),
         };
         let level = self.level(0, ctx, &mut collect, &self.settled(ctx));
         let keyed = collect.keyed;
@@ -3466,7 +3505,13 @@ impl For {
             .and_then(|lookup| collect.looked_input(lookup, ctx));
         let mut inputs: Vec<Input> = collect.lists.into_iter().map(|(_, list)| list).collect();
         inputs.extend(looked);
-        inputs.extend(merged_reads(collect.fields));
+        let merged = merged_reads(collect.fields);
+        for name in self.unread_field_alias_names(&collect.bound) {
+            if !merged.iter().any(|input| input.name == name) {
+                inputs.push(empty_list(name));
+            }
+        }
+        inputs.extend(merged);
         for (depth, (item, seen)) in self.items.iter().zip(&collect.seen).enumerate() {
             if *seen {
                 continue;
