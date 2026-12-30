@@ -35,6 +35,23 @@ test("the two examples of CLI.md's policy pass on both engines, as ergo test say
   }
 });
 
+test("a for line and a when line read the field named by a param, on both engines", async () => {
+  const policy = policyOf("approvals");
+  policy.tests.examples.push({
+    name: "nobody approves their own deployment in the list the params name",
+    input: { deployments: [{ id: "d1", author: "ann", approver: "bob" }] },
+    params: { list: "deployments" },
+    for: "every field named by $params.list as d",
+    when: "d.approver becomes d.author",
+    outcome: [{ approved: ["deployment d1 fails not_self_approved"] }],
+  });
+  for (const name of ["opa", "rust"]) {
+    const found = await runOn(engines.testers[name], policy);
+    assert.deepEqual([found.examples[2].passed, found.examples[2].refused, found.examples[2].problems], [true, false, []], name);
+    assert.deepEqual(found.summary, { examples: 3, passed: 3, failed: 0, refused: 0, missing: 0, findings: 0, not_run: 0 }, name);
+  }
+});
+
 const BAD_WHEN_HINT = 'stops reading at column 33 ("202612-21"), where it expected a number, a path, a string, false, first, item, last, null, the or true';
 
 test("an example whose when line doesn't parse is refused with a hint, and the other examples run, on both engines", async () => {

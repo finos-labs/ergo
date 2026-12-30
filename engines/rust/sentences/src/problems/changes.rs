@@ -78,7 +78,7 @@ fn when_messages(text: &str) -> Vec<String> {
         }
     }
     if let Some(path) = parser.lone_when_path() {
-        let found = rules::path_base(&path);
+        let found = rules::lone_when_base(&path);
         if !found.is_empty() {
             return found.into_iter().collect();
         }

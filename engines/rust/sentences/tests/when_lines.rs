@@ -485,6 +485,25 @@ fn a_lone_path_says_a_change_is_expected() {
 }
 
 #[test]
+fn a_lone_field_named_by_path_says_a_change_is_expected_like_input_named_by() {
+    for line in [
+        "field named by kk",
+        "item 1 of field named by kk",
+        "every field named by kk",
+        "one of field named by $params.k",
+    ] {
+        assert_eq!(
+            when_failure(line),
+            [format!(
+                r#"nothing after the path at column {}: expected a change, like "becomes", "gets" or "goes missing""#,
+                line.len() + 1
+            )]
+        );
+    }
+    assert_eq!(when_failure("field named by $foo"), ["unknown name $foo"]);
+}
+
+#[test]
 fn a_word_of_the_grammar_is_written_with_a_dot_on_either_side() {
     assert_eq!(
         when_failure("empty becomes 1"),

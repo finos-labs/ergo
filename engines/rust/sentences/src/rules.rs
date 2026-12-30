@@ -160,7 +160,7 @@ pub(crate) fn when_base(line: &WhenLine) -> BTreeSet<String> {
         }
         WhenLine::GoesInReverseOrder { path } => (None, path, None),
     };
-    walk.path(path);
+    walk.subject_path(path);
     if path.start == Start::Params {
         walk.out.insert(WHEN_PARAMS.to_string());
     }
@@ -175,7 +175,7 @@ pub(crate) fn when_base(line: &WhenLine) -> BTreeSet<String> {
     }
     match value {
         Some(WhenValue::Value(value, _)) => walk.value(value),
-        Some(WhenValue::Path(path)) => walk.path(path),
+        Some(WhenValue::Path(path)) => walk.subject_path(path),
         Some(WhenValue::Named(name, _)) if bad_name(name) => {
             walk.out.insert(format!("{name} can't name a value"));
         }
@@ -225,7 +225,7 @@ pub(crate) fn example_for_base(line: &ExampleForLine) -> BTreeSet<String> {
         if matches!(item, ExampleForItem::Walk { .. }) && path.position.is_some() {
             walk.out.insert(EXAMPLE_FOR_POSITION.to_string());
         }
-        walk.path(path);
+        walk.subject_path(path);
         if path.start == Start::Params {
             walk.out.insert(EXAMPLE_FOR_PARAMS.to_string());
         }
@@ -240,7 +240,11 @@ pub(crate) fn example_for_base(line: &ExampleForLine) -> BTreeSet<String> {
 }
 
 fn reads_alias(path: &Path, alias: &str) -> bool {
-    let start = matches!(&path.start, Start::Field { key, dot: false } if key == alias);
+    let start = match &path.start {
+        Start::Field { key, dot: false } => key == alias,
+        Start::FieldNamedBy(key) => reads_alias(key, alias),
+        _ => false,
+    };
     start
         || path.steps.iter().any(|step| {
             matches!(step, Step::NamedBy(key) | Step::Brackets(key) if reads_alias(key, alias))
@@ -263,7 +267,7 @@ fn when_paths(line: &WhenLine) -> Vec<&Path> {
 
 /// Names each alias of an example's `for` line that neither a later item nor any of the example's `when` lines reads, like `nothing reads the alias d`.
 ///
-/// A path reads an alias when it starts with it, bare, or names a key with it after `named by` or in brackets. A path that starts with a dot, like `.d`, reads the field.
+/// A path reads an alias when it starts with it, bare, or names a key with it after `named by` or `field named by`, or in brackets. A path that starts with a dot, like `.d`, reads the field.
 ///
 /// ```
 /// use ergo_policy_sentences::{parse_example_for, parse_when, unread_aliases};
@@ -324,6 +328,12 @@ pub(crate) fn sorted_base(sorted: &SortedBy) -> BTreeSet<String> {
 pub(crate) fn path_base(path: &Path) -> BTreeSet<String> {
     let mut walk = Walk::default();
     walk.path(path);
+    walk.finish()
+}
+
+pub(crate) fn lone_when_base(path: &Path) -> BTreeSet<String> {
+    let mut walk = Walk::default();
+    walk.subject_path(path);
     walk.finish()
 }
 

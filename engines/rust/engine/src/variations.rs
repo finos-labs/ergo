@@ -303,7 +303,8 @@ impl<'a> Env<'a> {
                 },
                 Vec::new(),
             ),
-            Start::That | Start::Unknown(_) | Start::FieldNamedBy(_) => {
+            Start::FieldNamedBy(key) => (self.root(), vec![PathStep::Key(self.key(key)?)]),
+            Start::That | Start::Unknown(_) => {
                 return Err("the path can't be read".to_string());
             }
         };
@@ -1031,7 +1032,12 @@ fn leaf(when: &WhenLine, env: &Env) -> Result<Count, String> {
 }
 
 fn reads(path: &Path, alias: &str) -> bool {
-    matches!(&path.start, Start::Field { key, dot: false } if key == alias)
+    let start = match &path.start {
+        Start::Field { key, dot: false } => key == alias,
+        Start::FieldNamedBy(key) => reads(key, alias),
+        _ => false,
+    };
+    start
         || path.steps.iter().any(
             |step| matches!(step, Step::NamedBy(key) | Step::Brackets(key) if reads(key, alias)),
         )
