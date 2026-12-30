@@ -198,7 +198,6 @@ known_differences := {
 	"named_by_key_c / a part's alias and a key after it, after named by in the whose of a sum of a field, is read once before any item, so it fails on an empty list too / fails the check as unusable when cfg.k isn't text, with xs empty",
 	"named_by_key_c / a part's alias and a key after it, after named by in the whose of a sum of a field, is read once before any item, so it fails on an empty list too / passes the check when cfg.k is text and xs is empty",
 	"named_by_key_c / an alias of a for line and a key after it, after named by in the whose of a sum of a field under that line, is read once for the line's item, before any item of the counted list, so it fails on an empty list too / fails the check as absent when the item of ys has no k, with xs empty",
-	"parts / a part whose named by key starts at a field of the subject is written wrong with more than one key after it too / fails $well_formed, because a part's key starts at $params or $input, though cfg names a key whose k and z hold 1",
 }
 
 _topic_cases(topic) := json.unmarshal(replace(json.marshal(data.spec.cases[topic]), "{{spec}}", ergo._spec))

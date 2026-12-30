@@ -3599,6 +3599,7 @@ fn list_state(sentence: &str, subject: Value) -> crate::path::Outcome {
             if_any: false,
             empty_adds_nothing: true,
             positioned: false,
+            lookup_resolved: false,
         },
     );
     walked_list(&walked, &path, &outer).state

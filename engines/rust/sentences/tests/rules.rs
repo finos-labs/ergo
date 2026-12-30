@@ -2031,15 +2031,27 @@ fn field_named_by_is_written_wrong_for_now_wherever_it_is_written() {
         one(FIELD_NAMED_BY_NOT_YET)
     );
     assert_eq!(
-        from_problems(&from("field named by $params.f")),
-        one(FIELD_NAMED_BY_NOT_YET)
-    );
-    assert_eq!(
         when_problems(&parse_when("field named by k becomes 1").unwrap()),
         one(FIELD_NAMED_BY_NOT_YET)
     );
     assert_eq!(
         example_for_problems(&parse_example_for("every field named by k as x").unwrap()),
+        one(FIELD_NAMED_BY_NOT_YET)
+    );
+}
+
+#[test]
+fn field_named_by_reads_as_a_from_lines_path_but_not_as_the_list_after_named_by_each_of() {
+    for line in [
+        "field named by $params.f",
+        "every field named by $input.f whose v is 1",
+        "first of field named by $params.f",
+        "field named by kind",
+    ] {
+        assert_eq!(from_problems(&from(line)), none(), "{line}");
+    }
+    assert_eq!(
+        from_problems(&from("m named by each of field named by $params.k")),
         one(FIELD_NAMED_BY_NOT_YET)
     );
 }

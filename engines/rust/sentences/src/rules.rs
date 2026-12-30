@@ -344,7 +344,7 @@ fn from_walk(line: &FromLine) -> Walk {
             );
             walk.path(each);
         }
-        None => walk.path(&line.path),
+        None => walk.subject_path(&line.path),
     }
     for condition in &line.whose {
         match condition {

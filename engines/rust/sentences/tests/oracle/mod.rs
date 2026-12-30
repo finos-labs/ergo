@@ -2444,6 +2444,55 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "first of .field named by $params.f",
         "first of .field named by $params.f",
     ),
+    ("field named by $params.f", "field named by $params.f"),
+    ("field named by $params.h", "field named by $params.h"),
+    (
+        "every field named by $input.f",
+        "every field named by $input.f",
+    ),
+    (
+        "every field named by $params.f",
+        "every field named by $params.f",
+    ),
+    (
+        "every field named by $params.f whose v is 1",
+        "every field named by $params.f whose v is 1",
+    ),
+    ("field named by $input.h", "field named by $input.h"),
+    ("field named by art.k", "field named by art.k"),
+    ("field named by h", "field named by h"),
+    ("field named by kind", "field named by kind"),
+    ("field named by cfg.k.z", "field named by cfg.k.z"),
+    ("prs named by cfg.k.z", "prs named by cfg.k.z"),
+    ("every prs named by cfg.k.z", "every prs named by cfg.k.z"),
+    (
+        "first of prs named by cfg.k.z.w",
+        "first of prs named by cfg.k.z.w",
+    ),
+    (
+        "every field named by cfg.k.z",
+        "every field named by cfg.k.z",
+    ),
+    (
+        "first of field named by cfg.k.z.w",
+        "first of field named by cfg.k.z.w",
+    ),
+    (
+        "every field named by art.ac.k",
+        "every field named by art.ac.k",
+    ),
+    (
+        "every $input named by $params.f",
+        "every $input named by $params.f",
+    ),
+    (
+        "every art named by $params.f",
+        "every art named by $params.f",
+    ),
+    (
+        "first of field named by $params.f",
+        "first of field named by $params.f",
+    ),
     ("parent.empty", "parent.empty"),
     ("parent.field", "parent.field"),
     (
@@ -3656,14 +3705,6 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         ],
     ),
     (
-        "field named by $params.f",
-        &["\"field named by\" isn't supported yet here"],
-    ),
-    (
-        "field named by $params.h",
-        &["\"field named by\" isn't supported yet here"],
-    ),
-    (
         "x named by $params.c named by each of $params.w named by $params.k[$params.b]",
         &[
             "named by $params.c named by each of $params.w named by $params.k[$params.b]: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
@@ -3877,6 +3918,10 @@ pub const FROM_PARTIAL: &[(&str, &[&str])] = &[
 ];
 
 pub const PATH_OK: &[(&str, &str)] = &[
+    ("field named by $params.g", "field named by $params.g"),
+    ("field named by $params.h", "field named by $params.h"),
+    ("field named by $input.h", "field named by $input.h"),
+    ("field named by h", "field named by h"),
     ("cfg.k", "cfg.k"),
     ("pd", "pd"),
     ("cfg", "cfg"),
@@ -3996,6 +4041,7 @@ pub const PATH_OK: &[(&str, &str)] = &[
     ("obj named by cfg.k", "obj named by cfg.k"),
     ("obj named by cfg.k.z", "obj named by cfg.k.z"),
     ("obj named by thing.k.z", "obj named by thing.k.z"),
+    ("field named by cfg.k.z", "field named by cfg.k.z"),
     ("conf named by $params.s", "conf named by $params.s"),
     ("m named by $params.k", "m named by $params.k"),
     ("meta named by $input.k", "meta named by $input.k"),
@@ -4035,8 +4081,6 @@ pub const PATH_ERRORS: &[&str] = &[
     "obj named by $params.a named by $params.b",
     "obj named by $params.a named by cfg",
     "obj[$params.k].v",
-    "field named by $params.g",
-    "field named by $params.h",
     "field named by each of $params.l",
     "meta[$params.k].j",
     "meta[$params.k][$params.j]",

@@ -279,9 +279,10 @@ test_the_subjects_name_and_one_key_in_a_counts_path_on_the_left_of_the_whose_of_
 	}
 }
 
-test_a_part_whose_key_is_a_name_with_more_than_one_key_after_it_is_written_wrong_as_a_from_line_is if {
-	ergo._p_path_read("obj named by cfg.k.z") == {"problems": ["named by cfg.k.z: a key of more than one name isn't supported yet, unless it starts at $params or $input"]}
-	ergo._p_path_read("obj named by thing.k.z") == {"problems": ["named by thing.k.z: a key of more than one name isn't supported yet, unless it starts at $params or $input"]}
+test_a_part_whose_key_is_a_name_with_more_than_one_key_after_it_is_an_unknown_alias_as_on_a_from_line if {
+	ergo._p_path_read("obj named by cfg.k.z") == {"problems": ["unknown alias cfg"]}
+	ergo._p_path_read("obj named by thing.k.z.w") == {"problems": ["unknown alias thing"]}
+	ergo._p_path_read("field named by cfg.k.z") == {"problems": ["unknown alias cfg"]}
 }
 
 test_a_from_line_whose_key_holds_another_named_by_still_says_an_id_is_not_allowed_with_named_by_each_of if {
@@ -393,4 +394,51 @@ test_a_key_that_starts_at_a_parents_part_reads_the_part_on_the_parent if {
 	ergo._p_path(["o", {"named_by": "group", "steps": ["gc", "k"]}], pc, "s") == ["o", {"named_by": "group", "steps": ["g", "c", "k"], "part": [ergo._p_marker("gc", 2, "group", false)]}]
 	ergo._p_path(["o", {"named_by": "artifact", "steps": ["k"]}], pc, "s") == ["o", {"named_by": "artifact", "steps": ["k"]}]
 	ergo._p_subject_key(["o", {"named_by": "artifact", "steps": ["pc"]}], pc) == ["o", {"named_by": "artifact", "steps": ["conf"], "part": [ergo._p_marker("pc", 1, "artifact", false)]}]
+}
+
+test_field_named_by_in_a_part_reads_the_subject_through_one_ref_step if {
+	ergo._p_path_read("field named by $params.h") == {"path": [{"ref": ["$$params", "h"]}], "text": "field named by $params.h"}
+	ergo._p_path_read("field named by $input.h") == {"path": [{"ref": ["$$input", "h"]}], "text": "field named by $input.h"}
+}
+
+test_field_named_by_in_a_part_with_any_other_first_name_in_its_key_is_an_unknown_alias if {
+	ergo._p_path_read("field named by h") == {"problems": ["unknown alias h"]}
+	ergo._p_path_read("field named by art.k") == {"problems": ["unknown alias art"]}
+}
+
+_field_from_read(from, subjects) := ergo._s_from_read("s", ergo._from_line(from), object.union(subjects, {"s": {"from": from}}), {"parts": {}, "descend": {}, "narrow": {}})
+
+test_field_named_by_on_a_from_line_reads_the_input_field_as_one_name if {
+	read := _field_from_read("field named by $params.f", {})
+	read.problems == []
+	read.fields.from == [{"ref": ["$$params", "f"]}]
+	read.every == false
+	ergo._s_from_names(ergo._from_line("field named by $params.f").path) == 1
+	every_read := _field_from_read("every field named by $input.f", {})
+	every_read.problems == []
+	every_read.fields.from == [{"ref": ["$$input", "f"]}]
+	every_read.every == true
+}
+
+test_field_named_by_on_a_from_line_with_any_other_first_name_in_its_key_is_an_unknown_alias if {
+	_field_from_read("field named by kind", {}).problems == ["unknown alias kind"]
+	_field_from_read("field named by art.k", {"art": {"from": "arts"}}).problems == ["unknown alias art"]
+}
+
+_child_from_read(from) := ergo._s_from_read("s", ergo._from_line(from), {"art": {"from": "arts"}, "s": {"from": from}}, {"parts": {}, "descend": {"s": "art"}, "narrow": {}})
+
+test_a_from_line_key_of_three_names_or_more_whose_first_name_is_no_ancestor_is_an_unknown_alias if {
+	every from in ["prs named by cfg.k.z", "every prs named by cfg.k.z", "first of prs named by cfg.k.z", "every prs named by cfg.k.z.w", "field named by cfg.k.z", "every field named by cfg.k.z", "first of field named by cfg.k.z", "every field named by cfg.k.z.w"] {
+		_field_from_read(from, {}).problems == ["unknown alias cfg"]
+	}
+}
+
+test_a_from_line_key_of_three_names_that_starts_at_params_input_or_the_parents_name_is_still_read if {
+	_field_from_read("prs named by $params.a.b", {}).problems == []
+	_field_from_read("every field named by $input.a.b", {}).problems == []
+	_child_from_read("every art.tests named by art.ac.k").problems == []
+}
+
+test_field_named_by_on_a_child_from_line_with_a_key_of_three_names_from_the_parents_name_is_an_unknown_alias if {
+	_child_from_read("every field named by art.ac.k").problems == ["unknown alias art"]
 }

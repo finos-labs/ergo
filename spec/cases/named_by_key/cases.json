@@ -12846,5 +12846,212 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a key of three names on a from line, from a field of the input, is written wrong like a key of two names",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "prs named by cfg.k.z", "identified_by": "id"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}},
+    "cases": [
+      {
+        "description": "says cfg is an unknown alias",
+        "rules": [
+          "sentence.subject.from",
+          "sentence.path.dynamic.first",
+          "written_wrong.row"
+        ],
+        "input": {
+          "cfg": {
+            "k": {
+              "z": "prs"
+            }
+          },
+          "prs": [
+            {
+              "id": "p1",
+              "v": 1
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.s.from",
+                "value": [
+                  "unknown alias cfg"
+                ]
+              }
+            ],
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "message": "subjects.s.from: unknown alias cfg"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a key of three names or more on a from line with every or a position, from a field of the input, is written wrong even when no subject is needed",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "every prs named by cfg.k.z", "identified_by": "id"}, "w": {"from": "first of prs named by cfg.k.z.w", "identified_by": "id"}}, "requirements": {"r": {"subject": "s", "min_subjects": 0, "checks": {"c": "id exists"}}, "rw": {"subject": "w", "min_subjects": 0, "checks": {"c": "id exists"}}}},
+    "cases": [
+      {
+        "description": "says cfg is an unknown alias on each line, though a min_subjects of 0 would let no subject pass",
+        "rules": [
+          "sentence.subject.from",
+          "written_wrong.row"
+        ],
+        "input": {
+          "cfg": {
+            "k": {
+              "z": "prs"
+            }
+          },
+          "prs": [
+            {
+              "id": "p1"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.s.from",
+                "value": [
+                  "unknown alias cfg"
+                ]
+              }
+            ],
+            "message": "subjects.s.from: unknown alias cfg",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.w.from",
+                "value": [
+                  "unknown alias cfg"
+                ]
+              }
+            ],
+            "message": "subjects.w.from: unknown alias cfg",
+            "passed": false,
+            "requirement": "rw",
+            "subject": {
+              "id": null,
+              "type": "w"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a part named by a key of three names that starts at a field of the subject is written wrong with unknown alias, as on a from line",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id", "has": {"q": "obj named by cfg.k.z"}}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "q is 1"}}}},
+    "cases": [
+      {
+        "description": "says cfg is an unknown alias, though cfg.k.z names a field of obj that holds 1",
+        "rules": [
+          "parts.path",
+          "parts.written_wrong",
+          "written_wrong.row"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "cfg": {
+                "k": {
+                  "z": "x"
+                }
+              },
+              "obj": {
+                "x": 1
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.thing.has.q",
+                "value": [
+                  "from: unknown alias cfg"
+                ]
+              }
+            ],
+            "message": "subjects.thing.has.q: from: unknown alias cfg",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

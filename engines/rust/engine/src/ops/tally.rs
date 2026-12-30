@@ -759,6 +759,7 @@ fn counted_walk<'a>(
         if_any: false,
         empty_adds_nothing: true,
         positioned: false,
+        lookup_resolved: false,
     };
     let Some(keep) = &counted.keep else {
         return (
@@ -1204,6 +1205,7 @@ pub(super) fn counted_list(path: &Path, ctx: &Ctx) -> Input {
             if_any: false,
             empty_adds_nothing: true,
             positioned: false,
+            lookup_resolved: false,
         },
     );
     walked_list(&walked, path, &outer)
@@ -1970,6 +1972,7 @@ fn with_walked_roots(check: &Tally, ctx: &Ctx, said: Said) -> Said {
                         if_any: false,
                         empty_adds_nothing: true,
                         positioned: false,
+                        lookup_resolved: false,
                     },
                 );
                 (walked.unreadable.is_none() && walked.failures.is_empty())

@@ -238,13 +238,13 @@ test_a_null_member_outside_a_list_has_no_id_and_is_named_by_its_path if {
 }
 
 test_the_read_of_the_input_named_by_a_key_is_named_with_the_input_in_front if {
-	ergo._ms_rooted({"subject": "s"}, "", [{"ref": ["$$params", "k", 0]}]) == "$input named by item 1 of $params.k"
-	ergo._ms_rooted({"subject": "s"}, "", [{"ref": ["$$params", "j"]}]) == "$input named by $params.j"
+	ergo._ms_rooted({"subject": "s"}, "", [{"ref": ["$$params", "k", 0]}]) == "$input named by item 1 of $params.k" with data.ergo_subject_sentences as {"chains": {}, "rooted": {"s": true}}
+	ergo._ms_rooted({"subject": "s"}, "", [{"ref": ["$$params", "j"]}]) == "$input named by $params.j" with data.ergo_subject_sentences as {"chains": {}, "rooted": {"s": true}}
 }
 
 test_the_read_of_a_from_line_named_by_a_key_is_named_after_the_input_or_the_parent_and_not_as_a_field_of_the_subject if {
-	ergo._ms_rooted({"subject": "s"}, "field named by $params.j", [{"ref": ["$$params", "j"]}]) == "$input named by $params.j"
-	ergo._ms_rooted({"subject": "s"}, "field named by item 1 of $params.k", [{"ref": ["$$params", "k", 0]}]) == "$input named by item 1 of $params.k"
+	ergo._ms_rooted({"subject": "s"}, "field named by $params.j", [{"ref": ["$$params", "j"]}]) == "$input named by $params.j" with data.ergo_subject_sentences as {"chains": {}, "rooted": {"s": true}}
+	ergo._ms_rooted({"subject": "s"}, "field named by item 1 of $params.k", [{"ref": ["$$params", "k", 0]}]) == "$input named by item 1 of $params.k" with data.ergo_subject_sentences as {"chains": {}, "rooted": {"s": true}}
 	ergo._ms_rooted({"subject": "kid"}, "field named by $params.k", [{"ref": ["$$params", "k"]}]) == "parent named by $params.k" with data.ergo_subject_sentences as {"chains": {"kid": "parent"}}
 }
 
@@ -375,4 +375,18 @@ test_only_the_refs_of_a_from_lines_condition_keys_from_the_input_take_not_an_obj
 	defs := {"$applies": {"$refs": [{"name": "$input.k", "outcome": "unusable"}, {"name": "$params.j", "outcome": "absent"}]}}
 	r := ergo._with_cond_key_outcomes(defs, {"subject": "pr"}) with ergo._applies_to_of as conds with data.ergo_params as {} with data.ergo_document as "s"
 	r["$applies"]["$refs"] == [{"name": "$input.k", "outcome": "not_an_object"}, {"name": "$params.j", "outcome": "absent"}]
+}
+
+test_the_read_of_a_from_line_that_is_field_named_by_a_key_is_named_as_written if {
+	p := [{"ref": ["$$params", "f"]}]
+	ergo._ms_rooted({"subject": "s"}, "x", p) == "field named by $params.f" with data.ergo_subject_sentences as {"chains": {}, "rooted": {}}
+	ergo._ms_rooted({"subject": "s"}, "x", p) == "$input named by $params.f" with data.ergo_subject_sentences as {"chains": {}, "rooted": {"s": true}}
+}
+
+test_the_from_text_of_a_from_line_that_is_field_named_by_a_key_is_written_as_the_policy_writes_it if {
+	p := [{"ref": ["$$params", "f"]}]
+	ergo._from_written({"subject": "s"}, p) == "field named by $params.f" with data.ergo_subject_sentences as {"chains": {}, "rooted": {}}
+	ergo._from_written({"subject": "s"}, array.concat(p, [0])) == "item 1 of field named by $params.f" with data.ergo_subject_sentences as {"chains": {}, "rooted": {}}
+	ergo._from_written({"subject": "s"}, p) == "$input named by $params.f" with data.ergo_subject_sentences as {"chains": {}, "rooted": {"s": true}}
+	ergo._from_written({"subject": "s"}, ["prs"]) == "prs" with data.ergo_subject_sentences as {"chains": {}, "rooted": {}}
 }

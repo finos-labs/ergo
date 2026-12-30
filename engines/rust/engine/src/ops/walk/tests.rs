@@ -62,6 +62,29 @@ fn a_list_that_field_named_by_reads_is_named_as_written_when_it_fails() {
     );
 }
 
+#[test]
+fn a_list_that_field_named_by_reads_on_a_from_line_is_named_where_the_read_stopped() {
+    let subject = json!({"other": [1]});
+    let input = json!({});
+    let params = json!({"l": "xs"});
+    let path = Path {
+        start: Start::Subject,
+        steps: vec![Step::Ref(Box::new(at(Start::Params, &["l"])))],
+    };
+    let result = walk(
+        &path,
+        &ctx(&subject, &input, Some(&params)),
+        Options {
+            lookup_resolved: true,
+            ..Options::default()
+        },
+    );
+    let failures: Vec<Value> = result.failures.iter().map(Failure::to_json).collect();
+    assert_eq!(failures.len(), 1);
+    assert_eq!(failures[0]["path"], "xs");
+    assert_eq!(result.failures[0].msg, "xs is missing");
+}
+
 fn every(steps: &[&str], whose: Vec<Check>, check: Check, if_any: bool) -> Walk {
     Walk {
         quantifier: Quantifier::Every,
@@ -174,11 +197,13 @@ fn an_empty_list_fails_as_value_unless_if_any_or_a_tally_skips_it() {
             if_any: true,
             empty_adds_nothing: false,
             positioned: false,
+            lookup_resolved: false,
         },
         Options {
             if_any: false,
             empty_adds_nothing: true,
             positioned: false,
+            lookup_resolved: false,
         },
     ] {
         let (items, failures, _) = walked(subject.clone(), &["xs", "a"], options);

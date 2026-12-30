@@ -304,8 +304,8 @@ test_field_named_by_is_written_wrong_for_now_wherever_it_is_written if {
 	] {
 		_read(line) == not_yet
 	}
-	ergo._from_line("field named by $params.f") == not_yet
-	ergo._p_path_read("field named by $params.f") == not_yet
+	ergo._s_id_read("field named by $params.f") == not_yet
+	ergo._s_id_read("field named by h") == not_yet
 }
 
 test_a_message_that_writes_field_named_by_back_writes_it_as_written if {

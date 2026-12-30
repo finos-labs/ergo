@@ -695,6 +695,8 @@ _s_subject_field_lookup(parsed, ["assertions", i, "terms", 0, d]) if {
 
 _s_subject_field_lookup(_, ["items", _, q]) if q in {"every", "some", "pick", "sorted_by"}
 
+_s_subject_field_lookup(parsed, ["path"]) if not "named_by_each_of" in object.keys(parsed)
+
 _s_subject_field_lookup(parsed, at) if _s_whose_either_side(parsed, at)
 
 _s_whose_left(parsed, ["assertions", i, "where", _, "path"]) if {

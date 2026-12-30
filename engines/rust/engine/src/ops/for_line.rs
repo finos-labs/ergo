@@ -824,6 +824,7 @@ impl For {
                 if_any,
                 empty_adds_nothing: positioned,
                 positioned,
+                lookup_resolved: false,
             },
         );
         if let Some(outcome) = walked.unreadable {
@@ -2209,6 +2210,7 @@ impl For {
                 if_any,
                 empty_adds_nothing: false,
                 positioned: false,
+                lookup_resolved: false,
             },
         );
         Input {

@@ -14,7 +14,7 @@ _tail_after_part(req, alias) := concat("", [_step_name(i + 2, rest[i]) | some i 
 
 _matching_count_name(req) := concat("", ["count(matching(", _from_text(req), "))"])
 
-_from_text(req) := concat("", [_every_word(req), _with_from_dot(req, _from_name(_from_path(req)))]) if {
+_from_text(req) := concat("", [_every_word(req), _with_from_dot(req, _from_written(req, _from_path(req)))]) if {
 	_from_well_formed(req)
 	_from_path(req) != []
 	not _chained(req)
@@ -57,6 +57,14 @@ _from_text(req) := concat("", [_every_word(req), "$input"]) if {
 }
 
 _from_text(req) := "<invalid from>" if not _from_well_formed(req)
+
+_from_written(req, p) := concat("", [substring(name, 0, at), "field", substring(name, at + count("$input"), -1)]) if {
+	_ref_start(p)
+	not _ms_named_from_its_root(req)
+	name := _from_name(p)
+	at := indexof(name, "$input named by ")
+	at >= 0
+} else := _from_name(p)
 
 _from_name(p) := concat("", ["item ", _literal_text(p[count(p) - 1] + 1), " of ", _ref_steps_name(array.slice(p, 0, count(p) - 1))]) if {
 	_ref_start(p)
@@ -481,12 +489,20 @@ _ms_rooted(req, name, p) := replace(name, "the subject", _m_from_root(req)) if c
 else := concat("", [_m_from_root(req), " named by ", _ref_label(p[0].ref)]) if {
 	count(p) == 1
 	_is_ref(p[0])
+	_ms_named_from_its_root(req)
+} else := concat("", ["field named by ", _ref_label(p[0].ref)]) if {
+	count(p) == 1
+	_is_ref(p[0])
 } else := concat("", [m[1], _m_from_root(req), ".", trim_prefix(m[2], ".")]) if {
 	_chained(req)
 	m := regex.find_all_string_submatch_n(`^(item [0-9]+ of )(.*)$`, name, 1)[0]
 } else := concat(".", [_m_from_root(req), trim_prefix(name, ".")]) if _chained(req)
 
 else := name
+
+_ms_named_from_its_root(req) if _chained(req)
+
+_ms_named_from_its_root(req) if _fl_rooted(req)
 
 _ms_parent_key_reads(doc, req) := [{"name": _fk_text(f), "value": _ms_parent_key_value(i.value, s), "locations": [replace(l, "~~", _doc_at) | some l in i.locations], "outcome": _outcome_word(s)} |
 	some seg in _from_parent_keys(req)
