@@ -2464,9 +2464,30 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("field named by kind", "field named by kind"),
     ("field named by cfg.k.z", "field named by cfg.k.z"),
     ("prs named by cfg.k.z", "prs named by cfg.k.z"),
+    ("every prs named by cfg.k.z", "every prs named by cfg.k.z"),
+    (
+        "first of prs named by cfg.k.z.w",
+        "first of prs named by cfg.k.z.w",
+    ),
+    (
+        "every field named by cfg.k.z",
+        "every field named by cfg.k.z",
+    ),
+    (
+        "first of field named by cfg.k.z.w",
+        "first of field named by cfg.k.z.w",
+    ),
+    (
+        "every field named by art.ac.k",
+        "every field named by art.ac.k",
+    ),
     (
         "every $input named by $params.f",
         "every $input named by $params.f",
+    ),
+    (
+        "every art named by $params.f",
+        "every art named by $params.f",
     ),
     (
         "first of field named by $params.f",
@@ -4020,6 +4041,7 @@ pub const PATH_OK: &[(&str, &str)] = &[
     ("obj named by cfg.k", "obj named by cfg.k"),
     ("obj named by cfg.k.z", "obj named by cfg.k.z"),
     ("obj named by thing.k.z", "obj named by thing.k.z"),
+    ("field named by cfg.k.z", "field named by cfg.k.z"),
     ("conf named by $params.s", "conf named by $params.s"),
     ("m named by $params.k", "m named by $params.k"),
     ("meta named by $input.k", "meta named by $input.k"),
