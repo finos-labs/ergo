@@ -305,3 +305,10 @@ test_a_from_lines_key_from_a_parents_name_is_a_field_key_said_with_the_parents_n
 	ergo._fk_get({"a": {"b": "x"}}, f, null) == "x"
 	ergo._fk_stop_text(f, 1) == "pr.a"
 }
+
+test_a_from_lines_key_through_the_parents_part_is_said_with_the_parents_name_and_the_part if {
+	f := ergo._parent_key_field({"named_by": "pr", "steps": ["conf", "k"], "part": [ergo._p_marker("pc", 1, "pr", false)]})
+	ergo._fk_text(f) == "pr.pc.k"
+	ergo._fk_get({"conf": {"k": "x"}}, f, null) == "x"
+	ergo._fk_stop_text(f, 1) == "pr.pc"
+}
