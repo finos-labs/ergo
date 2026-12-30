@@ -121,6 +121,30 @@ fn a_sentence_of_field_named_by_an_alias_key_lists_the_whole_path_with_each_item
 }
 
 #[test]
+fn two_sentences_of_field_named_by_the_same_alias_key_list_each_items_read_once() {
+    for assertions in [
+        json!([
+            "field named by y.k is at least 1",
+            "field named by y.k is at most 1"
+        ]),
+        json!("field named by y.k is at least 1 and field named by y.k is at most 1"),
+    ] {
+        let found = row(
+            "every ys as y",
+            assertions.clone(),
+            json!({"ys": [{"k": "a"}, {"k": "b"}], "a": 1, "b": 2}),
+        );
+        assert_eq!(found["inputs"][0]["name"], "field named by y.k");
+        assert_eq!(found["inputs"][0]["value"], json!([1, 2]), "{assertions}");
+        assert_eq!(
+            found["inputs"][0]["locations"],
+            json!(["/things/0/a", "/things/0/b"]),
+            "{assertions}"
+        );
+    }
+}
+
+#[test]
 fn a_sentence_of_field_named_by_a_for_lookups_alias_lists_the_whole_path() {
     let found = row(
         "cfg named by pick as k",
