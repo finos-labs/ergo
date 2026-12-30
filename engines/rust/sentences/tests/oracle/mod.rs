@@ -3704,6 +3704,38 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
             "$input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $input.q\" to read the field it names",
         ],
     ),
+    (
+        "every field named by $input.f",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "every field named by $params.f",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "every field named by $params.f whose v is 1",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "field named by $input.h",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "field named by art.k",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "field named by h",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "field named by kind",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "first of field named by $params.f",
+        &["\"field named by\" isn't supported yet here"],
+    ),
 ];
 
 pub const FROM_PARTIAL: &[(&str, &[&str])] = &[
@@ -4040,4 +4072,6 @@ pub const PATH_ERRORS: &[&str] = &[
     "field named by each of $params.l",
     "meta[$params.k].j",
     "meta[$params.k][$params.j]",
+    "field named by $input.h",
+    "field named by h",
 ];

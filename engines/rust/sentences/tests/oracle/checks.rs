@@ -15627,6 +15627,44 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "field named by $input.h does not exist",
+        "field named by $input.h does not exist",
+        &[],
+        &[],
+    ),
+    (
+        "field named by $input.h exists",
+        "field named by $input.h exists",
+        &[],
+        &[],
+    ),
+    (
+        "field named by $input.h is 1",
+        "field named by $input.h is 1",
+        &[],
+        &[],
+    ),
+    (
+        "field named by $params.h does not exist",
+        "field named by $params.h does not exist",
+        &[],
+        &[],
+    ),
+    (
+        "field named by $params.h exists",
+        "field named by $params.h exists",
+        &[],
+        &[],
+    ),
+    (
+        "field named by $params.h is 1",
+        "field named by $params.h is 1",
+        &[],
+        &[],
+    ),
+    ("q does not exist", "q does not exist", &[], &[]),
+    ("q is 1", "q is 1", &[], &[]),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
