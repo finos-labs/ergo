@@ -6335,5 +6335,161 @@
         ]
       }
     ]
+  },
+  {
+    "description": "an identified_by with a field after a reference in brackets",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "meta[$params.k].j"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "pr",
+          "checks": {
+            "c": "v is 1"
+          }
+        }
+      }
+    },
+    "params": {
+      "k": "a",
+      "j": "j"
+    },
+    "cases": [
+      {
+        "description": "is written wrong, because nothing can follow a lookup, so it isn't a path, though the subject's meta holds the key and the field",
+        "rules": [
+          "sentence.id.forms",
+          "sentence.path.brackets",
+          "sentence.path.dynamic.end"
+        ],
+        "input": {
+          "prs": [
+            {
+              "v": 1,
+              "meta": {
+                "a": {
+                  "j": "x"
+                }
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.pr.identified_by",
+                "value": [
+                  "identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\""
+                ]
+              }
+            ],
+            "message": "subjects.pr.identified_by: identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "an identified_by with another reference in brackets after a reference in brackets",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "meta[$params.k][$params.j]"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "pr",
+          "checks": {
+            "c": "v is 1"
+          }
+        }
+      }
+    },
+    "params": {
+      "k": "a",
+      "j": "j"
+    },
+    "cases": [
+      {
+        "description": "is written wrong, because nothing can follow a lookup, so it isn't a path, though the subject's meta holds the key and the field",
+        "rules": [
+          "sentence.id.forms",
+          "sentence.path.brackets",
+          "sentence.path.dynamic.end"
+        ],
+        "input": {
+          "prs": [
+            {
+              "v": 1,
+              "meta": {
+                "a": {
+                  "j": "x"
+                }
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.pr.identified_by",
+                "value": [
+                  "identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\""
+                ]
+              }
+            ],
+            "message": "subjects.pr.identified_by: identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
