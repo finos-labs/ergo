@@ -1318,9 +1318,15 @@ _part_keyed_names(check) := {_keyed_input_name(p) |
 	count(p) > 0
 	not _part_path(p)
 	some seg in p
+	_part_key_seg(seg)
+}
+
+_part_key_seg(seg) if {
 	_field_step(seg)
 	is_array(object.get(seg, "part", null))
 }
+
+_part_key_seg(seg) if _name_part_step(seg)
 
 _keyed_input_name(p) := substring(_input_name(p), 1, -1) if _alias_start(p)
 
