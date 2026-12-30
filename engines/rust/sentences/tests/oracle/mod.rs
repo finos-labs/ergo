@@ -2488,6 +2488,11 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("every artifact.things", "every artifact.things"),
     ("every group.arts", "every group.arts"),
     ("groups", "groups"),
+    (
+        "every artifact.byk named by artifact.pc.k",
+        "every artifact.byk named by artifact.pc.k",
+    ),
+    ("gconf", "gconf"),
 ];
 
 pub const FROM_ERRORS: &[(&str, &[&str])] = &[
@@ -3987,6 +3992,7 @@ pub const PATH_OK: &[(&str, &str)] = &[
     ("m named by $params.k", "m named by $params.k"),
     ("meta named by $input.k", "meta named by $input.k"),
     ("conf", "conf"),
+    ("gconf", "gconf"),
 ];
 
 pub const PATH_ERRORS: &[&str] = &[

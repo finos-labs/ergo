@@ -15590,6 +15590,43 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("y.n equals w.n", "y.n equals w.n", &[], &[]),
     ("y.n is 2", "y.n is 2", &[], &[]),
+    (
+        "count of ls named by artifact.pc.k is 2",
+        "count of ls named by artifact.pc.k is 2",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose o named by artifact.pc.k is 5 is 1",
+        "count of xs whose o named by artifact.pc.k is 5 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "field named by artifact.pc.k is 7",
+        "field named by artifact.pc.k is 7",
+        &[],
+        &[],
+    ),
+    ("v is at least 1", "v is at least 1", &[], &[]),
+    (
+        "xs[0].n is xs[1].o named by artifact.pc.k",
+        "xs[0].n equals xs[1].o named by artifact.pc.k",
+        &[],
+        &[],
+    ),
+    (
+        "xs[0].o named by artifact.pc.k is 5",
+        "xs[0].o named by artifact.pc.k is 5",
+        &[],
+        &[],
+    ),
+    (
+        "xs[0].o named by group.gc.k is 5",
+        "xs[0].o named by group.gc.k is 5",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -22168,6 +22205,24 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "first of xs sorted by o named by artifact.l[0] as y",
         "first of xs sorted by o named by item 1 of artifact.l as y",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as x, x.o named by artifact.pc.k as v",
+        "every xs as x, x.o named by artifact.pc.k as v",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by field named by artifact.pc.k as y",
+        "first of xs sorted by field named by artifact.pc.k as y",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by o named by artifact.pc.k as y",
+        "first of xs sorted by o named by artifact.pc.k as y",
         &[],
         &[],
     ),
