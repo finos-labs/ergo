@@ -1573,10 +1573,7 @@ fn ref_fits(value: &Value, kind: &str) -> bool {
 
 type RefState<'a> = (String, Outcome, Option<Value>, &'a str, Option<String>);
 
-fn ref_message(env: &Env, lowered: &Lowered, anc: &[Anc], cause: Cause) -> Option<String> {
-    let (Source::Root { path, each_of, .. } | Source::Child { path, each_of, .. }) =
-        &lowered.source;
-    let ctx = context(env, input_root(env), anc);
+fn listed_refs<'k>(path: &Path, each_of: Option<&Path>) -> Vec<(Path, &'k str)> {
     let mut refs: Vec<Path> = source_keys(path);
     refs.sort_by_key(crate::name::name);
     refs.dedup();
@@ -1584,6 +1581,14 @@ fn ref_message(env: &Env, lowered: &Lowered, anc: &[Anc], cause: Cause) -> Optio
     if let Some(keys) = each_of {
         listed.push((keys.clone(), "a list of text"));
     }
+    listed
+}
+
+fn ref_message(env: &Env, lowered: &Lowered, anc: &[Anc], cause: Cause) -> Option<String> {
+    let (Source::Root { path, each_of, .. } | Source::Child { path, each_of, .. }) =
+        &lowered.source;
+    let ctx = context(env, input_root(env), anc);
+    let listed = listed_refs(path, each_of.as_ref());
     let states: Vec<RefState> = listed
         .iter()
         .map(|(reference, kind)| {
@@ -2471,21 +2476,7 @@ fn id_fault(env: &Env, lowered: &Lowered, judged: &Judged, anc: &[Anc]) -> Optio
                 },
                 &ctx,
             );
-            let cause = match read.outcome.cause() {
-                Some(Cause::Absent)
-                    if ops::message::stops_at_a_null(
-                        &Path {
-                            start: Start::Subject,
-                            steps: steps.clone(),
-                        },
-                        &ctx,
-                    ) =>
-                {
-                    Cause::Null
-                }
-                Some(cause) => cause,
-                None => Cause::Null,
-            };
+            let cause = id_cause(&steps, &ctx);
             let stop = read
                 .location
                 .as_ref()
@@ -2559,6 +2550,18 @@ fn id_fault(env: &Env, lowered: &Lowered, judged: &Judged, anc: &[Anc]) -> Optio
         cause,
         listed,
     })
+}
+
+fn id_cause(steps: &[Step], ctx: &Ctx) -> Cause {
+    let path = Path {
+        start: Start::Subject,
+        steps: steps.to_vec(),
+    };
+    match read_from(&path, ctx).outcome.cause() {
+        Some(Cause::Absent) if ops::message::stops_at_a_null(&path, ctx) => Cause::Null,
+        Some(cause) => cause,
+        None => Cause::Null,
+    }
 }
 
 fn id_faults(env: &Env, lowered: &Lowered, judged: &[Judged], anc: &[Anc]) -> Vec<IdFault> {
