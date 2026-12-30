@@ -1187,100 +1187,6 @@ fn an_item_whose_focus_cant_be_read_says_so_whatever_the_key() {
     }
 }
 
-#[test]
-fn an_item_says_its_own_list_beside_a_root_on_the_left_of_is_in_it_cant_read() {
-    let sentence = "every items whose $params.k is in tags exists";
-    let items = json!(["a", {"tags": 1}, {}, {"tags": ["x"]}, {"tags": null}]);
-    let readable = judged(sentence, items.clone(), json!({"k": "x"}));
-    assert_eq!(
-        readable,
-        [
-            Some((
-                Cause::NotAnObject,
-                "item 1 of items is \"a\", which isn't an object".to_string()
-            )),
-            Some((
-                Cause::Unusable,
-                "item 2 of items: tags is 1, which isn't a list".to_string()
-            )),
-            Some((
-                Cause::Absent,
-                "item 3 of items: tags is missing".to_string()
-            )),
-            None,
-            Some((Cause::Null, "item 5 of items: tags is null".to_string())),
-        ]
-    );
-    for params in [json!({}), json!({"k": null})] {
-        assert_eq!(
-            own_said(sentence, items.clone(), params.clone(), json!({})),
-            readable,
-            "{params}"
-        );
-    }
-}
-
-#[test]
-fn an_item_says_its_own_list_of_mixed_kinds_beside_a_root_on_the_left_of_is_in_it_cant_read() {
-    let sentence = "every items whose $params.k is in tags exists";
-    let items = json!([{"tags": [1, "x"]}]);
-    let readable = judged(sentence, items.clone(), json!({"k": "x"}));
-    assert_eq!(
-        readable,
-        [Some((
-            Cause::Unusable,
-            "item 1 of items: tags is [1, \"x\"], which isn't a list of one kind of value"
-                .to_string()
-        ))]
-    );
-    for params in [json!({}), json!({"k": null})] {
-        assert_eq!(
-            own_said(sentence, items.clone(), params.clone(), json!({})),
-            readable,
-            "{params}"
-        );
-    }
-}
-
-#[test]
-fn an_item_that_isnt_an_object_says_so_beside_a_root_on_the_left_of_contains_or_matches_it_cant_read()
- {
-    for (sentence, readable_params) in [
-        (
-            "every items whose $params.l contains v exists",
-            json!({"l": ["a"]}),
-        ),
-        (
-            "every items whose $params.l matches v exists",
-            json!({"l": "a"}),
-        ),
-    ] {
-        let items = json!(["s", null]);
-        let readable = judged(sentence, items.clone(), readable_params);
-        assert_eq!(
-            readable,
-            [
-                Some((
-                    Cause::NotAnObject,
-                    "item 1 of items is \"s\", which isn't an object".to_string()
-                )),
-                Some((
-                    Cause::NotAnObject,
-                    "item 2 of items is null, which isn't an object".to_string()
-                )),
-            ],
-            "{sentence}"
-        );
-        for params in [json!({}), json!({"l": null})] {
-            assert_eq!(
-                own_said(sentence, items.clone(), params.clone(), json!({})),
-                readable,
-                "{sentence} {params}"
-            );
-        }
-    }
-}
-
 fn own_beside_broken_roots(
     sentence: &str,
     items: &Value,
@@ -1310,179 +1216,21 @@ fn absent_null_and(rest: &[(Cause, &str)]) -> Vec<Option<(Cause, String)>> {
 }
 
 #[test]
-fn an_item_says_its_own_time_beside_a_time_root_on_either_side_it_cant_read() {
-    for sentence in [
-        "every items whose v is before $params.t exists",
-        "every items whose $params.t is on or after v exists",
-    ] {
-        assert_eq!(
-            own_beside_broken_roots(
-                sentence,
-                &json!([{}, {"v": null}, {"v": true}, {"v": "2026-01-01T00:00:00Z"}]),
-                json!({"t": "2026-01-01T00:00:00Z"}),
-                &[json!({}), json!({"t": null}), json!({"t": true})],
-            ),
-            absent_null_and(&[
-                (Cause::Unusable, "v is true, which isn't a time"),
-                (Cause::Satisfied, ""),
-            ]),
-            "{sentence}"
-        );
-    }
-}
-
-#[test]
-fn an_item_says_its_own_value_beside_a_root_on_the_left_of_contains_it_cant_read() {
-    for (sentence, items, rest) in [
-        (
-            "every items whose $params.l contains v exists",
-            json!([{}, {"v": null}, {"v": "b"}]),
-            vec![(Cause::Satisfied, "")],
+fn an_item_says_its_own_time_beside_a_time_root_it_cant_read() {
+    let sentence = "every items whose v is before $params.t exists";
+    assert_eq!(
+        own_beside_broken_roots(
+            sentence,
+            &json!([{}, {"v": null}, {"v": true}, {"v": "2026-01-01T00:00:00Z"}]),
+            json!({"t": "2026-01-01T00:00:00Z"}),
+            &[json!({}), json!({"t": null}), json!({"t": true})],
         ),
-        (
-            "every items whose $params.l does not contain v exists",
-            json!([{}, {"v": null}, {"v": "a"}]),
-            vec![(Cause::Satisfied, "")],
-        ),
-        (
-            "every items whose $params.l contains v.w exists",
-            json!([{"v": {}}, {"v": null}, {"v": "s"}, {"v": {"w": "b"}}]),
-            vec![
-                (Cause::Unusable, "v is \"s\", which isn't an object"),
-                (Cause::Satisfied, ""),
-            ],
-        ),
-    ] {
-        let mut want = absent_null_and(&rest);
-        if sentence.contains("v.w") {
-            want[0] = Some((Cause::Absent, "item 1 of items: v.w is missing".to_string()));
-        }
-        assert_eq!(
-            own_beside_broken_roots(
-                sentence,
-                &items,
-                json!({"l": ["a"]}),
-                &[json!({}), json!({"l": null})],
-            ),
-            want,
-            "{sentence}"
-        );
-    }
-}
-
-#[test]
-fn an_item_says_its_own_list_beside_a_root_on_the_left_of_contains_all_some_or_none_of_it_cant_read()
- {
-    for sentence in [
-        "every items whose $params.l contains all of v exists",
-        "every items whose $params.l contains some of v exists",
-        "every items whose $params.l contains none of v exists",
-        "every items whose $params.l does not contain all of v exists",
-    ] {
-        assert_eq!(
-            own_beside_broken_roots(
-                sentence,
-                &json!([{}, {"v": null}, {"v": "s"}, {"v": [1, "x"]}, {"v": []}, {"v": ["b"]}]),
-                json!({"l": ["a"]}),
-                &[json!({}), json!({"l": null})],
-            ),
-            absent_null_and(&[
-                (Cause::Unusable, "v is \"s\", which isn't a list"),
-                (
-                    Cause::Unusable,
-                    "v is [1, \"x\"], which isn't a list of one kind of value"
-                ),
-                (
-                    Cause::Unusable,
-                    "v is [], which isn't a list with at least one value"
-                ),
-                (Cause::Satisfied, ""),
-            ]),
-            "{sentence}"
-        );
-    }
-}
-
-#[test]
-fn an_item_says_its_own_patterns_beside_a_root_on_the_left_of_matches_it_cant_read() {
-    for sentence in [
-        "every items whose $params.s matches v exists",
-        "every items whose $params.s does not match v exists",
-    ] {
-        assert_eq!(
-            own_beside_broken_roots(
-                sentence,
-                &json!([{}, {"v": null}, {"v": "s"}, {"v": [1]}, {"v": ["["]}, {"v": ["^b"]}]),
-                json!({"s": "a"}),
-                &[json!({}), json!({"s": null})],
-            ),
-            absent_null_and(&[
-                (Cause::Unusable, "v is \"s\", which isn't a list"),
-                (Cause::Unusable, "v is [1], which isn't a list of patterns"),
-                (
-                    Cause::Unusable,
-                    "v is [\"[\"], which isn't a list of patterns"
-                ),
-                (Cause::Satisfied, ""),
-            ]),
-            "{sentence}"
-        );
-    }
-}
-
-#[test]
-fn an_item_walks_its_own_list_reached_through_a_list_beside_a_root_on_the_left_it_cant_read() {
-    for sentence in [
-        "every items whose $params.r is in v.w exists",
-        "every items whose $params.r is not in v.w exists",
-        "every items whose $params.r contains all of v.w exists",
-        "every items whose $params.r matches v.w exists",
-    ] {
-        for params in [json!({}), json!({"r": null})] {
-            assert_eq!(
-                own_said(
-                    sentence,
-                    json!([{"v": ["a", "b"]}, {"v": [{"w": "a"}]}]),
-                    params.clone(),
-                    json!({}),
-                ),
-                [
-                    Some((
-                        Cause::Unusable,
-                        "item 1 of items: item 1 of v is \"a\", which isn't an object; item 2 of v is \"b\", which isn't an object".to_string()
-                    )),
-                    None,
-                ],
-                "{sentence} {params}"
-            );
-        }
-    }
-}
-
-#[test]
-fn an_item_says_the_value_before_its_own_list_beside_a_root_on_the_left_it_cant_read() {
-    for sentence in [
-        "every items whose $params.l contains all of v.w exists",
-        "every items whose $params.l contains some of v.w exists",
-        "every items whose $params.s matches v.w exists",
-    ] {
-        assert_eq!(
-            own_beside_broken_roots(
-                sentence,
-                &json!([{"v": "s"}, {"v": {"w": ["a"]}}]),
-                json!({"l": ["a"], "s": "a"}),
-                &[json!({})],
-            ),
-            [
-                Some((
-                    Cause::Unusable,
-                    "item 1 of items: v is \"s\", which isn't an object".to_string()
-                )),
-                None,
-            ],
-            "{sentence}"
-        );
-    }
+        absent_null_and(&[
+            (Cause::Unusable, "v is true, which isn't a time"),
+            (Cause::Satisfied, ""),
+        ]),
+        "{sentence}"
+    );
 }
 
 #[test]
@@ -1910,18 +1658,6 @@ fn an_item_a_that_root_leaves_undecided_still_says_what_the_phrase_cant_use_in_i
 }
 
 #[test]
-fn an_item_a_whose_that_doesnt_read_it_leaves_undecided_says_nothing_of_its_own() {
-    assert_eq!(
-        judged(
-            "every items.b whose $params.z is 1 exists",
-            json!([{"b": 1}, null, {"b": "s"}]),
-            json!({}),
-        ),
-        vec![None, None, None]
-    );
-}
-
-#[test]
 fn a_whose_root_that_isnt_a_list_is_said_first_and_keeps_the_lists_own_problem() {
     let root = "$params.z is \"s\", which isn't a list";
     for form in ["every", "some"] {
@@ -2280,51 +2016,6 @@ fn a_list_after_is_in_ignoring_case_that_cant_be_used_doesnt_hide_the_items_whos
 }
 
 #[test]
-fn a_root_compared_with_a_list_after_is_in_ignoring_case_is_said_once_and_names_no_item() {
-    use crate::ops::clause::Kind;
-    for (params, cause, message) in [
-        (
-            json!({"l": ["a", null]}),
-            Cause::Absent,
-            "$params.k is missing; item 2 of $params.l is null",
-        ),
-        (
-            json!({"k": null, "l": ["a", null]}),
-            Cause::Null,
-            "$params.k is null; item 2 of $params.l is null",
-        ),
-        (
-            json!({"l": ["a", 3]}),
-            Cause::Unusable,
-            "item 2 of $params.l is 3, which isn't text; $params.k is missing",
-        ),
-        (
-            json!({"k": 3, "l": ["a"]}),
-            Cause::Unusable,
-            "$params.k is 3, which isn't text",
-        ),
-        (
-            json!({"k": 3, "l": ["a", null]}),
-            Cause::Unusable,
-            "$params.k is 3, which isn't text; item 2 of $params.l is null",
-        ),
-    ] {
-        let out = row_of(
-            "every xs whose $params.k is in $params.l ignoring case, if any, exists",
-            json!({"xs": [{"v": "a"}, {}]}),
-            params.clone(),
-        );
-        assert_eq!(
-            (out.verdict.cause, out.message.as_deref()),
-            (cause, Some(message)),
-            "{params}"
-        );
-        let kinds: Vec<Kind> = out.parts.iter().map(|part| part.kind).collect();
-        assert!(!kinds.contains(&Kind::Item), "{params} {kinds:?}");
-    }
-}
-
-#[test]
 fn a_one_line_walk_count_or_sum_says_a_counted_root_once_and_then_each_item_its_own_value() {
     let policy = serde_json::json!({
         "ergo_spec": crate::SPEC,
@@ -2365,45 +2056,6 @@ fn row_on(sentence: &str, subject: Value, input: Value, params: Value) -> Run {
     };
     let context = ctx(&subject, &input, Some(&params));
     run(&walk_check, &context)
-}
-
-#[test]
-fn a_root_beside_a_walked_list_after_is_in_ignoring_case_in_a_whose_is_said_before_the_list_unless_the_list_fails_worse()
- {
-    for (params, cs, cause, message) in [
-        (
-            json!({"k": 3}),
-            json!([{"name": 3}]),
-            Cause::Unusable,
-            "$params.k is 3, which isn't text; item 1 of $input.cs: name is 3, which isn't text",
-        ),
-        (
-            json!({}),
-            json!([{"name": "a"}, {}]),
-            Cause::Absent,
-            "$params.k is missing; item 2 of $input.cs: name is missing",
-        ),
-        (
-            json!({"k": null}),
-            json!([{"name": "a"}, {"name": null}]),
-            Cause::Null,
-            "$params.k is null; item 2 of $input.cs: name is null",
-        ),
-    ] {
-        for xs in [json!([]), json!([{"v": "a"}, {}]), json!([{"v": 3}])] {
-            let out = row_on(
-                "every xs whose $params.k is in $input.cs.name ignoring case, if any, exists",
-                json!({ "xs": xs }),
-                json!({ "cs": cs }),
-                params.clone(),
-            );
-            assert_eq!(
-                (out.verdict.cause, out.message.as_deref()),
-                (cause, Some(message)),
-                "{params} {cs} {xs}"
-            );
-        }
-    }
 }
 
 #[test]

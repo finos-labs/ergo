@@ -288,6 +288,11 @@ test_a_from_line_whose_key_holds_another_named_by_still_says_an_id_is_not_allowe
 	ergo._s_keyed_id_problem(ergo._from_line("m named by $params.env named by each of $params.ks")) == {"not allowed with \"named by each of\": the key is the id"}
 }
 
+test_a_from_line_with_a_root_on_the_left_of_its_whose_still_says_an_id_is_not_allowed_with_named_by_each_of if {
+	ergo._s_keyed_id_problem(ergo._from_line("xs named by each of $params.l whose v is 1 and whose $input.q is 1")) == {"not allowed with \"named by each of\": the key is the id"}
+	ergo._s_keyed_id_problem(ergo._from_line("xs named by each of $params.l whose $params.m named by k is 1")) == {"not allowed with \"named by each of\": the key is the id"}
+}
+
 test_a_from_line_whose_key_holds_another_named_by_still_says_its_id_is_missing if {
 	ergo._s_missing_id_problem("x", {"from": "m named by $params.a named by $params.b"}, {}, {"x": ergo._from_line("m named by $params.a named by $params.b")}) == {ergo._s_missing_id}
 }

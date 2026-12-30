@@ -797,7 +797,7 @@ Known gaps: [OPEN.md](OPEN.md#left-for-a-later-pr)
 
 <!-- end examples -->
 
-**[message.items.order]** Inside one item, what the item can't read on its own SHOULD be named in the order the sentence reads it. What one relative clause can't read SHOULD be joined with `, and`. When several relative clauses of a `count of` or a `sum of` can't read the item, each SHOULD give its own part, with the item in front, in the order they are written. A root read through a key the item holds is still said once, first, whatever the item holds, and the key SHOULD be said once in the item, even when both sides of the phrase read a root through it. When the sentence also reads a name spelled like the item's, the item's name SHOULD be written as the walked path.
+**[message.items.order]** Inside one item, what the item can't read on its own SHOULD be named in the order the sentence reads it. What one relative clause can't read SHOULD be joined with `, and`. When several relative clauses of a `count of` or a `sum of` can't read the item, each SHOULD give its own part, with the item in front, in the order they are written. A root read through a key the item holds is still said once, first, whatever the item holds, and the key SHOULD be said once in the item. When the sentence also reads a name spelled like the item's, the item's name SHOULD be written as the walked path.
 
 Follows from:
 
@@ -2172,7 +2172,7 @@ Known gaps: in OPEN.md, [where ergo.rego and the Rust engine differ](OPEN.md#whe
 
 <!-- end examples -->
 
-**[tally.whose]** The `whose` checks MUST decide each item of the innermost list walked as [walk.items](#every-and-some) says. A name they read against the focus MUST be read only for each item. A name they read from a root, like `$params`, a part, a parent, an alias or the subject's own name, or on the right of the phrase after `every` or `some`, MUST be read once, before any item, whether or not an item needs it and on either side of the phrase, and its problem MUST fail the side with its cause, even on an empty list. So MUST a `named by` key read from a root, after a `that` too, and the path read through it. Each item MUST take the cause of the paths the `whose` reads from it, and one it can't decide MUST take that cause alone: what the side counts or adds, the field after `of` included, MUST NOT be read for it. The side MUST take the worst cause of all. A key that is missing or `null` SHOULD be said even beside a worse item. A `count of` or a `sum of` in a `whose` that starts at a root is such a name too: MUST be read as on its own, and listed as [walk.inputs](#every-and-some) says. A `from` line's conditions, and a `whose` on or under a `for` line, MUST read them the same way.
+**[tally.whose]** The `whose` checks MUST decide each item of the innermost list walked as [walk.items](#every-and-some) says. A name they read against the focus MUST be read only for each item. A name they read from a root, like `$params`, a part, a parent, an alias or the subject's own name, or on the right of the phrase after `every` or `some`, MUST be read once, before any item, whether or not an item needs it, and its problem MUST fail the side with its cause, even on an empty list. So MUST a `named by` key read from a root, on either side of the phrase and after a `that` too, and the path read through it. Each item MUST take the cause of the paths the `whose` reads from it, and one it can't decide MUST take that cause alone: what the side counts or adds, the field after `of` included, MUST NOT be read for it. The side MUST take the worst cause of all. A key that is missing or `null` SHOULD be said even beside a worse item. A `count of` or a `sum of` in a `whose` that starts at a root is such a name too: MUST be read as on its own, and listed as [walk.inputs](#every-and-some) says. A `from` line's conditions, and a `whose` on or under a `for` line, MUST read them the same way.
 
 Follows from:
 
@@ -3238,7 +3238,7 @@ Follows from:
 
 Known gaps: [OPEN.md](OPEN.md#differs-from-the-general-rules)
 
-**[for.roots.phrases]** A root that a compare or `is in` phrase reads as a value, one that a `count of` or `sum of` reads, and a `named by` key MUST fail the check when it is missing, `null` or of a type the phrase can't read, even when the list is empty, with or without `, if any,`. So MUST an item that the `whose` or `that` of such a `count of` or `sum of` can't decide, whatever its phrase, when that `whose` reads no alias of the line. On the left, the phrases are:
+**[for.roots.phrases]** A root that a compare or `is in` phrase reads as a value, one that a `count of` or `sum of` reads, and a `named by` key MUST fail the check when it is missing, `null` or of a type the phrase can't read, even when the list is empty, with or without `, if any,`. So MUST an item that the `whose` or `that` of such a `count of` or `sum of` can't decide, whatever its phrase, when that `whose` reads no alias of the line. On the left of a sentence, where a `whose` reads no root ([sentence.resolve.clause.root](syntax.md#where-a-name-resolves)), the phrases are:
 
 - `is`, `equals`, `is not` and `does not equal`;
 - `is at least`, `is at most`, `is more than` and `is less than`;

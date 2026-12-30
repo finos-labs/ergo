@@ -159,36 +159,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
-        "count of tests whose $params.m named by key is 1 is 0",
-        "count of tests whose $params.m named by key is 1 is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of tests whose $params.m named by x.k exists is 0",
-        "count of tests whose $params.m named by x.k exists is 0",
-        &[],
-        &[],
-    ),
-    (
-        "every tests whose $input.m named by key is 1, if any, exists",
-        "every tests whose $input.m named by key is 1, if any, exists",
-        &[],
-        &[],
-    ),
-    (
-        "every tests whose $params.m named by key is 1, if any, exists",
-        "every tests whose $params.m named by key is 1, if any, exists",
-        &[],
-        &[],
-    ),
-    (
-        "every tests whose $params.m.d named by key is 1, if any, exists",
-        "every tests whose $params.m.d named by key is 1, if any, exists",
-        &[],
-        &[],
-    ),
-    (
         "every tests whose pr.m named by key is 1, if any, exists",
         "every tests whose pr.m named by key is 1, if any, exists",
         &[],
@@ -249,14 +219,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
-        "sum of tests.v whose $params.m named by pr.key is 1 is 0",
-        "sum of tests.v whose $params.m named by pr.key is 1 is 0",
-        &[
-            "whose pr: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
-        ],
-        &[],
-    ),
-    (
         "count of tests whose v equals x.m named by art is 0",
         "count of tests whose v equals x.m named by art is 0",
         &[],
@@ -265,18 +227,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "some tests whose v equals x.m named by art exists",
         "some tests whose v equals x.m named by art exists",
-        &[],
-        &[],
-    ),
-    (
-        "count of tests whose $params.m named by pr.key is 1 is 0",
-        "count of tests whose $params.m named by pr.key is 1 is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of tests whose $params.m named by pr.key exists is 0",
-        "count of tests whose $params.m named by pr.key exists is 0",
         &[],
         &[],
     ),
@@ -3704,12 +3654,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
-        "every items.status whose $params.min is at most lo is \"ok\"",
-        "every items.status whose $params.min is at most lo is \"ok\"",
-        &[],
-        &[],
-    ),
-    (
         "every items.status whose lo is at least $params.min is \"ok\"",
         "every items.status whose lo is at least $params.min is \"ok\"",
         &[],
@@ -5951,12 +5895,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ("o exists", "o exists", &[], &[]),
     ("p is 1", "p is 1", &[], &[]),
     (
-        "every rows.n whose $input.q is at least z is at least x.v",
-        "every rows.n whose $input.q is at least z is at least x.v",
-        &[],
-        &[],
-    ),
-    (
         "every rows.n whose z is at least $input.q is at least x.v",
         "every rows.n whose z is at least $input.q is at least x.v",
         &[],
@@ -6783,12 +6721,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
-        "count of xs whose $input.m named by key equals v is 0",
-        "count of xs whose $input.m named by key equals v is 0",
-        &[],
-        &[],
-    ),
-    (
         "count of xs whose tags contains $input.m named by key is 0",
         "count of xs whose tags contains $input.m named by key is 0",
         &[],
@@ -6821,18 +6753,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "count of xs whose v matches $input.m named by key is 0",
         "count of xs whose v matches $input.m named by key is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of xs whose $input.m named by key is v is 0",
-        "count of xs whose $input.m named by key equals v is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of xs whose $input.m named by key is 1 is 0",
-        "count of xs whose $input.m named by key is 1 is 0",
         &[],
         &[],
     ),
@@ -8753,12 +8673,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
-        "every items whose $params.min is at most lo exists",
-        "every items whose $params.min is at most lo exists",
-        &[],
-        &[],
-    ),
-    (
         "every items whose count of b.kids is at least v exists",
         "every items whose count of b.kids is at least v exists",
         &[],
@@ -8965,12 +8879,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every reviews whose rank is at least 2 exists",
         "every reviews whose rank is at least 2 exists",
-        &[],
-        &[],
-    ),
-    (
-        "every rows whose $input.q is at least z and whose n is at least x.v exists",
-        "every rows whose $input.q is at least z and whose n is at least x.v exists",
         &[],
         &[],
     ),
@@ -9194,12 +9102,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         ],
     ),
     (
-        "every xs.b whose $params.z is 1 exists",
-        "every xs.b whose $params.z is 1 exists",
-        &[],
-        &[],
-    ),
-    (
         "every xs.meta whose k is 1 exists",
         "every xs.meta whose k is 1 exists",
         &[],
@@ -9247,22 +9149,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         "sum of xs.v that is at least 2 is 3",
         &[],
         &[],
-    ),
-    (
-        "sum of xs.v whose $params.k is 1 is 3",
-        "sum of xs.v whose $params.k is 1 is 3",
-        &[],
-        &[],
-    ),
-    (
-        "sum of xs.v whose $params.k is lo is 3",
-        "sum of xs.v whose $params.k equals lo is 3",
-        &[
-            "whose lo: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
-        ],
-        &[
-            "whose lo: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
-        ],
     ),
     (
         "sum of xs.v whose k is 1 is 3",
@@ -9583,16 +9469,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("id is \"no\"", "id is \"no\"", &[], &[]),
     (
-        "sum of xs whose $params.m named by k equals 1 is 1",
-        "sum of xs whose $params.m named by k is 1 is 1",
-        &[
-            "whose k: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
-        ],
-        &[
-            "whose k: \"sum of\" adds up numbers, which have no fields: to keep numbers by their value, write \"that\" instead of \"whose\"",
-        ],
-    ),
-    (
         "sum of xs.n that equals $params.m named by k is 1",
         "sum of xs.n that equals $params.m named by k is 1",
         &[
@@ -9625,18 +9501,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every xs.v, if any, equals y.z",
         "every xs.v, if any, equals y.z",
-        &[],
-        &[],
-    ),
-    (
-        "count of xs whose $params.q does not exist is 0",
-        "count of xs whose $params.q does not exist is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of xs whose $params.q exists is 0",
-        "count of xs whose $params.q exists is 0",
         &[],
         &[],
     ),
@@ -9996,12 +9860,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
-    (
-        "count of tags whose $input.k is in tags is 1",
-        "count of tags whose $input.k is in tags is 1",
-        &[],
-        &[],
-    ),
     ("every name is .other", "every name equals other", &[], &[]),
     ("every name is other", "every name equals other", &[], &[]),
     (
@@ -10161,20 +10019,8 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("$params.q is at most 1", "$params.q is at most 1", &[], &[]),
     (
-        "count of xs whose $params.q is at least v is 0",
-        "count of xs whose $params.q is at least v is 0",
-        &[],
-        &[],
-    ),
-    (
         "count of xs whose v is less than $params.q is 0",
         "count of xs whose v is less than $params.q is 0",
-        &[],
-        &[],
-    ),
-    (
-        "every xs whose $params.q is at most v exists",
-        "every xs whose $params.q is at most v exists",
         &[],
         &[],
     ),
@@ -11802,12 +11648,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
-        "sum of rs.n whose $params.q named by $input.k is 1 is 1",
-        "sum of rs.n whose $params.q named by $input.k is 1 is 1",
-        &[],
-        &[],
-    ),
-    (
         "t.tags contains t.m named by $input.k",
         "t.tags contains t.m named by $input.k",
         &[],
@@ -11996,18 +11836,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     ("x.v is at least z", "x.v is at least z", &[], &[]),
-    (
-        "count of xs whose $input.z is m named by $params.k is 1",
-        "count of xs whose $input.z equals m named by $params.k is 1",
-        &[],
-        &[],
-    ),
-    (
-        "count of xs whose $params.z is m named by $params.k is 1",
-        "count of xs whose $params.z equals m named by $params.k is 1",
-        &[],
-        &[],
-    ),
     (
         "count of xs whose v is $params.z and whose u is $input.z and whose v is m named by $params.k is 1",
         "count of xs whose v equals $params.z and whose u equals $input.z and whose v equals m named by $params.k is 1",
@@ -12359,18 +12187,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "$params.k is in $params.l ignoring case",
         "$params.k is in $params.l ignoring case",
-        &[],
-        &[],
-    ),
-    (
-        "count of xs whose $params.k is in $params.l ignoring case is 0",
-        "count of xs whose $params.k is in $params.l ignoring case is 0",
-        &[],
-        &[],
-    ),
-    (
-        "every xs whose $params.k is in $params.l ignoring case, if any, exists",
-        "every xs whose $params.k is in $params.l ignoring case, if any, exists",
         &[],
         &[],
     ),
@@ -14755,96 +14571,6 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         ".field named by $params.f is 1",
         ".field named by $params.f is 1",
-        &[],
-        &[],
-    ),
-    (
-        "count of check_runs whose $input.m named by key is 1 is 0",
-        "count of check_runs whose $input.m named by key is 1 is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of check_runs whose $input.q is 1 is 0",
-        "count of check_runs whose $input.q is 1 is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of check_runs whose $input.q is null is 0",
-        "count of check_runs whose $input.q is null is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of check_runs whose $params.k is in $params.l ignoring case is 0",
-        "count of check_runs whose $params.k is in $params.l ignoring case is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of check_runs whose $params.limits named by kind is 1 is 0",
-        "count of check_runs whose $params.limits named by kind is 1 is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of check_runs whose $params.m named by $input.k is 1 is 0",
-        "count of check_runs whose $params.m named by $input.k is 1 is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of check_runs whose $params.m named by pr.key is 1 is 0",
-        "count of check_runs whose $params.m named by pr.key is 1 is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of check_runs whose $params.q does not exist is 0",
-        "count of check_runs whose $params.q does not exist is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of check_runs whose $params.q exists is 0",
-        "count of check_runs whose $params.q exists is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of check_runs whose $params.q is 1 is 0",
-        "count of check_runs whose $params.q is 1 is 0",
-        &[],
-        &[],
-    ),
-    (
-        "count of check_runs whose $params.z equals m named by $params.k is 1",
-        "count of check_runs whose $params.z equals m named by $params.k is 1",
-        &[],
-        &[],
-    ),
-    (
-        "every check_runs whose $params.m.d named by key is 1, if any, exists",
-        "every check_runs whose $params.m.d named by key is 1, if any, exists",
-        &[],
-        &[],
-    ),
-    (
-        "every check_runs whose $params.q is at most v exists",
-        "every check_runs whose $params.q is at most v exists",
-        &[],
-        &[],
-    ),
-    (
-        "every check_runs whose n is at least x and whose $input.q is at least z exists",
-        "every check_runs whose n is at least x and whose $input.q is at least z exists",
-        &[],
-        &[],
-    ),
-    (
-        "some check_runs whose $input.q is at least v exists",
-        "some check_runs whose $input.q is at least v exists",
         &[],
         &[],
     ),
@@ -18736,6 +18462,270 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         "some check_runs that is at least field named by $params.f exists",
         &["\"field named by\" isn't supported yet here"],
     ),
+    (
+        "count of tests whose $params.m named by key is 1 is 0",
+        &[
+            "$params.m named by key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+        ],
+    ),
+    (
+        "count of tests whose $params.m named by x.k exists is 0",
+        &[
+            "$params.m named by x.k can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+        ],
+    ),
+    (
+        "every tests whose $input.m named by key is 1, if any, exists",
+        &[
+            "$input.m named by key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+        ],
+    ),
+    (
+        "every tests whose $params.m named by key is 1, if any, exists",
+        &[
+            "$params.m named by key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+        ],
+    ),
+    (
+        "every tests whose $params.m.d named by key is 1, if any, exists",
+        &[
+            "$params.m.d named by key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+        ],
+    ),
+    (
+        "sum of tests.v whose $params.m named by pr.key is 1 is 0",
+        &[
+            "$params.m named by pr.key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+        ],
+    ),
+    (
+        "count of tests whose $params.m named by pr.key is 1 is 0",
+        &[
+            "$params.m named by pr.key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+        ],
+    ),
+    (
+        "count of tests whose $params.m named by pr.key exists is 0",
+        &[
+            "$params.m named by pr.key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+        ],
+    ),
+    (
+        "every items.status whose $params.min is at most lo is \"ok\"",
+        &[
+            "$params.min can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.min\" to read the field it names",
+        ],
+    ),
+    (
+        "every rows.n whose $input.q is at least z is at least x.v",
+        &[
+            "$input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $input.q\" to read the field it names",
+        ],
+    ),
+    (
+        "count of xs whose $input.m named by key equals v is 0",
+        &[
+            "$input.m named by key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+        ],
+    ),
+    (
+        "count of xs whose $input.m named by key is v is 0",
+        &[
+            "$input.m named by key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+        ],
+    ),
+    (
+        "count of xs whose $input.m named by key is 1 is 0",
+        &[
+            "$input.m named by key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+        ],
+    ),
+    (
+        "every items whose $params.min is at most lo exists",
+        &[
+            "$params.min can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.min\" to read the field it names",
+        ],
+    ),
+    (
+        "every rows whose $input.q is at least z and whose n is at least x.v exists",
+        &[
+            "$input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $input.q\" to read the field it names",
+        ],
+    ),
+    (
+        "every xs.b whose $params.z is 1 exists",
+        &[
+            "$params.z can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.z\" to read the field it names",
+        ],
+    ),
+    (
+        "sum of xs.v whose $params.k is 1 is 3",
+        &[
+            "$params.k can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.k\" to read the field it names",
+        ],
+    ),
+    (
+        "sum of xs.v whose $params.k is lo is 3",
+        &[
+            "$params.k can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.k\" to read the field it names",
+        ],
+    ),
+    (
+        "sum of xs whose $params.m named by k equals 1 is 1",
+        &[
+            "$params.m named by k can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+        ],
+    ),
+    (
+        "count of xs whose $params.q does not exist is 0",
+        &[
+            "$params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.q\" to read the field it names",
+        ],
+    ),
+    (
+        "count of xs whose $params.q exists is 0",
+        &[
+            "$params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.q\" to read the field it names",
+        ],
+    ),
+    (
+        "count of tags whose $input.k is in tags is 1",
+        &[
+            "$input.k can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $input.k\" to read the field it names",
+        ],
+    ),
+    (
+        "count of xs whose $params.q is at least v is 0",
+        &[
+            "$params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.q\" to read the field it names",
+        ],
+    ),
+    (
+        "every xs whose $params.q is at most v exists",
+        &[
+            "$params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.q\" to read the field it names",
+        ],
+    ),
+    (
+        "sum of rs.n whose $params.q named by $input.k is 1 is 1",
+        &[
+            "$params.q named by $input.k can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+        ],
+    ),
+    (
+        "count of xs whose $input.z is m named by $params.k is 1",
+        &[
+            "$input.z can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $input.z\" to read the field it names",
+        ],
+    ),
+    (
+        "count of xs whose $params.z is m named by $params.k is 1",
+        &[
+            "$params.z can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.z\" to read the field it names",
+        ],
+    ),
+    (
+        "count of xs whose $params.k is in $params.l ignoring case is 0",
+        &[
+            "$params.k can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.k\" to read the field it names",
+        ],
+    ),
+    (
+        "every xs whose $params.k is in $params.l ignoring case, if any, exists",
+        &[
+            "$params.k can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.k\" to read the field it names",
+        ],
+    ),
+    (
+        "count of check_runs whose $input.m named by key is 1 is 0",
+        &[
+            "$input.m named by key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+        ],
+    ),
+    (
+        "count of check_runs whose $input.q is 1 is 0",
+        &[
+            "$input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $input.q\" to read the field it names",
+        ],
+    ),
+    (
+        "count of check_runs whose $input.q is null is 0",
+        &[
+            "$input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $input.q\" to read the field it names",
+        ],
+    ),
+    (
+        "count of check_runs whose $params.k is in $params.l ignoring case is 0",
+        &[
+            "$params.k can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.k\" to read the field it names",
+        ],
+    ),
+    (
+        "count of check_runs whose $params.limits named by kind is 1 is 0",
+        &[
+            "$params.limits named by kind can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+        ],
+    ),
+    (
+        "count of check_runs whose $params.m named by $input.k is 1 is 0",
+        &[
+            "$params.m named by $input.k can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+        ],
+    ),
+    (
+        "count of check_runs whose $params.m named by pr.key is 1 is 0",
+        &[
+            "$params.m named by pr.key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+        ],
+    ),
+    (
+        "count of check_runs whose $params.q does not exist is 0",
+        &[
+            "$params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.q\" to read the field it names",
+        ],
+    ),
+    (
+        "count of check_runs whose $params.q exists is 0",
+        &[
+            "$params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.q\" to read the field it names",
+        ],
+    ),
+    (
+        "count of check_runs whose $params.q is 1 is 0",
+        &[
+            "$params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.q\" to read the field it names",
+        ],
+    ),
+    (
+        "count of check_runs whose $params.z equals m named by $params.k is 1",
+        &[
+            "$params.z can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.z\" to read the field it names",
+        ],
+    ),
+    (
+        "every check_runs whose $params.m.d named by key is 1, if any, exists",
+        &[
+            "$params.m.d named by key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+        ],
+    ),
+    (
+        "every check_runs whose $params.q is at most v exists",
+        &[
+            "$params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.q\" to read the field it names",
+        ],
+    ),
+    (
+        "every check_runs whose n is at least x and whose $input.q is at least z exists",
+        &[
+            "$input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $input.q\" to read the field it names",
+        ],
+    ),
+    (
+        "some check_runs whose $input.q is at least v exists",
+        &[
+            "$input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $input.q\" to read the field it names",
+        ],
+    ),
 ];
 
 pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
@@ -18774,26 +18764,8 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("every xs, if any, as x", "every xs, if any, as x", &[], &[]),
     (
-        "every tests whose $params.m named by key is 1, if any, as t",
-        "every tests whose $params.m named by key is 1, if any, as t",
-        &[],
-        &[],
-    ),
-    (
         "every tests whose v equals $params.m named by key, if any, as t",
         "every tests whose v equals $params.m named by key, if any, as t",
-        &[],
-        &[],
-    ),
-    (
-        "every tests whose $params.m named by pr.key is 1, if any, as t",
-        "every tests whose $params.m named by pr.key is 1, if any, as t",
-        &[],
-        &[],
-    ),
-    (
-        "every tests whose $params.m named by pr.key exists, if any, as t",
-        "every tests whose $params.m named by pr.key exists, if any, as t",
         &[],
         &[],
     ),
@@ -20847,12 +20819,6 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("every xs, if any, as m", "every xs, if any, as m", &[], &[]),
     (
-        "every xs whose $params.q is more than v as x",
-        "every xs whose $params.q is more than v as x",
-        &[],
-        &[],
-    ),
-    (
         "every ys as y, every xs, if any, as m",
         "every ys as y, every xs, if any, as m",
         &[],
@@ -21618,18 +21584,6 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every tests whose v is in pm named by key, if any, as t",
         "every tests whose v is in pm named by key, if any, as t",
-        &[],
-        &[],
-    ),
-    (
-        "every check_runs whose $params.m named by key is 1, if any, as x",
-        "every check_runs whose $params.m named by key is 1, if any, as x",
-        &[],
-        &[],
-    ),
-    (
-        "every check_runs whose $params.q is more than v as x",
-        "every check_runs whose $params.q is more than v as x",
         &[],
         &[],
     ),
@@ -22795,6 +22749,48 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "every check_runs that is field named by $params.f as c",
         &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "every tests whose $params.m named by key is 1, if any, as t",
+        &[
+            "$params.m named by key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+        ],
+    ),
+    (
+        "every tests whose $params.m named by pr.key is 1, if any, as t",
+        &[
+            "$params.m named by pr.key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+        ],
+    ),
+    (
+        "every tests whose $params.m named by pr.key exists, if any, as t",
+        &[
+            "$params.m named by pr.key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+        ],
+    ),
+    (
+        "every xs whose $params.q is more than v as x",
+        &[
+            "$params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.q\" to read the field it names",
+        ],
+    ),
+    (
+        "every xs whose last of $params.l is 1 as x",
+        &[
+            "last of $params.l can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+        ],
+    ),
+    (
+        "every check_runs whose $params.m named by key is 1, if any, as x",
+        &[
+            "$params.m named by key can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+        ],
+    ),
+    (
+        "every check_runs whose $params.q is more than v as x",
+        &[
+            "$params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.q\" to read the field it names",
+        ],
     ),
 ];
 

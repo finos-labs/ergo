@@ -561,7 +561,7 @@ Follows from:
 
 <!-- end examples -->
 
-**[sentence.resolve.clause]** A relative clause MUST resolve both sides of its condition against the focus, and `that` is the focus itself. On the left of the condition, every path MUST be a field of the focus, even when its first name is an alias, a part, a parent's name or the subject's own name. The left is the path after `whose`, the path after a `some`, `every`, `count of` or `sum of` there, and both paths of `<unit> elapsed from … to …` there. Only `$input` and `$params` keep their root there, and so does a part in its subject's own `from` line, read on each candidate. The field after `sorted by` is the item's too, and one named like a `for` alias takes a dot. Elsewhere, on the right side and as the key after `named by`, a name that chooses its own root MUST read that root, so with subject `pr`, `pr.author` on the right of a `whose` is the subject's `author`, and on its own `from` line, `named by pr.k` reads the candidate's `k` ([sentence.path.dynamic.first](#paths)). The conditions of a `from` line are relative clauses about each candidate, and so is a `for` item's `whose`.
+**[sentence.resolve.clause]** A relative clause MUST resolve both sides of its condition against the focus, and `that` is the focus itself. On the left of the condition, every path MUST be a field of the focus, even when its first name is an alias, a part, a parent's name or the subject's own name. The left is the path after `whose`, the path after a `some`, `every`, `count of` or `sum of` there, and both paths of `<unit> elapsed from … to …` there. Only a part in its subject's own `from` line keeps its root there, read on each candidate, and a left side that starts at `$input` or `$params` MUST be written wrong ([sentence.resolve.clause.root](#where-a-name-resolves)). The field after `sorted by` is the item's too, and one named like a `for` alias takes a dot. Elsewhere, on the right side and as the key after `named by`, a name that chooses its own root MUST read that root, so with subject `pr`, `pr.author` on the right of a `whose` is the subject's `author`, and on its own `from` line, `named by pr.k` reads the candidate's `k` ([sentence.path.dynamic.first](#paths)). The conditions of a `from` line are relative clauses about each candidate, and so is a `for` item's `whose`.
 
 Follows from:
 
@@ -578,6 +578,14 @@ Follows from:
 | `every status that is not k of tests whose kind is "unit" is "passed"` | `{"builds": [{"id": "b", "tests": [{"kind": "unit", "status": "passed", "k": "skipped"}]}]}` | not_an_object, item 1 of tests: status is "passed", which isn't an object |
 
 <!-- end examples -->
+
+**[sentence.resolve.clause.root]** A left side of a relative clause that starts at `$input` or `$params`, a lookup like `$params.limits named by kind` included, MUST be written wrong, with `<left> can't follow "whose", which reads a field of each item: put it on the right of the phrase`. `<left>` is the path as written, with a quoted key in brackets written after a dot. When `field named by <left>` reads in its place, the problem MUST go on with `, or write "field named by <left>" to read the field it names`: that is the path right after `whose`, with at least one key, no lookup and no `last of` or `from last`. After `count of`, `sum of`, `every` or `some` and in an elapsed time, `field named by` isn't supported yet, so only the first fix is said. So `whose $params.q is at most lo` is written `whose lo is at least $params.q`, or `whose field named by $params.q is at most lo` to read the item's field that `q` names.
+
+Follows from:
+
+- [sentence.resolve.clause](#where-a-name-resolves): the left of a relative clause is a field of the focus.
+- [sentence.path.field](#paths): where `field named by` reads.
+- [written_wrong.row](#written-wrong): the row that lists the problem, with `for: ` in front on a `for` line.
 
 **[sentence.resolve.nested]** Inside a relative clause, the clause's focus MUST take the place of the root: a nested `every`, `some`, `count of` or `sum of` reads its path and its right side against that focus, and its own `whose` against its own new focus. So in `xs whose count of ys.k is 1`, `ys` is each x's, and the focus of the `count of` is each `k`.
 

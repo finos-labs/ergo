@@ -156,7 +156,6 @@ test_a_count_on_an_empty_list_says_only_the_root_a_key_from_the_item_is_read_in_
 		"count of xs whose v is $input.m named by key and whose w equals 1 is 0",
 		"count of xs whose tags contains $input.m named by key is 0",
 		"count of xs whose v matches $input.m named by key is 0",
-		"count of xs whose $input.m named by key is v is 0",
 	] {
 		side := _keyed_count_side(s)
 		said := [x[1] | some x in ergo._m_tally({"xs": []}, side)] with data.ergo_document as {"m": null}
@@ -194,7 +193,6 @@ test_an_item_doesnt_say_again_the_root_a_key_from_it_is_read_in if {
 		"count of xs whose v is not $input.m named by key is 0",
 		"count of xs that is $input.m named by key is 0",
 		"count of xs whose v is $input.m named by key and whose w equals 1 is 0",
-		"count of xs whose $input.m named by key is v is 0",
 	] {
 		side := _keyed_count_side(s)
 		said := [x[1] | some x in ergo._m_tally({"xs": [{"key": "a", "v": 1, "w": 1}]}, side)] with data.ergo_document as {"m": null}
@@ -218,7 +216,6 @@ test_an_item_still_says_its_own_key_beside_the_root_a_key_from_it_is_read_in if 
 test_an_item_without_its_key_says_only_its_key_after_a_null_root_a_key_from_it_is_read_in if {
 	every s in [
 		"count of xs whose v is not $input.m named by key is 0",
-		"count of xs whose $input.m named by key is not v is 0",
 		"count of xs whose v is at least $input.m named by key is 0",
 		"count of xs whose v is not $input.m named by key and whose w is 1 is 0",
 	] {
@@ -249,7 +246,6 @@ test_a_count_says_the_root_a_key_from_the_item_is_read_in_once_and_then_each_ite
 		"count of xs whose v is $input.m named by key is 0",
 		"count of xs whose v is at least $input.m named by key is 0",
 		"count of xs whose v is in $input.m named by key is 0",
-		"count of xs whose $input.m named by key is v is 0",
 	] {
 		side := _keyed_count_side(s)
 		every pair in _roots_that_cant_be_read {
@@ -264,7 +260,6 @@ test_an_item_without_its_key_says_its_own_value_and_its_key_after_the_root_a_key
 		["count of xs whose v is not $input.m named by key is 0", "item 1 of xs: v is missing, and key is missing"],
 		["count of xs whose v is at least $input.m named by key is 0", "item 1 of xs: v is missing, and key is missing"],
 		["count of xs whose v is in $input.m named by key is 0", "item 1 of xs: v is missing, and key is missing"],
-		["count of xs whose $input.m named by key is v is 0", "item 1 of xs: key is missing, and v is missing"],
 	] {
 		side := _keyed_count_side(pair[0])
 		every root in _roots_that_cant_be_read {
@@ -299,7 +294,6 @@ test_a_count_says_the_root_a_key_from_the_item_is_read_in_once_and_then_what_eac
 		"count of xs whose s is alphabetically on or after $input.m named by key is 0",
 		"count of xs whose s matches $input.m named by key is 0",
 		"count of xs whose s does not match $input.m named by key is 0",
-		"count of xs whose $input.m named by key starts with s is 0",
 	] {
 		_items_said_beside_the_keyed_root(s, [{"key": "a"}, {"key": "b", "s": 3}, {"key": "c", "s": null}], "s")
 	}
@@ -310,7 +304,6 @@ test_a_count_says_the_root_a_key_from_the_item_is_read_in_once_and_then_what_eac
 		"count of xs whose tags does not contain all of $input.m named by key is 0",
 		"count of xs whose tags contains some of $input.m named by key is 0",
 		"count of xs whose tags contains none of $input.m named by key is 0",
-		"count of xs whose $input.m named by key contains all of tags is 0",
 	] {
 		_items_said_beside_the_keyed_root(s, [{"key": "a"}, {"key": "b", "tags": "x"}, {"key": "c", "tags": null}], "tags")
 	}
@@ -322,18 +315,19 @@ test_a_count_says_the_root_a_key_from_the_item_is_read_in_once_and_then_what_eac
 	}
 }
 
-test_an_item_says_its_missing_key_once_when_both_sides_are_roots_read_through_it if {
-	side := _keyed_count_side("count of xs whose $input.m named by key is $input.n named by key is 0")
-	subj := {"xs": [{"key": "a"}, {"v": 1}]}
-	[x[1] | some x in ergo._m_tally(subj, side)] == ["$input.m is null", "item 2 of xs: key is missing"] with data.ergo_document as {"m": null, "n": {"a": 1}}
-	[x[1] | some x in ergo._m_tally(subj, side)] == ["$input.m is null", "$input.n is null", "item 2 of xs: key is missing"] with data.ergo_document as {"m": null, "n": null}
+test_an_item_without_its_key_in_a_plus_beside_a_null_root_keeps_the_root_and_its_key_as_pieces if {
+	side := _keyed_count_side("count of xs whose v is $input.m named by key plus 1 is 0")
+	records := ergo._m_tally_items_at({"xs": [{"key": "a", "v": 1}, {"v": 1}]}, side) with data.ergo_document as {"m": null}
+	[[r[0], r[1], object.remove(r[2], ["item"])] | some x in records; r := x[2]] == [
+		["null", "item 1 of xs: $input.m is null", {}],
+		["absent", "item 2 of xs: $input.m is null; key is missing", {"ergo/lead": "item 2 of xs", "ergo/pieces": ["$input.m is null", "key is missing"]}],
+	]
 }
 
 test_a_count_says_the_root_a_key_from_the_item_is_read_in_once_and_then_the_items_without_their_own_value_with_a_phrase_that_takes_any_kind if {
 	every s in [
 		"count of xs whose v is not one of $input.m named by key is 0",
 		"count of xs whose v is one of $input.m named by key is 0",
-		"count of xs whose $input.m named by key contains v is 0",
 	] {
 		side := _keyed_count_side(s)
 		every root in _roots_that_cant_be_read {

@@ -196,6 +196,8 @@ def gen_whose_root_left():
             src = SOURCES[(i + 1) % 4]
             n = counts_cycle(i + 2)
             i += 1
+            if src in ("params", "input"):
+                continue
             thing, top, params = {}, {}, {}
             place(src, "x", root_value(rs, rk), thing, top, params)
             items, used = make_items(n, ik)
@@ -223,6 +225,8 @@ def gen_whose_both():
             thing["es"] = items
             ph = op.replace("{R}", token2(s2, "clause"))
             check = f"count of es whose {token(s1, 'clause')} {ph} is 0"
+            if s1 in ("params", "input"):
+                continue
             emit(f"WB {op} [{s1}={r1},{s2}={r2}] items={state_desc(used)}", check, thing, top, params, ["count-whose-both", op])
 
 
@@ -366,6 +370,8 @@ def gen_keys():
             for kst in KEY_STATES:
                 form = forms[i % 4]
                 if form in ("that", "every") and (ksrc == "item" or msrc == "item"):
+                    form = "whose"
+                if form == "whose-left" and msrc in ("params", "input"):
                     form = "whose"
                 mst = MAP_STATES[(i * 3) % 5] if i % 3 == 0 else "fine"
                 n = counts_cycle(i + 1)

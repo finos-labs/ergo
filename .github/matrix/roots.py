@@ -87,6 +87,8 @@ def whose_pairs():
         for kind, side in RIGHTS:
             if kind == "lit" and side == "right":
                 continue
+            if kind in ("input", "param") and side == "right":
+                continue
             for state in ROOTS:
                 for list_name, (line, xs) in LINES.items():
                     c = condition(kind, side)

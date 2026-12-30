@@ -976,12 +976,13 @@ _s_for_problems(lines, ftext) := {concat("", ["for: ", p]) | some p in object.ge
 
 _s_for_problems(lines, ftext) := _s_lines_problems(lines) if not is_string(ftext)
 
-_s_for_line_unsupported(lines, ftext) := _s_lines_problems(lines) if not "items" in object.keys(_for_line(ftext))
-
 _s_for_line_unsupported(lines, ftext) := {concat("", ["for: ", u]) | some u in _s_for_unsupported(fl, [])} | _s_lines_problems(lines) if {
-	fl := _for_line(ftext)
-	"items" in object.keys(fl)
-}
+	fl := _s_for_line_read(_for_line(ftext))
+} else := _s_lines_problems(lines)
+
+_s_for_line_read(fl) := fl if "items" in object.keys(fl)
+
+else := fl.parsed if "items" in object.keys(object.get(fl, "parsed", {}))
 
 _s_for_unsupported(fl, assertions) := (_s_for_items_unsupported(fl) | _s_for_assertions_unsupported(assertions)) | _s_for_later_names_unsupported(fl)
 

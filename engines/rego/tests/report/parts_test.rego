@@ -366,7 +366,7 @@ test_an_undecided_item_keeps_the_pieces_its_condition_says_apart if {
 }
 
 test_an_item_keeps_what_its_own_clause_says_after_a_semicolon_though_the_row_text_cut_there_says_it_too if {
-	check := {"op": "compare", "cmp": "eq", "expression": "count of xs whose $input.m named by key is 1 is 0", "left": {"count_of": ["xs"], "text": "count of xs whose $input.m named by key is 1", "whose": [{"op": "equals", "path": ["$$input", "m", {"named_by_field": "key"}], "value": 1}]}, "right": {"literal": 0}}
+	check := ergo._s_written_check("count of xs whose v is $input.m named by key plus 1 is 0")
 	subj := {"id": "a", "xs": [{"key": "a", "v": 1}, {"v": 1}]}
 	said := said_of([
 		ergo._m_clause("item", "item 1 of xs", "null", "item 1 of xs: $input.m is null"),
@@ -652,7 +652,7 @@ test_a_count_item_marks_unusable_only_the_read_it_cant_use if {
 }
 
 test_an_item_that_only_repeats_a_root_the_row_says_leaves_the_assertion_message_to_the_root if {
-	check := ergo._s_written_check("count of xs whose $params.r does not end with f is 1")
+	check := ergo._s_written_check("count of xs whose f does not end with $params.r is 1")
 	subj := {"xs": [{}, {"f": "a"}]}
 	said := said_of([
 		ergo._m_clause("root", "$params.r", "null", "$params.r is null"),
@@ -665,11 +665,11 @@ test_an_item_that_only_repeats_a_root_the_row_says_leaves_the_assertion_message_
 }
 
 test_an_item_whose_entry_leaves_out_a_root_is_not_said_again_in_the_assertion_message if {
-	check := ergo._s_written_check("count of xs whose $params.m named by key is 1 is 0")
+	check := ergo._s_written_check("count of xs whose v is $params.m named by key is 0")
 	subj := {"xs": [{"v": 1}, {"v": 1}, {"v": 1}, {"v": 1}, {"v": 1}]}
 	said := said_of(array.concat(
 		[ergo._m_clause("root", "$params.m", "null", "$params.m is null")],
-		array.concat([ergo._m_clause("item", concat("", ["item ", n, " of xs"]), "absent", concat("", ["item ", n, " of xs: $params.m is null; key is missing"])) | some n in ["1", "2", "3"]], [ergo._m_clause_more(2)]),
+		array.concat([ergo._m_clause("item", concat("", ["item ", n, " of xs"]), "absent", concat("", ["item ", n, " of xs: key is missing"])) | some n in ["1", "2", "3"]], [ergo._m_clause_more(2)]),
 	))
 	texts := ergo._tally_item_texts(check, subj, "absent", said) with data.ergo_params as {"m": null}
 	ergo._tally_rest_of(said, set(), texts) == "$params.m is null"
@@ -693,7 +693,6 @@ test_a_key_from_the_params_is_listed_on_the_assertion_when_a_position_picks_from
 }
 
 test_a_key_from_outside_the_items_in_the_path_of_a_whose_is_read_for_the_assertion_whatever_the_phrase if {
-	ergo._walk_cond_refs(ergo._s_written_check("every tests whose $params.m named by $params.k is 1 exists")) == {["$$params", "k"]}
 	ergo._walk_cond_refs(ergo._s_written_check(`some es whose field named by $params.k is "z" exists`)) == {["$$params", "k"]}
 	ergo._walk_cond_refs(ergo._s_written_check(`every es whose field named by $input.k is "z", if any, exists`)) == {["$$input", "k"]}
 	ergo._walk_cond_refs(ergo._s_written_check(`every es whose v is "z" exists`)) == set()

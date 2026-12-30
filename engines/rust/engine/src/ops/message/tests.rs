@@ -417,47 +417,6 @@ fn root_clauses_keep_each_item_of_a_count_a_root_reads() {
 }
 
 #[test]
-fn root_clauses_say_a_root_before_is_in_ignoring_case_that_isnt_text() {
-    let subject = json!({"id": "t", "xs": [], "ys": ["a"]});
-    let input = json!({"cs": [{"name": "a"}]});
-    let params = json!({"k": 3, "l": ["a"]});
-    for sentence in [
-        "every xs whose $params.k is in $params.l ignoring case, if any, exists",
-        "every xs whose $params.k is in $input.cs.name ignoring case, if any, exists",
-        "every xs whose $params.k is not in $params.l ignoring case, if any, exists",
-    ] {
-        let said = root_clauses_of(sentence, &subject, &input, Some(&params));
-        assert_eq!(
-            said,
-            vec![(
-                "$params.k".to_string(),
-                "$params.k is 3, which isn't text".to_string()
-            )],
-            "{sentence}"
-        );
-    }
-    let text = json!({"k": "a", "l": ["a"]});
-    assert_eq!(
-        root_clauses_of(
-            "every xs whose $params.k is in $params.l ignoring case, if any, exists",
-            &subject,
-            &input,
-            Some(&text),
-        ),
-        vec![]
-    );
-    assert_eq!(
-        root_clauses_of(
-            "every xs whose $params.k is in $params.l, if any, exists",
-            &subject,
-            &input,
-            Some(&params),
-        ),
-        vec![]
-    );
-}
-
-#[test]
 fn root_clauses_say_a_ref_after_contains_ignoring_case_that_isnt_text() {
     let subject = json!({"id": "t", "prs": []});
     let input = json!({"r": 3});
@@ -630,7 +589,7 @@ fn root_clauses_say_a_key_from_the_subject_that_cant_be_read_after_exists_too() 
         assert_eq!(
             root_clauses_in(
                 &scope,
-                "every tests whose $params.m named by pr.key exists exists",
+                "every tests whose field named by pr.key exists exists",
                 (&subject, &json!({}), Some(&params)),
                 &[],
             ),

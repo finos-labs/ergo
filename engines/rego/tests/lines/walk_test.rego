@@ -3,15 +3,6 @@ package ergo_test
 import data.ergo
 import rego.v1
 
-test_a_row_whose_list_after_the_words_holds_text_and_a_number_says_the_list_and_the_root_and_not_that_the_sentence_is_false if {
-	c := {"ignoring": "case", "op": "in", "path": ["$$params", "k"], "values": {"ref": ["$$input[]", "cs", "name"]}}
-	check := {"check": {"op": "present", "path": ["x"]}, "expression": "every xs whose $params.k is in $input.cs.name ignoring case, if any, exists", "if_any": true, "op": "every", "path": ["xs"], "whose": [c]}
-	r := ergo._walk_row(check, {"xs": [{}]}) with data.ergo_document as {"cs": [{"name": "a"}, {"name": 3}]} with data.ergo_params as {} with input as {"ergo/names": {}}
-	[m.text | some m in r.other_roots] == ["item 2 of $input.cs: name is 3, which isn't text", "$params.k is missing"]
-	not "root_msgs" in object.keys(r)
-	[f.item | some f in r.failed] == ["item 1 of xs"]
-}
-
 test_a_list_that_field_named_by_reads_is_named_as_written_when_it_fails if {
 	path := [{"ref": ["$$params", "l"]}]
 	ergo._failed_name(["xs"], ergo._dotted_roots([path])) == "field named by $params.l"

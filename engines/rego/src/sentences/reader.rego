@@ -219,7 +219,7 @@ _sentence(raw) := {"assertions": [assertion]} if {
 	count(pieces) > 0
 	count(_s_sentence_problems({"assertions": assertions}, pat)) == 0
 	count(_s_text_names(text)) == 0
-} else := {"problems": _s_problems(trim_space(raw), _s_patterns_for(raw))}
+} else := {"problems": _s_problems(trim_space(raw), _s_patterns_for(raw), false)}
 
 _for_line(raw) := {"items": items} if {
 	pat := _s_patterns_for(raw)
@@ -240,6 +240,16 @@ _for_line(raw) := {"items": items} if {
 	count(items) == count(pieces)
 	count(pieces) in {1, 2}
 	count(_s_sentence_problems({"items": items}, pat)) == 0
+} else := {"problems": sort(lefts | _s_text_names(text)), "parsed": {"items": items}} if {
+	pat := _s_patterns_for(raw)
+	text := trim_space(raw)
+	pieces := _s_pieces(pat.for_items, text)
+	items := [_s_for_item_of(a, pat) | some a in pieces]
+	count(items) == count(pieces)
+	count(pieces) in {1, 2}
+	lefts := _s_left_root_problems({"items": items})
+	count(lefts) > 0
+	_s_sentence_problems({"items": items}, pat) == lefts
 } else := {"problems": _for_line_problems(trim_space(raw), _s_patterns_for(raw))}
 
 _for_line_problems(text, pat) := ["a for line holds two items at most"] if {
@@ -251,7 +261,7 @@ _for_line_problems(text, pat) := ["a for line holds two items at most"] if {
 	not _s_looks_like_lookup(text)
 } else := [`an item ends with "as" and a name, like "every pull_requests as pr"`] if {
 	not regex.match(` as +[^ ,]+$`, text)
-} else := _s_problems(text, pat)
+} else := _s_problems(text, pat, false)
 
 _from_line(raw) := line if {
 	pat := _s_patterns_for(raw)
@@ -264,18 +274,18 @@ _from_line(raw) := line if {
 	count(_s_sentence_problems(line, pat)) == 0
 	names := _s_text_names(trim_space(raw))
 	count(names) > 0
-} else := {"problems": sort(keys | _s_text_names(trim_space(raw))), "parsed": line} if {
+} else := {"problems": sort(own | _s_text_names(trim_space(raw))), "parsed": line} if {
 	pat := _s_patterns_for(raw)
 	line := _s_from_of(trim_space(raw), pat)
-	keys := _s_key_problems_of(line, pat)
-	count(keys) > 0
-	_s_sentence_problems(line, pat) == keys
+	own := _s_key_problems_of(line, pat) | _s_left_root_problems(line)
+	count(own) > 0
+	_s_sentence_problems(line, pat) == own
 } else := {"problems": _from_problems(_s_after_every(trim_space(raw)), _s_patterns_for(raw))}
 
 _from_problems(text, pat) := ["a condition after \"whose\" can't have a \"whose\" of its own"] if {
-	_s_problems(text, pat) in [["doesn't parse"], [_s_bare_and]]
+	_s_problems(text, pat, true) in [["doesn't parse"], [_s_bare_and]]
 	regex.match(` +whose +(?:.* +and +whose +)?(?:(?:every|some) +|(?:count|sum) +of +)\S+ +whose +`, text)
-} else := _s_problems(text, pat)
+} else := _s_problems(text, pat, true)
 
 _s_pick_problems(parsed) := _s_pick_shape_problems(parsed) | _s_sort_ignoring_problems(parsed.items) if is_array(parsed.items)
 

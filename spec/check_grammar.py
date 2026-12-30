@@ -33,6 +33,7 @@ NON_SYNTAX = [
         r'^"within" only compares numbers$',
         r'^"within" needs a number of 0 or more$',
         r'^"sorted by" reads a field of the item, not ',
+        r' can\'t follow "whose", which reads a field of each item: put it on the right of the phrase',
         r'^"[^"]*" can\'t take "followed by"$',
         r'^"followed by" can\'t take a "count of", a "sum of" or a "plus"$',
         r'^"followed by" can\'t follow a "count of", a "sum of" or a "plus"$',

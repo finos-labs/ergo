@@ -1219,9 +1219,6 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("x whose \"a b\" is 1", "x whose \"a b\" is 1"),
     ("x whose \"a b\".c is 1", "x whose \"a b\".c is 1"),
     ("x whose \"a\" is 1", "x whose .a is 1"),
-    ("x whose $input.x is 1", "x whose $input.x is 1"),
-    ("x whose $params is 1", "x whose $params is 1"),
-    ("x whose $params.x is 1", "x whose $params.x is 1"),
     (
         "x whose .\"a.b\" equals 'b\\c'",
         "x whose \"a.b\" is 'b\\c'",
@@ -2258,7 +2255,6 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("things whose due is a date", "things whose due is a date"),
     ("deploys", "deploys"),
     ("every commit.reviews", "every commit.reviews"),
-    ("prs whose $params.q is 1", "prs whose $params.q is 1"),
     (
         "every x named by $params.a.b",
         "every x named by $params.a.b",
@@ -3648,6 +3644,36 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
     (
         "prs that is field named by $params.f",
         &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "x whose $input.x is 1",
+        &[
+            "$input.x can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $input.x\" to read the field it names",
+        ],
+    ),
+    (
+        "x whose $params is 1",
+        &[
+            "$params can't follow \"whose\", which reads a field of each item: put it on the right of the phrase",
+        ],
+    ),
+    (
+        "x whose $params.x is 1",
+        &[
+            "$params.x can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.x\" to read the field it names",
+        ],
+    ),
+    (
+        "prs whose $params.q is 1",
+        &[
+            "$params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.q\" to read the field it names",
+        ],
+    ),
+    (
+        "xs named by each of $params.l whose v is 1 and whose $input.q is 1",
+        &[
+            "$input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $input.q\" to read the field it names",
+        ],
     ),
 ];
 

@@ -102,6 +102,19 @@ pub fn from_problems(line: &FromLine) -> Vec<String> {
     from_base(line).into_iter().collect()
 }
 
+/// Tells whether the engine reads the conditions of a `from` line that was read: when nothing is wrong, or only a root on the left of a `whose`.
+///
+/// ```
+/// use ergo_policy_sentences::{from_conditions_read, parse_from};
+///
+/// assert!(from_conditions_read(&parse_from("prs whose $params.q is 1").unwrap()));
+/// assert!(!from_conditions_read(&parse_from("prs whose $w is 1").unwrap()));
+/// ```
+pub fn from_conditions_read(line: &FromLine) -> bool {
+    let walk = from_walk(line);
+    walk.out.is_subset(&walk.roots)
+}
+
 /// Lists what is written wrong in an example's `when` line that was read.
 ///
 /// The messages are the ones a check gives for the same rule, like `unknown name $foo` or `number out of range: 1e400`, and the ones only a `when` line gives, like `a when line changes the input, never $params`, sorted. The list is empty when nothing is wrong.
@@ -315,6 +328,10 @@ pub(crate) fn path_base(path: &Path) -> BTreeSet<String> {
 }
 
 pub(crate) fn from_base(line: &FromLine) -> BTreeSet<String> {
+    from_walk(line).finish()
+}
+
+fn from_walk(line: &FromLine) -> Walk {
     let mut walk = Walk {
         from_line: true,
         ..Walk::default()
@@ -342,12 +359,13 @@ pub(crate) fn from_base(line: &FromLine) -> BTreeSet<String> {
             } => {
                 walk.if_any_with_some(*quantifier, options.if_any);
                 walk.member_with_distinct(options.distinct, options.member);
+                walk.left_root(path, false);
                 walk.path(path);
                 walk.phrase(phrase, true);
             }
         }
     }
-    walk.finish()
+    walk
 }
 
 fn alias_of(item: &ForItem) -> &str {
@@ -497,6 +515,7 @@ fn in_range_number(value: &Value) -> bool {
 #[derive(Default)]
 struct Walk {
     out: BTreeSet<String>,
+    roots: BTreeSet<String>,
     counted: bool,
     from_line: bool,
     subject_operand: bool,
@@ -1000,6 +1019,14 @@ impl Walk {
             return;
         }
         match &condition.left {
+            Left::Path(path) => self.left_root(path, true),
+            Left::Derived(derived) => self.left_root(&derived.path, false),
+            Left::Elapsed(elapsed) => {
+                self.left_root(&elapsed.from, false);
+                self.left_root(&elapsed.to, false);
+            }
+        }
+        match &condition.left {
             Left::Path(path) if item => self.subject_path(path),
             Left::Path(path) => self.path(path),
             Left::Derived(derived) => {
@@ -1012,6 +1039,23 @@ impl Walk {
             }
         }
         self.item_phrase(&condition.phrase, item);
+    }
+
+    fn left_root(&mut self, path: &Path, in_place: bool) {
+        if !matches!(path.start, Start::Params | Start::Input) {
+            return;
+        }
+        let left = path_with_brackets(path);
+        let field_named_by = if in_place && reads_as_key(path) {
+            format!(", or write \"field named by {left}\" to read the field it names")
+        } else {
+            String::new()
+        };
+        let problem = format!(
+            "{left} can't follow \"whose\", which reads a field of each item: put it on the right of the phrase{field_named_by}"
+        );
+        self.roots.insert(problem.clone());
+        self.out.insert(problem);
     }
 
     fn item_phrase(&mut self, phrase: &Phrase, item: bool) {
@@ -1169,6 +1213,22 @@ enum Kind {
     Unknown(String),
     Field(String),
     FieldNamedBy(Box<Path>),
+}
+
+fn reads_as_key(path: &Path) -> bool {
+    !path.steps.is_empty()
+        && matches!(
+            path.position,
+            None | Some(Position::First)
+                | Some(Position::Item {
+                    from_last: false,
+                    ..
+                })
+        )
+        && path
+            .steps
+            .iter()
+            .all(|step| matches!(step, Step::Key(_) | Step::BracketKey(_) | Step::Index(_)))
 }
 
 fn normal_step(step: &Step) -> Step {
