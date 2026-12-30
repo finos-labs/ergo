@@ -1226,3 +1226,31 @@ test_an_items_own_field_that_a_part_key_names_is_said_for_the_item if {
 	e := {"i": ["xs", 0], "iv": {"n": 1}}
 	not "why_roots" in object.keys(ergo._m_sort_why(item, e, {"ergo/subject": subj}))
 }
+
+_alias_field_inputs(assert, subj) := inputs if {
+	check := ergo._s_written_check({"for": "every xs as x", "assert": assert})
+	names := {"ergo/subject": subj, "$at": {"names": {}}}
+	inputs := ergo._for_alias_field_inputs(check, subj, names) with input as {"ergo/names": names}
+}
+
+test_the_row_lists_a_field_named_by_an_alias_key_as_a_whole_with_each_items_read if {
+	subj := {"xs": [{"k": "a"}, {"k": "b"}, {"k": "a"}], "a": 1, "b": 2}
+	_alias_field_inputs("field named by x.k is 1", subj) == [{"name": "field named by x.k", "value": [1, 2, 1], "locations": ["/a", "/b", "/a"]}]
+}
+
+test_the_row_lists_a_field_named_by_an_alias_key_that_failed_with_no_value_the_worst_cause_and_where_each_failed if {
+	subj := {"xs": [{"k": "a"}, {"k": "zz"}, {"k": 3}], "a": 1}
+	[i | some i in _alias_field_inputs("field named by x.k is 1", subj)] == [{"name": "field named by x.k", "value": null, "locations": ["", ""], "ergo/outcome": "unusable"}]
+}
+
+test_the_row_lists_the_items_of_each_list_a_count_of_or_an_every_reads_through_field_named_by_an_alias_key if {
+	subj := {"xs": [{"k": "a"}, {"k": "b"}], "a": [7], "b": [8, 9]}
+	every assert in ["count of field named by x.k is 2", "every field named by x.k is 1"] {
+		_alias_field_inputs(assert, subj) == [{"name": "field named by x.k[]", "value": [7, 8, 9], "locations": ["/a/0", "/b/0", "/b/1"]}]
+	}
+}
+
+test_the_row_lists_no_field_named_by_an_alias_key_when_no_item_is_read if {
+	_alias_field_inputs("field named by x.k is 1", {"xs": [], "a": 1}) == []
+	_alias_field_inputs("x.k is 1", {"xs": [{"k": "a"}], "a": 1}) == []
+}
