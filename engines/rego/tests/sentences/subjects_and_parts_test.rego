@@ -334,6 +334,13 @@ test_a_key_of_more_than_one_name_from_the_parents_name_in_a_from_line_reads_the_
 	ergo._s_source("test", ergo._from_line("every pr.tests named by k.z"), subjects, {}).from == ["tests", {"named_by_field": "k", "steps": ["z"]}]
 }
 
+test_a_key_through_the_parents_part_in_a_from_line_reads_the_part_on_the_parent if {
+	subjects := {"pr": {"from": "prs", "identified_by": "id", "has": {"pc": "conf"}}, "test": {"from": "every pr.tests named by pr.pc.k", "identified_by": "id"}}
+	eff := ergo._p_parts(subjects).effective
+	ergo._s_source("test", ergo._from_line("every pr.tests named by pr.pc.k"), subjects, eff).from == ["tests", {"named_by": "pr", "steps": ["conf", "k"], "part": [ergo._p_marker("pc", 1, "pr", false)]}]
+	ergo._s_source("test", ergo._from_line("every pr.tests named by pr.a.b"), subjects, eff).from == ["tests", {"named_by": "pr", "steps": ["a", "b"]}]
+}
+
 test_a_part_alias_with_a_key_after_it_on_the_item_side_of_a_walk_reads_the_part if {
 	pc := {"own": {"kp": ["cfg"]}, "ancestors": {}}
 	part := {"named_by_field": "cfg", "steps": ["k"], "root": true, "part": [ergo._p_marker("kp", 1, null, false)]}
