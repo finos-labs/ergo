@@ -358,11 +358,11 @@ _p_from_part(name, fl, subjects, eff) := {"part": rest[0]} if {
 
 _s_source(name, fl, subjects, eff) := {"of": fl.path.steps[0]} if {
 	_s_narrows(name, fl, subjects)
-} else := {"from": array.concat([_s_parent_key_step(st, fl.path.steps[0]) | some st in _s_from_steps(_p_descend_steps(array.slice(_s_model_path(fl.path), 1, count(_s_model_path(fl.path))), object.get(eff, fl.path.steps[0], {})))], _s_each_step(fl))} if {
+} else := {"from": array.concat([_s_parent_key_step(st, fl.path.steps[0], {"ancestors": {fl.path.steps[0]: _p_steps_of(object.get(eff, fl.path.steps[0], {}))}}) | some st in _s_from_steps(_p_descend_steps(array.slice(_s_model_path(fl.path), 1, count(_s_model_path(fl.path))), object.get(eff, fl.path.steps[0], {})))], _s_each_step(fl))} if {
 	_s_descends(name, fl, subjects)
 } else := {"from": array.concat(_s_from_steps(_s_model_path(fl.path)), _s_each_step(fl))}
 
-_s_parent_key_step(st, parent) := {"named_by": parent, "steps": st.steps} if {
+_s_parent_key_step(st, parent, pc) := _p_part_key_step({"named_by": parent, "steps": st.steps}, pc) if {
 	is_object(st)
 	object.keys(st) == {"named_by_field", "steps"}
 	st.named_by_field == parent
