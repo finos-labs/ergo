@@ -16056,6 +16056,1892 @@
     ]
   },
   {
+    "description": "sorted by field named by or o named by a key that a parent's or a grandparent's name starts reads the key from that subject, not from each item",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"group": {"from": "groups", "identified_by": "id"}, "artifact": {"from": "every group.arts", "identified_by": "id"}, "thing": {"from": "every artifact.things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"field": {"for": "first of xs sorted by field named by artifact.k as y", "assert": "y.n is 2"}, "o": {"for": "first of xs sorted by o named by artifact.k as y", "assert": "y.n is 2"}, "grand": {"for": "first of xs sorted by field named by group.k as y", "assert": "y.n is 2"}, "alone": {"for": "first of xs sorted by field named by artifact as y", "assert": "y.n is 2"}, "position": {"for": "first of xs sorted by field named by item 1 of artifact.l as y", "assert": "y.n is 2"}, "position_o": {"for": "first of xs sorted by o named by artifact.l[0] as y", "assert": "y.n is 2"}}}}},
+    "cases": [
+      {
+        "description": "the parent's and the grandparent's keys hold t, so each form orders xs by its t and picks item 2, and the parent alone, an object, can't name a field",
+        "rules": ["for.pick.sorted_by", "subjects.chain.parent", "sentence.resolve.clause", "sentence.path.field", "sentence.path.dynamic.first"],
+        "input": {"groups": [{"id": "g", "arts": [{"id": "a", "things": [{"id": "t", "xs": [{"n": 1, "t": 5, "o": {"t": 5}}, {"n": 2, "t": 1, "o": {"t": 1}}]}], "k": "t", "l": ["t"]}], "k": "t"}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "alone",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/0"
+                    ],
+                    "name": "xs[0] named by artifact",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0"
+                ],
+                "message": "artifact is an object with 4 keys, which isn't text",
+                "name": "item 1 of xs",
+                "value": {
+                  "n": 1,
+                  "o": {
+                    "t": 5
+                  },
+                  "t": 5
+                }
+              },
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/1"
+                    ],
+                    "name": "xs[1] named by artifact",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "message": "artifact is an object with 4 keys, which isn't text",
+                "name": "item 2 of xs",
+                "value": {
+                  "n": 2,
+                  "o": {
+                    "t": 1
+                  },
+                  "t": 1
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0",
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 1,
+                    "o": {
+                      "t": 5
+                    },
+                    "t": 5
+                  },
+                  {
+                    "n": 2,
+                    "o": {
+                      "t": 1
+                    },
+                    "t": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of xs: artifact is an object with 4 keys, which isn't text; item 2 of xs: artifact is an object with 4 keys, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "field",
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "item 2 of xs",
+                "value": {
+                  "n": 2,
+                  "o": {
+                    "t": 1
+                  },
+                  "t": 1
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "grand",
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "item 2 of xs",
+                "value": {
+                  "n": 2,
+                  "o": {
+                    "t": 1
+                  },
+                  "t": 1
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "o",
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "item 2 of xs",
+                "value": {
+                  "n": 2,
+                  "o": {
+                    "t": 1
+                  },
+                  "t": 1
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "position",
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "item 2 of xs",
+                "value": {
+                  "n": 2,
+                  "o": {
+                    "t": 1
+                  },
+                  "t": 1
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "position_o",
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "item 2 of xs",
+                "value": {
+                  "n": 2,
+                  "o": {
+                    "t": 1
+                  },
+                  "t": 1
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the parent's keys hold 3, which isn't text, so the checks that read them fail as unusable, and the grandparent's key still orders xs",
+        "rules": ["for.pick.sorted_by", "subjects.chain.parent", "sentence.resolve.clause", "sentence.path.field", "sentence.path.dynamic.first"],
+        "input": {"groups": [{"id": "g", "arts": [{"id": "a", "things": [{"id": "t", "xs": [{"n": 1, "t": 5, "o": {"t": 5}}, {"n": 2, "t": 1, "o": {"t": 1}}]}], "k": 3, "l": [3]}], "k": "t"}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "alone",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/0"
+                    ],
+                    "name": "xs[0] named by artifact",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0"
+                ],
+                "message": "artifact is an object with 4 keys, which isn't text",
+                "name": "item 1 of xs",
+                "value": {
+                  "n": 1,
+                  "o": {
+                    "t": 5
+                  },
+                  "t": 5
+                }
+              },
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/1"
+                    ],
+                    "name": "xs[1] named by artifact",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "message": "artifact is an object with 4 keys, which isn't text",
+                "name": "item 2 of xs",
+                "value": {
+                  "n": 2,
+                  "o": {
+                    "t": 1
+                  },
+                  "t": 1
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0",
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 1,
+                    "o": {
+                      "t": 5
+                    },
+                    "t": 5
+                  },
+                  {
+                    "n": 2,
+                    "o": {
+                      "t": 1
+                    },
+                    "t": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of xs: artifact is an object with 4 keys, which isn't text; item 2 of xs: artifact is an object with 4 keys, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "field",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/0"
+                    ],
+                    "name": "xs[0] named by artifact.k",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0"
+                ],
+                "message": "artifact.k is 3, which isn't text",
+                "name": "item 1 of xs",
+                "value": {
+                  "n": 1,
+                  "o": {
+                    "t": 5
+                  },
+                  "t": 5
+                }
+              },
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/1"
+                    ],
+                    "name": "xs[1] named by artifact.k",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "message": "artifact.k is 3, which isn't text",
+                "name": "item 2 of xs",
+                "value": {
+                  "n": 2,
+                  "o": {
+                    "t": 1
+                  },
+                  "t": 1
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0",
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 1,
+                    "o": {
+                      "t": 5
+                    },
+                    "t": 5
+                  },
+                  {
+                    "n": 2,
+                    "o": {
+                      "t": 1
+                    },
+                    "t": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of xs: artifact.k is 3, which isn't text; item 2 of xs: artifact.k is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "grand",
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "item 2 of xs",
+                "value": {
+                  "n": 2,
+                  "o": {
+                    "t": 1
+                  },
+                  "t": 1
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "o",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/0/o"
+                    ],
+                    "name": "xs[0].o named by artifact.k",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0"
+                ],
+                "message": "artifact.k is 3, which isn't text",
+                "name": "item 1 of xs",
+                "value": {
+                  "n": 1,
+                  "o": {
+                    "t": 5
+                  },
+                  "t": 5
+                }
+              },
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/1/o"
+                    ],
+                    "name": "xs[1].o named by artifact.k",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "message": "artifact.k is 3, which isn't text",
+                "name": "item 2 of xs",
+                "value": {
+                  "n": 2,
+                  "o": {
+                    "t": 1
+                  },
+                  "t": 1
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0",
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 1,
+                    "o": {
+                      "t": 5
+                    },
+                    "t": 5
+                  },
+                  {
+                    "n": 2,
+                    "o": {
+                      "t": 1
+                    },
+                    "t": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of xs: artifact.k is 3, which isn't text; item 2 of xs: artifact.k is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "position",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/0"
+                    ],
+                    "name": "xs[0] named by item 1 of artifact.l",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0"
+                ],
+                "message": "item 1 of artifact.l is 3, which isn't text",
+                "name": "item 1 of xs",
+                "value": {
+                  "n": 1,
+                  "o": {
+                    "t": 5
+                  },
+                  "t": 5
+                }
+              },
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/1"
+                    ],
+                    "name": "xs[1] named by item 1 of artifact.l",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "message": "item 1 of artifact.l is 3, which isn't text",
+                "name": "item 2 of xs",
+                "value": {
+                  "n": 2,
+                  "o": {
+                    "t": 1
+                  },
+                  "t": 1
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0",
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 1,
+                    "o": {
+                      "t": 5
+                    },
+                    "t": 5
+                  },
+                  {
+                    "n": 2,
+                    "o": {
+                      "t": 1
+                    },
+                    "t": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of xs: item 1 of artifact.l is 3, which isn't text; item 2 of xs: item 1 of artifact.l is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "position_o",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/0/o"
+                    ],
+                    "name": "xs[0].o named by item 1 of artifact.l",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0"
+                ],
+                "message": "item 1 of artifact.l is 3, which isn't text",
+                "name": "item 1 of xs",
+                "value": {
+                  "n": 1,
+                  "o": {
+                    "t": 5
+                  },
+                  "t": 5
+                }
+              },
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/1/o"
+                    ],
+                    "name": "xs[1].o named by item 1 of artifact.l",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "message": "item 1 of artifact.l is 3, which isn't text",
+                "name": "item 2 of xs",
+                "value": {
+                  "n": 2,
+                  "o": {
+                    "t": 1
+                  },
+                  "t": 1
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0",
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 1,
+                    "o": {
+                      "t": 5
+                    },
+                    "t": 5
+                  },
+                  {
+                    "n": 2,
+                    "o": {
+                      "t": 1
+                    },
+                    "t": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of xs: item 1 of artifact.l is 3, which isn't text; item 2 of xs: item 1 of artifact.l is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the parent's keys are null, so the checks that read them fail as null, and the grandparent's key still orders xs",
+        "rules": ["for.pick.sorted_by", "subjects.chain.parent", "sentence.resolve.clause", "sentence.path.field", "sentence.path.dynamic.first"],
+        "input": {"groups": [{"id": "g", "arts": [{"id": "a", "things": [{"id": "t", "xs": [{"n": 1, "t": 5, "o": {"t": 5}}, {"n": 2, "t": 1, "o": {"t": 1}}]}], "k": null, "l": [null]}], "k": "t"}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "alone",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/0"
+                    ],
+                    "name": "xs[0] named by artifact",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0"
+                ],
+                "message": "artifact is an object with 4 keys, which isn't text",
+                "name": "item 1 of xs",
+                "value": {
+                  "n": 1,
+                  "o": {
+                    "t": 5
+                  },
+                  "t": 5
+                }
+              },
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/1"
+                    ],
+                    "name": "xs[1] named by artifact",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "message": "artifact is an object with 4 keys, which isn't text",
+                "name": "item 2 of xs",
+                "value": {
+                  "n": 2,
+                  "o": {
+                    "t": 1
+                  },
+                  "t": 1
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0",
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 1,
+                    "o": {
+                      "t": 5
+                    },
+                    "t": 5
+                  },
+                  {
+                    "n": 2,
+                    "o": {
+                      "t": 1
+                    },
+                    "t": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of xs: artifact is an object with 4 keys, which isn't text; item 2 of xs: artifact is an object with 4 keys, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "field",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/0"
+                    ],
+                    "name": "xs[0] named by artifact.k",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0"
+                ],
+                "message": "artifact.k is null",
+                "name": "item 1 of xs",
+                "value": {
+                  "n": 1,
+                  "o": {
+                    "t": 5
+                  },
+                  "t": 5
+                }
+              },
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/1"
+                    ],
+                    "name": "xs[1] named by artifact.k",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "message": "artifact.k is null",
+                "name": "item 2 of xs",
+                "value": {
+                  "n": 2,
+                  "o": {
+                    "t": 1
+                  },
+                  "t": 1
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0",
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 1,
+                    "o": {
+                      "t": 5
+                    },
+                    "t": 5
+                  },
+                  {
+                    "n": 2,
+                    "o": {
+                      "t": 1
+                    },
+                    "t": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of xs: artifact.k is null; item 2 of xs: artifact.k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "grand",
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "item 2 of xs",
+                "value": {
+                  "n": 2,
+                  "o": {
+                    "t": 1
+                  },
+                  "t": 1
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "o",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/0/o"
+                    ],
+                    "name": "xs[0].o named by artifact.k",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0"
+                ],
+                "message": "artifact.k is null",
+                "name": "item 1 of xs",
+                "value": {
+                  "n": 1,
+                  "o": {
+                    "t": 5
+                  },
+                  "t": 5
+                }
+              },
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/1/o"
+                    ],
+                    "name": "xs[1].o named by artifact.k",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "message": "artifact.k is null",
+                "name": "item 2 of xs",
+                "value": {
+                  "n": 2,
+                  "o": {
+                    "t": 1
+                  },
+                  "t": 1
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0",
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 1,
+                    "o": {
+                      "t": 5
+                    },
+                    "t": 5
+                  },
+                  {
+                    "n": 2,
+                    "o": {
+                      "t": 1
+                    },
+                    "t": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of xs: artifact.k is null; item 2 of xs: artifact.k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "position",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/0"
+                    ],
+                    "name": "xs[0] named by item 1 of artifact.l",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0"
+                ],
+                "message": "item 1 of artifact.l is null",
+                "name": "item 1 of xs",
+                "value": {
+                  "n": 1,
+                  "o": {
+                    "t": 5
+                  },
+                  "t": 5
+                }
+              },
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/1"
+                    ],
+                    "name": "xs[1] named by item 1 of artifact.l",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "message": "item 1 of artifact.l is null",
+                "name": "item 2 of xs",
+                "value": {
+                  "n": 2,
+                  "o": {
+                    "t": 1
+                  },
+                  "t": 1
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0",
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 1,
+                    "o": {
+                      "t": 5
+                    },
+                    "t": 5
+                  },
+                  {
+                    "n": 2,
+                    "o": {
+                      "t": 1
+                    },
+                    "t": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of xs: item 1 of artifact.l is null; item 2 of xs: item 1 of artifact.l is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "position_o",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/0/o"
+                    ],
+                    "name": "xs[0].o named by item 1 of artifact.l",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0"
+                ],
+                "message": "item 1 of artifact.l is null",
+                "name": "item 1 of xs",
+                "value": {
+                  "n": 1,
+                  "o": {
+                    "t": 5
+                  },
+                  "t": 5
+                }
+              },
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/1/o"
+                    ],
+                    "name": "xs[1].o named by item 1 of artifact.l",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "message": "item 1 of artifact.l is null",
+                "name": "item 2 of xs",
+                "value": {
+                  "n": 2,
+                  "o": {
+                    "t": 1
+                  },
+                  "t": 1
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0",
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 1,
+                    "o": {
+                      "t": 5
+                    },
+                    "t": 5
+                  },
+                  {
+                    "n": 2,
+                    "o": {
+                      "t": 1
+                    },
+                    "t": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of xs: item 1 of artifact.l is null; item 2 of xs: item 1 of artifact.l is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the parent's and the grandparent's keys are missing, so the checks that read them fail as absent",
+        "rules": ["for.pick.sorted_by", "subjects.chain.parent", "sentence.resolve.clause", "sentence.path.field", "sentence.path.dynamic.first"],
+        "input": {"groups": [{"id": "g", "arts": [{"id": "a", "things": [{"id": "t", "xs": [{"n": 1, "t": 5, "o": {"t": 5}}, {"n": 2, "t": 1, "o": {"t": 1}}]}]}]}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "alone",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/0"
+                    ],
+                    "name": "xs[0] named by artifact",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0"
+                ],
+                "message": "artifact is an object with 2 keys, which isn't text",
+                "name": "item 1 of xs",
+                "value": {
+                  "n": 1,
+                  "o": {
+                    "t": 5
+                  },
+                  "t": 5
+                }
+              },
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/1"
+                    ],
+                    "name": "xs[1] named by artifact",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "message": "artifact is an object with 2 keys, which isn't text",
+                "name": "item 2 of xs",
+                "value": {
+                  "n": 2,
+                  "o": {
+                    "t": 1
+                  },
+                  "t": 1
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0",
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 1,
+                    "o": {
+                      "t": 5
+                    },
+                    "t": 5
+                  },
+                  {
+                    "n": 2,
+                    "o": {
+                      "t": 1
+                    },
+                    "t": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of xs: artifact is an object with 2 keys, which isn't text; item 2 of xs: artifact is an object with 2 keys, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "field",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/0"
+                    ],
+                    "name": "xs[0] named by artifact.k",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0"
+                ],
+                "message": "artifact.k is missing",
+                "name": "item 1 of xs",
+                "value": {
+                  "n": 1,
+                  "o": {
+                    "t": 5
+                  },
+                  "t": 5
+                }
+              },
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/1"
+                    ],
+                    "name": "xs[1] named by artifact.k",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "message": "artifact.k is missing",
+                "name": "item 2 of xs",
+                "value": {
+                  "n": 2,
+                  "o": {
+                    "t": 1
+                  },
+                  "t": 1
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0",
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 1,
+                    "o": {
+                      "t": 5
+                    },
+                    "t": 5
+                  },
+                  {
+                    "n": 2,
+                    "o": {
+                      "t": 1
+                    },
+                    "t": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of xs: artifact.k is missing; item 2 of xs: artifact.k is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "grand",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/0"
+                    ],
+                    "name": "xs[0] named by group.k",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0"
+                ],
+                "message": "group.k is missing",
+                "name": "item 1 of xs",
+                "value": {
+                  "n": 1,
+                  "o": {
+                    "t": 5
+                  },
+                  "t": 5
+                }
+              },
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/1"
+                    ],
+                    "name": "xs[1] named by group.k",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "message": "group.k is missing",
+                "name": "item 2 of xs",
+                "value": {
+                  "n": 2,
+                  "o": {
+                    "t": 1
+                  },
+                  "t": 1
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0",
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 1,
+                    "o": {
+                      "t": 5
+                    },
+                    "t": 5
+                  },
+                  {
+                    "n": 2,
+                    "o": {
+                      "t": 1
+                    },
+                    "t": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of xs: group.k is missing; item 2 of xs: group.k is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "o",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/0/o"
+                    ],
+                    "name": "xs[0].o named by artifact.k",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0"
+                ],
+                "message": "artifact.k is missing",
+                "name": "item 1 of xs",
+                "value": {
+                  "n": 1,
+                  "o": {
+                    "t": 5
+                  },
+                  "t": 5
+                }
+              },
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/1/o"
+                    ],
+                    "name": "xs[1].o named by artifact.k",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "message": "artifact.k is missing",
+                "name": "item 2 of xs",
+                "value": {
+                  "n": 2,
+                  "o": {
+                    "t": 1
+                  },
+                  "t": 1
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0",
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 1,
+                    "o": {
+                      "t": 5
+                    },
+                    "t": 5
+                  },
+                  {
+                    "n": 2,
+                    "o": {
+                      "t": 1
+                    },
+                    "t": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of xs: artifact.k is missing; item 2 of xs: artifact.k is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "position",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/0"
+                    ],
+                    "name": "xs[0] named by item 1 of artifact.l",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0"
+                ],
+                "message": "item 1 of artifact.l is missing",
+                "name": "item 1 of xs",
+                "value": {
+                  "n": 1,
+                  "o": {
+                    "t": 5
+                  },
+                  "t": 5
+                }
+              },
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/1"
+                    ],
+                    "name": "xs[1] named by item 1 of artifact.l",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "message": "item 1 of artifact.l is missing",
+                "name": "item 2 of xs",
+                "value": {
+                  "n": 2,
+                  "o": {
+                    "t": 1
+                  },
+                  "t": 1
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0",
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 1,
+                    "o": {
+                      "t": 5
+                    },
+                    "t": 5
+                  },
+                  {
+                    "n": 2,
+                    "o": {
+                      "t": 1
+                    },
+                    "t": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of xs: item 1 of artifact.l is missing; item 2 of xs: item 1 of artifact.l is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "position_o",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/0/o"
+                    ],
+                    "name": "xs[0].o named by item 1 of artifact.l",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0"
+                ],
+                "message": "item 1 of artifact.l is missing",
+                "name": "item 1 of xs",
+                "value": {
+                  "n": 1,
+                  "o": {
+                    "t": 5
+                  },
+                  "t": 5
+                }
+              },
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/things/0/xs/1/o"
+                    ],
+                    "name": "xs[1].o named by item 1 of artifact.l",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "message": "item 1 of artifact.l is missing",
+                "name": "item 2 of xs",
+                "value": {
+                  "n": 2,
+                  "o": {
+                    "t": 1
+                  },
+                  "t": 1
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0",
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 1,
+                    "o": {
+                      "t": 5
+                    },
+                    "t": 5
+                  },
+                  {
+                    "n": 2,
+                    "o": {
+                      "t": 1
+                    },
+                    "t": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of xs: item 1 of artifact.l is missing; item 2 of xs: item 1 of artifact.l is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "a key of sorted by field named by that is read from outside the item and can't be read is said once, before the items",
     "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id", "has": {"pc": "conf"}}}, "requirements": {"r": {"subject": "thing", "checks": {"missing": {"for": "first of xs sorted by field named by $params.km as y", "assert": "y.n is 1"}, "null": {"for": "first of xs sorted by field named by $params.kz as y", "assert": "y.n is 1"}, "number": {"for": "first of xs sorted by field named by $params.kn as y", "assert": "y.n is 1"}, "part": {"for": "first of xs sorted by field named by pc.k as y", "assert": "y.n is 1"}}}}},
     "params": {"kn": 3, "kz": null},
