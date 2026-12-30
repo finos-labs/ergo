@@ -379,3 +379,11 @@ test_a_sort_key_named_by_a_key_through_a_part_reads_the_part_on_the_subject if {
 	field := ergo._p_smodel(ergo._s_written_check({"for": "first of xs sorted by field named by pc.k as y", "assert": "y.n is 2"}), pc)
 	field.items[0].pick.by == [{"named_by_field": "conf", "steps": ["k"], "root": true, "part": [ergo._p_marker("pc", 1, null, false)]}]
 }
+
+test_a_key_that_starts_at_a_parents_part_reads_the_part_on_the_parent if {
+	pc := {"subject": "thing", "own": {}, "ancestors": {"artifact": {"pc": ["conf"]}, "group": {"gc": ["g", "c"]}}, "part_owners": {}, "subjects": {"thing", "artifact", "group"}}
+	ergo._p_path(["o", {"named_by": "artifact", "steps": ["pc", "k"]}], pc, "s") == ["o", {"named_by": "artifact", "steps": ["conf", "k"], "part": [ergo._p_marker("pc", 1, "artifact", false)]}]
+	ergo._p_path(["o", {"named_by": "group", "steps": ["gc", "k"]}], pc, "s") == ["o", {"named_by": "group", "steps": ["g", "c", "k"], "part": [ergo._p_marker("gc", 2, "group", false)]}]
+	ergo._p_path(["o", {"named_by": "artifact", "steps": ["k"]}], pc, "s") == ["o", {"named_by": "artifact", "steps": ["k"]}]
+	ergo._p_subject_key(["o", {"named_by": "artifact", "steps": ["pc"]}], pc) == ["o", {"named_by": "artifact", "steps": ["conf"], "part": [ergo._p_marker("pc", 1, "artifact", false)]}]
+}
