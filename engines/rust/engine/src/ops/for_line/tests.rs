@@ -101,6 +101,32 @@ fn a_for_item_of_field_named_by_whose_key_reads_an_earlier_alias_reads_the_subje
 }
 
 #[test]
+fn a_sentence_of_field_named_by_an_alias_key_lists_the_whole_path_with_each_items_read() {
+    let found = row(
+        "every ys as y",
+        json!("field named by y.k is 1"),
+        json!({"ys": [{"k": "a"}, {"k": "b"}], "a": 1, "b": 2}),
+    );
+    assert_eq!(found["cause"], "value");
+    assert_eq!(found["inputs"][0]["name"], "field named by y.k");
+    assert_eq!(found["inputs"][0]["value"], json!([1, 2]));
+    assert_eq!(found["inputs"][0]["locations"], json!(["/things/0/a", "/things/0/b"]));
+}
+
+#[test]
+fn a_sentence_of_field_named_by_a_for_lookups_alias_lists_the_whole_path() {
+    let found = row(
+        "cfg named by pick as k",
+        json!("field named by k is 1"),
+        json!({"pick": "p", "cfg": {"p": "a"}, "a": 2}),
+    );
+    assert_eq!(found["cause"], "value");
+    let names: Vec<&str> = found["inputs"].as_array().unwrap().iter().map(|i| i["name"].as_str().unwrap()).collect();
+    assert_eq!(names, ["cfg named by pick", "field named by k", "pick"]);
+    assert_eq!(found["inputs"][1]["locations"], json!(["/things/0/a"]));
+}
+
+#[test]
 fn a_for_item_of_field_named_by_walks_the_subjects_field_the_key_names() {
     let found = row_with(
         "every field named by $params.k as x",
