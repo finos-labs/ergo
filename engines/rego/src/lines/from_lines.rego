@@ -1315,6 +1315,11 @@ _keyed_entry(name, keyed) if {
 	name == concat("", [form, k])
 }
 
+_keyed_entry(name, keyed) if {
+	some k in keyed
+	name == concat("", [k, "[]"])
+}
+
 _part_keyed_names(check) := {_keyed_input_name(p) |
 	contains(json.marshal(check), "\"part\"")
 	walk(check, [_, p])
