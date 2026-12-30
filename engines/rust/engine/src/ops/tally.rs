@@ -900,6 +900,13 @@ pub(crate) fn item_whose(counted: &Counted) -> Vec<&Check> {
     }
 }
 
+fn key_unusable(path: &Path, ctx: &Ctx) -> bool {
+    path.steps.iter().any(|step| {
+        matches!(step, path::Step::Ref(key) if matches!(key.start, path::Start::Alias(_)))
+            && crate::path::resolve(step, ctx).err() == Some(crate::path::Outcome::Unusable)
+    })
+}
+
 fn kept_list(counted: &Counted, listed: &Listed, outer: &Ctx) -> Option<Input> {
     let keep = counted.keep.as_ref()?;
     Some(walked_list(&listed.walked, &keep.list, outer))
@@ -937,7 +944,7 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
             result,
         };
     }
-    let (walked, _, listed) = counted_walk(counted, &outer);
+    let (walked, walked_path, listed) = counted_walk(counted, &outer);
     let (every_whose, whose) = read_whose(counted, &walked);
     let mut outside = walk::outside_inputs_of(&every_whose, &outer);
     outside.sort_by(|a, b| a.name.cmp(&b.name));
@@ -963,7 +970,9 @@ fn work_counted(counted: &Counted, ctx: &Ctx) -> Worked<Number> {
             locations: Vec::new(),
             part: None,
             state: match outcome {
-                crate::path::Outcome::Unusable => crate::path::Outcome::Found,
+                crate::path::Outcome::Unusable if !key_unusable(&walked_path, &outer) => {
+                    crate::path::Outcome::Found
+                }
                 other => other,
             },
             null_at: None,
