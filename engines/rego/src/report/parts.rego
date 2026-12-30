@@ -15,10 +15,10 @@ _parted(row, at, where) := object.union(object.remove(row, _row_stash_keys), {
 	fs := _for_failures(row, at, where, t)
 }
 
-_for_alias_lifted(ins, fs, check) := ins if count(_for_alias_field_paths(check)) == 0
+_for_alias_lifted(ins, fs, check) := ins if count(_for_alias_read_paths(check)) == 0
 
 else := [_for_alias_lift(i, read, names) | some i in ins] if {
-	names := {_input_name(p) | some [p, _] in _for_alias_field_paths(check)}
+	names := {_input_name(p) | some [p, _] in _for_alias_read_paths(check)}
 	read := _for_entry_reads(fs, names)
 }
 

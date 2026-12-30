@@ -1019,28 +1019,32 @@ else := array.concat([_for_alias_field_merged(n, [r | some r in reads; r.read[0]
 	unread := {_input_name(p) | some [p, _] in _for_alias_field_paths(check); not p[0].named_by in bound} - read
 }
 
-_for_alias_field_paths(check) := ({[p, false] |
+_for_alias_field_paths(check) := {[p, list] |
+	some [p, list] in _for_alias_read_paths(check)
+	not p in _for_item_paths(check)
+}
+
+_for_alias_read_paths(check) := ({[p, false] |
 	some c in check.checks
 	not _walks(c)
 	some p in _for_read_paths(c)
-	_for_alias_field_path(check, p)
+	_for_alias_keyed(check, p)
 } | {[c.path, true] |
 	some c in check.checks
 	_walks(c)
-	_for_alias_field_path(check, c.path)
+	_for_alias_keyed(check, c.path)
 }) | {[p, true] |
 	some c in check.checks
 	some side in _derived_sides(c)
 	some part in _tally_parts(side)
 	p := part[_basic_form(part)]
-	_for_alias_field_path(check, p)
+	_for_alias_keyed(check, p)
 }
 
-_for_alias_field_path(check, p) if {
+_for_alias_keyed(check, p) if {
 	is_array(p)
 	_name_step(p[0])
 	p[0].named_by in _for_aliases(check)
-	not p in _for_item_paths(check)
 }
 
 _for_item_paths(check) := {item.path | some item in check.items} | {check.later.path | "later" in object.keys(check)}
