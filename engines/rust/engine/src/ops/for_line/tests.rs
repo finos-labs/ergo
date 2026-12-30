@@ -213,6 +213,23 @@ fn a_sentence_of_field_named_by_an_alias_key_adds_no_entry_when_a_for_item_reads
 }
 
 #[test]
+fn a_for_items_path_that_a_sentence_reads_with_an_alias_key_takes_the_worst_outcome_its_entries_read_it_with()
+ {
+    let found = row(
+        "every ys as y, field named by y.k as x",
+        json!(["x is 1", "count of field named by y.k is 1"]),
+        json!({"ys": [{"k": "a"}, {"k": "b"}], "a": 1, "b": 2}),
+    );
+    let item = found["inputs"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|input| input["name"] == "field named by y.k")
+        .unwrap();
+    assert_eq!(item["outcome"], "unusable");
+}
+
+#[test]
 fn a_sentence_of_field_named_by_a_for_lookups_alias_lists_the_whole_path() {
     let found = row(
         "cfg named by pick as k",
