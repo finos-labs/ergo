@@ -732,3 +732,17 @@ test_a_field_named_by_an_alias_key_on_a_for_row_takes_the_worst_outcome_its_entr
 		other,
 	]
 }
+
+test_a_for_items_path_that_a_sentence_reads_with_an_alias_key_takes_the_worst_outcome_its_entries_read_it_with if {
+	check := ergo._s_written_check({"for": "every xs as x, field named by x.k as y", "assert": ["y is 1", "count of field named by x.k is 1"]})
+	item := {"name": "field named by x.k", "value": [1], "locations": ["~~/a"], "outcome": "usable"}
+	entry := {"kind": "item", "inputs": [], "failures": [{"kind": "list", "inputs": [{"name": "field named by x.k", "value": 1, "locations": ["~~/a"], "outcome": "unusable"}], "failures": []}]}
+	ergo._for_alias_lifted([item], [{"kind": "assertion", "inputs": [], "failures": [entry]}], check) == [object.union(item, {"outcome": "unusable"})]
+}
+
+test_a_for_items_path_that_no_sentence_reads_keeps_its_outcome if {
+	check := ergo._s_written_check({"for": "every xs as x, field named by x.k as y", "assert": "y is 1"})
+	item := {"name": "field named by x.k", "value": [1], "locations": ["~~/a"], "outcome": "usable"}
+	entry := {"kind": "item", "inputs": [{"name": "field named by x.k", "value": 1, "locations": ["~~/a"], "outcome": "unusable"}], "failures": []}
+	ergo._for_alias_lifted([item], [{"kind": "assertion", "inputs": [], "failures": [entry]}], check) == [item]
+}
