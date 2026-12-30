@@ -1921,6 +1921,7 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("rel.kids whose kid.x is 1", "rel.kids whose kid.x is 1"),
     ("rel.kids whose rel.w is 1", "rel.kids whose rel.w is 1"),
     ("every things", "every things"),
+    ("every things.sub", "every things.sub"),
     ("every xs whose \"item\" is 1", "every xs whose .item is 1"),
     (
         "every xs whose \"first\" is 1",
@@ -3919,6 +3920,10 @@ pub const FROM_PARTIAL: &[(&str, &[&str])] = &[
 ];
 
 pub const PATH_OK: &[(&str, &str)] = &[
+    (
+        "item 1 of field named by $params.k",
+        "item 1 of field named by $params.k",
+    ),
     ("field named by $params.g", "field named by $params.g"),
     ("field named by $params.h", "field named by $params.h"),
     ("field named by $input.h", "field named by $input.h"),
