@@ -62,15 +62,6 @@ field_named_by / whose with field named by on a for item, like whose with a bare
 field_named_by / whose with field named by on a for item, like whose with a bare field / an item whose kind is null is undecided, and fails as null (mirrors for / whose on a for item / an item whose kind is null is undecided, and fails as null; rules sentence.path.dynamic and for.pass)
 field_named_by / whose with field named by on a for item, like whose with a bare field / under some, an undecided item and a failed item give the first cause, absent (mirrors for / whose on a for item / under some, an undecided item and a failed item give the first cause, absent; rules sentence.path.dynamic and for.pass)
 field_named_by / whose with field named by under every, like whose with a bare field / fails as value with no failed items when whose leaves no items (mirrors walks / whose under every / fails as value with no failed items when whose leaves no items; rules sentence.path.dynamic and sentence.whose.every)
-field_named_by / a bare key after field named by in a part is written wrong, as after any named by in a part / says the key is an unknown alias, though the subject has a field of that name
-field_named_by / a bare key after field named by on a from line is written wrong / says kind is an unknown alias, though the input has a field of that name
-field_named_by / a from line named by a param that is missing gives no subject and says the param / fails min_subjects as absent
-field_named_by / a from line named by a param that is not text gives no subject and says the param / fails min_subjects as unusable
-field_named_by / a from line named by a param that is null gives no subject and says the param / fails min_subjects as null
-field_named_by / a from line that is field named by reads the input field the param names, and without every it meets a list / fails min_subjects as absent when the input has no field the param names
-field_named_by / a from line that is field named by reads the input field the param names, and without every it meets a list / fails min_subjects as unusable on a list and says to write every
-field_named_by / a from line that is field named by reads the input field the param names, and without every it meets a list / gives the object as the only subject
-field_named_by / a parent's name as the key of a from line that starts with field named by is written wrong, because the line starts at no subject and so makes no child / says art is an unknown alias, as after $input named by
 field_named_by / a part named by a key of the input reads the field that key names, as the path written out does / each check fails as absent and says the key when the input has none
 field_named_by / a part named by a key of the input reads the field that key names, as the path written out does / each check fails as null and says the key when it's null
 field_named_by / a part named by a key of the input reads the field that key names, as the path written out does / each check fails as unusable and says the key when it isn't text
@@ -81,19 +72,6 @@ field_named_by / a part named by a param reads the field the param names, as the
 field_named_by / a part named by a param that is missing fails every check that reads it, does not exist included / each check fails as absent and says the param
 field_named_by / a part named by a param that is not text fails every check that reads it, does not exist included / each check fails as unusable and says the param
 field_named_by / a part named by a param that is null fails every check that reads it, does not exist included / each check fails as null and says the param
-field_named_by / a part named by a param, on a subject that isn't an object, fails as the path written out does / each check fails as not_an_object and says what the subject is
-field_named_by / a whose after field named by on a from line keeps the items of the list the param names / fails min_subjects as absent when the input has no such field
-field_named_by / a whose after field named by on a from line keeps the items of the list the param names / keeps the item whose v is 1 and leaves the other out
-field_named_by / every field named by a key of the input reads the input field that key names / fails min_subjects as absent when the input has no key
-field_named_by / every field named by a key of the input reads the input field that key names / fails min_subjects as null when the key is null
-field_named_by / every field named by a key of the input reads the input field that key names / fails min_subjects as unusable when the key isn't text
-field_named_by / every field named by a key of the input reads the input field that key names / makes a subject of each item
-field_named_by / every field named by in a from line reads each item of the input list the param names / fails min_subjects as absent when the input has no such field
-field_named_by / every field named by in a from line reads each item of the input list the param names / fails min_subjects as unusable when the field holds text
-field_named_by / every field named by in a from line reads each item of the input list the param names / makes a subject of each item
-field_named_by / field named by is written wrong for now in an identified_by, and not in a from line or a part / only identified_by says the form isn't supported yet
-field_named_by / first of field named by in a from line reads the first item of the list the param names / fails min_subjects as unusable when the field holds text
-field_named_by / first of field named by in a from line reads the first item of the list the param names / gives the first item as the only subject
 field_of / a count of a field with a that at least the alias, in a line that has a second alias with if any over an empty list, says the undecided test / xs is empty, the alias is 5 and e is 7, which the that keeps, and x isn't read, so the check passes
 field_of / a count of a field with a that at least the alias, in a line that has a second alias with if any over an empty list, says the undecided test / xs is empty, the alias is 5 and e is text, which the that can't compare with a number, so the check fails as unusable
 field_of / a count of a field with a that null counts the fields that are null, plainly / both tests have a null e, which passes is null, so the count is 2 and the check passes

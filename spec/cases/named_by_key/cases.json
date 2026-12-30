@@ -12846,5 +12846,64 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a key of three names on a from line, from a field of the input, is written wrong like a key of two names",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "prs named by cfg.k.z", "identified_by": "id"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}},
+    "cases": [
+      {
+        "description": "says cfg is an unknown alias",
+        "rules": [
+          "sentence.subject.from",
+          "sentence.path.dynamic.first",
+          "written_wrong.row"
+        ],
+        "input": {
+          "cfg": {
+            "k": {
+              "z": "prs"
+            }
+          },
+          "prs": [
+            {
+              "id": "p1",
+              "v": 1
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.s.from",
+                "value": [
+                  "unknown alias cfg"
+                ]
+              }
+            ],
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "message": "subjects.s.from: unknown alias cfg"
+          }
+        ]
+      }
+    ]
   }
 ]

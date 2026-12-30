@@ -44,6 +44,8 @@ def shape(name, where, root, target, text, ops, kinds=ALL_KINDS, line=None, subj
 ITEM_KINDS = ["bare", "path", "params", "input", "alias"]
 FROM_KINDS = ["bare", "params", "input"]
 SORT_KINDS = ["bare", "path", "params", "input", "alias", "part_path"]
+ROOT_KINDS = ["params", "input"]
+INPUT_TWIN = "$input"
 
 shape("top", "top of an assertion on the subject", "subject", "scalar", "{F} {OP}", SCALAR_OPS)
 shape("count", "after count of", "subject", "list", "count of {F} {OP}", ["is 0", "is 2", "is at least 1"])
@@ -74,6 +76,10 @@ shape("sorted_by", "after sorted by in a for item", "item", "item", "first of ru
 shape("sorted_by_last", "after sorted by in a for item, with last of", "item", "item", "last of runs sorted by {F} alphabetically as r", ["r.n is 2"], SORT_KINDS, line=True)
 shape("count_for", "after count of in a sentence under a for line", "subject", "list", "count of {F} {OP}", ["is 2", "is at least 1"], line="every ks as x")
 shape("every_for", "after every in a sentence under a for line", "subject", "list", "every {F} {OP}", ["is 1", "exists"], line="every ks as x")
+shape("from_path", "a from line's path", "input", "items_list", "{F}", ["n is 2"], ROOT_KINDS, subject_text=True)
+shape("from_every", "a from line's path after every", "input", "items_list", "every {F}", ["n is 2", "ok is true"], ROOT_KINDS, subject_text=True)
+shape("from_first", "a from line's path after first of", "input", "items_list", "first of {F}", ["n is 2"], ROOT_KINDS, subject_text=True)
+shape("in_part", "a part's path", "subject", "scalar", "q {OP}", SCALAR_OPS, ROOT_KINDS)
 
 
 def key_text(kind):
@@ -176,7 +182,26 @@ def decoy(sh):
     return [5, 5, 5, 5, 5]
 
 
+def build_from_input(sh, kind, kstate, lstate, op, twin):
+    params = {}
+    inp = {"field": {TARGET: decoy(sh), GONE: decoy(sh)}}
+    value = key_value(kstate)
+    if value is not MISSING:
+        if kind == "params":
+            params["which"] = value
+        else:
+            inp["which"] = value
+    if kstate != "names_missing":
+        inp[TARGET] = list_value(sh, lstate)
+    start = INPUT_TWIN if twin else "field"
+    text = sh["text"].replace("{F}", f"{start} named by {key_text(kind)}")
+    subjects = {"thing": {"from": text, "identified_by": "its location"}}
+    return policy_of(subjects, "thing", op), inp, params
+
+
 def build(sh, kind, kstate, lstate, op, twin):
+    if sh["root"] == "input":
+        return build_from_input(sh, kind, kstate, lstate, op, twin)
     thing, params, extra, roots, runs = base_data(sh, kind, kstate, lstate)
     if sh["name"] in LINE_ITEMS and "ks" not in thing:
         thing["ks"] = [{}]
@@ -189,6 +214,8 @@ def build(sh, kind, kstate, lstate, op, twin):
     fnb = f"{start} named by {key_text(kind)}"
     text = sh["text"].replace("{F}", fnb).replace("{OP}", op)
     subjects = {"thing": {"from": "things", "identified_by": "id"}}
+    if sh["name"] == "in_part":
+        subjects["thing"]["has"] = {"q": fnb}
     if kind == "part":
         subjects["thing"]["has"] = {"cov": "d.which"}
     if kind == "part_path":
@@ -274,6 +301,7 @@ def strip_twin(value):
         return {k: strip_twin(v) for k, v in value.items() if k != TWIN}
     if isinstance(value, str):
         value = re.sub(r"\b" + TWIN + r" named by", "field named by", value)
+        value = value.replace(INPUT_TWIN + " named by", "field named by")
         value = re.sub(r"(?<![\w.$])" + TWIN + r"\.", "", value)
         return re.sub(r"/" + TWIN + r"(?=/|$)", "", value)
     return value
