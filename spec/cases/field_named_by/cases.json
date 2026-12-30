@@ -23675,5 +23675,150 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a child's from line with every over its parent named by a param names the field where its read stopped, as the parent's own path does",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"art": {"from": "arts", "identified_by": "id"}, "t": {"from": "every art named by $params.f", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": "id exists"}}}},
+    "params": {
+      "f": "xs"
+    },
+    "cases": [
+      {
+        "description": "fails min_subjects as absent and says xs is missing when the parent has no field the param names",
+        "rules": [
+          "sentence.subject.from",
+          "subjects.chain.parent",
+          "subjects.from.unreadable"
+        ],
+        "input": {
+          "arts": [
+            {
+              "id": "a1",
+              "q": [
+                {
+                  "id": "t1"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "$min_subjects",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/arts/0"
+                    ],
+                    "name": "xs",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "list",
+                "message": "xs is missing",
+                "name": "xs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope t count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "/arts/0"
+                ],
+                "name": "xs",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "xs is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "in": {
+                "art": "a1"
+              },
+              "type": "t"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails min_subjects as unusable when the field the param names holds text",
+        "rules": [
+          "sentence.subject.from",
+          "subjects.chain.parent",
+          "subjects.from.unreadable"
+        ],
+        "input": {
+          "arts": [
+            {
+              "id": "a1",
+              "xs": "x"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "$min_subjects",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/arts/0/xs"
+                    ],
+                    "name": "xs",
+                    "outcome": "unusable",
+                    "value": "x"
+                  }
+                ],
+                "kind": "list",
+                "message": "xs is \"x\", which isn't a list or an object",
+                "name": "xs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope t count",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "/arts/0/xs"
+                ],
+                "name": "xs",
+                "outcome": "unusable",
+                "value": "x"
+              }
+            ],
+            "message": "xs is \"x\", which isn't a list or an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "in": {
+                "art": "a1"
+              },
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
