@@ -331,6 +331,12 @@ pub(crate) fn path_base(path: &Path) -> BTreeSet<String> {
     walk.finish()
 }
 
+pub(crate) fn lone_when_base(path: &Path) -> BTreeSet<String> {
+    let mut walk = Walk::default();
+    walk.subject_path(path);
+    walk.finish()
+}
+
 pub(crate) fn from_base(line: &FromLine) -> BTreeSet<String> {
     from_walk(line).finish()
 }
