@@ -286,3 +286,8 @@ test_a_for_line_whose_key_is_the_whole_subject_says_its_problem_after_for if {
 	}
 	ergo._p_for_form_problems({"for": "every xs as y", "assert": "m named by pr is 1"}, {"pr"}, pc) == {whole}
 }
+
+test_a_sort_key_field_named_by_an_earlier_items_alias_is_read_for_each_item if {
+	ergo._p_item_alias_lookups({"for": "every ws as w, first of ys sorted by field named by w.k as y", "assert": "y.n is 1"}) == set()
+	ergo._p_item_alias_lookups({"for": "every ws as w, first of ys sorted by field named by w.k alphabetically as y", "assert": "y.n is 1"}) == set()
+}
