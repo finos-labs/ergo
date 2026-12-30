@@ -7,7 +7,7 @@ _row_stash_keys := ["failed_items", "failed_assertions", "ergo/texts", "ergo/own
 _parted(row, _, _) := _passed_row(row) if row.passed == true
 
 _parted(row, at, where) := object.union(object.remove(row, _row_stash_keys), {
-	"inputs": _for_row_inputs(row, where),
+	"inputs": _once(array.concat(_for_row_inputs(row, where), _anchored_all(_for_sort_root_keys(row, where.check), at))),
 	"failures": _for_failures(row, at, where, t),
 }) if {
 	row.passed == false
@@ -108,6 +108,26 @@ _for_key_flaws(check) := _once(array.concat(
 		[x | some item in check.items; by := object.get(item, ["pick", "by"], null); is_array(by); some x in _key_flaw_said(by)],
 	),
 ))
+
+_for_sort_root_keys(row, check) := _tagged(_for_sort_root_reads(row["ergo/subj"], check), check, row["ergo/req"], row["ergo/subj"]) if {
+	"ergo/subj" in object.keys(row)
+	"ergo/req" in object.keys(row)
+} else := []
+
+_for_sort_root_reads(subj, check) := [object.union(object.remove(i, _input_stash_keys), {"outcome": _for_root_key_outcome(i)}) |
+	some item in check.items
+	some seg in object.get(item, ["pick", "by"], [])
+	_field_step(seg)
+	_from_root(seg)
+	not is_string(_fk_get(_fb(subj, seg), seg, null)) with input as {"ergo/names": {"ergo/subject": subj}}
+	i := _key_path_input(subj, seg) with input as {"ergo/names": {"ergo/subject": subj}}
+]
+
+_for_root_key_outcome(i) := i["ergo/outcome"] if "ergo/outcome" in object.keys(i)
+
+else := "null" if i.value == null
+
+else := "unusable"
 
 _for_row_inputs(row, where) := _once(array.concat(_with_outcomes(row.inputs), [x[0] | some x in _for_key_flaws(where.check)]))
 
