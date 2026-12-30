@@ -2497,16 +2497,18 @@ impl For {
     }
 
     fn unread_field_alias_names(&self, bound: &[String]) -> Vec<String> {
-        self.field_alias_names_where(&|alias| !bound.iter().any(|seen| seen == alias))
+        self.field_alias_names_where(&|alias, path| {
+            !bound.iter().any(|seen| seen == alias) && !self.is_an_item_path(path)
+        })
     }
 
     /// The names of the paths the sentences read with `field named by` and a
-    /// key from an alias of the line, apart from a path an item reads.
+    /// key from an alias of the line.
     pub(crate) fn field_alias_names(&self) -> Vec<String> {
-        self.field_alias_names_where(&|_| true)
+        self.field_alias_names_where(&|_, _| true)
     }
 
-    fn field_alias_names_where(&self, keep: &dyn Fn(&str) -> bool) -> Vec<String> {
+    fn field_alias_names_where(&self, keep: &dyn Fn(&str, &Path) -> bool) -> Vec<String> {
         let aliases = self.alias_names();
         let mut names: Vec<String> = Vec::new();
         for sentence in &self.sentences {
@@ -2515,7 +2517,7 @@ impl For {
                     let Some(alias) = field_alias_key(path) else {
                         continue;
                     };
-                    if !aliases.contains(&alias) || !keep(alias) || self.is_an_item_path(path) {
+                    if !aliases.contains(&alias) || !keep(alias, path) {
                         continue;
                     }
                     let name = crate::name::name(path);
