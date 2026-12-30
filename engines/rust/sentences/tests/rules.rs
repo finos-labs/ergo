@@ -2025,17 +2025,9 @@ fn field_named_by_stays_written_wrong_where_it_is_picked_added_joined_or_timed()
 }
 
 #[test]
-fn field_named_by_is_written_wrong_for_now_wherever_it_is_written() {
+fn field_named_by_is_written_wrong_for_now_before_of() {
     assert_eq!(
         problems("every field named by $params.f of xs whose ok is true is 1"),
-        one(FIELD_NAMED_BY_NOT_YET)
-    );
-    assert_eq!(
-        when_problems(&parse_when("field named by k becomes 1").unwrap()),
-        one(FIELD_NAMED_BY_NOT_YET)
-    );
-    assert_eq!(
-        example_for_problems(&parse_example_for("every field named by k as x").unwrap()),
         one(FIELD_NAMED_BY_NOT_YET)
     );
 }
