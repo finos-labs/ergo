@@ -1175,7 +1175,7 @@ impl Walk {
                     self.condition_reading(condition, true);
                 }
                 if let Some(sorted) = sorted_by {
-                    self.path(&sorted.path);
+                    self.subject_path(&sorted.path);
                     self.sorted_ignoring(sorted);
                     if sorted.path.position.is_some()
                         || matches!(
