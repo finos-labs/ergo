@@ -257,6 +257,11 @@ test_a_path_that_reads_a_part_only_in_its_key_is_not_tagged_with_the_part if {
 	ergo._part_keyed_names({"op": "equals", "path": [ergo._p_marker("kp", 2, null, false), "cfg", "k", "m", seg], "value": 1}) == set()
 }
 
+test_a_path_that_reads_a_parents_part_only_in_its_key_is_not_tagged_with_the_part if {
+	seg := {"named_by": "artifact", "steps": ["conf", "k"], "part": [ergo._p_marker("pc", 1, "artifact", false)]}
+	ergo._part_keyed_names({"op": "equals", "path": ["xs", 0, "o", seg], "value": 1}) == {"xs[0].o named by artifact.pc.k"}
+}
+
 test_a_path_from_the_subject_that_reads_a_part_only_in_its_key_is_not_tagged_with_the_part if {
 	seg := {"named_by_field": "cfg", "steps": ["k"], "root": true, "part": [ergo._p_marker("kp", 1, null, false)]}
 	right := [ergo._p_marker("", -1, null, true), "m", seg]
