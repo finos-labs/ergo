@@ -2404,7 +2404,7 @@ fn field_named_by_with_an_alias_key_is_made_under_that_item() {
     assert_eq!(
         inputs(
             Some("one of ps as p"),
-            "x becomes field named by p.which",
+            "x appears as field named by p.which",
             input.clone()
         ),
         [
