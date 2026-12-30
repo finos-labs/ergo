@@ -1649,7 +1649,25 @@ _for_unchecked(check, inner) := {"failed_items": [_for_unchecked_item(check, f) 
 	f.path == p
 ]} if inner != []
 
-_for_unchecked_item(check, f) := object.union({"path": _for_item_name(check, f.path), "item": _for_item_name(check, f.item), "cause": f.cause, "value": f.value, "locations": _fail_locations(f), "msg": _m_rest_named(_m_for_item_name(check, f.path), f), "text": _m_inner_text(check, f), "free": _m_inner_free(f), "ergo/steps": f.path}, object.union({"ergo/sorted": f.sorted | "sorted" in object.keys(f)}, {"wants": f.msg | object.get(f, "msg", "") == "an object"}))
+_for_unchecked_item(check, f) := object.union({"path": _for_unchecked_name(check, f, f.path), "item": _for_unchecked_name(check, f, f.item), "cause": f.cause, "value": f.value, "locations": _fail_locations(f), "msg": _m_rest_named(_for_unchecked_said(check, f), f), "text": _m_inner_text(check, f), "free": _m_inner_free(f), "ergo/steps": f.path}, object.union({"ergo/sorted": f.sorted | "sorted" in object.keys(f)}, {"wants": f.msg | object.get(f, "msg", "") == "an object"}))
+
+_for_unchecked_name(check, f, p) := _input_name(check.items[1].path) if {
+	p == f.path
+	_for_second_field_list(check, f)
+} else := _for_item_name(check, p)
+
+_for_unchecked_said(check, f) := _input_name(check.items[1].path) if _for_second_field_list(check, f)
+
+else := _m_for_item_name(check, f.path)
+
+_for_second_field_list(check, f) if {
+	p := check.items[1].path
+	count(p) == 1
+	_name_step(p[0])
+	p[0].named_by in _for_aliases(check)
+	count(f.path) == 1
+	is_string(f.path[0])
+}
 
 _for_inputs(check, subj, names, item, w) := _merged_inputs([_for_input_of(t) | some t in ((_for_input_pairs(check, subj, names, item, w) | _for_listed_pairs(check, subj)) | _for_whose_pairs(check, subj))])
 
