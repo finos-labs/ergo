@@ -88,7 +88,8 @@ fn a_for_item_that_names_an_earlier_alias_in_its_path_is_read() {
 }
 
 #[test]
-fn a_for_item_of_field_named_by_whose_key_reads_an_earlier_alias_reads_the_subjects_field_for_each_item() {
+fn a_for_item_of_field_named_by_whose_key_reads_an_earlier_alias_reads_the_subjects_field_for_each_item()
+ {
     let found = row(
         "every ys as y, field named by y.k as x",
         json!("x is 1"),
@@ -97,7 +98,10 @@ fn a_for_item_of_field_named_by_whose_key_reads_an_earlier_alias_reads_the_subje
     assert_eq!(found["cause"], "value");
     assert_eq!(found["message"], "item 2 of ys: x is 2");
     assert_eq!(found["inputs"][0]["name"], "field named by y.k");
-    assert_eq!(found["inputs"][0]["locations"], json!(["/things/0/a", "/things/0/b"]));
+    assert_eq!(
+        found["inputs"][0]["locations"],
+        json!(["/things/0/a", "/things/0/b"])
+    );
 }
 
 #[test]
@@ -110,7 +114,10 @@ fn a_sentence_of_field_named_by_an_alias_key_lists_the_whole_path_with_each_item
     assert_eq!(found["cause"], "value");
     assert_eq!(found["inputs"][0]["name"], "field named by y.k");
     assert_eq!(found["inputs"][0]["value"], json!([1, 2]));
-    assert_eq!(found["inputs"][0]["locations"], json!(["/things/0/a", "/things/0/b"]));
+    assert_eq!(
+        found["inputs"][0]["locations"],
+        json!(["/things/0/a", "/things/0/b"])
+    );
 }
 
 #[test]
@@ -121,7 +128,12 @@ fn a_sentence_of_field_named_by_a_for_lookups_alias_lists_the_whole_path() {
         json!({"pick": "p", "cfg": {"p": "a"}, "a": 2}),
     );
     assert_eq!(found["cause"], "value");
-    let names: Vec<&str> = found["inputs"].as_array().unwrap().iter().map(|i| i["name"].as_str().unwrap()).collect();
+    let names: Vec<&str> = found["inputs"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|i| i["name"].as_str().unwrap())
+        .collect();
     assert_eq!(names, ["cfg named by pick", "field named by k", "pick"]);
     assert_eq!(found["inputs"][1]["locations"], json!(["/things/0/a"]));
 }
