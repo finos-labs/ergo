@@ -1295,3 +1295,14 @@ test_a_list_that_field_named_by_an_alias_key_cant_walk_adds_no_value_to_the_rows
 		_alias_field_inputs(assert, subj) == [{"name": "field named by x.k", "value": [], "locations": []}]
 	}
 }
+
+test_the_row_lists_a_field_named_by_an_alias_key_with_no_value_when_no_item_is_picked if {
+	every line in ["first of xs as x", "last of xs as x", "first of xs whose k is 1 as x"] {
+		every assert in ["field named by x.which is 1", "count of field named by x.which is 1", ["field named by x.which is 1", "count of field named by x.which is 1"]] {
+			check := ergo._s_written_check({"for": line, "assert": assert})
+			subj := {"xs": [{"which": "a", "k": 2} | startswith(line, "first of xs whose")], "a": 1}
+			row := ergo._for_row(check, subj) with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+			[i | some i in row.inputs; i.name == "field named by x.which"] == [{"name": "field named by x.which", "value": [], "locations": []}]
+		}
+	}
+}
