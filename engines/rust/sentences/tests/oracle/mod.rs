@@ -3973,6 +3973,7 @@ pub const PATH_OK: &[(&str, &str)] = &[
     ("obj named by thing.k.z", "obj named by thing.k.z"),
     ("conf named by $params.s", "conf named by $params.s"),
     ("m named by $params.k", "m named by $params.k"),
+    ("meta named by $input.k", "meta named by $input.k"),
 ];
 
 pub const PATH_ERRORS: &[&str] = &[

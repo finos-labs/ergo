@@ -3465,6 +3465,45 @@ fn a_min_subjects_row_says_the_keys_of_its_from_lines_conditions_worst_cause_fir
 }
 
 #[test]
+fn an_id_read_through_a_key_takes_the_worse_of_the_key_and_the_value_before_it() {
+    use crate::cause::Cause;
+    use crate::path::{Path, Start, Step};
+    let steps = vec![
+        Step::Key("meta".to_string()),
+        Step::Ref(Box::new(Path {
+            start: Start::Input,
+            steps: vec![Step::Key("k".to_string())],
+        })),
+    ];
+    for (subject, input, cause) in [
+        (json!({}), json!({"k": null}), Cause::Absent),
+        (json!({"meta": 5}), json!({"k": null}), Cause::Unusable),
+        (json!({"meta": 5}), json!({}), Cause::Unusable),
+        (json!({}), json!({"k": 3}), Cause::Unusable),
+        (json!({"meta": {"a": 1}}), json!({"k": null}), Cause::Null),
+        (
+            json!({"meta": {"a": 1}}),
+            json!({"k": [1]}),
+            Cause::Unusable,
+        ),
+        (json!({"meta": {"b": 1}}), json!({"k": "a"}), Cause::Absent),
+    ] {
+        let ctx = crate::path::Ctx {
+            label: None,
+            item_by_item: false,
+            subject: crate::path::Located {
+                value: &subject,
+                location: crate::path::Location::input_root().key("s"),
+            },
+            input: &input,
+            params: None,
+            aliases: std::collections::BTreeMap::new(),
+        };
+        assert_eq!(super::id_cause(&steps, &ctx), cause, "{subject} {input}");
+    }
+}
+
+#[test]
 fn a_list_of_keys_read_through_a_key_that_cant_be_read_lists_the_key_and_not_the_list() {
     use crate::path::{Path, Start, Step};
     let key = Path {

@@ -5460,5 +5460,880 @@
         ]
       }
     ]
+  },
+  {
+    "description": "an identified_by read through a key from $input fails unique_ids with the cause the key's read ends with",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "pr": {
+          "from": "prs",
+          "identified_by": "meta named by $input.k"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "pr",
+          "checks": {
+            "c": "v is 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "reads each subject's id through the key when the key is text",
+        "rules": [
+          "subjects.id",
+          "subjects.id.value",
+          "path.ref_step"
+        ],
+        "input": {
+          "prs": [
+            {
+              "v": 1,
+              "meta": {
+                "a": "x1"
+              }
+            },
+            {
+              "v": 1,
+              "meta": {
+                "a": "x2"
+              }
+            }
+          ],
+          "k": "a"
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$min_subjects",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0",
+                  "/prs/1"
+                ],
+                "name": "in-scope pr count",
+                "value": 2
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated pr ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/v"
+                ],
+                "name": "v",
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "x1",
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/1/v"
+                ],
+                "name": "v",
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "x2",
+              "type": "pr"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable, not absent, when the key is a list, and says it for each subject",
+        "rules": [
+          "unique_ids.cause",
+          "unique_ids.fails",
+          "subjects.id.value",
+          "path.ref_step",
+          "unique_ids.message",
+          "unique_ids.failures"
+        ],
+        "input": {
+          "prs": [
+            {
+              "v": 1,
+              "meta": {
+                "a": "x1"
+              }
+            },
+            {
+              "v": 1,
+              "meta": {
+                "a": "x2"
+              }
+            }
+          ],
+          "k": [
+            "a"
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$min_subjects",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0",
+                  "/prs/1"
+                ],
+                "name": "in-scope pr count",
+                "value": 2
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "$unique_ids",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/meta"
+                    ],
+                    "name": "prs[0].meta named by $input.k",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/prs/0"
+                ],
+                "message": "$input.k is [\"a\"], which isn't text",
+                "name": "item 1 of prs",
+                "value": {
+                  "meta": {
+                    "a": "x1"
+                  },
+                  "v": 1
+                }
+              },
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/1/meta"
+                    ],
+                    "name": "prs[1].meta named by $input.k",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/prs/1"
+                ],
+                "message": "$input.k is [\"a\"], which isn't text",
+                "name": "item 2 of prs",
+                "value": {
+                  "meta": {
+                    "a": "x2"
+                  },
+                  "v": 1
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated pr ids",
+                "value": []
+              }
+            ],
+            "message": "item 1 of prs: $input.k is [\"a\"], which isn't text; item 2 of prs: $input.k is [\"a\"], which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/v"
+                ],
+                "name": "v",
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/1/v"
+                ],
+                "name": "v",
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable when the key is a number",
+        "rules": [
+          "unique_ids.cause",
+          "unique_ids.fails",
+          "subjects.id.value",
+          "path.ref_step",
+          "unique_ids.message",
+          "unique_ids.failures"
+        ],
+        "input": {
+          "prs": [
+            {
+              "v": 1,
+              "meta": {
+                "a": "x1"
+              }
+            },
+            {
+              "v": 1,
+              "meta": {
+                "a": "x2"
+              }
+            }
+          ],
+          "k": 3
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$min_subjects",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0",
+                  "/prs/1"
+                ],
+                "name": "in-scope pr count",
+                "value": 2
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "$unique_ids",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/meta"
+                    ],
+                    "name": "prs[0].meta named by $input.k",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/prs/0"
+                ],
+                "message": "$input.k is 3, which isn't text",
+                "name": "item 1 of prs",
+                "value": {
+                  "meta": {
+                    "a": "x1"
+                  },
+                  "v": 1
+                }
+              },
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/1/meta"
+                    ],
+                    "name": "prs[1].meta named by $input.k",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/prs/1"
+                ],
+                "message": "$input.k is 3, which isn't text",
+                "name": "item 2 of prs",
+                "value": {
+                  "meta": {
+                    "a": "x2"
+                  },
+                  "v": 1
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated pr ids",
+                "value": []
+              }
+            ],
+            "message": "item 1 of prs: $input.k is 3, which isn't text; item 2 of prs: $input.k is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/v"
+                ],
+                "name": "v",
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/1/v"
+                ],
+                "name": "v",
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as null when the key is null",
+        "rules": [
+          "unique_ids.cause",
+          "unique_ids.fails",
+          "subjects.id.value",
+          "path.ref_step",
+          "unique_ids.message",
+          "unique_ids.failures"
+        ],
+        "input": {
+          "prs": [
+            {
+              "v": 1,
+              "meta": {
+                "a": "x1"
+              }
+            },
+            {
+              "v": 1,
+              "meta": {
+                "a": "x2"
+              }
+            }
+          ],
+          "k": null
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$min_subjects",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0",
+                  "/prs/1"
+                ],
+                "name": "in-scope pr count",
+                "value": 2
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "$unique_ids",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/meta"
+                    ],
+                    "name": "prs[0].meta named by $input.k",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/prs/0"
+                ],
+                "message": "$input.k is null",
+                "name": "item 1 of prs",
+                "value": {
+                  "meta": {
+                    "a": "x1"
+                  },
+                  "v": 1
+                }
+              },
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/1/meta"
+                    ],
+                    "name": "prs[1].meta named by $input.k",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/prs/1"
+                ],
+                "message": "$input.k is null",
+                "name": "item 2 of prs",
+                "value": {
+                  "meta": {
+                    "a": "x2"
+                  },
+                  "v": 1
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated pr ids",
+                "value": []
+              }
+            ],
+            "message": "item 1 of prs: $input.k is null; item 2 of prs: $input.k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/v"
+                ],
+                "name": "v",
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/1/v"
+                ],
+                "name": "v",
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the key is missing",
+        "rules": [
+          "unique_ids.cause",
+          "unique_ids.fails",
+          "subjects.id.value",
+          "path.ref_step",
+          "unique_ids.message",
+          "unique_ids.failures"
+        ],
+        "input": {
+          "prs": [
+            {
+              "v": 1,
+              "meta": {
+                "a": "x1"
+              }
+            },
+            {
+              "v": 1,
+              "meta": {
+                "a": "x2"
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$min_subjects",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0",
+                  "/prs/1"
+                ],
+                "name": "in-scope pr count",
+                "value": 2
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "$unique_ids",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/0/meta"
+                    ],
+                    "name": "prs[0].meta named by $input.k",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/prs/0"
+                ],
+                "message": "$input.k is missing",
+                "name": "item 1 of prs",
+                "value": {
+                  "meta": {
+                    "a": "x1"
+                  },
+                  "v": 1
+                }
+              },
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/prs/1/meta"
+                    ],
+                    "name": "prs[1].meta named by $input.k",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/prs/1"
+                ],
+                "message": "$input.k is missing",
+                "name": "item 2 of prs",
+                "value": {
+                  "meta": {
+                    "a": "x2"
+                  },
+                  "v": 1
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated pr ids",
+                "value": []
+              }
+            ],
+            "message": "item 1 of prs: $input.k is missing; item 2 of prs: $input.k is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/0/v"
+                ],
+                "name": "v",
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/prs/1/v"
+                ],
+                "name": "v",
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "pr"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

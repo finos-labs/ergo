@@ -2566,10 +2566,30 @@ fn id_cause(steps: &[Step], ctx: &Ctx) -> Cause {
         start: Start::Subject,
         steps: steps.to_vec(),
     };
-    match read_from(&path, ctx).outcome.cause() {
+    let read = match read_from(&path, ctx).outcome.cause() {
         Some(Cause::Absent) if ops::message::stops_at_a_null(&path, ctx) => Cause::Null,
         Some(cause) => cause,
         None => Cause::Null,
+    };
+    let before = steps
+        .iter()
+        .position(|step| matches!(step, Step::Ref(_)))
+        .and_then(|at| before_key_cause(&steps[..at], ctx));
+    Cause::worst(std::iter::once(read).chain(before)).unwrap_or(read)
+}
+
+fn before_key_cause(steps: &[Step], ctx: &Ctx) -> Option<Cause> {
+    let read = path::read(
+        &Path {
+            start: Start::Subject,
+            steps: steps.to_vec(),
+        },
+        ctx,
+    );
+    match (read.outcome, read.value) {
+        (Outcome::Found, Some(value)) if !value.is_object() => Some(Cause::Unusable),
+        (Outcome::Found, _) => None,
+        (outcome, _) => outcome.cause(),
     }
 }
 
