@@ -549,7 +549,7 @@ _for_with_free(check, subj, names, item, w, r) := object.union(r, {"cause": free
 	not free.passed
 } else := r
 
-_for_outer_of(check, subj, names) := {"cause": w.unread, "inputs": _for_inputs(check, subj, names, check.items[0], w), "failed": _for_failed(check, w.unread, [object.union(f, {"lines": []}) | some f in w.fails])} if {
+_for_outer_of(check, subj, names) := {"cause": w.unread, "inputs": _for_unread_inputs(check, subj, names, w), "failed": _for_failed(check, w.unread, [object.union(f, {"lines": []}) | some f in w.fails])} if {
 	w := _for_walk(check.items[0], subj, names)
 	"unread" in object.keys(w)
 } else := {"cause": cause, "inputs": _for_inputs(check, subj, names, check.items[0], _for_walk(check.items[0], subj, names)), "failed": _for_failed(check, cause, [_for_pick_why(check, names, object.union(f, {"lines": []})) | some f in _for_pick_fails(check, pre)])} if {
@@ -572,6 +572,10 @@ _for_outer_of(check, subj, names) := {"cause": w.unread, "inputs": _for_inputs(c
 	failed := _for_failed(check, cause, _for_shared(check, fails, pre, names))
 	inputs := _for_with_later(_for_outer_inputs(check, subj, names, item, w), _for_later_input(check, judged))
 }
+
+_for_unread_inputs(check, subj, names, w) := _for_outer_inputs(check, subj, names, check.items[0], w) if w.walked != set()
+
+else := _for_inputs(check, subj, names, check.items[0], w)
 
 _for_outer_inputs(check, subj, names, item, w) := _merged_inputs(array.concat(_for_inputs(check, subj, names, item, w), _for_alias_field_inputs(check, subj, names))) if _for_writes_field_named_by(check)
 
