@@ -2472,6 +2472,18 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "runs whose sum of ns is at least field named by $params.k",
         "runs whose sum of ns is at least field named by $params.k",
     ),
+    (
+        "m named by each of $input named by $params.kk",
+        "m named by each of $input named by $params.kk",
+    ),
+    (
+        "m named by each of $input.a named by $params.kk",
+        "m named by each of $input.a named by $params.kk",
+    ),
+    (
+        "m named by each of $params.a named by $input.kk",
+        "m named by each of $params.a named by $input.kk",
+    ),
 ];
 
 pub const FROM_ERRORS: &[(&str, &[&str])] = &[
@@ -3969,6 +3981,7 @@ pub const PATH_OK: &[(&str, &str)] = &[
     ("obj named by thing.k.z", "obj named by thing.k.z"),
     ("conf named by $params.s", "conf named by $params.s"),
     ("m named by $params.k", "m named by $params.k"),
+    ("meta named by $input.k", "meta named by $input.k"),
 ];
 
 pub const PATH_ERRORS: &[&str] = &[
@@ -4006,4 +4019,6 @@ pub const PATH_ERRORS: &[&str] = &[
     "field named by $params.g",
     "field named by $params.h",
     "field named by each of $params.l",
+    "meta[$params.k].j",
+    "meta[$params.k][$params.j]",
 ];

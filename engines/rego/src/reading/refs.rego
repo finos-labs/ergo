@@ -17,10 +17,44 @@ _ref_read(path) := v if {
 	_ref_walks(path)
 	w := _ref_walk(path)
 	not w.failed
+} else := v if {
+	_ref_through_key(path)
+	_builtin(path)
+	v := _read_from(_start_of(null, path), _ref_keys(path))
+	v != _absent
 } else := _absent if {
 	_builtin(path)
 	start := _start_of(null, path)
 	start != null
+}
+
+_ref_through_key(path) if {
+	some seg in path
+	_is_ref(seg)
+}
+
+_ref_keys(path) := ks if {
+	rest := array.slice(path, 1, count(path))
+	ks := [k | some seg in rest; k := _ref_key(seg)]
+	count(ks) == count(rest)
+}
+
+_ref_key(seg) := _key(seg) if not is_object(seg)
+
+_ref_key(seg) := k if {
+	_is_ref(seg)
+	k := _plain_ref_value(seg.ref)
+	is_string(k)
+}
+
+_plain_ref_value(path) := v if {
+	_builtin(path)
+	rest := array.slice(path, 1, count(path))
+	every seg in rest {
+		not is_object(seg)
+	}
+	v := _read_from(_start_of(null, path), [_key(seg) | some seg in rest])
+	v != _absent
 }
 
 _unnamed_root(path) if {

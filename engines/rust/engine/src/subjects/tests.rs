@@ -3463,3 +3463,209 @@ fn a_min_subjects_row_says_the_keys_of_its_from_lines_conditions_worst_cause_fir
         vec!["in-scope pr count", "$params.a", "$params.b", "$params.c"]
     );
 }
+
+#[test]
+fn an_id_read_through_a_key_takes_the_worse_of_the_key_and_the_value_before_it() {
+    use crate::cause::Cause;
+    use crate::path::{Path, Start, Step};
+    let steps = vec![
+        Step::Key("meta".to_string()),
+        Step::Ref(Box::new(Path {
+            start: Start::Input,
+            steps: vec![Step::Key("k".to_string())],
+        })),
+    ];
+    for (subject, input, cause) in [
+        (json!({}), json!({"k": null}), Cause::Absent),
+        (json!({"meta": 5}), json!({"k": null}), Cause::Unusable),
+        (json!({"meta": 5}), json!({}), Cause::Unusable),
+        (json!({}), json!({"k": 3}), Cause::Unusable),
+        (json!({"meta": {"a": 1}}), json!({"k": null}), Cause::Null),
+        (
+            json!({"meta": {"a": 1}}),
+            json!({"k": [1]}),
+            Cause::Unusable,
+        ),
+        (json!({"meta": {"b": 1}}), json!({"k": "a"}), Cause::Absent),
+    ] {
+        let ctx = crate::path::Ctx {
+            label: None,
+            item_by_item: false,
+            subject: crate::path::Located {
+                value: &subject,
+                location: crate::path::Location::input_root().key("s"),
+            },
+            input: &input,
+            params: None,
+            aliases: std::collections::BTreeMap::new(),
+        };
+        assert_eq!(super::id_cause(&steps, &ctx), cause, "{subject} {input}");
+    }
+}
+
+#[test]
+fn a_list_of_keys_read_through_a_key_that_cant_be_read_lists_the_key_and_not_the_list() {
+    use crate::path::{Path, Start, Step};
+    let key = Path {
+        start: Start::Params,
+        steps: vec![Step::Key("kk".to_string())],
+    };
+    let keys = Path {
+        start: Start::Input,
+        steps: vec![Step::Ref(Box::new(key.clone()))],
+    };
+    let from = Path {
+        start: Start::Input,
+        steps: vec![Step::Key("m".to_string())],
+    };
+    let input = json!({"keys": ["a"], "m": {"a": {}}});
+    for (params, listed) in [
+        (
+            json!({"kk": "keys"}),
+            vec![(keys.clone(), "a list of text")],
+        ),
+        (
+            json!({"kk": "nope"}),
+            vec![(keys.clone(), "a list of text")],
+        ),
+        (json!({}), vec![(key.clone(), "text")]),
+        (json!({"kk": null}), vec![(key.clone(), "text")]),
+        (json!({"kk": 3}), vec![(key.clone(), "text")]),
+    ] {
+        let ctx = crate::path::Ctx {
+            label: None,
+            item_by_item: false,
+            subject: crate::path::Located {
+                value: &input,
+                location: crate::path::Location::input_root(),
+            },
+            input: &input,
+            params: Some(&params),
+            aliases: std::collections::BTreeMap::new(),
+        };
+        assert_eq!(
+            super::listed_refs(&from, Some(&keys), &ctx),
+            listed,
+            "{params}"
+        );
+    }
+}
+
+#[test]
+fn a_list_of_keys_read_through_a_key_that_cant_be_read_takes_the_worse_of_the_key_and_the_value_before_it()
+ {
+    use crate::cause::Cause;
+    use crate::path::{Path, Start, Step};
+    let keys = Path {
+        start: Start::Input,
+        steps: vec![
+            Step::Key("a".to_string()),
+            Step::Ref(Box::new(Path {
+                start: Start::Params,
+                steps: vec![Step::Key("kk".to_string())],
+            })),
+        ],
+    };
+    for (input, params, cause, base) in [
+        (
+            json!({"a": [1]}),
+            json!({"kk": null}),
+            Some(Cause::Unusable),
+            Some("$input.a is [1], which isn't an object"),
+        ),
+        (
+            json!({}),
+            json!({"kk": null}),
+            Some(Cause::Absent),
+            Some("$input.a is missing"),
+        ),
+        (
+            json!({"a": null}),
+            json!({"kk": null}),
+            Some(Cause::Null),
+            Some("$input.a is null"),
+        ),
+        (
+            json!({"a": [1]}),
+            json!({}),
+            Some(Cause::Unusable),
+            Some("$input.a is [1], which isn't an object"),
+        ),
+        (
+            json!({}),
+            json!({"kk": 3}),
+            Some(Cause::Unusable),
+            Some("$input.a is missing"),
+        ),
+        (
+            json!({"a": {"x": ["k"]}}),
+            json!({"kk": null}),
+            Some(Cause::Null),
+            None,
+        ),
+        (json!({"a": {"x": ["k"]}}), json!({"kk": "x"}), None, None),
+        (
+            json!({"a": [1]}),
+            json!({"kk": "x"}),
+            Some(Cause::Unusable),
+            None,
+        ),
+    ] {
+        let ctx = crate::path::Ctx {
+            label: None,
+            item_by_item: false,
+            subject: crate::path::Located {
+                value: &input,
+                location: crate::path::Location::input_root(),
+            },
+            input: &input,
+            params: Some(&params),
+            aliases: std::collections::BTreeMap::new(),
+        };
+        assert_eq!(
+            super::unread_list_cause(&keys, &ctx),
+            cause,
+            "{input} {params}"
+        );
+        assert_eq!(
+            super::keys_list_base(&keys, &ctx)
+                .map(|(text, _, _)| text)
+                .as_deref(),
+            base,
+            "{input} {params}"
+        );
+    }
+}
+
+#[test]
+fn a_list_of_keys_says_its_key_and_the_value_before_it_worst_cause_first_and_then_by_name() {
+    use crate::cause::Cause;
+    let root = |cause, name: &str, text: &str| (cause, name.to_string(), text.to_string());
+    assert_eq!(
+        super::roots_in_order(vec![
+            root(Cause::Null, "$params.kk", "$params.kk is null"),
+            root(
+                Cause::Unusable,
+                "$input.a",
+                "$input.a is [1], which isn't an object"
+            ),
+        ]),
+        "$input.a is [1], which isn't an object; $params.kk is null"
+    );
+    assert_eq!(
+        super::roots_in_order(vec![
+            root(
+                Cause::Unusable,
+                "$params.kk",
+                "$params.kk is 3, which isn't text"
+            ),
+            root(
+                Cause::Unusable,
+                "$input.a",
+                "$input.a is [1], which isn't an object"
+            ),
+            root(Cause::Absent, "$input.b", "$input.b is missing"),
+        ]),
+        "$input.a is [1], which isn't an object; $params.kk is 3, which isn't text; $input.b is missing"
+    );
+}

@@ -277,3 +277,12 @@ test_field_named_by_with_a_key_from_a_for_alias_reads_on_the_right_of_a_whose if
 	ergo._p_for_form_problems({"for": "every xs as x", "assert": "count of es whose zz is field named by x is 0 and zz is field named by x"}, set(), pc) == {`"field named by" isn't supported yet here`}
 	ergo._p_item_alias_lookups({"for": "every xs as x, every es whose zz is field named by x, if any, as e", "assert": "e.v is 1"}) == set()
 }
+
+test_a_for_line_whose_key_is_the_whole_subject_says_its_problem_after_for if {
+	pc := {"own": {}, "ancestors": {}, "part_owners": {}, "subjects": {"pr"}, "subject": "pr"}
+	whole := "named by pr: pr is the whole subject, so it can't name a key"
+	every line in ["every xs named by pr as y", "first of xs sorted by o named by pr.sk as y", "first of xs sorted by o named by pr as y"] {
+		ergo._p_for_form_problems({"for": line, "assert": "y is 1"}, {"pr"}, pc) == {concat("", ["for: ", whole])}
+	}
+	ergo._p_for_form_problems({"for": "every xs as y", "assert": "m named by pr is 1"}, {"pr"}, pc) == {whole}
+}

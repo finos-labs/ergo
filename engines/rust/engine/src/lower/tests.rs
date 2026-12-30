@@ -162,6 +162,38 @@ fn a_sort_key_named_like_a_part_or_a_parent_is_a_field_of_the_item() {
 }
 
 #[test]
+fn a_sort_key_named_by_the_subjects_name_and_a_key_is_outside_a_relative_clause() {
+    let item = Scope::new().with_subject("pr").in_item();
+    let sorted = |text: &str| {
+        let written = path(text);
+        item.item_scope_for_sort_key(&written)
+            .path(&item.sort_key_path(&written))
+    };
+    let whole = Err(vec![
+        "named by pr: pr is the whole subject, so it can't name a key".to_string(),
+    ]);
+    assert_eq!(sorted("o named by pr.sk"), whole);
+    assert_eq!(sorted("o named by pr"), whole);
+    assert_eq!(sorted("o[pr.sk]"), whole);
+}
+
+#[test]
+fn a_sort_key_named_like_the_subject_still_cant_take_a_key_named_by_the_subjects_name() {
+    let item = Scope::new().with_subject("pr").in_item();
+    let sorted = |text: &str| {
+        let written = path(text);
+        item.item_scope_for_sort_key(&written)
+            .path(&item.sort_key_path(&written))
+    };
+    let whole = Err(vec![
+        "named by pr: pr is the whole subject, so it can't name a key".to_string(),
+    ]);
+    assert_eq!(sorted("pr named by pr.sk"), whole);
+    assert_eq!(sorted("pr named by pr"), whole);
+    assert_eq!(sorted("pr[pr.sk]"), whole);
+}
+
+#[test]
 fn a_for_alias_starts_at_the_alias() {
     let p = lowered(&scope(), "pr.author");
     assert_eq!(p.start, Start::Alias("pr".into()));

@@ -815,7 +815,7 @@ fn read_id(text: &str) -> Option<(Id, String)> {
         return Some(form);
     }
     let line = s::parse_from(text).ok()?;
-    if !is_plain_path(&line) {
+    if !is_plain_path(&line) || !s::from_problems(&line).is_empty() {
         return None;
     }
     let steps = lower::part_steps(&line.path).ok()?;

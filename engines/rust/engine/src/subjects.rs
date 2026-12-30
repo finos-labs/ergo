@@ -558,8 +558,8 @@ fn each_of_entries<'a>(
     let ctx = context(env, input_root(env), anc);
     let object = read_from(path, &ctx);
     let keys = read_from(each_of, &ctx);
-    if keys.outcome != Outcome::Found {
-        return Read::Failed(keys.outcome.cause().unwrap_or(Cause::Unusable));
+    if let Some(cause) = unread_list_cause(each_of, &ctx) {
+        return Read::Failed(cause);
     }
     let Some(Value::Array(listed)) = keys.value else {
         return Read::Failed(Cause::Unusable);
@@ -1445,11 +1445,17 @@ fn unread_ref_cause(env: &Env, source: &Source, anc: &[Anc]) -> Option<Cause> {
     {
         return Some(Cause::NotAnObject);
     }
-    let read = read_from(each_of, &ctx);
-    match read.outcome {
-        Outcome::Found => None,
-        other => Some(other.cause().unwrap_or(Cause::Unusable)),
-    }
+    unread_list_cause(each_of, &ctx)
+}
+
+fn keys_list_base(each_of: &Path, ctx: &Ctx) -> Option<(String, Cause, Input)> {
+    ops::key_base::of_whole_path(each_of, false, ctx)?.base
+}
+
+fn unread_list_cause(each_of: &Path, ctx: &Ctx) -> Option<Cause> {
+    let own = read_from(each_of, ctx).outcome.cause()?;
+    let base = keys_list_base(each_of, ctx).map(|(_, cause, _)| cause);
+    Cause::worst(std::iter::once(own).chain(base))
 }
 
 fn from_base(env: &Env, source: &Source, anc: &[Anc]) -> Option<(String, Cause)> {
@@ -1573,17 +1579,31 @@ fn ref_fits(value: &Value, kind: &str) -> bool {
 
 type RefState<'a> = (String, Outcome, Option<Value>, &'a str, Option<String>);
 
+fn listed_refs<'k>(path: &Path, each_of: Option<&Path>, ctx: &Ctx) -> Vec<(Path, &'k str)> {
+    let mut refs: Vec<Path> = source_keys(path);
+    let unread_keys: Vec<Path> = each_of
+        .map(path::step_refs)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|key| !read_from(key, ctx).value.is_some_and(Value::is_string))
+        .collect();
+    refs.extend(unread_keys.iter().cloned());
+    refs.sort_by_key(crate::name::name);
+    refs.dedup();
+    let mut listed: Vec<(Path, &str)> = refs.into_iter().map(|r| (r, "text")).collect();
+    if let Some(keys) = each_of
+        && unread_keys.is_empty()
+    {
+        listed.push((keys.clone(), "a list of text"));
+    }
+    listed
+}
+
 fn ref_message(env: &Env, lowered: &Lowered, anc: &[Anc], cause: Cause) -> Option<String> {
     let (Source::Root { path, each_of, .. } | Source::Child { path, each_of, .. }) =
         &lowered.source;
     let ctx = context(env, input_root(env), anc);
-    let mut refs: Vec<Path> = source_keys(path);
-    refs.sort_by_key(crate::name::name);
-    refs.dedup();
-    let mut listed: Vec<(Path, &str)> = refs.into_iter().map(|r| (r, "text")).collect();
-    if let Some(keys) = each_of {
-        listed.push((keys.clone(), "a list of text"));
-    }
+    let listed = listed_refs(path, each_of.as_ref(), &ctx);
     let states: Vec<RefState> = listed
         .iter()
         .map(|(reference, kind)| {
@@ -1653,6 +1673,23 @@ fn ref_message(env: &Env, lowered: &Lowered, anc: &[Anc], cause: Cause) -> Optio
         }
         return (!said.is_empty()).then(|| ops::message::joined(said));
     }
+    if let Some((text, base_cause, base)) =
+        each_of.as_ref().and_then(|keys| keys_list_base(keys, &ctx))
+    {
+        let mut roots: Vec<(Cause, String, String)> = states
+            .iter()
+            .filter_map(|state| {
+                let said = says(state, None)?;
+                Some((
+                    state.1.cause().unwrap_or(Cause::Unusable),
+                    state.0.clone(),
+                    said,
+                ))
+            })
+            .collect();
+        roots.push((base_cause, base.name, text));
+        return Some(roots_in_order(roots));
+    }
     let mut said: Vec<String> = states
         .iter()
         .filter_map(|state| says(state, Some(cause)))
@@ -1664,6 +1701,12 @@ fn ref_message(env: &Env, lowered: &Lowered, anc: &[Anc], cause: Cause) -> Optio
             .collect();
     }
     (!said.is_empty()).then(|| ops::message::joined(said))
+}
+
+fn roots_in_order(mut roots: Vec<(Cause, String, String)>) -> String {
+    roots.sort();
+    roots.dedup();
+    ops::message::joined(roots.into_iter().map(|(_, _, text)| text).collect())
 }
 
 fn target_message(
@@ -2471,21 +2514,7 @@ fn id_fault(env: &Env, lowered: &Lowered, judged: &Judged, anc: &[Anc]) -> Optio
                 },
                 &ctx,
             );
-            let cause = match read.outcome.cause() {
-                Some(Cause::Absent)
-                    if ops::message::stops_at_a_null(
-                        &Path {
-                            start: Start::Subject,
-                            steps: steps.clone(),
-                        },
-                        &ctx,
-                    ) =>
-                {
-                    Cause::Null
-                }
-                Some(cause) => cause,
-                None => Cause::Null,
-            };
+            let cause = id_cause(&steps, &ctx);
             let stop = read
                 .location
                 .as_ref()
@@ -2559,6 +2588,38 @@ fn id_fault(env: &Env, lowered: &Lowered, judged: &Judged, anc: &[Anc]) -> Optio
         cause,
         listed,
     })
+}
+
+fn id_cause(steps: &[Step], ctx: &Ctx) -> Cause {
+    let path = Path {
+        start: Start::Subject,
+        steps: steps.to_vec(),
+    };
+    let read = match read_from(&path, ctx).outcome.cause() {
+        Some(Cause::Absent) if ops::message::stops_at_a_null(&path, ctx) => Cause::Null,
+        Some(cause) => cause,
+        None => Cause::Null,
+    };
+    let before = steps
+        .iter()
+        .position(|step| matches!(step, Step::Ref(_)))
+        .and_then(|at| before_key_cause(&steps[..at], ctx));
+    Cause::worst(std::iter::once(read).chain(before)).unwrap_or(read)
+}
+
+fn before_key_cause(steps: &[Step], ctx: &Ctx) -> Option<Cause> {
+    let read = path::read(
+        &Path {
+            start: Start::Subject,
+            steps: steps.to_vec(),
+        },
+        ctx,
+    );
+    match (read.outcome, read.value) {
+        (Outcome::Found, Some(value)) if !value.is_object() => Some(Cause::Unusable),
+        (Outcome::Found, _) => None,
+        (outcome, _) => outcome.cause(),
+    }
 }
 
 fn id_faults(env: &Env, lowered: &Lowered, judged: &[Judged], anc: &[Anc]) -> Vec<IdFault> {

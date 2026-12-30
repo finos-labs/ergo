@@ -827,6 +827,18 @@ fn an_identified_by_with_every_distinct_or_member_of_before_its_path_is_not_a_pa
 }
 
 #[test]
+fn an_identified_by_with_a_step_after_a_reference_in_brackets_is_not_a_path() {
+    for text in [
+        "meta[$params.k].j",
+        "meta[$params.k][$params.j]",
+        "meta[$input.k].j",
+    ] {
+        assert!(read_id(text).is_none(), "{text}");
+    }
+    assert!(read_id("meta[$params.k]").is_some());
+}
+
+#[test]
 fn part_problems_are_listed_under_the_alias() {
     let (_, r) = reading(json!({"r": {"from": "rs", "has": {
         "who": "art whose x exists", "in_params": "$params.x", "blank": " ",

@@ -76,6 +76,22 @@ test_a_field_path_on_a_subject_in_a_field_of_an_item_that_is_not_an_object_names
 	p.name == "xs[0].meta.id"
 }
 
+meta_named_by_input_k(req) := ["meta", {"ref": ["$$input", "k"]}] if is_object(req)
+
+test_an_id_whose_key_cannot_be_read_fails_with_the_cause_of_the_key_and_not_as_absent if {
+	every pair in [[["a"], "unusable"], [3, "unusable"], [{"a": 1}, "unusable"], [null, "null"]] {
+		doc := {"k": pair[0], "ds": [{"meta": {"a": "x"}}]}
+		p := ergo._id_fault_place({"subject": {"meta": {"a": "x"}}, "at": "/ds/0", "c": ["ds", 0]}, {"subject": "d"}, doc) with ergo._id_of as meta_named_by_input_k with data.ergo_document as doc
+		p.cause == pair[1]
+	}
+}
+
+test_an_id_whose_key_is_missing_fails_as_absent if {
+	doc := {"ds": [{"meta": {"a": "x"}}]}
+	p := ergo._id_fault_place({"subject": {"meta": {"a": "x"}}, "at": "/ds/0", "c": ["ds", 0]}, {"subject": "d"}, doc) with ergo._id_of as meta_named_by_input_k with data.ergo_document as doc
+	p.cause == "absent"
+}
+
 test_a_null_under_its_value_stays_null if {
 	p := ergo._id_fault_place({"subject": null, "at": "/licenses/2", "c": ["licenses", 2]}, {"subject": "d"}, {"licenses": ["MIT", 1, null]}) with ergo._id_of as by_value
 	p.cause == "null"

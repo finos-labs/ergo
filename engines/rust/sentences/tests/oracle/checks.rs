@@ -15576,6 +15576,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "$input.a named by $params.kk exists",
+        "$input.a named by $params.kk exists",
+        &[],
+        &[],
+    ),
+    (
+        "$params.zz named by $params.kk exists",
+        "$params.zz named by $params.kk exists",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -22010,6 +22022,30 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every check_runs whose conclusion equals field named by $params.f as c",
         "every check_runs whose conclusion equals field named by $params.f as c",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by o named by pr.sk as y",
+        "first of xs sorted by o named by pr.sk as y",
+        &[],
+        &[],
+    ),
+    (
+        "every ws as w, last of w.xs sorted by o named by pr.sk alphabetically as y",
+        "every ws as w, last of w.xs sorted by o named by pr.sk alphabetically as y",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by pr named by pr.sk as y",
+        "first of xs sorted by pr named by pr.sk as y",
+        &[],
+        &[],
+    ),
+    (
+        "every ws as w, last of w.xs sorted by pr named by pr.sk alphabetically as y",
+        "every ws as w, last of w.xs sorted by pr named by pr.sk alphabetically as y",
         &[],
         &[],
     ),

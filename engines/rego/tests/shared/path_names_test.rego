@@ -100,3 +100,8 @@ test_a_path_that_starts_with_a_lookup_is_named_field_named_by_its_key if {
 	ergo._path_name([{"named_by_field": "cfg", "steps": ["k"]}]) == "field named by cfg.k"
 	ergo._path_name([{"ref": ["$$params", "ks", 1]}]) == "field named by item 2 of $params.ks"
 }
+
+test_a_ref_that_ends_at_a_key_from_another_ref_is_named_as_written if {
+	ergo._ref_name(["$$input", {"ref": ["$$params", "kk"]}]) == "$input named by $params.kk"
+	ergo._ref_name(["$$input", "m", {"ref": ["$$params", "a", "b"]}]) == "$input.m named by $params.a.b"
+}

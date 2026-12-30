@@ -139,7 +139,9 @@ _p_plain_check_problems(check, aliases, pc) := ((_s_form_problems(check) | _p_na
 
 _p_for_check_problems(check, aliases, pc) := (_p_for_form_problems(check, aliases, pc) | _p_part_walk_problems(_s_lines(check.assert), check.for, pc)) | _p_subject_follow_problems(check, _s_lines(check.assert), check.for, pc)
 
-_p_for_form_problems(check, aliases, pc) := ((_s_form_problems(check) | _p_for_clash(check, pc)) | _p_named_by_problems(_s_lines(check.assert), object.get(check, "for", ""), aliases, pc)) | _p_for_alias_field_lookups(check)
+_p_for_form_problems(check, aliases, pc) := (((_s_form_problems(check) | _p_for_clash(check, pc)) | _p_named_by_problems(_s_lines(check.assert), "", aliases, pc)) | _p_for_line_named_by_problems(check, aliases, pc)) | _p_for_alias_field_lookups(check)
+
+_p_for_line_named_by_problems(check, aliases, pc) := {concat("", ["for: ", p]) | some p in _p_named_by_problems([], object.get(check, "for", ""), aliases, pc)}
 
 _p_for_alias_field_lookups(check) := _p_alias_lookups_on(_s_lines(object.get(check, "assert", [])), {item.as | some item in _p_for_items(check)}) | _p_item_alias_lookups(check)
 

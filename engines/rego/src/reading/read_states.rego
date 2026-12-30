@@ -656,7 +656,58 @@ _under_literal(check, p) if {
 
 default _ref_state(_) := "absent"
 
-_ref_state(r) := _ref_state_read(r) if not _params_null(r)
+_ref_state(r) := _ref_state_read(r) if {
+	not _params_null(r)
+	not _ref_key_flawed(r)
+}
+
+_ref_state(r) := _worst_of({f | some seg in r; _is_ref(seg); f := _ref_key_flaw(seg)} | _ref_before_key_states(r)) if {
+	not _params_null(r)
+	_ref_key_flawed(r)
+}
+
+_ref_key_flawed(r) if {
+	some seg in r
+	_is_ref(seg)
+	_ref_key_flaw(seg)
+}
+
+_ref_key_flaw(seg) := "unusable" if {
+	_is_ref(seg)
+	v := _plain_ref_value(seg.ref)
+	v != null
+	not is_string(v)
+} else := "null" if {
+	_is_ref(seg)
+	_plain_ref_value(seg.ref) == null
+} else := _ref_key_unread(seg.ref) if {
+	_is_ref(seg)
+	not _plain_ref_value(seg.ref)
+}
+
+_ref_key_unread(ref) := s if {
+	not _params_null(ref)
+	s := _ref_state_read(ref)
+} else := "absent"
+
+_ref_before_key_states(r) := {s |
+	some i, seg in r
+	_is_ref(seg)
+	_ref_key_flaw(seg)
+	s := _ref_before_state(array.slice(r, 0, i))
+}
+
+_ref_before_state(p) := "unusable" if {
+	v := _ref_read(p)
+	v != _absent
+	v != null
+	not is_object(v)
+} else := s if {
+	_ref_read(p) == _absent
+	s := _ref_key_unread(p)
+} else := "null" if {
+	_ref_read(p) == null
+}
 
 _input_key_ref(r) if {
 	r[0] == "$$input"
@@ -695,8 +746,13 @@ _ref_state_read(r) := "unusable" if {
 	_ref_read(r) == _absent
 	not _ref_walks(r)
 	not _input_key_ref(r)
-	_blocked(_start_of(null, r), [seg | some seg in array.slice(r, 1, count(r))])
+	_blocked(_start_of(null, r), _ref_blocked_keys(r))
 }
+
+_ref_blocked_keys(r) := ks if {
+	_ref_through_key(r)
+	ks := _ref_keys(r)
+} else := array.slice(r, 1, count(r))
 
 _ref_state_read(r) := _ref_walk(r).state if {
 	_ref_walks(r)

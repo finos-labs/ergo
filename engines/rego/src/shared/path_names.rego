@@ -37,7 +37,15 @@ _last_step_path_name(path, last, root) := concat("", ["item ", _literal_text(las
 	is_string(last.member)
 }
 
-_ref_name(path) := _worded_name(path) if _builtin(path)
+_ref_name(path) := _worded_name(path) if {
+	_builtin(path)
+	not _is_ref(path[count(path) - 1])
+}
+
+_ref_name(path) := concat("", [_worded_name(array.slice(path, 0, count(path) - 1)), " named by ", _worded_name(path[count(path) - 1].ref)]) if {
+	_builtin(path)
+	_is_ref(path[count(path) - 1])
+}
 
 _worded_name(path) := concat("", ["item ", _literal_text(path[count(path) - 1] + 1), " of ", _plain_steps_name(array.slice(path, 0, count(path) - 1))]) if {
 	count(path) > 1

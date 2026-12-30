@@ -177,3 +177,32 @@ test_an_item_that_isnt_an_object_read_through_a_field_key_from_the_subject_that_
 	}
 	ergo._path_read_state(5, [{"named_by_field": "\u0003t\u0003which"}]) == "not_an_object" with input as {"ergo/names": {"ergo/subject": {}}}
 }
+
+test_a_ref_through_a_key_ends_as_the_key_does_or_as_the_field_it_names if {
+	ref := ["$$input", {"ref": ["$$params", "kk"]}]
+	doc := {"keys": ["a"], "n": null}
+	every pair in [[{"kk": "keys"}, "value"], [{"kk": "n"}, "null"], [{"kk": "nope"}, "absent"], [{}, "absent"], [{"kk": null}, "null"], [{"kk": 3}, "unusable"], [{"kk": ["keys"]}, "unusable"]] {
+		ergo._ref_state(ref) == pair[1] with data.ergo_document as doc with data.ergo_params as pair[0]
+	}
+}
+
+test_a_ref_through_a_key_takes_the_worse_of_the_key_and_the_value_before_it if {
+	ref := ["$$input", "m", {"ref": ["$$params", "kk"]}]
+	ergo._ref_state(ref) == "absent" with data.ergo_document as {} with data.ergo_params as {"kk": null}
+	ergo._ref_state(ref) == "unusable" with data.ergo_document as {"m": "t"} with data.ergo_params as {"kk": null}
+	ergo._ref_state(ref) == "unusable" with data.ergo_document as {"m": null} with data.ergo_params as {"kk": 3}
+	ergo._ref_state(ref) == "absent" with data.ergo_document as {"m": {}} with data.ergo_params as {"kk": "a"}
+	ergo._ref_state(ref) == "null" with data.ergo_document as {"m": null} with data.ergo_params as {"kk": "a"}
+}
+
+test_a_ref_through_a_key_from_params_that_are_null_ends_absent if {
+	ref := ["$$input", {"ref": ["$$params", "kk"]}]
+	ergo._ref_state(ref) == "absent" with data.ergo_document as {"keys": ["a"]} with data.ergo_params as null
+}
+
+test_a_ref_through_a_key_whose_own_path_cant_be_read_ends_as_that_path_does if {
+	ref := ["$$input", {"ref": ["$$params", "m", "kk"]}]
+	ergo._ref_state(ref) == "unusable" with data.ergo_document as {"keys": ["a"]} with data.ergo_params as {"m": 5}
+	ergo._ref_state(ref) == "null" with data.ergo_document as {"keys": ["a"]} with data.ergo_params as {"m": null}
+	ergo._ref_state(ref) == "absent" with data.ergo_document as {"keys": ["a"]} with data.ergo_params as {}
+}
