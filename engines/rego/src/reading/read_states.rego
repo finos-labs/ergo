@@ -661,13 +661,14 @@ _ref_state(r) := _ref_state_read(r) if {
 	not _ref_key_flawed(r)
 }
 
-_ref_state(r) := _worst_of({f | some seg in r; f := _ref_key_flaw(seg)} | _ref_before_key_states(r)) if {
+_ref_state(r) := _worst_of({f | some seg in r; _is_ref(seg); f := _ref_key_flaw(seg)} | _ref_before_key_states(r)) if {
 	not _params_null(r)
 	_ref_key_flawed(r)
 }
 
 _ref_key_flawed(r) if {
 	some seg in r
+	_is_ref(seg)
 	_ref_key_flaw(seg)
 }
 
@@ -691,6 +692,7 @@ _ref_key_unread(ref) := s if {
 
 _ref_before_key_states(r) := {s |
 	some i, seg in r
+	_is_ref(seg)
 	_ref_key_flaw(seg)
 	s := _ref_before_state(array.slice(r, 0, i))
 }
@@ -745,9 +747,10 @@ _ref_state_read(r) := "unusable" if {
 	_blocked(_start_of(null, r), _ref_blocked_keys(r))
 }
 
-_ref_blocked_keys(r) := ks if ks := _ref_keys(r)
-
-else := array.slice(r, 1, count(r))
+_ref_blocked_keys(r) := ks if {
+	_ref_through_key(r)
+	ks := _ref_keys(r)
+} else := array.slice(r, 1, count(r))
 
 _ref_state_read(r) := _ref_walk(r).state if {
 	_ref_walks(r)

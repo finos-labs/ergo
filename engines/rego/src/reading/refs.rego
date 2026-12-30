@@ -18,6 +18,7 @@ _ref_read(path) := v if {
 	w := _ref_walk(path)
 	not w.failed
 } else := v if {
+	_ref_through_key(path)
 	_builtin(path)
 	v := _read_from(_start_of(null, path), _ref_keys(path))
 	v != _absent
@@ -25,6 +26,11 @@ _ref_read(path) := v if {
 	_builtin(path)
 	start := _start_of(null, path)
 	start != null
+}
+
+_ref_through_key(path) if {
+	some seg in path
+	_is_ref(seg)
 }
 
 _ref_keys(path) := ks if {
