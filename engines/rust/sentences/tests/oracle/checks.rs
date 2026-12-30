@@ -15373,6 +15373,36 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of field named by x.which is 1",
+        "count of field named by x.which is 1",
+        &[],
+        &[],
+    ),
+    (
+        "field named by k is \"q\"",
+        "field named by k is \"q\"",
+        &[],
+        &[],
+    ),
+    (
+        "field named by x.which is \"q\"",
+        "field named by x.which is \"q\"",
+        &[],
+        &[],
+    ),
+    (
+        "field named by x.which is at least 1",
+        "field named by x.which is at least 1",
+        &[],
+        &[],
+    ),
+    (
+        "field named by x.which is at most 1",
+        "field named by x.which is at most 1",
+        &[],
+        &[],
+    ),
+    (
         "w named by pr.k is \"z\"",
         "w named by pr.k is \"z\"",
         &[],
@@ -22087,6 +22117,12 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every xs as x, field named by x.which as y",
         "every xs as x, field named by x.which as y",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as x, cfg named by x.k as k",
+        "every xs as x, cfg named by x.k as k",
         &[],
         &[],
     ),
