@@ -135823,5 +135823,42 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a sort key named by a key through a part reads the part, which is the subject's, and not the item",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id", "has": {"pc": "conf"}}}, "requirements": {"r": {"subject": "thing", "checks": {"c": {"for": "first of xs sorted by o named by pc.k as y", "assert": "y.n is 2"}}}}},
+    "cases": [
+      {
+        "description": "orders the items by the field of o that the part's k names, though no item has a conf",
+        "rules": ["for.pick.sorted_by", "sentence.path.part", "sentence.path.dynamic.first", "sentence.resolve.clause", "for.roots"],
+        "input": {"things": [{"id": "t", "conf": {"k": "a"}, "xs": [{"o": {"a": 9}, "n": 1}, {"o": {"a": 1}, "n": 2}]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/xs/1"
+                ],
+                "name": "item 2 of xs",
+                "value": {
+                  "o": {
+                    "a": 1
+                  },
+                  "n": 2
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

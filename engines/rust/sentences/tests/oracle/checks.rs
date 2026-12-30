@@ -15588,6 +15588,18 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "y.n equals w.n",
+        "y.n equals w.n",
+        &[],
+        &[],
+    ),
+    (
+        "y.n is 2",
+        "y.n is 2",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -22049,6 +22061,18 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "first of xs sorted by .field named by $params.s as y",
+        "first of xs sorted by .field named by $params.s as y",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by o named by pc.k as y",
+        "first of xs sorted by o named by pc.k as y",
+        &[],
+        &[],
+    ),
 ];
 
 pub const FOR_ERRORS: &[(&str, &[&str])] = &[
@@ -22867,6 +22891,50 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         &[
             "$params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.q\" to read the field it names",
         ],
+    ),
+    (
+        "every ws as w, first of ys sorted by field named by w.k as y",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "first of xs sorted by field named by $params.km as y",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "first of xs sorted by field named by $params.kn as y",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "first of xs sorted by field named by $params.kz as y",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "first of xs sorted by field named by $params.s as y",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "first of xs sorted by field named by k as y",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "first of xs sorted by field named by pc.k as y",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "first of xs sorted by field named by thing as y",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "first of xs sorted by field named by thing.k as y",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "last of xs sorted by field named by $input.s as y",
+        &["\"field named by\" isn't supported yet here"],
+    ),
+    (
+        "last of xs sorted by field named by $params.s alphabetically as y",
+        &["\"field named by\" isn't supported yet here"],
     ),
 ];
 

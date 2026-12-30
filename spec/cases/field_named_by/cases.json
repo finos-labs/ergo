@@ -15843,5 +15843,969 @@
         ]
       }
     ]
+  },
+  {
+    "description": "sorted by field named by orders the items by the field of each item that the key names, with the key from the item, $params, $input or a part",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id", "has": {"pc": "conf"}}}, "requirements": {"r": {"subject": "thing", "checks": {"bare": {"for": "first of xs sorted by field named by k as y", "assert": "y.n is 2"}, "dot": {"for": "first of xs sorted by .field named by $params.s as y", "assert": "y.n is 2"}, "input": {"for": "last of xs sorted by field named by $input.s as y", "assert": "y.n is 2"}, "params": {"for": "last of xs sorted by field named by $params.s alphabetically as y", "assert": "y.n is 1"}, "part": {"for": "first of xs sorted by field named by pc.k as y", "assert": "y.n is 2"}}}}},
+    "params": {"s": "t"},
+    "cases": [
+      {
+        "description": "each check picks its item: a bare key is the item's own k, like its twin o named by k, .field is a field called field, and a key through a part is read from the subject's part, not from the item",
+        "rules": ["sentence.for.pick", "for.pick.sorted_by", "sentence.path.field", "sentence.path.dynamic.first", "sentence.path.part", "sentence.resolve.clause"],
+        "input": {"s": "a", "things": [{"id": "t", "conf": {"k": "b"}, "xs": [{"k": "a", "a": 1, "b": 9, "t": "b", "n": 1, "field": {"t": 2}}, {"k": "b", "a": 9, "b": 0, "t": "a", "n": 2, "field": {"t": 1}}]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "bare",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/xs/1"
+                ],
+                "name": "item 2 of xs",
+                "value": {
+                  "k": "b",
+                  "a": 9,
+                  "b": 0,
+                  "t": "a",
+                  "n": 2,
+                  "field": {
+                    "t": 1
+                  }
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "dot",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/xs/1"
+                ],
+                "name": "item 2 of xs",
+                "value": {
+                  "k": "b",
+                  "a": 9,
+                  "b": 0,
+                  "t": "a",
+                  "n": 2,
+                  "field": {
+                    "t": 1
+                  }
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "input",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/xs/1"
+                ],
+                "name": "item 2 of xs",
+                "value": {
+                  "k": "b",
+                  "a": 9,
+                  "b": 0,
+                  "t": "a",
+                  "n": 2,
+                  "field": {
+                    "t": 1
+                  }
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "params",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/xs/0"
+                ],
+                "name": "item 1 of xs",
+                "value": {
+                  "k": "a",
+                  "a": 1,
+                  "b": 9,
+                  "t": "b",
+                  "n": 1,
+                  "field": {
+                    "t": 2
+                  }
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "part",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/xs/1"
+                ],
+                "name": "item 2 of xs",
+                "value": {
+                  "k": "b",
+                  "a": 9,
+                  "b": 0,
+                  "t": "a",
+                  "n": 2,
+                  "field": {
+                    "t": 1
+                  }
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "sorted by field named by a key from an earlier item's alias picks again for each item of the first list",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": {"for": "every ws as w, first of ys sorted by field named by w.k as y", "assert": "y.n equals w.n"}}}}},
+    "cases": [
+      {
+        "description": "each item of ws orders ys by its own k, so the first picks item 1 and the second item 2, like its twin o named by w.k",
+        "rules": ["for.pick.sorted_by", "for.pick.second_item", "sentence.path.field", "sentence.path.dynamic.first", "for.named_by"],
+        "input": {"things": [{"id": "t", "ws": [{"k": "a", "n": 1}, {"k": "b", "n": 2}], "ys": [{"a": 1, "b": 2, "n": 1}, {"a": 2, "b": 1, "n": 2}]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ys/0"
+                ],
+                "name": "item 1 of ys",
+                "value": {
+                  "a": 1,
+                  "b": 2,
+                  "n": 1
+                }
+              },
+              {
+                "locations": [
+                  "/things/0/ys/1"
+                ],
+                "name": "item 2 of ys",
+                "value": {
+                  "a": 2,
+                  "b": 1,
+                  "n": 2
+                }
+              },
+              {
+                "locations": [
+                  "/things/0/ws/0",
+                  "/things/0/ws/1"
+                ],
+                "name": "ws[]",
+                "value": [
+                  {
+                    "k": "a",
+                    "n": 1
+                  },
+                  {
+                    "k": "b",
+                    "n": 2
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a key of sorted by field named by that is read from outside the item and can't be read is said once, before the items",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id", "has": {"pc": "conf"}}}, "requirements": {"r": {"subject": "thing", "checks": {"missing": {"for": "first of xs sorted by field named by $params.km as y", "assert": "y.n is 1"}, "null": {"for": "first of xs sorted by field named by $params.kz as y", "assert": "y.n is 1"}, "number": {"for": "first of xs sorted by field named by $params.kn as y", "assert": "y.n is 1"}, "part": {"for": "first of xs sorted by field named by pc.k as y", "assert": "y.n is 1"}}}}},
+    "params": {"kn": 3, "kz": null},
+    "cases": [
+      {
+        "description": "a key that is missing, null or 3 fails as absent, null or unusable, from a param like its twin o named by and from a part",
+        "rules": ["for.pick.sorted_by", "sentence.path.field", "sentence.path.dynamic", "path.ref_step", "problems.where_said", "for.roots", "sentence.path.part"],
+        "input": {"things": [{"id": "t", "conf": {"k": 3}, "xs": [{"t": 1, "n": 1}, {"t": 2, "n": 2}]}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "missing",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "t": 1,
+                    "n": 1
+                  },
+                  {
+                    "t": 2,
+                    "n": 2
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "$params:"
+                ],
+                "name": "$params.km",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.km is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "null",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "t": 1,
+                    "n": 1
+                  },
+                  {
+                    "t": 2,
+                    "n": 2
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/kz"
+                ],
+                "name": "$params.kz",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "$params.kz is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "number",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "t": 1,
+                    "n": 1
+                  },
+                  {
+                    "t": 2,
+                    "n": 2
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/kn"
+                ],
+                "name": "$params.kn",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "$params.kn is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "part",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "t": 1,
+                    "n": 1
+                  },
+                  {
+                    "t": 2,
+                    "n": 2
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/conf/k"
+                ],
+                "name": "pc.k",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "pc.k is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a key of sorted by field named by that isn't text is said before an item that isn't an object",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": {"for": "first of xs sorted by field named by $params.kn as y", "assert": "y.n is 1"}}}}},
+    "params": {"kn": 3},
+    "cases": [
+      {
+        "description": "fails as not_an_object, with the key once and then the item, like its twin o named by",
+        "rules": ["for.pick.sorted_by", "sentence.path.field", "problems.where_said", "problems.all_said", "problems.item_order"],
+        "input": {"things": [{"id": "t", "xs": [{"t": 1, "n": 1}, "x"]}]},
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/xs/1"
+                    ],
+                    "name": "xs[1]",
+                    "outcome": "not_an_object",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/xs/1"
+                ],
+                "message": "item 2 of xs is \"x\", which isn't an object",
+                "name": "item 2 of xs",
+                "value": "x"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "t": 1,
+                    "n": 1
+                  },
+                  "x"
+                ]
+              },
+              {
+                "locations": [
+                  "$params:/kn"
+                ],
+                "name": "$params.kn",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "$params.kn is 3, which isn't text; item 2 of xs is \"x\", which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a bare key of sorted by field named by is read in each item, so an item whose key can't be read is said for itself",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": {"for": "first of xs sorted by field named by k as y", "assert": "y.n is 1"}}}}},
+    "cases": [
+      {
+        "description": "an item without the key, one with a null key and one with the key 3 are each said, and the check fails as unusable, like its twin o named by k",
+        "rules": ["for.pick.sorted_by", "sentence.path.field", "sentence.path.dynamic.first", "problems.where_said", "problems.item_order"],
+        "input": {"things": [{"id": "t", "xs": [{"k": "t", "t": 1, "n": 1}, {"t": 2}, {"k": null}, {"k": 3}]}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/xs/1"
+                    ],
+                    "name": "xs[1] named by k",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/xs/1"
+                ],
+                "message": "k is missing",
+                "name": "item 2 of xs",
+                "value": {
+                  "t": 2
+                }
+              },
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/xs/2"
+                    ],
+                    "name": "xs[2] named by k",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/xs/2"
+                ],
+                "message": "k is null",
+                "name": "item 3 of xs",
+                "value": {
+                  "k": null
+                }
+              },
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/xs/3"
+                    ],
+                    "name": "xs[3] named by k",
+                    "outcome": "unusable",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/xs/3"
+                ],
+                "message": "k is 3, which isn't text",
+                "name": "item 4 of xs",
+                "value": {
+                  "k": 3
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1",
+                  "/things/0/xs/2",
+                  "/things/0/xs/3"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "k": "t",
+                    "t": 1,
+                    "n": 1
+                  },
+                  {
+                    "t": 2
+                  },
+                  {
+                    "k": null
+                  },
+                  {
+                    "k": 3
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of xs: k is missing; item 3 of xs: k is null; item 4 of xs: k is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "sorted by field named by fails each item whose named field it can't order, like its twin o named by",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": {"for": "first of xs sorted by field named by $params.s as y", "assert": "y.n is 1"}}}}},
+    "params": {"s": "t"},
+    "cases": [
+      {
+        "description": "fails as absent when an item has no field the param names",
+        "rules": ["for.pick.sorted_by", "sentence.path.field", "name.ref_step", "problems.where_said"],
+        "input": {"things": [{"id": "t", "xs": [{"t": 1, "n": 1}, {"n": 2}]}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/xs/1"
+                    ],
+                    "name": "xs[1] named by $params.s",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/xs/1"
+                ],
+                "message": "field named by $params.s is missing",
+                "name": "item 2 of xs",
+                "value": {
+                  "n": 2
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "t": 1,
+                    "n": 1
+                  },
+                  {
+                    "n": 2
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of xs: field named by $params.s is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as null when the field the param names is null in an item",
+        "rules": ["for.pick.sorted_by", "sentence.path.field", "name.ref_step", "problems.where_said"],
+        "input": {"things": [{"id": "t", "xs": [{"t": 1, "n": 1}, {"t": null, "n": 2}]}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/xs/1/t"
+                    ],
+                    "name": "xs[1] named by $params.s",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/xs/1"
+                ],
+                "message": "field named by $params.s is null",
+                "name": "item 2 of xs",
+                "value": {
+                  "t": null,
+                  "n": 2
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "t": 1,
+                    "n": 1
+                  },
+                  {
+                    "t": null,
+                    "n": 2
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of xs: field named by $params.s is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as not_an_object when an item isn't an object",
+        "rules": ["for.pick.sorted_by", "sentence.path.field", "name.ref_step", "problems.where_said"],
+        "input": {"things": [{"id": "t", "xs": [{"t": 1, "n": 1}, "x"]}]},
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/xs/1"
+                    ],
+                    "name": "xs[1] named by $params.s",
+                    "outcome": "not_an_object",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/xs/1"
+                ],
+                "message": "item 2 of xs is \"x\", which isn't an object",
+                "name": "item 2 of xs",
+                "value": "x"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "t": 1,
+                    "n": 1
+                  },
+                  "x"
+                ]
+              }
+            ],
+            "message": "item 2 of xs is \"x\", which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails the time as unusable when the fields the param names mix numbers and times",
+        "rules": ["for.pick.sorted_by", "sentence.path.field", "name.ref_step", "problems.where_said"],
+        "input": {"things": [{"id": "t", "xs": [{"t": 1, "n": 1}, {"t": "2026-01-01T00:00:00Z", "n": 2}]}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/xs/1/t"
+                    ],
+                    "name": "xs[1] named by $params.s",
+                    "outcome": "unusable",
+                    "value": "2026-01-01T00:00:00Z"
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/xs/1"
+                ],
+                "message": "field named by $params.s is \"2026-01-01T00:00:00Z\", which isn't a number",
+                "name": "item 2 of xs",
+                "value": {
+                  "t": "2026-01-01T00:00:00Z",
+                  "n": 2
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "t": 1,
+                    "n": 1
+                  },
+                  {
+                    "t": "2026-01-01T00:00:00Z",
+                    "n": 2
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of xs: field named by $params.s is \"2026-01-01T00:00:00Z\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "sorted by field named by with alphabetically orders text, and fails an item whose named field isn't text",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": {"for": "last of xs sorted by field named by $params.s alphabetically as y", "assert": "y.n is 1"}}}}},
+    "params": {"s": "t"},
+    "cases": [
+      {
+        "description": "fails as unusable on a number and says the item, like its twin o named by",
+        "rules": ["for.pick.sorted_by", "sentence.path.field", "name.ref_step"],
+        "input": {"things": [{"id": "t", "xs": [{"t": "a", "n": 1}, {"t": 3, "n": 2}]}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/xs/1/t"
+                    ],
+                    "name": "xs[1] named by $params.s",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/things/0/xs/1"
+                ],
+                "message": "field named by $params.s is 3, which isn't text",
+                "name": "item 2 of xs",
+                "value": {
+                  "t": 3,
+                  "n": 2
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "t": "a",
+                    "n": 1
+                  },
+                  {
+                    "t": 3,
+                    "n": 2
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of xs: field named by $params.s is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "sorted by field named by the subject, alone or with a key, is written wrong, like o named by after sorted by",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"a": {"for": "first of xs sorted by field named by thing as y", "assert": "y.v is 1"}, "b": {"for": "first of xs sorted by field named by thing.k as y", "assert": "y.v is 1"}}}}},
+    "cases": [
+      {
+        "description": "is written wrong in both checks, though the subject's k names a field that each item has",
+        "rules": ["sentence.path.subject.step", "sentence.path.dynamic.first", "sentence.path.field", "written_wrong.row"],
+        "input": {"things": [{"id": "t", "k": "v", "xs": [{"v": 1}]}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 2
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "checks.a",
+                "value": [
+                  "for: named by thing: thing is the whole subject, so it can't name a key"
+                ]
+              },
+              {
+                "locations": [],
+                "name": "checks.b",
+                "value": [
+                  "for: named by thing: thing is the whole subject, so it can't name a key"
+                ]
+              }
+            ],
+            "message": "checks.a: for: named by thing: thing is the whole subject, so it can't name a key; checks.b: for: named by thing: thing is the whole subject, so it can't name a key",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

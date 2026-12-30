@@ -2484,6 +2484,7 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "m named by each of $params.a named by $input.kk",
         "m named by each of $params.a named by $input.kk",
     ),
+    ("conf", "conf"),
 ];
 
 pub const FROM_ERRORS: &[(&str, &[&str])] = &[
@@ -3982,6 +3983,7 @@ pub const PATH_OK: &[(&str, &str)] = &[
     ("conf named by $params.s", "conf named by $params.s"),
     ("m named by $params.k", "m named by $params.k"),
     ("meta named by $input.k", "meta named by $input.k"),
+    ("conf", "conf"),
 ];
 
 pub const PATH_ERRORS: &[&str] = &[
