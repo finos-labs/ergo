@@ -697,9 +697,9 @@ fn field_alias_key(path: &Path) -> Option<&str> {
     }
 }
 
-fn merged_reads(reads: Vec<Input>) -> Vec<Input> {
+fn merged_reads(reads: Vec<(bool, Input)>) -> Vec<Input> {
     let mut names: Vec<String> = Vec::new();
-    for read in &reads {
+    for (_, read) in &reads {
         if !names.contains(&read.name) {
             names.push(read.name.clone());
         }
@@ -707,14 +707,14 @@ fn merged_reads(reads: Vec<Input>) -> Vec<Input> {
     names
         .into_iter()
         .map(|name| {
-            let same: Vec<&Input> = reads.iter().filter(|read| read.name == name).collect();
+            let same: Vec<&(bool, Input)> =
+                reads.iter().filter(|(_, read)| read.name == name).collect();
             let failed: Vec<&Input> = same
                 .iter()
-                .copied()
+                .map(|(_, read)| read)
                 .filter(|read| read.state != crate::path::Outcome::Found)
                 .collect();
             let worst = Cause::worst(failed.iter().filter_map(|read| read.state.cause()));
-            let walked = name.ends_with("[]");
             let (value, locations, state) = match worst {
                 Some(cause) => (
                     Value::Null,
@@ -731,14 +731,14 @@ fn merged_reads(reads: Vec<Input>) -> Vec<Input> {
                 None => (
                     Value::Array(
                         same.iter()
-                            .flat_map(|read| match (&read.value, walked) {
+                            .flat_map(|(walked, read)| match (&read.value, walked) {
                                 (Value::Array(items), true) => items.clone(),
                                 (value, _) => vec![value.clone()],
                             })
                             .collect(),
                     ),
                     same.iter()
-                        .flat_map(|read| read.locations.iter().cloned())
+                        .flat_map(|(_, read)| read.locations.iter().cloned())
                         .collect(),
                     crate::path::Outcome::Found,
                 ),
@@ -1555,7 +1555,7 @@ struct Collect {
     seen: Vec<bool>,
     keyed: bool,
     looked: Vec<Looked>,
-    fields: Vec<Input>,
+    fields: Vec<(bool, Input)>,
 }
 
 struct Looked {
@@ -2304,9 +2304,13 @@ impl For {
     }
 
     fn subject_inputs(&self, ctx: &Ctx) -> Vec<Input> {
-        let mut inputs = self.sentence_path_inputs(ctx, &|path| {
-            field_alias_key(path).is_none_or(|alias| ctx.aliases.contains_key(alias))
-        });
+        let mut inputs: Vec<Input> = self
+            .sentence_path_inputs(ctx, &|path| {
+                field_alias_key(path).is_none_or(|alias| ctx.aliases.contains_key(alias))
+            })
+            .into_iter()
+            .map(|(_, input)| input)
+            .collect();
         let hidden: Vec<&str> = self.alias_names();
         for sentence in &self.sentences {
             if let Check::Tally(tally) = &sentence.check {
@@ -2326,13 +2330,13 @@ impl For {
         inputs
     }
 
-    fn field_alias_inputs(&self, bound: &[&str], ctx: &Ctx) -> Vec<Input> {
+    fn field_alias_inputs(&self, bound: &[&str], ctx: &Ctx) -> Vec<(bool, Input)> {
         self.sentence_path_inputs(ctx, &|path| {
             field_alias_key(path).is_some_and(|alias| bound.contains(&alias))
         })
     }
 
-    fn sentence_path_inputs(&self, ctx: &Ctx, keep: &dyn Fn(&Path) -> bool) -> Vec<Input> {
+    fn sentence_path_inputs(&self, ctx: &Ctx, keep: &dyn Fn(&Path) -> bool) -> Vec<(bool, Input)> {
         let hidden: Vec<&str> = self.alias_names();
         let hides = |path: &Path| matches!(&path.start, Start::Alias(name) if hidden.contains(&name.as_str()));
         let mut inputs = Vec::new();
@@ -2418,8 +2422,20 @@ impl For {
                             || field_alias_key(path)
                                 .is_some_and(|alias| ctx.aliases.contains_key(alias))) =>
                 {
-                    inputs.push(self.list_entry(path, *if_any, ctx));
-                    inputs.extend(super::field_inputs(path, ctx));
+                    if self.looks_up_key_of(path) {
+                        inputs.extend(
+                            self.plain_list_inputs(path, ctx)
+                                .into_iter()
+                                .map(|input| (true, input)),
+                        );
+                        continue;
+                    }
+                    inputs.push((true, self.list_entry(path, *if_any, ctx)));
+                    inputs.extend(
+                        super::field_inputs(path, ctx)
+                            .into_iter()
+                            .map(|input| (false, input)),
+                    );
                 }
                 _ if in_whose.contains(&std::ptr::from_ref(path)) => {
                     let outer = outer_ctx(ctx);
@@ -2427,12 +2443,16 @@ impl For {
                         && !hides(path)
                         && super::lists::walked(path, &outer).is_some()
                     {
-                        inputs.push(super::tally::counted_list(path, &outer));
+                        inputs.push((true, super::tally::counted_list(path, &outer)));
                         continue;
                     }
                     match listed_walk(path, &listed, &outer, &hidden) {
-                        Some(input) => inputs.push(input),
-                        None => inputs.extend(walk::path_inputs(path, &outer, &hidden, true)),
+                        Some(input) => inputs.push((true, input)),
+                        None => inputs.extend(
+                            walk::path_inputs(path, &outer, &hidden, true)
+                                .into_iter()
+                                .map(|input| (false, input)),
+                        ),
                     }
                 }
                 _ => {
@@ -2443,9 +2463,36 @@ impl For {
                         ctx.clone()
                     };
                     match listed_walk(path, &listed, &at, &hidden) {
-                        Some(input) => inputs.push(input),
-                        None => inputs.extend(walk::path_inputs(path, &at, &hidden, on_items)),
+                        Some(input) => inputs.push((true, input)),
+                        None => inputs.extend(
+                            walk::path_inputs(path, &at, &hidden, on_items)
+                                .into_iter()
+                                .map(|input| (false, input)),
+                        ),
                     }
+                }
+            }
+        }
+        inputs
+    }
+
+    fn looks_up_key_of(&self, path: &Path) -> bool {
+        self.first_looks_up() && field_alias_key(path) == Some(self.items[0].alias.as_str())
+    }
+
+    fn plain_list_inputs(&self, path: &Path, ctx: &Ctx) -> Vec<Input> {
+        let name = crate::name::name(path);
+        let shown = [
+            name.clone(),
+            format!("{name}[]"),
+            format!("count of {name}"),
+            format!("sum of {name}"),
+        ];
+        let mut inputs: Vec<Input> = Vec::new();
+        for sentence in &self.sentences {
+            for input in super::run(&sentence.check, ctx).inputs {
+                if shown.contains(&input.name) && !inputs.contains(&input) {
+                    inputs.push(input);
                 }
             }
         }
