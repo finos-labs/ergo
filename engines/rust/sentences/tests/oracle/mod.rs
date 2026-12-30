@@ -2492,6 +2492,14 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "every artifact.byk named by artifact.pc.k",
         "every artifact.byk named by artifact.pc.k",
     ),
+    (
+        "every artifact.byk named by group.gconf.k",
+        "every artifact.byk named by group.gconf.k",
+    ),
+    (
+        "every artifact.byk named by group.k",
+        "every artifact.byk named by group.k",
+    ),
     ("gconf", "gconf"),
 ];
 
