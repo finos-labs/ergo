@@ -80,6 +80,8 @@ shape("from_path", "a from line's path, on one object", "input", "object", "{F}"
 shape("from_every", "a from line's path after every", "input", "items_list", "every {F}", ["n is 2", "ok is true"], ROOT_KINDS, subject_text=True)
 shape("from_first", "a from line's path after first of", "input", "items_list", "first of {F}", ["n is 2"], ROOT_KINDS, subject_text=True)
 shape("in_part", "a part's path", "subject", "scalar", "q {OP}", SCALAR_OPS, ROOT_KINDS)
+shape("in_id", "a subject's identified_by, on two subjects", "subject", "scalar", "{OP}", ["id exists"], ROOT_KINDS)
+shape("in_part_id", "a part's identified_by", "subject", "scalar", "{OP}", ["q.v is 1"], ROOT_KINDS)
 
 
 def key_text(kind):
@@ -213,6 +215,20 @@ def build(sh, kind, kstate, lstate, op, twin):
     thing, params, extra, roots, runs = base_data(sh, kind, kstate, lstate)
     if sh["name"] in LINE_ITEMS and "ks" not in thing:
         thing["ks"] = [{}]
+    things = [thing]
+    if sh["name"] == "in_id":
+        second = copy.deepcopy(thing)
+        second["id"] = "u"
+        if TARGET in second:
+            second[TARGET] = "z"
+        things.append(second)
+        roots = things
+    if sh["name"] == "in_part_id":
+        part = {"v": 1}
+        if TARGET in thing:
+            part[TARGET] = thing.pop(TARGET)
+        thing["pt"] = part
+        roots = [part]
     for root in roots:
         root["field"] = {TARGET: decoy(sh), GONE: decoy(sh)}
     if twin:
@@ -224,13 +240,17 @@ def build(sh, kind, kstate, lstate, op, twin):
     subjects = {"thing": {"from": "things", "identified_by": "id"}}
     if sh["name"] == "in_part":
         subjects["thing"]["has"] = {"q": fnb}
+    if sh["name"] == "in_id":
+        subjects["thing"]["identified_by"] = fnb
+    if sh["name"] == "in_part_id":
+        subjects["thing"]["has"] = {"q": {"from": "pt", "identified_by": fnb}}
     if kind == "part":
         subjects["thing"]["has"] = {"cov": "d.which"}
     if kind == "part_path":
         subjects["thing"]["has"] = {"cov": "d"}
     if sh["root"] == "item":
         thing["runs"] = runs
-    inp = {"things": [thing]}
+    inp = {"things": things}
     inp.update(extra)
     if sh["subject_text"]:
         subjects = {"thing": {"from": text, "identified_by": "id"}}
@@ -308,6 +328,7 @@ def strip_twin(value):
     if isinstance(value, dict):
         return {k: strip_twin(v) for k, v in value.items() if k != TWIN}
     if isinstance(value, str):
+        value = re.sub(r"\]\." + TWIN + r" named by", "] named by", value)
         value = re.sub(r"\b" + TWIN + r" named by", "field named by", value)
         value = re.sub(r"(?<![\w.$])" + TWIN + r"\.", "", value)
         return re.sub(r"/" + TWIN + r"(?=/|$)", "", value)

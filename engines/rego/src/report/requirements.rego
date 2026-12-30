@@ -836,12 +836,13 @@ _id_place(entry, req, doc) := {"listed": _id_listed(ec), "item_at": _id_item_at(
 
 _id_present(value, path) := _message({"op": "present", "path": path}, value, _row_cause({"op": "present", "path": path}, value, ""))
 
-_id_fault_place(entry, req, doc) := object.union(object.remove(place, ["item"]), {"c": c, "at": at, "cause": cause, "value": null, "text": text, "note": false, "plain": false, "name": _id_read_name(req, ec, c)}) if {
+_id_fault_place(entry, req, doc) := object.union(object.remove(place, ["item"]), {"c": _id_walk_path(ec, keys), "at": at, "cause": cause, "value": null, "text": text, "note": false, "plain": false, "name": _id_read_name(req, ec, c)}) if {
 	_id_read_inside(entry.subject, _entry_c(entry, req))
 	not _by_value(req)
 	id := _id_of(req)
 	ec := _entry_c(entry, req)
-	c := array.concat(ec, _plain_keys(id))
+	keys := _plain_keys(id)
+	c := array.concat(ec, keys)
 	place := _id_place(entry, req, doc)
 	cause := _input_state(entry.subject, id) with input as _id_input(entry, req)
 	at := _id_stop(entry, req)
@@ -871,16 +872,21 @@ _id_fault_place(entry, req, doc) := object.union(object.remove(place, ["item"]),
 	place := _id_place(entry, req, doc)
 }
 
-_id_fault_place(entry, req, doc) := object.union(object.remove(place, ["item"]), {"c": c, "at": entry.at, "cause": "not_an_object", "value": null, "text": _m_isnt(_id_subject_name(req, ec), entry.subject, "an object"), "note": false, "plain": false, "name": _id_read_name(req, ec, c)}) if {
+_id_fault_place(entry, req, doc) := object.union(object.remove(place, ["item"]), {"c": _id_walk_path(ec, keys), "at": entry.at, "cause": "not_an_object", "value": null, "text": _m_isnt(_id_subject_name(req, ec), entry.subject, "an object"), "note": false, "plain": false, "name": _id_read_name(req, ec, c)}) if {
 	entry.subject != null
 	not is_object(entry.subject)
 	id := _id_of(req)
 	is_array(id)
 	ec := _entry_c(entry, req)
 	_id_tail(ec) == []
-	c := array.concat(ec, _plain_keys(id))
+	keys := _plain_keys(id)
+	c := array.concat(ec, keys)
 	place := _id_place(entry, req, doc)
 }
+
+_id_walk_path(ec, keys) := array.concat(array.concat(ec, [""]), keys) if _is_ref(keys[0])
+
+else := array.concat(ec, keys)
 
 _id_read_inside(subject, _) if is_object(subject)
 

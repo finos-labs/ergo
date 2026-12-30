@@ -1921,6 +1921,7 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("rel.kids whose kid.x is 1", "rel.kids whose kid.x is 1"),
     ("rel.kids whose rel.w is 1", "rel.kids whose rel.w is 1"),
     ("every things", "every things"),
+    ("every things.sub", "every things.sub"),
     ("every xs whose \"item\" is 1", "every xs whose .item is 1"),
     (
         "every xs whose \"first\" is 1",
@@ -2550,6 +2551,7 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "every artifact.byk named by group.k",
     ),
     ("gconf", "gconf"),
+    ("m", "m"),
 ];
 
 pub const FROM_ERRORS: &[(&str, &[&str])] = &[
@@ -3918,6 +3920,10 @@ pub const FROM_PARTIAL: &[(&str, &[&str])] = &[
 ];
 
 pub const PATH_OK: &[(&str, &str)] = &[
+    (
+        "item 1 of field named by $params.k",
+        "item 1 of field named by $params.k",
+    ),
     ("field named by $params.g", "field named by $params.g"),
     ("field named by $params.h", "field named by $params.h"),
     ("field named by $input.h", "field named by $input.h"),
@@ -4042,11 +4048,17 @@ pub const PATH_OK: &[(&str, &str)] = &[
     ("obj named by cfg.k.z", "obj named by cfg.k.z"),
     ("obj named by thing.k.z", "obj named by thing.k.z"),
     ("field named by cfg.k.z", "field named by cfg.k.z"),
+    ("field named by $input.k", "field named by $input.k"),
+    ("field named by name", "field named by name"),
+    ("field named by kind.a.b", "field named by kind.a.b"),
     ("conf named by $params.s", "conf named by $params.s"),
     ("m named by $params.k", "m named by $params.k"),
     ("meta named by $input.k", "meta named by $input.k"),
+    ("meta named by name", "meta named by name"),
+    ("meta named by kind.a.b", "meta named by kind.a.b"),
     ("conf", "conf"),
     ("gconf", "gconf"),
+    ("m", "m"),
 ];
 
 pub const PATH_ERRORS: &[&str] = &[

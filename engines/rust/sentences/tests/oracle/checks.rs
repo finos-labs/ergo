@@ -15665,6 +15665,11 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("q does not exist", "q does not exist", &[], &[]),
     ("q is 1", "q is 1", &[], &[]),
+    ("other exists", "other exists", &[], &[]),
+    ("pr exists", "pr exists", &[], &[]),
+    ("q.v is 1", "q.v is 1", &[], &[]),
+    ("w.v is 1", "w.v is 1", &[], &[]),
+    (".a is 1", ".a is 1", &[], &[]),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[

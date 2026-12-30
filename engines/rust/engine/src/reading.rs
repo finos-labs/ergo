@@ -15,6 +15,7 @@ pub const INVALID_FROM: &str = "<invalid from>";
 pub const INVALID_IDENTIFIED_BY: &str = "<invalid identified_by>";
 pub const KEYED_ID_PROBLEM: &str = "not allowed with \"named by each of\": the key is the id";
 pub const MISSING_ID_PROBLEM: &str = "missing: write a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"";
+const ID_PATH_PROBLEM: &str = "identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\"";
 pub const POSITION_ID_PROBLEM: &str =
     "\"its position\" needs a from line that reads a list: write \"its location\"";
 pub fn keeps_id_text(problem: &str) -> bool {
@@ -815,10 +816,7 @@ fn read_id(text: &str) -> Option<(Id, String)> {
         return Some(form);
     }
     let line = s::parse_from(text).ok()?;
-    if !is_plain_path(&line)
-        || !s::from_problems(&line).is_empty()
-        || matches!(line.path.start, s::Start::FieldNamedBy(_))
-    {
+    if !is_plain_path(&line) || !s::from_problems(&line).is_empty() {
         return None;
     }
     let steps = lower::part_steps(&line.path).ok()?;
@@ -827,17 +825,6 @@ fn read_id(text: &str) -> Option<(Id, String)> {
         steps: steps.clone(),
     });
     Some((Id::Path(steps), text))
-}
-
-fn id_problem(text: &str) -> &'static str {
-    match s::parse_from(text) {
-        Ok(line) if matches!(line.path.start, s::Start::FieldNamedBy(_)) => {
-            s::FIELD_NAMED_BY_NOT_YET
-        }
-        _ => {
-            "identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\""
-        }
-    }
 }
 
 fn source_of(
@@ -1294,7 +1281,7 @@ impl Reading {
                         id_steps = Some(steps);
                         id_text = Some(text);
                     }
-                    None => add_problem(&mut problems, id_at.clone(), id_problem(text)),
+                    None => add_problem(&mut problems, id_at.clone(), ID_PATH_PROBLEM),
                 },
                 Text::Missing | Text::Invalid => {}
             }

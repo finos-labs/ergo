@@ -136,20 +136,62 @@ fn a_path_in_identified_by_that_does_not_parse_is_listed_under_identified_by() {
 }
 
 #[test]
-fn an_identified_by_that_holds_field_named_by_is_not_supported_yet() {
+fn an_id_field_named_by_a_param_reads_each_subjects_field() {
+    for (text, start, key) in [
+        ("field named by $params.g", Start::Params, "g"),
+        ("field named by $input.k", Start::Input, "k"),
+    ] {
+        assert_eq!(
+            read_id(text),
+            Some((
+                Id::Path(vec![Step::Ref(Box::new(path::Path {
+                    start,
+                    steps: vec![Step::Key(key.to_string())],
+                }))]),
+                text.to_string()
+            )),
+            "{text}"
+        );
+        let (_, r) = reading(json!({"d": {"from": "ds", "identified_by": text}}));
+        assert!(
+            !r.infos["d"]
+                .problems
+                .contains_key("subjects.d.identified_by"),
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn an_id_key_that_starts_at_neither_params_nor_input_is_not_a_path_at_any_length() {
     for written in [
-        "field named by $params.f",
-        "field named by k",
-        "field named by k.z",
-        "every field named by $params.f",
-        "field named by $params.f whose x is 1",
+        "field named by name",
+        "field named by kind.a",
+        "field named by kind.a.b",
+        "meta named by name",
+        "meta named by kind.a",
+        "meta named by kind.a.b",
+        "meta named by kind.a.b.c",
+        "meta[kind.a.b]",
     ] {
         let (_, r) = reading(json!({"d": {"from": "ds", "identified_by": written}}));
         assert_eq!(
             texts(&r, "d", "subjects.d.identified_by"),
-            ["\"field named by\" isn't supported yet here"],
+            [
+                "identified_by is a path, like \"id\" or \"build.number\", or \"its location\", \"its position\" or \"its value\""
+            ],
             "{written}"
         );
+    }
+}
+
+#[test]
+fn an_identified_by_with_field_named_by_and_more_than_a_path_is_not_a_path() {
+    for written in [
+        "every field named by $params.f",
+        "field named by $params.f whose x is 1",
+    ] {
+        assert!(read_id(written).is_none(), "{written}");
     }
 }
 
