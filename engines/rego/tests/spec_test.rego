@@ -198,18 +198,6 @@ known_differences := {
 	"named_by_key_c / a part's alias and a key after it, after named by in the whose of a sum of a field, is read once before any item, so it fails on an empty list too / passes the check when cfg.k is text and xs is empty",
 	"named_by_key_c / an alias of a for line and a key after it, after named by in the whose of a sum of a field under that line, is read once for the line's item, before any item of the counted list, so it fails on an empty list too / fails the check as absent when the item of ys has no k, with xs empty",
 	"parts / a part whose named by key starts at a field of the subject is written wrong with more than one key after it too / fails $well_formed, because a part's key starts at $params or $input, though cfg names a key whose k and z hold 1",
-	"field_named_by / sorted by field named by a key from an earlier item's alias picks again for each item of the first list / each item of ws orders ys by its own k, so the first picks item 1 and the second item 2, like its twin o named by w.k",
-	"field_named_by / sorted by field named by orders the items by the field of each item that the key names, with the key from the item, $params, $input or a part / each check picks its item: a bare key is the item's own k, like its twin o named by k, .field is a field called field, and a key through a part is read from the subject's part, not from the item",
-	"field_named_by / a key of sorted by field named by that is read from outside the item and can't be read is said once, before the items / a key that is missing, null or 3 fails as absent, null or unusable, from a param like its twin o named by and from a part",
-	"field_named_by / a key of sorted by field named by that isn't text is said before an item that isn't an object / fails as not_an_object, with the key once and then the item, like its twin o named by",
-	"field_named_by / a bare key of sorted by field named by is read in each item, so an item whose key can't be read is said for itself / an item without the key, one with a null key and one with the key 3 are each said, and the check fails as unusable, like its twin o named by k",
-	"field_named_by / sorted by field named by fails each item whose named field it can't order, like its twin o named by / fails as absent when an item has no field the param names",
-	"field_named_by / sorted by field named by fails each item whose named field it can't order, like its twin o named by / fails as null when the field the param names is null in an item",
-	"field_named_by / sorted by field named by fails each item whose named field it can't order, like its twin o named by / fails as not_an_object when an item isn't an object",
-	"field_named_by / sorted by field named by fails each item whose named field it can't order, like its twin o named by / fails the time as unusable when the fields the param names mix numbers and times",
-	"field_named_by / sorted by field named by with alphabetically orders text, and fails an item whose named field isn't text / fails as unusable on a number and says the item, like its twin o named by",
-	"field_named_by / sorted by field named by the subject, alone or with a key, is written wrong, like o named by after sorted by / is written wrong in both checks, though the subject's k names a field that each item has",
-	"for / a sort key named by a key through a part reads the part, which is the subject's, and not the item / orders the items by the field of o that the part's k names, though no item has a conf",
 }
 
 _topic_cases(topic) := json.unmarshal(replace(json.marshal(data.spec.cases[topic]), "{{spec}}", ergo._spec))

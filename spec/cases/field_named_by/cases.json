@@ -7708,7 +7708,7 @@
     ]
   },
   {
-    "description": "field named by is written wrong for now with a plus, after sorted by, in a field before of and with a key from a for alias, in a sentence and in a for item",
+    "description": "field named by is written wrong for now with a plus, in a field before of and with a key from a for alias, in a sentence and in a for item, but not after sorted by",
     "policy": {
       "ergo_spec": "{{spec}}",
       "subjects": {
@@ -7744,7 +7744,7 @@
     },
     "cases": [
       {
-        "description": "each check says the form isn't supported yet, and the requirement has only its $well_formed row",
+        "description": "each check but the one after sorted by says the form isn't supported yet, and the requirement has only its $well_formed row",
         "rules": [
           "sentence.path.field",
           "written_wrong",
@@ -7797,13 +7797,6 @@
               },
               {
                 "locations": [],
-                "name": "checks.c",
-                "value": [
-                  "for: \"field named by\" isn't supported yet here"
-                ]
-              },
-              {
-                "locations": [],
                 "name": "checks.d",
                 "value": [
                   "\"field named by\" isn't supported yet here"
@@ -7817,7 +7810,7 @@
                 ]
               }
             ],
-            "message": "checks.a: \"field named by\" isn't supported yet here; checks.b: for: \"field named by\" isn't supported yet here; checks.c: for: \"field named by\" isn't supported yet here; checks.d: \"field named by\" isn't supported yet here; checks.e: \"field named by\" isn't supported yet here",
+            "message": "checks.a: \"field named by\" isn't supported yet here; checks.b: for: \"field named by\" isn't supported yet here; checks.d: \"field named by\" isn't supported yet here; checks.e: \"field named by\" isn't supported yet here",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -16069,7 +16062,7 @@
     "cases": [
       {
         "description": "a key that is missing, null or 3 fails as absent, null or unusable, from a param like its twin o named by and from a part",
-        "rules": ["for.pick.sorted_by", "sentence.path.field", "sentence.path.dynamic", "path.ref_step", "problems.where_said", "for.roots", "sentence.path.part"],
+        "rules": ["for.pick.sorted_by", "sentence.path.field", "sentence.path.dynamic", "path.ref_step", "problems.where_said", "for.roots", "sentence.path.part", "parts.tag"],
         "input": {"things": [{"id": "t", "conf": {"k": 3}, "xs": [{"t": 1, "n": 1}, {"t": 2, "n": 2}]}]},
         "results": [
           {
@@ -16221,6 +16214,10 @@
                 ],
                 "name": "pc.k",
                 "outcome": "unusable",
+                "part": {
+                  "id": null,
+                  "name": "pc"
+                },
                 "value": 3
               }
             ],
