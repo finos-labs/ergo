@@ -143,46 +143,9 @@ _p_plain_check_problems(check, aliases, pc) := ((_s_form_problems(check) | _p_na
 
 _p_for_check_problems(check, aliases, pc) := (_p_for_form_problems(check, aliases, pc) | _p_part_walk_problems(_s_lines(check.assert), check.for, pc)) | _p_subject_follow_problems(check, _s_lines(check.assert), check.for, pc)
 
-_p_for_form_problems(check, aliases, pc) := (((_s_form_problems(check) | _p_for_clash(check, pc)) | _p_named_by_problems(_s_lines(check.assert), "", aliases, pc)) | _p_for_line_named_by_problems(check, aliases, pc)) | _p_for_alias_field_lookups(check)
+_p_for_form_problems(check, aliases, pc) := ((_s_form_problems(check) | _p_for_clash(check, pc)) | _p_named_by_problems(_s_lines(check.assert), "", aliases, pc)) | _p_for_line_named_by_problems(check, aliases, pc)
 
 _p_for_line_named_by_problems(check, aliases, pc) := {concat("", ["for: ", p]) | some p in _p_named_by_problems([], object.get(check, "for", ""), aliases, pc)}
-
-_p_for_alias_field_lookups(check) := _p_alias_lookups_on(_s_lines(object.get(check, "assert", [])), {item.as | some item in _p_for_items(check)}) | _p_item_alias_lookups(check)
-
-_p_item_alias_lookups(check) := {`for: "field named by" isn't supported yet here` |
-	is_string(check.for)
-	contains(check.for, "field")
-	items := _p_for_items(check)
-	some i, item in items
-	walk(item, [at, node])
-	_p_alias_lookup(node, {e.as | some j, e in items; j < i})
-	not _s_whose_either_side({"items": items}, array.concat(["items", i], at))
-	not _p_sort_key_at(at)
-}
-
-_p_sort_key_at(at) if at == ["sorted_by"]
-
-_p_alias_lookups_on([line], aliases) := _p_alias_lookup_problems(line, aliases)
-
-_p_alias_lookups_on(lines, aliases) := {concat("", ["line ", _literal_text(i + 1), ": ", p]) | some i, line in lines; some p in _p_alias_lookup_problems(line, aliases)} if count(lines) > 1
-
-_p_alias_lookups_on([], _) := set()
-
-_p_alias_lookup_problems(line, aliases) := {`"field named by" isn't supported yet here` |
-	is_string(line)
-	parsed := _sentence(line)
-	walk(parsed, [at, node])
-	_p_alias_lookup(node, aliases)
-	not _s_whose_either_side(parsed, at)
-}
-
-_p_alias_lookup(node, aliases) if {
-	is_object(node)
-	object.get(node, "field_named_by", false) == true
-	key := node.steps[0].named_by
-	not "start" in object.keys(key)
-	key.steps[0] in aliases
-}
 
 _p_written(check, aliases, parents, pc) := _s_check_mixed([check], {}, ((_p_named_by_problems([check], "", aliases, pc) | _p_part_walk_problems([check], "", pc)) | _p_subject_follow_problems(check, [check], "", pc)), aliases | parents) if is_string(check)
 
