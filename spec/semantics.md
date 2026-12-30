@@ -2721,7 +2721,7 @@ Follows from:
 
 - [path.field_step](#reading-a-path): a `named by` on the right of the phrase after `every` or `some` reads the subject's field.
 
-**[walk.inputs.not_listed]** A `for` alias's value MUST NOT be listed. A path whose `named by` reads a field of the item, in a `whose`, or an alias MUST NOT be listed as a whole, but the part before the name MUST be, once, on a `for` line and in a `from` line's conditions too, unless that part walks a list or starts at `$params`. A `$params` path read from outside the item MUST NOT be listed unless its `named by` key is the subject's field, and stays in the check's `$refs`.
+**[walk.inputs.not_listed]** A `for` alias's value MUST NOT be listed. A path whose `named by` reads a field of the item, in a `whose`, or an alias MUST NOT be listed as a whole, but the part before the name MUST be, once, on a `for` line and in a `from` line's conditions too, unless that part walks a list or starts at `$params`. A `$params` path read from outside the item MUST NOT be listed unless its `named by` key is the subject's field, and stays in the check's `$refs`. A path that starts with `field named by` outside a `whose` has nothing before the name, so it MUST be listed as a whole, once, with the value and location read for each item.
 
 Follows from:
 
