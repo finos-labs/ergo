@@ -2031,13 +2031,6 @@ fn field_named_by_is_written_wrong_for_now_wherever_it_is_written() {
         one(FIELD_NAMED_BY_NOT_YET)
     );
     assert_eq!(
-        for_problems(
-            &for_line("first of xs sorted by field named by k as r"),
-            &[]
-        ),
-        one(FIELD_NAMED_BY_NOT_YET)
-    );
-    assert_eq!(
         from_problems(&from("field named by $params.f")),
         one(FIELD_NAMED_BY_NOT_YET)
     );
@@ -2049,6 +2042,20 @@ fn field_named_by_is_written_wrong_for_now_wherever_it_is_written() {
         example_for_problems(&parse_example_for("every field named by k as x").unwrap()),
         one(FIELD_NAMED_BY_NOT_YET)
     );
+}
+
+#[test]
+fn field_named_by_after_sorted_by_reads_the_field_of_each_item() {
+    for line in [
+        "first of xs sorted by field named by k as r",
+        "last of xs sorted by field named by $params.s as r",
+        "first of xs sorted by field named by $input.s alphabetically as r",
+        "item 2 of xs sorted by field named by pc.k as r",
+        "every ws as w, first of ys sorted by field named by w.k as r",
+        "first of xs sorted by field named by $params.s alphabetically ignoring case as r",
+    ] {
+        assert_eq!(for_problems(&for_line(line), &[]), none(), "{line}");
+    }
 }
 
 fn left_root(left: &str) -> String {
