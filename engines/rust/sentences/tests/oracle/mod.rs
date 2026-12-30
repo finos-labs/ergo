@@ -2476,6 +2476,14 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "m named by each of $input named by $params.kk",
         "m named by each of $input named by $params.kk",
     ),
+    (
+        "m named by each of $input.a named by $params.kk",
+        "m named by each of $input.a named by $params.kk",
+    ),
+    (
+        "m named by each of $params.a named by $input.kk",
+        "m named by each of $params.a named by $input.kk",
+    ),
 ];
 
 pub const FROM_ERRORS: &[(&str, &[&str])] = &[
@@ -4011,4 +4019,6 @@ pub const PATH_ERRORS: &[&str] = &[
     "field named by $params.g",
     "field named by $params.h",
     "field named by each of $params.l",
+    "meta[$params.k].j",
+    "meta[$params.k][$params.j]",
 ];
