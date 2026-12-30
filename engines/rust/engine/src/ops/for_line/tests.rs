@@ -9172,7 +9172,10 @@ fn a_part_key_that_sorts_the_line_is_said_once_before_the_items() {
     ] {
         let found = row_from(part.clone(), things.clone(), line, "y.n is 1");
         assert_eq!(found["cause"], "unusable", "{line}: {found}");
-        assert_eq!(found["message"], "pc.k is 3, which isn't text", "{line}: {found}");
+        assert_eq!(
+            found["message"], "pc.k is 3, which isn't text",
+            "{line}: {found}"
+        );
         let key: Vec<&Value> = found["inputs"]
             .as_array()
             .unwrap()
@@ -9180,6 +9183,10 @@ fn a_part_key_that_sorts_the_line_is_said_once_before_the_items() {
             .filter(|input| input["name"] == "pc.k")
             .collect();
         assert_eq!(key.len(), 1, "{line}: {found}");
-        assert_eq!(key[0]["locations"], json!(["/things/0/conf/k"]), "{line}: {found}");
+        assert_eq!(
+            key[0]["locations"],
+            json!(["/things/0/conf/k"]),
+            "{line}: {found}"
+        );
     }
 }

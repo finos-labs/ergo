@@ -355,10 +355,9 @@ fn sort_key_path(line: &For) -> Option<&crate::path::Path> {
 
 fn sorted_read_name(position: &str, key: Option<&crate::path::Path>, sorted: &Value) -> String {
     match key.map(|key| (&key.start, key.steps.as_slice())) {
-        Some((
-            Start::Subject,
-            [crate::path::Step::Ref(read) | crate::path::Step::Field(read)],
-        )) => format!("{position} named by {}", crate::name::name(read)),
+        Some((Start::Subject, [crate::path::Step::Ref(read) | crate::path::Step::Field(read)])) => {
+            format!("{position} named by {}", crate::name::name(read))
+        }
         _ => format!("{position}.{}", text(sorted, "key")),
     }
 }

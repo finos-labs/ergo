@@ -15588,18 +15588,8 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
-    (
-        "y.n equals w.n",
-        "y.n equals w.n",
-        &[],
-        &[],
-    ),
-    (
-        "y.n is 2",
-        "y.n is 2",
-        &[],
-        &[],
-    ),
+    ("y.n equals w.n", "y.n equals w.n", &[], &[]),
+    ("y.n is 2", "y.n is 2", &[], &[]),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
