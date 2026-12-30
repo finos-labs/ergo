@@ -89,7 +89,7 @@ _p_path_read(text) := {"problems": sort(_p_path_problems(_from_line(text)))} if 
 
 _p_path_problems(fl) := {p | some p in object.get(fl, "problems", ["doesn't parse"])} if not "path" in object.keys(fl)
 
-_p_path_problems(fl) := ((_p_path_extras(fl) | _p_path_start_params(fl)) | _s_from_paths_unsupported({"path": fl.path})) | _s_from_long_keys(fl) if "path" in object.keys(fl)
+_p_path_problems(fl) := ((_p_path_extras(fl) | _p_path_start_params(fl)) | _s_from_paths_unsupported({"path": fl.path})) | _s_from_long_keys(fl.path, set()) if "path" in object.keys(fl)
 
 _p_path_extras(fl) := {"a part is a path: \"whose\" and \"named by each of\" can't go in it" | object.keys(fl) != {"path"}}
 
@@ -223,7 +223,7 @@ _s_from_read_of(name, fl, subjects, chains) := object.union(
 	pc := {"own": _p_steps_of(object.get(chains.parts, name, {})), "ancestors": {a: _p_steps_of(object.get(chains.parts, a, {})) | some a in names}}
 	conds := [_s_from_filter(name, c, names, keep, pc) | some c in object.get(fl, "where", [])]
 	structure_problems := (((_s_chain_unsupported(name, fl, subjects, chains) | _s_loop(name, fl, subjects, chains)) | _s_blank_start(fl, subjects)) | _s_every_unsupported(name, fl, subjects)) | _s_from_condition_keys(fl, name)
-	path_problems := (_s_from_start_problems(fl) | _s_from_paths_unsupported({"path": fl.path})) | _s_elapsed_flaw({"where": object.get(fl, "where", [])})
+	path_problems := ((_s_from_start_problems(fl) | _s_from_paths_unsupported({"path": fl.path})) | _s_from_long_keys(fl.path, _s_key_roots(fl.path, names))) | _s_elapsed_flaw({"where": object.get(fl, "where", [])})
 	whose_problems := {_whose_problem(p) | some c in conds; some p in object.get(c, "$sentence", [])} | {"whose: a condition can't be read" | count(conds) != count(object.get(fl, "where", []))}
 	problems := sort((((structure_problems | path_problems) | whose_problems) | _s_join_unsupported({"where": object.get(fl, "where", [])})))
 	fields := object.union(_s_source(name, fl, subjects, chains.parts), _s_whose_filters(_s_filter_prefix(name, chains.narrow), conds))
@@ -732,21 +732,23 @@ _p_keyed_part_problems(lines, ftext, aliases, pc) := {_p_named_by_message(_s_ref
 	not _p_subject_key_name(step)
 }
 
-_s_from_long_keys(fl) := {_p_long_key_text(ref) |
-	walk(fl, [at, node])
-	_s_named_by_step(node)
-	not "named_by" in at
-	ref := node.named_by
+_s_from_long_keys(path, roots) := {concat("", ["unknown alias ", ref.steps[0]]) |
+	some node in _s_nodes({"path": path})
+	is_object(node)
+	ref := object.get(node, "named_by", {"start": ""})
 	not "start" in object.keys(ref)
 	count(ref.steps) > 2
+	not ref.steps[0] in roots
 }
+
+_s_key_roots(path, _) := set() if object.get(path, "field_named_by", false) == true
+
+_s_key_roots(path, names) := names if object.get(path, "field_named_by", false) != true
 
 _s_from_condition_keys(fl, name) := {_p_named_by_message(name, name) |
 	some ref in _s_condition_keys(fl)
 	ref.steps == [name]
 }
-
-_p_long_key_text(ref) := concat("", ["named by ", _s_ref_text(_s_key_lifted(ref)), ": a key of more than one name isn't supported yet, unless it starts at $params or $input"])
 
 _s_condition_keys(fl) := {ref |
 	walk(object.get(fl, "where", []), [at, node])

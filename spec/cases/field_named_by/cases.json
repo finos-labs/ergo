@@ -23370,6 +23370,192 @@
     ]
   },
   {
+    "description": "a key of three names or more after field named by on a from line with every or a position, from a field of the input or a subject's name, is written wrong even when no subject is needed",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"f": {"from": "every field named by cfg.k.z", "identified_by": "id"}, "g": {"from": "first of field named by cfg.k.z.w", "identified_by": "id"}, "art": {"from": "arts", "identified_by": "id"}, "t": {"from": "every field named by art.ac.k", "identified_by": "id"}}, "requirements": {"rf": {"subject": "f", "min_subjects": 0, "checks": {"c": "id exists"}}, "rg": {"subject": "g", "min_subjects": 0, "checks": {"c": "id exists"}}, "rt": {"subject": "t", "min_subjects": 0, "checks": {"c": "id exists"}}}},
+    "cases": [
+      {
+        "description": "says cfg or art is an unknown alias on each line, though a min_subjects of 0 would let no subject pass",
+        "rules": [
+          "sentence.path.field",
+          "sentence.subject.from",
+          "written_wrong.row"
+        ],
+        "input": {
+          "cfg": {
+            "k": {
+              "z": "prs"
+            }
+          },
+          "prs": [
+            {
+              "id": "p1"
+            }
+          ],
+          "arts": [
+            {
+              "id": "a1",
+              "ac": {
+                "k": "prs"
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.f.from",
+                "value": [
+                  "unknown alias cfg"
+                ]
+              }
+            ],
+            "message": "subjects.f.from: unknown alias cfg",
+            "passed": false,
+            "requirement": "rf",
+            "subject": {
+              "id": null,
+              "type": "f"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.g.from",
+                "value": [
+                  "unknown alias cfg"
+                ]
+              }
+            ],
+            "message": "subjects.g.from: unknown alias cfg",
+            "passed": false,
+            "requirement": "rg",
+            "subject": {
+              "id": null,
+              "type": "g"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.t.from",
+                "value": [
+                  "unknown alias art"
+                ]
+              }
+            ],
+            "message": "subjects.t.from: unknown alias art",
+            "passed": false,
+            "requirement": "rt",
+            "subject": {
+              "id": null,
+              "type": "t"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a part that is field named by a key of three names that starts at a field of the subject is written wrong with unknown alias",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id", "has": {"q": "field named by cfg.k.z"}}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "q is 1"}}}},
+    "cases": [
+      {
+        "description": "says cfg is an unknown alias, though cfg.k.z names a field that holds 1",
+        "rules": [
+          "sentence.path.field",
+          "parts.path",
+          "parts.written_wrong",
+          "written_wrong.row"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t1",
+              "cfg": {
+                "k": {
+                  "z": "x"
+                }
+              },
+              "x": 1
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.thing.has.q",
+                "value": [
+                  "from: unknown alias cfg"
+                ]
+              }
+            ],
+            "message": "subjects.thing.has.q: from: unknown alias cfg",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "every $input named by a param on a from line, the twin of every field named by, names the list where its read stopped",
     "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "every $input named by $params.f", "identified_by": "id"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}},
     "params": {

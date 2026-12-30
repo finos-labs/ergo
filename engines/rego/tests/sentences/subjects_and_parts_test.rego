@@ -279,9 +279,10 @@ test_the_subjects_name_and_one_key_in_a_counts_path_on_the_left_of_the_whose_of_
 	}
 }
 
-test_a_part_whose_key_is_a_name_with_more_than_one_key_after_it_is_written_wrong_as_a_from_line_is if {
-	ergo._p_path_read("obj named by cfg.k.z") == {"problems": ["named by cfg.k.z: a key of more than one name isn't supported yet, unless it starts at $params or $input"]}
-	ergo._p_path_read("obj named by thing.k.z") == {"problems": ["named by thing.k.z: a key of more than one name isn't supported yet, unless it starts at $params or $input"]}
+test_a_part_whose_key_is_a_name_with_more_than_one_key_after_it_is_an_unknown_alias_as_on_a_from_line if {
+	ergo._p_path_read("obj named by cfg.k.z") == {"problems": ["unknown alias cfg"]}
+	ergo._p_path_read("obj named by thing.k.z.w") == {"problems": ["unknown alias thing"]}
+	ergo._p_path_read("field named by cfg.k.z") == {"problems": ["unknown alias cfg"]}
 }
 
 test_a_from_line_whose_key_holds_another_named_by_still_says_an_id_is_not_allowed_with_named_by_each_of if {
@@ -422,4 +423,22 @@ test_field_named_by_on_a_from_line_reads_the_input_field_as_one_name if {
 test_field_named_by_on_a_from_line_with_any_other_first_name_in_its_key_is_an_unknown_alias if {
 	_field_from_read("field named by kind", {}).problems == ["unknown alias kind"]
 	_field_from_read("field named by art.k", {"art": {"from": "arts"}}).problems == ["unknown alias art"]
+}
+
+_child_from_read(from) := ergo._s_from_read("s", ergo._from_line(from), {"art": {"from": "arts"}, "s": {"from": from}}, {"parts": {}, "descend": {"s": "art"}, "narrow": {}})
+
+test_a_from_line_key_of_three_names_or_more_whose_first_name_is_no_ancestor_is_an_unknown_alias if {
+	every from in ["prs named by cfg.k.z", "every prs named by cfg.k.z", "first of prs named by cfg.k.z", "every prs named by cfg.k.z.w", "field named by cfg.k.z", "every field named by cfg.k.z", "first of field named by cfg.k.z", "every field named by cfg.k.z.w"] {
+		_field_from_read(from, {}).problems == ["unknown alias cfg"]
+	}
+}
+
+test_a_from_line_key_of_three_names_that_starts_at_params_input_or_the_parents_name_is_still_read if {
+	_field_from_read("prs named by $params.a.b", {}).problems == []
+	_field_from_read("every field named by $input.a.b", {}).problems == []
+	_child_from_read("every art.tests named by art.ac.k").problems == []
+}
+
+test_field_named_by_on_a_child_from_line_with_a_key_of_three_names_from_the_parents_name_is_an_unknown_alias if {
+	_child_from_read("every field named by art.ac.k").problems == ["unknown alias art"]
 }

@@ -19,7 +19,6 @@ known_differences := {
 	"field_named_by / the right of the whose of a sum of reads the item's field the param names, like its twin w named by / fails as absent when an item has no field the param names, and says the item",
 	"field_named_by / the right of the whose of a sum of with a key from the params that isn't text fails as unusable and names the param, like its twin w named by / fails as unusable and says the param isn't text",
 	"field_named_by / whose with field named by on a for item, like whose with a bare field / an item whose kind has the wrong type is undecided, but a string that differs is just left out (mirrors for / whose on a for item / an item whose kind has the wrong type is undecided, but a string that differs is just left out; rules sentence.path.dynamic and for.pass)",
-	"field_named_by / a key of three names after field named by on a from line, from a field of the input, is written wrong like a key of two names / says cfg is an unknown alias",
 	"field_of / a sum of a field in front of a list with a whose, named like a for alias, adds up the alias, which shadows a field with the same name, is 2 / the alias is 5 on each of the two unit tests, so the sum is 10, not the 2 the tests' own d add up to, and the check fails",
 	"field_of / a count of a field in front of a list with a whose, named like a for alias, reads the field the alias stands for on each kept item, so a missing one fails it / the alias holds no n, so d.n is missing for each of the two unit tests and the count fails as absent, though the tests' own d are there",
 	"field_of / a field read through the item's named by key in front of a list with whose, named like a for alias, is the alias, which shadows a field with the same name / the alias read through the unit test's key is 1, and the unit test's own field isn't, and the row shows the line's list and the walked list only",
@@ -186,7 +185,6 @@ known_differences := {
 	"for_lookup / a position in front of a lookup stays a pick of the list the lookup finds / a position in front picks the first item of the list the lookup finds, and passes when its v is 1",
 	"for_lookup / a position in front of a lookup stays a pick of the list the lookup finds / a position in front picks the first item, and fails as value when its v is 2, whatever the others hold",
 	"named_by_key / a key of more than one name from a field of the subject, on a for line / fails as value for the item that isn't 5, and names it",
-	"named_by_key / a key of three names on a from line, from a field of the input, is written wrong like a key of two names / says cfg is an unknown alias",
 	"requirements / a from line that is named by a param and then picks a position, with the param as text / fails min_subjects as unusable because a position needs a list, so the old reading of a text param no longer finds a subject",
 	"row_parts / a count whose reads a null root through a key the item holds at key.z, a path of two names, says the root once on the assertion and each item that can't give the key as an entry / the root is null, one item has no key.z and one has a null key",
 	"named_by_key_b / $refs list the path before named by, with its whole value (key k.z: one more name, z, after k) / lists the path before named by with its whole value, where it was read, and the rows don't change",
@@ -200,7 +198,6 @@ known_differences := {
 	"named_by_key_c / a part's alias and a key after it, after named by in the whose of a sum of a field, is read once before any item, so it fails on an empty list too / fails the check as unusable when cfg.k isn't text, with xs empty",
 	"named_by_key_c / a part's alias and a key after it, after named by in the whose of a sum of a field, is read once before any item, so it fails on an empty list too / passes the check when cfg.k is text and xs is empty",
 	"named_by_key_c / an alias of a for line and a key after it, after named by in the whose of a sum of a field under that line, is read once for the line's item, before any item of the counted list, so it fails on an empty list too / fails the check as absent when the item of ys has no k, with xs empty",
-	"parts / a part whose named by key starts at a field of the subject is written wrong with more than one key after it too / fails $well_formed, because a part's key starts at $params or $input, though cfg names a key whose k and z hold 1",
 }
 
 _topic_cases(topic) := json.unmarshal(replace(json.marshal(data.spec.cases[topic]), "{{spec}}", ergo._spec))
