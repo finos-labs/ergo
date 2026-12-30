@@ -19802,6 +19802,7 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("first of x[3] as f", "first of x[3] as f", &[], &[]),
     ("first of xs as b", "first of xs as b", &[], &[]),
+    ("first of xs as x", "first of xs as x", &[], &[]),
     (
         "first of $input.xs as n",
         "first of $input.xs as n",
