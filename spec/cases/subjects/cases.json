@@ -50737,6 +50737,89 @@
     ]
   },
   {
+    "description": "a grandchild whose from line is named by a key that its grandparent's name starts reads the key from the grandparent",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"group": {"from": "groups", "identified_by": "id"}, "artifact": {"from": "every group.arts", "identified_by": "id"}, "deep": {"from": "every artifact.byk named by group.gconf.k", "identified_by": "id"}, "plain": {"from": "every artifact.byk named by group.k", "identified_by": "id"}}, "requirements": {"r": {"subject": "deep", "checks": {"c": "v is 1"}}, "s": {"subject": "plain", "checks": {"c": "v is 1"}}}},
+    "cases": [
+      {
+        "description": "reads the list each key names, so the one under gconf.k passes and the one under k fails on its v",
+        "rules": ["sentence.subject.chain.parent", "sentence.subject.chain"],
+        "input": {"groups": [{"id": "g", "gconf": {"k": "t"}, "k": "u", "arts": [{"id": "a", "byk": {"t": [{"id": "e", "v": 1}], "u": [{"id": "f", "v": 2}]}}]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/byk/t/0/v"
+                ],
+                "name": "v",
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "e",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "deep"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/groups/0/arts/0/byk/u/0/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 2
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/c"
+                ],
+                "message": "v is 2",
+                "name": "v is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/byk/u/0/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 2
+              }
+            ],
+            "message": "v is 2",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "f",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "plain"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "the list after named by each of read from $input through a key from $params, like any path",
     "policy": {
       "ergo_spec": "{{spec}}",

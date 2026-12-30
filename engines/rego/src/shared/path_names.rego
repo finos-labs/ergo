@@ -78,7 +78,7 @@ _step_name(i, p) := concat("", [_lookup_words(i), _s_key_text(p.named_by)]) if {
 
 _step_name(i, p) := concat("", [_lookup_words(i), _fk_text(p)]) if _field_step(p)
 
-_step_name(i, p) := concat("", [_lookup_words(i), _worded_name(array.concat([p.named_by], p.steps))]) if _name_path_step(p)
+_step_name(i, p) := concat("", [_lookup_words(i), _ns_text(p)]) if _name_path_step(p)
 
 _lookup_words(0) := "field named by "
 

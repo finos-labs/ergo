@@ -18428,5 +18428,495 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a key that starts at a parent's or a grandparent's part reads the part on that subject, wherever the key is read",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "group": {
+          "from": "groups",
+          "identified_by": "id",
+          "has": {
+            "gc": "gconf"
+          }
+        },
+        "artifact": {
+          "from": "every group.arts",
+          "identified_by": "id",
+          "has": {
+            "pc": "conf"
+          }
+        },
+        "thing": {
+          "from": "every artifact.things",
+          "identified_by": "id"
+        },
+        "entry": {
+          "from": "every artifact.byk named by artifact.pc.k",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "thing",
+          "checks": {
+            "plain": "xs[0].o named by artifact.pc.k is 5",
+            "field": "field named by artifact.pc.k is 7",
+            "right": "xs[0].n is xs[1].o named by artifact.pc.k",
+            "whose": "count of xs whose o named by artifact.pc.k is 5 is 1",
+            "for_line": {
+              "for": "every xs as x, x.o named by artifact.pc.k as v",
+              "assert": "v is at least 1"
+            },
+            "count": "count of ls named by artifact.pc.k is 2",
+            "sorted": {
+              "for": "first of xs sorted by field named by artifact.pc.k as y",
+              "assert": "y.n is 2"
+            },
+            "sorted_o": {
+              "for": "first of xs sorted by o named by artifact.pc.k as y",
+              "assert": "y.n is 2"
+            },
+            "grandparent": "xs[0].o named by group.gc.k is 5"
+          }
+        },
+        "e": {
+          "subject": "entry",
+          "checks": {
+            "from_line": "v is 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "the key artifact.pc.k reads k in the parent's part pc, which is conf, and group.gc.k reads it in the grandparent's part gc, in a plain check, on the right, in a whose, on a for line, in a count of, as a sort key and on a from line, so every check passes and the key's entry is tagged with the part",
+        "rules": ["parts.chain", "subjects.chain.parent", "parts.tag", "parts.tag.name", "sentence.path.dynamic.first", "for.pick.sorted_by"],
+        "input": {
+          "groups": [
+            {
+              "id": "g",
+              "gconf": {
+                "k": "t"
+              },
+              "arts": [
+                {
+                  "id": "a",
+                  "conf": {
+                    "k": "t"
+                  },
+                  "byk": {
+                    "t": [
+                      {
+                        "id": "e",
+                        "v": 1
+                      }
+                    ]
+                  },
+                  "things": [
+                    {
+                      "id": "t",
+                      "t": 7,
+                      "ls": {
+                        "t": [
+                          1,
+                          2
+                        ]
+                      },
+                      "xs": [
+                        {
+                          "n": 1,
+                          "t": 5,
+                          "o": {
+                            "t": 5
+                          }
+                        },
+                        {
+                          "n": 2,
+                          "t": 1,
+                          "o": {
+                            "t": 1
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "from_line",
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/byk/t/0/v"
+                ],
+                "name": "v",
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "e",
+            "subject": {
+              "id": "e",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "entry"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "count",
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/ls/t/0",
+                  "/groups/0/arts/0/things/0/ls/t/1"
+                ],
+                "name": "count of ls named by artifact.pc.k",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/ls/t/0",
+                  "/groups/0/arts/0/things/0/ls/t/1"
+                ],
+                "name": "ls named by artifact.pc.k[]",
+                "value": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "locations": [
+                  "/groups/0/arts/0/conf/k"
+                ],
+                "name": "artifact.pc.k",
+                "part": {
+                  "id": null,
+                  "name": "artifact.pc"
+                },
+                "value": "t"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "field",
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/t"
+                ],
+                "name": "field named by artifact.pc.k",
+                "value": 7
+              },
+              {
+                "locations": [
+                  "/groups/0/arts/0/conf/k"
+                ],
+                "name": "artifact.pc.k",
+                "part": {
+                  "id": null,
+                  "name": "artifact.pc"
+                },
+                "value": "t"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "for_line",
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0/o/t",
+                  "/groups/0/arts/0/things/0/xs/1/o/t"
+                ],
+                "name": "x.o named by artifact.pc.k",
+                "value": [
+                  5,
+                  1
+                ]
+              },
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0",
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "n": 1,
+                    "o": {
+                      "t": 5
+                    },
+                    "t": 5
+                  },
+                  {
+                    "n": 2,
+                    "o": {
+                      "t": 1
+                    },
+                    "t": 1
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "grandparent",
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0/o/t"
+                ],
+                "name": "xs[0].o named by group.gc.k",
+                "value": 5
+              },
+              {
+                "locations": [
+                  "/groups/0/gconf/k"
+                ],
+                "name": "group.gc.k",
+                "part": {
+                  "id": null,
+                  "name": "group.gc"
+                },
+                "value": "t"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "plain",
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0/o/t"
+                ],
+                "name": "xs[0].o named by artifact.pc.k",
+                "value": 5
+              },
+              {
+                "locations": [
+                  "/groups/0/arts/0/conf/k"
+                ],
+                "name": "artifact.pc.k",
+                "part": {
+                  "id": null,
+                  "name": "artifact.pc"
+                },
+                "value": "t"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "right",
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0/n"
+                ],
+                "name": "xs[0].n",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/1/o/t"
+                ],
+                "name": "xs[1].o named by artifact.pc.k",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/groups/0/arts/0/conf/k"
+                ],
+                "name": "artifact.pc.k",
+                "part": {
+                  "id": null,
+                  "name": "artifact.pc"
+                },
+                "value": "t"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "sorted",
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "item 2 of xs",
+                "value": {
+                  "n": 2,
+                  "o": {
+                    "t": 1
+                  },
+                  "t": 1
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "sorted_o",
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "item 2 of xs",
+                "value": {
+                  "n": 2,
+                  "o": {
+                    "t": 1
+                  },
+                  "t": 1
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "whose",
+            "inputs": [
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0",
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "count of xs whose o named by artifact.pc.k is 5",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/groups/0/arts/0/things/0/xs/0",
+                  "/groups/0/arts/0/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "n": 1,
+                    "o": {
+                      "t": 5
+                    },
+                    "t": 5
+                  },
+                  {
+                    "n": 2,
+                    "o": {
+                      "t": 1
+                    },
+                    "t": 1
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "artifact": "a",
+                "group": "g"
+              },
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

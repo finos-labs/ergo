@@ -1210,3 +1210,19 @@ test_a_list_that_field_named_by_reads_on_a_for_line_of_two_items_is_named_as_wri
 	ergo._for_item_name(second, ["ks"]) == "ks" with input as {"ergo/names": {"ergo/subject": {}}} with data.ergo_params as {"which": "nope"}
 	ergo._for_item_name(second, ["nope", 0]) == "item 1 of nope" with input as {"ergo/names": {"ergo/subject": {}}} with data.ergo_params as {"which": "nope"}
 }
+
+_pc_key := {"named_by_field": "conf", "steps": ["k"], "root": true, "part": [ergo._p_marker("pc", 1, null, false)]}
+
+test_a_sort_key_read_through_a_part_that_isnt_text_is_said_once_before_the_items if {
+	subj := {"conf": {"k": 3}}
+	item := {"pick": {"by": [_pc_key]}}
+	e := {"i": ["xs", 0], "iv": {"t": 1}}
+	ergo._m_sort_why(item, e, {"ergo/subject": subj}) == {"why": ["pc.k is 3, which isn't text"], "why_roots": [["unusable", "pc.k is 3, which isn't text"]]}
+}
+
+test_an_items_own_field_that_a_part_key_names_is_said_for_the_item if {
+	subj := {"conf": {"k": "t"}}
+	item := {"pick": {"by": [_pc_key]}}
+	e := {"i": ["xs", 0], "iv": {"n": 1}}
+	not "why_roots" in object.keys(ergo._m_sort_why(item, e, {"ergo/subject": subj}))
+}

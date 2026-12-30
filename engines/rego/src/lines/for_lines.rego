@@ -819,12 +819,21 @@ _m_sort_why(item, e, names) := {"why": array.concat(array.slice(ps, 0, n), [_m_l
 	is_object(e.iv)
 	state := _for_sort_state(item, e, names)
 	m := _m_sort_text(item, e, state) with input as {"ergo/names": names}
-	startswith(m, "$")
+	_m_sort_said_once(item, m, e.iv) with input as {"ergo/names": names}
 } else := {"why": [_m_leaf(e.i, m)]} if {
 	is_object(e.iv)
 	state := _for_sort_state(item, e, names)
 	m := _m_sort_text(item, e, state) with input as {"ergo/names": names}
 } else := {}
+
+_m_sort_said_once(_, m, _) if startswith(m, "$")
+
+_m_sort_said_once(item, _, subj) if {
+	some seg in item.pick.by
+	_field_step(seg)
+	_from_root(seg)
+	not is_string(_fk_get(_fb(subj, seg), seg, null))
+}
 
 _m_kind_word := {"number": "a number", "time": "a time", "date": "a date", "text": "text"}
 

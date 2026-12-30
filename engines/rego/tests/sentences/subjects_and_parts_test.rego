@@ -334,6 +334,13 @@ test_a_key_of_more_than_one_name_from_the_parents_name_in_a_from_line_reads_the_
 	ergo._s_source("test", ergo._from_line("every pr.tests named by k.z"), subjects, {}).from == ["tests", {"named_by_field": "k", "steps": ["z"]}]
 }
 
+test_a_key_through_the_parents_part_in_a_from_line_reads_the_part_on_the_parent if {
+	subjects := {"pr": {"from": "prs", "identified_by": "id", "has": {"pc": "conf"}}, "test": {"from": "every pr.tests named by pr.pc.k", "identified_by": "id"}}
+	eff := ergo._p_parts(subjects).effective
+	ergo._s_source("test", ergo._from_line("every pr.tests named by pr.pc.k"), subjects, eff).from == ["tests", {"named_by": "pr", "steps": ["conf", "k"], "part": [ergo._p_marker("pc", 1, "pr", false)]}]
+	ergo._s_source("test", ergo._from_line("every pr.tests named by pr.a.b"), subjects, eff).from == ["tests", {"named_by": "pr", "steps": ["a", "b"]}]
+}
+
 test_a_part_alias_with_a_key_after_it_on_the_item_side_of_a_walk_reads_the_part if {
 	pc := {"own": {"kp": ["cfg"]}, "ancestors": {}}
 	part := {"named_by_field": "cfg", "steps": ["k"], "root": true, "part": [ergo._p_marker("kp", 1, null, false)]}
@@ -370,4 +377,20 @@ test_a_from_line_keeps_field_named_by_written_wrong_beside_plus_and_after_that i
 		own := {"run": {"from": line, "identified_by": "id"}}
 		ergo._s_from_reads(own, ergo._p_parts(own)).run.problems == [`"field named by" isn't supported yet here`]
 	}
+}
+
+test_a_sort_key_named_by_a_key_through_a_part_reads_the_part_on_the_subject if {
+	pc := {"own": {"pc": ["conf"]}, "ancestors": {}}
+	twin := ergo._p_smodel(ergo._s_written_check({"for": "first of xs sorted by o named by pc.k as y", "assert": "y.n is 2"}), pc)
+	twin.items[0].pick.by == ["o", {"named_by_field": "conf", "steps": ["k"], "root": true, "part": [ergo._p_marker("pc", 1, null, false)]}]
+	field := ergo._p_smodel(ergo._s_written_check({"for": "first of xs sorted by field named by pc.k as y", "assert": "y.n is 2"}), pc)
+	field.items[0].pick.by == [{"named_by_field": "conf", "steps": ["k"], "root": true, "part": [ergo._p_marker("pc", 1, null, false)]}]
+}
+
+test_a_key_that_starts_at_a_parents_part_reads_the_part_on_the_parent if {
+	pc := {"subject": "thing", "own": {}, "ancestors": {"artifact": {"pc": ["conf"]}, "group": {"gc": ["g", "c"]}}, "part_owners": {}, "subjects": {"thing", "artifact", "group"}}
+	ergo._p_path(["o", {"named_by": "artifact", "steps": ["pc", "k"]}], pc, "s") == ["o", {"named_by": "artifact", "steps": ["conf", "k"], "part": [ergo._p_marker("pc", 1, "artifact", false)]}]
+	ergo._p_path(["o", {"named_by": "group", "steps": ["gc", "k"]}], pc, "s") == ["o", {"named_by": "group", "steps": ["g", "c", "k"], "part": [ergo._p_marker("gc", 2, "group", false)]}]
+	ergo._p_path(["o", {"named_by": "artifact", "steps": ["k"]}], pc, "s") == ["o", {"named_by": "artifact", "steps": ["k"]}]
+	ergo._p_subject_key(["o", {"named_by": "artifact", "steps": ["pc"]}], pc) == ["o", {"named_by": "artifact", "steps": ["conf"], "part": [ergo._p_marker("pc", 1, "artifact", false)]}]
 }

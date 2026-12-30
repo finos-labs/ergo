@@ -43,6 +43,7 @@ def shape(name, where, root, target, text, ops, kinds=ALL_KINDS, line=None, subj
 
 ITEM_KINDS = ["bare", "path", "params", "input", "alias"]
 FROM_KINDS = ["bare", "params", "input"]
+SORT_KINDS = ["bare", "path", "params", "input", "alias", "part_path"]
 
 shape("top", "top of an assertion on the subject", "subject", "scalar", "{F} {OP}", SCALAR_OPS)
 shape("count", "after count of", "subject", "list", "count of {F} {OP}", ["is 0", "is 2", "is at least 1"])
@@ -69,12 +70,14 @@ shape("every_if_any", "after every with if any", "subject", "list", "every {F}, 
 shape("item_pick", "after a numbered position", "subject", "list", "item 2 of {F} {OP}", ["is 2", "exists"])
 shape("for_named", "a for line that looks one value up", "subject", "scalar", "{F} as r", ['r is "z"', "r exists"], line=True)
 shape("for_second", "the second item of a for line", "subject", "items_list", "every ks as x, every {F} as r", ["r.n is 2"], ["bare", "path", "params", "input", "part"], line=True)
+shape("sorted_by", "after sorted by in a for item", "item", "item", "first of runs sorted by {F} alphabetically as r", ["r.n is 2", 'r.v is "z"'], SORT_KINDS, line=True)
+shape("sorted_by_last", "after sorted by in a for item, with last of", "item", "item", "last of runs sorted by {F} alphabetically as r", ["r.n is 2"], SORT_KINDS, line=True)
 shape("count_for", "after count of in a sentence under a for line", "subject", "list", "count of {F} {OP}", ["is 2", "is at least 1"], line="every ks as x")
 shape("every_for", "after every in a sentence under a for line", "subject", "list", "every {F} {OP}", ["is 1", "exists"], line="every ks as x")
 
 
 def key_text(kind):
-    return {"bare": "which", "path": "cfg.which", "params": "$params.which", "input": "$input.which", "alias": "x.which", "part": "cov"}[kind]
+    return {"bare": "which", "path": "cfg.which", "params": "$params.which", "input": "$input.which", "alias": "x.which", "part": "cov", "part_path": "cov.which"}[kind]
 
 
 def key_value(state):
@@ -148,7 +151,7 @@ def base_data(sh, kind, kstate, lstate):
             params["which"] = value
         elif kind == "input":
             extra["which"] = value
-        elif kind == "part":
+        elif kind in ("part", "part_path"):
             thing["d"] = {"which": value}
         elif kind == "path":
             for root in roots:
@@ -156,7 +159,7 @@ def base_data(sh, kind, kstate, lstate):
         elif kind == "bare":
             for root in roots:
                 root["which"] = value
-    elif kind == "part":
+    elif kind in ("part", "part_path"):
         thing["d"] = {}
     if kind == "alias":
         thing["ks"] = [] if value is MISSING else [{"which": value}]
@@ -188,6 +191,8 @@ def build(sh, kind, kstate, lstate, op, twin):
     subjects = {"thing": {"from": "things", "identified_by": "id"}}
     if kind == "part":
         subjects["thing"]["has"] = {"cov": "d.which"}
+    if kind == "part_path":
+        subjects["thing"]["has"] = {"cov": "d"}
     if sh["root"] == "item":
         thing["runs"] = runs
     inp = {"things": [thing]}

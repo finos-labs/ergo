@@ -304,14 +304,12 @@ test_field_named_by_is_written_wrong_for_now_wherever_it_is_written if {
 	] {
 		_read(line) == not_yet
 	}
-	ergo._for_line("first of xs sorted by field named by k as r") == not_yet
 	ergo._from_line("field named by $params.f") == not_yet
 	ergo._p_path_read("field named by $params.f") == not_yet
 }
 
 test_a_message_that_writes_field_named_by_back_writes_it_as_written if {
 	ergo._for_line("first of xs sorted by field named by $params.k ignoring case as r") == {"problems": [
-		`"field named by" isn't supported yet here`,
 		`"sorted by" can't take "ignoring case": to put text in order, write "sorted by field named by $params.k alphabetically ignoring case"`,
 	]}
 }
@@ -388,4 +386,17 @@ test_a_root_on_the_right_of_whose_or_after_that_is_not_moved if {
 
 test_a_check_that_reads_as_a_from_line_with_a_root_on_the_left_of_its_whose_still_doesnt_parse if {
 	ergo._sentence(`artifact.attestations named by each of $params.required_tests whose $input.deployment.change_type is "normal"`).problems == ["doesn't parse"]
+}
+
+test_field_named_by_reads_after_sorted_by if {
+	every line in [
+		"first of xs sorted by field named by k as r",
+		"last of xs sorted by field named by $params.s as r",
+		"first of xs sorted by field named by $input.s alphabetically as r",
+		"item 2 of xs sorted by field named by pc.k as r",
+		"every ws as w, first of ys sorted by field named by w.k as r",
+		"first of xs sorted by field named by $params.s alphabetically ignoring case as r",
+	] {
+		"items" in object.keys(ergo._for_line(line))
+	}
 }

@@ -1045,3 +1045,62 @@ fn a_lookup_whose_key_cant_be_read_puts_an_entry_for_each_failed_sentence_that_r
         );
     }
 }
+
+fn first_entry_read(for_line: &str, subject: Value, params: Value) -> Value {
+    let policy = json!({
+        "ergo_spec": crate::SPEC,
+        "subjects": {"thing": {"from": "things", "identified_by": "id"}},
+        "requirements": {"r": {"subject": "thing", "checks": {"c": {"for": for_line, "assert": "x.n is 1"}}}}
+    });
+    let mut subject = subject;
+    subject["id"] = json!(1);
+    let report = crate::report(&json!({"things": [subject]}), &policy, &params);
+    let row = report["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["check"] == "c")
+        .unwrap()
+        .clone();
+    row["failures"][0]["inputs"][0]["name"].clone()
+}
+
+#[test]
+fn the_read_of_an_item_sorted_by_field_named_by_is_the_item_named_by_the_key() {
+    assert_eq!(
+        first_entry_read(
+            "first of xs sorted by field named by $params.s as x",
+            json!({"xs": [{"t": 1, "n": 1}, {"n": 2}]}),
+            json!({"s": "t"}),
+        ),
+        json!("xs[1] named by $params.s")
+    );
+    assert_eq!(
+        first_entry_read(
+            "first of xs sorted by field named by k as x",
+            json!({"xs": [{"k": "t", "t": 1, "n": 1}, {"t": 2}]}),
+            json!({}),
+        ),
+        json!("xs[1] named by k")
+    );
+    assert_eq!(
+        first_entry_read(
+            "first of xs sorted by o named by $params.s as x",
+            json!({"xs": [{"o": {"t": 1}, "n": 1}, {"n": 2}]}),
+            json!({"s": "t"}),
+        ),
+        json!("xs[1].o named by $params.s")
+    );
+}
+
+#[test]
+fn an_item_that_isnt_an_object_beside_a_sort_key_that_isnt_text_reads_as_the_item() {
+    assert_eq!(
+        first_entry_read(
+            "first of xs sorted by field named by $params.kn as x",
+            json!({"xs": [{"t": 1, "n": 1}, "x"]}),
+            json!({"kn": 3}),
+        ),
+        json!("xs[1]")
+    );
+}

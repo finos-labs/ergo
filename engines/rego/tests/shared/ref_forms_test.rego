@@ -108,6 +108,20 @@ test_an_alias_key_of_more_than_one_name_is_a_name_step_read_name_by_name if {
 	ergo._ns_text({"named_by": "f"}) == "f"
 }
 
+test_a_key_through_a_parents_part_is_named_by_the_part_and_read_on_the_parent if {
+	seg := {"named_by": "artifact", "steps": ["conf", "k"], "part": [ergo._p_marker("pc", 1, "artifact", false)]}
+	ergo._name_step(seg)
+	ergo._name_path_step(seg)
+	ergo._ns_text(seg) == "artifact.pc.k"
+	ergo._name_key_path(seg) == [ergo._p_marker("pc", 1, "artifact", false), "conf", "k"]
+	ergo._ns_value(seg) == "t" with input as {"ergo/names": {"artifact": {"conf": {"k": "t"}}}}
+	ergo._ns_state(seg) == "absent" with input as {"ergo/names": {"artifact": {"conf": {}}}}
+	ergo._ns_state(seg) == "unusable" with input as {"ergo/names": {"artifact": {"conf": {"k": 3}}}}
+	ergo._fk_stop_text(ergo._ns_field(seg), 2) == "artifact.pc"
+	ergo._fk_stop_text(ergo._ns_field(seg), 3) == "artifact.pc.k"
+	ergo._step_name(1, seg) == " named by artifact.pc.k"
+}
+
 test_a_part_key_of_more_than_one_name_is_named_by_the_part_and_read_on_the_subject if {
 	seg := {"named_by_field": "cfg", "steps": ["k", "x"], "root": true, "part": [ergo._p_marker("kp", 2, null, false)]}
 	ergo._field_step(seg)

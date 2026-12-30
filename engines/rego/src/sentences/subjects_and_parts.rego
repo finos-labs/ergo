@@ -358,11 +358,11 @@ _p_from_part(name, fl, subjects, eff) := {"part": rest[0]} if {
 
 _s_source(name, fl, subjects, eff) := {"of": fl.path.steps[0]} if {
 	_s_narrows(name, fl, subjects)
-} else := {"from": array.concat([_s_parent_key_step(st, fl.path.steps[0]) | some st in _s_from_steps(_p_descend_steps(array.slice(_s_model_path(fl.path), 1, count(_s_model_path(fl.path))), object.get(eff, fl.path.steps[0], {})))], _s_each_step(fl))} if {
+} else := {"from": array.concat([_s_parent_key_step(st, fl.path.steps[0], {"ancestors": {fl.path.steps[0]: _p_steps_of(object.get(eff, fl.path.steps[0], {}))}}) | some st in _s_from_steps(_p_descend_steps(array.slice(_s_model_path(fl.path), 1, count(_s_model_path(fl.path))), object.get(eff, fl.path.steps[0], {})))], _s_each_step(fl))} if {
 	_s_descends(name, fl, subjects)
 } else := {"from": array.concat(_s_from_steps(_s_model_path(fl.path)), _s_each_step(fl))}
 
-_s_parent_key_step(st, parent) := {"named_by": parent, "steps": st.steps} if {
+_s_parent_key_step(st, parent, pc) := _p_part_key_step({"named_by": parent, "steps": st.steps}, pc) if {
 	is_object(st)
 	object.keys(st) == {"named_by_field", "steps"}
 	st.named_by_field == parent
@@ -997,6 +997,15 @@ else := {"named_by_field": own[0], "steps": array.concat(array.slice(own, 1, cou
 	every s in own {
 		_p_subject_key_name(s)
 	}
+} else := {"named_by": step.named_by, "steps": array.concat(part, array.slice(step.steps, 1, count(step.steps))), "part": [_p_marker(step.steps[0], count(part), step.named_by, false)]} if {
+	_name_path_step(step)
+	count(step.steps) > 0
+	is_string(step.steps[0])
+	part := pc.ancestors[step.named_by][step.steps[0]]
+	count(part) > 0
+	every s in part {
+		_p_subject_key_name(s)
+	}
 } else := step
 
 _p_own_path(path, pc) := array.concat(array.concat([_p_marker(path[0], count(pc.own[path[0]]), null, false)], pc.own[path[0]]), array.slice(path, 1, count(path))) if {
@@ -1040,7 +1049,7 @@ _p_smodel(m, pc) := object.union(
 	{"later": _p_for_item(m.later, pc) | "later" in object.keys(m)},
 ) if m.op == "for"
 
-_p_for_item(item, pc) := object.union(item, {"path": _p_path(item.path, pc, "s"), "whose": [_p_leaf(c, pc, "i") | some c in item.whose]})
+_p_for_item(item, pc) := object.union(item, object.union({"path": _p_path(item.path, pc, "s"), "whose": [_p_leaf(c, pc, "i") | some c in item.whose]}, {"pick": object.union(item.pick, {"by": [_p_part_key_step(step, pc) | some step in item.pick.by]}) | is_array(object.get(object.get(item, "pick", {}), "by", null))}))
 
 _p_smodel(m, pc) := _p_sleaf(m, pc) if not m.op in _non_leaf_ops
 

@@ -303,27 +303,29 @@ fn sorted_entry(line: &For, f: &Value, row: &[Clause]) -> Option<Failure> {
         .iter()
         .find(|clause| clause.kind == Kind::Item && clause.name == name)?;
     let sorted = f.get("ergo/sorted")?;
-    let key = line.items.iter().find_map(|item| match &item.how {
-        for_line::How::Pick {
-            sorted: Some(sorted),
-            ..
-        } => Some(&sorted.path),
-        _ => None,
+    let key = sort_key_path(line)?;
+    let roots = for_line::sort_key_roots(key);
+    let at = key.steps.iter().position(|step| match step {
+        crate::path::Step::Ref(read) | crate::path::Step::Field(read) => {
+            roots.iter().any(|root| std::ptr::eq(*root, &**read))
+        }
+        _ => false,
     })?;
-    let at = key
-        .steps
-        .iter()
-        .position(|step| matches!(step, crate::path::Step::Ref(_)))?;
-    let before = crate::name::name(&crate::path::Path {
-        start: key.start.clone(),
-        steps: key.steps[..at].to_vec(),
-    });
+    let position = crate::parts::position_name(&name);
     let outcome = match said.cause {
         Cause::Absent | Cause::Null | Cause::Unusable | Cause::NotAnObject => said.cause.name(),
         _ => "unusable",
     };
     let input = json!({
-        "name": format!("{}.{before}", crate::parts::position_name(&name)),
+        "name": if at == 0 {
+            position
+        } else {
+            let before = crate::name::name(&crate::path::Path {
+                start: key.start.clone(),
+                steps: key.steps[..at].to_vec(),
+            });
+            format!("{position}.{before}")
+        },
         "value": f.get("value").cloned().unwrap_or(Value::Null),
         "locations": f.get("locations").cloned().unwrap_or(json!([])),
         "outcome": outcome,
@@ -339,6 +341,25 @@ fn sorted_entry(line: &For, f: &Value, row: &[Clause]) -> Option<Failure> {
         value: sorted.get("value").cloned().unwrap_or(Value::Null),
         locations: vec![text(sorted, "at")],
     })
+}
+
+fn sort_key_path(line: &For) -> Option<&crate::path::Path> {
+    line.items.iter().find_map(|item| match &item.how {
+        for_line::How::Pick {
+            sorted: Some(sorted),
+            ..
+        } => Some(&sorted.path),
+        _ => None,
+    })
+}
+
+fn sorted_read_name(position: &str, key: Option<&crate::path::Path>, sorted: &Value) -> String {
+    match key.map(|key| (&key.start, key.steps.as_slice())) {
+        Some((Start::Subject, [crate::path::Step::Ref(read) | crate::path::Step::Field(read)])) => {
+            format!("{position} named by {}", crate::name::name(read))
+        }
+        _ => format!("{position}.{}", text(sorted, "key")),
+    }
 }
 
 fn keyed_entry(line: &For, f: &Value, row: &[Clause], ctx: &Ctx) -> Option<Failure> {
@@ -664,7 +685,7 @@ fn dead_entry(line: &For, f: &Value, ctx: &Ctx) -> Option<Failure> {
     }
     if let Some(sorted) = f.get("ergo/sorted") {
         let input = json!({
-            "name": format!("{}.{}", crate::parts::position_name(&name), text(sorted, "key")),
+            "name": sorted_read_name(&crate::parts::position_name(&name), sort_key_path(line), sorted),
             "value": f.get("value").cloned().unwrap_or(Value::Null),
             "locations": f.get("locations").cloned().unwrap_or(json!([])),
             "outcome": text(sorted, "outcome"),

@@ -15588,6 +15588,45 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    ("y.n equals w.n", "y.n equals w.n", &[], &[]),
+    ("y.n is 2", "y.n is 2", &[], &[]),
+    (
+        "count of ls named by artifact.pc.k is 2",
+        "count of ls named by artifact.pc.k is 2",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose o named by artifact.pc.k is 5 is 1",
+        "count of xs whose o named by artifact.pc.k is 5 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "field named by artifact.pc.k is 7",
+        "field named by artifact.pc.k is 7",
+        &[],
+        &[],
+    ),
+    ("v is at least 1", "v is at least 1", &[], &[]),
+    (
+        "xs[0].n is xs[1].o named by artifact.pc.k",
+        "xs[0].n equals xs[1].o named by artifact.pc.k",
+        &[],
+        &[],
+    ),
+    (
+        "xs[0].o named by artifact.pc.k is 5",
+        "xs[0].o named by artifact.pc.k is 5",
+        &[],
+        &[],
+    ),
+    (
+        "xs[0].o named by group.gc.k is 5",
+        "xs[0].o named by group.gc.k is 5",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -22049,6 +22088,144 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "first of xs sorted by .field named by $params.s as y",
+        "first of xs sorted by .field named by $params.s as y",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by o named by pc.k as y",
+        "first of xs sorted by o named by pc.k as y",
+        &[],
+        &[],
+    ),
+    (
+        "every ws as w, first of ys sorted by field named by w.k as y",
+        "every ws as w, first of ys sorted by field named by w.k as y",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by field named by $params.f as y",
+        "first of xs sorted by field named by $params.f as y",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by field named by $params.km as y",
+        "first of xs sorted by field named by $params.km as y",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by field named by $params.kn as y",
+        "first of xs sorted by field named by $params.kn as y",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by field named by $params.kz as y",
+        "first of xs sorted by field named by $params.kz as y",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by field named by $params.s as y",
+        "first of xs sorted by field named by $params.s as y",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by field named by k as y",
+        "first of xs sorted by field named by k as y",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by field named by pc.k as y",
+        "first of xs sorted by field named by pc.k as y",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by field named by thing as y",
+        "first of xs sorted by field named by thing as y",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by field named by thing.k as y",
+        "first of xs sorted by field named by thing.k as y",
+        &[],
+        &[],
+    ),
+    (
+        "last of xs sorted by field named by $input.s as y",
+        "last of xs sorted by field named by $input.s as y",
+        &[],
+        &[],
+    ),
+    (
+        "last of xs sorted by field named by $params.s alphabetically as y",
+        "last of xs sorted by field named by $params.s alphabetically as y",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by field named by artifact as y",
+        "first of xs sorted by field named by artifact as y",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by field named by artifact.k as y",
+        "first of xs sorted by field named by artifact.k as y",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by field named by group.k as y",
+        "first of xs sorted by field named by group.k as y",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by field named by item 1 of artifact.l as y",
+        "first of xs sorted by field named by item 1 of artifact.l as y",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by o named by artifact.k as y",
+        "first of xs sorted by o named by artifact.k as y",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by o named by artifact.l[0] as y",
+        "first of xs sorted by o named by item 1 of artifact.l as y",
+        &[],
+        &[],
+    ),
+    (
+        "every xs as x, x.o named by artifact.pc.k as v",
+        "every xs as x, x.o named by artifact.pc.k as v",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by field named by artifact.pc.k as y",
+        "first of xs sorted by field named by artifact.pc.k as y",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by o named by artifact.pc.k as y",
+        "first of xs sorted by o named by artifact.pc.k as y",
+        &[],
+        &[],
+    ),
 ];
 
 pub const FOR_ERRORS: &[(&str, &[&str])] = &[
@@ -22817,10 +22994,6 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         &[
             "named by cfg.a named by cfg.b: a key can't hold another \"named by\": name the first lookup on a for line, like \"for: … named by … as x\"",
         ],
-    ),
-    (
-        "first of xs sorted by field named by $params.f as y",
-        &["\"field named by\" isn't supported yet here"],
     ),
     (
         "every check_runs that is field named by $params.f as c",

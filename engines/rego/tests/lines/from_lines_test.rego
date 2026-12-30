@@ -257,6 +257,11 @@ test_a_path_that_reads_a_part_only_in_its_key_is_not_tagged_with_the_part if {
 	ergo._part_keyed_names({"op": "equals", "path": [ergo._p_marker("kp", 2, null, false), "cfg", "k", "m", seg], "value": 1}) == set()
 }
 
+test_a_path_that_reads_a_parents_part_only_in_its_key_is_not_tagged_with_the_part if {
+	seg := {"named_by": "artifact", "steps": ["conf", "k"], "part": [ergo._p_marker("pc", 1, "artifact", false)]}
+	ergo._part_keyed_names({"op": "equals", "path": ["xs", 0, "o", seg], "value": 1}) == {"xs[0].o named by artifact.pc.k"}
+}
+
 test_a_path_from_the_subject_that_reads_a_part_only_in_its_key_is_not_tagged_with_the_part if {
 	seg := {"named_by_field": "cfg", "steps": ["k"], "root": true, "part": [ergo._p_marker("kp", 1, null, false)]}
 	right := [ergo._p_marker("", -1, null, true), "m", seg]
@@ -274,6 +279,11 @@ test_a_count_or_a_sum_of_a_path_that_reads_a_part_only_in_its_key_is_not_tagged_
 		ergo._keyed_entry(name, {"m named by pc.k"})
 	}
 	not ergo._keyed_entry("count of pc.m", {"m named by pc.k"})
+}
+
+test_the_list_entry_of_a_count_of_a_path_that_reads_a_part_only_in_its_key_is_not_tagged_with_the_part if {
+	ergo._keyed_entry("m named by pc.k[]", {"m named by pc.k"})
+	not ergo._keyed_entry("pc.m[]", {"m named by pc.k"})
 }
 
 parent_key_from(req) := ["tests", {"named_by": "pr", "steps": ["a", "b"]}] if is_object(req)
@@ -299,4 +309,11 @@ test_a_from_lines_key_from_a_parents_name_is_a_field_key_said_with_the_parents_n
 	ergo._fk_text(f) == "pr.a.b"
 	ergo._fk_get({"a": {"b": "x"}}, f, null) == "x"
 	ergo._fk_stop_text(f, 1) == "pr.a"
+}
+
+test_a_from_lines_key_through_the_parents_part_is_said_with_the_parents_name_and_the_part if {
+	f := ergo._parent_key_field({"named_by": "pr", "steps": ["conf", "k"], "part": [ergo._p_marker("pc", 1, "pr", false)]})
+	ergo._fk_text(f) == "pr.pc.k"
+	ergo._fk_get({"conf": {"k": "x"}}, f, null) == "x"
+	ergo._fk_stop_text(f, 1) == "pr.pc"
 }

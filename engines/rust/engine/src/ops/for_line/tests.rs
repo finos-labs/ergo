@@ -9132,3 +9132,61 @@ fn a_for_item_whose_field_named_by_a_subject_key_that_cant_be_read_fails_an_item
         }
     }
 }
+
+#[test]
+fn sorting_by_field_named_by_a_bare_key_reads_each_items_own_key() {
+    for line in [
+        "first of xs sorted by field named by k as y",
+        "first of xs sorted by o named by k as y",
+    ] {
+        let found = row(
+            line,
+            json!("y.n is 2"),
+            json!({"xs": [
+                {"k": "a", "a": 1, "b": 9, "n": 1, "o": {"a": 1, "b": 9}},
+                {"k": "b", "a": 9, "b": 0, "n": 2, "o": {"a": 9, "b": 0}}
+            ]}),
+        );
+        assert_eq!(found["cause"], "satisfied", "{line}: {found}");
+    }
+}
+
+#[test]
+fn sorting_by_field_named_by_a_param_key_reads_that_field_of_each_item() {
+    let found = row_with(
+        "last of xs sorted by field named by $params.s alphabetically as y",
+        json!("y.n is 1"),
+        json!({"xs": [{"t": "b", "n": 1}, {"t": "a", "n": 2}]}),
+        json!({"s": "t"}),
+    );
+    assert_eq!(found["cause"], "satisfied", "{found}");
+}
+
+#[test]
+fn a_part_key_that_sorts_the_line_is_said_once_before_the_items() {
+    let part = json!({"from": "things", "identified_by": "id", "has": {"pc": "conf"}});
+    let things = json!({"things": [{"id": "t", "conf": {"k": 3}, "xs": [{"o": {"t": 1}, "t": 1, "n": 1}, {"o": {"t": 2}, "t": 2, "n": 2}]}]});
+    for line in [
+        "first of xs sorted by o named by pc.k as y",
+        "first of xs sorted by field named by pc.k as y",
+    ] {
+        let found = row_from(part.clone(), things.clone(), line, "y.n is 1");
+        assert_eq!(found["cause"], "unusable", "{line}: {found}");
+        assert_eq!(
+            found["message"], "pc.k is 3, which isn't text",
+            "{line}: {found}"
+        );
+        let key: Vec<&Value> = found["inputs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|input| input["name"] == "pc.k")
+            .collect();
+        assert_eq!(key.len(), 1, "{line}: {found}");
+        assert_eq!(
+            key[0]["locations"],
+            json!(["/things/0/conf/k"]),
+            "{line}: {found}"
+        );
+    }
+}

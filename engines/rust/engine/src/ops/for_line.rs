@@ -1179,6 +1179,11 @@ impl For {
             let mut at = outer.clone();
             let mut checks: Vec<SortRead> = Vec::new();
             let key_name = crate::name::name(&sorted.path);
+            let said_once: Vec<String> = sort_key_roots(&sorted.path)
+                .into_iter()
+                .filter_map(|key| sort_key_flaw(key, outer))
+                .map(|(_, _, text)| text)
+                .collect();
             for found in live {
                 at.subject = found.at.clone();
                 at.label = None;
@@ -1234,6 +1239,7 @@ impl For {
                             location,
                             &text,
                             &key_name,
+                            &said_once,
                         )),
                     },
                     Err(cause) => failed.push(sort_failure(
@@ -1243,6 +1249,7 @@ impl For {
                         location,
                         &text,
                         &key_name,
+                        &said_once,
                     )),
                 }
             }
@@ -1267,6 +1274,7 @@ impl For {
                             entry.3,
                             &text,
                             &crate::name::name(&sorted.path),
+                            &said_once,
                         ));
                     }
                 }
@@ -1377,8 +1385,9 @@ fn sort_failure(
     location: Option<Location>,
     text: &str,
     key: &str,
+    said_once: &[String],
 ) -> Dead {
-    let said = if text.starts_with('$') {
+    let said = if text.starts_with('$') || said_once.iter().any(|once| once == text) {
         text.to_string()
     } else {
         super::message::prefixed(
@@ -4488,19 +4497,21 @@ fn sort_key_flaw(key: &Path, ctx: &Ctx) -> Option<(String, Cause, String)> {
 }
 
 fn sort_keys(how: &How) -> Vec<&Path> {
-    let How::Pick {
-        sorted: Some(sorted),
-        ..
-    } = how
-    else {
-        return Vec::new();
-    };
-    sorted
-        .path
-        .steps
+    match how {
+        How::Pick {
+            sorted: Some(sorted),
+            ..
+        } => sort_key_roots(&sorted.path),
+        _ => Vec::new(),
+    }
+}
+
+pub(crate) fn sort_key_roots(path: &Path) -> Vec<&Path> {
+    path.steps
         .iter()
         .filter_map(|step| match step {
             Step::Ref(key) if matches!(key.start, Start::Params | Start::Input) => Some(&**key),
+            Step::Field(key) if matches!(key.start, Start::Part(_)) => Some(&**key),
             _ => None,
         })
         .collect()
