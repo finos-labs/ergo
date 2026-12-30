@@ -46,10 +46,7 @@ _name_step(seg) if {
 
 _name_step(seg) if _name_path_step(seg)
 
-_ns_field(seg) := {"named_by_field": seg.named_by, "steps": seg.steps, "part": [_p_marker(m.alias, m.n + 1, m.of, m.old)]} if {
-	_name_part_step(seg)
-	m := json.unmarshal(substring(seg.part[0], 1, -1))
-}
+_ns_field(seg) := {"named_by_field": seg.named_by, "steps": seg.steps, "part": seg.part} if _name_part_step(seg)
 
 else := {"named_by_field": seg.named_by, "steps": seg.steps} if _name_path_step(seg)
 
@@ -205,7 +202,12 @@ _fk_stop_text(seg, at) := _fk_part_text(seg, at) if is_array(object.get(seg, "pa
 
 else := _worded_name(array.slice(_fk_names(seg), 0, (count(_fk_names(seg)) - count(_fk_names_read(seg))) + at))
 
-_fk_part_text(seg, at) := _worded_name(array.concat(_fk_part_root(m), array.slice(_fk_names_read(seg), m.n, at))) if m := json.unmarshal(substring(seg.part[0], 1, -1))
+_fk_part_text(seg, at) := _worded_name(array.concat(_fk_part_root(m), array.slice(_fk_names_read(seg), _fk_part_from(seg, m), at))) if m := json.unmarshal(substring(seg.part[0], 1, -1))
+
+_fk_part_from(seg, m) := m.n + 1 if {
+	is_string(m.of)
+	object.get(seg, "root", false) != true
+} else := m.n
 
 _fk_part_root(m) := [m.of, m.alias] if is_string(m.of)
 
