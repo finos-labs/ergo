@@ -707,3 +707,12 @@ test_a_key_from_outside_the_items_that_only_the_path_of_a_whose_reads_is_not_lis
 	r := ergo._s_written_check("every es whose m named by $params.k is $params.v exists")
 	ergo._where_cond_refs(ergo._tallied_where({"check": {"op": "for"}}, r, e)) == ergo._where_cond_refs({"check": r})
 }
+
+test_a_sort_key_read_through_a_part_that_cant_be_read_is_an_input_of_the_row if {
+	key := {"named_by_field": "conf", "steps": ["k"], "root": true, "part": [ergo._p_marker("pc", 1, null, false)]}
+	check := {"op": "for", "items": [{"pick": {"by": [key]}}]}
+	ergo._for_sort_root_reads({"conf": {"k": 3}}, check) == [{"locations": ["~~/conf/k"], "name": "pc.k", "outcome": "unusable", "value": 3}]
+	ergo._for_sort_root_reads({"conf": {"k": null}}, check) == [{"locations": ["~~/conf/k"], "name": "pc.k", "outcome": "null", "value": null}]
+	ergo._for_sort_root_reads({"conf": {}}, check)[0].outcome == "absent"
+	ergo._for_sort_root_reads({"conf": {"k": "t"}}, check) == []
+}
