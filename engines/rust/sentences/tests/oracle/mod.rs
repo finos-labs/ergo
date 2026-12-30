@@ -2472,6 +2472,10 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "runs whose sum of ns is at least field named by $params.k",
         "runs whose sum of ns is at least field named by $params.k",
     ),
+    (
+        "m named by each of $input named by $params.kk",
+        "m named by each of $input named by $params.kk",
+    ),
 ];
 
 pub const FROM_ERRORS: &[(&str, &[&str])] = &[

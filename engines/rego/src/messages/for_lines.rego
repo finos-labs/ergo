@@ -1644,9 +1644,15 @@ _m_from_params_text(r) := _m_isnt(_ref_name(r.ref), v, r.kind) if {
 } else := _m_isnt("$params", data.ergo_params, "an object")
 
 _m_from_ref_list(req) := array.concat(
-	[{"ref": r, "kind": "text"} | some r in sort({seg.ref | some seg in _from_path(req); _is_ref(seg)})],
-	[{"ref": r, "kind": "a list of text"} | some r in sort({r | some r in _keys_refs(_each_step(req))})],
+	[{"ref": r, "kind": "text"} | some r in sort({seg.ref | some seg in _from_path(req); _is_ref(seg)} | _m_keys_key_refs(req))],
+	[{"ref": r, "kind": "a list of text"} | some r in sort({r | some r in _keys_refs(_each_step(req)); not _ref_key_flawed(r)})],
 )
+
+_m_keys_key_refs(req) := {seg.ref |
+	some r in _keys_refs(_each_step(req))
+	some seg in r
+	_ref_key_flaw(seg)
+}
 
 _m_from_ref_cause(r) := _ref_state(r.ref)
 

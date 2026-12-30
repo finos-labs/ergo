@@ -1573,12 +1573,21 @@ fn ref_fits(value: &Value, kind: &str) -> bool {
 
 type RefState<'a> = (String, Outcome, Option<Value>, &'a str, Option<String>);
 
-fn listed_refs<'k>(path: &Path, each_of: Option<&Path>) -> Vec<(Path, &'k str)> {
+fn listed_refs<'k>(path: &Path, each_of: Option<&Path>, ctx: &Ctx) -> Vec<(Path, &'k str)> {
     let mut refs: Vec<Path> = source_keys(path);
+    let unread_keys: Vec<Path> = each_of
+        .map(path::step_refs)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|key| !read_from(key, ctx).value.is_some_and(Value::is_string))
+        .collect();
+    refs.extend(unread_keys.iter().cloned());
     refs.sort_by_key(crate::name::name);
     refs.dedup();
     let mut listed: Vec<(Path, &str)> = refs.into_iter().map(|r| (r, "text")).collect();
-    if let Some(keys) = each_of {
+    if let Some(keys) = each_of
+        && unread_keys.is_empty()
+    {
         listed.push((keys.clone(), "a list of text"));
     }
     listed
@@ -1588,7 +1597,7 @@ fn ref_message(env: &Env, lowered: &Lowered, anc: &[Anc], cause: Cause) -> Optio
     let (Source::Root { path, each_of, .. } | Source::Child { path, each_of, .. }) =
         &lowered.source;
     let ctx = context(env, input_root(env), anc);
-    let listed = listed_refs(path, each_of.as_ref());
+    let listed = listed_refs(path, each_of.as_ref(), &ctx);
     let states: Vec<RefState> = listed
         .iter()
         .map(|(reference, kind)| {

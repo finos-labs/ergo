@@ -3463,3 +3463,51 @@ fn a_min_subjects_row_says_the_keys_of_its_from_lines_conditions_worst_cause_fir
         vec!["in-scope pr count", "$params.a", "$params.b", "$params.c"]
     );
 }
+
+#[test]
+fn a_list_of_keys_read_through_a_key_that_cant_be_read_lists_the_key_and_not_the_list() {
+    use crate::path::{Path, Start, Step};
+    let key = Path {
+        start: Start::Params,
+        steps: vec![Step::Key("kk".to_string())],
+    };
+    let keys = Path {
+        start: Start::Input,
+        steps: vec![Step::Ref(Box::new(key.clone()))],
+    };
+    let from = Path {
+        start: Start::Input,
+        steps: vec![Step::Key("m".to_string())],
+    };
+    let input = json!({"keys": ["a"], "m": {"a": {}}});
+    for (params, listed) in [
+        (
+            json!({"kk": "keys"}),
+            vec![(keys.clone(), "a list of text")],
+        ),
+        (
+            json!({"kk": "nope"}),
+            vec![(keys.clone(), "a list of text")],
+        ),
+        (json!({}), vec![(key.clone(), "text")]),
+        (json!({"kk": null}), vec![(key.clone(), "text")]),
+        (json!({"kk": 3}), vec![(key.clone(), "text")]),
+    ] {
+        let ctx = crate::path::Ctx {
+            label: None,
+            item_by_item: false,
+            subject: crate::path::Located {
+                value: &input,
+                location: crate::path::Location::input_root(),
+            },
+            input: &input,
+            params: Some(&params),
+            aliases: std::collections::BTreeMap::new(),
+        };
+        assert_eq!(
+            super::listed_refs(&from, Some(&keys), &ctx),
+            listed,
+            "{params}"
+        );
+    }
+}

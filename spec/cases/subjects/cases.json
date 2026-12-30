@@ -50735,5 +50735,572 @@
         ]
       }
     ]
+  },
+  {
+    "description": "the list after named by each of read from $input through a key from $params, like any path",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "m": {
+          "from": "m named by each of $input named by $params.kk"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "m",
+          "checks": {
+            "c": "v is 1"
+          }
+        }
+      }
+    },
+    "params": {
+      "kk": "keys"
+    },
+    "cases": [
+      {
+        "description": "makes a subject of each key in the list the param names, and checks each one",
+        "rules": [
+          "subjects.keyed.list",
+          "sentence.path.keys",
+          "path.ref_step",
+          "subjects.sentence.keys"
+        ],
+        "input": {
+          "keys": [
+            "a",
+            "b"
+          ],
+          "m": {
+            "a": {
+              "v": 1
+            },
+            "b": {
+              "v": 2
+            }
+          }
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "m"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$min_subjects",
+            "inputs": [
+              {
+                "locations": [
+                  "/m/a",
+                  "/m/b"
+                ],
+                "name": "in-scope m count",
+                "value": 2
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "m"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated m ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "m"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/m/a/v"
+                ],
+                "name": "v",
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "m"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/m/b/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 2
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "v is 2",
+                "name": "v is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/m/b/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 2
+              }
+            ],
+            "message": "v is 2",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b",
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails min_subjects as absent and gives no subject when the input has no field the param names",
+        "rules": [
+          "subjects.keyed.list",
+          "path.ref_step",
+          "subjects.sentence.keys.list"
+        ],
+        "input": {
+          "m": {
+            "a": {
+              "v": 1
+            },
+            "b": {
+              "v": 2
+            }
+          }
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "m"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "$min_subjects",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope m count",
+                "value": 0
+              }
+            ],
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "m"
+            },
+            "message": "$input named by $params.kk is missing",
+            "failures": []
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated m ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "m"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the list after named by each of read from $input through a key from $params that is missing",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "m": {
+          "from": "m named by each of $input named by $params.kk"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "m",
+          "checks": {
+            "c": "v is 1"
+          }
+        }
+      }
+    },
+    "params": {},
+    "cases": [
+      {
+        "description": "fails min_subjects as absent, gives no subject and says the key",
+        "rules": [
+          "subjects.keyed.list",
+          "path.ref_step",
+          "subjects.sentence.keys.list",
+          "problems.same_path"
+        ],
+        "input": {
+          "keys": [
+            "a",
+            "b"
+          ],
+          "m": {
+            "a": {
+              "v": 1
+            },
+            "b": {
+              "v": 2
+            }
+          }
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "m"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "$min_subjects",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope m count",
+                "value": 0
+              }
+            ],
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "m"
+            },
+            "message": "$params.kk is missing",
+            "failures": []
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated m ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "m"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the list after named by each of read from $input through a key from $params that is null",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "m": {
+          "from": "m named by each of $input named by $params.kk"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "m",
+          "checks": {
+            "c": "v is 1"
+          }
+        }
+      }
+    },
+    "params": {
+      "kk": null
+    },
+    "cases": [
+      {
+        "description": "fails min_subjects as null, gives no subject and says the key",
+        "rules": [
+          "subjects.keyed.list",
+          "path.ref_step",
+          "subjects.sentence.keys.list",
+          "problems.same_path"
+        ],
+        "input": {
+          "keys": [
+            "a",
+            "b"
+          ],
+          "m": {
+            "a": {
+              "v": 1
+            },
+            "b": {
+              "v": 2
+            }
+          }
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "m"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "$min_subjects",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope m count",
+                "value": 0
+              }
+            ],
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "m"
+            },
+            "message": "$params.kk is null",
+            "failures": []
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated m ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "m"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the list after named by each of read from $input through a key from $params that isn't text",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "m": {
+          "from": "m named by each of $input named by $params.kk"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "m",
+          "checks": {
+            "c": "v is 1"
+          }
+        }
+      }
+    },
+    "params": {
+      "kk": 3
+    },
+    "cases": [
+      {
+        "description": "fails min_subjects as unusable, gives no subject and says the key",
+        "rules": [
+          "subjects.keyed.list",
+          "path.ref_step",
+          "subjects.sentence.keys.list",
+          "problems.same_path"
+        ],
+        "input": {
+          "keys": [
+            "a",
+            "b"
+          ],
+          "m": {
+            "a": {
+              "v": 1
+            },
+            "b": {
+              "v": 2
+            }
+          }
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "m"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "$min_subjects",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope m count",
+                "value": 0
+              }
+            ],
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "m"
+            },
+            "message": "$params.kk is 3, which isn't text",
+            "failures": []
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated m ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "m"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
