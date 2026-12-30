@@ -968,6 +968,31 @@ fn a_key_that_cant_be_read_right_at_a_value_that_isnt_an_object_says_the_value_i
     assert!(!found.off_object);
 }
 
+#[test]
+fn a_key_that_cant_be_read_after_a_value_from_input_or_params_that_cant_take_it_keeps_that_value_as_its_base()
+ {
+    let input = json!({"a": [1]});
+    let params = json!({"kk": null, "p": 3});
+    let from_input = keyed(Start::Input, &["a"], "kk");
+    let (text, cause, _) = of_whole_path(&from_input, false, &ctx(&input, &params, &[]))
+        .unwrap()
+        .base
+        .unwrap();
+    assert_eq!(
+        (text.as_str(), cause),
+        ("$input.a is [1], which isn't an object", Cause::Unusable)
+    );
+    let from_params = keyed(Start::Params, &["zz"], "kk");
+    let (text, cause, _) = of_whole_path(&from_params, false, &ctx(&input, &params, &[]))
+        .unwrap()
+        .base
+        .unwrap();
+    assert_eq!(
+        (text.as_str(), cause),
+        ("$params.zz is missing", Cause::Absent)
+    );
+}
+
 fn condition_said(sentence: &str, input: &Value, params: &Value) -> Vec<(Cause, String, Value)> {
     let tree = ergo_policy_sentences::parse_check(sentence).unwrap();
     let check =

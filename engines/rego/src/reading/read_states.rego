@@ -705,6 +705,8 @@ _ref_before_state(p) := "unusable" if {
 } else := s if {
 	_ref_read(p) == _absent
 	s := _ref_key_unread(p)
+} else := "null" if {
+	_ref_read(p) == null
 }
 
 _input_key_ref(r) if {

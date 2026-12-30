@@ -1622,6 +1622,8 @@ _m_from_parent_key_texts(req) := [p[1] |
 _m_from_refs(req, cause) := _once([m | some r in _m_from_ref_list(req); m := _m_from_ref_said(r)]) if {
 	some r in _m_from_ref_list(req)
 	_m_from_params_unread(r.ref)
+} else := [root[2] | some root in sort(_m_keys_roots(req))] if {
+	count(_m_keys_bases(req)) > 0
 } else := ms if {
 	ms := [m | some r in _m_from_ref_list(req); m := _m_from_ref_text(r, cause)]
 	count(ms) > 0
@@ -1655,6 +1657,34 @@ _m_keys_key_refs(req) := {seg.ref |
 }
 
 _m_from_ref_cause(r) := _ref_state(r.ref)
+
+_m_keys_bases(req) := {[s, p] |
+	some r in _keys_refs(_each_step(req))
+	some i, seg in r
+	_is_ref(seg)
+	_ref_key_flaw(seg)
+	p := array.slice(r, 0, i)
+	s := _ref_before_state(p)
+}
+
+_m_keys_roots(req) := {[_m_cause_rank(c), _ref_name(r.ref), m] |
+	some r in _m_from_ref_list(req)
+	c := _m_from_ref_problem(r)
+	m := _m_from_ref_text(r, c)
+} | {[_m_cause_rank(s), _ref_name(p), _m_key_base_text(p, s)] | some [s, p] in _m_keys_bases(req)}
+
+_m_from_ref_problem(r) := "unusable" if _ref_state(r.ref) == "value"
+
+else := _ref_state(r.ref)
+
+_m_cause_rank(c) := i if {
+	some i, x in _cause_precedence
+	x == c
+}
+
+_m_key_base_text(p, "unusable") := _m_isnt(_ref_name(p), _ref_read(p), "an object")
+
+_m_key_base_text(p, s) := concat("", [_ref_name(p), " is ", _m_state_word(s)]) if s in _no_value_states
 
 _m_from_ref_text(r, state) := concat("", [_m_key_name_where({"ref": r.ref}, state), " is ", _m_state_word(state)]) if {
 	state in _no_value_states

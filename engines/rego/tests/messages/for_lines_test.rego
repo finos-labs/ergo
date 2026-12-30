@@ -1157,3 +1157,20 @@ test_message_of_a_keyed_from_line_whose_list_is_read_through_a_key_that_cant_be_
 		ergo._m_from_message(doc, {"subject": "m"}, false, pair[1]) == {"message": pair[2]} with data.ergo_resolved as resolved with data.ergo_params as pair[0] with data.ergo_document as doc
 	}
 }
+
+test_message_of_a_keyed_from_line_whose_list_is_read_through_a_key_that_cant_be_read_says_the_value_before_the_key_too_worst_cause_first if {
+	keyed := {"each_as": "subject", "keys": {"ref": ["$$input", "a", {"ref": ["$$params", "kk"]}]}}
+	resolved := ergo._resolved_subjects with data.ergo_subjects as {"m": {"from": ["m", keyed]}}
+	every row in [
+		[{"a": [1], "m": {}}, {"kk": null}, "unusable", "$input.a is [1], which isn't an object; $params.kk is null"],
+		[{"m": {}}, {"kk": null}, "absent", "$input.a is missing; $params.kk is null"],
+		[{"a": null, "m": {}}, {"kk": null}, "null", "$input.a is null; $params.kk is null"],
+		[{"a": [1], "m": {}}, {}, "unusable", "$input.a is [1], which isn't an object; $params.kk is missing"],
+		[{"a": [1], "m": {}}, {"kk": 3}, "unusable", "$input.a is [1], which isn't an object; $params.kk is 3, which isn't text"],
+		[{"m": {}}, {"kk": 3}, "unusable", "$params.kk is 3, which isn't text; $input.a is missing"],
+		[{"a": null, "m": {}}, {}, "absent", "$params.kk is missing; $input.a is null"],
+		[{"a": {"x": ["k"]}, "m": {}}, {"kk": null}, "null", "$params.kk is null"],
+	] {
+		ergo._m_from_message(row[0], {"subject": "m"}, false, row[2]) == {"message": row[3]} with data.ergo_resolved as resolved with data.ergo_params as row[1] with data.ergo_document as row[0]
+	}
+}

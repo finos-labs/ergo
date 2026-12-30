@@ -205,6 +205,22 @@ fn base_flaw(
 /// that value can't take a key. `tally` says the path is a list a `count of`
 /// or a `sum of` walks.
 pub fn of_path(path: &Path, tally: bool, ctx: &Ctx) -> Option<KeyBase> {
+    of_path_from(
+        path,
+        tally,
+        matches!(path.start, path::Start::Subject | path::Start::Own),
+        ctx,
+    )
+}
+
+/// The keys of `path` that can't be read, each with the value before it when
+/// that value can't take a key, wherever the path starts: the list after
+/// `named by each of`, or a path of a check read once.
+pub fn of_whole_path(path: &Path, tally: bool, ctx: &Ctx) -> Option<KeyBase> {
+    of_path_from(path, tally, true, ctx)
+}
+
+fn of_path_from(path: &Path, tally: bool, with_base: bool, ctx: &Ctx) -> Option<KeyBase> {
     let at = path
         .steps
         .iter()
@@ -214,7 +230,7 @@ pub fn of_path(path: &Path, tally: bool, ctx: &Ctx) -> Option<KeyBase> {
     };
     let (key_outcome, text, key_input) = key_flaw(key, ctx)?;
     let base = some_keys_before(&path.steps[..at])
-        .filter(|_| matches!(path.start, path::Start::Subject | path::Start::Own))
+        .filter(|_| with_base)
         .and_then(|keys| base_flaw(&path.start, &keys, tally, ctx));
     Some(KeyBase {
         path: name::name(path),
@@ -340,7 +356,7 @@ pub fn of_check(check: &Check, ctx: &Ctx) -> Vec<KeyBase> {
     paths.extend(check.paths().into_iter().map(|p| (p, false)));
     let mut out: Vec<KeyBase> = Vec::new();
     for (path, tally) in paths {
-        if let Some(found) = of_path(path, tally, ctx)
+        if let Some(found) = of_whole_path(path, tally, ctx)
             && !out.iter().any(|o| o.path == found.path)
         {
             out.push(found);

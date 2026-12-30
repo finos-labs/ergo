@@ -558,8 +558,8 @@ fn each_of_entries<'a>(
     let ctx = context(env, input_root(env), anc);
     let object = read_from(path, &ctx);
     let keys = read_from(each_of, &ctx);
-    if keys.outcome != Outcome::Found {
-        return Read::Failed(keys.outcome.cause().unwrap_or(Cause::Unusable));
+    if let Some(cause) = unread_list_cause(each_of, &ctx) {
+        return Read::Failed(cause);
     }
     let Some(Value::Array(listed)) = keys.value else {
         return Read::Failed(Cause::Unusable);
@@ -1445,11 +1445,17 @@ fn unread_ref_cause(env: &Env, source: &Source, anc: &[Anc]) -> Option<Cause> {
     {
         return Some(Cause::NotAnObject);
     }
-    let read = read_from(each_of, &ctx);
-    match read.outcome {
-        Outcome::Found => None,
-        other => Some(other.cause().unwrap_or(Cause::Unusable)),
-    }
+    unread_list_cause(each_of, &ctx)
+}
+
+fn keys_list_base(each_of: &Path, ctx: &Ctx) -> Option<(String, Cause, Input)> {
+    ops::key_base::of_whole_path(each_of, false, ctx)?.base
+}
+
+fn unread_list_cause(each_of: &Path, ctx: &Ctx) -> Option<Cause> {
+    let own = read_from(each_of, ctx).outcome.cause()?;
+    let base = keys_list_base(each_of, ctx).map(|(_, cause, _)| cause);
+    Cause::worst(std::iter::once(own).chain(base))
 }
 
 fn from_base(env: &Env, source: &Source, anc: &[Anc]) -> Option<(String, Cause)> {
@@ -1667,6 +1673,23 @@ fn ref_message(env: &Env, lowered: &Lowered, anc: &[Anc], cause: Cause) -> Optio
         }
         return (!said.is_empty()).then(|| ops::message::joined(said));
     }
+    if let Some((text, base_cause, base)) =
+        each_of.as_ref().and_then(|keys| keys_list_base(keys, &ctx))
+    {
+        let mut roots: Vec<(Cause, String, String)> = states
+            .iter()
+            .filter_map(|state| {
+                let said = says(state, None)?;
+                Some((
+                    state.1.cause().unwrap_or(Cause::Unusable),
+                    state.0.clone(),
+                    said,
+                ))
+            })
+            .collect();
+        roots.push((base_cause, base.name, text));
+        return Some(roots_in_order(roots));
+    }
     let mut said: Vec<String> = states
         .iter()
         .filter_map(|state| says(state, Some(cause)))
@@ -1678,6 +1701,12 @@ fn ref_message(env: &Env, lowered: &Lowered, anc: &[Anc], cause: Cause) -> Optio
             .collect();
     }
     (!said.is_empty()).then(|| ops::message::joined(said))
+}
+
+fn roots_in_order(mut roots: Vec<(Cause, String, String)>) -> String {
+    roots.sort();
+    roots.dedup();
+    ops::message::joined(roots.into_iter().map(|(_, _, text)| text).collect())
 }
 
 fn target_message(
