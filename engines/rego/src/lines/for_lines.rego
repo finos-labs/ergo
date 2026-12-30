@@ -1036,7 +1036,10 @@ _for_alias_field_path(check, p) if {
 	is_array(p)
 	_name_step(p[0])
 	p[0].named_by in _for_aliases(check)
+	not p in _for_item_paths(check)
 }
+
+_for_item_paths(check) := {item.path | some item in check.items} | {check.later.path | "later" in object.keys(check)}
 
 _for_alias_field_reads(check, subj, bound, aliases) := [{"list": list, "read": r} |
 	some [p, list] in _for_alias_field_paths(check)

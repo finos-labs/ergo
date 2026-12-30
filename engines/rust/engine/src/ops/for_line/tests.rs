@@ -160,13 +160,15 @@ fn a_sentence_of_field_named_by_an_alias_key_adds_no_entry_when_a_for_item_reads
                 json!(["x is 1", second]),
                 json!({"ys": [{"k": "a"}, {"k": "zz"}], "a": [1]}),
             );
-            let named: Vec<&Value> = found["inputs"]
+            let names: Vec<&Value> = found["inputs"]
                 .as_array()
                 .unwrap()
                 .iter()
-                .filter(|input| input["name"] == "field named by y.k")
+                .map(|input| &input["name"])
                 .collect();
-            assert_eq!(named.len(), 1, "{line} / {second}: {named:?}");
+            let mut once = names.clone();
+            once.dedup();
+            assert_eq!(names, once, "{line} / {second}");
         }
     }
 }

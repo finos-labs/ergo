@@ -2334,6 +2334,7 @@ impl For {
         let mut reads: Vec<(bool, Input)> = Vec::new();
         for read in self.sentence_path_inputs(ctx, &|path| {
             field_alias_key(path).is_some_and(|alias| bound.contains(&alias))
+                && !self.items.iter().chain(&self.later).any(|item| &item.path == path)
         }) {
             if !reads.contains(&read) {
                 reads.push(read);
