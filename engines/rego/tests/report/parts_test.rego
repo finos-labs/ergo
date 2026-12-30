@@ -716,3 +716,19 @@ test_a_sort_key_read_through_a_part_that_cant_be_read_is_an_input_of_the_row if 
 	ergo._for_sort_root_reads({"conf": {}}, check)[0].outcome == "absent"
 	ergo._for_sort_root_reads({"conf": {"k": "t"}}, check) == []
 }
+
+test_a_field_named_by_an_alias_key_on_a_for_row_takes_the_worst_outcome_its_entries_read_it_with if {
+	check := ergo._s_written_check({"for": "every xs as x", "assert": ["field named by x.k is \"q\"", "every field named by x.j is 1", "field named by x.m exists"]})
+	read := {"name": "field named by x.k", "value": [1, "q"], "locations": ["~~/a", "~~/b"], "outcome": "usable"}
+	walked := {"name": "field named by x.j", "value": [], "locations": [], "outcome": "usable"}
+	failed := {"name": "field named by x.m", "value": null, "locations": ["~~"], "outcome": "absent"}
+	other := {"name": "xs[]", "value": [{"k": "a"}], "locations": ["~~/xs/0"], "outcome": "usable"}
+	entry := {"kind": "item", "inputs": [{"name": "field named by x.k", "value": 1, "locations": ["~~/a"], "outcome": "unusable"}, {"name": "field named by x.m", "value": null, "locations": ["~~"], "outcome": "absent"}], "failures": [{"kind": "list", "inputs": [{"name": "field named by x.j", "value": null, "locations": ["~~/c"], "outcome": "null"}], "failures": []}]}
+	fs := [{"kind": "assertion", "inputs": [], "failures": [entry, {"kind": "item", "inputs": [{"name": "xs[]", "value": 7, "locations": ["~~/xs/0"], "outcome": "unusable"}], "failures": []}]}]
+	ergo._for_alias_lifted([read, walked, failed, other], fs, check) == [
+		object.union(read, {"outcome": "unusable"}),
+		object.union(walked, {"outcome": "null"}),
+		failed,
+		other,
+	]
+}
