@@ -25957,5 +25957,33 @@
         ]
       }
     ]
+  },
+  {
+    "description": "sum of field named by a for alias whose key isn't text lists the field as unusable",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": {"for": "every xs as x", "assert": "sum of field named by x.which is 1"}}}}},
+    "cases": [
+      {
+        "description": "fails as unusable and lists the field as unusable",
+        "rules": ["sentence.path.field", "for.named_by", "walk.inputs", "row.parts.outcome", "path.ref_step"],
+        "input": {"things": [{"id": "t", "xs": [{"which": "a"}, {"which": 3}], "a": [1]}]},
+        "results": [
+          {"cause": "unusable", "check": "c", "inputs": [{"locations": [], "name": "field named by x.which", "outcome": "unusable", "value": []}, {"locations": ["/things/0/a/0"], "name": "field named by x.which[]", "outcome": "usable", "value": [1]}, {"locations": ["/things/0/xs/0", "/things/0/xs/1"], "name": "xs[]", "outcome": "usable", "value": [{"which": "a"}, {"which": 3}]}], "passed": false, "requirement": "r", "subject": {"id": "t", "type": "t"}, "message": "item 2 of xs: x.which is 3, which isn't text", "failures": [{"cause": "unusable", "failures": [{"cause": "unusable", "failures": [], "inputs": [{"locations": [], "name": "sum of field named by x.which", "value": null}, {"locations": [], "name": "field named by x.which", "outcome": "unusable", "value": []}], "kind": "item", "locations": ["/things/0/xs/1"], "message": "x.which is 3, which isn't text", "name": "item 2 of xs", "value": {"which": 3}}], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/c/assert"], "message": "", "name": "sum of field named by x.which is 1"}]}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a for alias that a for item and a sentence both read takes the worst outcome of its reads",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": {"for": "every xs as x, field named by x.which as y", "assert": ["y is 1", "count of field named by x.which is 1"]}}}}},
+    "cases": [
+      {
+        "description": "fails as unusable and lists the item's read as unusable",
+        "rules": ["sentence.path.field", "for.named_by", "for.lookup.later", "for.inputs", "row.parts.outcome"],
+        "input": {"things": [{"id": "t", "xs": [{"which": "a"}], "a": 1}]},
+        "results": [
+          {"cause": "unusable", "check": "c", "inputs": [{"locations": ["/things/0/a"], "name": "field named by x.which", "outcome": "unusable", "value": [1]}, {"locations": ["/things/0/xs/0"], "name": "xs[]", "outcome": "usable", "value": [{"which": "a"}]}], "passed": false, "requirement": "r", "subject": {"id": "t", "type": "t"}, "message": "item 1 of xs: field named by x.which is 1, which isn't a list or an object", "failures": [{"cause": "unusable", "failures": [{"cause": "unusable", "failures": [{"cause": "unusable", "failures": [], "inputs": [{"locations": ["/things/0/a"], "name": "field named by x.which", "outcome": "unusable", "value": 1}], "kind": "list", "message": "field named by x.which is 1, which isn't a list or an object", "name": "field named by x.which"}], "inputs": [{"locations": [], "name": "count of field named by x.which", "value": null}], "kind": "item", "locations": ["/things/0/xs/0"], "message": "", "name": "item 1 of xs", "value": {"which": "a"}}], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/c/assert/1"], "message": "", "name": "count of field named by x.which is 1"}]}
+        ]
+      }
+    ]
   }
 ]

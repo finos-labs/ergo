@@ -15403,6 +15403,12 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "sum of field named by x.which is 1",
+        "sum of field named by x.which is 1",
+        &[],
+        &[],
+    ),
+    (
         "w named by pr.k is \"z\"",
         "w named by pr.k is \"z\"",
         &[],
