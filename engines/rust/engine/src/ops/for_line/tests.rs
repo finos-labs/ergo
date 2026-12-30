@@ -139,6 +139,74 @@ fn a_sentence_of_field_named_by_a_for_lookups_alias_lists_the_whole_path() {
 }
 
 #[test]
+fn a_list_that_field_named_by_an_alias_key_cant_walk_adds_no_value_to_the_rows_entry() {
+    for assertion in [
+        "count of field named by y.k is 2",
+        "every field named by y.k is 1",
+    ] {
+        let found = row(
+            "every ys as y",
+            json!(assertion),
+            json!({"ys": [{"k": "a"}, {"k": "b"}, 7], "a": "abc", "b": null}),
+        );
+        let entry = found["inputs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|input| input["name"] == "field named by y.k")
+            .unwrap()
+            .clone();
+        assert_eq!(entry["value"], json!([]), "{assertion}");
+        assert_eq!(entry["locations"], json!([]), "{assertion}");
+    }
+}
+
+#[test]
+fn a_count_of_field_named_by_a_for_lookups_alias_lists_the_count_and_the_lists_read_as_a_plain_check_does()
+ {
+    let names = |found: &Value| -> Vec<(String, Value)> {
+        found["inputs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|input| {
+                (
+                    input["name"].as_str().unwrap().to_string(),
+                    input["outcome"].clone(),
+                )
+            })
+            .collect()
+    };
+    let missing = row(
+        "cfg named by pick as k",
+        json!("count of field named by k is 2"),
+        json!({"pick": "p", "cfg": {"p": "a"}}),
+    );
+    assert_eq!(
+        names(&missing),
+        [
+            ("cfg named by pick".to_string(), json!("usable")),
+            ("count of field named by k".to_string(), Value::Null),
+            ("field named by k".to_string(), json!("absent")),
+            ("pick".to_string(), json!("usable")),
+        ]
+    );
+    let walked = row(
+        "cfg named by pick as k",
+        json!("every field named by k is 1"),
+        json!({"pick": "p", "cfg": {"p": "a"}, "a": "abc"}),
+    );
+    assert_eq!(
+        names(&walked),
+        [
+            ("cfg named by pick".to_string(), json!("usable")),
+            ("field named by k".to_string(), json!("unusable")),
+            ("pick".to_string(), json!("usable")),
+        ]
+    );
+}
+
+#[test]
 fn a_for_item_of_field_named_by_walks_the_subjects_field_the_key_names() {
     let found = row_with(
         "every field named by $params.k as x",
