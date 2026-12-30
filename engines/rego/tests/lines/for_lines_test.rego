@@ -1250,6 +1250,13 @@ test_the_row_lists_the_items_of_each_list_a_count_of_or_an_every_reads_through_f
 	}
 }
 
+test_the_row_lists_a_field_named_by_a_later_lookups_alias_with_the_read_of_each_item_whose_lookup_is_read if {
+	check := ergo._s_written_check({"for": "every xs as x, cfg named by x.k as k", "assert": "field named by k is 1"})
+	subj := {"xs": [{"k": "p"}, {"k": "zz"}, {"k": "q"}], "cfg": {"p": "a", "q": "b"}, "a": 1, "b": 2}
+	names := {"ergo/subject": subj, "$at": {"names": {}}}
+	ergo._for_alias_field_inputs(check, subj, names) == [{"name": "field named by k", "value": [1, 2], "locations": ["~~/a", "~~/b"]}] with input as {"ergo/names": names}
+}
+
 test_the_row_lists_no_field_named_by_an_alias_key_when_no_item_is_read if {
 	_alias_field_inputs("field named by x.k is 1", {"xs": [], "a": 1}) == []
 	_alias_field_inputs("x.k is 1", {"xs": [{"k": "a"}], "a": 1}) == []
