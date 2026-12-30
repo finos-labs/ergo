@@ -22135,6 +22135,42 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "first of xs sorted by field named by artifact as y",
+        "first of xs sorted by field named by artifact as y",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by field named by artifact.k as y",
+        "first of xs sorted by field named by artifact.k as y",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by field named by group.k as y",
+        "first of xs sorted by field named by group.k as y",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by field named by item 1 of artifact.l as y",
+        "first of xs sorted by field named by item 1 of artifact.l as y",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by o named by artifact.k as y",
+        "first of xs sorted by o named by artifact.k as y",
+        &[],
+        &[],
+    ),
+    (
+        "first of xs sorted by o named by artifact.l[0] as y",
+        "first of xs sorted by o named by item 1 of artifact.l as y",
+        &[],
+        &[],
+    ),
 ];
 
 pub const FOR_ERRORS: &[(&str, &[&str])] = &[

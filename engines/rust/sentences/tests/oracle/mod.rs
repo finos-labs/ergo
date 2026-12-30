@@ -2485,6 +2485,9 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "m named by each of $params.a named by $input.kk",
     ),
     ("conf", "conf"),
+    ("every artifact.things", "every artifact.things"),
+    ("every group.arts", "every group.arts"),
+    ("groups", "groups"),
 ];
 
 pub const FROM_ERRORS: &[(&str, &[&str])] = &[
