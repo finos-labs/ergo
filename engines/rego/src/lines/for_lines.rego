@@ -1001,7 +1001,7 @@ _for_later_input(check, raw) := [{"name": reads[0].name, "value": [r.value | som
 
 _for_alias_field_inputs(check, subj, names) := [] if count(_for_alias_field_paths(check)) == 0
 
-else := [_for_alias_field_merged(n, [r | some r in reads; r[0] == n]) | some n in {r[0] | some r in reads}] if {
+else := [_for_alias_field_merged(n, [r | some r in reads; r.read[0] == n]) | some n in {r.read[0] | some r in reads}] if {
 	reads := [r | some b in _for_alias_field_bindings(check, subj, names); some r in _for_alias_field_reads(check, subj, b.names, b.aliases)]
 }
 
@@ -1029,7 +1029,7 @@ _for_alias_field_path(check, p) if {
 	p[0].named_by in _for_aliases(check)
 }
 
-_for_alias_field_reads(check, subj, bound, aliases) := [r |
+_for_alias_field_reads(check, subj, bound, aliases) := [{"list": list, "read": r} |
 	some [p, list] in _for_alias_field_paths(check)
 	p[0].named_by in aliases
 	r := _for_alias_field_read(subj, p, list) with input as {"ergo/names": bound}
@@ -1039,15 +1039,15 @@ _for_alias_field_read(subj, p, false) := _for_pair(subj, p)
 
 _for_alias_field_read(subj, p, true) := [_walk_name(p, w.walked), [_walk_value(e.v, e, w) | some e in w.items], _walk_locations(w)] if {
 	w := _walk(_walk_start({"path": p}, subj), _walk_keys({"path": p}, subj), false)
-}
+} else := [_input_name(p), [], []]
 
 _for_alias_field_merged(n, reads) := {"name": n, "value": null, "locations": [l | some r in failed; some l in r[2]], "ergo/outcome": _worst_of({r[3] | some r in failed})} if {
-	failed := [r | some r in reads; count(r) == 4]
+	failed := [r.read | some r in reads; count(r.read) == 4]
 	failed != []
-} else := {"name": n, "value": [v | some r in reads; some v in _for_alias_field_values(n, r[1])], "locations": [l | some r in reads; some l in r[2]]}
+} else := {"name": n, "value": [v | some r in reads; some v in _for_alias_field_values(r.list, r.read[1])], "locations": [l | some r in reads; some l in r.read[2]]}
 
-_for_alias_field_values(n, v) := v if {
-	endswith(n, "[]")
+_for_alias_field_values(list, v) := v if {
+	list
 	is_array(v)
 } else := [v]
 
