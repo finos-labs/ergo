@@ -2358,3 +2358,70 @@ fn a_line_made_outside_the_for_line_is_counted_once() {
         Ok("5".to_string())
     );
 }
+
+#[test]
+fn field_named_by_changes_the_input_field_the_key_names() {
+    let made = run(
+        None,
+        "field named by $params.k becomes 1",
+        &json!({"limit": 5, "other": 2}),
+        &json!({"k": "limit"}),
+    )
+    .unwrap();
+    assert_eq!(made[0].input, json!({"limit": 1, "other": 2}));
+    assert_eq!(
+        inputs(
+            None,
+            "x becomes field named by which",
+            json!({"which": "y", "y": 3, "x": 0})
+        ),
+        [json!({"which": "y", "y": 3, "x": 3})]
+    );
+}
+
+#[test]
+fn field_named_by_a_key_that_is_not_text_does_not_fit() {
+    assert_eq!(
+        refusal(None, "field named by k becomes 1", json!({"k": 3})),
+        "the change doesn't fit the input: k is 3, which isn't text"
+    );
+}
+
+#[test]
+fn field_named_by_with_an_alias_key_is_made_under_that_item() {
+    let input = json!({"ps": [{"which": "a"}, {"which": "b"}], "a": 1, "b": 2});
+    assert_eq!(
+        inputs(
+            Some("one of ps as p"),
+            "field named by p.which becomes 0",
+            input.clone()
+        ),
+        [
+            json!({"ps": [{"which": "a"}, {"which": "b"}], "a": 0, "b": 2}),
+            json!({"ps": [{"which": "a"}, {"which": "b"}], "a": 1, "b": 0}),
+        ]
+    );
+    assert_eq!(
+        inputs(
+            Some("one of ps as p"),
+            "x becomes field named by p.which",
+            input.clone()
+        ),
+        [
+            json!({"ps": [{"which": "a"}, {"which": "b"}], "a": 1, "b": 2, "x": 1}),
+            json!({"ps": [{"which": "a"}, {"which": "b"}], "a": 1, "b": 2, "x": 2}),
+        ]
+    );
+}
+
+#[test]
+fn an_example_for_line_walks_the_field_named_by_a_key() {
+    assert_eq!(
+        inputs(
+            Some("every field named by k as d"),
+            "d.n becomes 0",
+            json!({"k": "ds", "ds": [{"n": 1}, {"n": 2}]})
+        ),
+        [json!({"k": "ds", "ds": [{"n": 0}, {"n": 0}]})]
+    );
+}
