@@ -153,7 +153,10 @@ _p_item_alias_lookups(check) := {`for: "field named by" isn't supported yet here
 	walk(item, [at, node])
 	_p_alias_lookup(node, {e.as | some j, e in items; j < i})
 	not _s_whose_either_side({"items": items}, array.concat(["items", i], at))
+	not _p_sort_key_at(at)
 }
+
+_p_sort_key_at(at) if at == ["sorted_by"]
 
 _p_alias_lookups_on([line], aliases) := _p_alias_lookup_problems(line, aliases)
 
