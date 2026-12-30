@@ -195,6 +195,16 @@ test_a_later_lookup_reads_a_parents_name_as_the_parent if {
 	ergo._s_named_model(k, {"build"}).later.path == ["x", "m", {"named_by": "build", "steps": ["key"]}]
 }
 
+test_a_sort_key_reads_a_parents_name_as_the_parent if {
+	item := {"q": "every", "path": ["xs"], "whose": [], "as": "y", "pick": {"at": 1, "from_last": false, "by": [{"named_by_field": "build", "steps": ["k"]}]}}
+	m := {"op": "for", "checks": [], "items": [item]}
+	ergo._s_named_model(m, {"build"}).items[0].pick.by == [{"named_by": "build", "steps": ["k"]}]
+	o := {"op": "for", "checks": [], "items": [object.union(item, {"pick": {"at": 1, "from_last": false, "by": ["o", {"named_by_field": "build"}]}})]}
+	ergo._s_named_model(o, {"build"}).items[0].pick.by == ["o", {"named_by": "build"}]
+	k := {"op": "for", "checks": [], "items": [object.union(item, {"pick": {"at": 1, "from_last": false, "by": [{"named_by_field": "k"}]}})]}
+	ergo._s_named_model(k, {"build"}).items[0].pick.by == [{"named_by_field": "k"}]
+}
+
 test_a_later_lookup_that_reads_a_parent_subject_is_written_right if {
 	pc := {"own": {}, "ancestors": {"build": {}}, "part_owners": {}, "subjects": {"build", "art"}, "subject": "art"}
 	ergo._p_for_form_problems({"for": "every xs as x, build.cfg named by x.k as c", "assert": "c is 1"}, set(), pc) == set()
