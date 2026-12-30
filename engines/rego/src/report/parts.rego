@@ -7,7 +7,7 @@ _row_stash_keys := ["failed_items", "failed_assertions", "ergo/texts", "ergo/own
 _parted(row, _, _) := _passed_row(row) if row.passed == true
 
 _parted(row, at, where) := object.union(object.remove(row, _row_stash_keys), {
-	"inputs": _once(array.concat(_for_row_inputs(row, where), _anchored_all(_for_sort_root_keys(row, where.check), at))),
+	"inputs": _for_parted_inputs(row, at, where),
 	"failures": _for_failures(row, at, where, t),
 }) if {
 	row.passed == false
@@ -109,10 +109,19 @@ _for_key_flaws(check) := _once(array.concat(
 	),
 ))
 
-_for_sort_root_keys(row, check) := _tagged(_for_sort_root_reads(row["ergo/subj"], check), check, row["ergo/req"], row["ergo/subj"]) if {
-	"ergo/subj" in object.keys(row)
-	"ergo/req" in object.keys(row)
-} else := []
+_for_parted_inputs(row, at, where) := _once(array.concat(_for_row_inputs(row, where), _anchored_all(keys, at))) if {
+	_for_sorts_by_root_key(where.check)
+	keys := _for_sort_root_keys(row, where.check)
+	keys != []
+} else := _for_row_inputs(row, where)
+
+_for_sorts_by_root_key(check) if {
+	some item in check.items
+	some seg in item.pick.by
+	_from_root(seg)
+}
+
+_for_sort_root_keys(row, check) := _tagged(_for_sort_root_reads(row["ergo/subj"], check), check, row["ergo/req"], row["ergo/subj"])
 
 _for_sort_root_reads(subj, check) := [object.union(object.remove(i, _input_stash_keys), {"outcome": _for_root_key_outcome(i)}) |
 	some item in check.items
