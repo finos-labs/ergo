@@ -997,6 +997,15 @@ else := {"named_by_field": own[0], "steps": array.concat(array.slice(own, 1, cou
 	every s in own {
 		_p_subject_key_name(s)
 	}
+} else := {"named_by": step.named_by, "steps": array.concat(part, array.slice(step.steps, 1, count(step.steps))), "part": [_p_marker(step.steps[0], count(part), step.named_by, false)]} if {
+	_name_path_step(step)
+	count(step.steps) > 0
+	is_string(step.steps[0])
+	part := pc.ancestors[step.named_by][step.steps[0]]
+	count(part) > 0
+	every s in part {
+		_p_subject_key_name(s)
+	}
 } else := step
 
 _p_own_path(path, pc) := array.concat(array.concat([_p_marker(path[0], count(pc.own[path[0]]), null, false)], pc.own[path[0]]), array.slice(path, 1, count(path))) if {
