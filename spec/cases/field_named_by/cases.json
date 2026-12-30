@@ -25599,5 +25599,88 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a position before field named by in an identified_by gives one failures entry for each subject, with the message, when it says the key is missing",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "every things", "identified_by": "item 1 of field named by $params.k"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": ".a is 1"}}}},
+    "params": {},
+    "cases": [
+      {
+        "description": "says the key is missing",
+        "rules": ["sentence.path.field", "sentence.id.forms", "name.ref_step", "row.parts"],
+        "input": {"things": [{"a": 1}, {"a": 1}]},
+        "results": [
+          {"cause": "absent", "check": "$unique_ids", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": ["/things/0"], "name": "item 1 of things[0] named by $params.k", "outcome": "absent", "value": null}], "kind": "item", "locations": ["/things/0"], "message": "$params.k is missing", "name": "item 1 of things", "value": {"a": 1}}, {"cause": "absent", "failures": [], "inputs": [{"locations": ["/things/1"], "name": "item 1 of things[1] named by $params.k", "outcome": "absent", "value": null}], "kind": "item", "locations": ["/things/1"], "message": "$params.k is missing", "name": "item 2 of things", "value": {"a": 1}}], "inputs": [{"locations": [], "name": "repeated thing ids", "value": []}], "message": "item 1 of things: $params.k is missing; item 2 of things: $params.k is missing", "passed": false, "requirement": "r", "subject": {"id": null, "type": "thing"}},
+          {"cause": "satisfied", "check": "c", "inputs": [{"locations": ["/things/0/a"], "name": ".a", "value": 1}], "passed": true, "requirement": "r", "subject": {"id": null, "type": "thing"}},
+          {"cause": "satisfied", "check": "c", "inputs": [{"locations": ["/things/1/a"], "name": ".a", "value": 1}], "passed": true, "requirement": "r", "subject": {"id": null, "type": "thing"}}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a position before field named by in an identified_by gives one failures entry for each subject, with the message, when it says the key is null",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "every things", "identified_by": "item 1 of field named by $params.k"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": ".a is 1"}}}},
+    "params": {"k": null},
+    "cases": [
+      {
+        "description": "says the key is null",
+        "rules": ["sentence.path.field", "sentence.id.forms", "name.ref_step", "row.parts"],
+        "input": {"things": [{"a": 1}, {"a": 1}]},
+        "results": [
+          {"cause": "null", "check": "$unique_ids", "failures": [{"cause": "null", "failures": [], "inputs": [{"locations": ["/things/0"], "name": "item 1 of things[0] named by $params.k", "outcome": "null", "value": null}], "kind": "item", "locations": ["/things/0"], "message": "$params.k is null", "name": "item 1 of things", "value": {"a": 1}}, {"cause": "null", "failures": [], "inputs": [{"locations": ["/things/1"], "name": "item 1 of things[1] named by $params.k", "outcome": "null", "value": null}], "kind": "item", "locations": ["/things/1"], "message": "$params.k is null", "name": "item 2 of things", "value": {"a": 1}}], "inputs": [{"locations": [], "name": "repeated thing ids", "value": []}], "message": "item 1 of things: $params.k is null; item 2 of things: $params.k is null", "passed": false, "requirement": "r", "subject": {"id": null, "type": "thing"}},
+          {"cause": "satisfied", "check": "c", "inputs": [{"locations": ["/things/0/a"], "name": ".a", "value": 1}], "passed": true, "requirement": "r", "subject": {"id": null, "type": "thing"}},
+          {"cause": "satisfied", "check": "c", "inputs": [{"locations": ["/things/1/a"], "name": ".a", "value": 1}], "passed": true, "requirement": "r", "subject": {"id": null, "type": "thing"}}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a position before field named by in an identified_by gives one failures entry for each subject, with the message, when it says the key isn't text",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "every things", "identified_by": "item 1 of field named by $params.k"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": ".a is 1"}}}},
+    "params": {"k": 3},
+    "cases": [
+      {
+        "description": "says the key isn't text",
+        "rules": ["sentence.path.field", "sentence.id.forms", "name.ref_step", "row.parts"],
+        "input": {"things": [{"a": 1}, {"a": 1}]},
+        "results": [
+          {"cause": "unusable", "check": "$unique_ids", "failures": [{"cause": "unusable", "failures": [], "inputs": [{"locations": ["/things/0"], "name": "item 1 of things[0] named by $params.k", "outcome": "unusable", "value": null}], "kind": "item", "locations": ["/things/0"], "message": "$params.k is 3, which isn't text", "name": "item 1 of things", "value": {"a": 1}}, {"cause": "unusable", "failures": [], "inputs": [{"locations": ["/things/1"], "name": "item 1 of things[1] named by $params.k", "outcome": "unusable", "value": null}], "kind": "item", "locations": ["/things/1"], "message": "$params.k is 3, which isn't text", "name": "item 2 of things", "value": {"a": 1}}], "inputs": [{"locations": [], "name": "repeated thing ids", "value": []}], "message": "item 1 of things: $params.k is 3, which isn't text; item 2 of things: $params.k is 3, which isn't text", "passed": false, "requirement": "r", "subject": {"id": null, "type": "thing"}},
+          {"cause": "satisfied", "check": "c", "inputs": [{"locations": ["/things/0/a"], "name": ".a", "value": 1}], "passed": true, "requirement": "r", "subject": {"id": null, "type": "thing"}},
+          {"cause": "satisfied", "check": "c", "inputs": [{"locations": ["/things/1/a"], "name": ".a", "value": 1}], "passed": true, "requirement": "r", "subject": {"id": null, "type": "thing"}}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a position before field named by in an identified_by gives one failures entry for each subject, with the message, when it says the field the key names is missing",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "every things", "identified_by": "item 1 of field named by $params.k"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": ".a is 1"}}}},
+    "params": {"k": "zzz"},
+    "cases": [
+      {
+        "description": "says the field the key names is missing",
+        "rules": ["sentence.path.field", "sentence.id.forms", "name.ref_step", "row.parts"],
+        "input": {"things": [{"a": 1}, {"a": 1}]},
+        "results": [
+          {"cause": "absent", "check": "$unique_ids", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": ["/things/0"], "name": "item 1 of things[0] named by $params.k", "outcome": "absent", "value": null}], "kind": "item", "locations": ["/things/0"], "message": "item 1 of field named by $params.k is missing, and $params.k is \"zzz\"", "name": "item 1 of things", "value": {"a": 1}}, {"cause": "absent", "failures": [], "inputs": [{"locations": ["/things/1"], "name": "item 1 of things[1] named by $params.k", "outcome": "absent", "value": null}], "kind": "item", "locations": ["/things/1"], "message": "item 1 of field named by $params.k is missing, and $params.k is \"zzz\"", "name": "item 2 of things", "value": {"a": 1}}], "inputs": [{"locations": [], "name": "repeated thing ids", "value": []}], "message": "item 1 of things: item 1 of field named by $params.k is missing, and $params.k is \"zzz\"; item 2 of things: item 1 of field named by $params.k is missing, and $params.k is \"zzz\"", "passed": false, "requirement": "r", "subject": {"id": null, "type": "thing"}},
+          {"cause": "satisfied", "check": "c", "inputs": [{"locations": ["/things/0/a"], "name": ".a", "value": 1}], "passed": true, "requirement": "r", "subject": {"id": null, "type": "thing"}},
+          {"cause": "satisfied", "check": "c", "inputs": [{"locations": ["/things/1/a"], "name": ".a", "value": 1}], "passed": true, "requirement": "r", "subject": {"id": null, "type": "thing"}}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a position before field named by in an identified_by adds no failures level under a subject two lists down",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "every things.sub", "identified_by": "item 1 of field named by $params.k"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": ".a is 1"}}}},
+    "cases": [
+      {
+        "description": "nests the subject under its parent item only",
+        "rules": ["sentence.path.field", "sentence.id.forms", "row.parts"],
+        "input": {"things": [{"sub": [{"a": 1}]}]},
+        "results": [
+          {"cause": "absent", "check": "$unique_ids", "failures": [{"cause": "absent", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": ["/things/0/sub/0"], "name": "item 1 of things[0].sub[0] named by $params.k", "outcome": "absent", "value": null}], "kind": "item", "locations": ["/things/0/sub/0"], "message": "$params.k is missing", "name": "item 1 of sub", "value": {"a": 1}}], "inputs": [], "kind": "item", "locations": ["/things/0"], "message": "", "name": "item 1 of things", "value": {"sub": [{"a": 1}]}}], "inputs": [{"locations": [], "name": "repeated thing ids", "value": []}], "message": "item 1 of things: item 1 of sub: $params.k is missing", "passed": false, "requirement": "r", "subject": {"id": null, "type": "thing"}},
+          {"cause": "satisfied", "check": "c", "inputs": [{"locations": ["/things/0/sub/0/a"], "name": ".a", "value": 1}], "passed": true, "requirement": "r", "subject": {"id": null, "type": "thing"}}
+        ]
+      }
+    ]
   }
 ]
