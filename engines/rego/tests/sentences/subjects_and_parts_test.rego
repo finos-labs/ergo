@@ -394,3 +394,32 @@ test_a_key_that_starts_at_a_parents_part_reads_the_part_on_the_parent if {
 	ergo._p_path(["o", {"named_by": "artifact", "steps": ["k"]}], pc, "s") == ["o", {"named_by": "artifact", "steps": ["k"]}]
 	ergo._p_subject_key(["o", {"named_by": "artifact", "steps": ["pc"]}], pc) == ["o", {"named_by": "artifact", "steps": ["conf"], "part": [ergo._p_marker("pc", 1, "artifact", false)]}]
 }
+
+test_field_named_by_in_a_part_reads_the_subject_through_one_ref_step if {
+	ergo._p_path_read("field named by $params.h") == {"path": [{"ref": ["$$params", "h"]}], "text": "field named by $params.h"}
+	ergo._p_path_read("field named by $input.h") == {"path": [{"ref": ["$$input", "h"]}], "text": "field named by $input.h"}
+}
+
+test_field_named_by_in_a_part_with_any_other_first_name_in_its_key_is_an_unknown_alias if {
+	ergo._p_path_read("field named by h") == {"problems": ["unknown alias h"]}
+	ergo._p_path_read("field named by art.k") == {"problems": ["unknown alias art"]}
+}
+
+_field_from_read(from, subjects) := ergo._s_from_read("s", ergo._from_line(from), object.union(subjects, {"s": {"from": from}}), {"parts": {}, "descend": {}, "narrow": {}})
+
+test_field_named_by_on_a_from_line_reads_the_input_field_as_one_name if {
+	read := _field_from_read("field named by $params.f", {})
+	read.problems == []
+	read.fields.from == [{"ref": ["$$params", "f"]}]
+	read.every == false
+	ergo._s_from_names(ergo._from_line("field named by $params.f").path) == 1
+	every_read := _field_from_read("every field named by $input.f", {})
+	every_read.problems == []
+	every_read.fields.from == [{"ref": ["$$input", "f"]}]
+	every_read.every == true
+}
+
+test_field_named_by_on_a_from_line_with_any_other_first_name_in_its_key_is_an_unknown_alias if {
+	_field_from_read("field named by kind", {}).problems == ["unknown alias kind"]
+	_field_from_read("field named by art.k", {"art": {"from": "arts"}}).problems == ["unknown alias art"]
+}
