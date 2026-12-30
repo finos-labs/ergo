@@ -1211,6 +1211,15 @@ test_a_list_that_field_named_by_reads_on_a_for_line_of_two_items_is_named_as_wri
 	ergo._for_item_name(second, ["nope", 0]) == "item 1 of nope" with input as {"ergo/names": {"ergo/subject": {}}} with data.ergo_params as {"which": "nope"}
 }
 
+test_a_second_list_that_field_named_by_an_alias_key_reads_is_named_as_written_when_it_cant_be_walked if {
+	check := ergo._s_written_check({"for": "every xs as x, every field named by x.which as y", "assert": "y is 1"})
+	subj := {"xs": [{"which": "a"}], "a": 5}
+	row := ergo._for_row(check, subj) with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	[f] := row.failed[0].failed_items
+	f.path == "field named by x.which"
+	f.item == "field named by x.which"
+}
+
 _pc_key := {"named_by_field": "conf", "steps": ["k"], "root": true, "part": [ergo._p_marker("pc", 1, null, false)]}
 
 test_a_sort_key_read_through_a_part_that_isnt_text_is_said_once_before_the_items if {
