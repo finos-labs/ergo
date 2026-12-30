@@ -46,11 +46,18 @@ _name_step(seg) if {
 
 _name_step(seg) if _name_path_step(seg)
 
-_ns_field(seg) := {"named_by_field": seg.named_by, "steps": seg.steps} if _name_path_step(seg)
+_ns_field(seg) := {"named_by_field": seg.named_by, "steps": seg.steps, "part": seg.part} if _name_part_step(seg)
+
+else := {"named_by_field": seg.named_by, "steps": seg.steps} if _name_path_step(seg)
 
 else := {"named_by_field": seg.named_by}
 
-_ns_text(seg) := _worded_name(array.concat([seg.named_by], object.get(seg, "steps", [])))
+_ns_text(seg) := _worded_name(_ns_words(seg))
+
+_ns_words(seg) := array.concat([seg.named_by, m.alias], array.slice(seg.steps, m.n, count(seg.steps))) if {
+	_name_part_step(seg)
+	m := json.unmarshal(substring(seg.part[0], 1, -1))
+} else := array.concat([seg.named_by], object.get(seg, "steps", []))
 
 _name_path_step(seg) if {
 	is_object(seg)
@@ -59,7 +66,21 @@ _name_path_step(seg) if {
 	is_array(seg.steps)
 }
 
-_name_key_path(seg) := array.concat([concat("", ["$", seg.named_by])], seg.steps)
+_name_path_step(seg) if _name_part_step(seg)
+
+_name_part_step(seg) if {
+	is_object(seg)
+	object.keys(seg) == {"named_by", "steps", "part"}
+	is_string(seg.named_by)
+	is_array(seg.steps)
+	is_array(seg.part)
+	count(seg.part) == 1
+	is_string(seg.part[0])
+}
+
+_name_key_path(seg) := array.concat(seg.part, seg.steps) if _name_part_step(seg)
+
+else := array.concat([concat("", ["$", seg.named_by])], seg.steps)
 
 _field_step(seg) if {
 	is_object(seg)
@@ -181,7 +202,13 @@ _fk_stop_text(seg, at) := _fk_part_text(seg, at) if is_array(object.get(seg, "pa
 
 else := _worded_name(array.slice(_fk_names(seg), 0, (count(_fk_names(seg)) - count(_fk_names_read(seg))) + at))
 
-_fk_part_text(seg, at) := _worded_name(array.concat([m.alias], array.slice(_fk_names_read(seg), m.n, at))) if m := json.unmarshal(substring(seg.part[0], 1, -1))
+_fk_part_text(seg, at) := _worded_name(array.concat([m.alias], array.slice(_fk_names_read(seg), m.n, at))) if {
+	m := json.unmarshal(substring(seg.part[0], 1, -1))
+	m.of == null
+} else := _worded_name(array.concat([m.of, m.alias], array.slice(_fk_names_read(seg), m.n + 1, at))) if {
+	m := json.unmarshal(substring(seg.part[0], 1, -1))
+	at > 1
+} else := _worded_name([seg.named_by_field])
 
 _fk_takes(x, k) if {
 	is_object(x)
