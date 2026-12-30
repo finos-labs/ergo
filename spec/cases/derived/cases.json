@@ -49154,5 +49154,1167 @@
         ]
       }
     ]
+  },
+  {
+    "description": "is null after a count of, a sum of, a plus or an elapsed time",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "release": {
+          "from": "releases",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "release",
+          "checks": {
+            "count": "count of l is null",
+            "sum": "sum of l is null",
+            "plus": "n plus 1 is null",
+            "elapsed": "days elapsed from s to t is null"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as value, because the number was worked out, so it is there and isn't null",
+        "rules": [
+          "sentence.phrase.is",
+          "sentence.derived.compare",
+          "sentence.derived.count",
+          "sentence.derived.sum",
+          "sentence.derived.plus",
+          "sentence.derived.elapsed"
+        ],
+        "input": {
+          "releases": [
+            {
+              "id": "r1",
+              "l": [
+                1
+              ],
+              "n": 2,
+              "s": "2024-01-01T00:00:00Z",
+              "t": "2024-01-02T00:00:00Z"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/releases/0/l/0"
+                    ],
+                    "name": "count of l",
+                    "value": 1
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/count"
+                ],
+                "message": "count of l is 1",
+                "name": "count of l is null"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/l/0"
+                ],
+                "name": "count of l",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/releases/0/l/0"
+                ],
+                "name": "l[]",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "message": "count of l is 1",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "elapsed",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/releases/0/s",
+                      "/releases/0/t"
+                    ],
+                    "name": "days elapsed from s to t",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "/releases/0/s"
+                    ],
+                    "name": "s",
+                    "outcome": "usable",
+                    "value": "2024-01-01T00:00:00Z"
+                  },
+                  {
+                    "locations": [
+                      "/releases/0/t"
+                    ],
+                    "name": "t",
+                    "outcome": "usable",
+                    "value": "2024-01-02T00:00:00Z"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/elapsed"
+                ],
+                "message": "days elapsed from s to t is 1",
+                "name": "days elapsed from s to t is null"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/s",
+                  "/releases/0/t"
+                ],
+                "name": "days elapsed from s to t",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/releases/0/s"
+                ],
+                "name": "s",
+                "outcome": "usable",
+                "value": "2024-01-01T00:00:00Z"
+              },
+              {
+                "locations": [
+                  "/releases/0/t"
+                ],
+                "name": "t",
+                "outcome": "usable",
+                "value": "2024-01-02T00:00:00Z"
+              }
+            ],
+            "message": "days elapsed from s to t is 1",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "plus",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/releases/0/n"
+                    ],
+                    "name": "n plus 1",
+                    "value": 3
+                  },
+                  {
+                    "locations": [
+                      "/releases/0/n"
+                    ],
+                    "name": "n",
+                    "outcome": "usable",
+                    "value": 2
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/plus"
+                ],
+                "message": "n plus 1 is 3",
+                "name": "n plus 1 is null"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/n"
+                ],
+                "name": "n plus 1",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/releases/0/n"
+                ],
+                "name": "n",
+                "outcome": "usable",
+                "value": 2
+              }
+            ],
+            "message": "n plus 1 is 3",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "sum",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/releases/0/l/0"
+                    ],
+                    "name": "sum of l",
+                    "value": 1
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/sum"
+                ],
+                "message": "sum of l is 1",
+                "name": "sum of l is null"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/l/0"
+                ],
+                "name": "sum of l",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/releases/0/l/0"
+                ],
+                "name": "l[]",
+                "outcome": "usable",
+                "value": [
+                  1
+                ]
+              }
+            ],
+            "message": "sum of l is 1",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails with the cause of what it can't read, when the number can't be worked out",
+        "rules": [
+          "sentence.phrase.is",
+          "sentence.derived.fail",
+          "tally.fail"
+        ],
+        "input": {
+          "releases": [
+            {
+              "id": "r1",
+              "l": null,
+              "s": null,
+              "t": "2024-01-02T00:00:00Z"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/l"
+                        ],
+                        "name": "l",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "l is null",
+                    "name": "l"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of l",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/count"
+                ],
+                "message": "",
+                "name": "count of l is null"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of l",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "l",
+                "outcome": "null",
+                "value": []
+              }
+            ],
+            "message": "l is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "elapsed",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/releases/0/s",
+                      "/releases/0/t"
+                    ],
+                    "name": "days elapsed from s to t",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/releases/0/s"
+                    ],
+                    "name": "s",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/releases/0/t"
+                    ],
+                    "name": "t",
+                    "outcome": "usable",
+                    "value": "2024-01-02T00:00:00Z"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/elapsed"
+                ],
+                "message": "s is null",
+                "name": "days elapsed from s to t is null"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/s",
+                  "/releases/0/t"
+                ],
+                "name": "days elapsed from s to t",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/releases/0/s"
+                ],
+                "name": "s",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/releases/0/t"
+                ],
+                "name": "t",
+                "outcome": "usable",
+                "value": "2024-01-02T00:00:00Z"
+              }
+            ],
+            "message": "s is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "plus",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/releases/0"
+                    ],
+                    "name": "n plus 1",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/releases/0"
+                    ],
+                    "name": "n",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/plus"
+                ],
+                "message": "n is missing",
+                "name": "n plus 1 is null"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0"
+                ],
+                "name": "n plus 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/releases/0"
+                ],
+                "name": "n",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "n is missing",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "sum",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/l"
+                        ],
+                        "name": "l",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "l is null",
+                    "name": "l"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "sum of l",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/sum"
+                ],
+                "message": "",
+                "name": "sum of l is null"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "sum of l",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "l",
+                "outcome": "null",
+                "value": []
+              }
+            ],
+            "message": "l is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "is null after a count of, a sum of or an elapsed time in a whose",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "release": {
+          "from": "releases",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "s": {
+          "subject": "release",
+          "checks": {
+            "count": "count of xs whose count of l is null is 0",
+            "sum": "count of xs whose sum of l is null is 0",
+            "elapsed": "count of xs whose days elapsed from s to t is null is 0",
+            "every": "every xs whose count of l is null, if any, exists",
+            "for": {
+              "for": "every xs whose days elapsed from s to t is null, if any, as x",
+              "assert": "x.l exists"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "leaves the item out, because the number is there and isn't null, so the condition fails as value",
+        "rules": [
+          "sentence.phrase.is",
+          "sentence.derived.elapsed",
+          "sentence.whose.item",
+          "sentence.whose.undecided",
+          "tally.whose",
+          "sentence.every.if_any",
+          "problems.same_path"
+        ],
+        "input": {
+          "releases": [
+            {
+              "id": "r1",
+              "xs": [
+                {
+                  "l": [
+                    1
+                  ],
+                  "s": "2024-01-01T00:00:00Z",
+                  "t": "2024-01-02T00:00:00Z"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "count",
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/xs/0"
+                ],
+                "name": "count of xs whose count of l is null",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "/releases/0/xs/0"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "l": [
+                      1
+                    ],
+                    "s": "2024-01-01T00:00:00Z",
+                    "t": "2024-01-02T00:00:00Z"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "elapsed",
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/xs/0"
+                ],
+                "name": "count of xs whose days elapsed from s to t is null",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "/releases/0/xs/0"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "l": [
+                      1
+                    ],
+                    "s": "2024-01-01T00:00:00Z",
+                    "t": "2024-01-02T00:00:00Z"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "every",
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/xs/0"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "l": [
+                      1
+                    ],
+                    "s": "2024-01-01T00:00:00Z",
+                    "t": "2024-01-02T00:00:00Z"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "for",
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/xs/0"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "l": [
+                      1
+                    ],
+                    "s": "2024-01-01T00:00:00Z",
+                    "t": "2024-01-02T00:00:00Z"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "sum",
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/xs/0"
+                ],
+                "name": "count of xs whose sum of l is null",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "/releases/0/xs/0"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "l": [
+                      1
+                    ],
+                    "s": "2024-01-01T00:00:00Z",
+                    "t": "2024-01-02T00:00:00Z"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      },
+      {
+        "description": "can't decide the item when the number can't be worked out, and fails with its cause",
+        "rules": [
+          "sentence.phrase.is",
+          "sentence.whose.undecided",
+          "tally.whose",
+          "sentence.derived.fail"
+        ],
+        "input": {
+          "releases": [
+            {
+              "id": "r1",
+              "xs": [
+                {
+                  "l": null,
+                  "s": null,
+                  "t": "2024-01-02T00:00:00Z"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/xs/0/l"
+                        ],
+                        "name": "xs[0].l",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/releases/0/xs/0"
+                    ],
+                    "message": "l is null",
+                    "name": "item 1 of xs",
+                    "value": {
+                      "l": null,
+                      "s": null,
+                      "t": "2024-01-02T00:00:00Z"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/releases/0/xs/0"
+                    ],
+                    "name": "count of xs whose count of l is null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/count"
+                ],
+                "message": "",
+                "name": "count of xs whose count of l is null is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/xs/0"
+                ],
+                "name": "count of xs whose count of l is null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/releases/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "l": null,
+                    "s": null,
+                    "t": "2024-01-02T00:00:00Z"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of xs: l is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "elapsed",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/xs/0/s"
+                        ],
+                        "name": "xs[0].s",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/releases/0/xs/0"
+                    ],
+                    "message": "s is null",
+                    "name": "item 1 of xs",
+                    "value": {
+                      "l": null,
+                      "s": null,
+                      "t": "2024-01-02T00:00:00Z"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/releases/0/xs/0"
+                    ],
+                    "name": "count of xs whose days elapsed from s to t is null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/elapsed"
+                ],
+                "message": "",
+                "name": "count of xs whose days elapsed from s to t is null is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/xs/0"
+                ],
+                "name": "count of xs whose days elapsed from s to t is null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/releases/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "l": null,
+                    "s": null,
+                    "t": "2024-01-02T00:00:00Z"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of xs: s is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "every",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/xs/0/l"
+                        ],
+                        "name": "xs[0].l",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/releases/0/xs/0"
+                    ],
+                    "message": "l is null",
+                    "name": "item 1 of xs",
+                    "value": {
+                      "l": null,
+                      "s": null,
+                      "t": "2024-01-02T00:00:00Z"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/every"
+                ],
+                "message": "",
+                "name": "every xs whose count of l is null, if any, exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "l": null,
+                    "s": null,
+                    "t": "2024-01-02T00:00:00Z"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of xs: l is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "for",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/releases/0/xs/0"
+                    ],
+                    "name": "xs[0].s",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "item",
+                "locations": [
+                  "/releases/0/xs/0"
+                ],
+                "message": "s is null",
+                "name": "item 1 of xs",
+                "value": {
+                  "l": null,
+                  "s": null,
+                  "t": "2024-01-02T00:00:00Z"
+                }
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "l": null,
+                    "s": null,
+                    "t": "2024-01-02T00:00:00Z"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of xs: s is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "sum",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/releases/0/xs/0/l"
+                        ],
+                        "name": "xs[0].l",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/releases/0/xs/0"
+                    ],
+                    "message": "l is null",
+                    "name": "item 1 of xs",
+                    "value": {
+                      "l": null,
+                      "s": null,
+                      "t": "2024-01-02T00:00:00Z"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/releases/0/xs/0"
+                    ],
+                    "name": "count of xs whose sum of l is null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/s/checks/sum"
+                ],
+                "message": "",
+                "name": "count of xs whose sum of l is null is 0"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/releases/0/xs/0"
+                ],
+                "name": "count of xs whose sum of l is null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/releases/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "l": null,
+                    "s": null,
+                    "t": "2024-01-02T00:00:00Z"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of xs: l is null",
+            "passed": false,
+            "requirement": "s",
+            "subject": {
+              "id": "r1",
+              "type": "release"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
