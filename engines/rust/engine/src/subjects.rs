@@ -1317,6 +1317,7 @@ fn walk_from<'a>(env: &Env<'a>, path: &Path, anc: &[Anc<'a>], base: Located<'a>)
             if_any: true,
             empty_adds_nothing: false,
             positioned: false,
+            lookup_resolved: true,
         },
     );
     if let Some(outcome) = walked.unreadable {

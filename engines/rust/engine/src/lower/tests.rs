@@ -390,6 +390,35 @@ fn a_part_path_keeps_its_first_key_and_rejects_params_input_and_that() {
 }
 
 #[test]
+fn field_named_by_in_a_part_reads_the_subject_through_one_ref_step() {
+    for (text, start) in [
+        ("field named by $params.h", Start::Params),
+        ("field named by $input.h", Start::Input),
+    ] {
+        assert_eq!(
+            part_steps(&path(text)).unwrap(),
+            [Step::Ref(Box::new(path::Path {
+                start,
+                steps: vec![key("h")],
+            }))],
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn field_named_by_in_a_part_with_any_other_first_name_in_its_key_is_an_unknown_alias() {
+    assert_eq!(
+        part_steps(&path("field named by h")).unwrap_err(),
+        ["unknown alias h"]
+    );
+    assert_eq!(
+        part_steps(&path("field named by art.k")).unwrap_err(),
+        ["unknown alias art"]
+    );
+}
+
+#[test]
 fn values_keep_their_type_and_numbers_as_they_were_written() {
     let scope = Scope::new();
     assert_eq!(

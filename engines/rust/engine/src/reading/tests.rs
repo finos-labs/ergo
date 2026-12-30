@@ -649,6 +649,74 @@ fn identified_by_on_a_child_listed_by_named_by_each_of_is_written_wrong() {
 }
 
 #[test]
+fn field_named_by_on_a_from_line_reads_the_input_field_as_one_name_from_where_the_line_starts() {
+    for (from, start, every) in [
+        ("field named by $params.f", Start::Params, false),
+        ("every field named by $input.f", Start::Input, true),
+    ] {
+        let (_, r) = reading(json!({"s": {"from": from, "identified_by": "id"}}));
+        let lowered = r.lowered("s").unwrap();
+        let Source::Root {
+            path,
+            names,
+            every: read_every,
+            ..
+        } = &lowered.source
+        else {
+            panic!("{from} is not read from the input");
+        };
+        assert_eq!(
+            path,
+            &path::Path {
+                start: Start::Subject,
+                steps: vec![Step::Ref(Box::new(path::Path {
+                    start,
+                    steps: vec![Step::Key("f".into())],
+                }))],
+            },
+            "{from}"
+        );
+        assert_eq!((*names, *read_every), (1, every), "{from}");
+    }
+}
+
+#[test]
+fn field_named_by_on_a_from_line_is_its_from_text_as_written() {
+    for from in [
+        "field named by $params.f",
+        "every field named by $input.f",
+        "every distinct field named by $params.f",
+    ] {
+        let (_, r) = reading(json!({"s": {"from": from, "identified_by": "id"}}));
+        assert_eq!(r.lowered("s").unwrap().from_text, from);
+    }
+    let (_, r) =
+        reading(json!({"s": {"from": "first of field named by $params.f", "identified_by": "id"}}));
+    assert_eq!(
+        r.lowered("s").unwrap().from_text,
+        "item 1 of field named by $params.f"
+    );
+}
+
+#[test]
+fn field_named_by_on_a_from_line_with_any_other_first_name_in_its_key_is_an_unknown_alias() {
+    for (from, alias) in [
+        ("field named by kind", "kind"),
+        ("field named by art.k", "art"),
+    ] {
+        let (_, r) = reading(json!({
+            "art": {"from": "arts", "identified_by": "id"},
+            "s": {"from": from, "identified_by": "id"}
+        }));
+        assert_eq!(
+            texts(&r, "s", "subjects.s.from"),
+            [format!("unknown alias {alias}")],
+            "{from}"
+        );
+    }
+}
+
+#[test]
 fn its_position_on_a_from_line_that_can_never_read_a_list_is_written_wrong() {
     for from in [
         "builds.tests",

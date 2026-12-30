@@ -235,11 +235,26 @@ pub fn part_steps(path: &s::Path) -> Result<Vec<Step>, Vec<String>> {
             ]);
         }
         s::Start::Unknown(name) => return Err(vec![format!("{UNKNOWN_NAME}{name}")]),
-        s::Start::FieldNamedBy(_) => return Err(vec![s::FIELD_NAMED_BY_NOT_YET.to_string()]),
+        s::Start::FieldNamedBy(_) => return from_line_steps(path, &[]),
     };
     let mut steps = vec![first];
     steps.extend(keyed_steps(path, &[])?);
     Ok(steps)
+}
+
+pub fn from_line_steps(path: &s::Path, ancestors: &[String]) -> Result<Vec<Step>, Vec<String>> {
+    match &path.start {
+        s::Start::FieldNamedBy(key) => keyed_steps(
+            &s::Path {
+                position: path.position.clone(),
+                start: s::Start::Input,
+                steps: vec![s::Step::NamedBy(key.clone())],
+                places: s::PathPlaces::default(),
+            },
+            &[],
+        ),
+        _ => keyed_steps(path, ancestors),
+    }
 }
 
 impl Scope {

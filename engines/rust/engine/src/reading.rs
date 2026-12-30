@@ -629,7 +629,7 @@ impl Raws<'_, '_> {
             problems.push(EACH_START_PROBLEM.to_string());
         }
         let ancestors = self.ancestors_of(name);
-        match lower::keyed_steps(&line.path, &ancestors) {
+        match lower::from_line_steps(&line.path, &ancestors) {
             Ok(steps) => {
                 let counted =
                     steps.len() + usize::from(matches!(line.path.start, s::Start::Field { .. }));
@@ -815,7 +815,10 @@ fn read_id(text: &str) -> Option<(Id, String)> {
         return Some(form);
     }
     let line = s::parse_from(text).ok()?;
-    if !is_plain_path(&line) || !s::from_problems(&line).is_empty() {
+    if !is_plain_path(&line)
+        || !s::from_problems(&line).is_empty()
+        || matches!(line.path.start, s::Start::FieldNamedBy(_))
+    {
         return None;
     }
     let steps = lower::part_steps(&line.path).ok()?;
@@ -851,10 +854,7 @@ fn source_of(
         }
         _ => Vec::new(),
     };
-    if matches!(line.path.start, s::Start::FieldNamedBy(_)) {
-        return Err(vec![s::FIELD_NAMED_BY_NOT_YET.to_string()]);
-    }
-    let mut steps = lower::keyed_steps(&line.path, &ancestors)?;
+    let mut steps = lower::from_line_steps(&line.path, &ancestors)?;
     match relation {
         Relation::Child(parent) => {
             let sentence_path = s::Path {
@@ -916,7 +916,11 @@ fn source_of(
             };
             Ok(Source::Root {
                 path: path::Path {
-                    start: Start::Input,
+                    start: if matches!(line.path.start, s::Start::FieldNamedBy(_)) {
+                        Start::Subject
+                    } else {
+                        Start::Input
+                    },
                     steps,
                 },
                 every: line.every,
@@ -970,7 +974,10 @@ fn source_text(source: &Source) -> String {
             let from_input = matches!(path.steps.first(), Some(Step::Index(_) | Step::Ref(_)));
             let text = if from_input {
                 name::name(&path::Path {
-                    start: Start::Input,
+                    start: match path.start {
+                        Start::Subject => Start::Subject,
+                        _ => Start::Input,
+                    },
                     steps: path.steps.clone(),
                 })
             } else {

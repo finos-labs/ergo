@@ -86,6 +86,7 @@ pub struct Options {
     pub if_any: bool,
     pub empty_adds_nothing: bool,
     pub positioned: bool,
+    pub lookup_resolved: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -656,7 +657,7 @@ pub(super) fn walk_kept<'a>(
         start: path.start.clone(),
         keeps_dot: path.start == Start::Own,
     };
-    let lookup = name::field_lookup_name(path);
+    let lookup = name::field_lookup_name(path).filter(|_| !options.lookup_resolved);
     let mut failures: Vec<Failure> = raws
         .into_iter()
         .map(|raw| {
@@ -1876,6 +1877,7 @@ fn along<'a>(walk: &Walk, listed: &Walked<'a>, ctx: &Ctx<'a>) -> Option<Walked<'
             if_any: walk.if_any,
             empty_adds_nothing: false,
             positioned: false,
+            lookup_resolved: false,
         },
         Some((level, &kept)),
     );
@@ -2071,6 +2073,7 @@ fn read_row(walk: &Walk, ctx: &Ctx) -> Run {
         if_any: walk.if_any,
         empty_adds_nothing: false,
         positioned: false,
+        lookup_resolved: false,
     };
     let walked = self::walk(&walk.path, &outer, options);
     let walked = match walk.field.as_ref().filter(|field| keyed(field)) {
@@ -2423,6 +2426,7 @@ pub fn walks_nothing(walk: &Walk, ctx: &Ctx) -> bool {
             if_any: walk.if_any,
             empty_adds_nothing: false,
             positioned: false,
+            lookup_resolved: false,
         },
     );
     walked.unreadable.is_none() && walked.failures.is_empty() && walked.items.is_empty()
