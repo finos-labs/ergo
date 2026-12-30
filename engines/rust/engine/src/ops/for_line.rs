@@ -2331,9 +2331,15 @@ impl For {
     }
 
     fn field_alias_inputs(&self, bound: &[&str], ctx: &Ctx) -> Vec<(bool, Input)> {
-        self.sentence_path_inputs(ctx, &|path| {
+        let mut reads: Vec<(bool, Input)> = Vec::new();
+        for read in self.sentence_path_inputs(ctx, &|path| {
             field_alias_key(path).is_some_and(|alias| bound.contains(&alias))
-        })
+        }) {
+            if !reads.contains(&read) {
+                reads.push(read);
+            }
+        }
+        reads
     }
 
     fn sentence_path_inputs(&self, ctx: &Ctx, keep: &dyn Fn(&Path) -> bool) -> Vec<(bool, Input)> {
