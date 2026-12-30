@@ -693,7 +693,7 @@ _s_subject_field_lookup(parsed, ["assertions", i, "terms", 0, d]) if {
 	not "field_of" in object.keys(parsed.assertions[i].terms[0])
 }
 
-_s_subject_field_lookup(_, ["items", _, q]) if q in {"every", "some", "pick"}
+_s_subject_field_lookup(_, ["items", _, q]) if q in {"every", "some", "pick", "sorted_by"}
 
 _s_subject_field_lookup(parsed, at) if _s_whose_either_side(parsed, at)
 
