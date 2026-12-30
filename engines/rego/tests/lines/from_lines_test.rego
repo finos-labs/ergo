@@ -281,6 +281,11 @@ test_a_count_or_a_sum_of_a_path_that_reads_a_part_only_in_its_key_is_not_tagged_
 	not ergo._keyed_entry("count of pc.m", {"m named by pc.k"})
 }
 
+test_the_list_entry_of_a_count_of_a_path_that_reads_a_part_only_in_its_key_is_not_tagged_with_the_part if {
+	ergo._keyed_entry("m named by pc.k[]", {"m named by pc.k"})
+	not ergo._keyed_entry("pc.m[]", {"m named by pc.k"})
+}
+
 parent_key_from(req) := ["tests", {"named_by": "pr", "steps": ["a", "b"]}] if is_object(req)
 
 test_a_from_lines_key_from_a_parents_name_reads_the_parent if {
