@@ -570,7 +570,17 @@ _for_outer_of(check, subj, names) := {"cause": w.unread, "inputs": _for_inputs(c
 	fails := array.concat(array.concat([object.union(f, {"lines": []}) | some f in w.fails], [object.union(f, {"lines": []}) | some f in _walk_stop(w)]), [j.failure | some j in judged; j.failure != null])
 	cause := _for_verdict(item, w, judged, fails)
 	failed := _for_failed(check, cause, _for_shared(check, fails, pre, names))
-	inputs := _for_with_later(_merged_inputs(array.concat(_for_inputs(check, subj, names, item, w), _for_alias_field_inputs(check, subj, names))), _for_later_input(check, judged))
+	inputs := _for_with_later(_for_outer_inputs(check, subj, names, item, w), _for_later_input(check, judged))
+}
+
+_for_outer_inputs(check, subj, names, item, w) := _merged_inputs(array.concat(_for_inputs(check, subj, names, item, w), _for_alias_field_inputs(check, subj, names))) if _for_writes_field_named_by(check)
+
+else := _for_inputs(check, subj, names, item, w)
+
+_for_writes_field_named_by(check) if {
+	some a in check.assertions
+	is_string(a)
+	contains(a, "field named by")
 }
 
 _for_with_later(ins, []) := ins
@@ -1024,7 +1034,6 @@ _for_alias_field_paths(check) := ({[p, false] |
 
 _for_alias_field_path(check, p) if {
 	is_array(p)
-	count(p) > 0
 	_name_step(p[0])
 	p[0].named_by in _for_aliases(check)
 }
@@ -1044,17 +1053,16 @@ _for_alias_field_read(subj, p, true) := [_walk_name(p, w.walked), [_walk_value(e
 _for_alias_field_merged(n, reads) := {"name": n, "value": null, "locations": [l | some r in failed; some l in r[2]], "ergo/outcome": _worst_of({r[3] | some r in failed})} if {
 	failed := [r.read | some r in reads; count(r.read) == 4]
 	failed != []
-} else := {"name": n, "value": [v | some r in reads; some v in _for_alias_field_values(r.list, r.read[1])], "locations": [l | some r in reads; some l in r.read[2]]}
+} else := {"name": n, "value": [v | some r in reads; some v in _for_alias_field_values(r)], "locations": [l | some r in reads; some l in r.read[2]]}
 
-_for_alias_field_values(list, v) := v if {
-	list
-	is_array(v)
-} else := [v]
+_for_alias_field_values(r) := r.read[1] if r.list
+
+else := [r.read[1]]
 
 _for_alias_field_bindings(check, subj, names) := array.concat(outer, [b |
 	count(check.items) == 2
 	some o in outer
-	some b in _for_alias_field_level(check.items[1], subj, o.names, {check.items[1].as}, null)
+	some b in _for_alias_field_level(check.items[1], subj, o.names, {check.items[1].as}, {})
 ]) if {
 	outer := _for_alias_field_level(check.items[0], subj, names, {check.items[0].as} | {check.later.as | "later" in object.keys(check); count(check.items) == 1}, check)
 }
@@ -1068,16 +1076,9 @@ _for_alias_field_level(item, subj, names, aliases, check) := [{"names": bound, "
 	bound := _for_alias_field_bound(check, subj, _bound(names, item.as, e.v, _walk_at(w, e)), wh)
 ]
 
-_for_alias_field_bound(null, _, bound, _) := bound
+_for_alias_field_bound(check, subj, bound, wh) := bound if not "later" in object.keys(check)
 
-_for_alias_field_bound(check, _, bound, _) := bound if {
-	check != null
-	not "later" in object.keys(check)
-}
-
-_for_alias_field_bound(check, subj, bound, wh) := _for_later_bound(check, bound, then) if {
-	check != null
-	"later" in object.keys(check)
+else := _for_later_bound(check, bound, then) if {
 	then := _for_later_read(check, subj, bound, wh)
 	then.cause == "satisfied"
 }
