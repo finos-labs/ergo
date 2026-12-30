@@ -3450,6 +3450,55 @@ fn mark_unfit(inputs: &mut [Value], unfit: &[(String, Value)]) {
     }
 }
 
+fn lift_alias_field_outcomes(inputs: &mut [Value], failures: &[Value], names: &[String]) {
+    let mut read: Vec<(String, Cause)> = Vec::new();
+    entry_outcomes(failures, names, &mut read);
+    for input in inputs {
+        let Some(name) = input.get("name").and_then(Value::as_str) else {
+            continue;
+        };
+        if input.get("outcome").and_then(Value::as_str) != Some("usable") {
+            continue;
+        }
+        let worst = Cause::worst(
+            read.iter()
+                .filter(|(n, _)| n == name)
+                .map(|(_, cause)| *cause),
+        );
+        if let Some(cause) = worst {
+            input["outcome"] = json!(cause.name());
+        }
+    }
+}
+
+fn entry_outcomes(entries: &[Value], names: &[String], read: &mut Vec<(String, Cause)>) {
+    for entry in entries {
+        for input in entry
+            .get("inputs")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+        {
+            let name = input
+                .get("name")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            let cause = input
+                .get("outcome")
+                .and_then(Value::as_str)
+                .and_then(Cause::from_name);
+            if let Some(cause) = cause
+                && names.iter().any(|n| n == name)
+            {
+                read.push((name.to_string(), cause));
+            }
+        }
+        if let Some(Value::Array(kids)) = entry.get("failures") {
+            entry_outcomes(kids, names, read);
+        }
+    }
+}
+
 fn mark_unfit_entries(entries: &mut [Value], unfit: &[(String, Value)]) {
     for entry in entries {
         if let Some(Value::Array(inputs)) = entry.get_mut("inputs") {
@@ -3694,6 +3743,14 @@ fn with_failures(
         }
     };
     row.failures = failures.map(|f| parts::to_json(&f));
+    if let (Some(Check::For(line)), Some(Value::Array(entries))) =
+        (ran.checks.first(), &row.failures)
+    {
+        let names = line.field_alias_names();
+        if !names.is_empty() {
+            lift_alias_field_outcomes(&mut row.inputs, entries, &names);
+        }
+    }
     let unfit = unfit_names(&all, ctx);
     if !unfit.is_empty() {
         mark_unfit(&mut row.inputs, &unfit);
