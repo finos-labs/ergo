@@ -66,3 +66,13 @@ test_its_value_is_the_subject_only_when_it_is_text_a_number_or_true_or_false if 
 		_form_id(["ds"], "value", {"subject": subj, "at": "/ds/0", "i": 0}) == null
 	}
 }
+
+test_a_position_in_an_id_adds_no_item_level_under_the_subject_it_belongs_to if {
+	id := [{"ref": ["$$params", "k"]}, 0]
+	every subject in [{"a": 1}, 5] {
+		entry := {"subject": subject, "at": "/things/0", "c": ["things", 0]}
+		place := ergo._id_fault_place(entry, {"subject": "d"}, {"things": [subject]}) with data.ergo_resolved as _resolved_with_id(id)
+			with data.ergo_params as {}
+		[i | some i, _ in place.c; ergo._ms_walked(place.c, ["things"], i)] == [1]
+	}
+}
