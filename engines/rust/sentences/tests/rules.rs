@@ -1931,10 +1931,6 @@ fn field_named_by_reads_on_the_left_of_the_whose_of_a_from_line() {
     ] {
         assert_eq!(from_problems(&from(line)), none(), "{line}");
     }
-    assert_eq!(
-        from_problems(&from("xs whose every ys is field named by k")),
-        one(FIELD_NAMED_BY_NOT_YET)
-    );
 }
 
 #[test]
@@ -1972,7 +1968,6 @@ fn field_named_by_stays_written_wrong_on_the_right_of_a_whose_when_added_or_join
         "count of xs whose v is field named by k plus 1 is 0",
         "every xs whose v is field named by k followed by \"a\" exists",
         "x plus count of xs whose v is field named by k is 2",
-        "count of xs is field named by k",
     ] {
         assert_eq!(problems(line), one(FIELD_NAMED_BY_NOT_YET), "{line}");
     }
@@ -2016,8 +2011,56 @@ fn field_named_by_stays_written_wrong_where_it_is_picked_added_joined_or_timed()
         "x is y plus field named by $params.f",
         "x is field named by $params.f followed by \"a\"",
         "hours elapsed from field named by $params.f to y is 1",
-        "count of xs is field named by k",
+    ] {
+        assert_eq!(problems(line), one(FIELD_NAMED_BY_NOT_YET), "{line}");
+    }
+}
+
+#[test]
+fn field_named_by_reads_on_the_right_of_an_every_a_some_a_count_of_or_a_sum_of_on_the_subject() {
+    for line in [
         "every xs is field named by k",
+        "every nums, if any, is field named by $params.k",
+        "every nums is not field named by $input.k",
+        "some nums is at least field named by k",
+        "some nums is in field named by $params.k",
+        "every names is field named by k ignoring case",
+        "count of xs is field named by k",
+        "count of nums is at most field named by $input.k",
+        "count of distinct nums is field named by k",
+        "sum of nums is field named by kk.k",
+        "every n of xs is field named by $params.k",
+        "count of n of xs is field named by $params.k",
+        "every xs whose v is 1 is field named by k",
+        "count of xs whose v is 1 is field named by k",
+        "x is 2 and every nums is field named by k",
+    ] {
+        assert_eq!(problems(line), none(), "{line}");
+    }
+    assert_eq!(
+        problems_with("every nums is field named by x.which", &["x"]),
+        none()
+    );
+}
+
+#[test]
+fn field_named_by_reads_on_the_right_of_the_every_or_some_in_the_whose_of_a_from_line() {
+    for line in [
+        "xs whose every ys is field named by k",
+        "xs whose some ys is in field named by $params.l",
+        "xs whose v is 1 and whose every ys is field named by $input.k",
+    ] {
+        assert_eq!(from_problems(&from(line)), none(), "{line}");
+    }
+}
+
+#[test]
+fn field_named_by_stays_written_wrong_on_the_right_after_a_field_of_a_list_whose_or_a_plus() {
+    for line in [
+        "every n of xs whose v is 1 is field named by k",
+        "count of n of xs whose v is 1 is field named by k",
+        "every nums is field named by k plus 1",
+        "count of nums plus 1 is field named by k",
     ] {
         assert_eq!(problems(line), one(FIELD_NAMED_BY_NOT_YET), "{line}");
     }
