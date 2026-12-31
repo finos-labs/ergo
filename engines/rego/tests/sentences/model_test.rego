@@ -72,6 +72,24 @@ test_a_name_as_the_named_by_key_of_a_count_on_the_left_of_a_count_whose_reads_th
 	named.right == {"literal": 1}
 }
 
+test_a_name_as_the_named_by_key_of_each_operand_of_a_plus_in_a_count_whose_reads_that_name if {
+	key := {"named_by_field": "x", "steps": ["which"]}
+	read := {"named_by": "x", "steps": ["which"]}
+	c := {"cmp": "eq", "left": ["n"], "op": "compare", "right": {"add": [
+		["m", key],
+		{"count_of": ["w", key], "text": "count of w named by x.which", "whose": []},
+		{"elapsed_from": ["tw", key], "elapsed_to": ["t"], "unit": "hours"},
+		{"literal": 1},
+	]}}
+	named := ergo._s_named_cond(c, {"x"})
+	named.right.add == [
+		["m", read],
+		{"count_of": ["w", read], "text": "count of w named by x.which", "whose": []},
+		{"elapsed_from": ["tw", read], "elapsed_to": ["t"], "unit": "hours"},
+		{"literal": 1},
+	]
+}
+
 test_the_date_and_time_phrases_read_into_has_date_time_and_lacks_date_time_with_their_kind if {
 	every pair in [
 		[{"op": "is a", "type": "date"}, {"op": "has_date_time", "path": ["x"], "kind": "date"}],
