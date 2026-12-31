@@ -1285,6 +1285,18 @@ test_the_row_lists_a_field_named_by_an_alias_key_that_no_item_reads_with_no_valu
 	ergo._for_alias_field_inputs(check, subj, names) == [{"name": "field named by y.k", "value": [], "locations": []}] with input as {"ergo/names": names}
 }
 
+test_the_row_lists_a_field_named_by_an_alias_key_on_the_right_of_an_every_or_a_some_as_a_whole_with_each_items_read if {
+	subj := {"xs": [{"k": "a"}, {"k": "b"}], "a": 1, "b": 2, "zs": [1]}
+	names := {"ergo/subject": subj, "$at": {"names": {}}}
+	every assert in ["every zs is field named by x.k", "some zs is at most field named by x.k", "every n of zs is field named by x.k"] {
+		written := ergo._s_written_check({"for": "every xs as x", "assert": assert})
+		walk := written.checks[0]
+		right := array.concat([ergo._root_marker], walk.check.right)
+		check := object.union(written, {"checks": [object.union(walk, {"check": object.union(walk.check, {"right": right})})]})
+		ergo._for_alias_field_inputs(check, subj, names) == [{"name": "field named by x.k", "value": [1, 2], "locations": ["~~/a", "~~/b"]}] with input as {"ergo/names": names}
+	}
+}
+
 test_the_row_lists_no_field_named_by_an_alias_key_for_a_sentence_without_one if {
 	_alias_field_inputs("x.k is 1", {"xs": [{"k": "a"}], "a": 1}) == []
 }
