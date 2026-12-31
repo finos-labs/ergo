@@ -3863,7 +3863,7 @@ Known gaps: [OPEN.md](OPEN.md#where-ergorego-and-the-rust-engine-differ)
 
 **[subjects.keyed.list.refs]** When the path of the list after `named by each of` fails as [subjects.keyed.list](#requirements) says, at a list, text, a number or true or false on the way, the `$refs` of `$min_subjects` and `$unique_ids` MUST list the path as written, with the value `null`.
 
-**[subjects.keyed.list.start]** A path of the list after `named by each of` that starts anywhere but `$params` or `$input` ([subjects.keyed.list](#requirements)), at a field written bare or with a dot, at a parent's field or at the parent itself, MUST be written wrong, so a parent's field, or the parent itself, can't list the keys of its children.
+**[subjects.keyed.list.start]** A path of the list after `named by each of` that starts anywhere but `$params`, `$input` or `field named by` ([subjects.keyed.list](#requirements)), at a field written bare or with a dot, at a parent's field or at the parent itself, MUST be written wrong, so a parent's field, or the parent itself, can't list the keys of its children. `field named by <key>` there MUST read the input's field the key names, in a child too, as `$input named by <key>` does.
 
 **[subjects.keyed.list.well_formed]** For such a path ([subjects.keyed.list.start](#requirements)), `$well_formed` MUST list `"named by each of" takes a list from $params or $input, so it can't start at a field or a subject` under `subjects.<name>.from`, and nothing is read from that path, so the requirement MUST get no other row.
 
