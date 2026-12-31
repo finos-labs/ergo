@@ -230,3 +230,9 @@ test_the_refs_of_a_list_of_named_by_each_of_read_with_field_named_by_name_it_as_
 	twin_refs := ergo._ahead_refs(twin)["$refs"] with data.ergo_params as {"kk": "l"} with data.ergo_document as {"l": ["a"]}
 	[r.name | some r in twin_refs] == ["$input", "$input named by $params.kk", "$params.kk"]
 }
+
+test_the_refs_of_a_list_of_named_by_each_of_read_with_field_named_by_are_the_same_compiled_or_not if {
+	step := {"each_as": "subject", "field_named_by": true, "keys": {"ref": ["$$input", {"ref": ["$$params", "kk"]}]}}
+	refs := ergo._with_refs({"description": ""}, {"from": ["m", step]})["$refs"] with data.ergo_params as {"kk": "l"} with data.ergo_document as {"l": ["a"]}
+	[r.name | some r in refs] == ["$params.kk", "field named by $params.kk"]
+}

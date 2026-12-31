@@ -187,7 +187,7 @@ _check_def(check, here) := _with_refs({"description": _reported_description(chec
 
 _check_def(check, here) := _with_refs(object.union(object.remove(_described(check), _check_note_fields), {"description": _reported_description(check), "meta": _reported_meta(check)}), check) if not _s_read(check, here)
 
-_with_refs(def, checked) := _with_listed(def, checked, _listed_refs(checked))
+_with_refs(def, checked) := _with_listed(def, checked, _listed_refs(checked) - _field_list_starts(checked))
 
 _with_listed(def, checked, refs) := object.union(def, {"$refs_of": checked}) if {
 	data.ergo_reading == true
