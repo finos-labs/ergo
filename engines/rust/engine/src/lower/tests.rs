@@ -1209,16 +1209,26 @@ fn field_named_by_keeps_the_position_in_front_of_it() {
 }
 
 #[test]
-fn field_named_by_a_key_that_reads_a_for_alias_stays_written_wrong_for_now() {
+fn field_named_by_a_for_alias_key_reads_the_subject_through_the_alias_for_each_item() {
     let scope = Scope::new().with_for_alias("x");
-    for text in ["field named by x.which", "field named by x"] {
-        assert_eq!(
-            scope.path(&path(text)),
-            Err(vec![s::FIELD_NAMED_BY_NOT_YET.to_string()]),
-            "{text}"
-        );
-    }
-    assert!(scope.path(&path("field named by $params.which")).is_ok());
+    let p = lowered(&scope, "field named by x.which");
+    assert_eq!(p.start, Start::Subject);
+    assert_eq!(
+        p.steps,
+        [Step::Ref(Box::new(path::Path {
+            start: Start::Alias("x".to_string()),
+            steps: vec![key("which")],
+        }))]
+    );
+    let whole = lowered(&scope, "field named by x");
+    assert_eq!(whole.start, Start::Subject);
+    assert_eq!(
+        whole.steps,
+        [Step::Ref(Box::new(path::Path {
+            start: Start::Alias("x".to_string()),
+            steps: vec![],
+        }))]
+    );
 }
 
 #[test]

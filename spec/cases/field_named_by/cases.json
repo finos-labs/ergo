@@ -7708,7 +7708,7 @@
     ]
   },
   {
-    "description": "field named by is written wrong for now with a plus, in a field before of and with a key from a for alias, in a sentence and in a for item, but not after sorted by",
+    "description": "field named by is written wrong for now with a plus and in a field before of, but not after sorted by",
     "policy": {
       "ergo_spec": "{{spec}}",
       "subjects": {
@@ -7722,19 +7722,11 @@
           "subject": "pr",
           "checks": {
             "a": "field named by $params.f plus 1 is 2",
-            "b": {
-              "for": "every xs as x, field named by x.k as y",
-              "assert": "y is 1"
-            },
             "c": {
               "for": "first of xs sorted by field named by $params.f as y",
               "assert": "y.n is 1"
             },
-            "d": "count of field named by $params.f of xs is 1",
-            "e": {
-              "for": "every xs as x",
-              "assert": "field named by x.k is 1"
-            }
+            "d": "count of field named by $params.f of xs is 1"
           }
         }
       }
@@ -7774,7 +7766,7 @@
               {
                 "locations": [],
                 "name": "count(checks)",
-                "value": 5
+                "value": 3
               },
               {
                 "locations": [],
@@ -7790,27 +7782,13 @@
               },
               {
                 "locations": [],
-                "name": "checks.b",
-                "value": [
-                  "for: \"field named by\" isn't supported yet here"
-                ]
-              },
-              {
-                "locations": [],
                 "name": "checks.d",
-                "value": [
-                  "\"field named by\" isn't supported yet here"
-                ]
-              },
-              {
-                "locations": [],
-                "name": "checks.e",
                 "value": [
                   "\"field named by\" isn't supported yet here"
                 ]
               }
             ],
-            "message": "checks.a: \"field named by\" isn't supported yet here; checks.b: for: \"field named by\" isn't supported yet here; checks.d: \"field named by\" isn't supported yet here; checks.e: \"field named by\" isn't supported yet here",
+            "message": "checks.a: \"field named by\" isn't supported yet here; checks.d: \"field named by\" isn't supported yet here",
             "passed": false,
             "requirement": "r",
             "subject": {
@@ -9280,44 +9258,15 @@
     ]
   },
   {
-    "description": "field named by with a key from a for alias on one line of several stays written wrong for now, and the problem names its line",
+    "description": "field named by with a key from a for alias on one line of several reads for each item the subject's field the alias names",
     "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "prs", "identified_by": "id"}}, "requirements": {"r": {"subject": "pr", "checks": {"c": {"for": "every xs as x", "assert": ["y is 1", "field named by x.which is \"z\""]}}}}},
     "cases": [
       {
-        "description": "the requirement has only its $well_formed row, whose problem starts with line 2",
-        "rules": ["sentence.check", "sentence.path.field"],
-        "input": {"prs": [{"id": "p1", "y": 1, "xs": []}]},
+        "description": "passes and lists the field as a whole beside the other line's field",
+        "rules": ["sentence.check", "sentence.path.field", "walk.inputs.not_listed"],
+        "input": {"prs": [{"id": "p1", "y": 1, "a": "z", "xs": [{"which": "a"}]}]},
         "results": [
-          {
-            "cause": "value",
-            "check": "$well_formed",
-            "inputs": [
-              {
-                "locations": [],
-                "name": "count(checks)",
-                "value": 1
-              },
-              {
-                "locations": [],
-                "name": "require",
-                "value": "every"
-              },
-              {
-                "locations": [],
-                "name": "checks.c",
-                "value": [
-                  "line 2: \"field named by\" isn't supported yet here"
-                ]
-              }
-            ],
-            "message": "checks.c: line 2: \"field named by\" isn't supported yet here",
-            "passed": false,
-            "requirement": "r",
-            "subject": {
-              "id": null,
-              "type": "pr"
-            }
-          }
+          {"cause": "satisfied", "check": "c", "inputs": [{"locations": ["/prs/0/a"], "name": "field named by x.which", "value": ["z"]}, {"locations": ["/prs/0/xs/0"], "name": "xs[]", "value": [{"which": "a"}]}, {"locations": ["/prs/0/y"], "name": "y", "value": 1}], "passed": true, "requirement": "r", "subject": {"id": "p1", "type": "pr"}}
         ]
       }
     ]
@@ -25679,6 +25628,447 @@
         "results": [
           {"cause": "absent", "check": "$unique_ids", "failures": [{"cause": "absent", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": ["/things/0/sub/0"], "name": "item 1 of things[0].sub[0] named by $params.k", "outcome": "absent", "value": null}], "kind": "item", "locations": ["/things/0/sub/0"], "message": "$params.k is missing", "name": "item 1 of sub", "value": {"a": 1}}], "inputs": [], "kind": "item", "locations": ["/things/0"], "message": "", "name": "item 1 of things", "value": {"sub": [{"a": 1}]}}], "inputs": [{"locations": [], "name": "repeated thing ids", "value": []}], "message": "item 1 of things: item 1 of sub: $params.k is missing", "passed": false, "requirement": "r", "subject": {"id": null, "type": "thing"}},
           {"cause": "satisfied", "check": "c", "inputs": [{"locations": ["/things/0/sub/0/a"], "name": ".a", "value": 1}], "passed": true, "requirement": "r", "subject": {"id": null, "type": "thing"}}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a for alias in a sentence reads for each item the subject's field the alias names, and the row lists it as a whole with each value and location",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": {"for": "every xs as x", "assert": "field named by x.which is 1"}}}}},
+    "cases": [
+      {
+        "description": "passes and lists the field twice when two items hold the same key",
+        "rules": ["sentence.path.field", "for.named_by", "walk.inputs.not_listed", "location.each", "name.ref_step"],
+        "input": {"things": [{"id": "t", "a": 1, "xs": [{"which": "a"}, {"which": "a"}]}]},
+        "results": [
+          {"cause": "satisfied", "check": "c", "inputs": [{"locations": ["/things/0/a", "/things/0/a"], "name": "field named by x.which", "value": [1, 1]}, {"locations": ["/things/0/xs/0", "/things/0/xs/1"], "name": "xs[]", "value": [{"which": "a"}, {"which": "a"}]}], "passed": true, "requirement": "r", "subject": {"id": "t", "type": "t"}}
+        ]
+      },
+      {
+        "description": "fails for the item whose key names a field with another value",
+        "rules": ["sentence.path.field", "for.named_by", "walk.inputs.not_listed", "for.failed_items", "for.failure_inputs"],
+        "input": {"things": [{"id": "t", "a": 1, "b": 2, "xs": [{"which": "a"}, {"which": "b"}]}]},
+        "results": [
+          {"cause": "value", "check": "c", "inputs": [{"locations": ["/things/0/a", "/things/0/b"], "name": "field named by x.which", "outcome": "usable", "value": [1, 2]}, {"locations": ["/things/0/xs/0", "/things/0/xs/1"], "name": "xs[]", "outcome": "usable", "value": [{"which": "a"}, {"which": "b"}]}], "passed": false, "requirement": "r", "subject": {"id": "t", "type": "t"}, "message": "item 2 of xs: field named by x.which is 2", "failures": [{"cause": "value", "failures": [{"cause": "value", "failures": [], "inputs": [{"locations": ["/things/0/b"], "name": "field named by x.which", "outcome": "usable", "value": 2}], "kind": "item", "locations": ["/things/0/xs/1"], "message": "field named by x.which is 2", "name": "item 2 of xs", "value": {"which": "b"}}], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/c/assert"], "message": "", "name": "field named by x.which is 1"}]}
+        ]
+      },
+      {
+        "description": "fails each item for a field that's missing, a key that's null and a key that's a number, and takes the worst cause",
+        "rules": ["sentence.path.field", "for.named_by", "walk.inputs.not_listed", "path.ref_step", "location.read", "problems.all_said"],
+        "input": {"things": [{"id": "t", "a": 1, "xs": [{"which": "a"}, {"which": "zz"}, {"which": null}, {"which": 3}]}]},
+        "results": [
+          {"cause": "unusable", "check": "c", "inputs": [{"locations": ["/things/0", "/things/0", "/things/0"], "name": "field named by x.which", "outcome": "unusable", "value": null}, {"locations": ["/things/0/xs/0", "/things/0/xs/1", "/things/0/xs/2", "/things/0/xs/3"], "name": "xs[]", "outcome": "usable", "value": [{"which": "a"}, {"which": "zz"}, {"which": null}, {"which": 3}]}], "passed": false, "requirement": "r", "subject": {"id": "t", "type": "t"}, "message": "item 2 of xs: field named by x.which is missing; item 3 of xs: x.which is null; item 4 of xs: x.which is 3, which isn't text", "failures": [{"cause": "unusable", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": ["/things/0"], "name": "field named by x.which", "outcome": "absent", "value": null}], "kind": "item", "locations": ["/things/0/xs/1"], "message": "field named by x.which is missing", "name": "item 2 of xs", "value": {"which": "zz"}}, {"cause": "null", "failures": [], "inputs": [{"locations": ["/things/0"], "name": "field named by x.which", "outcome": "null", "value": null}], "kind": "item", "locations": ["/things/0/xs/2"], "message": "x.which is null", "name": "item 3 of xs", "value": {"which": null}}, {"cause": "unusable", "failures": [], "inputs": [{"locations": ["/things/0"], "name": "field named by x.which", "outcome": "unusable", "value": null}], "kind": "item", "locations": ["/things/0/xs/3"], "message": "x.which is 3, which isn't text", "name": "item 4 of xs", "value": {"which": 3}}], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/c/assert"], "message": "", "name": "field named by x.which is 1"}]}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a for alias before exists reads for each item the field the alias names",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": {"for": "every xs as x", "assert": "field named by x.which exists"}}}}},
+    "cases": [
+      {
+        "description": "passes when each item names a field that's there",
+        "rules": ["sentence.path.field", "for.named_by", "walk.inputs.not_listed", "present.filter"],
+        "input": {"things": [{"id": "t", "a": 1, "b": 0, "xs": [{"which": "a"}, {"which": "b"}]}]},
+        "results": [
+          {"cause": "satisfied", "check": "c", "inputs": [{"locations": ["/things/0/a", "/things/0/b"], "name": "field named by x.which", "value": [1, 0]}, {"locations": ["/things/0/xs/0", "/things/0/xs/1"], "name": "xs[]", "value": [{"which": "a"}, {"which": "b"}]}], "passed": true, "requirement": "r", "subject": {"id": "t", "type": "t"}}
+        ]
+      },
+      {
+        "description": "fails with value for the item that names a field the subject doesn't have",
+        "rules": ["sentence.path.field", "for.named_by", "walk.inputs.not_listed", "present.missing", "for.failure_inputs"],
+        "input": {"things": [{"id": "t", "a": 1, "xs": [{"which": "a"}, {"which": "zz"}]}]},
+        "results": [
+          {"cause": "value", "check": "c", "inputs": [{"locations": ["/things/0"], "name": "field named by x.which", "outcome": "absent", "value": null}, {"locations": ["/things/0/xs/0", "/things/0/xs/1"], "name": "xs[]", "outcome": "usable", "value": [{"which": "a"}, {"which": "zz"}]}], "passed": false, "requirement": "r", "subject": {"id": "t", "type": "t"}, "message": "item 2 of xs: field named by x.which is missing", "failures": [{"cause": "value", "failures": [{"cause": "value", "failures": [], "inputs": [{"locations": ["/things/0"], "name": "field named by x.which", "outcome": "absent", "value": null}], "kind": "item", "locations": ["/things/0/xs/1"], "message": "field named by x.which is missing", "name": "item 2 of xs", "value": {"which": "zz"}}], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/c/assert"], "message": "", "name": "field named by x.which exists"}]}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "count of field named by a for alias counts for each item the list the alias names, and the row lists every value of those lists",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": {"for": "some xs as x", "assert": "count of field named by x.which is 2"}}}}},
+    "cases": [
+      {
+        "description": "passes when one item names a list of two",
+        "rules": ["sentence.path.field", "for.named_by", "walk.inputs", "for.inputs"],
+        "input": {"things": [{"id": "t", "a": [7], "b": [8, 9], "xs": [{"which": "a"}, {"which": "b"}]}]},
+        "results": [
+          {"cause": "satisfied", "check": "c", "inputs": [{"locations": ["/things/0/a/0", "/things/0/b/0", "/things/0/b/1"], "name": "field named by x.which[]", "value": [7, 8, 9]}, {"locations": ["/things/0/xs/0", "/things/0/xs/1"], "name": "xs[]", "value": [{"which": "a"}, {"which": "b"}]}], "passed": true, "requirement": "r", "subject": {"id": "t", "type": "t"}}
+        ]
+      },
+      {
+        "description": "fails when no item names a list of two, with each item's count",
+        "rules": ["sentence.path.field", "for.named_by", "walk.inputs", "for.failure_inputs"],
+        "input": {"things": [{"id": "t", "a": [7], "b": [8], "xs": [{"which": "a"}, {"which": "b"}]}]},
+        "results": [
+          {"cause": "value", "check": "c", "inputs": [{"locations": ["/things/0/a/0", "/things/0/b/0"], "name": "field named by x.which[]", "outcome": "usable", "value": [7, 8]}, {"locations": ["/things/0/xs/0", "/things/0/xs/1"], "name": "xs[]", "outcome": "usable", "value": [{"which": "a"}, {"which": "b"}]}], "passed": false, "requirement": "r", "subject": {"id": "t", "type": "t"}, "message": "item 1 of xs: count of field named by x.which is 1; item 2 of xs: count of field named by x.which is 1", "failures": [{"cause": "value", "failures": [{"cause": "value", "failures": [], "inputs": [{"locations": ["/things/0/a/0"], "name": "count of field named by x.which", "value": 1}, {"locations": ["/things/0/a/0"], "name": "field named by x.which[]", "outcome": "usable", "value": [7]}], "kind": "item", "locations": ["/things/0/xs/0"], "message": "count of field named by x.which is 1", "name": "item 1 of xs", "value": {"which": "a"}}, {"cause": "value", "failures": [], "inputs": [{"locations": ["/things/0/b/0"], "name": "count of field named by x.which", "value": 1}, {"locations": ["/things/0/b/0"], "name": "field named by x.which[]", "outcome": "usable", "value": [8]}], "kind": "item", "locations": ["/things/0/xs/1"], "message": "count of field named by x.which is 1", "name": "item 2 of xs", "value": {"which": "b"}}], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/c/assert"], "message": "", "name": "count of field named by x.which is 2"}]}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "every field named by a for alias walks for each item the list the alias names, and names a failed item of that list by the field it is in",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": {"for": "every xs as x", "assert": "every field named by x.which is 1"}}}}},
+    "cases": [
+      {
+        "description": "passes and lists a list twice when two items name it",
+        "rules": ["sentence.path.field", "for.named_by", "walk.inputs", "location.each"],
+        "input": {"things": [{"id": "t", "a": [1], "xs": [{"which": "a"}, {"which": "a"}]}]},
+        "results": [
+          {"cause": "satisfied", "check": "c", "inputs": [{"locations": ["/things/0/a/0", "/things/0/a/0"], "name": "field named by x.which[]", "value": [1, 1]}, {"locations": ["/things/0/xs/0", "/things/0/xs/1"], "name": "xs[]", "value": [{"which": "a"}, {"which": "a"}]}], "passed": true, "requirement": "r", "subject": {"id": "t", "type": "t"}}
+        ]
+      },
+      {
+        "description": "fails for the item of the list that isn't the value",
+        "rules": ["sentence.path.field", "for.named_by", "walk.failed_items", "message.items"],
+        "input": {"things": [{"id": "t", "a": [1], "b": [1, 2], "xs": [{"which": "a"}, {"which": "b"}]}]},
+        "results": [
+          {"cause": "value", "check": "c", "inputs": [{"locations": ["/things/0/a/0", "/things/0/b/0", "/things/0/b/1"], "name": "field named by x.which[]", "outcome": "usable", "value": [1, 1, 2]}, {"locations": ["/things/0/xs/0", "/things/0/xs/1"], "name": "xs[]", "outcome": "usable", "value": [{"which": "a"}, {"which": "b"}]}], "passed": false, "requirement": "r", "subject": {"id": "t", "type": "t"}, "message": "item 2 of xs: item 2 of b is 2", "failures": [{"cause": "value", "failures": [{"cause": "value", "failures": [{"cause": "value", "failures": [], "inputs": [{"locations": ["/things/0/b/1"], "name": "b[1]", "outcome": "usable", "value": 2}], "kind": "item", "locations": ["/things/0/b/1"], "message": "item 2 of b is 2", "name": "item 2 of b", "value": 2}], "inputs": [], "kind": "item", "locations": ["/things/0/xs/1"], "message": "", "name": "item 2 of xs", "value": {"which": "b"}}], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/c/assert"], "message": "", "name": "every field named by x.which is 1"}]}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a for alias as a for item gives each item the subject's field the alias names, listed as one entry",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": {"for": "every xs as x, field named by x.which as y", "assert": "y is 1"}}}}},
+    "cases": [
+      {
+        "description": "passes and lists the field twice when two items hold the same key",
+        "rules": ["sentence.path.field", "for.named_by", "for.lookup.later", "for.inputs", "location.each"],
+        "input": {"things": [{"id": "t", "a": 1, "xs": [{"which": "a"}, {"which": "a"}]}]},
+        "results": [
+          {"cause": "satisfied", "check": "c", "inputs": [{"locations": ["/things/0/a", "/things/0/a"], "name": "field named by x.which", "value": [1, 1]}, {"locations": ["/things/0/xs/0", "/things/0/xs/1"], "name": "xs[]", "value": [{"which": "a"}, {"which": "a"}]}], "passed": true, "requirement": "r", "subject": {"id": "t", "type": "t"}}
+        ]
+      },
+      {
+        "description": "fails for the item whose key names a field with another value",
+        "rules": ["sentence.path.field", "for.named_by", "for.lookup.later", "for.inputs", "for.failed_items"],
+        "input": {"things": [{"id": "t", "a": 1, "b": 2, "xs": [{"which": "a"}, {"which": "b"}]}]},
+        "results": [
+          {"cause": "value", "check": "c", "inputs": [{"locations": ["/things/0/a", "/things/0/b"], "name": "field named by x.which", "outcome": "usable", "value": [1, 2]}, {"locations": ["/things/0/xs/0", "/things/0/xs/1"], "name": "xs[]", "outcome": "usable", "value": [{"which": "a"}, {"which": "b"}]}], "passed": false, "requirement": "r", "subject": {"id": "t", "type": "t"}, "message": "item 2 of xs: y is 2", "failures": [{"cause": "value", "failures": [{"cause": "value", "failures": [], "inputs": [{"locations": ["/things/0/b"], "name": "y", "outcome": "usable", "value": 2}], "kind": "item", "locations": ["/things/0/xs/1"], "message": "y is 2", "name": "item 2 of xs", "value": {"which": "b"}}], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/c/assert"], "message": "", "name": "y is 1"}]}
+        ]
+      },
+      {
+        "description": "fails each item for a field that's missing, a key that's null, a key that's a number and an item that isn't an object",
+        "rules": ["sentence.path.field", "for.named_by", "for.lookup.later", "for.inputs", "for.lookup.failures", "path.ref_step"],
+        "input": {"things": [{"id": "t", "a": 1, "xs": [{"which": "a"}, {"which": "zz"}, {"which": null}, {"which": 3}, 7]}]},
+        "results": [
+          {"cause": "not_an_object", "check": "c", "inputs": [{"locations": ["/things/0", "/things/0", "/things/0", "/things/0"], "name": "field named by x.which", "outcome": "not_an_object", "value": null}, {"locations": ["/things/0/xs/0", "/things/0/xs/1", "/things/0/xs/2", "/things/0/xs/3", "/things/0/xs/4"], "name": "xs[]", "outcome": "usable", "value": [{"which": "a"}, {"which": "zz"}, {"which": null}, {"which": 3}, 7]}], "passed": false, "requirement": "r", "subject": {"id": "t", "type": "t"}, "message": "item 2 of xs: field named by x.which is missing; item 3 of xs: x.which is null; item 4 of xs: x.which is 3, which isn't text; and 1 more", "failures": [{"cause": "absent", "failures": [], "inputs": [{"locations": ["/things/0"], "name": "field named by x.which", "outcome": "absent", "value": null}, {"locations": ["/things/0/xs/1/which"], "name": "x.which", "outcome": "usable", "value": "zz"}], "kind": "item", "locations": ["/things/0/xs/1"], "message": "field named by x.which is missing", "name": "item 2 of xs", "value": {"which": "zz"}}, {"cause": "null", "failures": [], "inputs": [{"locations": ["/things/0"], "name": "field named by x.which", "outcome": "null", "value": null}, {"locations": ["/things/0/xs/2/which"], "name": "x.which", "outcome": "null", "value": null}], "kind": "item", "locations": ["/things/0/xs/2"], "message": "x.which is null", "name": "item 3 of xs", "value": {"which": null}}, {"cause": "unusable", "failures": [], "inputs": [{"locations": ["/things/0"], "name": "field named by x.which", "outcome": "unusable", "value": null}, {"locations": ["/things/0/xs/3/which"], "name": "x.which", "outcome": "unusable", "value": 3}], "kind": "item", "locations": ["/things/0/xs/3"], "message": "x.which is 3, which isn't text", "name": "item 4 of xs", "value": {"which": 3}}, {"cause": "not_an_object", "failures": [], "inputs": [{"locations": ["/things/0"], "name": "field named by x.which", "outcome": "not_an_object", "value": null}, {"locations": ["/things/0/xs/4"], "name": "x.which", "outcome": "not_an_object", "value": null}], "kind": "item", "locations": ["/things/0/xs/4"], "message": "x is 7, which isn't an object", "name": "item 5 of xs", "value": 7}]}
+        ]
+      },
+      {
+        "description": "fails as value on an empty list, with nothing read",
+        "rules": ["sentence.path.field", "for.named_by", "for.lookup.later", "for.inputs", "for.pass"],
+        "input": {"things": [{"id": "t", "a": 1, "xs": []}]},
+        "results": [
+          {"cause": "value", "check": "c", "inputs": [{"locations": [], "name": "xs[]", "outcome": "usable", "value": []}], "passed": false, "requirement": "r", "subject": {"id": "t", "type": "t"}, "message": "xs is []", "failures": [{"cause": "value", "failures": [], "inputs": [{"locations": ["/things/0/xs"], "name": "xs", "outcome": "usable", "value": []}], "kind": "list", "message": "xs is []", "name": "xs"}]}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a field that's null fails field named by a for alias even when some item finds its field",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": {"for": "some xs as x, field named by x.which as y", "assert": "y is 1"}}}}},
+    "cases": [
+      {
+        "description": "fails as null for the item whose key names a null field",
+        "rules": ["sentence.path.field", "for.named_by", "for.lookup.later", "for.inputs", "for.lookup.failures", "path.null"],
+        "input": {"things": [{"id": "t", "a": 1, "n": null, "xs": [{"which": "a"}, {"which": "n"}]}]},
+        "results": [
+          {"cause": "null", "check": "c", "inputs": [{"locations": ["/things/0/n"], "name": "field named by x.which", "outcome": "null", "value": null}, {"locations": ["/things/0/xs/0", "/things/0/xs/1"], "name": "xs[]", "outcome": "usable", "value": [{"which": "a"}, {"which": "n"}]}], "passed": false, "requirement": "r", "subject": {"id": "t", "type": "t"}, "message": "item 2 of xs: field named by x.which is null", "failures": [{"cause": "null", "failures": [], "inputs": [{"locations": ["/things/0/n"], "name": "field named by x.which", "outcome": "null", "value": null}, {"locations": ["/things/0/xs/1/which"], "name": "x.which", "outcome": "usable", "value": "n"}], "kind": "item", "locations": ["/things/0/xs/1"], "message": "field named by x.which is null", "name": "item 2 of xs", "value": {"which": "n"}}]}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "every field named by a for alias as a for item walks for each item the list the alias names",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": {"for": "every xs as x, every field named by x.which as y", "assert": "y is 1"}}}}},
+    "cases": [
+      {
+        "description": "passes and lists the values of every list walked, a list twice when two items name it",
+        "rules": ["sentence.path.field", "for.named_by", "for.walk", "walk.inputs", "location.each"],
+        "input": {"things": [{"id": "t", "a": [1], "b": [1], "xs": [{"which": "a"}, {"which": "b"}, {"which": "a"}]}]},
+        "results": [
+          {"cause": "satisfied", "check": "c", "inputs": [{"locations": ["/things/0/a/0", "/things/0/b/0", "/things/0/a/0"], "name": "field named by x.which[]", "value": [1, 1, 1]}, {"locations": ["/things/0/xs/0", "/things/0/xs/1", "/things/0/xs/2"], "name": "xs[]", "value": [{"which": "a"}, {"which": "b"}, {"which": "a"}]}], "passed": true, "requirement": "r", "subject": {"id": "t", "type": "t"}}
+        ]
+      },
+      {
+        "description": "fails for the item of the list that isn't the value",
+        "rules": ["sentence.path.field", "for.named_by", "for.walk", "walk.inputs", "for.second_items"],
+        "input": {"things": [{"id": "t", "a": [1], "b": [1, 2], "xs": [{"which": "a"}, {"which": "b"}]}]},
+        "results": [
+          {"cause": "value", "check": "c", "inputs": [{"locations": ["/things/0/a/0", "/things/0/b/0", "/things/0/b/1"], "name": "field named by x.which[]", "outcome": "usable", "value": [1, 1, 2]}, {"locations": ["/things/0/xs/0", "/things/0/xs/1"], "name": "xs[]", "outcome": "usable", "value": [{"which": "a"}, {"which": "b"}]}], "passed": false, "requirement": "r", "subject": {"id": "t", "type": "t"}, "message": "item 2 of xs: item 2 of b is 2", "failures": [{"cause": "value", "failures": [{"cause": "value", "failures": [{"cause": "value", "failures": [], "inputs": [{"locations": ["/things/0/b/1"], "name": "y", "outcome": "usable", "value": 2}], "kind": "item", "locations": ["/things/0/b/1"], "message": "item 2 of b is 2", "name": "item 2 of b", "value": 2}], "inputs": [], "kind": "item", "locations": ["/things/0/xs/1"], "message": "", "name": "item 2 of xs", "value": {"which": "b"}}], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/c/assert"], "message": "", "name": "y is 1"}]}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "every field named by a for alias as a for item walks nothing when the first list is empty with if any",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": {"for": "every xs, if any, as x, every field named by x.which as y", "assert": "y is 1"}}}}},
+    "cases": [
+      {
+        "description": "passes on an empty list",
+        "rules": ["sentence.path.field", "for.named_by", "for.walk", "walk.inputs", "for.if_any"],
+        "input": {"things": [{"id": "t", "xs": []}]},
+        "results": [
+          {"cause": "satisfied", "check": "c", "inputs": [{"locations": [], "name": "field named by x.which", "value": []}, {"locations": [], "name": "xs[]", "value": []}], "passed": true, "requirement": "r", "subject": {"id": "t", "type": "t"}}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a key from a for lookup's alias gives field named by one field of the subject",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": {"for": "cfg named by pick as k, field named by k as y", "assert": "y is 1"}}}}},
+    "cases": [
+      {
+        "description": "passes when the field the alias names is the value",
+        "rules": ["sentence.path.field", "for.named_by", "for.lookup", "for.lookup.later"],
+        "input": {"things": [{"id": "t", "pick": "p", "cfg": {"p": "a"}, "a": 1}]},
+        "results": [
+          {"cause": "satisfied", "check": "c", "inputs": [{"locations": ["/things/0/cfg/p"], "name": "cfg named by pick", "value": "a"}, {"locations": ["/things/0/a"], "name": "field named by k", "value": 1}, {"locations": ["/things/0/pick"], "name": "pick", "value": "p"}], "passed": true, "requirement": "r", "subject": {"id": "t", "type": "t"}}
+        ]
+      },
+      {
+        "description": "fails as unusable when the alias holds a number",
+        "rules": ["sentence.path.field", "for.named_by", "for.lookup", "for.lookup.later", "path.ref_step"],
+        "input": {"things": [{"id": "t", "pick": "p", "cfg": {"p": 3}, "a": 1}]},
+        "results": [
+          {"cause": "unusable", "check": "c", "inputs": [{"locations": ["/things/0/cfg/p"], "name": "cfg named by pick", "outcome": "usable", "value": 3}, {"locations": ["/things/0"], "name": "field named by k", "outcome": "unusable", "value": null}, {"locations": ["/things/0/pick"], "name": "pick", "outcome": "usable", "value": "p"}], "passed": false, "requirement": "r", "subject": {"id": "t", "type": "t"}, "message": "k is 3, which isn't text", "failures": []}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a for lookup's alias in a sentence is listed as a whole",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": {"for": "cfg named by pick as k", "assert": "field named by k is 1"}}}}},
+    "cases": [
+      {
+        "description": "passes when the field the alias names is the value",
+        "rules": ["sentence.path.field", "for.named_by", "walk.inputs.not_listed", "for.lookup"],
+        "input": {"things": [{"id": "t", "pick": "p", "cfg": {"p": "a"}, "a": 1}]},
+        "results": [
+          {"cause": "satisfied", "check": "c", "inputs": [{"locations": ["/things/0/cfg/p"], "name": "cfg named by pick", "value": "a"}, {"locations": ["/things/0/a"], "name": "field named by k", "value": 1}, {"locations": ["/things/0/pick"], "name": "pick", "value": "p"}], "passed": true, "requirement": "r", "subject": {"id": "t", "type": "t"}}
+        ]
+      },
+      {
+        "description": "fails when the field the alias names has another value",
+        "rules": ["sentence.path.field", "for.named_by", "walk.inputs.not_listed", "for.lookup", "message.value"],
+        "input": {"things": [{"id": "t", "pick": "p", "cfg": {"p": "a"}, "a": 2}]},
+        "results": [
+          {"cause": "value", "check": "c", "inputs": [{"locations": ["/things/0/cfg/p"], "name": "cfg named by pick", "outcome": "usable", "value": "a"}, {"locations": ["/things/0/a"], "name": "field named by k", "outcome": "usable", "value": 2}, {"locations": ["/things/0/pick"], "name": "pick", "outcome": "usable", "value": "p"}], "passed": false, "requirement": "r", "subject": {"id": "t", "type": "t"}, "message": "field named by k is 2", "failures": [{"cause": "value", "failures": [], "inputs": [{"locations": ["/things/0/a"], "name": "field named by k", "outcome": "usable", "value": 2}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/c/assert"], "message": "field named by k is 2", "name": "field named by k is 1"}]}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a later for lookup's alias reads for each item the subject's field the lookup names",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": {"for": "every xs as x, cfg named by x.k as k", "assert": "field named by k is 1"}}}}},
+    "cases": [
+      {
+        "description": "fails for the item whose lookup names a field with another value, and lists each item's read once",
+        "rules": ["sentence.path.field", "for.named_by", "for.lookup.later", "walk.inputs.not_listed", "for.failed_items"],
+        "input": {"things": [{"id": "t", "xs": [{"k": "p"}, {"k": "q"}], "cfg": {"p": "a", "q": "b"}, "a": 1, "b": 2}]},
+        "results": [
+          {"cause": "value", "check": "c", "inputs": [{"locations": ["/things/0/cfg/p", "/things/0/cfg/q"], "name": "cfg named by x.k", "outcome": "usable", "value": ["a", "b"]}, {"locations": ["/things/0/a", "/things/0/b"], "name": "field named by k", "outcome": "usable", "value": [1, 2]}, {"locations": ["/things/0/xs/0", "/things/0/xs/1"], "name": "xs[]", "outcome": "usable", "value": [{"k": "p"}, {"k": "q"}]}], "passed": false, "requirement": "r", "subject": {"id": "t", "type": "t"}, "message": "item 2 of xs: field named by k is 2", "failures": [{"cause": "value", "failures": [{"cause": "value", "failures": [], "inputs": [{"locations": ["/things/0/b"], "name": "field named by k", "outcome": "usable", "value": 2}], "kind": "item", "locations": ["/things/0/xs/1"], "message": "field named by k is 2", "name": "item 2 of xs", "value": {"k": "q"}}], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/c/assert"], "message": "", "name": "field named by k is 1"}]}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by one for alias in two sentences lists each item's read once",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": {"for": "every xs as x", "assert": ["field named by x.which is at least 1", "field named by x.which is at most 1"]}}}}},
+    "cases": [
+      {
+        "description": "fails for the item over the bound, with the field listed once",
+        "rules": ["sentence.path.field", "for.named_by", "walk.inputs.not_listed", "for.failed_items"],
+        "input": {"things": [{"id": "t", "xs": [{"which": "a"}, {"which": "b"}], "a": 1, "b": 2}]},
+        "results": [
+          {"cause": "value", "check": "c", "inputs": [{"locations": ["/things/0/a", "/things/0/b"], "name": "field named by x.which", "outcome": "usable", "value": [1, 2]}, {"locations": ["/things/0/xs/0", "/things/0/xs/1"], "name": "xs[]", "outcome": "usable", "value": [{"which": "a"}, {"which": "b"}]}], "passed": false, "requirement": "r", "subject": {"id": "t", "type": "t"}, "message": "item 2 of xs: field named by x.which is 2", "failures": [{"cause": "value", "failures": [{"cause": "value", "failures": [], "inputs": [{"locations": ["/things/0/b"], "name": "field named by x.which", "outcome": "usable", "value": 2}], "kind": "item", "locations": ["/things/0/xs/1"], "message": "field named by x.which is 2", "name": "item 2 of xs", "value": {"which": "b"}}], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/c/assert/1"], "message": "", "name": "field named by x.which is at most 1"}]}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a for alias in a sentence adds no entry when a for item reads the same path",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": {"for": "every xs as x, field named by x.which as y", "assert": ["y is 1", "count of field named by x.which is 1"]}}}}},
+    "cases": [
+      {
+        "description": "lists the item's read alone, and says each item's problem once",
+        "rules": ["sentence.path.field", "for.named_by", "for.lookup.later", "for.inputs", "problems.all_said"],
+        "input": {"things": [{"id": "t", "xs": [{"which": "a"}, {"which": "zz"}], "a": 1, "b": [1]}]},
+        "results": [
+          {"cause": "unusable", "check": "c", "inputs": [{"locations": ["/things/0"], "name": "field named by x.which", "outcome": "absent", "value": null}, {"locations": ["/things/0/xs/0", "/things/0/xs/1"], "name": "xs[]", "outcome": "usable", "value": [{"which": "a"}, {"which": "zz"}]}], "passed": false, "requirement": "r", "subject": {"id": "t", "type": "t"}, "message": "item 1 of xs: field named by x.which is 1, which isn't a list or an object; item 2 of xs: field named by x.which is missing", "failures": [{"cause": "unusable", "failures": [{"cause": "unusable", "failures": [{"cause": "unusable", "failures": [], "inputs": [{"locations": ["/things/0/a"], "name": "field named by x.which", "outcome": "unusable", "value": 1}], "kind": "list", "message": "field named by x.which is 1, which isn't a list or an object", "name": "field named by x.which"}], "inputs": [{"locations": [], "name": "count of field named by x.which", "value": null}], "kind": "item", "locations": ["/things/0/xs/0"], "message": "", "name": "item 1 of xs", "value": {"which": "a"}}], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/c/assert/1"], "message": "", "name": "count of field named by x.which is 1"}, {"cause": "absent", "failures": [], "inputs": [{"locations": ["/things/0"], "name": "field named by x.which", "outcome": "absent", "value": null}, {"locations": ["/things/0/xs/1/which"], "name": "x.which", "outcome": "usable", "value": "zz"}], "kind": "item", "locations": ["/things/0/xs/1"], "message": "field named by x.which is missing", "name": "item 2 of xs", "value": {"which": "zz"}}]}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a for alias that the sentence can't use is listed as unusable",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": {"for": "every xs as x", "assert": "field named by x.which is \"q\""}}}}},
+    "cases": [
+      {
+        "description": "fails as unusable for the item whose field isn't text",
+        "rules": ["sentence.path.field", "for.named_by", "walk.inputs.not_listed", "row.parts.outcome"],
+        "input": {"things": [{"id": "t", "xs": [{"which": "a"}, {"which": "b"}], "a": 1, "b": "q"}]},
+        "results": [
+          {"cause": "unusable", "check": "c", "inputs": [{"locations": ["/things/0/a", "/things/0/b"], "name": "field named by x.which", "outcome": "unusable", "value": [1, "q"]}, {"locations": ["/things/0/xs/0", "/things/0/xs/1"], "name": "xs[]", "outcome": "usable", "value": [{"which": "a"}, {"which": "b"}]}], "passed": false, "requirement": "r", "subject": {"id": "t", "type": "t"}, "message": "item 1 of xs: field named by x.which is 1, which isn't text", "failures": [{"cause": "unusable", "failures": [{"cause": "unusable", "failures": [], "inputs": [{"locations": ["/things/0/a"], "name": "field named by x.which", "outcome": "unusable", "value": 1}], "kind": "item", "locations": ["/things/0/xs/0"], "message": "field named by x.which is 1, which isn't text", "name": "item 1 of xs", "value": {"which": "a"}}], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/c/assert"], "message": "", "name": "field named by x.which is \"q\""}]}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a for lookup's alias that the sentence can't use is listed as unusable",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": {"for": "cfg named by pick as k", "assert": "field named by k is \"q\""}}}}},
+    "cases": [
+      {
+        "description": "fails as unusable when the field isn't text",
+        "rules": ["sentence.path.field", "for.named_by", "for.lookup", "row.parts.outcome"],
+        "input": {"things": [{"id": "t", "pick": "p", "cfg": {"p": "a"}, "a": 1}]},
+        "results": [
+          {"cause": "unusable", "check": "c", "inputs": [{"locations": ["/things/0/cfg/p"], "name": "cfg named by pick", "outcome": "usable", "value": "a"}, {"locations": ["/things/0/a"], "name": "field named by k", "outcome": "unusable", "value": 1}, {"locations": ["/things/0/pick"], "name": "pick", "outcome": "usable", "value": "p"}], "passed": false, "requirement": "r", "subject": {"id": "t", "type": "t"}, "message": "field named by k is 1, which isn't text", "failures": [{"cause": "unusable", "failures": [], "inputs": [{"locations": ["/things/0/a"], "name": "field named by k", "outcome": "unusable", "value": 1}], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/c/assert"], "message": "field named by k is 1, which isn't text", "name": "field named by k is \"q\""}]}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "every field named by a for alias that can't be walked lists the field with the worst outcome of its reads",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": {"for": "every xs as x", "assert": "every field named by x.which is 1"}}}}},
+    "cases": [
+      {
+        "description": "fails as null when one item's field is null",
+        "rules": ["sentence.path.field", "for.named_by", "walk.inputs", "row.parts.outcome"],
+        "input": {"things": [{"id": "t", "xs": [{"which": "a"}, {"which": "b"}], "a": null, "b": [1]}]},
+        "results": [
+          {"cause": "null", "check": "c", "inputs": [{"locations": [], "name": "field named by x.which", "outcome": "null", "value": []}, {"locations": ["/things/0/b/0"], "name": "field named by x.which[]", "outcome": "usable", "value": [1]}, {"locations": ["/things/0/xs/0", "/things/0/xs/1"], "name": "xs[]", "outcome": "usable", "value": [{"which": "a"}, {"which": "b"}]}], "passed": false, "requirement": "r", "subject": {"id": "t", "type": "t"}, "message": "item 1 of xs: field named by x.which is null", "failures": [{"cause": "null", "failures": [{"cause": "null", "failures": [{"cause": "null", "failures": [], "inputs": [{"locations": ["/things/0/a"], "name": "field named by x.which", "outcome": "null", "value": null}], "kind": "list", "message": "field named by x.which is null", "name": "field named by x.which"}], "inputs": [], "kind": "item", "locations": ["/things/0/xs/0"], "message": "", "name": "item 1 of xs", "value": {"which": "a"}}], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/c/assert"], "message": "", "name": "every field named by x.which is 1"}]}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a for alias that no item reads is listed with no value",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": {"for": "every xs as x", "assert": "field named by x.which is 1"}}}}},
+    "cases": [
+      {
+        "description": "fails on an empty list and lists the field with no value",
+        "rules": ["sentence.path.field", "for.named_by", "walk.inputs.not_listed", "for.inputs"],
+        "input": {"things": [{"id": "t", "xs": []}]},
+        "results": [
+          {"cause": "value", "check": "c", "inputs": [{"locations": [], "name": "field named by x.which", "outcome": "usable", "value": []}, {"locations": [], "name": "xs[]", "outcome": "usable", "value": []}], "passed": false, "requirement": "r", "subject": {"id": "t", "type": "t"}, "message": "xs is []", "failures": [{"cause": "value", "failures": [], "inputs": [{"locations": ["/things/0/xs"], "name": "xs", "outcome": "usable", "value": []}], "kind": "list", "message": "xs is []", "name": "xs"}]}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "sum of field named by a for alias whose key isn't text lists the field as unusable",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": {"for": "every xs as x", "assert": "sum of field named by x.which is 1"}}}}},
+    "cases": [
+      {
+        "description": "fails as unusable and lists the field as unusable",
+        "rules": ["sentence.path.field", "for.named_by", "walk.inputs", "row.parts.outcome", "path.ref_step"],
+        "input": {"things": [{"id": "t", "xs": [{"which": "a"}, {"which": 3}], "a": [1]}]},
+        "results": [
+          {"cause": "unusable", "check": "c", "inputs": [{"locations": [], "name": "field named by x.which", "outcome": "unusable", "value": []}, {"locations": ["/things/0/a/0"], "name": "field named by x.which[]", "outcome": "usable", "value": [1]}, {"locations": ["/things/0/xs/0", "/things/0/xs/1"], "name": "xs[]", "outcome": "usable", "value": [{"which": "a"}, {"which": 3}]}], "passed": false, "requirement": "r", "subject": {"id": "t", "type": "t"}, "message": "item 2 of xs: x.which is 3, which isn't text", "failures": [{"cause": "unusable", "failures": [{"cause": "unusable", "failures": [], "inputs": [{"locations": [], "name": "sum of field named by x.which", "value": null}, {"locations": [], "name": "field named by x.which", "outcome": "unusable", "value": []}], "kind": "item", "locations": ["/things/0/xs/1"], "message": "x.which is 3, which isn't text", "name": "item 2 of xs", "value": {"which": 3}}], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/c/assert"], "message": "", "name": "sum of field named by x.which is 1"}]}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a for alias that a for item and a sentence both read takes the worst outcome of its reads",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"t": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "t", "checks": {"c": {"for": "every xs as x, field named by x.which as y", "assert": ["y is 1", "count of field named by x.which is 1"]}}}}},
+    "cases": [
+      {
+        "description": "fails as unusable and lists the item's read as unusable",
+        "rules": ["sentence.path.field", "for.named_by", "for.lookup.later", "for.inputs", "row.parts.outcome"],
+        "input": {"things": [{"id": "t", "xs": [{"which": "a"}], "a": 1}]},
+        "results": [
+          {"cause": "unusable", "check": "c", "inputs": [{"locations": ["/things/0/a"], "name": "field named by x.which", "outcome": "unusable", "value": [1]}, {"locations": ["/things/0/xs/0"], "name": "xs[]", "outcome": "usable", "value": [{"which": "a"}]}], "passed": false, "requirement": "r", "subject": {"id": "t", "type": "t"}, "message": "item 1 of xs: field named by x.which is 1, which isn't a list or an object", "failures": [{"cause": "unusable", "failures": [{"cause": "unusable", "failures": [{"cause": "unusable", "failures": [], "inputs": [{"locations": ["/things/0/a"], "name": "field named by x.which", "outcome": "unusable", "value": 1}], "kind": "list", "message": "field named by x.which is 1, which isn't a list or an object", "name": "field named by x.which"}], "inputs": [{"locations": [], "name": "count of field named by x.which", "value": null}], "kind": "item", "locations": ["/things/0/xs/0"], "message": "", "name": "item 1 of xs", "value": {"which": "a"}}], "inputs": [], "kind": "assertion", "locations": ["$policy:/requirements/r/checks/c/assert/1"], "message": "", "name": "count of field named by x.which is 1"}]}
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a for alias when no item is picked is listed with no value",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "t": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "t",
+          "checks": {
+            "c": {
+              "for": "first of xs as x",
+              "assert": "field named by x.which is 1"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "fails as absent and lists the field with no value",
+        "rules": [
+          "sentence.path.field",
+          "for.named_by",
+          "walk.inputs.not_listed",
+          "for.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "xs": [],
+              "a": 1
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "xs[]",
+                    "outcome": "usable",
+                    "value": []
+                  }
+                ],
+                "kind": "list",
+                "message": "xs is []",
+                "name": "xs"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "field named by x.which",
+                "outcome": "usable",
+                "value": []
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "xs is []",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "t"
+            }
+          }
         ]
       }
     ]

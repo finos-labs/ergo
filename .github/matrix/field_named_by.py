@@ -17,7 +17,8 @@ TWIN = "w"
 MISSING = object()
 
 KEY_STATES = ["ok", "missing", "null", "number", "names_missing"]
-ALL_KINDS = ["bare", "path", "params", "input", "alias", "part"]
+ALL_KINDS = ["bare", "path", "params", "input", "alias", "alias_many", "alias_odd", "alias_none", "lookup", "part"]
+ALIAS_KINDS = ("alias", "alias_many", "alias_odd", "alias_none")
 SCALAR_STATES = ["match", "other", "null", "wrong"]
 LIST_STATES = ["empty", "items", "mixed", "null", "text"]
 ITEM_STATES = ["empty", "items", "differ", "mixed", "null", "text"]
@@ -85,7 +86,9 @@ shape("in_part_id", "a part's identified_by", "subject", "scalar", "{OP}", ["q.v
 
 
 def key_text(kind):
-    return {"bare": "which", "path": "cfg.which", "params": "$params.which", "input": "$input.which", "alias": "x.which", "part": "cov", "part_path": "cov.which"}[kind]
+    if kind in ALIAS_KINDS:
+        return "x.which"
+    return {"bare": "which", "path": "cfg.which", "params": "$params.which", "input": "$input.which", "lookup": "x", "part": "cov", "part_path": "cov.which"}[kind]
 
 
 def key_value(state):
@@ -173,10 +176,18 @@ def base_data(sh, kind, kstate, lstate):
                 root["which"] = value
     elif kind in ("part", "part_path"):
         thing["d"] = {}
+    first = {} if value is MISSING else {"which": value}
     if kind == "alias":
-        thing["ks"] = [] if value is MISSING else [{"which": value}]
-        if value is MISSING:
-            thing["ks"] = [{}]
+        thing["ks"] = [first]
+    if kind == "alias_many":
+        thing["ks"] = [first, {"which": TARGET}]
+    if kind == "alias_odd":
+        thing["ks"] = [{"which": TARGET}, 7, first]
+    if kind == "alias_none":
+        thing["ks"] = []
+    if kind == "lookup":
+        thing["pick"] = "p"
+        thing["cfg"] = {} if value is MISSING else {"p": value}
     return thing, params, extra, roots, runs if sh["root"] == "item" else None
 
 
@@ -266,11 +277,14 @@ def build(sh, kind, kstate, lstate, op, twin):
         wrap = {"for": text, "assert": op}
     elif sh["line"]:
         wrap = {"for": sh["line"], "assert": text}
-    if kind == "alias":
+    if kind in ALIAS_KINDS or kind == "lookup":
+        line = "cfg named by pick as x" if kind == "lookup" else "every ks as x"
         if wrap is None:
-            wrap = {"for": "every ks as x", "assert": text}
+            wrap = {"for": line, "assert": text}
         elif sh["line"] is True:
-            wrap = {"for": "every ks as x, " + text, "assert": op}
+            wrap = {"for": line + ", " + text, "assert": op}
+        else:
+            wrap = {"for": line, "assert": text}
     return policy_of(subjects, "thing", wrap if wrap is not None else text), inp, params
 
 
@@ -278,9 +292,11 @@ def policy_of(subjects, subject, check):
     return {"subjects": subjects, "requirements": {"r": {"subject": subject, "checks": {"c": check}}}}
 
 
-def cells_for(sh):
+def cells_for(sh, kinds=None):
     out = []
     for kind in sh["kinds"]:
+        if kinds and kind not in kinds:
+            continue
         for kstate in KEY_STATES:
             for lstate in lstates(sh):
                 for op in sh["ops"]:
@@ -288,11 +304,13 @@ def cells_for(sh):
     return out
 
 
-def pick(shape_names, limit, seed):
+def pick(shape_names, limit, seed, kinds=None):
     rng = random.Random(seed)
     chosen = []
     for name in shape_names:
-        cells = cells_for(SHAPES[name])
+        cells = cells_for(SHAPES[name], kinds)
+        if not cells:
+            continue
         by_state = {}
         for cell in cells:
             by_state.setdefault(cell[2], []).append(cell)
@@ -312,9 +330,9 @@ def cell_name(cell):
     return "fnb/" + "/".join(str(x).replace(" ", "-") for x in cell)
 
 
-def make_pairs(shape_names, limit, seed):
+def make_pairs(shape_names, limit, seed, kinds=None):
     pairs = []
-    for cell in pick(shape_names, max(1, limit // 2), seed):
+    for cell in pick(shape_names, max(1, limit // 2), seed, kinds):
         sh = SHAPES[cell[0]]
         for twin in (False, True):
             policy, inp, params = build(sh, *cell[1:], twin)
@@ -402,6 +420,7 @@ def main():
     parser.add_argument("--limit", type=int, default=500, help="most pairs to write, two for each cell (default 500)")
     parser.add_argument("--seed", type=int, default=1, help="seed of the sample (default 1)")
     parser.add_argument("--shape", action="append", help="write only this position (repeatable)")
+    parser.add_argument("--kind", action="append", help="write only this kind of key, like alias_many (repeatable)")
     parser.add_argument("--list", action="store_true", help="print the position names and stop")
     parser.add_argument("--run", action="store_true", help="also run the pairs in both engines and print where the engines differ and where a twin differs")
     parser.add_argument("--opa", default="opa", help="command that runs OPA (default: opa)")
@@ -418,7 +437,12 @@ def main():
             sys.exit(f"no position called {name}; --list shows them")
     if args.limit < 2:
         sys.exit("--limit must be 2 or more")
-    pairs = make_pairs(names, args.limit, args.seed)
+    if args.kind:
+        for kind in args.kind:
+            if kind not in ALL_KINDS + ITEM_KINDS + SORT_KINDS:
+                sys.exit(f"no kind of key called {kind}")
+        names = [name for name in names if any(kind in SHAPES[name]["kinds"] for kind in args.kind)]
+    pairs = make_pairs(names, args.limit, args.seed, args.kind)
     with open(args.out, "w") as handle:
         json.dump(pairs, handle, indent=1)
     print(len(pairs), "pairs")

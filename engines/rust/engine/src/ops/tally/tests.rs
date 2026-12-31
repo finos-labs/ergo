@@ -4252,3 +4252,28 @@ fn an_items_list_a_whose_with_contains_ignoring_case_cant_use_is_recorded_as_unu
         })]
     );
 }
+
+#[test]
+fn a_list_named_by_a_for_alias_that_isnt_text_is_listed_as_unusable() {
+    let input = json!({"things": [{"id": "t", "xs": [{"which": 3}], "a": [1]}]});
+    let item = Located {
+        value: &input["things"][0]["xs"][0],
+        location: Location::input_root()
+            .key("things")
+            .index(0)
+            .key("xs")
+            .index(0),
+    };
+    let scope = Scope::new().with_for_alias("x");
+    for sentence in [
+        "sum of field named by x.which is 1",
+        "count of field named by x.which is 1",
+    ] {
+        let list = verdict_in(&scope, sentence, &input, &[("x", item.clone())])
+            .inputs
+            .into_iter()
+            .find(|input| input.name == "field named by x.which")
+            .unwrap();
+        assert_eq!(list.state, crate::path::Outcome::Unusable, "{sentence}");
+    }
+}

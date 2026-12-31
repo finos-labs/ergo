@@ -233,59 +233,50 @@ test_field_named_by_reads_the_subject_through_its_key_as_the_first_step if {
 	ergo._s_written_check("x is field named by $params.f").right == [{"ref": ["$$params", "f"]}]
 }
 
-test_field_named_by_a_key_that_reads_an_alias_of_the_for_line_stays_written_wrong_for_now if {
+test_field_named_by_a_key_that_reads_an_alias_of_the_for_line_is_written_correctly if {
 	pc := {"own": {}, "ancestors": {}, "part_owners": {}, "subjects": {"thing"}, "subject": "thing"}
-	not_yet := {`"field named by" isn't supported yet here`}
-	ergo._p_for_form_problems({"for": "every ks as x", "assert": "field named by x.which exists"}, set(), pc) == not_yet
-	ergo._p_for_form_problems({"for": "every ks as x", "assert": "y is 1 and field named by x is 1"}, set(), pc) == not_yet
-	ergo._p_for_form_problems({"for": "every ks as x", "assert": "field named by $params.which exists"}, set(), pc) == set()
-	ergo._p_for_form_problems({"for": "every ks as x", "assert": "w named by x.which exists"}, set(), pc) == set()
+	every assert in [
+		"field named by x.which exists",
+		"y is 1 and field named by x is 1",
+		["y is 1", "field named by x.which exists"],
+		["field named by x exists", "y is 1"],
+		`count of es whose field named by x is "z" is 0 and field named by x exists`,
+		`every es whose field named by x is "z" exists and field named by x exists`,
+		"count of es whose zz is field named by x is 0 and zz is field named by x",
+		"count of field named by x.which is 2",
+		"every field named by x.which is 1",
+	] {
+		ergo._p_for_form_problems({"for": "every ks as x", "assert": assert}, set(), pc) == set()
+	}
 }
 
-test_field_named_by_in_a_for_item_whose_key_reads_an_earlier_alias_stays_written_wrong_for_now if {
+test_field_named_by_in_a_for_item_whose_key_reads_an_earlier_alias_is_written_correctly if {
 	pc := {"own": {}, "ancestors": {}, "part_owners": {}, "subjects": {"thing"}, "subject": "thing"}
-	not_yet := {`for: "field named by" isn't supported yet here`}
-	ergo._p_for_form_problems({"for": "every ks as x, field named by x.which as y", "assert": "y is 1"}, set(), pc) == not_yet
-	ergo._p_for_form_problems({"for": "every ks as x, every field named by x as y", "assert": "y is 1"}, set(), pc) == not_yet
-	ergo._p_for_form_problems({"for": "every ks as x, every field named by which as y", "assert": "y is 1"}, set(), pc) == set()
-	ergo._p_for_form_problems({"for": "every ks as x, field named by $params.k as y", "assert": "y is 1"}, set(), pc) == set()
+	every line in [
+		"every ks as x, field named by x.which as y",
+		"every ks as x, every field named by x as y",
+		"cfg named by pick as k, field named by k as y",
+		`every ks as x, every es whose field named by x is "z", if any, as y`,
+		"every ks as x, every es whose zz is field named by x, if any, as y",
+		"every ks as x, first of ys sorted by field named by x.k as y",
+		"every ks as x, first of ys sorted by field named by x.k alphabetically as y",
+	] {
+		ergo._p_for_form_problems({"for": line, "assert": "y is 1"}, set(), pc) == set()
+	}
 }
 
-test_a_for_line_that_isnt_text_finds_no_field_named_by_from_an_alias_and_keeps_its_check if {
-	ergo._p_for_alias_field_lookups({"for": 3, "assert": "x is 1"}) == set()
-}
-
-test_field_named_by_a_key_from_a_for_alias_on_one_line_of_several_names_the_line if {
+test_field_named_by_with_a_key_from_a_for_alias_reads_on_either_side_of_the_whose_of_a_count_of_a_sum_of_an_every_or_a_some if {
 	pc := {"own": {}, "ancestors": {}, "part_owners": {}, "subjects": {"thing"}, "subject": "thing"}
-	ergo._p_for_form_problems({"for": "every ks as x", "assert": ["y is 1", "field named by x.which exists"]}, set(), pc) == {`line 2: "field named by" isn't supported yet here`}
-	ergo._p_for_form_problems({"for": "every ks as x", "assert": ["field named by x exists", "y is 1"]}, set(), pc) == {`line 1: "field named by" isn't supported yet here`}
-}
-
-test_field_named_by_with_a_key_from_a_for_alias_reads_on_the_left_of_the_whose_of_a_count_of_or_a_sum_of if {
-	pc := {"own": {}, "ancestors": {}, "part_owners": {}, "subjects": {"thing"}, "subject": "thing"}
-	ergo._p_for_form_problems({"for": "every xs as x", "assert": `count of es whose field named by x is "z" is 0`}, set(), pc) == set()
-	ergo._p_for_form_problems({"for": "every xs as x", "assert": `sum of n of es whose field named by x.k is "z" is 0`}, set(), pc) == set()
-	ergo._p_for_form_problems({"for": "every xs as x", "assert": `count of es whose field named by x is "z" is 0 and field named by x exists`}, set(), pc) == {`"field named by" isn't supported yet here`}
-}
-
-test_field_named_by_with_a_key_from_a_for_alias_reads_on_the_left_of_the_whose_of_an_every_or_a_some if {
-	pc := {"own": {}, "ancestors": {}, "part_owners": {}, "subjects": {"thing"}, "subject": "thing"}
-	ergo._p_for_form_problems({"for": "every xs as x", "assert": `every es whose field named by x is "z", if any, exists`}, set(), pc) == set()
-	ergo._p_for_form_problems({"for": "every xs as x", "assert": `some es whose field named by x.k is "z" exists`}, set(), pc) == set()
-	ergo._p_for_form_problems({"for": "every xs as x", "assert": `every es whose field named by x is "z" exists and field named by x exists`}, set(), pc) == {`"field named by" isn't supported yet here`}
-}
-
-test_field_named_by_with_a_key_from_an_earlier_for_alias_reads_on_the_left_of_the_whose_of_a_later_item if {
-	ergo._p_item_alias_lookups({"for": `every xs as x, every es whose field named by x is "z", if any, as e`, "assert": "e.v is 1"}) == set()
-	ergo._p_item_alias_lookups({"for": `every xs as x, field named by x as e`, "assert": "e.v is 1"}) == {`for: "field named by" isn't supported yet here`}
-}
-
-test_field_named_by_with_a_key_from_a_for_alias_reads_on_the_right_of_a_whose if {
-	pc := {"own": {}, "ancestors": {}, "part_owners": {}, "subjects": {"thing"}, "subject": "thing"}
-	ergo._p_for_form_problems({"for": "every xs as x", "assert": "count of es whose zz is field named by x is 0"}, set(), pc) == set()
-	ergo._p_for_form_problems({"for": "every xs as x", "assert": "every es whose zz is field named by x.k, if any, exists"}, set(), pc) == set()
-	ergo._p_for_form_problems({"for": "every xs as x", "assert": "count of es whose zz is field named by x is 0 and zz is field named by x"}, set(), pc) == {`"field named by" isn't supported yet here`}
-	ergo._p_item_alias_lookups({"for": "every xs as x, every es whose zz is field named by x, if any, as e", "assert": "e.v is 1"}) == set()
+	every assert in [
+		`count of es whose field named by x is "z" is 0`,
+		`sum of n of es whose field named by x.k is "z" is 0`,
+		`every es whose field named by x is "z", if any, exists`,
+		`some es whose field named by x.k is "z" exists`,
+		"count of es whose zz is field named by x is 0",
+		"every es whose zz is field named by x.k, if any, exists",
+	] {
+		ergo._p_for_form_problems({"for": "every xs as x", "assert": assert}, set(), pc) == set()
+	}
 }
 
 test_a_for_line_whose_key_is_the_whole_subject_says_its_problem_after_for if {
@@ -295,9 +286,4 @@ test_a_for_line_whose_key_is_the_whole_subject_says_its_problem_after_for if {
 		ergo._p_for_form_problems({"for": line, "assert": "y is 1"}, {"pr"}, pc) == {concat("", ["for: ", whole])}
 	}
 	ergo._p_for_form_problems({"for": "every xs as y", "assert": "m named by pr is 1"}, {"pr"}, pc) == {whole}
-}
-
-test_a_sort_key_field_named_by_an_earlier_items_alias_is_read_for_each_item if {
-	ergo._p_item_alias_lookups({"for": "every ws as w, first of ys sorted by field named by w.k as y", "assert": "y.n is 1"}) == set()
-	ergo._p_item_alias_lookups({"for": "every ws as w, first of ys sorted by field named by w.k alphabetically as y", "assert": "y.n is 1"}) == set()
 }

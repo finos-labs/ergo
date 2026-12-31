@@ -312,10 +312,6 @@ test_a_message_that_writes_field_named_by_back_writes_it_as_written if {
 	]}
 }
 
-test_an_empty_assert_under_a_for_line_has_no_alias_lookups_so_the_check_stays_in_the_report if {
-	ergo._p_for_alias_field_lookups({"for": "every xs as x", "assert": []}) == set()
-}
-
 _left_root(left) := concat("", [left, ` can't follow "whose", which reads a field of each item: put it on the right of the phrase, or write "field named by `, left, `" to read the field it names`])
 
 _left_root_on_the_right(left) := concat("", [left, ` can't follow "whose", which reads a field of each item: put it on the right of the phrase`])

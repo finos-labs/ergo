@@ -549,7 +549,7 @@ _for_with_free(check, subj, names, item, w, r) := object.union(r, {"cause": free
 	not free.passed
 } else := r
 
-_for_outer_of(check, subj, names) := {"cause": w.unread, "inputs": _for_inputs(check, subj, names, check.items[0], w), "failed": _for_failed(check, w.unread, [object.union(f, {"lines": []}) | some f in w.fails])} if {
+_for_outer_of(check, subj, names) := {"cause": w.unread, "inputs": _for_unread_inputs(check, subj, names, w), "failed": _for_failed(check, w.unread, [object.union(f, {"lines": []}) | some f in w.fails])} if {
 	w := _for_walk(check.items[0], subj, names)
 	"unread" in object.keys(w)
 } else := {"cause": cause, "inputs": _for_inputs(check, subj, names, check.items[0], _for_walk(check.items[0], subj, names)), "failed": _for_failed(check, cause, [_for_pick_why(check, names, object.union(f, {"lines": []})) | some f in _for_pick_fails(check, pre)])} if {
@@ -570,7 +570,21 @@ _for_outer_of(check, subj, names) := {"cause": w.unread, "inputs": _for_inputs(c
 	fails := array.concat(array.concat([object.union(f, {"lines": []}) | some f in w.fails], [object.union(f, {"lines": []}) | some f in _walk_stop(w)]), [j.failure | some j in judged; j.failure != null])
 	cause := _for_verdict(item, w, judged, fails)
 	failed := _for_failed(check, cause, _for_shared(check, fails, pre, names))
-	inputs := _for_with_later(_for_inputs(check, subj, names, item, w), _for_later_input(check, judged))
+	inputs := _for_with_later(_for_outer_inputs(check, subj, names, item, w), _for_later_input(check, judged))
+}
+
+_for_unread_inputs(check, subj, names, w) := _for_outer_inputs(check, subj, names, check.items[0], w) if w.walked != set()
+
+else := _for_inputs(check, subj, names, check.items[0], w)
+
+_for_outer_inputs(check, subj, names, item, w) := _merged_inputs(array.concat(_for_inputs(check, subj, names, item, w), _for_alias_field_inputs(check, subj, names))) if _for_writes_field_named_by(check)
+
+else := _for_inputs(check, subj, names, item, w)
+
+_for_writes_field_named_by(check) if {
+	some a in check.assertions
+	is_string(a)
+	contains(a, "field named by")
 }
 
 _for_with_later(ins, []) := ins
@@ -998,6 +1012,91 @@ _for_later_input(check, raw) := [{"name": reads[0].name, "value": [r.value | som
 	failed := [j.then | some j in raw; j.then != null; j.then.cause != "satisfied"]
 	failed != []
 } else := []
+
+_for_alias_field_inputs(check, subj, names) := [] if count(_for_alias_field_paths(check)) == 0
+
+else := array.concat([_for_alias_field_merged(n, [r | some r in reads; r.read[0] == n]) | some n in read], [{"name": n, "value": [], "locations": []} | some n in unread]) if {
+	bindings := _for_alias_field_bindings(check, subj, names)
+	reads := [r | some b in bindings; some r in _for_alias_field_reads(check, subj, b.names, b.aliases)]
+	read := {r.read[0] | some r in reads}
+	bound := {a | some b in bindings; some a in b.aliases}
+	unread := {_input_name(p) | some [p, _] in _for_alias_field_paths(check); not p[0].named_by in bound} - read
+}
+
+_for_alias_field_paths(check) := {[p, list] |
+	some [p, list] in _for_alias_read_paths(check)
+	not p in _for_item_paths(check)
+}
+
+_for_alias_read_paths(check) := ({[p, false] |
+	some c in check.checks
+	not _walks(c)
+	some p in _for_read_paths(c)
+	_for_alias_keyed(check, p)
+} | {[c.path, true] |
+	some c in check.checks
+	_walks(c)
+	_for_alias_keyed(check, c.path)
+}) | {[p, true] |
+	some c in check.checks
+	some side in _derived_sides(c)
+	some part in _tally_parts(side)
+	p := part[_basic_form(part)]
+	_for_alias_keyed(check, p)
+}
+
+_for_alias_keyed(check, p) if {
+	is_array(p)
+	_name_step(p[0])
+	p[0].named_by in _for_aliases(check)
+}
+
+_for_item_paths(check) := {item.path | some item in check.items} | {check.later.path | "later" in object.keys(check)}
+
+_for_alias_field_reads(check, subj, bound, aliases) := [{"list": list, "read": r} |
+	some [p, list] in _for_alias_field_paths(check)
+	p[0].named_by in aliases
+	r := _for_alias_field_read(subj, p, list) with input as {"ergo/names": bound}
+]
+
+_for_alias_field_read(subj, p, false) := _for_pair(subj, p)
+
+_for_alias_field_read(subj, p, true) := [_walk_name(p, w.walked), [_walk_value(e.v, e, w) | some e in w.items], _walk_locations(w)] if {
+	w := _walk(_walk_start({"path": p}, subj), _walk_keys({"path": p}, subj), false)
+} else := [_input_name(p), [], []]
+
+_for_alias_field_merged(n, reads) := {"name": n, "value": null, "locations": [l | some r in failed; some l in r[2]], "ergo/outcome": _worst_of({r[3] | some r in failed})} if {
+	failed := [r.read | some r in reads; count(r.read) == 4]
+	failed != []
+} else := {"name": n, "value": [v | some r in reads; some v in _for_alias_field_values(r)], "locations": [l | some r in reads; some l in r.read[2]]}
+
+_for_alias_field_values(r) := r.read[1] if r.list
+
+else := [r.read[1]]
+
+_for_alias_field_bindings(check, subj, names) := array.concat(outer, [b |
+	count(check.items) == 2
+	some o in outer
+	some b in _for_alias_field_level(check.items[1], subj, o.names, {check.items[1].as}, {})
+]) if {
+	outer := _for_alias_field_level(check.items[0], subj, names, {check.items[0].as} | {check.later.as | "later" in object.keys(check); count(check.items) == 1}, check)
+}
+
+_for_alias_field_level(item, subj, names, aliases, check) := [{"names": bound, "aliases": aliases} |
+	w := _for_walk(item, subj, names)
+	some e in w.items
+	wh := _for_whose(item, e, names)
+	wh.undecided == []
+	wh.kept
+	bound := _for_alias_field_bound(check, subj, _bound(names, item.as, e.v, _walk_at(w, e)), wh)
+]
+
+_for_alias_field_bound(check, subj, bound, wh) := bound if not "later" in object.keys(check)
+
+else := _for_later_bound(check, bound, then) if {
+	then := _for_later_read(check, subj, bound, wh)
+	then.cause == "satisfied"
+}
 
 _for_judge_inner(check, subj, names, item, e, w, known) := {"passed": res.passed, "kept": wh.kept, "failure": _for_why(false, item, e, names, wh, _for_failure(e, wh.undecided, wh.kept, res, w)), "lines": res.lines} if {
 	wh := _for_whose(item, e, names)
@@ -1562,7 +1661,25 @@ _for_unchecked(check, inner) := {"failed_items": [_for_unchecked_item(check, f) 
 	f.path == p
 ]} if inner != []
 
-_for_unchecked_item(check, f) := object.union({"path": _for_item_name(check, f.path), "item": _for_item_name(check, f.item), "cause": f.cause, "value": f.value, "locations": _fail_locations(f), "msg": _m_rest_named(_m_for_item_name(check, f.path), f), "text": _m_inner_text(check, f), "free": _m_inner_free(f), "ergo/steps": f.path}, object.union({"ergo/sorted": f.sorted | "sorted" in object.keys(f)}, {"wants": f.msg | object.get(f, "msg", "") == "an object"}))
+_for_unchecked_item(check, f) := object.union({"path": _for_unchecked_name(check, f, f.path), "item": _for_unchecked_name(check, f, f.item), "cause": f.cause, "value": f.value, "locations": _fail_locations(f), "msg": _m_rest_named(_for_unchecked_said(check, f), f), "text": _m_inner_text(check, f), "free": _m_inner_free(f), "ergo/steps": f.path}, object.union({"ergo/sorted": f.sorted | "sorted" in object.keys(f)}, {"wants": f.msg | object.get(f, "msg", "") == "an object"}))
+
+_for_unchecked_name(check, f, p) := _input_name(check.items[1].path) if {
+	p == f.path
+	_for_second_field_list(check, f)
+} else := _for_item_name(check, p)
+
+_for_unchecked_said(check, f) := _input_name(check.items[1].path) if _for_second_field_list(check, f)
+
+else := _m_for_item_name(check, f.path)
+
+_for_second_field_list(check, f) if {
+	p := check.items[1].path
+	count(p) == 1
+	_name_step(p[0])
+	p[0].named_by in _for_aliases(check)
+	count(f.path) == 1
+	is_string(f.path[0])
+}
 
 _for_inputs(check, subj, names, item, w) := _merged_inputs([_for_input_of(t) | some t in ((_for_input_pairs(check, subj, names, item, w) | _for_listed_pairs(check, subj)) | _for_whose_pairs(check, subj))])
 

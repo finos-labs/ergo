@@ -7,12 +7,35 @@ _row_stash_keys := ["failed_items", "failed_assertions", "ergo/texts", "ergo/own
 _parted(row, _, _) := _passed_row(row) if row.passed == true
 
 _parted(row, at, where) := object.union(object.remove(row, _row_stash_keys), {
-	"inputs": _for_parted_inputs(row, at, where),
-	"failures": _for_failures(row, at, where, t),
+	"inputs": _for_alias_lifted(_for_parted_inputs(row, at, where), fs, where.check),
+	"failures": fs,
 }) if {
 	row.passed == false
 	t := row["ergo/for_texts"]
+	fs := _for_failures(row, at, where, t)
 }
+
+_for_alias_lifted(ins, fs, check) := ins if count(_for_alias_read_paths(check)) == 0
+
+else := [_for_alias_lift(i, read, names) | some i in ins] if {
+	names := {_input_name(p) | some [p, _] in _for_alias_read_paths(check)}
+	read := _for_entry_reads(fs, names)
+}
+
+_for_entry_reads(fs, names) := [x |
+	walk(fs, [_, e])
+	is_object(e)
+	"kind" in object.keys(e)
+	some x in e.inputs
+	x.name in names
+]
+
+_for_alias_lift(i, read, names) := object.union(i, {"outcome": _worst_of(found)}) if {
+	i.outcome == "usable"
+	i.name in names
+	found := {x.outcome | some x in read; x.name == i.name; x.outcome != "usable"}
+	count(found) > 0
+} else := i
 
 _parted(row, at, where) := object.union(object.remove(row, _row_stash_keys), {
 	"inputs": ins,

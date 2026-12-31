@@ -687,6 +687,75 @@ struct Cands<'a> {
     before_pick: usize,
 }
 
+fn field_alias_key(path: &Path) -> Option<&str> {
+    match (&path.start, path.steps.first()) {
+        (Start::Subject, Some(Step::Ref(key))) => match &key.start {
+            Start::Alias(alias) => Some(alias.as_str()),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+fn merged_reads(reads: Vec<(bool, Input)>) -> Vec<Input> {
+    let mut names: Vec<String> = Vec::new();
+    for (_, read) in &reads {
+        if !names.contains(&read.name) {
+            names.push(read.name.clone());
+        }
+    }
+    names
+        .into_iter()
+        .map(|name| {
+            let same: Vec<&(bool, Input)> =
+                reads.iter().filter(|(_, read)| read.name == name).collect();
+            let failed: Vec<&Input> = same
+                .iter()
+                .map(|(_, read)| read)
+                .filter(|read| read.state != crate::path::Outcome::Found)
+                .collect();
+            let worst = Cause::worst(failed.iter().filter_map(|read| read.state.cause()));
+            let (value, locations, state) = match worst {
+                Some(cause) => (
+                    Value::Null,
+                    failed
+                        .iter()
+                        .flat_map(|read| read.locations.iter().cloned())
+                        .collect(),
+                    failed
+                        .iter()
+                        .map(|read| read.state)
+                        .find(|state| state.cause() == Some(cause))
+                        .unwrap_or(crate::path::Outcome::Absent),
+                ),
+                None => (
+                    Value::Array(
+                        same.iter()
+                            .flat_map(|(walked, read)| match (&read.value, walked) {
+                                (Value::Array(items), true) => items.clone(),
+                                (value, _) => vec![value.clone()],
+                            })
+                            .collect(),
+                    ),
+                    same.iter()
+                        .flat_map(|(_, read)| read.locations.iter().cloned())
+                        .collect(),
+                    crate::path::Outcome::Found,
+                ),
+            };
+            Input {
+                name,
+                value,
+                locations,
+                part: None,
+                state,
+                null_at: None,
+                worked: false,
+            }
+        })
+        .collect()
+}
+
 fn outer_ctx<'a>(ctx: &Ctx<'a>) -> Ctx<'a> {
     let mut outer = ctx.clone();
     outer.aliases.insert(OUTER.to_string(), ctx.subject.clone());
@@ -1486,6 +1555,8 @@ struct Collect {
     seen: Vec<bool>,
     keyed: bool,
     looked: Vec<Looked>,
+    fields: Vec<(bool, Input)>,
+    bound: Vec<String>,
 }
 
 struct Looked {
@@ -1714,11 +1785,21 @@ impl For {
         };
         let mut children = Vec::new();
         let mut passed = 0;
+        let mut bound_here = vec![item.alias.as_str()];
+        bound_here.extend(self.later_at(depth).map(|lookup| lookup.alias.as_str()));
         for live in cands.live {
             let mut bound = ctx.clone();
             bound.aliases.insert(item.alias.clone(), live.at.clone());
             if let (Some(lookup), Some(then)) = (self.later_at(depth), &live.then) {
                 bound.aliases.insert(lookup.alias.clone(), then.clone());
+            }
+            collect
+                .fields
+                .extend(self.field_alias_inputs(&bound_here, &bound));
+            for alias in &bound_here {
+                if !collect.bound.iter().any(|seen| seen == alias) {
+                    collect.bound.push((*alias).to_string());
+                }
             }
             let entry = Dead {
                 bare: live.bare.clone(),
@@ -2229,6 +2310,46 @@ impl For {
     }
 
     fn subject_inputs(&self, ctx: &Ctx) -> Vec<Input> {
+        let mut inputs: Vec<Input> = self
+            .sentence_path_inputs(ctx, &|path| {
+                field_alias_key(path).is_none_or(|alias| ctx.aliases.contains_key(alias))
+            })
+            .into_iter()
+            .map(|(_, input)| input)
+            .collect();
+        let hidden: Vec<&str> = self.alias_names();
+        for sentence in &self.sentences {
+            if let Check::Tally(tally) = &sentence.check {
+                inputs.extend(tally.unaliased_entries(ctx, &hidden));
+            }
+            inputs.extend(super::lists::ref_inputs(&sentence.check, ctx, true));
+            for inner in nested_checks(&sentence.check).into_iter().skip(1) {
+                inputs.extend(super::lists::ref_inputs(inner, ctx, false));
+            }
+        }
+        let whose: Vec<&Check> = self
+            .items
+            .iter()
+            .flat_map(|item| item.whose.iter())
+            .collect();
+        inputs.extend(walk::listed_outside_inputs(&whose, &outer_ctx(ctx)));
+        inputs
+    }
+
+    fn field_alias_inputs(&self, bound: &[&str], ctx: &Ctx) -> Vec<(bool, Input)> {
+        let mut reads: Vec<(bool, Input)> = Vec::new();
+        for read in self.sentence_path_inputs(ctx, &|path| {
+            field_alias_key(path).is_some_and(|alias| bound.contains(&alias))
+                && !self.is_an_item_path(path)
+        }) {
+            if !reads.contains(&read) {
+                reads.push(read);
+            }
+        }
+        reads
+    }
+
+    fn sentence_path_inputs(&self, ctx: &Ctx, keep: &dyn Fn(&Path) -> bool) -> Vec<(bool, Input)> {
         let hidden: Vec<&str> = self.alias_names();
         let hides = |path: &Path| matches!(&path.start, Start::Alias(name) if hidden.contains(&name.as_str()));
         let mut inputs = Vec::new();
@@ -2298,7 +2419,7 @@ impl For {
             })
             .map(std::ptr::from_ref)
             .collect();
-        for path in paths {
+        for path in paths.into_iter().filter(|path| keep(path)) {
             let own = walked.iter().find(|(p, _)| std::ptr::eq(*p, path));
             if matches!(path.start, Start::Params)
                 && own.is_none()
@@ -2309,10 +2430,25 @@ impl For {
             }
             match own {
                 Some((_, if_any))
-                    if !hides(path) && walk::cut_at(path, &hidden, false).is_none() =>
+                    if !hides(path)
+                        && (walk::cut_at(path, &hidden, false).is_none()
+                            || field_alias_key(path)
+                                .is_some_and(|alias| ctx.aliases.contains_key(alias))) =>
                 {
-                    inputs.push(self.list_entry(path, *if_any, ctx));
-                    inputs.extend(super::field_inputs(path, ctx));
+                    if self.looks_up_key_of(path) {
+                        inputs.extend(
+                            self.plain_list_inputs(path, ctx)
+                                .into_iter()
+                                .map(|input| (true, input)),
+                        );
+                        continue;
+                    }
+                    inputs.push((true, self.list_entry(path, *if_any, ctx)));
+                    inputs.extend(
+                        super::field_inputs(path, ctx)
+                            .into_iter()
+                            .map(|input| (false, input)),
+                    );
                 }
                 _ if in_whose.contains(&std::ptr::from_ref(path)) => {
                     let outer = outer_ctx(ctx);
@@ -2320,12 +2456,16 @@ impl For {
                         && !hides(path)
                         && super::lists::walked(path, &outer).is_some()
                     {
-                        inputs.push(super::tally::counted_list(path, &outer));
+                        inputs.push((true, super::tally::counted_list(path, &outer)));
                         continue;
                     }
                     match listed_walk(path, &listed, &outer, &hidden) {
-                        Some(input) => inputs.push(input),
-                        None => inputs.extend(walk::path_inputs(path, &outer, &hidden, true)),
+                        Some(input) => inputs.push((true, input)),
+                        None => inputs.extend(
+                            walk::path_inputs(path, &outer, &hidden, true)
+                                .into_iter()
+                                .map(|input| (false, input)),
+                        ),
                     }
                 }
                 _ => {
@@ -2336,27 +2476,80 @@ impl For {
                         ctx.clone()
                     };
                     match listed_walk(path, &listed, &at, &hidden) {
-                        Some(input) => inputs.push(input),
-                        None => inputs.extend(walk::path_inputs(path, &at, &hidden, on_items)),
+                        Some(input) => inputs.push((true, input)),
+                        None => inputs.extend(
+                            walk::path_inputs(path, &at, &hidden, on_items)
+                                .into_iter()
+                                .map(|input| (false, input)),
+                        ),
                     }
                 }
             }
         }
+        inputs
+    }
+
+    fn is_an_item_path(&self, path: &Path) -> bool {
+        self.items
+            .iter()
+            .chain(&self.later)
+            .any(|item| &item.path == path)
+    }
+
+    fn unread_field_alias_names(&self, bound: &[String]) -> Vec<String> {
+        self.field_alias_names_where(&|alias, path| {
+            !bound.iter().any(|seen| seen == alias) && !self.is_an_item_path(path)
+        })
+    }
+
+    /// The names of the paths the sentences read with `field named by` and a
+    /// key from an alias of the line.
+    pub(crate) fn field_alias_names(&self) -> Vec<String> {
+        self.field_alias_names_where(&|_, _| true)
+    }
+
+    fn field_alias_names_where(&self, keep: &dyn Fn(&str, &Path) -> bool) -> Vec<String> {
+        let aliases = self.alias_names();
+        let mut names: Vec<String> = Vec::new();
         for sentence in &self.sentences {
-            if let Check::Tally(tally) = &sentence.check {
-                inputs.extend(tally.unaliased_entries(ctx, &hidden));
-            }
-            inputs.extend(super::lists::ref_inputs(&sentence.check, ctx, true));
-            for inner in nested_checks(&sentence.check).into_iter().skip(1) {
-                inputs.extend(super::lists::ref_inputs(inner, ctx, false));
+            for check in nested_checks(&sentence.check) {
+                for path in all_paths(check) {
+                    let Some(alias) = field_alias_key(path) else {
+                        continue;
+                    };
+                    if !aliases.contains(&alias) || !keep(alias, path) {
+                        continue;
+                    }
+                    let name = crate::name::name(path);
+                    if !names.contains(&name) {
+                        names.push(name);
+                    }
+                }
             }
         }
-        let whose: Vec<&Check> = self
-            .items
-            .iter()
-            .flat_map(|item| item.whose.iter())
-            .collect();
-        inputs.extend(walk::listed_outside_inputs(&whose, &outer_ctx(ctx)));
+        names
+    }
+
+    fn looks_up_key_of(&self, path: &Path) -> bool {
+        self.first_looks_up() && field_alias_key(path) == Some(self.items[0].alias.as_str())
+    }
+
+    fn plain_list_inputs(&self, path: &Path, ctx: &Ctx) -> Vec<Input> {
+        let name = crate::name::name(path);
+        let shown = [
+            name.clone(),
+            format!("{name}[]"),
+            format!("count of {name}"),
+            format!("sum of {name}"),
+        ];
+        let mut inputs: Vec<Input> = Vec::new();
+        for sentence in &self.sentences {
+            for input in super::run(&sentence.check, ctx).inputs {
+                if shown.contains(&input.name) && !inputs.contains(&input) {
+                    inputs.push(input);
+                }
+            }
+        }
         inputs
     }
 
@@ -3310,6 +3503,8 @@ impl For {
             seen: vec![false; self.items.len()],
             keyed: false,
             looked: Vec::new(),
+            fields: Vec::new(),
+            bound: Vec::new(),
         };
         let level = self.level(0, ctx, &mut collect, &self.settled(ctx));
         let keyed = collect.keyed;
@@ -3319,6 +3514,13 @@ impl For {
             .and_then(|lookup| collect.looked_input(lookup, ctx));
         let mut inputs: Vec<Input> = collect.lists.into_iter().map(|(_, list)| list).collect();
         inputs.extend(looked);
+        let merged = merged_reads(collect.fields);
+        for name in self.unread_field_alias_names(&collect.bound) {
+            if !merged.iter().any(|input| input.name == name) {
+                inputs.push(empty_list(name));
+            }
+        }
+        inputs.extend(merged);
         for (depth, (item, seen)) in self.items.iter().zip(&collect.seen).enumerate() {
             if *seen {
                 continue;

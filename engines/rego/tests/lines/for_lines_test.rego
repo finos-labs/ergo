@@ -1211,6 +1211,15 @@ test_a_list_that_field_named_by_reads_on_a_for_line_of_two_items_is_named_as_wri
 	ergo._for_item_name(second, ["nope", 0]) == "item 1 of nope" with input as {"ergo/names": {"ergo/subject": {}}} with data.ergo_params as {"which": "nope"}
 }
 
+test_a_second_list_that_field_named_by_an_alias_key_reads_is_named_as_written_when_it_cant_be_walked if {
+	check := ergo._s_written_check({"for": "every xs as x, every field named by x.which as y", "assert": "y is 1"})
+	subj := {"xs": [{"which": "a"}], "a": 5}
+	row := ergo._for_row(check, subj) with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+	[f] := row.failed[0].failed_items
+	f.path == "field named by x.which"
+	f.item == "field named by x.which"
+}
+
 _pc_key := {"named_by_field": "conf", "steps": ["k"], "root": true, "part": [ergo._p_marker("pc", 1, null, false)]}
 
 test_a_sort_key_read_through_a_part_that_isnt_text_is_said_once_before_the_items if {
@@ -1225,4 +1234,75 @@ test_an_items_own_field_that_a_part_key_names_is_said_for_the_item if {
 	item := {"pick": {"by": [_pc_key]}}
 	e := {"i": ["xs", 0], "iv": {"n": 1}}
 	not "why_roots" in object.keys(ergo._m_sort_why(item, e, {"ergo/subject": subj}))
+}
+
+_alias_field_inputs(assert, subj) := inputs if {
+	check := ergo._s_written_check({"for": "every xs as x", "assert": assert})
+	names := {"ergo/subject": subj, "$at": {"names": {}}}
+	inputs := ergo._for_alias_field_inputs(check, subj, names) with input as {"ergo/names": names}
+}
+
+test_the_row_lists_a_field_named_by_an_alias_key_as_a_whole_with_each_items_read if {
+	subj := {"xs": [{"k": "a"}, {"k": "b"}, {"k": "a"}], "a": 1, "b": 2}
+	_alias_field_inputs("field named by x.k is 1", subj) == [{"name": "field named by x.k", "value": [1, 2, 1], "locations": ["~~/a", "~~/b", "~~/a"]}]
+}
+
+test_the_row_lists_a_field_named_by_an_alias_key_that_failed_with_no_value_the_worst_cause_and_where_each_failed if {
+	subj := {"xs": [{"k": "a"}, {"k": "zz"}, {"k": 3}], "a": 1}
+	[i | some i in _alias_field_inputs("field named by x.k is 1", subj)] == [{"name": "field named by x.k", "value": null, "locations": ["~~", "~~"], "ergo/outcome": "unusable"}]
+}
+
+test_the_row_lists_the_items_of_each_list_a_count_of_or_an_every_reads_through_field_named_by_an_alias_key if {
+	subj := {"xs": [{"k": "a"}, {"k": "b"}], "a": [7], "b": [8, 9]}
+	every assert in ["count of field named by x.k is 2", "every field named by x.k is 1"] {
+		_alias_field_inputs(assert, subj) == [{"name": "field named by x.k[]", "value": [7, 8, 9], "locations": ["~~/a/0", "~~/b/0", "~~/b/1"]}]
+	}
+}
+
+test_the_row_lists_a_field_named_by_a_later_lookups_alias_with_the_read_of_each_item_whose_lookup_is_read if {
+	check := ergo._s_written_check({"for": "every xs as x, cfg named by x.k as k", "assert": "field named by k is 1"})
+	subj := {"xs": [{"k": "p"}, {"k": "zz"}, {"k": "q"}], "cfg": {"p": "a", "q": "b"}, "a": 1, "b": 2}
+	names := {"ergo/subject": subj, "$at": {"names": {}}}
+	ergo._for_alias_field_inputs(check, subj, names) == [{"name": "field named by k", "value": [1, 2], "locations": ["~~/a", "~~/b"]}] with input as {"ergo/names": names}
+}
+
+test_a_sentence_of_field_named_by_an_alias_key_adds_no_entry_when_a_for_item_reads_the_same_path if {
+	subj := {"xs": [{"k": "a"}, {"k": "zz"}], "a": [1]}
+	names := {"ergo/subject": subj, "$at": {"names": {}}}
+	every line in ["every xs as x, field named by x.k as y", "every xs as x, every field named by x.k as y"] {
+		check := ergo._s_written_check({"for": line, "assert": ["y is 1", "field named by x.k is 1", "count of field named by x.k is 1"]})
+		ergo._for_alias_field_inputs(check, subj, names) == [] with input as {"ergo/names": names}
+	}
+}
+
+test_the_row_lists_a_field_named_by_an_alias_key_that_no_item_reads_with_no_value if {
+	every assert in ["field named by x.k is 1", "count of field named by x.k is 1"] {
+		_alias_field_inputs(assert, {"xs": [], "a": 1}) == [{"name": "field named by x.k", "value": [], "locations": []}]
+	}
+	check := ergo._s_written_check({"for": "every xs as x, every x.ys as y", "assert": "field named by y.k is 1"})
+	subj := {"xs": [{"ys": []}]}
+	names := {"ergo/subject": subj, "$at": {"names": {}}}
+	ergo._for_alias_field_inputs(check, subj, names) == [{"name": "field named by y.k", "value": [], "locations": []}] with input as {"ergo/names": names}
+}
+
+test_the_row_lists_no_field_named_by_an_alias_key_for_a_sentence_without_one if {
+	_alias_field_inputs("x.k is 1", {"xs": [{"k": "a"}], "a": 1}) == []
+}
+
+test_a_list_that_field_named_by_an_alias_key_cant_walk_adds_no_value_to_the_rows_entry if {
+	subj := {"xs": [{"k": "a"}, {"k": "b"}, 7], "a": "abc", "b": null}
+	every assert in ["count of field named by x.k is 2", "every field named by x.k is 1"] {
+		_alias_field_inputs(assert, subj) == [{"name": "field named by x.k", "value": [], "locations": []}]
+	}
+}
+
+test_the_row_lists_a_field_named_by_an_alias_key_with_no_value_when_no_item_is_picked if {
+	every line in ["first of xs as x", "last of xs as x", "first of xs whose k is 1 as x"] {
+		every assert in ["field named by x.which is 1", "count of field named by x.which is 1", ["field named by x.which is 1", "count of field named by x.which is 1"]] {
+			check := ergo._s_written_check({"for": line, "assert": assert})
+			subj := {"xs": [{"which": "a", "k": 2} | startswith(line, "first of xs whose")], "a": 1}
+			row := ergo._for_row(check, subj) with input as {"ergo/names": {"ergo/subject": subj, "$at": {"names": {}}}}
+			[i | some i in row.inputs; i.name == "field named by x.which"] == [{"name": "field named by x.which", "value": [], "locations": []}]
+		}
+	}
 }

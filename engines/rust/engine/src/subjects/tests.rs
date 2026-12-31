@@ -3669,3 +3669,34 @@ fn a_list_of_keys_says_its_key_and_the_value_before_it_worst_cause_first_and_the
         "$input.a is [1], which isn't an object; $params.kk is 3, which isn't text; $input.b is missing"
     );
 }
+
+#[test]
+fn a_field_named_by_an_alias_key_on_a_for_row_takes_the_worst_outcome_its_entries_read_it_with() {
+    let read = json!({"name": "field named by x.k", "value": [1, "q"], "locations": ["/a", "/b"], "outcome": "usable"});
+    let walked =
+        json!({"name": "field named by x.j", "value": [], "locations": [], "outcome": "usable"});
+    let failed = json!({"name": "field named by x.m", "value": null, "locations": ["/"], "outcome": "absent"});
+    let other =
+        json!({"name": "xs[]", "value": [{"k": "a"}], "locations": ["/xs/0"], "outcome": "usable"});
+    let mut inputs = vec![read.clone(), walked.clone(), failed.clone(), other.clone()];
+    let failures = vec![json!({"kind": "assertion", "inputs": [], "failures": [
+        {"kind": "item", "inputs": [
+            {"name": "field named by x.k", "value": 1, "locations": ["/a"], "outcome": "unusable"},
+            {"name": "field named by x.m", "value": null, "locations": ["/"], "outcome": "absent"}
+        ], "failures": [
+            {"kind": "list", "inputs": [{"name": "field named by x.j", "value": null, "locations": ["/c"], "outcome": "null"}], "failures": []}
+        ]},
+        {"kind": "item", "inputs": [{"name": "xs[]", "value": 7, "locations": ["/xs/0"], "outcome": "unusable"}], "failures": []}
+    ]})];
+    let names = [
+        "field named by x.k".to_string(),
+        "field named by x.j".to_string(),
+        "field named by x.m".to_string(),
+    ];
+    super::lift_alias_field_outcomes(&mut inputs, &failures, &names);
+    let mut want_read = read;
+    want_read["outcome"] = json!("unusable");
+    let mut want_walked = walked;
+    want_walked["outcome"] = json!("null");
+    assert_eq!(inputs, vec![want_read, want_walked, failed, other]);
+}

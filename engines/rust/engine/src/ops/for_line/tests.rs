@@ -88,10 +88,230 @@ fn a_for_item_that_names_an_earlier_alias_in_its_path_is_read() {
 }
 
 #[test]
-fn a_for_item_of_field_named_by_whose_key_reads_an_earlier_alias_stays_written_wrong() {
+fn a_for_item_of_field_named_by_whose_key_reads_an_earlier_alias_reads_the_subjects_field_for_each_item()
+ {
+    let found = row(
+        "every ys as y, field named by y.k as x",
+        json!("x is 1"),
+        json!({"ys": [{"k": "a"}, {"k": "b"}], "a": 1, "b": 2}),
+    );
+    assert_eq!(found["cause"], "value");
+    assert_eq!(found["message"], "item 2 of ys: x is 2");
+    assert_eq!(found["inputs"][0]["name"], "field named by y.k");
     assert_eq!(
-        problems("every ys as y, field named by y as x"),
-        json!(["for: \"field named by\" isn't supported yet here"])
+        found["inputs"][0]["locations"],
+        json!(["/things/0/a", "/things/0/b"])
+    );
+}
+
+#[test]
+fn a_sentence_of_field_named_by_an_alias_key_lists_the_whole_path_with_each_items_read() {
+    let found = row(
+        "every ys as y",
+        json!("field named by y.k is 1"),
+        json!({"ys": [{"k": "a"}, {"k": "b"}], "a": 1, "b": 2}),
+    );
+    assert_eq!(found["cause"], "value");
+    assert_eq!(found["inputs"][0]["name"], "field named by y.k");
+    assert_eq!(found["inputs"][0]["value"], json!([1, 2]));
+    assert_eq!(
+        found["inputs"][0]["locations"],
+        json!(["/things/0/a", "/things/0/b"])
+    );
+}
+
+#[test]
+fn two_sentences_of_field_named_by_the_same_alias_key_list_each_items_read_once() {
+    for assertions in [
+        json!([
+            "field named by y.k is at least 1",
+            "field named by y.k is at most 1"
+        ]),
+        json!("field named by y.k is at least 1 and field named by y.k is at most 1"),
+    ] {
+        let found = row(
+            "every ys as y",
+            assertions.clone(),
+            json!({"ys": [{"k": "a"}, {"k": "b"}], "a": 1, "b": 2}),
+        );
+        assert_eq!(found["inputs"][0]["name"], "field named by y.k");
+        assert_eq!(found["inputs"][0]["value"], json!([1, 2]), "{assertions}");
+        assert_eq!(
+            found["inputs"][0]["locations"],
+            json!(["/things/0/a", "/things/0/b"]),
+            "{assertions}"
+        );
+    }
+}
+
+#[test]
+fn a_sentence_of_field_named_by_an_alias_key_that_no_item_reads_lists_the_path_with_no_value() {
+    for (line, assertion, subject) in [
+        (
+            "every ys as y",
+            "field named by y.k is 1",
+            json!({"ys": []}),
+        ),
+        (
+            "every ys as y",
+            "count of field named by y.k is 1",
+            json!({"ys": []}),
+        ),
+        (
+            "every ys as y, every y.zs as z",
+            "field named by z.k is 1",
+            json!({"ys": [{"zs": []}]}),
+        ),
+    ] {
+        let found = row(line, json!(assertion), subject);
+        let name = if line.contains("zs") {
+            "field named by z.k"
+        } else {
+            "field named by y.k"
+        };
+        let entry = found["inputs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|input| input["name"] == name)
+            .cloned();
+        assert_eq!(
+            entry,
+            Some(json!({"name": name, "value": [], "locations": [], "outcome": "usable"})),
+            "{line} / {assertion}"
+        );
+    }
+}
+
+#[test]
+fn a_sentence_of_field_named_by_an_alias_key_adds_no_entry_when_a_for_item_reads_the_same_path() {
+    for line in [
+        "every ys as y, field named by y.k as x",
+        "every ys as y, every field named by y.k as x",
+    ] {
+        for second in [
+            "field named by y.k is 1",
+            "count of field named by y.k is 1",
+            "field named by y.k exists",
+        ] {
+            let found = row(
+                line,
+                json!(["x is 1", second]),
+                json!({"ys": [{"k": "a"}, {"k": "zz"}], "a": [1]}),
+            );
+            let names: Vec<&Value> = found["inputs"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|input| &input["name"])
+                .collect();
+            let mut once = names.clone();
+            once.dedup();
+            assert_eq!(names, once, "{line} / {second}");
+        }
+    }
+}
+
+#[test]
+fn a_for_items_path_that_a_sentence_reads_with_an_alias_key_takes_the_worst_outcome_its_entries_read_it_with()
+ {
+    let found = row(
+        "every ys as y, field named by y.k as x",
+        json!(["x is 1", "count of field named by y.k is 1"]),
+        json!({"ys": [{"k": "a"}, {"k": "b"}], "a": 1, "b": 2}),
+    );
+    let item = found["inputs"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|input| input["name"] == "field named by y.k")
+        .unwrap();
+    assert_eq!(item["outcome"], "unusable");
+}
+
+#[test]
+fn a_sentence_of_field_named_by_a_for_lookups_alias_lists_the_whole_path() {
+    let found = row(
+        "cfg named by pick as k",
+        json!("field named by k is 1"),
+        json!({"pick": "p", "cfg": {"p": "a"}, "a": 2}),
+    );
+    assert_eq!(found["cause"], "value");
+    let names: Vec<&str> = found["inputs"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|i| i["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(names, ["cfg named by pick", "field named by k", "pick"]);
+    assert_eq!(found["inputs"][1]["locations"], json!(["/things/0/a"]));
+}
+
+#[test]
+fn a_list_that_field_named_by_an_alias_key_cant_walk_adds_no_value_to_the_rows_entry() {
+    for assertion in [
+        "count of field named by y.k is 2",
+        "every field named by y.k is 1",
+    ] {
+        let found = row(
+            "every ys as y",
+            json!(assertion),
+            json!({"ys": [{"k": "a"}, {"k": "b"}, 7], "a": "abc", "b": null}),
+        );
+        let entry = found["inputs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|input| input["name"] == "field named by y.k")
+            .unwrap()
+            .clone();
+        assert_eq!(entry["value"], json!([]), "{assertion}");
+        assert_eq!(entry["locations"], json!([]), "{assertion}");
+    }
+}
+
+#[test]
+fn a_count_of_field_named_by_a_for_lookups_alias_lists_the_count_and_the_lists_read_as_a_plain_check_does()
+ {
+    let names = |found: &Value| -> Vec<(String, Value)> {
+        found["inputs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|input| {
+                (
+                    input["name"].as_str().unwrap().to_string(),
+                    input["outcome"].clone(),
+                )
+            })
+            .collect()
+    };
+    let missing = row(
+        "cfg named by pick as k",
+        json!("count of field named by k is 2"),
+        json!({"pick": "p", "cfg": {"p": "a"}}),
+    );
+    assert_eq!(
+        names(&missing),
+        [
+            ("cfg named by pick".to_string(), json!("usable")),
+            ("count of field named by k".to_string(), Value::Null),
+            ("field named by k".to_string(), json!("absent")),
+            ("pick".to_string(), json!("usable")),
+        ]
+    );
+    let walked = row(
+        "cfg named by pick as k",
+        json!("every field named by k is 1"),
+        json!({"pick": "p", "cfg": {"p": "a"}, "a": "abc"}),
+    );
+    assert_eq!(
+        names(&walked),
+        [
+            ("cfg named by pick".to_string(), json!("usable")),
+            ("field named by k".to_string(), json!("unusable")),
+            ("pick".to_string(), json!("usable")),
+        ]
     );
 }
 
