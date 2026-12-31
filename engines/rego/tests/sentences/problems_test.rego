@@ -341,6 +341,20 @@ test_field_named_by_stays_written_wrong_on_the_right_after_a_field_of_a_list_who
 	}
 }
 
+test_field_named_by_reads_on_the_right_after_a_field_with_a_that_in_front_of_the_list_and_no_whose if {
+	every line in [
+		"some m.n that is first of k of xs equals field named by j",
+		"every m that is count of k of xs is field named by j",
+		"count of m that is first of k of xs is field named by j",
+	] {
+		_read(line) == {"problems": [`a "that" in front of the list can't have "of" on its right side: put the list on a for line`]}
+	}
+	_read("every m that is count of k of xs whose v is 1 is field named by j") == {"problems": [
+		`"field named by" isn't supported yet here`,
+		`a "that" in front of the list can't have "of" on its right side: put the list on a for line`,
+	]}
+}
+
 test_field_named_by_is_written_wrong_for_now_wherever_it_is_written if {
 	not_yet := {"problems": [`"field named by" isn't supported yet here`]}
 	every line in [
