@@ -693,6 +693,37 @@ _s_subject_field_lookup(parsed, ["assertions", i, "terms", 0, d]) if {
 	not "field_of" in object.keys(parsed.assertions[i].terms[0])
 }
 
+_s_subject_field_lookup(parsed, ["assertions", i, "phrase", "terms", 0]) if {
+	count(parsed.assertions[i].phrase.terms) == 1
+	_s_compared_on_the_subject(parsed.assertions[i])
+}
+
+_s_subject_field_lookup(parsed, ["assertions", i, "phrase", "path"]) if _s_compared_on_the_subject(parsed.assertions[i])
+
+_s_subject_field_lookup(parsed, ["where", j, "phrase", "terms", 0]) if {
+	"path" in object.keys(parsed)
+	count(parsed.where[j].phrase.terms) == 1
+	_s_compared_on_the_subject(parsed.where[j])
+}
+
+_s_subject_field_lookup(parsed, ["where", j, "phrase", "path"]) if {
+	"path" in object.keys(parsed)
+	_s_compared_on_the_subject(parsed.where[j])
+}
+
+_s_compared_on_the_subject(sentence) if {
+	some q in {"every", "some"}
+	q in object.keys(sentence)
+	not "field_of" in object.keys(sentence)
+}
+
+_s_compared_on_the_subject(sentence) if {
+	count(sentence.terms) == 1
+	some d in {"count", "sum"}
+	d in object.keys(sentence.terms[0])
+	not "field_of" in object.keys(sentence.terms[0])
+}
+
 _s_subject_field_lookup(_, ["items", _, q]) if q in {"every", "some", "pick", "sorted_by"}
 
 _s_subject_field_lookup(_, ["path"])
