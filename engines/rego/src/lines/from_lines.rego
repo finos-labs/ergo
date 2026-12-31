@@ -629,6 +629,9 @@ _from_cause(doc, req) := "unusable" if {
 } else := "unusable" if {
 	some r in _m_from_ref_list(req)
 	_m_from_params_unread(r.ref)
+} else := "not_an_object" if {
+	not is_object(data.ergo_document)
+	_keys_read_input(req)
 } else := _worst_of({f | some f in flaws} | _key_base_causes(doc, _from_path(req), "list")) if {
 	flaws := _from_path_flaws(req)
 	count(flaws) > 0
@@ -646,6 +649,12 @@ _from_path_flaws(req) := [f | some seg in p; f := _ref_step_flaw(seg)] if {
 }
 
 _keys_refs(step) := {step.keys.ref} if _is_ref(step.keys)
+
+_keys_read_input(req) if {
+	some r in _keys_refs(_each_step(req))
+	r[0] == "$$input"
+	count(r) > 1
+}
 
 _listed_subjects(doc, req) := [] if {
 	_fl_met_at(doc, req)
