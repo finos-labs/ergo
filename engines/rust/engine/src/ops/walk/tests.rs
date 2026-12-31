@@ -3109,3 +3109,30 @@ fn a_hidden_alias_path_read_on_items_does_not_list_the_items_own_key_read_from_t
     assert!(names(true).is_empty());
     assert_eq!(names(false), ["key"]);
 }
+
+#[test]
+fn a_field_named_by_a_hidden_alias_on_the_subject_read_on_items_is_listed_as_a_whole() {
+    let subject = json!({"a": 2});
+    let input = json!({});
+    let alias = json!({"which": "a"});
+    let path = Path {
+        start: path::root(false),
+        steps: vec![Step::Ref(Box::new(at(
+            Start::Alias("x".to_string()),
+            &["which"],
+        )))],
+    };
+    let mut context = ctx(&subject, &input, None);
+    context.aliases.insert(
+        "x".to_string(),
+        Located {
+            value: &alias,
+            location: Location::input_root().key("x"),
+        },
+    );
+    let names: Vec<String> = path_inputs(&path, &context, &["x"], true)
+        .into_iter()
+        .map(|input| input.name)
+        .collect();
+    assert_eq!(names, ["field named by x.which"]);
+}
