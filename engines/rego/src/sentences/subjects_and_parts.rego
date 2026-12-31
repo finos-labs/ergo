@@ -223,7 +223,7 @@ _s_from_read_of(name, fl, subjects, chains) := object.union(
 	pc := {"own": _p_steps_of(object.get(chains.parts, name, {})), "ancestors": {a: _p_steps_of(object.get(chains.parts, a, {})) | some a in names}}
 	conds := [_s_from_filter(name, c, names, keep, pc) | some c in object.get(fl, "where", [])]
 	structure_problems := (((_s_chain_unsupported(name, fl, subjects, chains) | _s_loop(name, fl, subjects, chains)) | _s_blank_start(fl, subjects)) | _s_every_unsupported(name, fl, subjects)) | _s_from_condition_keys(fl, name)
-	path_problems := (((_s_from_start_problems(fl) | _s_from_paths_unsupported({"path": fl.path})) | _s_from_long_keys(fl.path, _s_key_roots(fl.path, names))) | _s_elapsed_flaw({"where": object.get(fl, "where", [])})) | _s_each_key_problems(fl)
+	path_problems := (((_s_from_start_problems(fl) | _s_from_paths_unsupported({"path": fl.path})) | _s_from_long_keys(fl.path, _s_key_roots(fl.path, names))) | _s_elapsed_flaw({"where": object.get(fl, "where", [])})) | _s_each_key_problems(fl, names)
 	whose_problems := {_whose_problem(p) | some c in conds; some p in object.get(c, "$sentence", [])} | {"whose: a condition can't be read" | count(conds) != count(object.get(fl, "where", []))}
 	problems := sort((((structure_problems | path_problems) | whose_problems) | _s_join_unsupported({"where": object.get(fl, "where", [])})))
 	fields := object.union(_s_source(name, fl, subjects, chains.parts), _s_whose_filters(_s_filter_prefix(name, chains.narrow), conds))
@@ -449,9 +449,19 @@ else := [{"each_as": "subject", "keys": {"ref": _s_model_path(fl.named_by_each_o
 
 _s_each_step(fl) := [] if not "named_by_each_of" in object.keys(fl)
 
-_s_each_key_problems(fl) := _s_from_paths_unsupported({"path": fl.named_by_each_of}) | _s_from_long_keys(fl.named_by_each_of, set()) if {
+_s_each_key_problems(fl, names) := _s_each_unknown_keys(fl.named_by_each_of, _s_key_roots(fl.named_by_each_of, names)) | _s_paths_unsupported({"path": fl.named_by_each_of}) if {
 	object.get(fl.named_by_each_of, "field_named_by", false) == true
+} else := _s_each_unknown_keys(fl.named_by_each_of, names) if {
+	is_object(object.get(fl, "named_by_each_of", null))
 } else := set()
+
+_s_each_unknown_keys(path, roots) := {concat("", ["unknown alias ", ref.steps[0]]) |
+	some node in _s_nodes({"path": path})
+	is_object(node)
+	ref := object.get(node, "named_by", {"start": ""})
+	not "start" in object.keys(ref)
+	not ref.steps[0] in roots
+}
 
 _s_whose_filters(_, []) := {}
 
