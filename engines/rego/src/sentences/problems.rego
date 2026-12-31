@@ -714,14 +714,19 @@ _s_subject_field_lookup(parsed, ["where", j, "phrase", "path"]) if {
 _s_compared_on_the_subject(sentence) if {
 	some q in {"every", "some"}
 	q in object.keys(sentence)
-	not "field_of" in object.keys(sentence)
+	not _s_field_of_a_list_whose(sentence, sentence)
 }
 
 _s_compared_on_the_subject(sentence) if {
 	count(sentence.terms) == 1
 	some d in {"count", "sum"}
 	d in object.keys(sentence.terms[0])
-	not "field_of" in object.keys(sentence.terms[0])
+	not _s_field_of_a_list_whose(sentence.terms[0], sentence)
+}
+
+_s_field_of_a_list_whose(term, sentence) if {
+	"field_of" in object.keys(term)
+	count(object.get(sentence, "where", [])) > 0
 }
 
 _s_subject_field_lookup(_, ["items", _, q]) if q in {"every", "some", "pick", "sorted_by"}
