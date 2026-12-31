@@ -176,6 +176,14 @@ test_a_walked_list_after_is_in_ignoring_case_alone_names_every_item_that_cant_be
 	ergo._m_root_alone(leaf, "null") == "item 2 of $input.cs: name is null" with data.ergo_document as {"cs": [{"name": "a"}, {"name": null}]} with input as {}
 }
 
+test_a_root_on_the_right_of_a_walk_whose_key_isnt_text_is_said_alone_and_not_for_each_item if {
+	root := ergo._p_marker("", -1, null, true)
+	every right in [[root, {"ref": ["$$params", "k"]}], [root, "w", {"ref": ["$$params", "k"]}]] {
+		leaf := {"cmp": "eq", "left": ["x"], "op": "compare", "right": right}
+		ergo._m_root_alone(leaf, "unusable") == "$params.k is 3, which isn't text" with input as {"ergo/names": {"ergo/subject": {"w": {}}}} with data.ergo_params as {"k": 3}
+	}
+}
+
 _sentence_clauses(line, sentences, subj, k, i, params) := cs if {
 	check := ergo._s_written_check({"for": line, "assert": sentences})
 	item := check.items[0]
