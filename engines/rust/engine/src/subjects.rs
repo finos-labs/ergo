@@ -1833,6 +1833,18 @@ fn target_message(
             };
             Some(ops::message::isnt(&name, value, kind))
         }
+        Cause::NotAnObject if !child => {
+            let (Source::Root {
+                each_of: Some(_), ..
+            }) = source
+            else {
+                return None;
+            };
+            if doc.is_array() || doc.is_object() {
+                return None;
+            }
+            Some(ops::message::isnt(&root, doc, "a list or an object"))
+        }
         Cause::NotAnObject => {
             let parent = anc.last()?.at.value;
             if parent.is_array() || parent.is_object() {

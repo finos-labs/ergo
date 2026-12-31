@@ -970,6 +970,43 @@ fn a_list_of_keys_read_from_an_input_that_is_not_an_object_fails_min_subjects_as
 }
 
 #[test]
+fn a_list_of_keys_read_from_an_input_that_is_neither_an_object_nor_a_list_says_what_the_input_is() {
+    for object in ["$input", "m"] {
+        for list in [
+            "$input.l",
+            "$input named by $params.kk",
+            "field named by $params.kk",
+        ] {
+            let p = json!({
+                "ergo_spec": SPEC,
+                "subjects": {"s": {"from": format!("{object} named by each of {list}")}},
+                "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}
+            });
+            for (input, said) in [
+                (
+                    json!("x"),
+                    "$input is \"x\", which isn't a list or an object",
+                ),
+                (json!(1), "$input is 1, which isn't a list or an object"),
+                (
+                    Value::Null,
+                    "$input is null, which isn't a list or an object",
+                ),
+            ] {
+                let r = report(&input, &p, &json!({"kk": "l"}));
+                let row = &rows(&r, "$min_subjects")[0];
+                assert_eq!(
+                    row["cause"],
+                    json!("not_an_object"),
+                    "{object} {list} on {input}"
+                );
+                assert_eq!(row["message"], json!(said), "{object} {list} on {input}");
+            }
+        }
+    }
+}
+
+#[test]
 fn every_counts_ids_across_every_list() {
     let r = run(
         json!({"thing": {"from": "every arts.prs", "identified_by": "url"}}),
