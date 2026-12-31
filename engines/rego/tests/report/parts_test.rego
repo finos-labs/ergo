@@ -62,6 +62,7 @@ test_an_every_whose_right_side_read_through_the_alias_fails_says_it_on_the_item_
 		e := ergo._for_sentence_part(row, where, 0, "item 1 of ks", "absent", [], {"message": ""}, "/things/0", bound)
 		e.failures == []
 		e.message == concat("", [trim_prefix(trim_suffix(assert, " named by x.which"), "every nums is "), " named by x.which is missing"])
+		not ergo._for_sentence_part(row, where, 0, "item 1 of ks", "absent", [], {"message": "nums is [2]"}, "/things/0", bound)
 	}
 }
 

@@ -350,11 +350,11 @@ _for_second_of(row, where, i, f, y, said, at) := object.union(e, object.filter(y
 	e := _for_sentence_part(row, where, i, y.item, y.cause, _with_outcomes(y.inputs), said, at, bound)
 } else := object.union(_entry(_walk_kind(y.item), y.item, y.cause, _with_outcomes(y.inputs), [], said.message), object.filter(y, {"value", "locations"}))
 
-_for_sentence_part(row, where, i, name, cause, ins, said, at, bound) := _for_walked_part(name, cause, w, [y | some y in w.inputs; _alias_named(y.name, _for_aliases(where.check))]) if {
+_for_sentence_part(row, where, i, name, cause, ins, said, at, bound) := _for_walked_part(name, cause, w, [y | some y in w.inputs; _alias_named(y.name, _for_aliases(where.check))], ins, said) if {
 	c := where.check.checks[i]
 	_walks(c)
 	c.op != "for"
-	w := _for_walk_part(c, row["ergo/subj"], row["ergo/req"], at, where, i) with input as {"ergo/names": bound}
+	w := _for_walk_part(c, row["ergo/subj"], row["ergo/req"], at, where, i) with input as {"ergo/names": object.union({"ergo/subject": row["ergo/subj"]}, bound)}
 } else := _entry("item", name, cause, w.inputs, _unmarked_entries(w.failures), w.message) if {
 	c := where.check.checks[i]
 	not _walks(c)
@@ -363,9 +363,12 @@ _for_sentence_part(row, where, i, name, cause, ins, said, at, bound) := _for_wal
 	w.failures != []
 }
 
-_for_walked_part(name, cause, w, ins) := _entry("item", name, cause, ins, w.failures, "") if w.message == ""
+_for_walked_part(name, cause, w, walked, ins, said) := _entry("item", name, cause, walked, w.failures, "") if w.message == ""
 
-else := _entry("item", name, cause, ins, [], w.message) if w.failures == []
+else := _entry("item", name, cause, ins, [], w.message) if {
+	w.failures == []
+	object.get(said, "message", "") == ""
+}
 
 _for_pair_said(x, n) := s if s := x.saids[n]
 
