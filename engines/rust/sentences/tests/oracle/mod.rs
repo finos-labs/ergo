@@ -2002,6 +2002,7 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("every $input.tests", "every $input.tests"),
     ("every .empty.items", "every .empty.items"),
     ("every art.items", "every art.items"),
+    ("every art.ss", "every art.ss"),
     (
         "every art.items whose .cov.k is 1",
         "every art.items whose cov.k is 1",
@@ -2506,6 +2507,10 @@ pub const FROM_OK: &[(&str, &str)] = &[
     (
         "art.m named by each of field named by art.k",
         "art.m named by each of field named by art.k",
+    ),
+    (
+        "s.m named by each of $input named by art.k",
+        "s.m named by each of $input named by art.k",
     ),
     (
         "m named by each of $input named by kk",

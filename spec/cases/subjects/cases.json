@@ -52528,5 +52528,196 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a grandchild's from line with named by each of a list read from $input named by its grandparent's own key reads the key from each grandparent",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "art": {
+          "from": "arts",
+          "identified_by": "id"
+        },
+        "s": {
+          "from": "every art.ss",
+          "identified_by": "id"
+        },
+        "g": {
+          "from": "s.m named by each of $input named by art.k"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "g",
+          "checks": {
+            "c": "id exists"
+          }
+        }
+      }
+    },
+    "params": {},
+    "cases": [
+      {
+        "description": "reads the input's field that the grandparent's k names, not the parent's",
+        "rules": [
+          "sentence.subject.chain.parent",
+          "sentence.path.keys",
+          "subjects.keyed.list"
+        ],
+        "input": {
+          "arts": [
+            {
+              "id": "x",
+              "k": "l",
+              "ss": [
+                {
+                  "id": "s1",
+                  "k": "z",
+                  "m": {
+                    "a": {
+                      "id": 1
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "l": [
+            "a"
+          ],
+          "z": [
+            "b"
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "g"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$min_subjects",
+            "inputs": [
+              {
+                "locations": [
+                  "/arts/0/ss/0/m/a"
+                ],
+                "name": "in-scope g count",
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "in": {
+                "art": "x",
+                "s": "s1"
+              },
+              "type": "g"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated g ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "in": {
+                "art": "x",
+                "s": "s1"
+              },
+              "type": "g"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ancestor_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated art ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "art"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ancestor_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated s ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "in": {
+                "art": "x"
+              },
+              "type": "s"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/arts/0/ss/0/m/a/id"
+                ],
+                "name": "id",
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "in": {
+                "art": "x",
+                "s": "s1"
+              },
+              "type": "g"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
