@@ -2487,6 +2487,14 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "m named by each of field named by art.k",
         "m named by each of field named by art.k",
     ),
+    (
+        "every m named by each of field named by $params.kk",
+        "every m named by each of field named by $params.kk",
+    ),
+    (
+        "distinct m named by each of field named by $params.kk",
+        "distinct m named by each of field named by $params.kk",
+    ),
     ("field named by cfg.k.z", "field named by cfg.k.z"),
     ("prs named by cfg.k.z", "prs named by cfg.k.z"),
     ("every prs named by cfg.k.z", "every prs named by cfg.k.z"),
@@ -3769,18 +3777,6 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         "xs named by each of $params.l whose v is 1 and whose $input.q is 1",
         &[
             "$input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $input.q\" to read the field it names",
-        ],
-    ),
-    (
-        "every m named by each of field named by $params.kk",
-        &[
-            "\"every\" can't go with \"named by each of\": start the from line at a subject to read its names one subject at a time",
-        ],
-    ),
-    (
-        "distinct m named by each of field named by $params.kk",
-        &[
-            "on a from line, \"distinct\" goes after \"every\", like \"every distinct sbom.components\"",
         ],
     ),
     (
