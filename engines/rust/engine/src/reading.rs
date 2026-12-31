@@ -877,7 +877,7 @@ fn source_of(
             let each_of = match &line.named_by_each_of {
                 None => None,
                 Some(each) => {
-                    let mut each_steps = lower::keyed_steps(each, &ancestors)?;
+                    let mut each_steps = lower::from_line_steps(each, &ancestors)?;
                     let start = match &each.start {
                         s::Start::Params => Start::Params,
                         s::Start::Input => Start::Input,
@@ -891,9 +891,7 @@ fn source_of(
                         s::Start::Unknown(unknown) => {
                             return Err(vec![format!("{}{unknown}", lower::UNKNOWN_NAME)]);
                         }
-                        s::Start::FieldNamedBy(_) => {
-                            return Err(vec![s::FIELD_NAMED_BY_NOT_YET.to_string()]);
-                        }
+                        s::Start::FieldNamedBy(_) => Start::Subject,
                     };
                     Some(path::Path {
                         start,
