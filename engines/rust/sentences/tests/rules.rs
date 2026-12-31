@@ -1707,7 +1707,6 @@ fn a_reference_in_brackets_inside_a_key_of_the_list_of_named_by_each_of_keeps_it
             "x named by $params.c named by each of field named by k[$params.b]"
         )),
         [
-            FIELD_NAMED_BY_NOT_YET.to_string(),
             format!("named by $params.c named by each of field named by k[$params.b]{NESTED_FROM}"),
             format!("named by k[$params.b]{NESTED_FROM}"),
         ]
@@ -2079,7 +2078,7 @@ fn field_named_by_on_an_example_for_line_has_no_problem() {
 }
 
 #[test]
-fn field_named_by_reads_as_a_from_lines_path_but_not_as_the_list_after_named_by_each_of() {
+fn field_named_by_reads_as_a_from_lines_path() {
     for line in [
         "field named by $params.f",
         "every field named by $input.f whose v is 1",
@@ -2088,9 +2087,35 @@ fn field_named_by_reads_as_a_from_lines_path_but_not_as_the_list_after_named_by_
     ] {
         assert_eq!(from_problems(&from(line)), none(), "{line}");
     }
+}
+
+#[test]
+fn field_named_by_reads_as_the_list_after_named_by_each_of() {
+    for line in [
+        "m named by each of field named by $params.k",
+        "m named by each of field named by $input.k whose id is 1",
+        "$input named by each of field named by $input.k",
+    ] {
+        assert_eq!(from_problems(&from(line)), none(), "{line}");
+    }
+}
+
+#[test]
+fn a_from_line_that_starts_with_field_named_by_and_goes_on_with_named_by_each_of_only_says_the_key_holds_another_named_by()
+ {
     assert_eq!(
-        from_problems(&from("m named by each of field named by $params.k")),
-        one(FIELD_NAMED_BY_NOT_YET)
+        from_problems(&from("field named by $params.f named by each of $params.l")),
+        one(&format!(
+            "named by $params.f named by each of $params.l{NESTED_FROM}"
+        ))
+    );
+    assert_eq!(
+        from_problems(&from(
+            "field named by $params.f named by each of field named by $input.k"
+        )),
+        one(&format!(
+            "named by $params.f named by each of field named by $input.k{NESTED_FROM}"
+        ))
     );
 }
 
