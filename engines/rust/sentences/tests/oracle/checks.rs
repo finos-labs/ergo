@@ -299,6 +299,42 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of v of w named by x.which whose v is 1 is 1",
+        "count of v of w named by x.which whose v is 1 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of distinct v of w named by x.which whose v is 1 is 1",
+        "count of distinct v of w named by x.which whose v is 1 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "sum of v of w named by x.which whose v is 1 is 1",
+        "sum of v of w named by x.which whose v is 1 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of v of w named by build.which whose v is 1 is 1",
+        "count of v of w named by build.which whose v is 1 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of distinct v of w named by build.which whose v is 1 is 1",
+        "count of distinct v of w named by build.which whose v is 1 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "sum of v of w named by build.which whose v is 1 is 1",
+        "sum of v of w named by build.which whose v is 1 is 1",
+        &[],
+        &[],
+    ),
+    (
         "sum of d named by $params.k of tests whose kind is \"unit\" is 10",
         "sum of d named by $params.k of tests whose kind is \"unit\" is 10",
         &[],
@@ -18918,6 +18954,12 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
 ];
 
 pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
+    (
+        "every ks as x",
+        "every ks as x",
+        &[],
+        &[],
+    ),
     (
         "every xs whose n is $params.m plus 1, if any, as x",
         "every xs whose n equals $params.m plus 1, if any, as x",
