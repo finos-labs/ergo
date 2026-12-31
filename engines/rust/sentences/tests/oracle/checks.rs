@@ -18954,12 +18954,7 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
 ];
 
 pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
-    (
-        "every ks as x",
-        "every ks as x",
-        &[],
-        &[],
-    ),
+    ("every ks as x", "every ks as x", &[], &[]),
     (
         "every xs whose n is $params.m plus 1, if any, as x",
         "every xs whose n equals $params.m plus 1, if any, as x",
