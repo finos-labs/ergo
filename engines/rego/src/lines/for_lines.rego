@@ -1028,7 +1028,7 @@ _for_alias_field_paths(check) := {[p, list] |
 	not p in _for_item_paths(check)
 }
 
-_for_alias_read_paths(check) := ({[p, false] |
+_for_alias_read_paths(check) := (({[p, false] |
 	some c in check.checks
 	not _walks(c)
 	some p in _for_read_paths(c)
@@ -1037,6 +1037,13 @@ _for_alias_read_paths(check) := ({[p, false] |
 	some c in check.checks
 	_walks(c)
 	_for_alias_keyed(check, c.path)
+}) | {[p, false] |
+	some c in check.checks
+	_walks(c)
+	some side in _leaf_paths(c.check)
+	side[0] == _root_marker
+	p := array.slice(side, 1, count(side))
+	_for_alias_keyed(check, p)
 }) | {[p, true] |
 	some c in check.checks
 	some side in _derived_sides(c)
