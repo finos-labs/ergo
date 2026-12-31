@@ -476,11 +476,27 @@ _ahead_check_defs(req, parts) := _with_cond_key_outcomes({n: _ahead_refs(def) | 
 	parts.defs
 } else := _with_cond_key_outcomes(_requirement_check_defs(req), req)
 
-_ahead_refs(def) := object.union(object.remove(def, ["$refs_of"]), {"$refs": _ref_entries_in(_listed_refs(def["$refs_of"]), def["$refs_of"])}) if "$refs_of" in object.keys(def)
+_ahead_refs(def) := object.union(object.remove(def, ["$refs_of"]), {"$refs": _ref_entries_in(_listed_refs(def["$refs_of"]) - _field_list_starts(def["$refs_of"]), def["$refs_of"])}) if "$refs_of" in object.keys(def)
 
 else := def
 
-_ref_entries_in(refs, check) := [{"name": t[0], "value": t[1], "locations": t[2], "outcome": t[3]} | some t in sort({[_ref_label(r), _ref_shown(r), _ref_locations(r), _ref_use(check, r)] | some r in refs})]
+_field_list_steps(check) := [step |
+	is_object(check)
+	from := object.get(check, "from", [])
+	is_array(from)
+	some step in from
+	is_object(step)
+	object.get(step, "field_named_by", false) == true
+]
+
+_field_list_starts(check) := {["$$input"] | count(_field_list_steps(check)) > 0}
+
+_ref_label_in(check, r) := _m_keys_list_name(step) if {
+	some step in _field_list_steps(check)
+	step.keys.ref == r
+} else := _ref_label(r)
+
+_ref_entries_in(refs, check) := [{"name": t[0], "value": t[1], "locations": t[2], "outcome": t[3]} | some t in sort({[_ref_label_in(check, r), _ref_shown(r), _ref_locations(r), _ref_use(check, r)] | some r in refs})]
 
 _ref_use(check, r) := "unusable" if {
 	_ref_state(r) == "value"
