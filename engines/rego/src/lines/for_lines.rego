@@ -1040,7 +1040,7 @@ _for_alias_read_paths(check) := (({[p, false] |
 }) | {[p, false] |
 	some c in check.checks
 	_walks(c)
-	some side in _leaf_paths(c.check)
+	some side in _for_read_paths(c.check)
 	side[0] == _root_marker
 	p := array.slice(side, 1, count(side))
 	_for_alias_keyed(check, p)

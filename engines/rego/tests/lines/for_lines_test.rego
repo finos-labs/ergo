@@ -1290,9 +1290,9 @@ test_the_row_lists_a_field_named_by_an_alias_key_on_the_right_of_an_every_or_a_s
 	names := {"ergo/subject": subj, "$at": {"names": {}}}
 	every assert in ["every zs is field named by x.k", "some zs is at most field named by x.k", "every n of zs is field named by x.k"] {
 		written := ergo._s_written_check({"for": "every xs as x", "assert": assert})
-		walk := written.checks[0]
-		right := array.concat([ergo._root_marker], walk.check.right)
-		check := object.union(written, {"checks": [object.union(walk, {"check": object.union(walk.check, {"right": right})})]})
+		quantified := written.checks[0]
+		right := array.concat([ergo._root_marker], quantified.check.right)
+		check := object.union(written, {"checks": [object.union(quantified, {"check": object.union(quantified.check, {"right": right})})]})
 		ergo._for_alias_field_inputs(check, subj, names) == [{"name": "field named by x.k", "value": [1, 2], "locations": ["~~/a", "~~/b"]}] with input as {"ergo/names": names}
 	}
 }

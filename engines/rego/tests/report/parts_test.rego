@@ -54,8 +54,8 @@ test_an_every_whose_right_side_read_through_the_alias_fails_says_it_on_the_item_
 	subj := {"nums": [2], "ks": [{"which": "zz"}], "w": {}}
 	every assert in ["every nums is field named by x.which", "every nums is w named by x.which"] {
 		written := ergo._s_written_check({"for": "every ks as x", "assert": assert})
-		walk := written.checks[0]
-		walked := object.union(walk, {"check": object.union(walk.check, {"right": array.concat([ergo._root_marker], walk.check.right)})})
+		quantified := written.checks[0]
+		walked := object.union(quantified, {"check": object.union(quantified.check, {"right": array.concat([ergo._root_marker], quantified.check.right)})})
 		where := {"check": object.union(written, {"checks": [walked]})}
 		row := {"ergo/subj": subj, "ergo/req": {}}
 		bound := ergo._bound({}, "x", subj.ks[0], "/things/0/ks/0")
