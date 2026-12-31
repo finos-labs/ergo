@@ -1558,6 +1558,7 @@ _m_from_message(_, _, true, _) := {}
 
 _m_from_message(doc, req, false, cause) := {"message": _m_isnt("$input", data.ergo_document, "a list or an object")} if {
 	cause == "not_an_object"
+	not _chained(req)
 	_m_keys_input_unread(req)
 } else := {"message": m} if {
 	_from_unreadable(req)
@@ -1591,7 +1592,6 @@ _m_from_message(doc, req, false, cause) := {"message": _m_isnt("$input", data.er
 } else := {}
 
 _m_keys_input_unread(req) if {
-	not _chained(req)
 	not is_object(data.ergo_document)
 	not is_array(data.ergo_document)
 	_keys_read_input(req)
