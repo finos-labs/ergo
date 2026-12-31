@@ -356,6 +356,12 @@ _for_sentence_part(row, where, i, name, cause, ins, said, at, bound) := _entry("
 	c.op != "for"
 	w := _for_walk_part(c, row["ergo/subj"], row["ergo/req"], at, where, i) with input as {"ergo/names": bound}
 	w.message == ""
+} else := _entry("item", name, cause, [y | some y in w.inputs; _alias_named(y.name, _for_aliases(where.check))], [], w.message) if {
+	c := where.check.checks[i]
+	_walks(c)
+	c.op != "for"
+	w := _for_walk_part(c, row["ergo/subj"], row["ergo/req"], at, where, i) with input as {"ergo/names": bound}
+	w.failures == []
 } else := _entry("item", name, cause, w.inputs, _unmarked_entries(w.failures), w.message) if {
 	c := where.check.checks[i]
 	not _walks(c)
