@@ -30043,5 +30043,113 @@
         ]
       }
     ]
+  },
+  {
+    "description": "field named by is read after a that on the list of every, as the path the phrase compares each kept item with",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "every nums that is at least 2 is field named by k"}}}},
+    "cases": [
+      {
+        "description": "the item the that leaves out isn't compared, and a kept item that differs fails",
+        "rules": ["sentence.path.field", "sentence.resolve.root", "name.ref_step", "path.ref_step", "walk.every", "walk.inputs", "walk.failed_items"],
+        "input": {"things": [{"id": "t", "k": "max", "max": 5, "nums": [1, 5, 3]}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/nums/2"
+                        ],
+                        "name": "nums[2]",
+                        "outcome": "usable",
+                        "value": 3
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/nums/2"
+                    ],
+                    "message": "item 3 of nums is 3, and field named by k is 5",
+                    "name": "item 3 of nums",
+                    "value": 3
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/max"
+                    ],
+                    "name": "field named by k",
+                    "outcome": "usable",
+                    "value": 5
+                  },
+                  {
+                    "locations": [
+                      "/things/0/k"
+                    ],
+                    "name": "k",
+                    "outcome": "usable",
+                    "value": "max"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "every nums that is at least 2 equals field named by k"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/max"
+                ],
+                "name": "field named by k",
+                "outcome": "usable",
+                "value": 5
+              },
+              {
+                "locations": [
+                  "/things/0/k"
+                ],
+                "name": "k",
+                "outcome": "usable",
+                "value": "max"
+              },
+              {
+                "locations": [
+                  "/things/0/nums/0",
+                  "/things/0/nums/1",
+                  "/things/0/nums/2"
+                ],
+                "name": "nums[]",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  5,
+                  3
+                ]
+              }
+            ],
+            "message": "item 3 of nums is 3, and field named by k is 5",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
