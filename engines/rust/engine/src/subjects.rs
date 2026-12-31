@@ -1834,9 +1834,9 @@ fn target_message(
             Some(ops::message::isnt(&name, value, kind))
         }
         Cause::NotAnObject if !child => {
-            let (Source::Root {
+            let Source::Root {
                 each_of: Some(_), ..
-            }) = source
+            } = source
             else {
                 return None;
             };
