@@ -27796,5 +27796,349 @@
         ]
       }
     ]
+  },
+  {
+    "description": "field named by after named by each of reads a key from an input that is a list, so the line fails as not_an_object",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "$input named by each of field named by $params.kk"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}},
+    "params": {"kk": "l"},
+    "cases": [
+      {
+        "description": "fails min_subjects as not_an_object, as $input named by each of $input.ks does, and says the input is a list",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "path.not_an_object.key",
+          "subjects.keyed.list",
+          "subjects.keyed.list_before"
+        ],
+        "input": [
+          {
+            "id": 1,
+            "l": [
+              "a"
+            ]
+          }
+        ],
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            }
+          },
+          {
+            "cause": "not_an_object",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope s count",
+                "value": 0
+              }
+            ],
+            "message": "$input is a list, but named by each of reads the keys of one object: make each item a subject and read the keys in it",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated s ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by after named by each of on a child's from line reads the list from the input, not from the parent",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"art": {"from": "arts", "identified_by": "id"}, "s": {"from": "art.m named by each of field named by $params.kk"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}},
+    "params": {"kk": "l"},
+    "cases": [
+      {
+        "description": "makes a subject of each key in the input's list under each parent, one the parent's object doesn't have included",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "subjects.keyed.list",
+          "subjects.sentence.keys"
+        ],
+        "input": {
+          "arts": [
+            {
+              "id": "x",
+              "k": "l",
+              "m": {
+                "a": {
+                  "id": 1
+                }
+              },
+              "l": [
+                "a"
+              ]
+            }
+          ],
+          "l": [
+            "a",
+            "b"
+          ],
+          "kk": "l",
+          "k": "l"
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$min_subjects",
+            "inputs": [
+              {
+                "locations": [
+                  "/arts/0/m/a",
+                  "/arts/0/m"
+                ],
+                "name": "in-scope s count",
+                "value": 2
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "in": {
+                "art": "x"
+              },
+              "type": "s"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated s ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "in": {
+                "art": "x"
+              },
+              "type": "s"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ancestor_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated art ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "art"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/arts/0/m/a/id"
+                ],
+                "name": "id",
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "in": {
+                "art": "x"
+              },
+              "type": "s"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/arts/0/m"
+                    ],
+                    "name": "id",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "id is missing",
+                "name": "id exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/arts/0/m"
+                ],
+                "name": "id",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "id is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b",
+              "in": {
+                "art": "x"
+              },
+              "type": "s"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the parent's name as the key after field named by in the list of a child's named by each of is written wrong",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"art": {"from": "arts", "identified_by": "id"}, "s": {"from": "art.m named by each of field named by art.k"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}},
+    "params": {"kk": "l"},
+    "cases": [
+      {
+        "description": "says art is an unknown alias, though art is the parent",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "written_wrong.row"
+        ],
+        "input": {
+          "arts": [
+            {
+              "id": "x",
+              "k": "l",
+              "m": {
+                "a": {
+                  "id": 1
+                }
+              },
+              "l": [
+                "a"
+              ]
+            }
+          ],
+          "l": [
+            "a",
+            "b"
+          ],
+          "kk": "l",
+          "k": "l"
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.s.from",
+                "value": [
+                  "unknown alias art"
+                ]
+              }
+            ],
+            "message": "subjects.s.from: unknown alias art",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

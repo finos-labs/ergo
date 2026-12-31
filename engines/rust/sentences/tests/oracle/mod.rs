@@ -2488,6 +2488,34 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "m named by each of field named by art.k",
     ),
     (
+        "$input named by each of $input named by $params.kk",
+        "$input named by each of $input named by $params.kk",
+    ),
+    (
+        "$input named by each of field named by $params.kk",
+        "$input named by each of field named by $params.kk",
+    ),
+    (
+        "art.m named by each of $input named by art.k",
+        "art.m named by each of $input named by art.k",
+    ),
+    (
+        "art.m named by each of field named by $params.kk",
+        "art.m named by each of field named by $params.kk",
+    ),
+    (
+        "art.m named by each of field named by art.k",
+        "art.m named by each of field named by art.k",
+    ),
+    (
+        "m named by each of $input named by kk",
+        "m named by each of $input named by kk",
+    ),
+    (
+        "m named by each of $params.m named by k",
+        "m named by each of $params.m named by k",
+    ),
+    (
         "every m named by each of field named by $params.kk",
         "every m named by each of field named by $params.kk",
     ),
