@@ -223,7 +223,7 @@ _s_from_read_of(name, fl, subjects, chains) := object.union(
 	pc := {"own": _p_steps_of(object.get(chains.parts, name, {})), "ancestors": {a: _p_steps_of(object.get(chains.parts, a, {})) | some a in names}}
 	conds := [_s_from_filter(name, c, names, keep, pc) | some c in object.get(fl, "where", [])]
 	structure_problems := (((_s_chain_unsupported(name, fl, subjects, chains) | _s_loop(name, fl, subjects, chains)) | _s_blank_start(fl, subjects)) | _s_every_unsupported(name, fl, subjects)) | _s_from_condition_keys(fl, name)
-	path_problems := ((_s_from_start_problems(fl) | _s_from_paths_unsupported({"path": fl.path})) | _s_from_long_keys(fl.path, _s_key_roots(fl.path, names))) | _s_elapsed_flaw({"where": object.get(fl, "where", [])})
+	path_problems := (((_s_from_start_problems(fl) | _s_from_paths_unsupported({"path": fl.path})) | _s_from_long_keys(fl.path, _s_key_roots(fl.path, names))) | _s_elapsed_flaw({"where": object.get(fl, "where", [])})) | _s_each_key_problems(fl)
 	whose_problems := {_whose_problem(p) | some c in conds; some p in object.get(c, "$sentence", [])} | {"whose: a condition can't be read" | count(conds) != count(object.get(fl, "where", []))}
 	problems := sort((((structure_problems | path_problems) | whose_problems) | _s_join_unsupported({"where": object.get(fl, "where", [])})))
 	fields := object.union(_s_source(name, fl, subjects, chains.parts), _s_whose_filters(_s_filter_prefix(name, chains.narrow), conds))
@@ -440,11 +440,18 @@ _s_from_start_problems(fl) := {"a from reads the input, so it can't start at $pa
 _s_each_starts_elsewhere(fl) if {
 	"named_by_each_of" in object.keys(fl)
 	not "start" in object.keys(fl.named_by_each_of)
+	object.get(fl.named_by_each_of, "field_named_by", false) != true
 }
 
-_s_each_step(fl) := [{"each_as": "subject", "keys": {"ref": _s_model_path(fl.named_by_each_of)}}] if "named_by_each_of" in object.keys(fl)
+_s_each_step(fl) := [{"each_as": "subject", "field_named_by": true, "keys": {"ref": array.concat(["$$input"], _s_model_path(fl.named_by_each_of))}}] if object.get(object.get(fl, "named_by_each_of", {}), "field_named_by", false) == true
+
+else := [{"each_as": "subject", "keys": {"ref": _s_model_path(fl.named_by_each_of)}}] if "named_by_each_of" in object.keys(fl)
 
 _s_each_step(fl) := [] if not "named_by_each_of" in object.keys(fl)
+
+_s_each_key_problems(fl) := _s_from_paths_unsupported({"path": fl.named_by_each_of}) | _s_from_long_keys(fl.named_by_each_of, set()) if {
+	object.get(fl.named_by_each_of, "field_named_by", false) == true
+} else := set()
 
 _s_whose_filters(_, []) := {}
 
