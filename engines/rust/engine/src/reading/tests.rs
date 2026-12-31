@@ -759,6 +759,49 @@ fn field_named_by_on_a_from_line_with_any_other_first_name_in_its_key_is_an_unkn
 }
 
 #[test]
+fn field_named_by_after_named_by_each_of_reads_the_list_from_the_input_field_the_key_names() {
+    for (from, start) in [
+        ("m named by each of field named by $params.kk", Start::Params),
+        ("m named by each of field named by $input.kk", Start::Input),
+    ] {
+        let (_, r) = reading(json!({"s": {"from": from}}));
+        let Source::Root { each_of, .. } = &r.lowered("s").unwrap().source else {
+            panic!("{from} is not read from the input");
+        };
+        assert_eq!(
+            each_of.as_ref(),
+            Some(&path::Path {
+                start: Start::Subject,
+                steps: vec![Step::Ref(Box::new(path::Path {
+                    start,
+                    steps: vec![Step::Key("kk".into())],
+                }))],
+            }),
+            "{from}"
+        );
+    }
+}
+
+#[test]
+fn field_named_by_after_named_by_each_of_with_any_other_first_name_in_its_key_is_an_unknown_alias()
+{
+    for (from, alias) in [
+        ("m named by each of field named by kk", "kk"),
+        ("m named by each of field named by art.k", "art"),
+    ] {
+        let (_, r) = reading(json!({
+            "art": {"from": "arts", "identified_by": "id"},
+            "s": {"from": from}
+        }));
+        assert_eq!(
+            texts(&r, "s", "subjects.s.from"),
+            [format!("unknown alias {alias}")],
+            "{from}"
+        );
+    }
+}
+
+#[test]
 fn its_position_on_a_from_line_that_can_never_read_a_list_is_written_wrong() {
     for from in [
         "builds.tests",
