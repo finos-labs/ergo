@@ -276,6 +276,16 @@ test_field_named_by_stays_written_wrong_after_that_because_only_the_sides_of_a_w
 	ergo._from_line("xs that is field named by $params.f").problems == [`"field named by" isn't supported yet here`]
 }
 
+test_a_from_line_refused_for_an_elapsed_time_does_not_also_refuse_field_named_by_on_its_right if {
+	every line in [
+		"runs whose hours elapsed from .a to .b is field named by k",
+		"runs whose days elapsed from .a to .b is at most field named by $params.k",
+	] {
+		own := {"run": {"from": line, "identified_by": "id"}}
+		ergo._s_from_reads(own, ergo._p_parts(own)).run.problems == [`an elapsed time isn't supported yet after "every" or "some", or in a from line`]
+	}
+}
+
 test_field_named_by_stays_written_wrong_where_it_is_picked_added_joined_or_timed if {
 	every line in [
 		"count of field named by $params.f plus 1 is 2",
