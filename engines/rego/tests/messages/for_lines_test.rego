@@ -1174,3 +1174,33 @@ test_message_of_a_keyed_from_line_whose_list_is_read_through_a_key_that_cant_be_
 		ergo._m_from_message(row[0], {"subject": "m"}, false, row[2]) == {"message": row[3]} with data.ergo_resolved as resolved with data.ergo_params as row[1] with data.ergo_document as row[0]
 	}
 }
+
+test_the_list_of_named_by_each_of_read_with_field_named_by_is_named_as_written if {
+	step := {"each_as": "subject", "field_named_by": true, "keys": {"ref": ["$$input", {"ref": ["$$params", "kk"]}]}}
+	ergo._m_keys_list_name(step) == "field named by $params.kk"
+	ergo._m_keys_list_name(object.remove(step, ["field_named_by"])) == "$input named by $params.kk"
+	r := {"ref": step.keys.ref, "kind": "a list of text", "name": "field named by $params.kk"}
+	ergo._m_from_ref_text(r, "absent") == "field named by $params.kk is missing" with data.ergo_params as {"kk": "l"} with data.ergo_document as {}
+	ergo._m_from_ref_text(r, "null") == "field named by $params.kk is null" with data.ergo_params as {"kk": "l"} with data.ergo_document as {"l": null}
+	ergo._m_from_ref_text(r, "unusable") == `field named by $params.kk is "a", which isn't a list of text` with data.ergo_params as {"kk": "l"} with data.ergo_document as {"l": "a"}
+}
+
+test_message_of_a_keyed_from_line_whose_list_is_read_from_an_input_that_is_neither_an_object_nor_a_list_says_what_the_input_is if {
+	every keys in [
+		["$$input", "l"],
+		["$$input", {"ref": ["$$params", "kk"]}],
+		["$$input", {"ref": ["$$input", "kk"]}],
+	] {
+		keyed := {"each_as": "subject", "keys": {"ref": keys}}
+		resolved := ergo._resolved_subjects with data.ergo_subjects as {"s": {"from": ["m", keyed]}}
+		every row in [[null, "$input is null, which isn't a list or an object"], ["x", `$input is "x", which isn't a list or an object`], [1, "$input is 1, which isn't a list or an object"]] {
+			ergo._m_from_message(row[0], {"subject": "s"}, false, "not_an_object") == {"message": row[1]} with data.ergo_resolved as resolved with data.ergo_params as {"kk": "l"} with data.ergo_document as row[0]
+		}
+	}
+}
+
+test_message_of_a_keyed_from_line_whose_list_is_read_from_an_input_that_isnt_an_object_still_says_a_param_it_cant_read if {
+	keyed := {"each_as": "subject", "keys": {"ref": ["$$input", {"ref": ["$$params", "kk"]}]}}
+	resolved := ergo._resolved_subjects with data.ergo_subjects as {"s": {"from": ["m", keyed]}}
+	ergo._m_from_message("x", {"subject": "s"}, false, "not_an_object") == {"message": `$input is "x", which isn't an object; $params.kk is missing`} with data.ergo_resolved as resolved with data.ergo_params as {} with data.ergo_document as "x"
+}

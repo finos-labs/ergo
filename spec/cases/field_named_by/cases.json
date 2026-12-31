@@ -26072,5 +26072,2073 @@
         ]
       }
     ]
+  },
+  {
+    "description": "field named by a param after named by each of reads the input field the param names, as the list of keys",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "m named by each of field named by $params.kk"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}},
+    "params": {"kk": "l"},
+    "cases": [
+      {
+        "description": "makes each listed key a subject with the key as its id, and a key the object doesn't have is still a subject",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "sentence.subject.from",
+          "sentence.path.dynamic",
+          "path.ref_step",
+          "name.ref_step",
+          "subjects.sentence.keys",
+          "subjects.sentence.keys.list",
+          "subjects.keyed.list",
+          "subjects.keyed.id"
+        ],
+        "input": {
+          "m": {
+            "a": {
+              "id": 1
+            }
+          },
+          "l": [
+            "a",
+            "b"
+          ],
+          "field": {
+            "l": [
+              "z"
+            ]
+          },
+          "kk": "z",
+          "z": [
+            "z"
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$min_subjects",
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [
+                  "/m/a",
+                  "/m"
+                ],
+                "name": "in-scope s count",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated s ids",
+                "value": []
+              }
+            ]
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [
+                  "/m/a/id"
+                ],
+                "name": "id",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "cause": "value",
+            "check": "c",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b",
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [
+                  "/m"
+                ],
+                "name": "id",
+                "value": null,
+                "outcome": "absent"
+              }
+            ],
+            "message": "id is missing",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/m"
+                    ],
+                    "name": "id",
+                    "value": null,
+                    "outcome": "absent"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "id is missing",
+                "name": "id exists"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a param after named by each of fails min_subjects when the field it names can't be a list of keys",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "m named by each of field named by $params.kk"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}},
+    "params": {"kk": "l"},
+    "cases": [
+      {
+        "description": "says the count for an empty list",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "sentence.subject.from",
+          "subjects.sentence.keys",
+          "subjects.sentence.keys.list",
+          "subjects.keyed.list",
+          "message.value"
+        ],
+        "input": {
+          "m": {
+            "a": {
+              "id": 1
+            },
+            "b": {
+              "id": 2
+            }
+          },
+          "l": []
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$min_subjects",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope s count",
+                "value": 0
+              }
+            ],
+            "message": "in-scope s count is 0",
+            "failures": []
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated s ids",
+                "value": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable when the field holds text, and names it as written",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "sentence.subject.from",
+          "sentence.path.dynamic",
+          "path.ref_step",
+          "name.ref_step",
+          "subjects.sentence.keys",
+          "subjects.sentence.keys.list",
+          "subjects.keyed.list"
+        ],
+        "input": {
+          "m": {
+            "a": {
+              "id": 1
+            },
+            "b": {
+              "id": 2
+            }
+          },
+          "l": "a"
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "$min_subjects",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope s count",
+                "value": 0
+              }
+            ],
+            "message": "field named by $params.kk is \"a\", which isn't a list of text",
+            "failures": []
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated s ids",
+                "value": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable when an item of the list isn't text",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "sentence.subject.from",
+          "sentence.path.dynamic",
+          "path.ref_step",
+          "name.ref_step",
+          "subjects.sentence.keys",
+          "subjects.sentence.keys.list",
+          "subjects.keyed.list"
+        ],
+        "input": {
+          "m": {
+            "a": {
+              "id": 1
+            },
+            "b": {
+              "id": 2
+            }
+          },
+          "l": [
+            "a",
+            3
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "$min_subjects",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope s count",
+                "value": 0
+              }
+            ],
+            "message": "field named by $params.kk is [\"a\", 3], which isn't a list of text",
+            "failures": []
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated s ids",
+                "value": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the input has no field of that name",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "sentence.subject.from",
+          "sentence.path.dynamic",
+          "path.ref_step",
+          "name.ref_step",
+          "subjects.sentence.keys",
+          "subjects.sentence.keys.list",
+          "subjects.keyed.list"
+        ],
+        "input": {
+          "m": {
+            "a": {
+              "id": 1
+            },
+            "b": {
+              "id": 2
+            }
+          }
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "$min_subjects",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope s count",
+                "value": 0
+              }
+            ],
+            "message": "field named by $params.kk is missing",
+            "failures": []
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated s ids",
+                "value": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "fails as null when the field is null",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "sentence.subject.from",
+          "sentence.path.dynamic",
+          "path.ref_step",
+          "name.ref_step",
+          "subjects.sentence.keys",
+          "subjects.sentence.keys.list",
+          "subjects.keyed.list"
+        ],
+        "input": {
+          "m": {
+            "a": {
+              "id": 1
+            },
+            "b": {
+              "id": 2
+            }
+          },
+          "l": null
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "$min_subjects",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope s count",
+                "value": 0
+              }
+            ],
+            "message": "field named by $params.kk is null",
+            "failures": []
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated s ids",
+                "value": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a param after named by each of fails min_subjects when the param is missing",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "m named by each of field named by $params.kk"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}},
+    "params": {},
+    "cases": [
+      {
+        "description": "fails as absent and names the param",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "sentence.subject.from",
+          "sentence.path.dynamic",
+          "path.ref_step",
+          "name.ref_step",
+          "subjects.sentence.keys",
+          "subjects.sentence.keys.list",
+          "subjects.keyed.list"
+        ],
+        "input": {
+          "m": {
+            "a": {
+              "id": 1
+            },
+            "b": {
+              "id": 2
+            }
+          },
+          "l": [
+            "a"
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "$min_subjects",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope s count",
+                "value": 0
+              }
+            ],
+            "message": "$params.kk is missing",
+            "failures": []
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated s ids",
+                "value": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a param after named by each of fails min_subjects when the param is null",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "m named by each of field named by $params.kk"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}},
+    "params": {"kk": null},
+    "cases": [
+      {
+        "description": "fails as null and names the param",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "sentence.subject.from",
+          "sentence.path.dynamic",
+          "path.ref_step",
+          "name.ref_step",
+          "subjects.sentence.keys",
+          "subjects.sentence.keys.list",
+          "subjects.keyed.list"
+        ],
+        "input": {
+          "m": {
+            "a": {
+              "id": 1
+            },
+            "b": {
+              "id": 2
+            }
+          },
+          "l": [
+            "a"
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "$min_subjects",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope s count",
+                "value": 0
+              }
+            ],
+            "message": "$params.kk is null",
+            "failures": []
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated s ids",
+                "value": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a param after named by each of fails min_subjects when the param isn't text",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "m named by each of field named by $params.kk"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}},
+    "params": {"kk": 3},
+    "cases": [
+      {
+        "description": "fails as unusable and names the param",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "sentence.subject.from",
+          "sentence.path.dynamic",
+          "path.ref_step",
+          "name.ref_step",
+          "subjects.sentence.keys",
+          "subjects.sentence.keys.list",
+          "subjects.keyed.list"
+        ],
+        "input": {
+          "m": {
+            "a": {
+              "id": 1
+            },
+            "b": {
+              "id": 2
+            }
+          },
+          "l": [
+            "a"
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "$min_subjects",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope s count",
+                "value": 0
+              }
+            ],
+            "message": "$params.kk is 3, which isn't text",
+            "failures": []
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated s ids",
+                "value": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a key of the input after named by each of lists the keys, and the whose of the line keeps some of them",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "m named by each of field named by $input.k whose id is 1"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}},
+    "cases": [
+      {
+        "description": "keeps the listed subject whose id is 1",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "sentence.subject.from",
+          "sentence.path.dynamic",
+          "path.ref_step",
+          "name.ref_step",
+          "subjects.sentence.keys",
+          "subjects.sentence.keys.list",
+          "subjects.keyed.list",
+          "sentence.subject.condition"
+        ],
+        "input": {
+          "m": {
+            "a": {
+              "id": 1
+            },
+            "b": {
+              "id": 2
+            }
+          },
+          "k": "l",
+          "l": [
+            "a",
+            "b"
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$min_subjects",
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [
+                  "/m/a"
+                ],
+                "name": "in-scope s count",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated s ids",
+                "value": []
+              }
+            ]
+          },
+          {
+            "cause": "satisfied",
+            "check": "$applies",
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [
+                  "/m/a/id"
+                ],
+                "name": "id",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "cause": "value",
+            "check": "$applies",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b",
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [
+                  "/m/b/id"
+                ],
+                "name": "id",
+                "value": 2,
+                "outcome": "usable"
+              }
+            ],
+            "message": "id is 2",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/m/b/id"
+                    ],
+                    "name": "id",
+                    "value": 2,
+                    "outcome": "usable"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/subjects/s/from"
+                ],
+                "message": "id is 2",
+                "name": "id is 1"
+              }
+            ]
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [
+                  "/m/a/id"
+                ],
+                "name": "id",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the input has no field of the name the key holds",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "sentence.subject.from",
+          "sentence.path.dynamic",
+          "path.ref_step",
+          "name.ref_step",
+          "subjects.sentence.keys",
+          "subjects.sentence.keys.list",
+          "subjects.keyed.list"
+        ],
+        "input": {
+          "m": {
+            "a": {
+              "id": 1
+            },
+            "b": {
+              "id": 2
+            }
+          },
+          "k": "l"
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "$min_subjects",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope s count",
+                "value": 0
+              }
+            ],
+            "message": "field named by $input.k is missing",
+            "failures": []
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated s ids",
+                "value": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a key of the input after named by each of fails min_subjects when the key can't be used",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "m named by each of field named by $input.k"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}},
+    "cases": [
+      {
+        "description": "fails as absent when the key is missing",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "sentence.subject.from",
+          "sentence.path.dynamic",
+          "path.ref_step",
+          "name.ref_step",
+          "subjects.sentence.keys",
+          "subjects.sentence.keys.list",
+          "subjects.keyed.list"
+        ],
+        "input": {
+          "m": {
+            "a": {
+              "id": 1
+            },
+            "b": {
+              "id": 2
+            }
+          },
+          "l": [
+            "a"
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "$min_subjects",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope s count",
+                "value": 0
+              }
+            ],
+            "message": "$input.k is missing",
+            "failures": []
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated s ids",
+                "value": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "fails as null when the key is null",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "sentence.subject.from",
+          "sentence.path.dynamic",
+          "path.ref_step",
+          "name.ref_step",
+          "subjects.sentence.keys",
+          "subjects.sentence.keys.list",
+          "subjects.keyed.list"
+        ],
+        "input": {
+          "m": {
+            "a": {
+              "id": 1
+            },
+            "b": {
+              "id": 2
+            }
+          },
+          "k": null,
+          "l": [
+            "a"
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "$min_subjects",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope s count",
+                "value": 0
+              }
+            ],
+            "message": "$input.k is null",
+            "failures": []
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated s ids",
+                "value": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable when the key isn't text",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "sentence.subject.from",
+          "sentence.path.dynamic",
+          "path.ref_step",
+          "name.ref_step",
+          "subjects.sentence.keys",
+          "subjects.sentence.keys.list",
+          "subjects.keyed.list"
+        ],
+        "input": {
+          "m": {
+            "a": {
+              "id": 1
+            },
+            "b": {
+              "id": 2
+            }
+          },
+          "k": 3,
+          "l": [
+            "a"
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "$min_subjects",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope s count",
+                "value": 0
+              }
+            ],
+            "message": "$input.k is 3, which isn't text",
+            "failures": []
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated s ids",
+                "value": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by after named by each of lists keys of the whole input too",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "$input named by each of field named by $input.k"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}},
+    "cases": [
+      {
+        "description": "makes a subject of each listed field of the input, one the input doesn't have included",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "sentence.subject.from",
+          "sentence.path.dynamic",
+          "path.ref_step",
+          "name.ref_step",
+          "subjects.sentence.keys",
+          "subjects.sentence.keys.list",
+          "subjects.keyed.list"
+        ],
+        "input": {
+          "a": {
+            "id": 1
+          },
+          "k": "names",
+          "names": [
+            "a",
+            "b"
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$min_subjects",
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [
+                  "/a",
+                  ""
+                ],
+                "name": "in-scope s count",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated s ids",
+                "value": []
+              }
+            ]
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [
+                  "/a/id"
+                ],
+                "name": "id",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "cause": "value",
+            "check": "c",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b",
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [
+                  ""
+                ],
+                "name": "id",
+                "value": null,
+                "outcome": "absent"
+              }
+            ],
+            "message": "id is missing",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      ""
+                    ],
+                    "name": "id",
+                    "value": null,
+                    "outcome": "absent"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "id is missing",
+                "name": "id exists"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "every can't go with named by each of a list that field named by reads",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "every m named by each of field named by $params.kk"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}},
+    "params": {"kk": "l"},
+    "cases": [
+      {
+        "description": "says only that every can't go with it",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "sentence.subject.from",
+          "sentence.subject.every.keys",
+          "written_wrong.row"
+        ],
+        "input": {
+          "m": {
+            "a": {
+              "id": 1
+            },
+            "b": {
+              "id": 2
+            }
+          },
+          "l": [
+            "a",
+            "b"
+          ],
+          "arts": [
+            {
+              "id": "x",
+              "k": "l"
+            }
+          ],
+          "kk": "l"
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.s.from",
+                "value": [
+                  "\"every\" can't go with \"named by each of\": start the from line at a subject to read its names one subject at a time"
+                ]
+              }
+            ],
+            "message": "subjects.s.from: \"every\" can't go with \"named by each of\": start the from line at a subject to read its names one subject at a time"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "distinct can't start a from line with named by each of a list that field named by reads",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "distinct m named by each of field named by $params.kk"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}},
+    "params": {"kk": "l"},
+    "cases": [
+      {
+        "description": "says only where distinct goes",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "sentence.subject.from",
+          "sentence.distinct",
+          "written_wrong.row"
+        ],
+        "input": {
+          "m": {
+            "a": {
+              "id": 1
+            },
+            "b": {
+              "id": 2
+            }
+          },
+          "l": [
+            "a",
+            "b"
+          ],
+          "arts": [
+            {
+              "id": "x",
+              "k": "l"
+            }
+          ],
+          "kk": "l"
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.s.from",
+                "value": [
+                  "on a from line, \"distinct\" goes after \"every\", like \"every distinct sbom.components\""
+                ]
+              }
+            ],
+            "message": "subjects.s.from: on a from line, \"distinct\" goes after \"every\", like \"every distinct sbom.components\""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a bare key after field named by in the list of named by each of is written wrong",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "m named by each of field named by kk"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}},
+    "params": {"kk": "l"},
+    "cases": [
+      {
+        "description": "says kk is an unknown alias, though the input has a field of that name",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "sentence.subject.from",
+          "sentence.path.dynamic.first",
+          "written_wrong.row"
+        ],
+        "input": {
+          "m": {
+            "a": {
+              "id": 1
+            },
+            "b": {
+              "id": 2
+            }
+          },
+          "l": [
+            "a",
+            "b"
+          ],
+          "arts": [
+            {
+              "id": "x",
+              "k": "l"
+            }
+          ],
+          "kk": "l"
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.s.from",
+                "value": [
+                  "unknown alias kk"
+                ]
+              }
+            ],
+            "message": "subjects.s.from: unknown alias kk"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "another subject's name as the key after field named by in the list of named by each of is written wrong",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "m named by each of field named by art.k"}, "art": {"from": "arts", "identified_by": "id"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}},
+    "params": {"kk": "l"},
+    "cases": [
+      {
+        "description": "says art is an unknown alias, though art is a subject",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "sentence.subject.from",
+          "sentence.path.dynamic.first",
+          "sentence.subject.chain.parent",
+          "written_wrong.row"
+        ],
+        "input": {
+          "m": {
+            "a": {
+              "id": 1
+            },
+            "b": {
+              "id": 2
+            }
+          },
+          "l": [
+            "a",
+            "b"
+          ],
+          "arts": [
+            {
+              "id": "x",
+              "k": "l"
+            }
+          ],
+          "kk": "l"
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.s.from",
+                "value": [
+                  "unknown alias art"
+                ]
+              }
+            ],
+            "message": "subjects.s.from: unknown alias art"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a from line that starts with field named by can't go on with $params.l as the list of named by each of",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "field named by $params.f named by each of $params.l"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}},
+    "params": {"f": "m", "l": ["a"]},
+    "cases": [
+      {
+        "description": "says only that the key holds another named by",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "sentence.subject.from",
+          "sentence.path.dynamic.nested",
+          "written_wrong.row"
+        ],
+        "input": {
+          "m": {
+            "a": {
+              "id": 1
+            },
+            "b": {
+              "id": 2
+            }
+          },
+          "l": [
+            "a",
+            "b"
+          ],
+          "arts": [
+            {
+              "id": "x",
+              "k": "l"
+            }
+          ],
+          "kk": "l"
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.s.from",
+                "value": [
+                  "named by $params.f named by each of $params.l: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
+              }
+            ],
+            "message": "subjects.s.from: named by $params.f named by each of $params.l: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a from line that starts with field named by can't go on with field named by $input.k as the list of named by each of",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "field named by $params.f named by each of field named by $input.k"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}},
+    "params": {"f": "m", "l": ["a"]},
+    "cases": [
+      {
+        "description": "says only that the key holds another named by",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "sentence.subject.from",
+          "sentence.path.dynamic.nested",
+          "written_wrong.row"
+        ],
+        "input": {
+          "m": {
+            "a": {
+              "id": 1
+            },
+            "b": {
+              "id": 2
+            }
+          },
+          "l": [
+            "a",
+            "b"
+          ],
+          "arts": [
+            {
+              "id": "x",
+              "k": "l"
+            }
+          ],
+          "kk": "l"
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.s.from",
+                "value": [
+                  "named by $params.f named by each of field named by $input.k: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+                ]
+              }
+            ],
+            "message": "subjects.s.from: named by $params.f named by each of field named by $input.k: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a subject listed by named by each of field named by can't have an identified_by",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "m named by each of field named by $params.kk", "identified_by": "id"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}},
+    "params": {"kk": "l"},
+    "cases": [
+      {
+        "description": "says only that the key is the id",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "sentence.subject.from",
+          "subjects.keyed.id",
+          "written_wrong.row"
+        ],
+        "input": {
+          "m": {
+            "a": {
+              "id": 1
+            },
+            "b": {
+              "id": 2
+            }
+          },
+          "l": [
+            "a",
+            "b"
+          ],
+          "arts": [
+            {
+              "id": "x",
+              "k": "l"
+            }
+          ],
+          "kk": "l"
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            },
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.s.identified_by",
+                "value": [
+                  "not allowed with \"named by each of\": the key is the id"
+                ]
+              }
+            ],
+            "message": "subjects.s.identified_by: not allowed with \"named by each of\": the key is the id"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by after named by each of reads a key from an input that is a list, so the line fails as not_an_object",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"s": {"from": "$input named by each of field named by $params.kk"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}},
+    "params": {"kk": "l"},
+    "cases": [
+      {
+        "description": "fails min_subjects as not_an_object, as $input named by each of $input.ks does, and says the input is a list",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "path.not_an_object.key",
+          "subjects.keyed.list",
+          "subjects.keyed.list_before"
+        ],
+        "input": [
+          {
+            "id": 1,
+            "l": [
+              "a"
+            ]
+          }
+        ],
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            }
+          },
+          {
+            "cause": "not_an_object",
+            "check": "$min_subjects",
+            "failures": [],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "in-scope s count",
+                "value": 0
+              }
+            ],
+            "message": "$input is a list, but named by each of reads the keys of one object: make each item a subject and read the keys in it",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated s ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by after named by each of on a child's from line reads the list from the input, not from the parent",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"art": {"from": "arts", "identified_by": "id"}, "s": {"from": "art.m named by each of field named by $params.kk"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}},
+    "params": {"kk": "l"},
+    "cases": [
+      {
+        "description": "makes a subject of each key in the input's list under each parent, one the parent's object doesn't have included",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "subjects.keyed.list",
+          "subjects.sentence.keys"
+        ],
+        "input": {
+          "arts": [
+            {
+              "id": "x",
+              "k": "l",
+              "m": {
+                "a": {
+                  "id": 1
+                }
+              },
+              "l": [
+                "a"
+              ]
+            }
+          ],
+          "l": [
+            "a",
+            "b"
+          ],
+          "kk": "l",
+          "k": "l"
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$min_subjects",
+            "inputs": [
+              {
+                "locations": [
+                  "/arts/0/m/a",
+                  "/arts/0/m"
+                ],
+                "name": "in-scope s count",
+                "value": 2
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "in": {
+                "art": "x"
+              },
+              "type": "s"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated s ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "in": {
+                "art": "x"
+              },
+              "type": "s"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "$unique_ancestor_ids",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "repeated art ids",
+                "value": []
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "art"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/arts/0/m/a/id"
+                ],
+                "name": "id",
+                "value": 1
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "a",
+              "in": {
+                "art": "x"
+              },
+              "type": "s"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/arts/0/m"
+                    ],
+                    "name": "id",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "id is missing",
+                "name": "id exists"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/arts/0/m"
+                ],
+                "name": "id",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "id is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "b",
+              "in": {
+                "art": "x"
+              },
+              "type": "s"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the parent's name as the key after field named by in the list of a child's named by each of is written wrong",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"art": {"from": "arts", "identified_by": "id"}, "s": {"from": "art.m named by each of field named by art.k"}}, "requirements": {"r": {"subject": "s", "checks": {"c": "id exists"}}}},
+    "params": {"kk": "l"},
+    "cases": [
+      {
+        "description": "says art is an unknown alias, though art is the parent",
+        "rules": [
+          "sentence.path.field",
+          "sentence.path.keys",
+          "written_wrong.row"
+        ],
+        "input": {
+          "arts": [
+            {
+              "id": "x",
+              "k": "l",
+              "m": {
+                "a": {
+                  "id": 1
+                }
+              },
+              "l": [
+                "a"
+              ]
+            }
+          ],
+          "l": [
+            "a",
+            "b"
+          ],
+          "kk": "l",
+          "k": "l"
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count(checks)",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "require",
+                "value": "every"
+              },
+              {
+                "locations": [],
+                "name": "subjects.s.from",
+                "value": [
+                  "unknown alias art"
+                ]
+              }
+            ],
+            "message": "subjects.s.from: unknown alias art",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "s"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

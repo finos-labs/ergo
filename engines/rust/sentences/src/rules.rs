@@ -348,11 +348,11 @@ fn from_walk(line: &FromLine) -> Walk {
     };
     match &line.named_by_each_of {
         Some(each) => {
-            walk.path_with_tail(
+            walk.subject_path_with_tail(
                 &line.path,
                 &format!(" named by each of {}", print_path(each, Side::Right, &[])),
             );
-            walk.path(each);
+            walk.subject_path(each);
         }
         None => walk.subject_path(&line.path),
     }
@@ -562,14 +562,18 @@ impl Walk {
     }
 
     fn subject_path(&mut self, path: &Path) {
+        self.subject_path_with_tail(path, "");
+    }
+
+    fn subject_path_with_tail(&mut self, path: &Path, tail: &str) {
         match &path.start {
             Start::FieldNamedBy(key) => {
                 if let Some(Position::Item { number, .. }) = &path.position {
                     self.index(number);
                 }
-                self.key(key, "");
+                self.key(key, tail);
             }
-            _ => self.path(path),
+            _ => self.path_with_tail(path, tail),
         }
     }
 

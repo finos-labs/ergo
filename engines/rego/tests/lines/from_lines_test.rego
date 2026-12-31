@@ -317,3 +317,14 @@ test_a_from_lines_key_through_the_parents_part_is_said_with_the_parents_name_and
 	ergo._fk_get({"conf": {"k": "x"}}, f, null) == "x"
 	ergo._fk_stop_text(f, 1) == "pr.pc"
 }
+
+keys_from_input(req) := ["m", {"each_as": "subject", "keys": {"ref": ["$$input", {"ref": ["$$params", "kk"]}]}}] if is_object(req)
+
+test_a_list_of_keys_read_from_an_input_that_is_not_an_object_ends_not_an_object if {
+	req := {"subject": "s"}
+	every doc in [[1, 2], "text", null] {
+		ergo._from_cause(doc, req) == "not_an_object" with data.ergo_document as doc with data.ergo_params as {"kk": "l"} with ergo._from_of as keys_from_input
+	}
+	ergo._from_cause([1, 2], req) == "not_an_object" with data.ergo_document as [1, 2] with data.ergo_params as {"kk": 3} with ergo._from_of as keys_from_input
+	ergo._from_cause({"l": "a"}, req) == "unusable" with data.ergo_document as {"l": "a"} with data.ergo_params as {"kk": "l"} with ergo._from_of as keys_from_input
+}

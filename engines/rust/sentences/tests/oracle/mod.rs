@@ -2002,6 +2002,7 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("every $input.tests", "every $input.tests"),
     ("every .empty.items", "every .empty.items"),
     ("every art.items", "every art.items"),
+    ("every art.ss", "every art.ss"),
     (
         "every art.items whose .cov.k is 1",
         "every art.items whose cov.k is 1",
@@ -2463,6 +2464,70 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ("field named by art.k", "field named by art.k"),
     ("field named by h", "field named by h"),
     ("field named by kind", "field named by kind"),
+    (
+        "m named by each of field named by $params.kk",
+        "m named by each of field named by $params.kk",
+    ),
+    (
+        "m named by each of field named by $input.k",
+        "m named by each of field named by $input.k",
+    ),
+    (
+        "m named by each of field named by $input.k whose id is 1",
+        "m named by each of field named by $input.k whose id is 1",
+    ),
+    (
+        "$input named by each of field named by $input.k",
+        "$input named by each of field named by $input.k",
+    ),
+    (
+        "m named by each of field named by kk",
+        "m named by each of field named by kk",
+    ),
+    (
+        "m named by each of field named by art.k",
+        "m named by each of field named by art.k",
+    ),
+    (
+        "$input named by each of $input named by $params.kk",
+        "$input named by each of $input named by $params.kk",
+    ),
+    (
+        "$input named by each of field named by $params.kk",
+        "$input named by each of field named by $params.kk",
+    ),
+    (
+        "art.m named by each of $input named by art.k",
+        "art.m named by each of $input named by art.k",
+    ),
+    (
+        "art.m named by each of field named by $params.kk",
+        "art.m named by each of field named by $params.kk",
+    ),
+    (
+        "art.m named by each of field named by art.k",
+        "art.m named by each of field named by art.k",
+    ),
+    (
+        "s.m named by each of $input named by art.k",
+        "s.m named by each of $input named by art.k",
+    ),
+    (
+        "m named by each of $input named by kk",
+        "m named by each of $input named by kk",
+    ),
+    (
+        "m named by each of $params.m named by k",
+        "m named by each of $params.m named by k",
+    ),
+    (
+        "every m named by each of field named by $params.kk",
+        "every m named by each of field named by $params.kk",
+    ),
+    (
+        "distinct m named by each of field named by $params.kk",
+        "distinct m named by each of field named by $params.kk",
+    ),
     ("field named by cfg.k.z", "field named by cfg.k.z"),
     ("prs named by cfg.k.z", "prs named by cfg.k.z"),
     ("every prs named by cfg.k.z", "every prs named by cfg.k.z"),
@@ -3745,6 +3810,18 @@ pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         "xs named by each of $params.l whose v is 1 and whose $input.q is 1",
         &[
             "$input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $input.q\" to read the field it names",
+        ],
+    ),
+    (
+        "field named by $params.f named by each of $params.l",
+        &[
+            "named by $params.f named by each of $params.l: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
+        ],
+    ),
+    (
+        "field named by $params.f named by each of field named by $input.k",
+        &[
+            "named by $params.f named by each of field named by $input.k: a key can't hold another \"named by\": name the first lookup as a subject, and start this line at its name",
         ],
     ),
 ];

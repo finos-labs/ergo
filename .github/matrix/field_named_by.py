@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.join(ROOT, "spec"))
 TARGET = "target"
 GONE = "gone"
 TWIN = "w"
+INPUT_TWIN = "$input"
 MISSING = object()
 
 KEY_STATES = ["ok", "missing", "null", "number", "names_missing"]
@@ -80,6 +81,8 @@ shape("every_for", "after every in a sentence under a for line", "subject", "lis
 shape("from_path", "a from line's path, on one object", "input", "object", "{F}", ["n is 2"], ROOT_KINDS, subject_text=True)
 shape("from_every", "a from line's path after every", "input", "items_list", "every {F}", ["n is 2", "ok is true"], ROOT_KINDS, subject_text=True)
 shape("from_first", "a from line's path after first of", "input", "items_list", "first of {F}", ["n is 2"], ROOT_KINDS, subject_text=True)
+shape("from_each", "the list after named by each of on a from line", "input", "keys", "m named by each of {F}", ["n is 2", "n exists"], ROOT_KINDS, subject_text=True)
+shape("from_each_child", "the list after named by each of on a child's from line", "input", "keys", "art.m named by each of {F}", ["n is 2", "n exists"], ROOT_KINDS, subject_text=True)
 shape("in_part", "a part's path", "subject", "scalar", "q {OP}", SCALAR_OPS, ROOT_KINDS)
 shape("in_id", "a subject's identified_by, on two subjects", "subject", "scalar", "{OP}", ["id exists"], ROOT_KINDS)
 shape("in_part_id", "a part's identified_by", "subject", "scalar", "{OP}", ["q.v is 1"], ROOT_KINDS)
@@ -106,6 +109,8 @@ def list_value(sh, state):
         return "abc"
     if sh["target"] == "object":
         return {"match": {"ok": True, "n": 2}, "other": {"ok": False, "n": 9}}[state]
+    if sh["target"] == "keys":
+        return {"empty": [], "items": ["a", "b"], "mixed": ["a", 3, None]}[state]
     if sh["target"] == "items_list":
         good = {"ok": True, "n": 2}
         return {"empty": [], "items": [dict(good), dict(good)], "mixed": [dict(good), {"ok": "s", "n": "s"}, {}, 5]}[state]
@@ -212,11 +217,20 @@ def build_from_input(sh, kind, kstate, lstate, op, twin):
             inp["which"] = value
     if kstate != "names_missing":
         inp[TARGET] = list_value(sh, lstate)
-    if twin:
+    keyed = {"a": {"n": 2}, "b": {"n": 9}}
+    if sh["target"] == "keys":
+        inp["m"] = keyed
+    if sh["name"] == "from_each_child":
+        inp["arts"] = [{"id": "x", "m": keyed}, {"id": "y", "m": {"a": {"n": 9}}}]
+    if twin and sh["target"] != "keys":
         inp[TWIN] = copy.deepcopy(inp)
-    start = TWIN if twin else "field"
+    start = (INPUT_TWIN if sh["target"] == "keys" else TWIN) if twin else "field"
     text = sh["text"].replace("{F}", f"{start} named by {key_text(kind)}")
     subjects = {"thing": {"from": text, "identified_by": "its location"}}
+    if sh["target"] == "keys":
+        subjects = {"thing": {"from": text}}
+    if sh["name"] == "from_each_child":
+        subjects = {"art": {"from": "arts", "identified_by": "id"}, "thing": {"from": text}}
     return policy_of(subjects, "thing", op), inp, params
 
 
@@ -346,6 +360,7 @@ def strip_twin(value):
     if isinstance(value, dict):
         return {k: strip_twin(v) for k, v in value.items() if k != TWIN}
     if isinstance(value, str):
+        value = value.replace(INPUT_TWIN + " named by", "field named by")
         value = re.sub(r"\]\." + TWIN + r" named by", "] named by", value)
         value = re.sub(r"\b" + TWIN + r" named by", "field named by", value)
         value = re.sub(r"(?<![\w.$])" + TWIN + r"\.", "", value)
@@ -358,8 +373,9 @@ def inputs_by_name(value):
         return [inputs_by_name(v) for v in value]
     if isinstance(value, dict):
         out = {k: inputs_by_name(v) for k, v in value.items()}
-        if isinstance(out.get("inputs"), list) and all(isinstance(i, dict) for i in out["inputs"]):
-            out["inputs"] = sorted(out["inputs"], key=lambda i: json.dumps(i, sort_keys=True))
+        for key in ("inputs", "$refs"):
+            if isinstance(out.get(key), list) and all(isinstance(i, dict) for i in out[key]):
+                out[key] = sorted(out[key], key=lambda i: json.dumps(i, sort_keys=True))
         return out
     return value
 

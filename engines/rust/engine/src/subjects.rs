@@ -1437,8 +1437,8 @@ fn unread_ref_cause(env: &Env, source: &Source, anc: &[Anc]) -> Option<Cause> {
         return first_bad_ref;
     }
     let each_of = each_of?;
-    if each_of.start == Start::Input
-        && env.input.is_array()
+    if matches!(each_of.start, Start::Input | Start::Subject)
+        && !env.input.is_object()
         && matches!(
             each_of.steps.first(),
             Some(Step::Key(_) | Step::Field(_) | Step::Ref(_))
@@ -1832,6 +1832,18 @@ fn target_message(
                 _ => "a list or an object",
             };
             Some(ops::message::isnt(&name, value, kind))
+        }
+        Cause::NotAnObject if !child => {
+            let Source::Root {
+                each_of: Some(_), ..
+            } = source
+            else {
+                return None;
+            };
+            if doc.is_array() || doc.is_object() {
+                return None;
+            }
+            Some(ops::message::isnt(&root, doc, "a list or an object"))
         }
         Cause::NotAnObject => {
             let parent = anc.last()?.at.value;

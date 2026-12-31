@@ -1556,7 +1556,11 @@ else := object.union(row, {"message": _m_is(row.inputs[0].name, row.inputs[0].va
 
 _m_from_message(_, _, true, _) := {}
 
-_m_from_message(doc, req, false, cause) := {"message": m} if {
+_m_from_message(doc, req, false, cause) := {"message": _m_isnt("$input", data.ergo_document, "a list or an object")} if {
+	cause == "not_an_object"
+	not _chained(req)
+	_m_keys_input_unread(req)
+} else := {"message": m} if {
 	_from_unreadable(req)
 	ms := array.concat(array.concat(_m_from_refs(req, cause), _m_from_parent_key_texts(req)), [_m_key_list_text(_m_from_item_name(req, f.prefix), f) | some f in _key_base_flaws(doc, _from_path(req), "list")])
 	count(ms) > 0
@@ -1586,6 +1590,18 @@ _m_from_message(doc, req, false, cause) := {"message": m} if {
 	count(fails) > 0
 	m := _m_joined([_m_named_fail(object.union(f, {"path": _m_from_item_name(req, f.path)})) | some p in sort({f.path | some f in fails}); some f in fails; f.path == p])
 } else := {}
+
+_m_keys_input_unread(req) if {
+	not is_object(data.ergo_document)
+	not is_array(data.ergo_document)
+	_keys_read_input(req)
+	not _m_keys_param_flawed(req)
+}
+
+_m_keys_param_flawed(req) if {
+	some r in _m_keys_key_refs(req)
+	r[0] == "$$params"
+}
 
 _m_keyed_at_object(doc, req) if {
 	_keys_step(req)
@@ -1637,7 +1653,7 @@ _m_from_params_unread(ref) if {
 	data.ergo_params != null
 }
 
-_m_from_params_text(r) := _m_isnt(_ref_name(r.ref), v, r.kind) if {
+_m_from_params_text(r) := _m_isnt(_m_from_ref_label(r), v, r.kind) if {
 	_ref_state(r.ref) == "value"
 	v := _ref_read(r.ref)
 	not _m_from_ref_fits(v, r.kind)
@@ -1647,8 +1663,20 @@ _m_from_params_text(r) := _m_isnt(_ref_name(r.ref), v, r.kind) if {
 
 _m_from_ref_list(req) := array.concat(
 	[{"ref": r, "kind": "text"} | some r in sort({seg.ref | some seg in _from_path(req); _is_ref(seg)} | _m_keys_key_refs(req))],
-	[{"ref": r, "kind": "a list of text"} | some r in sort({r | some r in _keys_refs(_each_step(req)); not _ref_key_flawed(r)})],
+	[{"ref": r, "kind": "a list of text", "name": _m_keys_list_name(step)} | step := _each_step(req); some r in sort({r | some r in _keys_refs(step); not _ref_key_flawed(r)})],
 )
+
+_m_keys_list_name(step) := _visible_path_name(array.slice(step.keys.ref, 1, count(step.keys.ref)), "$input") if object.get(step, "field_named_by", false) == true
+
+else := _ref_name(step.keys.ref)
+
+_m_from_ref_label(r) := r.name if "name" in object.keys(r)
+
+else := _ref_name(r.ref)
+
+_m_from_ref_where(r, state) := r.name if "name" in object.keys(r)
+
+else := _m_key_name_where({"ref": r.ref}, state)
 
 _m_keys_key_refs(req) := {seg.ref |
 	some r in _keys_refs(_each_step(req))
@@ -1686,12 +1714,12 @@ _m_key_base_text(p, "unusable") := _m_isnt(_ref_name(p), _ref_read(p), "an objec
 
 _m_key_base_text(p, s) := concat("", [_ref_name(p), " is ", _m_state_word(s)]) if s in _no_value_states
 
-_m_from_ref_text(r, state) := concat("", [_m_key_name_where({"ref": r.ref}, state), " is ", _m_state_word(state)]) if {
+_m_from_ref_text(r, state) := concat("", [_m_from_ref_where(r, state), " is ", _m_state_word(state)]) if {
 	state in _no_value_states
 	_ref_state(r.ref) == state
 }
 
-_m_from_ref_text(r, "unusable") := _m_isnt(_ref_name(r.ref), v, r.kind) if {
+_m_from_ref_text(r, "unusable") := _m_isnt(_m_from_ref_label(r), v, r.kind) if {
 	_ref_state(r.ref) == "value"
 	v := _ref_read(r.ref)
 	not _m_from_ref_fits(v, r.kind)

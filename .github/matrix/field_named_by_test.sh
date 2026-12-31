@@ -73,7 +73,8 @@ for name, pair in by_name.items():
     text = json.dumps(pair["policy"])
     if "field named by" not in text:
         problems.append(f"{name} has no field named by")
-    if json.dumps(twin["policy"]) != text.replace("field named by", "w named by"):
+    twin_start = "$input named by" if "/from_each" in name else "w named by"
+    if json.dumps(twin["policy"]) != text.replace("field named by", twin_start):
         problems.append(f"the twin of {name} says something else")
     if pair["params"] != twin["params"]:
         problems.append(f"the twin of {name} has other params")
