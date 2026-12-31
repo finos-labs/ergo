@@ -802,6 +802,42 @@ fn field_named_by_after_named_by_each_of_with_any_other_first_name_in_its_key_is
 }
 
 #[test]
+fn field_named_by_after_named_by_each_of_on_a_child_from_line_reads_the_input_field_and_takes_no_parent_key()
+ {
+    let (_, r) = reading(json!({
+        "art": {"from": "arts", "identified_by": "id"},
+        "s": {"from": "art.m named by each of field named by $params.kk"}
+    }));
+    let Source::Child { each_of, .. } = &r.lowered("s").unwrap().source else {
+        panic!("s is not a child");
+    };
+    assert_eq!(
+        each_of.as_ref(),
+        Some(&path::Path {
+            start: Start::Subject,
+            steps: vec![Step::Ref(Box::new(path::Path {
+                start: Start::Params,
+                steps: vec![Step::Key("kk".into())],
+            }))],
+        })
+    );
+    for (from, alias) in [
+        ("art.m named by each of field named by art.k", "art"),
+        ("art.m named by each of field named by kk", "kk"),
+    ] {
+        let (_, r) = reading(json!({
+            "art": {"from": "arts", "identified_by": "id"},
+            "s": {"from": from}
+        }));
+        assert_eq!(
+            texts(&r, "s", "subjects.s.from"),
+            [format!("unknown alias {alias}")],
+            "{from}"
+        );
+    }
+}
+
+#[test]
 fn its_position_on_a_from_line_that_can_never_read_a_list_is_written_wrong() {
     for from in [
         "builds.tests",
