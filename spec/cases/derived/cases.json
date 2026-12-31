@@ -50316,5 +50316,2141 @@
         ]
       }
     ]
+  },
+  {
+    "description": "a named by key from a for alias in a term of a plus in the whose or the that of a count of or a sum of reads the alias, not each item's field of the same name",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "thing",
+          "checks": {
+            "count": {
+              "for": "every ks as x",
+              "assert": "count of rows whose n is m named by x.which plus 1 is 1"
+            },
+            "sum": {
+              "for": "every ks as x",
+              "assert": "sum of n of rows whose n is m named by x.which plus 1 is at least 1"
+            },
+            "one_plus": {
+              "for": "every ks as x",
+              "assert": "count of rows whose n is 1 plus count of w named by x.which is 1"
+            },
+            "elapsed": {
+              "for": "every ks as x",
+              "assert": "count of rows whose n is hours elapsed from tw named by x.which to t plus 1 is 1"
+            },
+            "some": {
+              "for": "some ks as x",
+              "assert": "count of rows whose n is m named by x.which plus 1 is 1"
+            },
+            "that": {
+              "for": "every ks as x",
+              "assert": "count of ns that is at least $params.m named by x.which plus 1 is 1"
+            }
+          }
+        }
+      }
+    },
+    "params": {
+      "m": {
+        "a": 1,
+        "b": 5
+      }
+    },
+    "cases": [
+      {
+        "description": "the alias names b, so each plus is 6 and n is 6, while the row's own x names a, so every check passes",
+        "rules": [
+          "sentence.resolve.clause",
+          "for.named_by",
+          "sentence.path.dynamic",
+          "tally.whose"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "ks": [
+                {
+                  "which": "b"
+                }
+              ],
+              "ns": [
+                6
+              ],
+              "rows": [
+                {
+                  "n": 6,
+                  "m": {
+                    "a": 1,
+                    "b": 5
+                  },
+                  "w": {
+                    "a": [
+                      0
+                    ],
+                    "b": [
+                      0,
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  },
+                  "t": "2026-01-01T05:00:00Z",
+                  "tw": {
+                    "a": "2026-01-01T04:00:00Z",
+                    "b": "2026-01-01T00:00:00Z"
+                  },
+                  "x": {
+                    "which": "a"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "count",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ks/0"
+                ],
+                "name": "ks[]",
+                "value": [
+                  {
+                    "which": "b"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/rows/0"
+                ],
+                "name": "rows[]",
+                "value": [
+                  {
+                    "m": {
+                      "a": 1,
+                      "b": 5
+                    },
+                    "n": 6,
+                    "t": "2026-01-01T05:00:00Z",
+                    "tw": {
+                      "a": "2026-01-01T04:00:00Z",
+                      "b": "2026-01-01T00:00:00Z"
+                    },
+                    "w": {
+                      "a": [
+                        0
+                      ],
+                      "b": [
+                        0,
+                        0,
+                        0,
+                        0,
+                        0
+                      ]
+                    },
+                    "x": {
+                      "which": "a"
+                    }
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "elapsed",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ks/0"
+                ],
+                "name": "ks[]",
+                "value": [
+                  {
+                    "which": "b"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/rows/0"
+                ],
+                "name": "rows[]",
+                "value": [
+                  {
+                    "m": {
+                      "a": 1,
+                      "b": 5
+                    },
+                    "n": 6,
+                    "t": "2026-01-01T05:00:00Z",
+                    "tw": {
+                      "a": "2026-01-01T04:00:00Z",
+                      "b": "2026-01-01T00:00:00Z"
+                    },
+                    "w": {
+                      "a": [
+                        0
+                      ],
+                      "b": [
+                        0,
+                        0,
+                        0,
+                        0,
+                        0
+                      ]
+                    },
+                    "x": {
+                      "which": "a"
+                    }
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "one_plus",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ks/0"
+                ],
+                "name": "ks[]",
+                "value": [
+                  {
+                    "which": "b"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/rows/0"
+                ],
+                "name": "rows[]",
+                "value": [
+                  {
+                    "m": {
+                      "a": 1,
+                      "b": 5
+                    },
+                    "n": 6,
+                    "t": "2026-01-01T05:00:00Z",
+                    "tw": {
+                      "a": "2026-01-01T04:00:00Z",
+                      "b": "2026-01-01T00:00:00Z"
+                    },
+                    "w": {
+                      "a": [
+                        0
+                      ],
+                      "b": [
+                        0,
+                        0,
+                        0,
+                        0,
+                        0
+                      ]
+                    },
+                    "x": {
+                      "which": "a"
+                    }
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "some",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ks/0"
+                ],
+                "name": "ks[]",
+                "value": [
+                  {
+                    "which": "b"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/rows/0"
+                ],
+                "name": "rows[]",
+                "value": [
+                  {
+                    "m": {
+                      "a": 1,
+                      "b": 5
+                    },
+                    "n": 6,
+                    "t": "2026-01-01T05:00:00Z",
+                    "tw": {
+                      "a": "2026-01-01T04:00:00Z",
+                      "b": "2026-01-01T00:00:00Z"
+                    },
+                    "w": {
+                      "a": [
+                        0
+                      ],
+                      "b": [
+                        0,
+                        0,
+                        0,
+                        0,
+                        0
+                      ]
+                    },
+                    "x": {
+                      "which": "a"
+                    }
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "sum",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ks/0"
+                ],
+                "name": "ks[]",
+                "value": [
+                  {
+                    "which": "b"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/rows/0"
+                ],
+                "name": "rows[]",
+                "value": [
+                  {
+                    "m": {
+                      "a": 1,
+                      "b": 5
+                    },
+                    "n": 6,
+                    "t": "2026-01-01T05:00:00Z",
+                    "tw": {
+                      "a": "2026-01-01T04:00:00Z",
+                      "b": "2026-01-01T00:00:00Z"
+                    },
+                    "w": {
+                      "a": [
+                        0
+                      ],
+                      "b": [
+                        0,
+                        0,
+                        0,
+                        0,
+                        0
+                      ]
+                    },
+                    "x": {
+                      "which": "a"
+                    }
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "that",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ks/0"
+                ],
+                "name": "ks[]",
+                "value": [
+                  {
+                    "which": "b"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/ns/0"
+                ],
+                "name": "ns[]",
+                "value": [
+                  6
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the alias names b, so each plus is 6 and n is 2, which the row's own x would match, so every check fails as value",
+        "rules": [
+          "sentence.resolve.clause",
+          "for.named_by",
+          "sentence.path.dynamic",
+          "tally.whose"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "ks": [
+                {
+                  "which": "b"
+                }
+              ],
+              "ns": [
+                2
+              ],
+              "rows": [
+                {
+                  "n": 2,
+                  "m": {
+                    "a": 1,
+                    "b": 5
+                  },
+                  "w": {
+                    "a": [
+                      0
+                    ],
+                    "b": [
+                      0,
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  },
+                  "t": "2026-01-01T05:00:00Z",
+                  "tw": {
+                    "a": "2026-01-01T04:00:00Z",
+                    "b": "2026-01-01T00:00:00Z"
+                  },
+                  "x": {
+                    "which": "a"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/rows/0"
+                        ],
+                        "name": "count of rows whose n equals m named by x.which plus 1",
+                        "value": 0
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/ks/0"
+                    ],
+                    "message": "count of rows whose n equals m named by x.which plus 1 is 0",
+                    "name": "item 1 of ks",
+                    "value": {
+                      "which": "b"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count/assert"
+                ],
+                "message": "",
+                "name": "count of rows whose n equals m named by x.which plus 1 is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ks/0"
+                ],
+                "name": "ks[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "which": "b"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/rows/0"
+                ],
+                "name": "rows[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "m": {
+                      "a": 1,
+                      "b": 5
+                    },
+                    "n": 2,
+                    "t": "2026-01-01T05:00:00Z",
+                    "tw": {
+                      "a": "2026-01-01T04:00:00Z",
+                      "b": "2026-01-01T00:00:00Z"
+                    },
+                    "w": {
+                      "a": [
+                        0
+                      ],
+                      "b": [
+                        0,
+                        0,
+                        0,
+                        0,
+                        0
+                      ]
+                    },
+                    "x": {
+                      "which": "a"
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of ks: count of rows whose n equals m named by x.which plus 1 is 0",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "elapsed",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/rows/0"
+                        ],
+                        "name": "count of rows whose n equals hours elapsed from tw named by x.which to t plus 1",
+                        "value": 0
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/ks/0"
+                    ],
+                    "message": "count of rows whose n equals hours elapsed from tw named by x.which to t plus 1 is 0",
+                    "name": "item 1 of ks",
+                    "value": {
+                      "which": "b"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/elapsed/assert"
+                ],
+                "message": "",
+                "name": "count of rows whose n equals hours elapsed from tw named by x.which to t plus 1 is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ks/0"
+                ],
+                "name": "ks[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "which": "b"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/rows/0"
+                ],
+                "name": "rows[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "m": {
+                      "a": 1,
+                      "b": 5
+                    },
+                    "n": 2,
+                    "t": "2026-01-01T05:00:00Z",
+                    "tw": {
+                      "a": "2026-01-01T04:00:00Z",
+                      "b": "2026-01-01T00:00:00Z"
+                    },
+                    "w": {
+                      "a": [
+                        0
+                      ],
+                      "b": [
+                        0,
+                        0,
+                        0,
+                        0,
+                        0
+                      ]
+                    },
+                    "x": {
+                      "which": "a"
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of ks: count of rows whose n equals hours elapsed from tw named by x.which to t plus 1 is 0",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "one_plus",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/rows/0"
+                        ],
+                        "name": "count of rows whose n equals 1 plus count of w named by x.which",
+                        "value": 0
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/ks/0"
+                    ],
+                    "message": "count of rows whose n equals 1 plus count of w named by x.which is 0",
+                    "name": "item 1 of ks",
+                    "value": {
+                      "which": "b"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/one_plus/assert"
+                ],
+                "message": "",
+                "name": "count of rows whose n equals 1 plus count of w named by x.which is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ks/0"
+                ],
+                "name": "ks[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "which": "b"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/rows/0"
+                ],
+                "name": "rows[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "m": {
+                      "a": 1,
+                      "b": 5
+                    },
+                    "n": 2,
+                    "t": "2026-01-01T05:00:00Z",
+                    "tw": {
+                      "a": "2026-01-01T04:00:00Z",
+                      "b": "2026-01-01T00:00:00Z"
+                    },
+                    "w": {
+                      "a": [
+                        0
+                      ],
+                      "b": [
+                        0,
+                        0,
+                        0,
+                        0,
+                        0
+                      ]
+                    },
+                    "x": {
+                      "which": "a"
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of ks: count of rows whose n equals 1 plus count of w named by x.which is 0",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "some",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/rows/0"
+                        ],
+                        "name": "count of rows whose n equals m named by x.which plus 1",
+                        "value": 0
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/ks/0"
+                    ],
+                    "message": "count of rows whose n equals m named by x.which plus 1 is 0",
+                    "name": "item 1 of ks",
+                    "value": {
+                      "which": "b"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/some/assert"
+                ],
+                "message": "",
+                "name": "count of rows whose n equals m named by x.which plus 1 is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ks/0"
+                ],
+                "name": "ks[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "which": "b"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/rows/0"
+                ],
+                "name": "rows[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "m": {
+                      "a": 1,
+                      "b": 5
+                    },
+                    "n": 2,
+                    "t": "2026-01-01T05:00:00Z",
+                    "tw": {
+                      "a": "2026-01-01T04:00:00Z",
+                      "b": "2026-01-01T00:00:00Z"
+                    },
+                    "w": {
+                      "a": [
+                        0
+                      ],
+                      "b": [
+                        0,
+                        0,
+                        0,
+                        0,
+                        0
+                      ]
+                    },
+                    "x": {
+                      "which": "a"
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of ks: count of rows whose n equals m named by x.which plus 1 is 0",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "sum",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [],
+                        "name": "sum of n of rows whose n equals m named by x.which plus 1",
+                        "value": 0
+                      },
+                      {
+                        "locations": [],
+                        "name": "n of rows whose n equals m named by x.which plus 1",
+                        "outcome": "usable",
+                        "value": []
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/ks/0"
+                    ],
+                    "message": "sum of n of rows whose n equals m named by x.which plus 1 is 0",
+                    "name": "item 1 of ks",
+                    "value": {
+                      "which": "b"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/rows/0"
+                    ],
+                    "name": "rows[]",
+                    "outcome": "usable",
+                    "value": [
+                      {
+                        "m": {
+                          "a": 1,
+                          "b": 5
+                        },
+                        "n": 2,
+                        "t": "2026-01-01T05:00:00Z",
+                        "tw": {
+                          "a": "2026-01-01T04:00:00Z",
+                          "b": "2026-01-01T00:00:00Z"
+                        },
+                        "w": {
+                          "a": [
+                            0
+                          ],
+                          "b": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        },
+                        "x": {
+                          "which": "a"
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/sum/assert"
+                ],
+                "message": "",
+                "name": "sum of n of rows whose n equals m named by x.which plus 1 is at least 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ks/0"
+                ],
+                "name": "ks[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "which": "b"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/rows/0"
+                ],
+                "name": "rows[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "m": {
+                      "a": 1,
+                      "b": 5
+                    },
+                    "n": 2,
+                    "t": "2026-01-01T05:00:00Z",
+                    "tw": {
+                      "a": "2026-01-01T04:00:00Z",
+                      "b": "2026-01-01T00:00:00Z"
+                    },
+                    "w": {
+                      "a": [
+                        0
+                      ],
+                      "b": [
+                        0,
+                        0,
+                        0,
+                        0,
+                        0
+                      ]
+                    },
+                    "x": {
+                      "which": "a"
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of ks: sum of n of rows whose n equals m named by x.which plus 1 is 0",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "that",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/ns/0"
+                        ],
+                        "name": "count of ns that is at least $params.m named by x.which plus 1",
+                        "value": 0
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/ks/0"
+                    ],
+                    "message": "count of ns that is at least $params.m named by x.which plus 1 is 0",
+                    "name": "item 1 of ks",
+                    "value": {
+                      "which": "b"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/that/assert"
+                ],
+                "message": "",
+                "name": "count of ns that is at least $params.m named by x.which plus 1 is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ks/0"
+                ],
+                "name": "ks[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "which": "b"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/ns/0"
+                ],
+                "name": "ns[]",
+                "outcome": "usable",
+                "value": [
+                  2
+                ]
+              }
+            ],
+            "message": "item 1 of ks: count of ns that is at least $params.m named by x.which plus 1 is 0",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the row has no x, and the alias names b, so each plus is 6 and n is 6, and every check passes",
+        "rules": [
+          "sentence.resolve.clause",
+          "for.named_by",
+          "sentence.path.dynamic",
+          "tally.whose"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "ks": [
+                {
+                  "which": "b"
+                }
+              ],
+              "ns": [
+                6
+              ],
+              "rows": [
+                {
+                  "n": 6,
+                  "m": {
+                    "a": 1,
+                    "b": 5
+                  },
+                  "w": {
+                    "a": [
+                      0
+                    ],
+                    "b": [
+                      0,
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  },
+                  "t": "2026-01-01T05:00:00Z",
+                  "tw": {
+                    "a": "2026-01-01T04:00:00Z",
+                    "b": "2026-01-01T00:00:00Z"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "count",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ks/0"
+                ],
+                "name": "ks[]",
+                "value": [
+                  {
+                    "which": "b"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/rows/0"
+                ],
+                "name": "rows[]",
+                "value": [
+                  {
+                    "m": {
+                      "a": 1,
+                      "b": 5
+                    },
+                    "n": 6,
+                    "t": "2026-01-01T05:00:00Z",
+                    "tw": {
+                      "a": "2026-01-01T04:00:00Z",
+                      "b": "2026-01-01T00:00:00Z"
+                    },
+                    "w": {
+                      "a": [
+                        0
+                      ],
+                      "b": [
+                        0,
+                        0,
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "elapsed",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ks/0"
+                ],
+                "name": "ks[]",
+                "value": [
+                  {
+                    "which": "b"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/rows/0"
+                ],
+                "name": "rows[]",
+                "value": [
+                  {
+                    "m": {
+                      "a": 1,
+                      "b": 5
+                    },
+                    "n": 6,
+                    "t": "2026-01-01T05:00:00Z",
+                    "tw": {
+                      "a": "2026-01-01T04:00:00Z",
+                      "b": "2026-01-01T00:00:00Z"
+                    },
+                    "w": {
+                      "a": [
+                        0
+                      ],
+                      "b": [
+                        0,
+                        0,
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "one_plus",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ks/0"
+                ],
+                "name": "ks[]",
+                "value": [
+                  {
+                    "which": "b"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/rows/0"
+                ],
+                "name": "rows[]",
+                "value": [
+                  {
+                    "m": {
+                      "a": 1,
+                      "b": 5
+                    },
+                    "n": 6,
+                    "t": "2026-01-01T05:00:00Z",
+                    "tw": {
+                      "a": "2026-01-01T04:00:00Z",
+                      "b": "2026-01-01T00:00:00Z"
+                    },
+                    "w": {
+                      "a": [
+                        0
+                      ],
+                      "b": [
+                        0,
+                        0,
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "some",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ks/0"
+                ],
+                "name": "ks[]",
+                "value": [
+                  {
+                    "which": "b"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/rows/0"
+                ],
+                "name": "rows[]",
+                "value": [
+                  {
+                    "m": {
+                      "a": 1,
+                      "b": 5
+                    },
+                    "n": 6,
+                    "t": "2026-01-01T05:00:00Z",
+                    "tw": {
+                      "a": "2026-01-01T04:00:00Z",
+                      "b": "2026-01-01T00:00:00Z"
+                    },
+                    "w": {
+                      "a": [
+                        0
+                      ],
+                      "b": [
+                        0,
+                        0,
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "sum",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ks/0"
+                ],
+                "name": "ks[]",
+                "value": [
+                  {
+                    "which": "b"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/rows/0"
+                ],
+                "name": "rows[]",
+                "value": [
+                  {
+                    "m": {
+                      "a": 1,
+                      "b": 5
+                    },
+                    "n": 6,
+                    "t": "2026-01-01T05:00:00Z",
+                    "tw": {
+                      "a": "2026-01-01T04:00:00Z",
+                      "b": "2026-01-01T00:00:00Z"
+                    },
+                    "w": {
+                      "a": [
+                        0
+                      ],
+                      "b": [
+                        0,
+                        0,
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "that",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ks/0"
+                ],
+                "name": "ks[]",
+                "value": [
+                  {
+                    "which": "b"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/ns/0"
+                ],
+                "name": "ns[]",
+                "value": [
+                  6
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a named by key from a parent's name in a term of a plus in the whose or the that of a count of reads the parent, not each item's field of the same name",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "build": {
+          "from": "builds",
+          "identified_by": "id"
+        },
+        "art": {
+          "from": "every build.arts",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "art",
+          "checks": {
+            "count": "count of rows whose n is m named by build.which plus 1 is 1",
+            "elapsed": "count of rows whose n is hours elapsed from tw named by build.which to t plus 1 is 1",
+            "that": "count of ns that is at least $params.m named by build.which plus 1 is 1"
+          }
+        }
+      }
+    },
+    "params": {
+      "m": {
+        "a": 1,
+        "b": 5
+      }
+    },
+    "cases": [
+      {
+        "description": "the parent's which is b, so each plus is 6 and n is 6, while the row's own build names a, so every check passes",
+        "rules": [
+          "sentence.resolve.clause",
+          "subjects.chain.parent",
+          "sentence.path.dynamic",
+          "tally.whose"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "which": "b",
+              "arts": [
+                {
+                  "id": "t",
+                  "ns": [
+                    6
+                  ],
+                  "rows": [
+                    {
+                      "n": 6,
+                      "m": {
+                        "a": 1,
+                        "b": 5
+                      },
+                      "w": {
+                        "a": [
+                          0
+                        ],
+                        "b": [
+                          0,
+                          0,
+                          0,
+                          0,
+                          0
+                        ]
+                      },
+                      "t": "2026-01-01T05:00:00Z",
+                      "tw": {
+                        "a": "2026-01-01T04:00:00Z",
+                        "b": "2026-01-01T00:00:00Z"
+                      },
+                      "build": {
+                        "which": "a"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "count",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/arts/0/rows/0"
+                ],
+                "name": "count of rows whose n equals m named by build.which plus 1",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/builds/0/arts/0/rows/0"
+                ],
+                "name": "rows[]",
+                "value": [
+                  {
+                    "build": {
+                      "which": "a"
+                    },
+                    "m": {
+                      "a": 1,
+                      "b": 5
+                    },
+                    "n": 6,
+                    "t": "2026-01-01T05:00:00Z",
+                    "tw": {
+                      "a": "2026-01-01T04:00:00Z",
+                      "b": "2026-01-01T00:00:00Z"
+                    },
+                    "w": {
+                      "a": [
+                        0
+                      ],
+                      "b": [
+                        0,
+                        0,
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "elapsed",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/arts/0/rows/0"
+                ],
+                "name": "count of rows whose n equals hours elapsed from tw named by build.which to t plus 1",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/builds/0/arts/0/rows/0"
+                ],
+                "name": "rows[]",
+                "value": [
+                  {
+                    "build": {
+                      "which": "a"
+                    },
+                    "m": {
+                      "a": 1,
+                      "b": 5
+                    },
+                    "n": 6,
+                    "t": "2026-01-01T05:00:00Z",
+                    "tw": {
+                      "a": "2026-01-01T04:00:00Z",
+                      "b": "2026-01-01T00:00:00Z"
+                    },
+                    "w": {
+                      "a": [
+                        0
+                      ],
+                      "b": [
+                        0,
+                        0,
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "that",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/arts/0/ns/0"
+                ],
+                "name": "count of ns that is at least $params.m named by build.which plus 1",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/builds/0/arts/0/ns/0"
+                ],
+                "name": "ns[]",
+                "value": [
+                  6
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the parent's which is b, so each plus is 6 and n is 2, which the row's own build would match, so every check fails as value",
+        "rules": [
+          "sentence.resolve.clause",
+          "subjects.chain.parent",
+          "sentence.path.dynamic",
+          "tally.whose"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "which": "b",
+              "arts": [
+                {
+                  "id": "t",
+                  "ns": [
+                    2
+                  ],
+                  "rows": [
+                    {
+                      "n": 2,
+                      "m": {
+                        "a": 1,
+                        "b": 5
+                      },
+                      "w": {
+                        "a": [
+                          0
+                        ],
+                        "b": [
+                          0,
+                          0,
+                          0,
+                          0,
+                          0
+                        ]
+                      },
+                      "t": "2026-01-01T05:00:00Z",
+                      "tw": {
+                        "a": "2026-01-01T04:00:00Z",
+                        "b": "2026-01-01T00:00:00Z"
+                      },
+                      "build": {
+                        "which": "a"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "count",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/arts/0/rows/0"
+                    ],
+                    "name": "count of rows whose n equals m named by build.which plus 1",
+                    "value": 0
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/count"
+                ],
+                "message": "count of rows whose n equals m named by build.which plus 1 is 0",
+                "name": "count of rows whose n equals m named by build.which plus 1 is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/arts/0/rows/0"
+                ],
+                "name": "count of rows whose n equals m named by build.which plus 1",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "/builds/0/arts/0/rows/0"
+                ],
+                "name": "rows[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "build": {
+                      "which": "a"
+                    },
+                    "m": {
+                      "a": 1,
+                      "b": 5
+                    },
+                    "n": 2,
+                    "t": "2026-01-01T05:00:00Z",
+                    "tw": {
+                      "a": "2026-01-01T04:00:00Z",
+                      "b": "2026-01-01T00:00:00Z"
+                    },
+                    "w": {
+                      "a": [
+                        0
+                      ],
+                      "b": [
+                        0,
+                        0,
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "count of rows whose n equals m named by build.which plus 1 is 0",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "elapsed",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/arts/0/rows/0"
+                    ],
+                    "name": "count of rows whose n equals hours elapsed from tw named by build.which to t plus 1",
+                    "value": 0
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/elapsed"
+                ],
+                "message": "count of rows whose n equals hours elapsed from tw named by build.which to t plus 1 is 0",
+                "name": "count of rows whose n equals hours elapsed from tw named by build.which to t plus 1 is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/arts/0/rows/0"
+                ],
+                "name": "count of rows whose n equals hours elapsed from tw named by build.which to t plus 1",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "/builds/0/arts/0/rows/0"
+                ],
+                "name": "rows[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "build": {
+                      "which": "a"
+                    },
+                    "m": {
+                      "a": 1,
+                      "b": 5
+                    },
+                    "n": 2,
+                    "t": "2026-01-01T05:00:00Z",
+                    "tw": {
+                      "a": "2026-01-01T04:00:00Z",
+                      "b": "2026-01-01T00:00:00Z"
+                    },
+                    "w": {
+                      "a": [
+                        0
+                      ],
+                      "b": [
+                        0,
+                        0,
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "message": "count of rows whose n equals hours elapsed from tw named by build.which to t plus 1 is 0",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          },
+          {
+            "cause": "value",
+            "check": "that",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/arts/0/ns/0"
+                    ],
+                    "name": "count of ns that is at least $params.m named by build.which plus 1",
+                    "value": 0
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/that"
+                ],
+                "message": "count of ns that is at least $params.m named by build.which plus 1 is 0",
+                "name": "count of ns that is at least $params.m named by build.which plus 1 is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/arts/0/ns/0"
+                ],
+                "name": "count of ns that is at least $params.m named by build.which plus 1",
+                "value": 0
+              },
+              {
+                "locations": [
+                  "/builds/0/arts/0/ns/0"
+                ],
+                "name": "ns[]",
+                "outcome": "usable",
+                "value": [
+                  2
+                ]
+              }
+            ],
+            "message": "count of ns that is at least $params.m named by build.which plus 1 is 0",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          }
+        ]
+      },
+      {
+        "description": "the row has no build, and the parent's which is b, so each plus is 6 and n is 6, and every check passes",
+        "rules": [
+          "sentence.resolve.clause",
+          "subjects.chain.parent",
+          "sentence.path.dynamic",
+          "tally.whose"
+        ],
+        "input": {
+          "builds": [
+            {
+              "id": "b1",
+              "which": "b",
+              "arts": [
+                {
+                  "id": "t",
+                  "ns": [
+                    6
+                  ],
+                  "rows": [
+                    {
+                      "n": 6,
+                      "m": {
+                        "a": 1,
+                        "b": 5
+                      },
+                      "w": {
+                        "a": [
+                          0
+                        ],
+                        "b": [
+                          0,
+                          0,
+                          0,
+                          0,
+                          0
+                        ]
+                      },
+                      "t": "2026-01-01T05:00:00Z",
+                      "tw": {
+                        "a": "2026-01-01T04:00:00Z",
+                        "b": "2026-01-01T00:00:00Z"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "count",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/arts/0/rows/0"
+                ],
+                "name": "count of rows whose n equals m named by build.which plus 1",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/builds/0/arts/0/rows/0"
+                ],
+                "name": "rows[]",
+                "value": [
+                  {
+                    "m": {
+                      "a": 1,
+                      "b": 5
+                    },
+                    "n": 6,
+                    "t": "2026-01-01T05:00:00Z",
+                    "tw": {
+                      "a": "2026-01-01T04:00:00Z",
+                      "b": "2026-01-01T00:00:00Z"
+                    },
+                    "w": {
+                      "a": [
+                        0
+                      ],
+                      "b": [
+                        0,
+                        0,
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "elapsed",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/arts/0/rows/0"
+                ],
+                "name": "count of rows whose n equals hours elapsed from tw named by build.which to t plus 1",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/builds/0/arts/0/rows/0"
+                ],
+                "name": "rows[]",
+                "value": [
+                  {
+                    "m": {
+                      "a": 1,
+                      "b": 5
+                    },
+                    "n": 6,
+                    "t": "2026-01-01T05:00:00Z",
+                    "tw": {
+                      "a": "2026-01-01T04:00:00Z",
+                      "b": "2026-01-01T00:00:00Z"
+                    },
+                    "w": {
+                      "a": [
+                        0
+                      ],
+                      "b": [
+                        0,
+                        0,
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          },
+          {
+            "cause": "satisfied",
+            "check": "that",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/arts/0/ns/0"
+                ],
+                "name": "count of ns that is at least $params.m named by build.which plus 1",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/builds/0/arts/0/ns/0"
+                ],
+                "name": "ns[]",
+                "value": [
+                  6
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "build": "b1"
+              },
+              "type": "art"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

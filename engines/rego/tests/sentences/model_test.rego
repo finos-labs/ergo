@@ -72,6 +72,24 @@ test_a_name_as_the_named_by_key_of_a_count_on_the_left_of_a_count_whose_reads_th
 	named.right == {"literal": 1}
 }
 
+test_a_name_as_the_named_by_key_of_each_operand_of_a_plus_in_a_count_whose_reads_that_name if {
+	key := {"named_by_field": "x", "steps": ["which"]}
+	read := {"named_by": "x", "steps": ["which"]}
+	c := {"cmp": "eq", "left": ["n"], "op": "compare", "right": {"add": [
+		["m", key],
+		{"count_of": ["w", key], "text": "count of w named by x.which", "whose": []},
+		{"elapsed_from": ["tw", key], "elapsed_to": ["t"], "unit": "hours"},
+		{"literal": 1},
+	]}}
+	named := ergo._s_named_cond(c, {"x"})
+	named.right.add == [
+		["m", read],
+		{"count_of": ["w", read], "text": "count of w named by x.which", "whose": []},
+		{"elapsed_from": ["tw", read], "elapsed_to": ["t"], "unit": "hours"},
+		{"literal": 1},
+	]
+}
+
 test_the_date_and_time_phrases_read_into_has_date_time_and_lacks_date_time_with_their_kind if {
 	every pair in [
 		[{"op": "is a", "type": "date"}, {"op": "has_date_time", "path": ["x"], "kind": "date"}],
@@ -177,6 +195,17 @@ test_a_field_key_of_more_than_one_name_whose_first_name_is_an_alias_reads_the_al
 	ergo._s_named_path(["m", {"named_by_field": "f", "steps": ["k", 0]}], {"f"}) == ["m", {"named_by": "f", "steps": ["k", 0]}]
 	ergo._s_named_path(["m", {"named_by_field": "g", "steps": ["k"]}], {"f"}) == ["m", {"named_by_field": "g", "steps": ["k"]}]
 	ergo._s_written_check({"for": "every kinds as k", "assert": "$params.need named by k.z exists"}).checks[0].path == ["$$params", "need", {"named_by": "k", "steps": ["z"]}]
+}
+
+test_the_kept_list_of_a_count_of_a_field_reads_an_alias_in_its_path_and_its_key_like_the_count_does if {
+	side := {
+		"count_of": ["x", "w", {"named_by_field": "x", "steps": ["which"]}, "v"],
+		"kept": {"name": "n", "path": ["x", "w", {"named_by_field": "x", "steps": ["which"]}], "whose": []},
+		"text": "t", "whose": [],
+	}
+	named := ergo._s_named_tally(side, {"x"})
+	named.count_of == ["$x", "w", {"named_by": "x", "steps": ["which"]}, "v"]
+	named.kept.path == ["$x", "w", {"named_by": "x", "steps": ["which"]}]
 }
 
 test_a_rooted_field_key_of_more_than_one_name_keeps_its_names if {

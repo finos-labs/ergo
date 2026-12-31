@@ -1080,7 +1080,7 @@ _s_named_side(side, names) := _s_named_tally(side, names) if {
 
 _s_named_tally(side, names) := _s_named_path(side, names) if is_array(side)
 
-_s_named_tally(side, names) := object.union(object.union(side, {f: _s_named_path(side[f], names), "whose": [_s_named_cond(c, names) | some c in side.whose]}), {"kept": object.union(side.kept, {"whose": [_s_named_cond(c, names) | some c in side.kept.whose]}) | is_object(object.get(side, "kept", null))}) if {
+_s_named_tally(side, names) := object.union(object.union(side, {f: _s_named_path(side[f], names), "whose": [_s_named_cond(c, names) | some c in side.whose]}), {"kept": object.union(side.kept, {"path": _s_named_path(side.kept.path, names), "whose": [_s_named_cond(c, names) | some c in side.kept.whose]}) | is_object(object.get(side, "kept", null))}) if {
 	is_object(side)
 	some f in _tally_forms
 	f in object.keys(side)
@@ -1096,7 +1096,15 @@ _s_named_tally(side, _) := side if {
 	object.keys(side) & {"count_of", "sum_of", "elapsed_from"} == set()
 }
 
-_s_named_cond(c, names) := object.union(c, object.union({f: _s_named_path(c[f], names) | some f in _ref_fields; is_array(object.get(c, f, null))}, {f: _s_named_tally_paths(c[f], names) | some f in {"left", "right"}; is_object(object.get(c, f, null))}))
+_s_named_cond(c, names) := object.union(c, object.union({f: _s_named_path(c[f], names) | some f in _ref_fields; is_array(object.get(c, f, null))}, {f: _s_named_cond_side(c[f], names) | some f in {"left", "right"}; is_object(object.get(c, f, null))}))
+
+_s_named_cond_side(side, names) := object.union(side, {"add": [_s_named_cond_operand(o, names) | some o in side.add]}) if "add" in object.keys(side)
+
+else := _s_named_tally_paths(side, names)
+
+_s_named_cond_operand(o, names) := _s_named_path(o, names) if is_array(o)
+
+else := _s_named_tally_paths(o, names)
 
 _s_named_tally_paths(side, names) := object.union(side, {f: _s_named_path(side[f], names) | some f in _tally_path_keys; is_array(object.get(side, f, null))})
 
