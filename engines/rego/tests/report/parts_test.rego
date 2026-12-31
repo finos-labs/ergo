@@ -50,7 +50,7 @@ test_an_item_of_a_count_that_reads_the_alias_finds_its_items_in_the_clauses_its_
 	not ergo._for_sentence_part(row, where, 0, "item 1 of xs", "null", [], {"message": text}, "/things/0", bound)
 }
 
-test_an_every_whose_right_side_read_through_the_alias_fails_says_it_on_the_item_of_the_alias_and_lists_no_item_of_its_list if {
+test_an_every_whose_right_side_read_through_the_alias_fails_says_it_on_the_item_of_the_alias_and_lists_no_item_of_its_list_with_no_subject_among_the_names if {
 	subj := {"nums": [2], "ks": [{"which": "zz"}], "w": {}}
 	every assert in ["every nums is field named by x.which", "every nums is w named by x.which"] {
 		written := ergo._s_written_check({"for": "every ks as x", "assert": assert})
@@ -58,7 +58,7 @@ test_an_every_whose_right_side_read_through_the_alias_fails_says_it_on_the_item_
 		walked := object.union(walk, {"check": object.union(walk.check, {"right": array.concat([ergo._root_marker], walk.check.right)})})
 		where := {"check": object.union(written, {"checks": [walked]})}
 		row := {"ergo/subj": subj, "ergo/req": {}}
-		bound := ergo._bound({"ergo/subject": subj}, "x", subj.ks[0], "~~/ks/0")
+		bound := ergo._bound({}, "x", subj.ks[0], "/things/0/ks/0")
 		e := ergo._for_sentence_part(row, where, 0, "item 1 of ks", "absent", [], {"message": ""}, "/things/0", bound)
 		e.failures == []
 		e.message == concat("", [trim_prefix(trim_suffix(assert, " named by x.which"), "every nums is "), " named by x.which is missing"])
