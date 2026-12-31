@@ -417,6 +417,16 @@ test_a_from_line_key_that_holds_another_named_by_says_named_by_each_of_in_the_ke
 	ergo._from_line("xs named by k named by j named by each of ys[9]").problems == [`named by k named by j named by each of item 10 of ys: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`]
 }
 
+test_field_named_by_reads_as_the_list_after_named_by_each_of if {
+	ergo._from_line("m named by each of field named by $params.kk") == {"path": {"steps": ["m"]}, "named_by_each_of": {"field_named_by": true, "steps": [{"named_by": {"start": "params", "steps": ["kk"]}}]}}
+	ergo._from_line("$input named by each of field named by $input.k").named_by_each_of == {"field_named_by": true, "steps": [{"named_by": {"start": "input", "steps": ["k"]}}]}
+}
+
+test_a_from_line_that_starts_with_field_named_by_and_goes_on_with_named_by_each_of_only_says_the_key_holds_another_named_by if {
+	ergo._from_line("field named by $params.f named by each of $params.l").problems == [`named by $params.f named by each of $params.l: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`]
+	ergo._from_line("field named by $params.f named by each of field named by $input.k").problems == [`named by $params.f named by each of field named by $input.k: a key can't hold another "named by": name the first lookup as a subject, and start this line at its name`]
+}
+
 test_a_position_in_brackets_after_a_reference_in_brackets_is_written_wrong if {
 	_read(`zz[$params.k][0] is 1`) == {"problems": ["zz[$params.k][0]: nothing can follow [$params.k], which looks up a key: name the lookup as a part or on a for line"]}
 }

@@ -425,6 +425,20 @@ test_field_named_by_on_a_from_line_with_any_other_first_name_in_its_key_is_an_un
 	_field_from_read("field named by art.k", {"art": {"from": "arts"}}).problems == ["unknown alias art"]
 }
 
+test_field_named_by_after_named_by_each_of_reads_the_list_from_the_input_field_the_key_names if {
+	every from, start in {"m named by each of field named by $params.kk": "$$params", "m named by each of field named by $input.kk": "$$input"} {
+		read := _field_from_read(from, {})
+		read.problems == []
+		read.fields.from == ["m", {"each_as": "subject", "field_named_by": true, "keys": {"ref": ["$$input", {"ref": [start, "kk"]}]}}]
+	}
+}
+
+test_field_named_by_after_named_by_each_of_with_any_other_first_name_in_its_key_is_an_unknown_alias if {
+	_field_from_read("m named by each of field named by kk", {}).problems == ["unknown alias kk"]
+	_field_from_read("m named by each of field named by art.k", {"art": {"from": "arts"}}).problems == ["unknown alias art"]
+	_field_from_read("m named by each of field named by cfg.k.z", {}).problems == ["unknown alias cfg"]
+}
+
 _child_from_read(from) := ergo._s_from_read("s", ergo._from_line(from), {"art": {"from": "arts"}, "s": {"from": from}}, {"parts": {}, "descend": {"s": "art"}, "narrow": {}})
 
 test_a_from_line_key_of_three_names_or_more_whose_first_name_is_no_ancestor_is_an_unknown_alias if {
