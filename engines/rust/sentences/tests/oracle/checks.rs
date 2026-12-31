@@ -335,6 +335,54 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "count of ns that is at least $params.m named by build.which plus 1 is 1",
+        "count of ns that is at least $params.m named by build.which plus 1 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of ns that is at least $params.m named by x.which plus 1 is 1",
+        "count of ns that is at least $params.m named by x.which plus 1 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of rows whose n is 1 plus count of w named by x.which is 1",
+        "count of rows whose n equals 1 plus count of w named by x.which is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of rows whose n is hours elapsed from tw named by build.which to t plus 1 is 1",
+        "count of rows whose n equals hours elapsed from tw named by build.which to t plus 1 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of rows whose n is hours elapsed from tw named by x.which to t plus 1 is 1",
+        "count of rows whose n equals hours elapsed from tw named by x.which to t plus 1 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of rows whose n is m named by build.which plus 1 is 1",
+        "count of rows whose n equals m named by build.which plus 1 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of rows whose n is m named by x.which plus 1 is 1",
+        "count of rows whose n equals m named by x.which plus 1 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "sum of n of rows whose n is m named by x.which plus 1 is at least 1",
+        "sum of n of rows whose n equals m named by x.which plus 1 is at least 1",
+        &[],
+        &[],
+    ),
+    (
         "sum of d named by $params.k of tests whose kind is \"unit\" is 10",
         "sum of d named by $params.k of tests whose kind is \"unit\" is 10",
         &[],
@@ -18955,6 +19003,7 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
 
 pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ("every ks as x", "every ks as x", &[], &[]),
+    ("some ks as x", "some ks as x", &[], &[]),
     (
         "every xs whose n is $params.m plus 1, if any, as x",
         "every xs whose n equals $params.m plus 1, if any, as x",
