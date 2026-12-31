@@ -761,7 +761,10 @@ fn field_named_by_on_a_from_line_with_any_other_first_name_in_its_key_is_an_unkn
 #[test]
 fn field_named_by_after_named_by_each_of_reads_the_list_from_the_input_field_the_key_names() {
     for (from, start) in [
-        ("m named by each of field named by $params.kk", Start::Params),
+        (
+            "m named by each of field named by $params.kk",
+            Start::Params,
+        ),
         ("m named by each of field named by $input.kk", Start::Input),
     ] {
         let (_, r) = reading(json!({"s": {"from": from}}));

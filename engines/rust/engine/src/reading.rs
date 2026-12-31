@@ -856,6 +856,10 @@ fn source_of(
             let path = scope.path(&sentence_path)?;
             let each_of = match &line.named_by_each_of {
                 None => None,
+                Some(each) if matches!(each.start, s::Start::FieldNamedBy(_)) => Some(path::Path {
+                    start: Start::Subject,
+                    steps: lower::from_line_steps(each, &[])?,
+                }),
                 Some(each) => Some(scope.path(each)?),
             };
             let names = 1 + named_steps(&steps);
