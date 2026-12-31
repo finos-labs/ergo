@@ -179,6 +179,17 @@ test_a_field_key_of_more_than_one_name_whose_first_name_is_an_alias_reads_the_al
 	ergo._s_written_check({"for": "every kinds as k", "assert": "$params.need named by k.z exists"}).checks[0].path == ["$$params", "need", {"named_by": "k", "steps": ["z"]}]
 }
 
+test_the_kept_list_of_a_count_of_a_field_reads_an_alias_in_its_path_and_its_key_like_the_count_does if {
+	side := {
+		"count_of": ["x", "w", {"named_by_field": "x", "steps": ["which"]}, "v"],
+		"kept": {"name": "n", "path": ["x", "w", {"named_by_field": "x", "steps": ["which"]}], "whose": []},
+		"text": "t", "whose": [],
+	}
+	named := ergo._s_named_tally(side, {"x"})
+	named.count_of == ["$x", "w", {"named_by": "x", "steps": ["which"]}, "v"]
+	named.kept.path == ["$x", "w", {"named_by": "x", "steps": ["which"]}]
+}
+
 test_a_rooted_field_key_of_more_than_one_name_keeps_its_names if {
 	ergo._root_keyed_step({"named_by_field": "k", "steps": ["z"]}) == {"named_by_field": "k", "steps": ["z"], "root": true}
 }
