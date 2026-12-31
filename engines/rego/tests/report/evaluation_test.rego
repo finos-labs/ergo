@@ -220,3 +220,13 @@ test_a_parent_key_of_more_than_one_name_is_a_key_field_of_its_check if {
 	ergo._key_fields({"op": "equals", "path": ["m", {"named_by": "build"}], "value": 1}) == [] with data.ergo_parent as {"build": "build"}
 	ergo._key_path_input({}, seg) == {"name": "build.k", "value": "a", "locations": []} with input as {"ergo/names": {"build": {"k": "a"}}}
 }
+
+test_the_refs_of_a_list_of_named_by_each_of_read_with_field_named_by_name_it_as_written_with_nothing_before_it if {
+	step := {"each_as": "subject", "field_named_by": true, "keys": {"ref": ["$$input", {"ref": ["$$params", "kk"]}]}}
+	def := {"$refs_of": {"from": ["m", step]}, "description": ""}
+	refs := ergo._ahead_refs(def)["$refs"] with data.ergo_params as {"kk": "l"} with data.ergo_document as {"l": ["a"]}
+	[r.name | some r in refs] == ["$params.kk", "field named by $params.kk"]
+	twin := {"$refs_of": {"from": ["m", object.remove(step, ["field_named_by"])]}, "description": ""}
+	twin_refs := ergo._ahead_refs(twin)["$refs"] with data.ergo_params as {"kk": "l"} with data.ergo_document as {"l": ["a"]}
+	[r.name | some r in twin_refs] == ["$input", "$input named by $params.kk", "$params.kk"]
+}
