@@ -1437,8 +1437,8 @@ fn unread_ref_cause(env: &Env, source: &Source, anc: &[Anc]) -> Option<Cause> {
         return first_bad_ref;
     }
     let each_of = each_of?;
-    if each_of.start == Start::Input
-        && env.input.is_array()
+    if matches!(each_of.start, Start::Input | Start::Subject)
+        && !env.input.is_object()
         && matches!(
             each_of.steps.first(),
             Some(Step::Key(_) | Step::Field(_) | Step::Ref(_))
