@@ -1165,7 +1165,8 @@ impl Walk {
                 self.after_terms(terms, phrase);
                 let subject = match terms.as_slice() {
                     [Term::Derived(derived)] => field.is_none() || derived.whose.is_empty(),
-                    _ => field.is_none(),
+                    [Term::Elapsed(_)] | [_, _, ..] => field.is_none(),
+                    _ => false,
                 };
                 self.subject_phrase(phrase, subject, false);
             }
