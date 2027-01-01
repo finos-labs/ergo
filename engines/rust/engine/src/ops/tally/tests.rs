@@ -4324,3 +4324,105 @@ fn a_list_behind_a_key_from_the_params_or_the_input_that_fails_says_nothing_of_i
         "w.b is missing"
     );
 }
+
+fn counted_lists_on(sentence: &str, subject: Value) -> (Vec<(String, String)>, Vec<Value>) {
+    let input = json!({"things": [subject]});
+    let params = json!({});
+    let ctx = Ctx {
+        label: None,
+        item_by_item: false,
+        subject: Located {
+            value: &input["things"][0],
+            location: Location::input_root().key("things").index(0),
+        },
+        input: &input,
+        params: Some(&params),
+        aliases: BTreeMap::new(),
+    };
+    let check = lowered(sentence);
+    let Some(counted) = derived_left(&check)
+        .terms
+        .iter()
+        .find_map(|term| match term {
+            Term::Counted(counted) => Some(counted),
+            _ => None,
+        })
+    else {
+        panic!("{sentence} has no count or sum");
+    };
+    let (said, rich) = counted_said(counted, &ctx);
+    let lists = said
+        .into_iter()
+        .filter(|said| said.kind == clause::Kind::List)
+        .map(|said| (said.name, said.text))
+        .collect();
+    (lists, rich)
+}
+
+#[test]
+fn a_list_behind_a_key_from_the_params_that_fails_keeps_a_list_entry_for_the_path_before_the_key_when_that_fails_too()
+ {
+    for (sentence, subject, name, text, cause, value, location) in [
+        (
+            "count of w named by $params.l is 2",
+            json!({}),
+            "w",
+            "w is missing",
+            "absent",
+            Value::Null,
+            "/things/0",
+        ),
+        (
+            "count of w named by $params.l is 2",
+            json!({"w": null}),
+            "w",
+            "w is null",
+            "null",
+            Value::Null,
+            "/things/0/w",
+        ),
+        (
+            "count of w named by $params.l is 2",
+            json!({"w": "s"}),
+            "w",
+            "w is \"s\", which isn't a list or an object",
+            "unusable",
+            json!("s"),
+            "/things/0/w",
+        ),
+        (
+            "count of w.z named by $params.l is 2",
+            json!({}),
+            "w.z",
+            "w.z is missing",
+            "absent",
+            Value::Null,
+            "/things/0",
+        ),
+        (
+            "v plus sum of w named by $params.l is 2",
+            json!({"v": 1}),
+            "w",
+            "w is missing",
+            "absent",
+            Value::Null,
+            "/things/0",
+        ),
+    ] {
+        let (lists, rich) = counted_lists_on(sentence, subject.clone());
+        assert_eq!(
+            lists,
+            vec![(name.to_string(), text.to_string())],
+            "{sentence} on {subject}"
+        );
+        assert_eq!(rich.len(), 1, "{sentence} on {subject}");
+        assert_eq!(rich[0]["item"], json!(name), "{sentence} on {subject}");
+        assert_eq!(rich[0]["cause"], json!(cause), "{sentence} on {subject}");
+        assert_eq!(rich[0]["value"], value, "{sentence} on {subject}");
+        assert_eq!(
+            rich[0]["locations"],
+            json!([location]),
+            "{sentence} on {subject}"
+        );
+    }
+}
