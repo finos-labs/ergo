@@ -7801,6 +7801,5086 @@
     ]
   },
   {
+    "description": "field named by a key from the params is a term of a plus on the right, like its twin w named by",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "thing",
+          "checks": {
+            "c": "v plus 1 is field named by $params.k plus 1"
+          }
+        }
+      }
+    },
+    "params": {
+      "k": "w"
+    },
+    "cases": [
+      {
+        "description": "passes when the field the param holds is the same number",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "tally.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 2,
+              "w": 2
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v plus 1",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/things/0/w"
+                ],
+                "name": "field named by $params.k plus 1",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/things/0/w"
+                ],
+                "name": "field named by $params.k",
+                "value": 2
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value when the two sums differ",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "tally.inputs",
+          "message.value"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 2,
+              "w": 3
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v plus 1",
+                    "value": 3
+                  },
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 2
+                  },
+                  {
+                    "locations": [
+                      "/things/0/w"
+                    ],
+                    "name": "field named by $params.k plus 1",
+                    "value": 4
+                  },
+                  {
+                    "locations": [
+                      "/things/0/w"
+                    ],
+                    "name": "field named by $params.k",
+                    "outcome": "usable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "v plus 1 is 3, and field named by $params.k plus 1 is 4",
+                "name": "v plus 1 equals field named by $params.k plus 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v plus 1",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/things/0/w"
+                ],
+                "name": "field named by $params.k plus 1",
+                "value": 4
+              },
+              {
+                "locations": [
+                  "/things/0/w"
+                ],
+                "name": "field named by $params.k",
+                "outcome": "usable",
+                "value": 3
+              }
+            ],
+            "message": "v plus 1 is 3, and field named by $params.k plus 1 is 4",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the field the param holds is missing",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "tally.fail"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 2
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v plus 1",
+                    "value": 3
+                  },
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 2
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "field named by $params.k plus 1",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "field named by $params.k",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "field named by $params.k is missing",
+                "name": "v plus 1 equals field named by $params.k plus 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v plus 1",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "field named by $params.k plus 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "field named by $params.k",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "field named by $params.k is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as null when the field is null",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "tally.fail"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 2,
+              "w": null
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v plus 1",
+                    "value": 3
+                  },
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 2
+                  },
+                  {
+                    "locations": [
+                      "/things/0/w"
+                    ],
+                    "name": "field named by $params.k plus 1",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/w"
+                    ],
+                    "name": "field named by $params.k",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "field named by $params.k is null",
+                "name": "v plus 1 equals field named by $params.k plus 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v plus 1",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/things/0/w"
+                ],
+                "name": "field named by $params.k plus 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/w"
+                ],
+                "name": "field named by $params.k",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "field named by $params.k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable when the field holds text, which isn't added",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "tally.sum"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 2,
+              "w": "3"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v plus 1",
+                    "value": 3
+                  },
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 2
+                  },
+                  {
+                    "locations": [
+                      "/things/0/w"
+                    ],
+                    "name": "field named by $params.k plus 1",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/w"
+                    ],
+                    "name": "field named by $params.k",
+                    "outcome": "unusable",
+                    "value": "3"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "field named by $params.k is \"3\", which isn't a number",
+                "name": "v plus 1 equals field named by $params.k plus 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v plus 1",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/things/0/w"
+                ],
+                "name": "field named by $params.k plus 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/w"
+                ],
+                "name": "field named by $params.k",
+                "outcome": "unusable",
+                "value": "3"
+              }
+            ],
+            "message": "field named by $params.k is \"3\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as not_an_object when the subject isn't an object, so it has no field to read",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "path.ref_step"
+        ],
+        "input": {
+          "things": [
+            "s"
+          ]
+        },
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "v plus 1",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "v",
+                    "outcome": "not_an_object",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "field named by $params.k plus 1",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "field named by $params.k",
+                    "outcome": "not_an_object",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "thing is \"s\", which isn't an object",
+                "name": "v plus 1 equals field named by $params.k plus 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "v plus 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "v",
+                "outcome": "not_an_object",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "field named by $params.k plus 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "field named by $params.k",
+                "outcome": "not_an_object",
+                "value": null
+              }
+            ],
+            "message": "thing is \"s\", which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": null,
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a key from the params that is missing in the first term of a plus on the left fails the check",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "thing",
+          "checks": {
+            "c": "field named by $params.k plus v is 3"
+          }
+        }
+      }
+    },
+    "params": {},
+    "cases": [
+      {
+        "description": "fails as absent and names the param",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "path.ref_step",
+          "tally.fail"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 1,
+              "w": 2
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0",
+                      "/things/0/v"
+                    ],
+                    "name": "field named by $params.k plus v",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "field named by $params.k",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "$params.k is missing",
+                "name": "field named by $params.k plus v is 3"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0",
+                  "/things/0/v"
+                ],
+                "name": "field named by $params.k plus v",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "field named by $params.k",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 1
+              }
+            ],
+            "message": "$params.k is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a key from the params that is null in the first term of a plus on the left fails the check",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "thing",
+          "checks": {
+            "c": "field named by $params.k plus v is 3"
+          }
+        }
+      }
+    },
+    "params": {
+      "k": null
+    },
+    "cases": [
+      {
+        "description": "fails as null and names the param",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "path.ref_step",
+          "tally.fail"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 1,
+              "w": 2
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0",
+                      "/things/0/v"
+                    ],
+                    "name": "field named by $params.k plus v",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "field named by $params.k",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "$params:/k"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "$params.k is null",
+                "name": "field named by $params.k plus v is 3"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0",
+                  "/things/0/v"
+                ],
+                "name": "field named by $params.k plus v",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "field named by $params.k",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 1
+              }
+            ],
+            "message": "$params.k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a key from the params that isn't text in the first term of a plus on the left fails the check",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "thing",
+          "checks": {
+            "c": "field named by $params.k plus v is 3"
+          }
+        }
+      }
+    },
+    "params": {
+      "k": 3
+    },
+    "cases": [
+      {
+        "description": "fails as unusable and names the param",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "path.ref_step",
+          "tally.fail"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 1,
+              "w": 2
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0",
+                      "/things/0/v"
+                    ],
+                    "name": "field named by $params.k plus v",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "field named by $params.k",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "$params:/k"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "$params.k is 3, which isn't text",
+                "name": "field named by $params.k plus v is 3"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0",
+                  "/things/0/v"
+                ],
+                "name": "field named by $params.k plus v",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "field named by $params.k",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 1
+              }
+            ],
+            "message": "$params.k is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a key of the input is a term of a plus after a path",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "thing",
+          "checks": {
+            "c": "v plus field named by $input.k is 3"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "passes when the field the input names makes up the sum, and lists the field and not the key",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "tally.inputs",
+          "walk.inputs.named_by"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 1,
+              "w": 2
+            }
+          ],
+          "k": "w"
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/v",
+                  "/things/0/w"
+                ],
+                "name": "v plus field named by $input.k",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/w"
+                ],
+                "name": "field named by $input.k",
+                "value": 2
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value when the sum differs",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "message.value"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 1,
+              "w": 3
+            }
+          ],
+          "k": "w"
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/v",
+                      "/things/0/w"
+                    ],
+                    "name": "v plus field named by $input.k",
+                    "value": 4
+                  },
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "/things/0/w"
+                    ],
+                    "name": "field named by $input.k",
+                    "outcome": "usable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "v plus field named by $input.k is 4",
+                "name": "v plus field named by $input.k is 3"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/v",
+                  "/things/0/w"
+                ],
+                "name": "v plus field named by $input.k",
+                "value": 4
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/w"
+                ],
+                "name": "field named by $input.k",
+                "outcome": "usable",
+                "value": 3
+              }
+            ],
+            "message": "v plus field named by $input.k is 4",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the input has no key",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "path.ref_step"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 1,
+              "w": 2
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/v",
+                      "/things/0"
+                    ],
+                    "name": "v plus field named by $input.k",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "field named by $input.k",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      ""
+                    ],
+                    "name": "$input.k",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "$input.k is missing",
+                "name": "v plus field named by $input.k is 3"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/v",
+                  "/things/0"
+                ],
+                "name": "v plus field named by $input.k",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "field named by $input.k",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$input.k is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as null when the key is null",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "path.ref_step"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 1,
+              "w": 2
+            }
+          ],
+          "k": null
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/v",
+                      "/things/0"
+                    ],
+                    "name": "v plus field named by $input.k",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "field named by $input.k",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/k"
+                    ],
+                    "name": "$input.k",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "$input.k is null",
+                "name": "v plus field named by $input.k is 3"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/v",
+                  "/things/0"
+                ],
+                "name": "v plus field named by $input.k",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "field named by $input.k",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "$input.k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable when the key isn't text",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "path.ref_step"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 1,
+              "w": 2
+            }
+          ],
+          "k": 5
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/v",
+                      "/things/0"
+                    ],
+                    "name": "v plus field named by $input.k",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "field named by $input.k",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/k"
+                    ],
+                    "name": "$input.k",
+                    "outcome": "unusable",
+                    "value": 5
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "$input.k is 5, which isn't text",
+                "name": "v plus field named by $input.k is 3"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/v",
+                  "/things/0"
+                ],
+                "name": "v plus field named by $input.k",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "field named by $input.k",
+                "outcome": "unusable",
+                "value": null
+              }
+            ],
+            "message": "$input.k is 5, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a bare key, a field of the subject, is a term of a plus",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "thing",
+          "checks": {
+            "c": "v plus 1 is field named by which plus 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "passes when the field the subject's key names is the same number, and lists the key",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "tally.inputs",
+          "walk.inputs.named_by"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 1,
+              "w": 1,
+              "which": "w"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v plus 1",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/w"
+                ],
+                "name": "field named by which plus 1",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/things/0/w"
+                ],
+                "name": "field named by which",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/which"
+                ],
+                "name": "which",
+                "value": "w"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value when the two sums differ",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "message.value"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 1,
+              "w": 2,
+              "which": "w"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v plus 1",
+                    "value": 2
+                  },
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "/things/0/w"
+                    ],
+                    "name": "field named by which plus 1",
+                    "value": 3
+                  },
+                  {
+                    "locations": [
+                      "/things/0/w"
+                    ],
+                    "name": "field named by which",
+                    "outcome": "usable",
+                    "value": 2
+                  },
+                  {
+                    "locations": [
+                      "/things/0/which"
+                    ],
+                    "name": "which",
+                    "outcome": "usable",
+                    "value": "w"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "v plus 1 is 2, and field named by which plus 1 is 3",
+                "name": "v plus 1 equals field named by which plus 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v plus 1",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/w"
+                ],
+                "name": "field named by which plus 1",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/things/0/w"
+                ],
+                "name": "field named by which",
+                "outcome": "usable",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/things/0/which"
+                ],
+                "name": "which",
+                "outcome": "usable",
+                "value": "w"
+              }
+            ],
+            "message": "v plus 1 is 2, and field named by which plus 1 is 3",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the subject has no key",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "path.ref_step"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 1,
+              "w": 1
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v plus 1",
+                    "value": 2
+                  },
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "field named by which plus 1",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "field named by which",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "which",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "which is missing",
+                "name": "v plus 1 equals field named by which plus 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v plus 1",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "field named by which plus 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "field named by which",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "which",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "which is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "count of field named by a key from the params is a term of a plus and counts the list the param names",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "thing",
+          "checks": {
+            "c": "count of field named by $params.l plus 1 is 3"
+          }
+        }
+      }
+    },
+    "params": {
+      "l": "tags"
+    },
+    "cases": [
+      {
+        "description": "passes when the count and the number make up the value",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "tally.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "tags": [
+                "a",
+                "b"
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/tags/0",
+                  "/things/0/tags/1"
+                ],
+                "name": "count of field named by $params.l plus 1",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/things/0/tags/0",
+                  "/things/0/tags/1"
+                ],
+                "name": "count of field named by $params.l",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/things/0/tags/0",
+                  "/things/0/tags/1"
+                ],
+                "name": "field named by $params.l[]",
+                "value": [
+                  "a",
+                  "b"
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value when the list holds another number of items",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "message.value"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "tags": [
+                "a"
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/tags/0"
+                    ],
+                    "name": "count of field named by $params.l plus 1",
+                    "value": 2
+                  },
+                  {
+                    "locations": [
+                      "/things/0/tags/0"
+                    ],
+                    "name": "count of field named by $params.l",
+                    "value": 1
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "count of field named by $params.l plus 1 is 2",
+                "name": "count of field named by $params.l plus 1 is 3"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/tags/0"
+                ],
+                "name": "count of field named by $params.l plus 1",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/things/0/tags/0"
+                ],
+                "name": "count of field named by $params.l",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/tags/0"
+                ],
+                "name": "field named by $params.l[]",
+                "outcome": "usable",
+                "value": [
+                  "a"
+                ]
+              }
+            ],
+            "message": "count of field named by $params.l plus 1 is 2",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the list the param names is missing",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "tally.walk",
+          "row.parts.lists"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0"
+                        ],
+                        "name": "field named by $params.l",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "field named by $params.l is missing",
+                    "name": "field named by $params.l"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of field named by $params.l plus 1",
+                    "value": null
+                  },
+                  {
+                    "locations": [],
+                    "name": "count of field named by $params.l",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "count of field named by $params.l plus 1 is 3"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of field named by $params.l plus 1",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "count of field named by $params.l",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "field named by $params.l",
+                "outcome": "absent",
+                "value": []
+              }
+            ],
+            "message": "field named by $params.l is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as null when the list is null",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "tally.walk",
+          "row.parts.lists"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "tags": null
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/tags"
+                        ],
+                        "name": "field named by $params.l",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "field named by $params.l is null",
+                    "name": "field named by $params.l"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of field named by $params.l plus 1",
+                    "value": null
+                  },
+                  {
+                    "locations": [],
+                    "name": "count of field named by $params.l",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "count of field named by $params.l plus 1 is 3"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of field named by $params.l plus 1",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "count of field named by $params.l",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "field named by $params.l",
+                "outcome": "null",
+                "value": []
+              }
+            ],
+            "message": "field named by $params.l is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable when the field isn't a list",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "tally.walk",
+          "row.parts.lists"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "tags": 3
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/tags"
+                        ],
+                        "name": "field named by $params.l",
+                        "outcome": "unusable",
+                        "value": 3
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "field named by $params.l is 3, which isn't a list or an object",
+                    "name": "field named by $params.l"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of field named by $params.l plus 1",
+                    "value": null
+                  },
+                  {
+                    "locations": [],
+                    "name": "count of field named by $params.l",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "count of field named by $params.l plus 1 is 3"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of field named by $params.l plus 1",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "count of field named by $params.l",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "field named by $params.l",
+                "outcome": "unusable",
+                "value": []
+              }
+            ],
+            "message": "field named by $params.l is 3, which isn't a list or an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "count of field named by a key from the params that is missing, as a term of a plus, fails before the list is read",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "thing",
+          "checks": {
+            "c": "count of field named by $params.l plus 1 is 3"
+          }
+        }
+      }
+    },
+    "params": {},
+    "cases": [
+      {
+        "description": "fails as absent and names the param",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "walk.flaws.key",
+          "walk.flaws.ref_step"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "tags": [
+                "a",
+                "b"
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of field named by $params.l plus 1",
+                    "value": null
+                  },
+                  {
+                    "locations": [],
+                    "name": "count of field named by $params.l",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.l",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "$params.l is missing",
+                "name": "count of field named by $params.l plus 1 is 3"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of field named by $params.l plus 1",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "count of field named by $params.l",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "field named by $params.l",
+                "outcome": "absent",
+                "value": []
+              }
+            ],
+            "message": "$params.l is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "sum of field named by a key from the params is a term of a plus after a path",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "thing",
+          "checks": {
+            "c": "v plus sum of field named by $params.l is 3"
+          }
+        }
+      }
+    },
+    "params": {
+      "l": "ns"
+    },
+    "cases": [
+      {
+        "description": "passes when the path and the sum of the list make up the value",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "tally.sum",
+          "tally.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 1,
+              "ns": [
+                2
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/v",
+                  "/things/0/ns/0"
+                ],
+                "name": "v plus sum of field named by $params.l",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/ns/0"
+                ],
+                "name": "sum of field named by $params.l",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/things/0/ns/0"
+                ],
+                "name": "field named by $params.l[]",
+                "value": [
+                  2
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as null when the list is null",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "tally.walk",
+          "row.parts.lists"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 1,
+              "ns": null
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/ns"
+                        ],
+                        "name": "field named by $params.l",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "list",
+                    "message": "field named by $params.l is null",
+                    "name": "field named by $params.l"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v plus sum of field named by $params.l",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [],
+                    "name": "sum of field named by $params.l",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "v plus sum of field named by $params.l is 3"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v plus sum of field named by $params.l",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "sum of field named by $params.l",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "field named by $params.l",
+                "outcome": "null",
+                "value": []
+              }
+            ],
+            "message": "field named by $params.l is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a key from the params on the left of the whose of a count of that is a later term of a plus reads each item's field",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "thing",
+          "checks": {
+            "c": "v plus count of xs whose field named by $params.k is 1 is 2"
+          }
+        }
+      }
+    },
+    "params": {
+      "k": "s"
+    },
+    "cases": [
+      {
+        "description": "passes when one item's field is the value",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "tally.whose",
+          "tally.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 1,
+              "xs": [
+                {
+                  "s": 1
+                },
+                {
+                  "s": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/v",
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "v plus count of xs whose field named by $params.k is 1",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "count of xs whose field named by $params.k is 1",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "s": 1
+                  },
+                  {
+                    "s": 2
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value when both items are counted",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "tally.whose",
+          "message.value"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 1,
+              "xs": [
+                {
+                  "s": 1
+                },
+                {
+                  "s": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/v",
+                      "/things/0/xs/0",
+                      "/things/0/xs/1"
+                    ],
+                    "name": "v plus count of xs whose field named by $params.k is 1",
+                    "value": 3
+                  },
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "/things/0/xs/0",
+                      "/things/0/xs/1"
+                    ],
+                    "name": "count of xs whose field named by $params.k is 1",
+                    "value": 2
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "v plus count of xs whose field named by $params.k is 1 is 3",
+                "name": "v plus count of xs whose field named by $params.k is 1 is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/v",
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "v plus count of xs whose field named by $params.k is 1",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "count of xs whose field named by $params.k is 1",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "s": 1
+                  },
+                  {
+                    "s": 1
+                  }
+                ]
+              }
+            ],
+            "message": "v plus count of xs whose field named by $params.k is 1 is 3",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when an item has no field the param holds",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "tally.whose",
+          "message.items.tally"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 1,
+              "xs": [
+                {
+                  "s": 1
+                },
+                {}
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/xs/1"
+                        ],
+                        "name": "xs[1] named by $params.k",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "message": "field named by $params.k is missing",
+                    "name": "item 2 of xs",
+                    "locations": [
+                      "/things/0/xs/1"
+                    ],
+                    "value": {}
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/v",
+                      "/things/0/xs/0",
+                      "/things/0/xs/1"
+                    ],
+                    "name": "v plus count of xs whose field named by $params.k is 1",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "/things/0/xs/0",
+                      "/things/0/xs/1"
+                    ],
+                    "name": "count of xs whose field named by $params.k is 1",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "v plus count of xs whose field named by $params.k is 1 is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/v",
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "v plus count of xs whose field named by $params.k is 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "count of xs whose field named by $params.k is 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "s": 1
+                  },
+                  {}
+                ]
+              }
+            ],
+            "message": "item 2 of xs: field named by $params.k is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as null when an item's field is null",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "tally.whose",
+          "message.items.tally"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 1,
+              "xs": [
+                {
+                  "s": 1
+                },
+                {
+                  "s": null
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/xs/1/s"
+                        ],
+                        "name": "xs[1] named by $params.k",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "message": "field named by $params.k is null",
+                    "name": "item 2 of xs",
+                    "locations": [
+                      "/things/0/xs/1"
+                    ],
+                    "value": {
+                      "s": null
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/v",
+                      "/things/0/xs/0",
+                      "/things/0/xs/1"
+                    ],
+                    "name": "v plus count of xs whose field named by $params.k is 1",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "/things/0/xs/0",
+                      "/things/0/xs/1"
+                    ],
+                    "name": "count of xs whose field named by $params.k is 1",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "v plus count of xs whose field named by $params.k is 1 is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/v",
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "v plus count of xs whose field named by $params.k is 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "count of xs whose field named by $params.k is 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "s": 1
+                  },
+                  {
+                    "s": null
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of xs: field named by $params.k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable when an item's field holds text, which isn't compared with a number",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "tally.whose",
+          "compare.fail"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 1,
+              "xs": [
+                {
+                  "s": "1"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/xs/0/s"
+                        ],
+                        "name": "xs[0] named by $params.k",
+                        "outcome": "unusable",
+                        "value": "1"
+                      }
+                    ],
+                    "kind": "item",
+                    "message": "field named by $params.k is \"1\", which isn't a number",
+                    "name": "item 1 of xs",
+                    "locations": [
+                      "/things/0/xs/0"
+                    ],
+                    "value": {
+                      "s": "1"
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/v",
+                      "/things/0/xs/0"
+                    ],
+                    "name": "v plus count of xs whose field named by $params.k is 1",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "/things/0/xs/0"
+                    ],
+                    "name": "count of xs whose field named by $params.k is 1",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "v plus count of xs whose field named by $params.k is 1 is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/v",
+                  "/things/0/xs/0"
+                ],
+                "name": "v plus count of xs whose field named by $params.k is 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0"
+                ],
+                "name": "count of xs whose field named by $params.k is 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "s": "1"
+                  }
+                ]
+              }
+            ],
+            "message": "item 1 of xs: field named by $params.k is \"1\", which isn't a number",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as not_an_object when an item isn't an object",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "tally.whose",
+          "message.items.not_an_object"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 1,
+              "xs": [
+                {
+                  "s": 1
+                },
+                "x"
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [
+                  {
+                    "cause": "not_an_object",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/xs/1"
+                        ],
+                        "name": "xs[1] named by $params.k",
+                        "outcome": "not_an_object",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "message": "item 2 of xs is \"x\", which isn't an object",
+                    "name": "item 2 of xs",
+                    "locations": [
+                      "/things/0/xs/1"
+                    ],
+                    "value": "x"
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/v",
+                      "/things/0/xs/0",
+                      "/things/0/xs/1"
+                    ],
+                    "name": "v plus count of xs whose field named by $params.k is 1",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "/things/0/xs/0",
+                      "/things/0/xs/1"
+                    ],
+                    "name": "count of xs whose field named by $params.k is 1",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "v plus count of xs whose field named by $params.k is 1 is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/v",
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "v plus count of xs whose field named by $params.k is 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "count of xs whose field named by $params.k is 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "s": 1
+                  },
+                  "x"
+                ]
+              }
+            ],
+            "message": "item 2 of xs is \"x\", which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a key from the params that is missing, in the whose of a later term of a plus, is read before any item",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "thing",
+          "checks": {
+            "c": "v plus count of xs whose field named by $params.k is 1 is 2"
+          }
+        }
+      }
+    },
+    "params": {},
+    "cases": [
+      {
+        "description": "fails as absent on an empty list and names the param",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "tally.whose",
+          "walk.flaws.key"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 1,
+              "xs": []
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v plus count of xs whose field named by $params.k is 1",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [],
+                    "name": "count of xs whose field named by $params.k is 1",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "$params.k is missing",
+                "name": "v plus count of xs whose field named by $params.k is 1 is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v plus count of xs whose field named by $params.k is 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 1
+              },
+              {
+                "locations": [],
+                "name": "count of xs whose field named by $params.k is 1",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.k is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a key from the params on the right of the whose of a count of that is a later term of a plus reads each item's field",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "thing",
+          "checks": {
+            "c": "v plus count of xs whose n is field named by $params.k is 2"
+          }
+        }
+      }
+    },
+    "params": {
+      "k": "s"
+    },
+    "cases": [
+      {
+        "description": "passes when one item's n is its field the param holds",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "tally.whose",
+          "tally.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 1,
+              "xs": [
+                {
+                  "n": 1,
+                  "s": 1
+                },
+                {
+                  "n": 1,
+                  "s": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/v",
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "v plus count of xs whose n equals field named by $params.k",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "count of xs whose n equals field named by $params.k",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "n": 1,
+                    "s": 1
+                  },
+                  {
+                    "n": 1,
+                    "s": 2
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value when both items are counted",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "tally.whose",
+          "message.value"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 1,
+              "xs": [
+                {
+                  "n": 1,
+                  "s": 1
+                },
+                {
+                  "n": 2,
+                  "s": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/v",
+                      "/things/0/xs/0",
+                      "/things/0/xs/1"
+                    ],
+                    "name": "v plus count of xs whose n equals field named by $params.k",
+                    "value": 3
+                  },
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "/things/0/xs/0",
+                      "/things/0/xs/1"
+                    ],
+                    "name": "count of xs whose n equals field named by $params.k",
+                    "value": 2
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "v plus count of xs whose n equals field named by $params.k is 3",
+                "name": "v plus count of xs whose n equals field named by $params.k is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/v",
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "v plus count of xs whose n equals field named by $params.k",
+                "value": 3
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "count of xs whose n equals field named by $params.k",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 1,
+                    "s": 1
+                  },
+                  {
+                    "n": 2,
+                    "s": 2
+                  }
+                ]
+              }
+            ],
+            "message": "v plus count of xs whose n equals field named by $params.k is 3",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when an item has no field the param holds",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "tally.whose",
+          "message.items.tally"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 1,
+              "xs": [
+                {
+                  "n": 1,
+                  "s": 1
+                },
+                {
+                  "n": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/xs/1"
+                        ],
+                        "name": "xs[1] named by $params.k",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "message": "field named by $params.k is missing",
+                    "name": "item 2 of xs",
+                    "locations": [
+                      "/things/0/xs/1"
+                    ],
+                    "value": {
+                      "n": 1
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/v",
+                      "/things/0/xs/0",
+                      "/things/0/xs/1"
+                    ],
+                    "name": "v plus count of xs whose n equals field named by $params.k",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "/things/0/xs/0",
+                      "/things/0/xs/1"
+                    ],
+                    "name": "count of xs whose n equals field named by $params.k",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "",
+                "name": "v plus count of xs whose n equals field named by $params.k is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/v",
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "v plus count of xs whose n equals field named by $params.k",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "count of xs whose n equals field named by $params.k",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "n": 1,
+                    "s": 1
+                  },
+                  {
+                    "n": 1
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of xs: field named by $params.k is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a part's field is a term of a plus",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id",
+          "has": {
+            "cfg": "meta"
+          }
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "thing",
+          "checks": {
+            "c": "v plus 1 is field named by cfg.k plus 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "passes when the field the part's key names is the same number",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "sentence.path.part",
+          "parts.tag"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 1,
+              "w": 1,
+              "meta": {
+                "k": "w"
+              }
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v plus 1",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/w"
+                ],
+                "name": "field named by cfg.k plus 1",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/things/0/w"
+                ],
+                "name": "field named by cfg.k",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/meta/k"
+                ],
+                "name": "cfg.k",
+                "part": {
+                  "id": null,
+                  "name": "cfg"
+                },
+                "value": "w"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the part has no key",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "sentence.path.part",
+          "path.ref_step"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 1,
+              "w": 1,
+              "meta": {}
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v plus 1",
+                    "value": 2
+                  },
+                  {
+                    "locations": [
+                      "/things/0/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "field named by cfg.k plus 1",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "field named by cfg.k",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/meta"
+                    ],
+                    "name": "cfg.k",
+                    "outcome": "absent",
+                    "part": {
+                      "id": null,
+                      "name": "cfg"
+                    },
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "cfg.k is missing",
+                "name": "v plus 1 equals field named by cfg.k plus 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v plus 1",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "field named by cfg.k plus 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "field named by cfg.k",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/meta"
+                ],
+                "name": "cfg.k",
+                "outcome": "absent",
+                "part": {
+                  "id": null,
+                  "name": "cfg"
+                },
+                "value": null
+              }
+            ],
+            "message": "cfg.k is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a parent's field is a term of a plus",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "fam": {
+          "from": "fams",
+          "identified_by": "id"
+        },
+        "kid": {
+          "from": "every fam.kids",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "kid",
+          "checks": {
+            "c": "v plus 1 is field named by fam.k plus 1"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "passes when the field the parent's key names is the same number",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "subjects.chain.parent"
+        ],
+        "input": {
+          "fams": [
+            {
+              "id": "F",
+              "kids": [
+                {
+                  "id": "K",
+                  "v": 1,
+                  "w": 1
+                }
+              ],
+              "k": "w"
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/fams/0/kids/0/v"
+                ],
+                "name": "v plus 1",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/fams/0/kids/0/v"
+                ],
+                "name": "v",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/fams/0/kids/0/w"
+                ],
+                "name": "field named by fam.k plus 1",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/fams/0/kids/0/w"
+                ],
+                "name": "field named by fam.k",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/fams/0/k"
+                ],
+                "name": "fam.k",
+                "value": "w"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "K",
+              "in": {
+                "fam": "F"
+              },
+              "type": "kid"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the parent has no key",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "subjects.chain.parent",
+          "path.ref_step"
+        ],
+        "input": {
+          "fams": [
+            {
+              "id": "F",
+              "kids": [
+                {
+                  "id": "K",
+                  "v": 1,
+                  "w": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/fams/0/kids/0/v"
+                    ],
+                    "name": "v plus 1",
+                    "value": 2
+                  },
+                  {
+                    "locations": [
+                      "/fams/0/kids/0/v"
+                    ],
+                    "name": "v",
+                    "outcome": "usable",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "/fams/0/kids/0"
+                    ],
+                    "name": "field named by fam.k plus 1",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/fams/0/kids/0"
+                    ],
+                    "name": "field named by fam.k",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/fams/0"
+                    ],
+                    "name": "fam.k",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "fam.k is missing",
+                "name": "v plus 1 equals field named by fam.k plus 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/fams/0/kids/0/v"
+                ],
+                "name": "v plus 1",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/fams/0/kids/0/v"
+                ],
+                "name": "v",
+                "outcome": "usable",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/fams/0/kids/0"
+                ],
+                "name": "field named by fam.k plus 1",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/fams/0/kids/0"
+                ],
+                "name": "field named by fam.k",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/fams/0"
+                ],
+                "name": "fam.k",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "fam.k is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "K",
+              "in": {
+                "fam": "F"
+              },
+              "type": "kid"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a for alias in a term of a plus reads for each item the subject's field the alias names, and lists it as a whole",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every ks as x",
+              "assert": "field named by x.which plus 1 is 2"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "passes and lists the field once for each item, and no sum",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "for.named_by",
+          "walk.inputs.not_listed",
+          "for.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "a": 1,
+              "b": 1,
+              "ks": [
+                {
+                  "which": "a"
+                },
+                {
+                  "which": "b"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/a",
+                  "/things/0/b"
+                ],
+                "name": "field named by x.which",
+                "value": [
+                  1,
+                  1
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/ks/0",
+                  "/things/0/ks/1"
+                ],
+                "name": "ks[]",
+                "value": [
+                  {
+                    "which": "a"
+                  },
+                  {
+                    "which": "b"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails for the item whose sum differs",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "for.failed_items",
+          "for.failure_inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "a": 1,
+              "b": 2,
+              "ks": [
+                {
+                  "which": "a"
+                },
+                {
+                  "which": "b"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/b"
+                        ],
+                        "name": "field named by x.which plus 1",
+                        "value": 3
+                      },
+                      {
+                        "locations": [
+                          "/things/0/b"
+                        ],
+                        "name": "field named by x.which",
+                        "outcome": "usable",
+                        "value": 2
+                      }
+                    ],
+                    "kind": "item",
+                    "message": "field named by x.which plus 1 is 3",
+                    "name": "item 2 of ks",
+                    "locations": [
+                      "/things/0/ks/1"
+                    ],
+                    "value": {
+                      "which": "b"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "",
+                "name": "field named by x.which plus 1 is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/a",
+                  "/things/0/b"
+                ],
+                "name": "field named by x.which",
+                "outcome": "usable",
+                "value": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/ks/0",
+                  "/things/0/ks/1"
+                ],
+                "name": "ks[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "which": "a"
+                  },
+                  {
+                    "which": "b"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of ks: field named by x.which plus 1 is 3",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails each item for a field that is missing, a key that is null and a key that isn't text",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "path.ref_step",
+          "walk.inputs.not_listed",
+          "problems.all_said"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "a": 1,
+              "ks": [
+                {
+                  "which": "a"
+                },
+                {
+                  "which": "zz"
+                },
+                {
+                  "which": null
+                },
+                {
+                  "which": 3
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0"
+                        ],
+                        "name": "field named by x.which plus 1",
+                        "value": null
+                      },
+                      {
+                        "locations": [
+                          "/things/0"
+                        ],
+                        "name": "field named by x.which",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "message": "field named by x.which is missing",
+                    "name": "item 2 of ks",
+                    "locations": [
+                      "/things/0/ks/1"
+                    ],
+                    "value": {
+                      "which": "zz"
+                    }
+                  },
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0"
+                        ],
+                        "name": "field named by x.which plus 1",
+                        "value": null
+                      },
+                      {
+                        "locations": [
+                          "/things/0"
+                        ],
+                        "name": "field named by x.which",
+                        "outcome": "null",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "message": "x.which is null",
+                    "name": "item 3 of ks",
+                    "locations": [
+                      "/things/0/ks/2"
+                    ],
+                    "value": {
+                      "which": null
+                    }
+                  },
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0"
+                        ],
+                        "name": "field named by x.which plus 1",
+                        "value": null
+                      },
+                      {
+                        "locations": [
+                          "/things/0"
+                        ],
+                        "name": "field named by x.which",
+                        "outcome": "unusable",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "message": "x.which is 3, which isn't text",
+                    "name": "item 4 of ks",
+                    "locations": [
+                      "/things/0/ks/3"
+                    ],
+                    "value": {
+                      "which": 3
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "",
+                "name": "field named by x.which plus 1 is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0",
+                  "/things/0",
+                  "/things/0"
+                ],
+                "name": "field named by x.which",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/ks/0",
+                  "/things/0/ks/1",
+                  "/things/0/ks/2",
+                  "/things/0/ks/3"
+                ],
+                "name": "ks[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "which": "a"
+                  },
+                  {
+                    "which": "zz"
+                  },
+                  {
+                    "which": null
+                  },
+                  {
+                    "which": 3
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of ks: field named by x.which is missing; item 3 of ks: x.which is null; item 4 of ks: x.which is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a field read through a for alias in a term of a plus lists the field in front of the key in the row's inputs",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every ks as x",
+              "assert": "w named by x.which plus 1 is 2"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "passes and lists the field in front of the key, and not the whole path",
+        "rules": [
+          "sentence.derived.plus",
+          "walk.inputs.not_listed",
+          "for.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "w": {
+                "a": 1,
+                "b": 1
+              },
+              "ks": [
+                {
+                  "which": "a"
+                },
+                {
+                  "which": "b"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ks/0",
+                  "/things/0/ks/1"
+                ],
+                "name": "ks[]",
+                "value": [
+                  {
+                    "which": "a"
+                  },
+                  {
+                    "which": "b"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/w"
+                ],
+                "name": "w",
+                "value": {
+                  "a": 1,
+                  "b": 1
+                }
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails for the item whose sum differs, with the field in front of the key in the row's inputs",
+        "rules": [
+          "sentence.derived.plus",
+          "walk.inputs.not_listed",
+          "for.inputs",
+          "for.failure_inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "w": {
+                "a": 1,
+                "b": 2
+              },
+              "ks": [
+                {
+                  "which": "a"
+                },
+                {
+                  "which": "b"
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/w/b"
+                        ],
+                        "name": "w named by x.which plus 1",
+                        "value": 3
+                      },
+                      {
+                        "locations": [
+                          "/things/0/w/b"
+                        ],
+                        "name": "w named by x.which",
+                        "outcome": "usable",
+                        "value": 2
+                      }
+                    ],
+                    "kind": "item",
+                    "message": "w named by x.which plus 1 is 3",
+                    "name": "item 2 of ks",
+                    "locations": [
+                      "/things/0/ks/1"
+                    ],
+                    "value": {
+                      "which": "b"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "",
+                "name": "w named by x.which plus 1 is 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ks/0",
+                  "/things/0/ks/1"
+                ],
+                "name": "ks[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "which": "a"
+                  },
+                  {
+                    "which": "b"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/w"
+                ],
+                "name": "w",
+                "outcome": "usable",
+                "value": {
+                  "a": 1,
+                  "b": 2
+                }
+              }
+            ],
+            "message": "item 2 of ks: w named by x.which plus 1 is 3",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a for alias in the whose of a count of that is a later term of a plus reads each item's field the alias names",
+    "policy": {
+      "ergo_spec": "{{spec}}",
+      "subjects": {
+        "thing": {
+          "from": "things",
+          "identified_by": "id"
+        }
+      },
+      "requirements": {
+        "r": {
+          "subject": "thing",
+          "checks": {
+            "c": {
+              "for": "every ks as x",
+              "assert": "v plus count of xs whose field named by x.which is 1 is 2"
+            }
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "description": "passes when one item's field is the value",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "tally.whose",
+          "for.named_by",
+          "for.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 1,
+              "ks": [
+                {
+                  "which": "s"
+                }
+              ],
+              "xs": [
+                {
+                  "s": 1
+                },
+                {
+                  "s": 2
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ks/0"
+                ],
+                "name": "ks[]",
+                "value": [
+                  {
+                    "which": "s"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "s": 1
+                  },
+                  {
+                    "s": 2
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "passes when each key in turn counts one item",
+        "rules": [
+          "sentence.path.field",
+          "sentence.derived.plus",
+          "tally.whose",
+          "for.named_by",
+          "for.inputs"
+        ],
+        "input": {
+          "things": [
+            {
+              "id": "t",
+              "v": 1,
+              "ks": [
+                {
+                  "which": "s"
+                },
+                {
+                  "which": "u"
+                }
+              ],
+              "xs": [
+                {
+                  "s": 1,
+                  "u": 2
+                },
+                {
+                  "s": 2,
+                  "u": 1
+                }
+              ]
+            }
+          ]
+        },
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ks/0",
+                  "/things/0/ks/1"
+                ],
+                "name": "ks[]",
+                "value": [
+                  {
+                    "which": "s"
+                  },
+                  {
+                    "which": "u"
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/v"
+                ],
+                "name": "v",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "s": 1,
+                    "u": 2
+                  },
+                  {
+                    "s": 2,
+                    "u": 1
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "description": "field named by reads in a from line, an identified_by and a part of one subject",
     "policy": {"ergo_spec": "{{spec}}", "subjects": {"pr": {"from": "field named by $params.f", "identified_by": "field named by $params.g", "has": {"q": "field named by $params.h"}}}, "requirements": {"r": {"subject": "pr", "checks": {"c": "q exists"}}}},
     "params": {"f": "prs", "g": "id", "h": "a"},
