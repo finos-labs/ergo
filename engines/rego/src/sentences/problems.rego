@@ -687,17 +687,39 @@ _s_subject_field_lookup(parsed, ["assertions", i, q]) if {
 	not "field_of" in object.keys(parsed.assertions[i])
 }
 
-_s_subject_field_lookup(parsed, ["assertions", i, "terms", 0, d]) if {
+_s_subject_field_lookup(parsed, ["assertions", i, "terms", t, d]) if {
 	d in {"count", "sum"}
-	count(parsed.assertions[i].terms) == 1
 	not "field_of" in object.keys(parsed.assertions[i])
-	not "field_of" in object.keys(parsed.assertions[i].terms[0])
+	not "field_of" in object.keys(parsed.assertions[i].terms[t])
+}
+
+_s_subject_field_lookup(parsed, ["assertions", i, "terms", t]) if {
+	count(parsed.assertions[i].terms) > 1
+	not "field_of" in object.keys(parsed.assertions[i])
+	_s_path_term(parsed.assertions[i].terms[t])
 }
 
 _s_subject_field_lookup(parsed, ["assertions", i, "phrase", "terms", 0]) if {
 	count(parsed.assertions[i].phrase.terms) == 1
 	_s_compared_on_the_subject(parsed.assertions[i])
 }
+
+_s_subject_field_lookup(parsed, ["assertions", i, "phrase", "terms", t]) if {
+	count(parsed.assertions[i].phrase.terms) > 1
+	_s_path_term(parsed.assertions[i].phrase.terms[t])
+	_s_right_on_the_subject(parsed.assertions[i])
+}
+
+_s_subject_field_lookup(parsed, ["assertions", i, "phrase", "terms", _, d]) if {
+	d in {"count", "sum"}
+	_s_right_on_the_subject(parsed.assertions[i])
+}
+
+_s_path_term(term) if object.get(term, "field_named_by", false) == true
+
+_s_right_on_the_subject(sentence) if "path" in object.keys(sentence)
+
+_s_right_on_the_subject(sentence) if _s_compared_on_the_subject(sentence)
 
 _s_subject_field_lookup(parsed, ["assertions", i, "phrase", "path"]) if _s_compared_on_the_subject(parsed.assertions[i])
 
@@ -724,6 +746,11 @@ _s_compared_on_the_subject(sentence) if {
 }
 
 _s_compared_on_the_subject(sentence) if {
+	count(sentence.terms) > 1
+	not "field_of" in object.keys(sentence)
+}
+
+_s_compared_on_the_subject(sentence) if {
 	count(sentence.terms) == 1
 	some d in {"count", "sum"}
 	d in object.keys(sentence.terms[0])
@@ -744,9 +771,9 @@ _s_subject_field_lookup(_, ["named_by_each_of"])
 _s_subject_field_lookup(parsed, at) if _s_whose_either_side(parsed, at)
 
 _s_whose_left(parsed, ["assertions", i, "where", _, "path"]) if {
-	count(parsed.assertions[i].terms) == 1
+	terms := parsed.assertions[i].terms
 	some d in {"count", "sum"}
-	d in object.keys(parsed.assertions[i].terms[0])
+	d in object.keys(terms[count(terms) - 1])
 }
 
 _s_whose_left(parsed, ["assertions", i, "where", _, "path"]) if {
