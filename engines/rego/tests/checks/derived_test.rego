@@ -428,3 +428,16 @@ test_an_elapsed_time_whose_path_has_a_key_that_is_null_fails_as_null if {
 	ergo._elapsed_states({"w": {"a": "2026-01-01"}, "t": "2026-01-02"}, side) == {"null"} with data.ergo_params as {"k": null}
 	ergo._elapsed_states({"w": {"a": "2026-01-01"}, "t": "2026-01-02"}, object.union(side, {"elapsed_from": ["t"], "elapsed_to": ["w", {"ref": ["$$params", "k"]}]})) == {"null"} with data.ergo_params as {"k": null}
 }
+
+test_an_elapsed_time_whose_key_has_no_value_ends_with_the_worse_of_the_key_and_the_value_before_it if {
+	side := {"unit": "days", "elapsed_from": ["w", {"ref": ["$$params", "k"]}], "elapsed_to": ["t"], "text": "days elapsed from w named by $params.k to t"}
+	ergo._elapsed_states({"t": "2026-01-02"}, side) == {"absent"} with data.ergo_params as {"k": null}
+	ergo._elapsed_states({"w": 5, "t": "2026-01-02"}, side) == {"unusable"} with data.ergo_params as {"k": null}
+	ergo._elapsed_states({"w": 5, "t": "2026-01-02"}, side) == {"unusable"} with data.ergo_params as {}
+	ergo._elapsed_states({"t": "2026-01-02"}, side) == {"absent"} with data.ergo_params as {}
+	ergo._elapsed_states({"t": "2026-01-02"}, object.union(side, {"elapsed_from": ["t"], "elapsed_to": ["w", {"ref": ["$$params", "k"]}]})) == {"absent"} with data.ergo_params as {"k": null}
+	deep := object.union(side, {"elapsed_from": ["w", "x", {"ref": ["$$params", "k"]}]})
+	ergo._elapsed_states({"w": {}, "t": "2026-01-02"}, deep) == {"absent"} with data.ergo_params as {"k": null}
+	ergo._elapsed_states({"w": {"x": 5}, "t": "2026-01-02"}, deep) == {"unusable"} with data.ergo_params as {"k": null}
+	ergo._elapsed_states({"w": {"x": {}}, "t": "2026-01-02"}, deep) == {"null"} with data.ergo_params as {"k": null}
+}
