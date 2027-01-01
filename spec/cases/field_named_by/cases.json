@@ -30151,5 +30151,2939 @@
         ]
       }
     ]
+  },
+  {
+    "description": "an elapsed time from field named by a param reads the subject's field the param holds",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "days elapsed from field named by $params.t to done is at most 2"}}}},
+    "params": {"t": "started"},
+    "cases": [
+      {
+        "description": "passes when the time from that field is within the limit",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.elapsed", "tally.inputs", "location.worked_out"],
+        "input": {"things": [{"id": "t", "started": "2026-01-01", "other": "2026-01-06", "done": "2026-01-02"}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/started",
+                  "/things/0/done"
+                ],
+                "name": "days elapsed from field named by $params.t to done",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/started"
+                ],
+                "name": "field named by $params.t",
+                "value": "2026-01-01"
+              },
+              {
+                "locations": [
+                  "/things/0/done"
+                ],
+                "name": "done",
+                "value": "2026-01-02"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value with the number when the time is too long",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.elapsed", "message.worked_out"],
+        "input": {"things": [{"id": "t", "started": "2026-01-01", "done": "2026-01-06"}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/started",
+                      "/things/0/done"
+                    ],
+                    "name": "days elapsed from field named by $params.t to done",
+                    "value": 5
+                  },
+                  {
+                    "locations": [
+                      "/things/0/started"
+                    ],
+                    "name": "field named by $params.t",
+                    "outcome": "usable",
+                    "value": "2026-01-01"
+                  },
+                  {
+                    "locations": [
+                      "/things/0/done"
+                    ],
+                    "name": "done",
+                    "outcome": "usable",
+                    "value": "2026-01-06"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "days elapsed from field named by $params.t to done is 5",
+                "name": "days elapsed from field named by $params.t to done is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/started",
+                  "/things/0/done"
+                ],
+                "name": "days elapsed from field named by $params.t to done",
+                "value": 5
+              },
+              {
+                "locations": [
+                  "/things/0/started"
+                ],
+                "name": "field named by $params.t",
+                "outcome": "usable",
+                "value": "2026-01-01"
+              },
+              {
+                "locations": [
+                  "/things/0/done"
+                ],
+                "name": "done",
+                "outcome": "usable",
+                "value": "2026-01-06"
+              }
+            ],
+            "message": "days elapsed from field named by $params.t to done is 5",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "an elapsed time to field named by a param reads the subject's field the param holds",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "days elapsed from started to field named by $params.t is at most 2"}}}},
+    "params": {"t": "done"},
+    "cases": [
+      {
+        "description": "passes when the time up to that field is within the limit",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.elapsed", "tally.inputs", "location.worked_out"],
+        "input": {"things": [{"id": "t", "started": "2026-01-01", "done": "2026-01-02", "other": "2026-01-06"}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/started",
+                  "/things/0/done"
+                ],
+                "name": "days elapsed from started to field named by $params.t",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/started"
+                ],
+                "name": "started",
+                "value": "2026-01-01"
+              },
+              {
+                "locations": [
+                  "/things/0/done"
+                ],
+                "name": "field named by $params.t",
+                "value": "2026-01-02"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value with the number when the time is too long",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.elapsed", "message.worked_out"],
+        "input": {"things": [{"id": "t", "started": "2026-01-01", "done": "2026-01-06"}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/started",
+                      "/things/0/done"
+                    ],
+                    "name": "days elapsed from started to field named by $params.t",
+                    "value": 5
+                  },
+                  {
+                    "locations": [
+                      "/things/0/started"
+                    ],
+                    "name": "started",
+                    "outcome": "usable",
+                    "value": "2026-01-01"
+                  },
+                  {
+                    "locations": [
+                      "/things/0/done"
+                    ],
+                    "name": "field named by $params.t",
+                    "outcome": "usable",
+                    "value": "2026-01-06"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "days elapsed from started to field named by $params.t is 5",
+                "name": "days elapsed from started to field named by $params.t is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/started",
+                  "/things/0/done"
+                ],
+                "name": "days elapsed from started to field named by $params.t",
+                "value": 5
+              },
+              {
+                "locations": [
+                  "/things/0/started"
+                ],
+                "name": "started",
+                "outcome": "usable",
+                "value": "2026-01-01"
+              },
+              {
+                "locations": [
+                  "/things/0/done"
+                ],
+                "name": "field named by $params.t",
+                "outcome": "usable",
+                "value": "2026-01-06"
+              }
+            ],
+            "message": "days elapsed from started to field named by $params.t is 5",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a key of field named by that is missing fails as absent in either path of an elapsed time",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"from": "days elapsed from field named by $params.t to done is at most 2", "to": "days elapsed from started to field named by $params.t is at most 2"}}}},
+    "params": {},
+    "cases": [
+      {
+        "description": "names the param, and not the field",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.elapsed", "tally.fail", "message.cause", "row.parts.keys"],
+        "input": {"things": [{"id": "t", "started": "2026-01-01", "done": "2026-01-02"}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "from",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0",
+                      "/things/0/done"
+                    ],
+                    "name": "days elapsed from field named by $params.t to done",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "field named by $params.t",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/done"
+                    ],
+                    "name": "done",
+                    "outcome": "usable",
+                    "value": "2026-01-02"
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.t",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/from"
+                ],
+                "message": "$params.t is missing",
+                "name": "days elapsed from field named by $params.t to done is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0",
+                  "/things/0/done"
+                ],
+                "name": "days elapsed from field named by $params.t to done",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "field named by $params.t",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/done"
+                ],
+                "name": "done",
+                "outcome": "usable",
+                "value": "2026-01-02"
+              }
+            ],
+            "message": "$params.t is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "to",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/started",
+                      "/things/0"
+                    ],
+                    "name": "days elapsed from started to field named by $params.t",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/started"
+                    ],
+                    "name": "started",
+                    "outcome": "usable",
+                    "value": "2026-01-01"
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "field named by $params.t",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.t",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/to"
+                ],
+                "message": "$params.t is missing",
+                "name": "days elapsed from started to field named by $params.t is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/started",
+                  "/things/0"
+                ],
+                "name": "days elapsed from started to field named by $params.t",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/started"
+                ],
+                "name": "started",
+                "outcome": "usable",
+                "value": "2026-01-01"
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "field named by $params.t",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "$params.t is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a key of field named by that is null fails as null in either path of an elapsed time",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"from": "days elapsed from field named by $params.t to done is at most 2", "to": "days elapsed from started to field named by $params.t is at most 2"}}}},
+    "params": {"t": null},
+    "cases": [
+      {
+        "description": "names the param, and not the field",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.elapsed", "tally.fail", "message.cause", "row.parts.keys"],
+        "input": {"things": [{"id": "t", "started": "2026-01-01", "done": "2026-01-02"}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "from",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0",
+                      "/things/0/done"
+                    ],
+                    "name": "days elapsed from field named by $params.t to done",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "field named by $params.t",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/done"
+                    ],
+                    "name": "done",
+                    "outcome": "usable",
+                    "value": "2026-01-02"
+                  },
+                  {
+                    "locations": [
+                      "$params:/t"
+                    ],
+                    "name": "$params.t",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/from"
+                ],
+                "message": "$params.t is null",
+                "name": "days elapsed from field named by $params.t to done is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0",
+                  "/things/0/done"
+                ],
+                "name": "days elapsed from field named by $params.t to done",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "field named by $params.t",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/done"
+                ],
+                "name": "done",
+                "outcome": "usable",
+                "value": "2026-01-02"
+              }
+            ],
+            "message": "$params.t is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "to",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/started",
+                      "/things/0"
+                    ],
+                    "name": "days elapsed from started to field named by $params.t",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/started"
+                    ],
+                    "name": "started",
+                    "outcome": "usable",
+                    "value": "2026-01-01"
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "field named by $params.t",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/t"
+                    ],
+                    "name": "$params.t",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/to"
+                ],
+                "message": "$params.t is null",
+                "name": "days elapsed from started to field named by $params.t is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/started",
+                  "/things/0"
+                ],
+                "name": "days elapsed from started to field named by $params.t",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/started"
+                ],
+                "name": "started",
+                "outcome": "usable",
+                "value": "2026-01-01"
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "field named by $params.t",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "$params.t is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a key of field named by that is not text fails as unusable in either path of an elapsed time",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"from": "days elapsed from field named by $params.t to done is at most 2", "to": "days elapsed from started to field named by $params.t is at most 2"}}}},
+    "params": {"t": 3},
+    "cases": [
+      {
+        "description": "names the param, and not the field",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.elapsed", "tally.fail", "message.cause", "row.parts.keys"],
+        "input": {"things": [{"id": "t", "started": "2026-01-01", "done": "2026-01-02"}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "from",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0",
+                      "/things/0/done"
+                    ],
+                    "name": "days elapsed from field named by $params.t to done",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "field named by $params.t",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/done"
+                    ],
+                    "name": "done",
+                    "outcome": "usable",
+                    "value": "2026-01-02"
+                  },
+                  {
+                    "locations": [
+                      "$params:/t"
+                    ],
+                    "name": "$params.t",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/from"
+                ],
+                "message": "$params.t is 3, which isn't text",
+                "name": "days elapsed from field named by $params.t to done is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0",
+                  "/things/0/done"
+                ],
+                "name": "days elapsed from field named by $params.t to done",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "field named by $params.t",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/done"
+                ],
+                "name": "done",
+                "outcome": "usable",
+                "value": "2026-01-02"
+              }
+            ],
+            "message": "$params.t is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "to",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/started",
+                      "/things/0"
+                    ],
+                    "name": "days elapsed from started to field named by $params.t",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/started"
+                    ],
+                    "name": "started",
+                    "outcome": "usable",
+                    "value": "2026-01-01"
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "field named by $params.t",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/t"
+                    ],
+                    "name": "$params.t",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/to"
+                ],
+                "message": "$params.t is 3, which isn't text",
+                "name": "days elapsed from started to field named by $params.t is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/started",
+                  "/things/0"
+                ],
+                "name": "days elapsed from started to field named by $params.t",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/started"
+                ],
+                "name": "started",
+                "outcome": "usable",
+                "value": "2026-01-01"
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "field named by $params.t",
+                "outcome": "unusable",
+                "value": null
+              }
+            ],
+            "message": "$params.t is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a field that field named by reads in an elapsed time and that is missing fails as absent",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "days elapsed from field named by $params.t to done is at most 2"}}}},
+    "params": {"t": "started"},
+    "cases": [
+      {
+        "description": "names the field by its param",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.elapsed", "tally.fail", "message.cause", "location.read"],
+        "input": {"things": [{"id": "t", "done": "2026-01-02"}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0",
+                      "/things/0/done"
+                    ],
+                    "name": "days elapsed from field named by $params.t to done",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "field named by $params.t",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/done"
+                    ],
+                    "name": "done",
+                    "outcome": "usable",
+                    "value": "2026-01-02"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "field named by $params.t is missing",
+                "name": "days elapsed from field named by $params.t to done is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0",
+                  "/things/0/done"
+                ],
+                "name": "days elapsed from field named by $params.t to done",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "field named by $params.t",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/done"
+                ],
+                "name": "done",
+                "outcome": "usable",
+                "value": "2026-01-02"
+              }
+            ],
+            "message": "field named by $params.t is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a field that field named by reads in an elapsed time and that is null fails as null",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "days elapsed from field named by $params.t to done is at most 2"}}}},
+    "params": {"t": "started"},
+    "cases": [
+      {
+        "description": "names the field by its param",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.elapsed", "tally.fail", "message.cause", "location.read"],
+        "input": {"things": [{"id": "t", "started": null, "done": "2026-01-02"}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/started",
+                      "/things/0/done"
+                    ],
+                    "name": "days elapsed from field named by $params.t to done",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/started"
+                    ],
+                    "name": "field named by $params.t",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/done"
+                    ],
+                    "name": "done",
+                    "outcome": "usable",
+                    "value": "2026-01-02"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "field named by $params.t is null",
+                "name": "days elapsed from field named by $params.t to done is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/started",
+                  "/things/0/done"
+                ],
+                "name": "days elapsed from field named by $params.t to done",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/started"
+                ],
+                "name": "field named by $params.t",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/done"
+                ],
+                "name": "done",
+                "outcome": "usable",
+                "value": "2026-01-02"
+              }
+            ],
+            "message": "field named by $params.t is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a field that field named by reads in an elapsed time and that isn't a time fails as unusable",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "days elapsed from field named by $params.t to done is at most 2"}}}},
+    "params": {"t": "started"},
+    "cases": [
+      {
+        "description": "names the field by its param",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.elapsed", "tally.fail", "message.cause", "location.read"],
+        "input": {"things": [{"id": "t", "started": "soon", "done": "2026-01-02"}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/started",
+                      "/things/0/done"
+                    ],
+                    "name": "days elapsed from field named by $params.t to done",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/started"
+                    ],
+                    "name": "field named by $params.t",
+                    "outcome": "unusable",
+                    "value": "soon"
+                  },
+                  {
+                    "locations": [
+                      "/things/0/done"
+                    ],
+                    "name": "done",
+                    "outcome": "usable",
+                    "value": "2026-01-02"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "field named by $params.t is \"soon\", which isn't a time",
+                "name": "days elapsed from field named by $params.t to done is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/started",
+                  "/things/0/done"
+                ],
+                "name": "days elapsed from field named by $params.t to done",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/started"
+                ],
+                "name": "field named by $params.t",
+                "outcome": "unusable",
+                "value": "soon"
+              },
+              {
+                "locations": [
+                  "/things/0/done"
+                ],
+                "name": "done",
+                "outcome": "usable",
+                "value": "2026-01-02"
+              }
+            ],
+            "message": "field named by $params.t is \"soon\", which isn't a time",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a key from the input after field named by in an elapsed time",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"from": "days elapsed from field named by $input.k to done is at most 2"}}}},
+    "cases": [
+      {
+        "description": "reads the subject's field the key of the input names",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.elapsed"],
+        "input": {"k": "started", "things": [{"id": "t", "started": "2026-01-01", "done": "2026-01-02"}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "from",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/started",
+                  "/things/0/done"
+                ],
+                "name": "days elapsed from field named by $input.k to done",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/started"
+                ],
+                "name": "field named by $input.k",
+                "value": "2026-01-01"
+              },
+              {
+                "locations": [
+                  "/things/0/done"
+                ],
+                "name": "done",
+                "value": "2026-01-02"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as null when the key of the input is null",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.fail", "message.cause", "row.parts.keys"],
+        "input": {"k": null, "things": [{"id": "t", "started": "2026-01-01", "done": "2026-01-02"}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "from",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0",
+                      "/things/0/done"
+                    ],
+                    "name": "days elapsed from field named by $input.k to done",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "field named by $input.k",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/done"
+                    ],
+                    "name": "done",
+                    "outcome": "usable",
+                    "value": "2026-01-02"
+                  },
+                  {
+                    "locations": [
+                      "/k"
+                    ],
+                    "name": "$input.k",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/from"
+                ],
+                "message": "$input.k is null",
+                "name": "days elapsed from field named by $input.k to done is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0",
+                  "/things/0/done"
+                ],
+                "name": "days elapsed from field named by $input.k to done",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "field named by $input.k",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/done"
+                ],
+                "name": "done",
+                "outcome": "usable",
+                "value": "2026-01-02"
+              }
+            ],
+            "message": "$input.k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a bare key after field named by in an elapsed time is read from the subject and listed after the path",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "days elapsed from field named by which to done is at most 2"}}}},
+    "cases": [
+      {
+        "description": "fails as value naming both times when the end is before the start",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.elapsed", "path.field_step", "path.field_step.inputs", "message.value"],
+        "input": {"things": [{"id": "t", "which": "started", "started": "2026-01-06", "done": "2026-01-01"}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/started",
+                      "/things/0/done"
+                    ],
+                    "name": "days elapsed from field named by which to done",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/started"
+                    ],
+                    "name": "field named by which",
+                    "outcome": "usable",
+                    "value": "2026-01-06"
+                  },
+                  {
+                    "locations": [
+                      "/things/0/which"
+                    ],
+                    "name": "which",
+                    "outcome": "usable",
+                    "value": "started"
+                  },
+                  {
+                    "locations": [
+                      "/things/0/done"
+                    ],
+                    "name": "done",
+                    "outcome": "usable",
+                    "value": "2026-01-01"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "field named by which is \"2026-01-06\", and done is \"2026-01-01\"",
+                "name": "days elapsed from field named by which to done is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/started",
+                  "/things/0/done"
+                ],
+                "name": "days elapsed from field named by which to done",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/started"
+                ],
+                "name": "field named by which",
+                "outcome": "usable",
+                "value": "2026-01-06"
+              },
+              {
+                "locations": [
+                  "/things/0/which"
+                ],
+                "name": "which",
+                "outcome": "usable",
+                "value": "started"
+              },
+              {
+                "locations": [
+                  "/things/0/done"
+                ],
+                "name": "done",
+                "outcome": "usable",
+                "value": "2026-01-01"
+              }
+            ],
+            "message": "field named by which is \"2026-01-06\", and done is \"2026-01-01\"",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as null when the key is null",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.fail", "path.field_step", "path.field_step.inputs", "message.cause"],
+        "input": {"things": [{"id": "t", "which": null, "started": "2026-01-01", "done": "2026-01-02"}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0",
+                      "/things/0/done"
+                    ],
+                    "name": "days elapsed from field named by which to done",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "field named by which",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/which"
+                    ],
+                    "name": "which",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/done"
+                    ],
+                    "name": "done",
+                    "outcome": "usable",
+                    "value": "2026-01-02"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "which is null",
+                "name": "days elapsed from field named by which to done is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0",
+                  "/things/0/done"
+                ],
+                "name": "days elapsed from field named by which to done",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "field named by which",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/which"
+                ],
+                "name": "which",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/done"
+                ],
+                "name": "done",
+                "outcome": "usable",
+                "value": "2026-01-02"
+              }
+            ],
+            "message": "which is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a bare key that isn't text after field named by as the end of an elapsed time",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "days elapsed from started to field named by which is at most 2"}}}},
+    "cases": [
+      {
+        "description": "fails as unusable and names the key",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.fail", "path.field_step", "path.field_step.inputs", "message.cause"],
+        "input": {"things": [{"id": "t", "which": 3, "started": "2026-01-01"}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/started",
+                      "/things/0"
+                    ],
+                    "name": "days elapsed from started to field named by which",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/started"
+                    ],
+                    "name": "started",
+                    "outcome": "usable",
+                    "value": "2026-01-01"
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "field named by which",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/which"
+                    ],
+                    "name": "which",
+                    "outcome": "unusable",
+                    "value": 3
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "which is 3, which isn't text",
+                "name": "days elapsed from started to field named by which is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/started",
+                  "/things/0"
+                ],
+                "name": "days elapsed from started to field named by which",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/started"
+                ],
+                "name": "started",
+                "outcome": "usable",
+                "value": "2026-01-01"
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "field named by which",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/which"
+                ],
+                "name": "which",
+                "outcome": "unusable",
+                "value": 3
+              }
+            ],
+            "message": "which is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a part's key after field named by in an elapsed time",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id", "has": {"pa": "meta"}}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "days elapsed from field named by pa.k to done is at most 2"}}}},
+    "cases": [
+      {
+        "description": "reads the subject's field the part's key names",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.elapsed", "sentence.path.part", "parts.tag"],
+        "input": {"things": [{"id": "t", "meta": {"k": "started"}, "started": "2026-01-01", "done": "2026-01-02"}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/started",
+                  "/things/0/done"
+                ],
+                "name": "days elapsed from field named by pa.k to done",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/started"
+                ],
+                "name": "field named by pa.k",
+                "value": "2026-01-01"
+              },
+              {
+                "locations": [
+                  "/things/0/meta/k"
+                ],
+                "name": "pa.k",
+                "part": {
+                  "id": null,
+                  "name": "pa"
+                },
+                "value": "started"
+              },
+              {
+                "locations": [
+                  "/things/0/done"
+                ],
+                "name": "done",
+                "value": "2026-01-02"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the part lacks the key",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.fail", "sentence.path.part", "parts.tag", "message.cause"],
+        "input": {"things": [{"id": "t", "meta": {}, "started": "2026-01-01", "done": "2026-01-02"}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0",
+                      "/things/0/done"
+                    ],
+                    "name": "days elapsed from field named by pa.k to done",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "field named by pa.k",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/meta"
+                    ],
+                    "name": "pa.k",
+                    "outcome": "absent",
+                    "part": {
+                      "id": null,
+                      "name": "pa"
+                    },
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/done"
+                    ],
+                    "name": "done",
+                    "outcome": "usable",
+                    "value": "2026-01-02"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "pa.k is missing",
+                "name": "days elapsed from field named by pa.k to done is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0",
+                  "/things/0/done"
+                ],
+                "name": "days elapsed from field named by pa.k to done",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "field named by pa.k",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/meta"
+                ],
+                "name": "pa.k",
+                "outcome": "absent",
+                "part": {
+                  "id": null,
+                  "name": "pa"
+                },
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/done"
+                ],
+                "name": "done",
+                "outcome": "usable",
+                "value": "2026-01-02"
+              }
+            ],
+            "message": "pa.k is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a parent's key after field named by in an elapsed time",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"build": {"from": "builds", "identified_by": "id"}, "thing": {"from": "every build.things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "days elapsed from field named by build.k to done is at most 2"}}}},
+    "cases": [
+      {
+        "description": "reads the key from the parent and the field from the subject",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.elapsed", "sentence.resolve.root"],
+        "input": {"builds": [{"id": "b", "k": "started", "things": [{"id": "t", "started": "2026-01-01", "done": "2026-01-02", "build": {"k": "done"}}]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/things/0/started",
+                  "/builds/0/things/0/done"
+                ],
+                "name": "days elapsed from field named by build.k to done",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/builds/0/things/0/started"
+                ],
+                "name": "field named by build.k",
+                "value": "2026-01-01"
+              },
+              {
+                "locations": [
+                  "/builds/0/k"
+                ],
+                "name": "build.k",
+                "value": "started"
+              },
+              {
+                "locations": [
+                  "/builds/0/things/0/done"
+                ],
+                "name": "done",
+                "value": "2026-01-02"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "build": "b"
+              },
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value when the subject's field is too long before",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.elapsed", "message.worked_out"],
+        "input": {"builds": [{"id": "b", "k": "started", "things": [{"id": "t", "started": "2026-01-01", "done": "2026-01-06", "build": {"k": "done"}}]}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/builds/0/things/0/started",
+                      "/builds/0/things/0/done"
+                    ],
+                    "name": "days elapsed from field named by build.k to done",
+                    "value": 5
+                  },
+                  {
+                    "locations": [
+                      "/builds/0/things/0/started"
+                    ],
+                    "name": "field named by build.k",
+                    "outcome": "usable",
+                    "value": "2026-01-01"
+                  },
+                  {
+                    "locations": [
+                      "/builds/0/k"
+                    ],
+                    "name": "build.k",
+                    "outcome": "usable",
+                    "value": "started"
+                  },
+                  {
+                    "locations": [
+                      "/builds/0/things/0/done"
+                    ],
+                    "name": "done",
+                    "outcome": "usable",
+                    "value": "2026-01-06"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "days elapsed from field named by build.k to done is 5",
+                "name": "days elapsed from field named by build.k to done is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/builds/0/things/0/started",
+                  "/builds/0/things/0/done"
+                ],
+                "name": "days elapsed from field named by build.k to done",
+                "value": 5
+              },
+              {
+                "locations": [
+                  "/builds/0/things/0/started"
+                ],
+                "name": "field named by build.k",
+                "outcome": "usable",
+                "value": "2026-01-01"
+              },
+              {
+                "locations": [
+                  "/builds/0/k"
+                ],
+                "name": "build.k",
+                "outcome": "usable",
+                "value": "started"
+              },
+              {
+                "locations": [
+                  "/builds/0/things/0/done"
+                ],
+                "name": "done",
+                "outcome": "usable",
+                "value": "2026-01-06"
+              }
+            ],
+            "message": "days elapsed from field named by build.k to done is 5",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "in": {
+                "build": "b"
+              },
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "an elapsed time with field named by on the right side of a phrase",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "age is at most days elapsed from field named by $params.t to done"}}}},
+    "params": {"t": "started"},
+    "cases": [
+      {
+        "description": "passes when the field is at most the time",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.elapsed", "tally.inputs"],
+        "input": {"things": [{"id": "t", "age": 1, "started": "2026-01-01", "done": "2026-01-02"}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/age"
+                ],
+                "name": "age",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/started",
+                  "/things/0/done"
+                ],
+                "name": "days elapsed from field named by $params.t to done",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/started"
+                ],
+                "name": "field named by $params.t",
+                "value": "2026-01-01"
+              },
+              {
+                "locations": [
+                  "/things/0/done"
+                ],
+                "name": "done",
+                "value": "2026-01-02"
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value naming both sides",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.elapsed", "message.value", "message.worked_out"],
+        "input": {"things": [{"id": "t", "age": 5, "started": "2026-01-01", "done": "2026-01-02"}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/age"
+                    ],
+                    "name": "age",
+                    "outcome": "usable",
+                    "value": 5
+                  },
+                  {
+                    "locations": [
+                      "/things/0/started",
+                      "/things/0/done"
+                    ],
+                    "name": "days elapsed from field named by $params.t to done",
+                    "value": 1
+                  },
+                  {
+                    "locations": [
+                      "/things/0/started"
+                    ],
+                    "name": "field named by $params.t",
+                    "outcome": "usable",
+                    "value": "2026-01-01"
+                  },
+                  {
+                    "locations": [
+                      "/things/0/done"
+                    ],
+                    "name": "done",
+                    "outcome": "usable",
+                    "value": "2026-01-02"
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "age is 5, and days elapsed from field named by $params.t to done is 1",
+                "name": "age is at most days elapsed from field named by $params.t to done"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/age"
+                ],
+                "name": "age",
+                "outcome": "usable",
+                "value": 5
+              },
+              {
+                "locations": [
+                  "/things/0/started",
+                  "/things/0/done"
+                ],
+                "name": "days elapsed from field named by $params.t to done",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/started"
+                ],
+                "name": "field named by $params.t",
+                "outcome": "usable",
+                "value": "2026-01-01"
+              },
+              {
+                "locations": [
+                  "/things/0/done"
+                ],
+                "name": "done",
+                "outcome": "usable",
+                "value": "2026-01-02"
+              }
+            ],
+            "message": "age is 5, and days elapsed from field named by $params.t to done is 1",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "an elapsed time with field named by on the left of a whose reads the item's field the param names",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "count of runs whose days elapsed from field named by $params.t to done is at most 2 is 1"}}}},
+    "params": {"t": "started"},
+    "cases": [
+      {
+        "description": "counts the item that passes, and leaves out one that fails and one that ends before it starts",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.elapsed", "tally.whose", "sentence.resolve.clause", "walk.inputs"],
+        "input": {"things": [{"id": "t", "runs": [{"done": "2026-01-02", "started": "2026-01-01"}, {"done": "2026-01-06", "started": "2026-01-01"}, {"done": "2026-01-01", "started": "2026-01-06"}]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/runs/0",
+                  "/things/0/runs/1",
+                  "/things/0/runs/2"
+                ],
+                "name": "count of runs whose days elapsed from field named by $params.t to done is at most 2",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/runs/0",
+                  "/things/0/runs/1",
+                  "/things/0/runs/2"
+                ],
+                "name": "runs[]",
+                "value": [
+                  {
+                    "done": "2026-01-02",
+                    "started": "2026-01-01"
+                  },
+                  {
+                    "done": "2026-01-06",
+                    "started": "2026-01-01"
+                  },
+                  {
+                    "done": "2026-01-01",
+                    "started": "2026-01-06"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value when two items are counted",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.elapsed", "tally.whose", "sentence.resolve.clause", "message.value"],
+        "input": {"things": [{"id": "t", "runs": [{"done": "2026-01-02", "started": "2026-01-01"}, {"done": "2026-01-02", "started": "2026-01-01"}]}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/runs/0",
+                      "/things/0/runs/1"
+                    ],
+                    "name": "count of runs whose days elapsed from field named by $params.t to done is at most 2",
+                    "value": 2
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "count of runs whose days elapsed from field named by $params.t to done is at most 2 is 2",
+                "name": "count of runs whose days elapsed from field named by $params.t to done is at most 2 is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/runs/0",
+                  "/things/0/runs/1"
+                ],
+                "name": "count of runs whose days elapsed from field named by $params.t to done is at most 2",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/things/0/runs/0",
+                  "/things/0/runs/1"
+                ],
+                "name": "runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "done": "2026-01-02",
+                    "started": "2026-01-01"
+                  },
+                  {
+                    "done": "2026-01-02",
+                    "started": "2026-01-01"
+                  }
+                ]
+              }
+            ],
+            "message": "count of runs whose days elapsed from field named by $params.t to done is at most 2 is 2",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "an elapsed time with field named by on the right of a whose reads the item's field the param names",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "count of runs whose age is at most days elapsed from field named by $params.t to done is 1"}}}},
+    "params": {"t": "started"},
+    "cases": [
+      {
+        "description": "counts the item that passes, and leaves out one that fails and one that ends before it starts",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.elapsed", "tally.whose", "sentence.resolve.clause", "walk.inputs"],
+        "input": {"things": [{"id": "t", "runs": [{"age": 1, "done": "2026-01-02", "started": "2026-01-01"}, {"age": 3, "done": "2026-01-02", "started": "2026-01-01"}, {"age": 0, "done": "2026-01-01", "started": "2026-01-06"}]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/runs/0",
+                  "/things/0/runs/1",
+                  "/things/0/runs/2"
+                ],
+                "name": "count of runs whose age is at most days elapsed from field named by $params.t to done",
+                "value": 1
+              },
+              {
+                "locations": [
+                  "/things/0/runs/0",
+                  "/things/0/runs/1",
+                  "/things/0/runs/2"
+                ],
+                "name": "runs[]",
+                "value": [
+                  {
+                    "age": 1,
+                    "done": "2026-01-02",
+                    "started": "2026-01-01"
+                  },
+                  {
+                    "age": 3,
+                    "done": "2026-01-02",
+                    "started": "2026-01-01"
+                  },
+                  {
+                    "age": 0,
+                    "done": "2026-01-01",
+                    "started": "2026-01-06"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as value when two items are counted",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.elapsed", "tally.whose", "sentence.resolve.clause", "message.value"],
+        "input": {"things": [{"id": "t", "runs": [{"age": 1, "done": "2026-01-02", "started": "2026-01-01"}, {"age": 1, "done": "2026-01-02", "started": "2026-01-01"}]}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/runs/0",
+                      "/things/0/runs/1"
+                    ],
+                    "name": "count of runs whose age is at most days elapsed from field named by $params.t to done",
+                    "value": 2
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "count of runs whose age is at most days elapsed from field named by $params.t to done is 2",
+                "name": "count of runs whose age is at most days elapsed from field named by $params.t to done is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/runs/0",
+                  "/things/0/runs/1"
+                ],
+                "name": "count of runs whose age is at most days elapsed from field named by $params.t to done",
+                "value": 2
+              },
+              {
+                "locations": [
+                  "/things/0/runs/0",
+                  "/things/0/runs/1"
+                ],
+                "name": "runs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "age": 1,
+                    "done": "2026-01-02",
+                    "started": "2026-01-01"
+                  },
+                  {
+                    "age": 1,
+                    "done": "2026-01-02",
+                    "started": "2026-01-01"
+                  }
+                ]
+              }
+            ],
+            "message": "count of runs whose age is at most days elapsed from field named by $params.t to done is 2",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a key that is missing after field named by in an elapsed time in a whose is read before any item",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "count of runs whose days elapsed from field named by $params.t to done is at most 2 is 1"}}}},
+    "params": {},
+    "cases": [
+      {
+        "description": "fails as absent on an empty list",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.whose", "row.parts.keys", "message.cause"],
+        "input": {"things": [{"id": "t", "runs": []}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [],
+                    "name": "count of runs whose days elapsed from field named by $params.t to done is at most 2",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.t",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c"
+                ],
+                "message": "$params.t is missing",
+                "name": "count of runs whose days elapsed from field named by $params.t to done is at most 2 is 1"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [],
+                "name": "count of runs whose days elapsed from field named by $params.t to done is at most 2",
+                "value": null
+              },
+              {
+                "locations": [],
+                "name": "runs[]",
+                "outcome": "usable",
+                "value": []
+              }
+            ],
+            "message": "$params.t is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a for alias as the start of an elapsed time reads for each item the subject's field the alias names",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": {"for": "every xs as x", "assert": "days elapsed from field named by x.which to x.end is at most 2"}}}}},
+    "cases": [
+      {
+        "description": "lists the field as a whole with the value and location read for each item",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.elapsed", "for.named_by", "walk.inputs.not_listed", "for.inputs"],
+        "input": {"things": [{"id": "t", "a": "2026-01-01", "b": "2026-01-01", "n": null, "xs": [{"end": "2026-01-02", "which": "a"}, {"end": "2026-01-02", "which": "b"}]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/a",
+                  "/things/0/b"
+                ],
+                "name": "field named by x.which",
+                "value": [
+                  "2026-01-01",
+                  "2026-01-01"
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "end": "2026-01-02",
+                    "which": "a"
+                  },
+                  {
+                    "end": "2026-01-02",
+                    "which": "b"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails the item whose time is too long",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.elapsed", "for.named_by", "walk.inputs.not_listed", "message.worked_out"],
+        "input": {"things": [{"id": "t", "a": "2026-01-01", "b": "2026-01-01", "n": null, "xs": [{"end": "2026-01-02", "which": "a"}, {"end": "2026-01-06", "which": "b"}]}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/b",
+                          "/things/0/xs/1/end"
+                        ],
+                        "name": "days elapsed from field named by x.which to x.end",
+                        "value": 5
+                      },
+                      {
+                        "locations": [
+                          "/things/0/b"
+                        ],
+                        "name": "field named by x.which",
+                        "outcome": "usable",
+                        "value": "2026-01-01"
+                      },
+                      {
+                        "locations": [
+                          "/things/0/xs/1/end"
+                        ],
+                        "name": "x.end",
+                        "outcome": "usable",
+                        "value": "2026-01-06"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/xs/1"
+                    ],
+                    "message": "days elapsed from field named by x.which to x.end is 5",
+                    "name": "item 2 of xs",
+                    "value": {
+                      "end": "2026-01-06",
+                      "which": "b"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "",
+                "name": "days elapsed from field named by x.which to x.end is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/a",
+                  "/things/0/b"
+                ],
+                "name": "field named by x.which",
+                "outcome": "usable",
+                "value": [
+                  "2026-01-01",
+                  "2026-01-01"
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "end": "2026-01-02",
+                    "which": "a"
+                  },
+                  {
+                    "end": "2026-01-06",
+                    "which": "b"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of xs: days elapsed from field named by x.which to x.end is 5",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "says a key that isn't text and a field that's null, each in its item",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.fail", "for.named_by", "walk.inputs.not_listed", "message.cause"],
+        "input": {"things": [{"id": "t", "a": "2026-01-01", "b": "2026-01-01", "n": null, "xs": [{"end": "2026-01-02", "which": "a"}, {"end": "2026-01-02", "which": 3}, {"end": "2026-01-02", "which": "n"}]}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0",
+                          "/things/0/xs/1/end"
+                        ],
+                        "name": "days elapsed from field named by x.which to x.end",
+                        "value": null
+                      },
+                      {
+                        "locations": [
+                          "/things/0"
+                        ],
+                        "name": "field named by x.which",
+                        "outcome": "unusable",
+                        "value": null
+                      },
+                      {
+                        "locations": [
+                          "/things/0/xs/1/end"
+                        ],
+                        "name": "x.end",
+                        "outcome": "usable",
+                        "value": "2026-01-02"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/xs/1"
+                    ],
+                    "message": "x.which is 3, which isn't text",
+                    "name": "item 2 of xs",
+                    "value": {
+                      "end": "2026-01-02",
+                      "which": 3
+                    }
+                  },
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/n",
+                          "/things/0/xs/2/end"
+                        ],
+                        "name": "days elapsed from field named by x.which to x.end",
+                        "value": null
+                      },
+                      {
+                        "locations": [
+                          "/things/0/n"
+                        ],
+                        "name": "field named by x.which",
+                        "outcome": "null",
+                        "value": null
+                      },
+                      {
+                        "locations": [
+                          "/things/0/xs/2/end"
+                        ],
+                        "name": "x.end",
+                        "outcome": "usable",
+                        "value": "2026-01-02"
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/xs/2"
+                    ],
+                    "message": "field named by x.which is null",
+                    "name": "item 3 of xs",
+                    "value": {
+                      "end": "2026-01-02",
+                      "which": "n"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "",
+                "name": "days elapsed from field named by x.which to x.end is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0",
+                  "/things/0/n"
+                ],
+                "name": "field named by x.which",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1",
+                  "/things/0/xs/2"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "end": "2026-01-02",
+                    "which": "a"
+                  },
+                  {
+                    "end": "2026-01-02",
+                    "which": 3
+                  },
+                  {
+                    "end": "2026-01-02",
+                    "which": "n"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of xs: x.which is 3, which isn't text; item 3 of xs: field named by x.which is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a for alias as the end of an elapsed time reads for each item the subject's field the alias names",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": {"for": "every xs as x", "assert": "days elapsed from x.start to field named by x.which is at most 2"}}}}},
+    "cases": [
+      {
+        "description": "passes, and lists the field as a whole",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.elapsed", "for.named_by", "walk.inputs.not_listed"],
+        "input": {"things": [{"id": "t", "a": "2026-01-02", "xs": [{"start": "2026-01-01", "which": "a"}]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/a"
+                ],
+                "name": "field named by x.which",
+                "value": [
+                  "2026-01-02"
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0"
+                ],
+                "name": "xs[]",
+                "value": [
+                  {
+                    "start": "2026-01-01",
+                    "which": "a"
+                  }
+                ]
+              }
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent the item whose alias names a field the subject doesn't have",
+        "rules": ["sentence.path.field", "sentence.derived.elapsed", "sentence.path.dynamic", "name.ref_step", "path.ref_step", "tally.fail", "for.named_by", "walk.inputs.not_listed", "message.cause"],
+        "input": {"things": [{"id": "t", "a": "2026-01-02", "xs": [{"start": "2026-01-01", "which": "a"}, {"start": "2026-01-01", "which": "zz"}]}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {
+                        "locations": [
+                          "/things/0/xs/1/start",
+                          "/things/0"
+                        ],
+                        "name": "days elapsed from x.start to field named by x.which",
+                        "value": null
+                      },
+                      {
+                        "locations": [
+                          "/things/0/xs/1/start"
+                        ],
+                        "name": "x.start",
+                        "outcome": "usable",
+                        "value": "2026-01-01"
+                      },
+                      {
+                        "locations": [
+                          "/things/0"
+                        ],
+                        "name": "field named by x.which",
+                        "outcome": "absent",
+                        "value": null
+                      }
+                    ],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/xs/1"
+                    ],
+                    "message": "field named by x.which is missing",
+                    "name": "item 2 of xs",
+                    "value": {
+                      "start": "2026-01-01",
+                      "which": "zz"
+                    }
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "",
+                "name": "days elapsed from x.start to field named by x.which is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "field named by x.which",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/xs/0",
+                  "/things/0/xs/1"
+                ],
+                "name": "xs[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "start": "2026-01-01",
+                    "which": "a"
+                  },
+                  {
+                    "start": "2026-01-01",
+                    "which": "zz"
+                  }
+                ]
+              }
+            ],
+            "message": "item 2 of xs: field named by x.which is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "the twin of field named by, a key that is null after named by in either path of an elapsed time, fails as null",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"from": "days elapsed from w named by $params.k to t is at most 2", "to": "days elapsed from t to w named by $params.k is at most 2"}}}},
+    "params": {"k": null},
+    "cases": [
+      {
+        "description": "names the param and fails as null, not as absent",
+        "rules": ["sentence.path.dynamic", "path.ref_step", "path.null", "tally.elapsed", "tally.fail", "message.cause", "problems.same_path"],
+        "input": {"things": [{"id": "t", "w": {"a": "2026-01-01"}, "t": "2026-01-02"}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "from",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/w",
+                      "/things/0/t"
+                    ],
+                    "name": "days elapsed from w named by $params.k to t",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/w"
+                    ],
+                    "name": "w named by $params.k",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/t"
+                    ],
+                    "name": "t",
+                    "outcome": "usable",
+                    "value": "2026-01-02"
+                  },
+                  {
+                    "locations": [
+                      "$params:/k"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/from"
+                ],
+                "message": "$params.k is null",
+                "name": "days elapsed from w named by $params.k to t is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/w",
+                  "/things/0/t"
+                ],
+                "name": "days elapsed from w named by $params.k to t",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/w"
+                ],
+                "name": "w named by $params.k",
+                "outcome": "null",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/t"
+                ],
+                "name": "t",
+                "outcome": "usable",
+                "value": "2026-01-02"
+              }
+            ],
+            "message": "$params.k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "null",
+            "check": "to",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/t",
+                      "/things/0/w"
+                    ],
+                    "name": "days elapsed from t to w named by $params.k",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/t"
+                    ],
+                    "name": "t",
+                    "outcome": "usable",
+                    "value": "2026-01-02"
+                  },
+                  {
+                    "locations": [
+                      "/things/0/w"
+                    ],
+                    "name": "w named by $params.k",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/k"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "null",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/to"
+                ],
+                "message": "$params.k is null",
+                "name": "days elapsed from t to w named by $params.k is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/t",
+                  "/things/0/w"
+                ],
+                "name": "days elapsed from t to w named by $params.k",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/t"
+                ],
+                "name": "t",
+                "outcome": "usable",
+                "value": "2026-01-02"
+              },
+              {
+                "locations": [
+                  "/things/0/w"
+                ],
+                "name": "w named by $params.k",
+                "outcome": "null",
+                "value": null
+              }
+            ],
+            "message": "$params.k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]
