@@ -2015,6 +2015,32 @@ fn field_named_by_stays_written_wrong_where_it_is_joined_or_timed_beside_a_plus(
 }
 
 #[test]
+fn field_named_by_stays_written_wrong_on_the_right_of_a_number_that_starts_a_sentence() {
+    for line in [
+        "3 is field named by which",
+        "3 is at least field named by which",
+        "3 is count of field named by which",
+    ] {
+        assert_eq!(
+            check_failure(line),
+            vec![
+                FIELD_NAMED_BY_NOT_YET.to_string(),
+                "a number can't start a sentence".to_string()
+            ],
+            "{line}"
+        );
+    }
+    assert_eq!(
+        check_failure("3 is in field named by which"),
+        vec![
+            FIELD_NAMED_BY_NOT_YET.to_string(),
+            "\"is one of\" can't follow a \"count of\", a \"sum of\" or a \"plus\"".to_string(),
+            "a number can't start a sentence".to_string()
+        ]
+    );
+}
+
+#[test]
 fn field_named_by_reads_in_a_time_elapsed_at_the_top_on_the_right_and_in_a_whose() {
     for line in [
         "hours elapsed from field named by $params.f to y is 1",
