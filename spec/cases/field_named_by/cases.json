@@ -33173,7 +33173,7 @@
     ]
   },
   {
-    "description": "the twin of field named by, a key that is null after named by in either path of an elapsed time, fails as null",
+    "description": "the twin of field named by, a key that is null after named by in either path of an elapsed time, fails with the worse of null and what the value before it gives",
     "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"from": "days elapsed from w named by $params.k to t is at most 2", "to": "days elapsed from t to w named by $params.k is at most 2"}}}},
     "params": {"k": null},
     "cases": [
@@ -33341,6 +33341,580 @@
               }
             ],
             "message": "$params.k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as absent, not as null, when the value before the key is missing",
+        "rules": ["sentence.path.dynamic", "path.ref_step", "tally.elapsed", "tally.fail", "message.cause", "problems.all_said", "problems.item_order"],
+        "input": {"things": [{"id": "t", "t": "2026-01-02"}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "from",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0",
+                      "/things/0/t"
+                    ],
+                    "name": "days elapsed from w named by $params.k to t",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "w named by $params.k",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/t"
+                    ],
+                    "name": "t",
+                    "outcome": "usable",
+                    "value": "2026-01-02"
+                  },
+                  {
+                    "locations": [
+                      "$params:/k"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "w",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/from"
+                ],
+                "message": "w is missing; $params.k is null",
+                "name": "days elapsed from w named by $params.k to t is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0",
+                  "/things/0/t"
+                ],
+                "name": "days elapsed from w named by $params.k to t",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "w named by $params.k",
+                "outcome": "absent",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/t"
+                ],
+                "name": "t",
+                "outcome": "usable",
+                "value": "2026-01-02"
+              }
+            ],
+            "message": "w is missing; $params.k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "absent",
+            "check": "to",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/t",
+                      "/things/0"
+                    ],
+                    "name": "days elapsed from t to w named by $params.k",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/t"
+                    ],
+                    "name": "t",
+                    "outcome": "usable",
+                    "value": "2026-01-02"
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "w named by $params.k",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/k"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0"
+                    ],
+                    "name": "w",
+                    "outcome": "absent",
+                    "value": null
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/to"
+                ],
+                "message": "w is missing; $params.k is null",
+                "name": "days elapsed from t to w named by $params.k is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/t",
+                  "/things/0"
+                ],
+                "name": "days elapsed from t to w named by $params.k",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/t"
+                ],
+                "name": "t",
+                "outcome": "usable",
+                "value": "2026-01-02"
+              },
+              {
+                "locations": [
+                  "/things/0"
+                ],
+                "name": "w named by $params.k",
+                "outcome": "absent",
+                "value": null
+              }
+            ],
+            "message": "w is missing; $params.k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable, not as null, when the value before the key isn't an object",
+        "rules": ["sentence.path.dynamic", "path.ref_step", "tally.elapsed", "tally.fail", "message.cause", "problems.all_said", "problems.item_order"],
+        "input": {"things": [{"id": "t", "w": 5, "t": "2026-01-02"}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "from",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/w",
+                      "/things/0/t"
+                    ],
+                    "name": "days elapsed from w named by $params.k to t",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/w"
+                    ],
+                    "name": "w named by $params.k",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/t"
+                    ],
+                    "name": "t",
+                    "outcome": "usable",
+                    "value": "2026-01-02"
+                  },
+                  {
+                    "locations": [
+                      "$params:/k"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/w"
+                    ],
+                    "name": "w",
+                    "outcome": "unusable",
+                    "value": 5
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/from"
+                ],
+                "message": "w is 5, which isn't an object; $params.k is null",
+                "name": "days elapsed from w named by $params.k to t is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/w",
+                  "/things/0/t"
+                ],
+                "name": "days elapsed from w named by $params.k to t",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/w"
+                ],
+                "name": "w named by $params.k",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/t"
+                ],
+                "name": "t",
+                "outcome": "usable",
+                "value": "2026-01-02"
+              }
+            ],
+            "message": "w is 5, which isn't an object; $params.k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "to",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/t",
+                      "/things/0/w"
+                    ],
+                    "name": "days elapsed from t to w named by $params.k",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/t"
+                    ],
+                    "name": "t",
+                    "outcome": "usable",
+                    "value": "2026-01-02"
+                  },
+                  {
+                    "locations": [
+                      "/things/0/w"
+                    ],
+                    "name": "w named by $params.k",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:/k"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "null",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/w"
+                    ],
+                    "name": "w",
+                    "outcome": "unusable",
+                    "value": 5
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/to"
+                ],
+                "message": "w is 5, which isn't an object; $params.k is null",
+                "name": "days elapsed from t to w named by $params.k is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/t",
+                  "/things/0/w"
+                ],
+                "name": "days elapsed from t to w named by $params.k",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/t"
+                ],
+                "name": "t",
+                "outcome": "usable",
+                "value": "2026-01-02"
+              },
+              {
+                "locations": [
+                  "/things/0/w"
+                ],
+                "name": "w named by $params.k",
+                "outcome": "unusable",
+                "value": null
+              }
+            ],
+            "message": "w is 5, which isn't an object; $params.k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a key that is missing after named by in either path of an elapsed time, when the value before it isn't an object, fails as unusable",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"from": "days elapsed from w named by $params.k to t is at most 2", "to": "days elapsed from t to w named by $params.k is at most 2"}}}},
+    "params": {},
+    "cases": [
+      {
+        "description": "fails as unusable, not as absent, and says both",
+        "rules": ["sentence.path.dynamic", "path.ref_step", "tally.elapsed", "tally.fail", "message.cause", "problems.all_said", "problems.item_order"],
+        "input": {"things": [{"id": "t", "w": 5, "t": "2026-01-02"}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "from",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/w",
+                      "/things/0/t"
+                    ],
+                    "name": "days elapsed from w named by $params.k to t",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/w"
+                    ],
+                    "name": "w named by $params.k",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/t"
+                    ],
+                    "name": "t",
+                    "outcome": "usable",
+                    "value": "2026-01-02"
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/w"
+                    ],
+                    "name": "w",
+                    "outcome": "unusable",
+                    "value": 5
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/from"
+                ],
+                "message": "w is 5, which isn't an object; $params.k is missing",
+                "name": "days elapsed from w named by $params.k to t is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/w",
+                  "/things/0/t"
+                ],
+                "name": "days elapsed from w named by $params.k to t",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/w"
+                ],
+                "name": "w named by $params.k",
+                "outcome": "unusable",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/t"
+                ],
+                "name": "t",
+                "outcome": "usable",
+                "value": "2026-01-02"
+              }
+            ],
+            "message": "w is 5, which isn't an object; $params.k is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          },
+          {
+            "cause": "unusable",
+            "check": "to",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/t",
+                      "/things/0/w"
+                    ],
+                    "name": "days elapsed from t to w named by $params.k",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/t"
+                    ],
+                    "name": "t",
+                    "outcome": "usable",
+                    "value": "2026-01-02"
+                  },
+                  {
+                    "locations": [
+                      "/things/0/w"
+                    ],
+                    "name": "w named by $params.k",
+                    "outcome": "unusable",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "$params:"
+                    ],
+                    "name": "$params.k",
+                    "outcome": "absent",
+                    "value": null
+                  },
+                  {
+                    "locations": [
+                      "/things/0/w"
+                    ],
+                    "name": "w",
+                    "outcome": "unusable",
+                    "value": 5
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/to"
+                ],
+                "message": "w is 5, which isn't an object; $params.k is missing",
+                "name": "days elapsed from t to w named by $params.k is at most 2"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/t",
+                  "/things/0/w"
+                ],
+                "name": "days elapsed from t to w named by $params.k",
+                "value": null
+              },
+              {
+                "locations": [
+                  "/things/0/t"
+                ],
+                "name": "t",
+                "outcome": "usable",
+                "value": "2026-01-02"
+              },
+              {
+                "locations": [
+                  "/things/0/w"
+                ],
+                "name": "w named by $params.k",
+                "outcome": "unusable",
+                "value": null
+              }
+            ],
+            "message": "w is 5, which isn't an object; $params.k is missing",
             "passed": false,
             "requirement": "r",
             "subject": {
