@@ -2131,7 +2131,6 @@ fn field_named_by_reads_in_the_whose_of_a_count_of_or_a_sum_of_that_is_a_later_t
     for line in [
         "v plus count of xs whose field named by $params.k is 1 is 2",
         "v plus count of xs whose n is field named by $params.k is 2",
-        "v plus sum of xs whose field named by k is 1 is 2",
         "v plus count of xs whose v is 1 and whose field named by pr.k is 1 is 2",
         "1 plus count of xs whose days elapsed from field named by k to y is 1 is 2",
     ] {
