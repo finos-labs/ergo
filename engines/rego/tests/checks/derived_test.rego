@@ -422,3 +422,9 @@ test_a_sum_of_in_the_whose_of_a_count_adds_up_the_items_list_and_fails_on_a_valu
 	ergo._tally_cond_cause(keyed, {"m": {"a": [1]}, "key": "a"}, "") == "satisfied"
 	ergo._tally_cond_cause(keyed, {"m": {"a": [1]}, "key": 3}, "") == "unusable"
 }
+
+test_an_elapsed_time_whose_path_has_a_key_that_is_null_fails_as_null if {
+	side := {"unit": "days", "elapsed_from": ["w", {"ref": ["$$params", "k"]}], "elapsed_to": ["t"], "text": "days elapsed from w named by $params.k to t"}
+	ergo._elapsed_states({"w": {"a": "2026-01-01"}, "t": "2026-01-02"}, side) == {"null"} with data.ergo_params as {"k": null}
+	ergo._elapsed_states({"w": {"a": "2026-01-01"}, "t": "2026-01-02"}, object.union(side, {"elapsed_from": ["t"], "elapsed_to": ["w", {"ref": ["$$params", "k"]}]})) == {"null"} with data.ergo_params as {"k": null}
+}
