@@ -2272,7 +2272,24 @@ pub fn counted_said(counted: &Counted, ctx: &Ctx) -> (Vec<Clause>, Vec<Value>) {
         let roots = super::message::root_clauses(&every_whose, &outer);
         if let Some(outcome) = walked.unreadable {
             match outcome.cause() {
-                Some(Cause::Absent | Cause::Null) if root_key_fails(&read_path, &outer) => {}
+                Some(Cause::Absent | Cause::Null) if root_key_fails(&read_path, &outer) => {
+                    if let Some((text, cause, input)) =
+                        super::key_base::of_path(&read_path, true, &outer).and_then(|key| key.base)
+                    {
+                        rich.push(rich_item(
+                            &input.name,
+                            input.name.clone(),
+                            cause,
+                            input.value,
+                            input.locations.into_iter().next(),
+                            None,
+                            &text,
+                        ));
+                        out.push(Clause::list(&input.name, cause, text));
+                    }
+                    out.splice(0..0, roots);
+                    return (out, rich);
+                }
                 Some(Cause::Absent) => {
                     let text = format!("{} is missing", walked.name);
                     out.push(Clause::list(&walked.name, Cause::Absent, text));

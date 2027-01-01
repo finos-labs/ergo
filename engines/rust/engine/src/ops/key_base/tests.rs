@@ -628,7 +628,7 @@ fn a_count_says_a_key_and_its_base_and_not_the_list_behind_the_key() {
 }
 
 #[test]
-fn a_count_keeps_the_roots_apart_from_the_counted_clauses_and_says_no_list_behind_a_missing_key() {
+fn a_count_says_a_missing_key_and_the_base_behind_it_before_the_other_lists_it_counts() {
     assert_eq!(
         rewritten(
             "count of o.v named by $params.k plus count of xs is 1",
@@ -637,7 +637,7 @@ fn a_count_keeps_the_roots_apart_from_the_counted_clauses_and_says_no_list_behin
         )
         .as_deref(),
         Some(
-            "xs is 3, which isn't a list or an object; o is \"s\", which isn't an object; $params.k is missing"
+            "o is \"s\", which isn't an object; $params.k is missing; xs is 3, which isn't a list or an object"
         )
     );
     assert_eq!(
@@ -648,7 +648,7 @@ fn a_count_keeps_the_roots_apart_from_the_counted_clauses_and_says_no_list_behin
         )
         .as_deref(),
         Some(
-            "xs is 3, which isn't a list or an object; o is \"s\", which isn't an object; $params.k is missing"
+            "o is \"s\", which isn't an object; $params.k is missing; xs is 3, which isn't a list or an object"
         )
     );
 }
