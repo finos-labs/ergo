@@ -1028,7 +1028,7 @@ _for_alias_field_paths(check) := {[p, list] |
 	not p in _for_item_paths(check)
 }
 
-_for_alias_read_paths(check) := (({[p, false] |
+_for_alias_read_paths(check) := ((({[p, false] |
 	some c in check.checks
 	not _walks(c)
 	some p in _for_read_paths(c)
@@ -1049,6 +1049,12 @@ _for_alias_read_paths(check) := (({[p, false] |
 	some side in _derived_sides(c)
 	some part in _tally_parts(side)
 	p := part[_basic_form(part)]
+	_for_alias_keyed(check, p)
+}) | {[p, false] |
+	some c in check.checks
+	some side in _derived_sides(c)
+	_basic_form(side) == "elapsed"
+	some p in [side.elapsed_from, side.elapsed_to]
 	_for_alias_keyed(check, p)
 }
 
