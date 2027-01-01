@@ -1297,6 +1297,13 @@ test_the_row_lists_a_field_named_by_an_alias_key_on_the_right_of_an_every_or_a_s
 	}
 }
 
+test_the_row_lists_a_field_named_by_an_alias_key_in_a_time_elapsed_as_a_whole_with_each_items_read if {
+	subj := {"xs": [{"k": "a", "e": "2026-01-03"}, {"k": "b", "e": "2026-01-03"}], "a": "2026-01-01", "b": "2026-01-02"}
+	every assert in ["days elapsed from field named by x.k to x.e is at most 2", "days elapsed from x.e to field named by x.k is at most 2"] {
+		_alias_field_inputs(assert, subj) == [{"name": "field named by x.k", "value": ["2026-01-01", "2026-01-02"], "locations": ["~~/a", "~~/b"]}]
+	}
+}
+
 test_the_row_lists_no_field_named_by_an_alias_key_for_a_sentence_without_one if {
 	_alias_field_inputs("x.k is 1", {"xs": [{"k": "a"}], "a": 1}) == []
 }
