@@ -286,6 +286,14 @@ test_the_list_entry_of_a_count_of_a_path_that_reads_a_part_only_in_its_key_is_no
 	not ergo._keyed_entry("pc.m[]", {"m named by pc.k"})
 }
 
+test_a_time_elapsed_whose_paths_read_a_part_only_in_their_keys_is_not_tagged_with_the_part if {
+	seg := {"named_by_field": "meta", "steps": ["k"], "root": true, "part": [ergo._p_marker("pa", 1, null, false)]}
+	keyed := {"unit": "days", "elapsed_from": [ergo._p_marker("", -1, null, true), seg], "elapsed_to": ["done"], "text": "days elapsed from field named by pa.k to done"}
+	ergo._elapsed_keyed_names({"op": "compare", "left": keyed, "right": 2}) == {"days elapsed from field named by pa.k to done"}
+	read := object.union(keyed, {"elapsed_to": [ergo._p_marker("pa", 1, null, false), "s"], "text": "days elapsed from field named by pa.k to pa.s"})
+	ergo._elapsed_keyed_names({"op": "compare", "left": read, "right": 2}) == set()
+}
+
 parent_key_from(req) := ["tests", {"named_by": "pr", "steps": ["a", "b"]}] if is_object(req)
 
 test_a_from_lines_key_from_a_parents_name_reads_the_parent if {
