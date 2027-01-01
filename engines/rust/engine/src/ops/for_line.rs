@@ -139,15 +139,27 @@ pub(crate) fn all_paths(check: &Check) -> Vec<&Path> {
 }
 
 fn tally_paths<'a>(tally: &'a Tally, hidden: &[&str]) -> (Vec<&'a Path>, Vec<&'a Path>) {
-    let paths = tally.paths_outside(hidden);
+    let mut paths = tally.paths_outside(hidden);
     let mut whose = Vec::new();
     for side in std::iter::once(&tally.left).chain(tally.right.as_ref()) {
         if let Side::Derived(derived) = side {
             for term in &derived.terms {
-                if let Term::Counted(counted) = term {
-                    for inner in super::tally::all_whose(counted) {
-                        whose.extend(item_paths(inner));
+                match term {
+                    Term::Counted(counted) => {
+                        for inner in super::tally::all_whose(counted) {
+                            whose.extend(item_paths(inner));
+                        }
                     }
+                    Term::Elapsed(elapsed) => {
+                        for path in [&elapsed.from, &elapsed.to] {
+                            if field_alias_key(path).is_some()
+                                && !paths.iter().any(|seen| std::ptr::eq(*seen, path))
+                            {
+                                paths.push(path);
+                            }
+                        }
+                    }
+                    _ => {}
                 }
             }
         }
