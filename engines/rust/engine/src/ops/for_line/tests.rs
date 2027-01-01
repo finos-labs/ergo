@@ -121,6 +121,35 @@ fn a_sentence_of_field_named_by_an_alias_key_lists_the_whole_path_with_each_item
 }
 
 #[test]
+fn a_time_elapsed_from_or_to_field_named_by_an_alias_key_lists_the_whole_path_with_each_items_read()
+{
+    for assertion in [
+        "days elapsed from field named by y.k to y.end is at most 2",
+        "days elapsed from y.end to field named by y.k is at most 2",
+    ] {
+        let found = row(
+            "every ys as y",
+            json!(assertion),
+            json!({"ys": [{"k": "a", "end": "2026-01-02"}, {"k": "b", "end": "2026-01-02"}], "a": "2026-01-01", "b": "2026-01-02"}),
+        );
+        assert_eq!(
+            found["inputs"][0]["name"], "field named by y.k",
+            "{assertion}"
+        );
+        assert_eq!(
+            found["inputs"][0]["value"],
+            json!(["2026-01-01", "2026-01-02"]),
+            "{assertion}"
+        );
+        assert_eq!(
+            found["inputs"][0]["locations"],
+            json!(["/things/0/a", "/things/0/b"]),
+            "{assertion}"
+        );
+    }
+}
+
+#[test]
 fn two_sentences_of_field_named_by_the_same_alias_key_list_each_items_read_once() {
     for assertions in [
         json!([
