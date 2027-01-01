@@ -30,8 +30,9 @@ SHAPES = {}
 LINE_ITEMS = ("for_second", "count_for", "every_for")
 
 
-def shape(name, where, root, target, text, ops, kinds=ALL_KINDS, line=None, subject_text=None, beside=None):
+def shape(name, where, root, target, text, ops, kinds=ALL_KINDS, line=None, subject_text=None, beside=None, values=None):
     SHAPES[name] = {
+        "values": values,
         "name": name,
         "where": where,
         "root": root,
@@ -94,6 +95,15 @@ shape("right_of_every_of", "right of an every with a field in front of the list"
 shape("right_of_count_of", "right of a count of with a field in front of the list", "subject", "number", "count of n of rows {OP} {F}", ["is", "is at least"], beside={"rows": [{"n": 2}, {"n": 2}]})
 shape("right_of_count_whose", "right of a count of with a whose", "subject", "number", 'count of rows whose n is 2 {OP} {F}', ["is", "is at most"], beside={"rows": [{"n": 2}, {"n": 2}]})
 shape("right_of_from_every", "right of the every in the whose of a from line", "item", "item", "runs whose every zs is {F}", ["n is 2"], FROM_KINDS, subject_text=True, beside={"zs": ["z"]})
+TIMES = {"match": "2026-01-01", "other": "2025-06-01", "null": None, "wrong": "nope"}
+DONE = {"done": "2026-01-02", "start": "2026-01-01", "age": 1}
+shape("elapsed_from", "the start of a time elapsed at the top", "subject", "time", "days elapsed from {F} to done {OP}", ["is at most 2", "is 1"], beside=DONE)
+shape("elapsed_to", "the end of a time elapsed at the top", "subject", "time", "days elapsed from start to {F} {OP}", ["is at least 0", "is 0"], beside=DONE)
+shape("elapsed_right", "a time elapsed on the right of a phrase", "subject", "time", "age {OP} days elapsed from {F} to done", ["is at most", "is"], beside=DONE)
+shape("right_of_elapsed", "the right of a time elapsed at the top", "subject", "number", "days elapsed from start to done {OP} {F}", ["is", "is at most"], beside=DONE)
+shape("elapsed_left_count", "a time elapsed on the left of a whose in count of", "item", "item", "count of runs whose days elapsed from {F} to done is at most 2 {OP}", ["is 0", "is 1"], ITEM_KINDS, beside=DONE, values=TIMES)
+shape("elapsed_right_count", "a time elapsed on the right of a whose in count of", "item", "item", "count of runs whose age is at most days elapsed from start to {F} {OP}", ["is 0", "is 1"], ITEM_KINDS, beside=DONE, values=TIMES)
+shape("elapsed_left_for", "a time elapsed on the left of a whose in a for item", "item", "item", "every runs whose days elapsed from {F} to done is at most 2 as r", ["r.n is 2"], ITEM_KINDS, line=True, beside=DONE, values=TIMES)
 shape("in_part", "a part's path", "subject", "scalar", "q {OP}", SCALAR_OPS, ROOT_KINDS)
 shape("in_id", "a subject's identified_by, on two subjects", "subject", "scalar", "{OP}", ["id exists"], ROOT_KINDS)
 shape("in_part_id", "a part's identified_by", "subject", "scalar", "{OP}", ["q.v is 1"], ROOT_KINDS)
@@ -136,18 +146,18 @@ def item_states(state):
     return {"items": ["match", "match"], "differ": ["other", "other"], "mixed": ["match", "missing", "null", "wrong", "not_object", "other"]}.get(state, [])
 
 
-def make_item(state):
+def make_item(state, values=None):
     if state == "not_object":
         return 5
     item = {"v": "z", "n": 2}
     if state == "missing":
         return item
-    item[TARGET] = {"match": "z", "other": "y", "null": None, "wrong": ["z"]}[state]
+    item[TARGET] = (values or {"match": "z", "other": "y", "null": None, "wrong": ["z"]})[state]
     return item
 
 
 def lstates(sh):
-    if sh["target"] in ("scalar", "number"):
+    if sh["target"] in ("scalar", "number", "time"):
         return SCALAR_STATES
     if sh["target"] == "item":
         return ITEM_STATES
@@ -166,6 +176,8 @@ def base_data(sh, kind, kstate, lstate):
     if sh["root"] == "subject":
         if sh["target"] == "scalar":
             target = scalar_value(lstate)
+        elif sh["target"] == "time":
+            target = TIMES[lstate]
         elif sh["target"] == "number":
             target = number_value(lstate)
         else:
@@ -179,7 +191,7 @@ def base_data(sh, kind, kstate, lstate):
         elif lstate == "text":
             runs = "abc"
         else:
-            runs = [make_item(s) for s in item_states(lstate)]
+            runs = [make_item(s, sh["values"]) for s in item_states(lstate)]
             for item in runs:
                 if isinstance(item, dict):
                     item.update(copy.deepcopy(sh["beside"]))
@@ -219,6 +231,8 @@ def base_data(sh, kind, kstate, lstate):
 
 
 def decoy(sh):
+    if sh["target"] == "time":
+        return "2000-01-01"
     if sh["target"] in ("scalar", "item"):
         return "decoy"
     if sh["target"] == "number":
