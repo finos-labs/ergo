@@ -1313,7 +1313,7 @@ _tagged(inputs, _, req, _) := inputs if not _tagging(req)
 _tagged(inputs, check, req, subj) := [_tagged_input(i, {{"name": p.name, "id": _part_id(p.ms, p.steps, p.read, subj)} | not _keyed_entry(i.name, keyed); some p in parts; _mentions(_tag_source(i, check), p.tokens)}) | some i in inputs] if {
 	_tagging(req)
 	parts := _check_parts(check, req)
-	keyed := _part_keyed_names(check)
+	keyed := _part_keyed_names(check) | _elapsed_keyed_names(check)
 }
 
 _keyed_entry(name, keyed) if name in keyed
@@ -1337,6 +1337,15 @@ _part_keyed_names(check) := {_keyed_input_name(p) |
 	not _part_path(p)
 	some seg in p
 	_part_key_seg(seg)
+}
+
+_elapsed_keyed_names(check) := {side.text |
+	walk(check, [_, side])
+	is_object(side)
+	"elapsed_from" in object.keys(side)
+	every p in [side.elapsed_from, side.elapsed_to] {
+		not _part_path(p)
+	}
 }
 
 _part_key_seg(seg) if {
