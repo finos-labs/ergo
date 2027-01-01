@@ -93,12 +93,16 @@ _time_ns(v) := time.parse_rfc3339_ns(v) if _rfc3339_shaped(v)
 
 _time_ns(v) := time.parse_rfc3339_ns(concat("", [v, "T00:00:00Z"])) if _date_shaped(v)
 
+_elapsed_path_state(subj, path) := _worst_of({s} | _key_base_causes(subj, path, "object")) if {
+	s := _unread_ref_state(path)
+} else := _read_state(subj, path)
+
 _elapsed_path_states(subj, path) := {s} if {
-	s := _side_state(subj, path)
+	s := _elapsed_path_state(subj, path)
 	s != "value"
 }
 
-_elapsed_path_states(subj, path) := set() if _side_state(subj, path) == "value"
+_elapsed_path_states(subj, path) := set() if _elapsed_path_state(subj, path) == "value"
 
 _elapsed_states(subj, side) := (_elapsed_path_states(subj, side.elapsed_from) | _elapsed_path_states(subj, side.elapsed_to)) | {"unusable" |
 	_elapsed_path_states(subj, side.elapsed_from) == set()
