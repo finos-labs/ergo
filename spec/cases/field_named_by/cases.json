@@ -7708,7 +7708,7 @@
     ]
   },
   {
-    "description": "field named by is written wrong for now with a plus and in a field before of, but not after sorted by",
+    "description": "field named by is written wrong for now in a time elapsed beside plus and in a field before of, but not after sorted by",
     "policy": {
       "ergo_spec": "{{spec}}",
       "subjects": {
@@ -7721,7 +7721,7 @@
         "r": {
           "subject": "pr",
           "checks": {
-            "a": "field named by $params.f plus 1 is 2",
+            "a": "days elapsed from field named by $params.f to t plus 1 is 2",
             "c": {
               "for": "first of xs sorted by field named by $params.f as y",
               "assert": "y.n is 1"

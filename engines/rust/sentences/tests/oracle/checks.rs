@@ -18879,7 +18879,7 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         &["\"field named by\" isn't supported yet here"],
     ),
     (
-        "field named by $params.f plus 1 is 2",
+        "days elapsed from field named by $params.f to t plus 1 is 2",
         &["\"field named by\" isn't supported yet here"],
     ),
     (
