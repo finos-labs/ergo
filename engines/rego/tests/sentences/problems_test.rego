@@ -165,7 +165,6 @@ test_field_named_by_reads_on_the_left_of_the_whose_of_a_count_of_or_a_sum_of_the
 
 test_field_named_by_stays_written_wrong_beside_the_whose_of_a_count_of_or_a_sum_of if {
 	every line in [
-		"x plus count of xs whose field named by k is 1 is 2",
 		"sum of n of field named by $params.l whose v is 1 is 0",
 		"count of xs whose count of field named by k is 1 is 0",
 	] {
@@ -250,7 +249,7 @@ test_field_named_by_stays_written_wrong_on_the_right_of_a_whose_when_added_or_jo
 	every line in [
 		"count of xs whose v is field named by k plus 1 is 0",
 		`every xs whose v is field named by k followed by "a" exists`,
-		"x plus count of xs whose v is field named by k is 2",
+		"x plus count of xs whose v is field named by k plus 1 is 2",
 	] {
 		_read(line) == {"problems": [`"field named by" isn't supported yet here`]}
 	}
@@ -286,15 +285,12 @@ test_a_from_line_refused_for_an_elapsed_time_does_not_also_refuse_field_named_by
 	}
 }
 
-test_field_named_by_stays_written_wrong_where_it_is_picked_added_joined_or_timed if {
+test_field_named_by_stays_written_wrong_where_it_is_joined_or_timed_beside_a_plus if {
 	every line in [
-		"count of field named by $params.f plus 1 is 2",
-		"field named by $params.f plus 1 is 2",
-		"x is y plus field named by $params.f",
 		`x is field named by $params.f followed by "a"`,
 		"hours elapsed from field named by $params.f to y plus 1 is 1",
 		"x is 1 plus days elapsed from y to field named by $params.f",
-		"1 plus count of xs whose days elapsed from field named by k to y is 1 is 2",
+		"1 plus days elapsed from field named by k to y is 2",
 	] {
 		_read(line) == {"problems": [`"field named by" isn't supported yet here`]}
 	}
@@ -350,12 +346,57 @@ test_field_named_by_reads_on_the_right_of_the_every_or_some_in_the_whose_of_a_fr
 	}
 }
 
-test_field_named_by_stays_written_wrong_on_the_right_after_a_field_of_a_list_whose_or_a_plus if {
+test_field_named_by_stays_written_wrong_on_the_right_after_a_field_of_a_list_whose if {
 	every line in [
 		"every n of xs whose v is 1 is field named by k",
 		"count of n of xs whose v is 1 is field named by k",
+		"every n of xs whose v is 1 is field named by k plus 1",
+		"count of n of xs whose v is 1 is count of field named by k",
+	] {
+		_read(line) == {"problems": [`"field named by" isn't supported yet here`]}
+	}
+}
+
+test_field_named_by_reads_as_a_term_of_a_plus_on_either_side_of_an_assertion if {
+	every line in [
+		"field named by $params.f plus 1 is 2",
+		"v plus field named by $input.f is 2",
+		"field named by k plus v is 3",
+		"v plus 1 is field named by k plus 1",
+		"v plus 1 is at least field named by cfg.k plus 1",
+		"x is y plus field named by $params.f",
+		"count of field named by $params.l plus 1 is 3",
+		"v plus sum of field named by $params.l is 3",
+		"v is count of field named by $params.l plus 1",
+		"v is count of field named by $params.l",
+		"v plus 1 is field named by $params.k",
+		"v plus 1 is days elapsed from field named by $params.k to t",
+		"days elapsed from started to t is field named by $params.k plus 1",
 		"every nums is field named by k plus 1",
+		"some nums is count of field named by $params.l",
 		"count of nums plus 1 is field named by k",
+		"x is 2 and v plus field named by k is 3",
+	] {
+		"assertions" in object.keys(_read(line))
+	}
+}
+
+test_field_named_by_reads_in_the_whose_of_a_count_of_or_a_sum_of_that_is_a_later_term_of_a_plus if {
+	every line in [
+		"v plus count of xs whose field named by $params.k is 1 is 2",
+		"v plus count of xs whose n is field named by $params.k is 2",
+		"v plus count of xs whose v is 1 and whose field named by pr.k is 1 is 2",
+		"1 plus count of xs whose days elapsed from field named by k to y is 1 is 2",
+	] {
+		"assertions" in object.keys(_read(line))
+	}
+}
+
+test_field_named_by_stays_written_wrong_in_a_plus_or_a_list_inside_a_whose if {
+	every line in [
+		"count of xs whose v is field named by k plus 1 is 0",
+		"v plus count of xs whose count of field named by k is 1 is 2",
+		"v plus count of xs that is field named by k is 2",
 	] {
 		_read(line) == {"problems": [`"field named by" isn't supported yet here`]}
 	}
