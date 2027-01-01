@@ -15991,6 +15991,12 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "v is count of field named by $params.l",
+        "v equals count of field named by $params.l",
+        &[],
+        &[],
+    ),
+    (
         "field named by $params.k plus v is 3",
         "field named by $params.k plus v is 3",
         &[],

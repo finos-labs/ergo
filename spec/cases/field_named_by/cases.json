@@ -38774,5 +38774,110 @@
         ]
       }
     ]
+  },
+  {
+    "description": "count of field named by a key from the params, alone on the right of a phrase, counts the list the param names",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "v is count of field named by $params.l"}}}},
+    "params": {"l": "tags"},
+    "cases": [
+      {
+        "description": "passes when v is the number of items of the list the param names",
+        "rules": ["sentence.path.field", "tally.inputs"],
+        "input": {"things": [{"id": "t", "v": 2, "tags": ["a", "b"]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {"locations": ["/things/0/v"], "name": "v", "value": 2},
+              {"locations": ["/things/0/tags/0", "/things/0/tags/1"], "name": "count of field named by $params.l", "value": 2},
+              {"locations": ["/things/0/tags/0", "/things/0/tags/1"], "name": "field named by $params.l[]", "value": ["a", "b"]}
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      },
+      {
+        "description": "fails as value when the list holds another number of items",
+        "rules": ["sentence.path.field", "message.value"],
+        "input": {"things": [{"id": "t", "v": 2, "tags": ["a"]}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {"locations": ["/things/0/v"], "name": "v", "outcome": "usable", "value": 2},
+                  {"locations": ["/things/0/tags/0"], "name": "count of field named by $params.l", "value": 1}
+                ],
+                "kind": "assertion",
+                "locations": ["$policy:/requirements/r/checks/c"],
+                "message": "v is 2, and count of field named by $params.l is 1",
+                "name": "v equals count of field named by $params.l"
+              }
+            ],
+            "inputs": [
+              {"locations": ["/things/0/v"], "name": "v", "outcome": "usable", "value": 2},
+              {"locations": ["/things/0/tags/0"], "name": "count of field named by $params.l", "value": 1},
+              {"locations": ["/things/0/tags/0"], "name": "field named by $params.l[]", "outcome": "usable", "value": ["a"]}
+            ],
+            "message": "v is 2, and count of field named by $params.l is 1",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the list the param names is missing",
+        "rules": ["sentence.path.field", "tally.walk", "row.parts.lists"],
+        "input": {"things": [{"id": "t", "v": 2}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {"locations": ["/things/0"], "name": "field named by $params.l", "outcome": "absent", "value": null}
+                    ],
+                    "kind": "list",
+                    "message": "field named by $params.l is missing",
+                    "name": "field named by $params.l"
+                  }
+                ],
+                "inputs": [
+                  {"locations": ["/things/0/v"], "name": "v", "outcome": "usable", "value": 2},
+                  {"locations": [], "name": "count of field named by $params.l", "value": null}
+                ],
+                "kind": "assertion",
+                "locations": ["$policy:/requirements/r/checks/c"],
+                "message": "",
+                "name": "v equals count of field named by $params.l"
+              }
+            ],
+            "inputs": [
+              {"locations": ["/things/0/v"], "name": "v", "outcome": "usable", "value": 2},
+              {"locations": [], "name": "count of field named by $params.l", "value": null},
+              {"locations": [], "name": "field named by $params.l", "outcome": "absent", "value": []}
+            ],
+            "message": "field named by $params.l is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      }
+    ]
   }
 ]
