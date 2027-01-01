@@ -15463,6 +15463,12 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
     ),
     (
+        "days elapsed from started to done is at most field named by $params.k",
+        "days elapsed from started to done is at most field named by $params.k",
+        &[],
+        &[],
+    ),
+    (
         "days elapsed from w named by $params.k to t is at most 2",
         "days elapsed from w named by $params.k to t is at most 2",
         &[],
