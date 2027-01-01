@@ -11697,6 +11697,10 @@
                   "/things/0/w"
                 ],
                 "name": "field named by cfg.k plus 1",
+                "part": {
+                  "id": null,
+                  "name": "cfg"
+                },
                 "value": 2
               },
               {
@@ -11774,6 +11778,10 @@
                       "/things/0"
                     ],
                     "name": "field named by cfg.k plus 1",
+                    "part": {
+                      "id": null,
+                      "name": "cfg"
+                    },
                     "value": null
                   },
                   {
@@ -11826,6 +11834,10 @@
                   "/things/0"
                 ],
                 "name": "field named by cfg.k plus 1",
+                "part": {
+                  "id": null,
+                  "name": "cfg"
+                },
                 "value": null
               },
               {
