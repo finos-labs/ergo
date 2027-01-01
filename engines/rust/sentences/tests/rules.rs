@@ -2010,10 +2010,45 @@ fn field_named_by_stays_written_wrong_where_it_is_picked_added_joined_or_timed()
         "field named by $params.f plus 1 is 2",
         "x is y plus field named by $params.f",
         "x is field named by $params.f followed by \"a\"",
-        "hours elapsed from field named by $params.f to y is 1",
+        "hours elapsed from field named by $params.f to y plus 1 is 1",
+        "x is 1 plus days elapsed from y to field named by $params.f",
+        "1 plus count of xs whose days elapsed from field named by k to y is 1 is 2",
     ] {
         assert_eq!(problems(line), one(FIELD_NAMED_BY_NOT_YET), "{line}");
     }
+}
+
+#[test]
+fn field_named_by_reads_in_a_time_elapsed_at_the_top_on_the_right_and_in_a_whose() {
+    for line in [
+        "hours elapsed from field named by $params.f to y is 1",
+        "days elapsed from started to field named by k is at most 2",
+        "days elapsed from field named by $input.k to field named by pa.k is 1",
+        "days elapsed from started to done is at most field named by $params.k",
+        "age is at most days elapsed from field named by $params.t to done",
+        "count of runs whose days elapsed from field named by $params.t to done is at most 2 is 1",
+        "count of runs whose age is at most days elapsed from field named by k to done is 1",
+        "sum of n of runs whose days elapsed from started to field named by k is 1 is 2",
+        "every runs whose days elapsed from field named by k to done is 1 is at least 1",
+    ] {
+        assert_eq!(problems(line), none(), "{line}");
+    }
+    assert_eq!(
+        problems_with(
+            "days elapsed from field named by x.which to x.end is at most 2",
+            &["x"]
+        ),
+        none()
+    );
+    assert_eq!(
+        for_problems(
+            &for_line(
+                "every runs whose days elapsed from field named by $params.t to done is 1 as r"
+            ),
+            &[]
+        ),
+        none()
+    );
 }
 
 #[test]

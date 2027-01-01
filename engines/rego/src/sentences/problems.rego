@@ -274,6 +274,7 @@ _s_base_problems(parsed) := ((((((((((((((((((({concat("", [`"`, node.bare_word,
 } | {`"field named by" isn't supported yet here` |
 	some at in _s_field_named_by_places(parsed)
 	not _s_subject_field_lookup(parsed, at)
+	not _s_elapsed_field_lookup(parsed, at)
 }) | {"\"distinct\" can't go with \"every member of\"" |
 	some node in nodes
 	is_object(node)
@@ -719,6 +720,11 @@ _s_compared_on_the_subject(sentence) if {
 
 _s_compared_on_the_subject(sentence) if {
 	count(sentence.terms) == 1
+	"elapsed_from" in object.keys(sentence.terms[0])
+}
+
+_s_compared_on_the_subject(sentence) if {
+	count(sentence.terms) == 1
 	some d in {"count", "sum"}
 	d in object.keys(sentence.terms[0])
 	not _s_field_of_a_list_whose(sentence.terms[0], sentence)
@@ -779,6 +785,25 @@ _s_whose_right(parsed, ["where", j, "phrase", "path"]) if {
 
 _s_whose_either_side(parsed, at) if _s_whose_left(parsed, at)
 
+_s_elapsed_field_lookup(parsed, at) if {
+	n := count(at)
+	at[n - 1] in {"elapsed_from", "elapsed_to"}
+	_s_subject_field_lookup(parsed, array.slice(at, 0, n - 1))
+}
+
+_s_elapsed_field_lookup(parsed, at) if {
+	n := count(at)
+	at[n - 1] in {"elapsed_from", "elapsed_to"}
+	array.slice(at, n - 3, n - 1) == ["terms", 0]
+	sentence := object.get(parsed, array.slice(at, 0, n - 3), {})
+	count(sentence.terms) == 1
+	_s_elapsed_sentence_on_the_subject(parsed, array.slice(at, 0, n - 3))
+}
+
+_s_elapsed_sentence_on_the_subject(_, ["assertions", _])
+
+_s_elapsed_sentence_on_the_subject(parsed, at) if _s_whose_left(parsed, array.concat(at, ["path"]))
+
 _s_whose_either_side(parsed, at) if _s_whose_right(parsed, at)
 
 _s_one_term(condition) if {
@@ -798,24 +823,4 @@ _s_field_named_by_places(parsed) := {at |
 	walk(parsed, [at, node])
 	is_object(node)
 	object.get(node, "field_named_by", false) == true
-}
-
-_s_condition_read(raw) := parsed if {
-	parsed := _sentence(raw)
-	"assertions" in object.keys(parsed)
-} else := anyway if {
-	pat := _s_patterns_for(raw)
-	text := trim_space(raw)
-	count(_s_text_names(text)) == 0
-	anyway := _s_parsed_anyway(text, pat)
-	count(anyway.assertions) == 1
-	_s_sentence_problems(anyway, pat) == {`"field named by" isn't supported yet here`}
-	every at in _s_field_named_by_places(anyway) {
-		_s_condition_field_lookup(anyway, at)
-	}
-} else := _sentence(raw)
-
-_s_condition_field_lookup(parsed, at) if {
-	at[0] == "assertions"
-	_s_whose_right({"path": {}, "where": parsed.assertions}, array.concat(["where"], array.slice(at, 1, count(at))))
 }
