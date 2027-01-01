@@ -2262,7 +2262,7 @@
     }
   },
   {
-    "description": "a for row leaves out the other terms of a plus that reads an alias",
+    "description": "a for row lists the other terms of a plus that reads an alias",
     "input": {
       "things": [
         {
@@ -2484,6 +2484,14 @@
               "name": "$params.q",
               "outcome": "usable",
               "value": 3
+            },
+            {
+              "locations": [
+                "/things/0/fa"
+              ],
+              "name": "fa",
+              "outcome": "unusable",
+              "value": "2026-10-01T00:00:00Z"
             },
             {
               "locations": [

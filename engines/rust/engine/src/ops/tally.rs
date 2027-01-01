@@ -411,8 +411,10 @@ impl Tally {
             match side {
                 Side::Derived(derived) if reads_derived(derived, hidden) => {
                     for term in &derived.terms {
-                        if let Term::Counted(counted) = term {
-                            paths.push(counted.listed_path(hidden));
+                        match term {
+                            Term::Counted(counted) => paths.push(counted.listed_path(hidden)),
+                            Term::Path(path) => paths.push(path),
+                            Term::Number(_) | Term::Elapsed(_) => {}
                         }
                     }
                 }
