@@ -135860,5 +135860,120 @@
         ]
       }
     ]
+  },
+  {
+    "description": "under a for line, the item of a list read through the alias that fails says its own value, not that the right side is missing",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": {"for": "every ks as x", "assert": "every x.l is lim"}}}}},
+    "cases": [
+      {
+        "description": "the second item of ks fails and the item of its list says what it holds and what lim is",
+        "rules": ["for.failed_items", "walk.failed_items", "row.parts.for", "row.parts.items", "row.parts.message"],
+        "input": {"things": [{"id": "t", "ks": [{"l": [2]}, {"l": [9]}], "lim": 2}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [
+                      {
+                        "cause": "value",
+                        "failures": [],
+                        "inputs": [
+                          {
+                            "locations": [
+                              "/things/0/ks/1/l/0"
+                            ],
+                            "name": "x.l[0]",
+                            "outcome": "usable",
+                            "value": 9
+                          }
+                        ],
+                        "kind": "item",
+                        "locations": [
+                          "/things/0/ks/1/l/0"
+                        ],
+                        "message": "item 1 of x.l is 9, and lim is 2",
+                        "name": "item 1 of x.l",
+                        "value": 9
+                      }
+                    ],
+                    "inputs": [],
+                    "kind": "item",
+                    "locations": [
+                      "/things/0/ks/1"
+                    ],
+                    "message": "",
+                    "name": "item 2 of ks",
+                    "value": {
+                      "l": [
+                        9
+                      ]
+                    }
+                  }
+                ],
+                "inputs": [
+                  {
+                    "locations": [
+                      "/things/0/lim"
+                    ],
+                    "name": "lim",
+                    "outcome": "usable",
+                    "value": 2
+                  }
+                ],
+                "kind": "assertion",
+                "locations": [
+                  "$policy:/requirements/r/checks/c/assert"
+                ],
+                "message": "",
+                "name": "every x.l equals lim"
+              }
+            ],
+            "inputs": [
+              {
+                "locations": [
+                  "/things/0/ks/0",
+                  "/things/0/ks/1"
+                ],
+                "name": "ks[]",
+                "outcome": "usable",
+                "value": [
+                  {
+                    "l": [
+                      2
+                    ]
+                  },
+                  {
+                    "l": [
+                      9
+                    ]
+                  }
+                ]
+              },
+              {
+                "locations": [
+                  "/things/0/lim"
+                ],
+                "name": "lim",
+                "outcome": "usable",
+                "value": 2
+              }
+            ],
+            "message": "item 2 of ks: item 1 of x.l is 9, and lim is 2",
+            "passed": false,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

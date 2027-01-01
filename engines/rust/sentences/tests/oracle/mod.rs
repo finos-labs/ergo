@@ -2617,6 +2617,10 @@ pub const FROM_OK: &[(&str, &str)] = &[
     ),
     ("gconf", "gconf"),
     ("m", "m"),
+    (
+        "things whose every nums is field named by $params.k",
+        "things whose every nums equals field named by $params.k",
+    ),
 ];
 
 pub const FROM_ERRORS: &[(&str, &[&str])] = &[

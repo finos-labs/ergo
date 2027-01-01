@@ -371,7 +371,9 @@ fn from_walk(line: &FromLine) -> Walk {
                 walk.member_with_distinct(options.distinct, options.member);
                 walk.left_root(path, false);
                 walk.path(path);
+                walk.subject_operand = true;
                 walk.phrase(phrase, true);
+                walk.subject_operand = false;
             }
         }
     }
@@ -1122,7 +1124,9 @@ impl Walk {
                 for condition in whose {
                     self.condition_reading(condition, true);
                 }
+                self.subject_operand = field.is_none() || whose.is_empty();
                 self.phrase(phrase, true);
+                self.subject_operand = false;
             }
             Assertion::Derived {
                 terms,
@@ -1147,7 +1151,12 @@ impl Walk {
                     }
                 }
                 self.after_terms(terms, phrase);
+                self.subject_operand = matches!(
+                    terms.as_slice(),
+                    [Term::Derived(derived)] if field.is_none() || derived.whose.is_empty()
+                );
                 self.phrase(phrase, false);
+                self.subject_operand = false;
             }
         }
     }

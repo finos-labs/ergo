@@ -30,7 +30,7 @@ SHAPES = {}
 LINE_ITEMS = ("for_second", "count_for", "every_for")
 
 
-def shape(name, where, root, target, text, ops, kinds=ALL_KINDS, line=None, subject_text=None):
+def shape(name, where, root, target, text, ops, kinds=ALL_KINDS, line=None, subject_text=None, beside=None):
     SHAPES[name] = {
         "name": name,
         "where": where,
@@ -41,6 +41,7 @@ def shape(name, where, root, target, text, ops, kinds=ALL_KINDS, line=None, subj
         "kinds": kinds,
         "line": line,
         "subject_text": subject_text,
+        "beside": beside or {},
     }
 
 
@@ -83,6 +84,16 @@ shape("from_every", "a from line's path after every", "input", "items_list", "ev
 shape("from_first", "a from line's path after first of", "input", "items_list", "first of {F}", ["n is 2"], ROOT_KINDS, subject_text=True)
 shape("from_each", "the list after named by each of on a from line", "input", "keys", "m named by each of {F}", ["n is 2", "n exists"], ROOT_KINDS, subject_text=True)
 shape("from_each_child", "the list after named by each of on a child's from line", "input", "keys", "art.m named by each of {F}", ["n is 2", "n exists"], ROOT_KINDS, subject_text=True)
+shape("right_of_every", "right of an every", "subject", "scalar", "every zs {OP} {F}", ["is", "is not"], beside={"zs": ["z", "z"]})
+shape("right_of_every_if_any", "right of an every with if any", "subject", "scalar", "every zs, if any, {OP} {F}", ["is", "is not"], beside={"zs": []})
+shape("right_of_some", "right of a some", "subject", "scalar", "some zs {OP} {F}", ["is", "is not"], beside={"zs": ["z", "y"]})
+shape("list_right_of_some", "the list on the right of a some", "subject", "list", "some ns {OP} {F}", ["is in", "is not in"], beside={"ns": [1, 5]})
+shape("right_of_count", "right of a count of", "subject", "number", "count of zs {OP} {F}", ["is", "is at most"], beside={"zs": ["z", "z"]})
+shape("right_of_sum", "right of a sum of", "subject", "number", "sum of ns {OP} {F}", ["is", "is at least"], beside={"ns": [1, 1]})
+shape("right_of_every_of", "right of an every with a field in front of the list", "subject", "number", "every n of rows {OP} {F}", ["is", "is at most"], beside={"rows": [{"n": 2}, {"n": 2}]})
+shape("right_of_count_of", "right of a count of with a field in front of the list", "subject", "number", "count of n of rows {OP} {F}", ["is", "is at least"], beside={"rows": [{"n": 2}, {"n": 2}]})
+shape("right_of_count_whose", "right of a count of with a whose", "subject", "number", 'count of rows whose n is 2 {OP} {F}', ["is", "is at most"], beside={"rows": [{"n": 2}, {"n": 2}]})
+shape("right_of_from_every", "right of the every in the whose of a from line", "item", "item", "runs whose every zs is {F}", ["n is 2"], FROM_KINDS, subject_text=True, beside={"zs": ["z"]})
 shape("in_part", "a part's path", "subject", "scalar", "q {OP}", SCALAR_OPS, ROOT_KINDS)
 shape("in_id", "a subject's identified_by, on two subjects", "subject", "scalar", "{OP}", ["id exists"], ROOT_KINDS)
 shape("in_part_id", "a part's identified_by", "subject", "scalar", "{OP}", ["q.v is 1"], ROOT_KINDS)
@@ -100,6 +111,10 @@ def key_value(state):
 
 def scalar_value(state):
     return {"match": "z", "other": "y", "null": None, "wrong": ["z"]}[state]
+
+
+def number_value(state):
+    return {"match": 2, "other": 9, "null": None, "wrong": "2"}[state]
 
 
 def list_value(sh, state):
@@ -132,7 +147,7 @@ def make_item(state):
 
 
 def lstates(sh):
-    if sh["target"] == "scalar":
+    if sh["target"] in ("scalar", "number"):
         return SCALAR_STATES
     if sh["target"] == "item":
         return ITEM_STATES
@@ -143,12 +158,16 @@ def lstates(sh):
 
 def base_data(sh, kind, kstate, lstate):
     thing = {"id": "t"}
+    if sh["root"] == "subject":
+        thing.update(copy.deepcopy(sh["beside"]))
     params = {}
     extra = {}
     value = key_value(kstate)
     if sh["root"] == "subject":
         if sh["target"] == "scalar":
             target = scalar_value(lstate)
+        elif sh["target"] == "number":
+            target = number_value(lstate)
         else:
             target = list_value(sh, lstate)
         if kstate != "names_missing":
@@ -161,6 +180,9 @@ def base_data(sh, kind, kstate, lstate):
             runs = "abc"
         else:
             runs = [make_item(s) for s in item_states(lstate)]
+            for item in runs:
+                if isinstance(item, dict):
+                    item.update(copy.deepcopy(sh["beside"]))
         if kstate == "names_missing" and isinstance(runs, list):
             for item in runs:
                 if isinstance(item, dict):
@@ -199,6 +221,8 @@ def base_data(sh, kind, kstate, lstate):
 def decoy(sh):
     if sh["target"] in ("scalar", "item"):
         return "decoy"
+    if sh["target"] == "number":
+        return 7
     if sh["target"] == "items_list":
         return [{"ok": False, "n": 9}] * 5
     if sh["target"] == "object":

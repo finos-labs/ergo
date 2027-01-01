@@ -217,7 +217,6 @@ test_field_named_by_reads_on_the_left_of_the_whose_of_a_from_line if {
 	] {
 		not "problems" in object.keys(ergo._from_line(line))
 	}
-	ergo._from_line("xs whose every ys is field named by k") == {"problems": [`"field named by" isn't supported yet here`]}
 	ergo._from_line("xs whose count of field named by k is field named by j") == {"problems": [`"field named by" isn't supported yet here`]}
 }
 
@@ -252,7 +251,6 @@ test_field_named_by_stays_written_wrong_on_the_right_of_a_whose_when_added_or_jo
 		"count of xs whose v is field named by k plus 1 is 0",
 		`every xs whose v is field named by k followed by "a" exists`,
 		"x plus count of xs whose v is field named by k is 2",
-		"count of xs is field named by k",
 	] {
 		_read(line) == {"problems": [`"field named by" isn't supported yet here`]}
 	}
@@ -278,6 +276,16 @@ test_field_named_by_stays_written_wrong_after_that_because_only_the_sides_of_a_w
 	ergo._from_line("xs that is field named by $params.f").problems == [`"field named by" isn't supported yet here`]
 }
 
+test_a_from_line_refused_for_an_elapsed_time_does_not_also_refuse_field_named_by_on_its_right if {
+	every line in [
+		"runs whose hours elapsed from .a to .b is field named by k",
+		"runs whose days elapsed from .a to .b is at most field named by $params.k",
+	] {
+		own := {"run": {"from": line, "identified_by": "id"}}
+		ergo._s_from_reads(own, ergo._p_parts(own)).run.problems == [`an elapsed time isn't supported yet after "every" or "some", or in a from line`]
+	}
+}
+
 test_field_named_by_stays_written_wrong_where_it_is_picked_added_joined_or_timed if {
 	every line in [
 		"count of field named by $params.f plus 1 is 2",
@@ -285,11 +293,66 @@ test_field_named_by_stays_written_wrong_where_it_is_picked_added_joined_or_timed
 		"x is y plus field named by $params.f",
 		`x is field named by $params.f followed by "a"`,
 		"hours elapsed from field named by $params.f to y is 1",
-		"count of xs is field named by k",
-		"every xs is field named by k",
 	] {
 		_read(line) == {"problems": [`"field named by" isn't supported yet here`]}
 	}
+}
+
+test_field_named_by_reads_on_the_right_of_an_every_a_some_a_count_of_or_a_sum_of_on_the_subject if {
+	every line in [
+		"every xs is field named by k",
+		"every nums, if any, is field named by $params.k",
+		"every nums is not field named by $input.k",
+		"some nums is at least field named by k",
+		"some nums is in field named by $params.k",
+		"every names is field named by k ignoring case",
+		"count of xs is field named by k",
+		"count of nums is at most field named by $input.k",
+		"count of distinct nums is field named by k",
+		"sum of nums is field named by kk.k",
+		"every n of xs is field named by $params.k",
+		"count of n of xs is field named by $params.k",
+		"every xs whose v is 1 is field named by k",
+		"count of xs whose v is 1 is field named by k",
+		"x is 2 and every nums is field named by k",
+	] {
+		"assertions" in object.keys(_read(line))
+	}
+}
+
+test_field_named_by_reads_on_the_right_of_the_every_or_some_in_the_whose_of_a_from_line if {
+	every line in [
+		"xs whose every ys is field named by k",
+		"xs whose some ys is in field named by $params.l",
+		"xs whose v is 1 and whose every ys is field named by $input.k",
+	] {
+		not "problems" in object.keys(ergo._from_line(line))
+	}
+}
+
+test_field_named_by_stays_written_wrong_on_the_right_after_a_field_of_a_list_whose_or_a_plus if {
+	every line in [
+		"every n of xs whose v is 1 is field named by k",
+		"count of n of xs whose v is 1 is field named by k",
+		"every nums is field named by k plus 1",
+		"count of nums plus 1 is field named by k",
+	] {
+		_read(line) == {"problems": [`"field named by" isn't supported yet here`]}
+	}
+}
+
+test_field_named_by_reads_on_the_right_after_a_field_with_a_that_in_front_of_the_list_and_no_whose if {
+	every line in [
+		"some m.n that is first of k of xs equals field named by j",
+		"every m that is count of k of xs is field named by j",
+		"count of m that is first of k of xs is field named by j",
+	] {
+		_read(line) == {"problems": [`a "that" in front of the list can't have "of" on its right side: put the list on a for line`]}
+	}
+	_read("every m that is count of k of xs whose v is 1 is field named by j") == {"problems": [
+		`"field named by" isn't supported yet here`,
+		`a "that" in front of the list can't have "of" on its right side: put the list on a for line`,
+	]}
 }
 
 test_field_named_by_is_written_wrong_for_now_wherever_it_is_written if {

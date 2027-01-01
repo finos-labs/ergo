@@ -688,8 +688,9 @@ struct Cands<'a> {
 }
 
 fn field_alias_key(path: &Path) -> Option<&str> {
-    match (&path.start, path.steps.first()) {
-        (Start::Subject, Some(Step::Ref(key))) => match &key.start {
+    let on_the_subject = matches!(path.start, Start::Subject) || path::is_root(&path.start);
+    match (on_the_subject, path.steps.first()) {
+        (true, Some(Step::Ref(key))) => match &key.start {
             Start::Alias(alias) => Some(alias.as_str()),
             _ => None,
         },

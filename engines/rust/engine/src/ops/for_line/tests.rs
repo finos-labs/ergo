@@ -9410,3 +9410,19 @@ fn a_part_key_that_sorts_the_line_is_said_once_before_the_items() {
         );
     }
 }
+
+#[test]
+fn a_field_named_by_an_alias_read_from_the_subject_inside_a_walk_names_its_alias() {
+    use crate::path::{self, Path, Start, Step};
+    let key = Path {
+        start: Start::Alias("x".to_string()),
+        steps: vec![Step::Key("which".to_string())],
+    };
+    for start in [Start::Subject, path::root(false)] {
+        let field = Path {
+            start,
+            steps: vec![Step::Ref(Box::new(key.clone()))],
+        };
+        assert_eq!(super::field_alias_key(&field), Some("x"));
+    }
+}

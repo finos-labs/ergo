@@ -1413,7 +1413,10 @@ _m_root_alone(leaf, cause) := [m |
 	m := _m_root_problem(leaf, shown, subj, cause)
 ][0]
 
-_m_root_problem(leaf, shown, subj, cause) := _rwalk_text(subj, shown) if {
+_m_root_problem(leaf, shown, subj, cause) := _m_isnt(_ref_label(seg.ref), _ref_read(seg.ref), "text") if {
+	cause == "unusable"
+	seg := [s | some s in shown; _ref_key_flaw(s) == "unusable"][0]
+} else := _rwalk_text(subj, shown) if {
 	_list_phrase(leaf)
 	not _text_walked_ref(leaf, shown)
 	_rfailed(subj, shown)

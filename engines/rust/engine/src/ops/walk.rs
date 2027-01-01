@@ -911,7 +911,9 @@ pub(super) fn path_inputs(
     }
     match cut_at(path, hidden, fields_read_items) {
         None => read_path(path, ctx).inputs,
-        Some(0) if matches!(path.start, Start::Subject) => read_path(path, ctx).inputs,
+        Some(0) if matches!(path.start, Start::Subject) || path::is_root(&path.start) => {
+            read_path(path, ctx).inputs
+        }
         Some(at) => {
             let before = Path {
                 start: path.start.clone(),

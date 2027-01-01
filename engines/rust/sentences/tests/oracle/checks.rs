@@ -1356,6 +1356,7 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ),
     ("every ws.ys.v exists", "every ws.ys.v exists", &[], &[]),
     ("every x.ns is 1", "every x.ns is 1", &[], &[]),
+    ("every x.l is lim", "every x.l equals lim", &[], &[]),
     (
         "every x.o named by $params.k is 1",
         "every x.o named by $params.k is 1",
@@ -15815,6 +15816,78 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
     ("q.v is 1", "q.v is 1", &[], &[]),
     ("w.v is 1", "w.v is 1", &[], &[]),
     (".a is 1", ".a is 1", &[], &[]),
+    (
+        "count of n of xs is field named by $params.k",
+        "count of xs.n equals field named by $params.k",
+        &[],
+        &[],
+    ),
+    (
+        "count of nums is at most field named by $params.k",
+        "count of nums is at most field named by $params.k",
+        &[],
+        &[],
+    ),
+    (
+        "count of nums is field named by $input.k",
+        "count of nums equals field named by $input.k",
+        &[],
+        &[],
+    ),
+    (
+        "count of nums is field named by x.which",
+        "count of nums equals field named by x.which",
+        &[],
+        &[],
+    ),
+    (
+        "every n of xs is field named by $params.k",
+        "every xs.n equals field named by $params.k",
+        &[],
+        &[],
+    ),
+    (
+        "every nums is field named by $params.k",
+        "every nums equals field named by $params.k",
+        &[],
+        &[],
+    ),
+    (
+        "every nums is field named by x.which",
+        "every nums equals field named by x.which",
+        &[],
+        &[],
+    ),
+    (
+        "every nums, if any, is field named by $params.k",
+        "every nums, if any, equals field named by $params.k",
+        &[],
+        &[],
+    ),
+    (
+        "some nums is at least field named by k",
+        "some nums is at least field named by k",
+        &[],
+        &[],
+    ),
+    (
+        "every nums that is at least 2 is field named by k",
+        "every nums that is at least 2 equals field named by k",
+        &[],
+        &[],
+    ),
+    (
+        "some nums is in field named by $params.k",
+        "some nums is in field named by $params.k",
+        &[],
+        &[],
+    ),
+    (
+        "sum of nums is field named by kk.k",
+        "sum of nums equals field named by kk.k",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
