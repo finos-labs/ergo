@@ -706,6 +706,11 @@ impl Walk {
         self.path(&elapsed.to);
     }
 
+    fn subject_elapsed(&mut self, elapsed: &Elapsed) {
+        self.subject_path(&elapsed.from);
+        self.subject_path(&elapsed.to);
+    }
+
     fn term(&mut self, term: &Term) {
         match term {
             Term::Path(path) => self.path(path),
@@ -721,6 +726,7 @@ impl Walk {
             Operand::Value(value, _) => self.value(value),
             Operand::Field(terms) => match terms.as_slice() {
                 [Term::Path(path)] if subject => self.subject_path(path),
+                [Term::Elapsed(elapsed)] if subject => self.subject_elapsed(elapsed),
                 _ => terms.iter().for_each(|t| self.term(t)),
             },
             Operand::Joined(pieces) => pieces.iter().for_each(|p| self.operand(p)),
@@ -1049,6 +1055,10 @@ impl Walk {
                 self.derived(derived);
                 self.after_terms(&[], &condition.phrase);
             }
+            Left::Elapsed(elapsed) if item => {
+                self.subject_elapsed(elapsed);
+                self.after_terms(&[], &condition.phrase);
+            }
             Left::Elapsed(elapsed) => {
                 self.elapsed(elapsed);
                 self.after_terms(&[], &condition.phrase);
@@ -1141,6 +1151,7 @@ impl Walk {
                     ([Term::Derived(derived)], Some(_)) => {
                         self.derived_reading(derived, Self::path, true);
                     }
+                    ([Term::Elapsed(elapsed)], None) => self.subject_elapsed(elapsed),
                     _ => {
                         for term in terms {
                             match term {
@@ -1151,10 +1162,11 @@ impl Walk {
                     }
                 }
                 self.after_terms(terms, phrase);
-                self.subject_operand = matches!(
-                    terms.as_slice(),
-                    [Term::Derived(derived)] if field.is_none() || derived.whose.is_empty()
-                );
+                self.subject_operand = match terms.as_slice() {
+                    [Term::Derived(derived)] => field.is_none() || derived.whose.is_empty(),
+                    [Term::Elapsed(_)] => field.is_none(),
+                    _ => false,
+                };
                 self.phrase(phrase, false);
                 self.subject_operand = false;
             }
