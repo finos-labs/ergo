@@ -4277,3 +4277,46 @@ fn a_list_named_by_a_for_alias_that_isnt_text_is_listed_as_unusable() {
         assert_eq!(list.state, crate::path::Outcome::Unusable, "{sentence}");
     }
 }
+
+fn counted_text_on(sentence: &str, subject: Value, params: Value) -> String {
+    let input = json!({"things": [subject]});
+    let ctx = Ctx {
+        label: None,
+        item_by_item: false,
+        subject: Located {
+            value: &input["things"][0],
+            location: Location::input_root().key("things").index(0),
+        },
+        input: &input,
+        params: Some(&params),
+        aliases: BTreeMap::new(),
+    };
+    let check = lowered(sentence);
+    let Term::Counted(counted) = &derived_left(&check).terms[0] else {
+        panic!("{sentence} has no count or sum");
+    };
+    clause::text(&counted_said(counted, &ctx).0)
+}
+
+#[test]
+fn a_list_behind_a_key_from_the_params_or_the_input_that_fails_says_nothing_of_its_own() {
+    let subject = json!({"w": {"a": [1, 2]}});
+    for (sentence, params) in [
+        ("count of w named by $params.l is 2", json!({})),
+        ("count of w named by $params.l is 2", json!({"l": null})),
+        ("sum of w named by $params.l is 2", json!({})),
+        ("count of w named by $input.l is 2", json!({})),
+        ("count of field named by $params.l is 2", json!({})),
+        ("count of field named by $input.l is 2", json!({})),
+    ] {
+        assert_eq!(
+            counted_text_on(sentence, subject.clone(), params.clone()),
+            "",
+            "{sentence} with {params}"
+        );
+    }
+    assert_eq!(
+        counted_text_on("count of w named by $params.l is 2", subject, json!({"l": "b"})),
+        "w.b is missing"
+    );
+}
