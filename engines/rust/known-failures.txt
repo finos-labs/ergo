@@ -416,16 +416,12 @@ messages / two roots after is in that aren't lists, in one relative clause / nam
 messages / two roots after is in that aren't lists, in one relative clause / names both, worst cause first and then by name, on a list with items
 messages / two roots in one relative clause that fail in different ways / names every root that failed, whatever its cause, worst cause first and then by name
 messages / two roots in one relative clause that fail in different ways / names them in front of what the items say when an item fails in a worse way
-named_by_key / a key from $params that is null, after named by (key $params.a.b: first name null) / fails as null in an every, a count, a followed by piece, brackets and a for line
-named_by_key / a key from $params that is null, after named by (key $params.a.b: last name null) / fails as null in an every, a count, a followed by piece, brackets and a for line
 named_by_key / a key from $params that is text, after named by (key $params.a.b: first name is text) / fails as unusable in an every, a count, a followed by piece, brackets and a for line
 named_by_key / a key of more than one name from a field of the subject, on a for line / fails as value for the item that isn't 5, and names it
 named_by_key / a key of more than one name from the subject's name inside a whose / fails as absent, once, when pr has no a
 named_by_key / a key of more than one name from the subject's name inside a whose / fails as unusable, once, when pr.a.b isn't text
 named_by_key / a key of more than one name from the subject's name inside a whose / fails as value, with the count, when two tests equal the entry
 named_by_key / a key of more than one name from the subject's name inside a whose / reads pr.a.b once, as the key, and counts the tests whose v equals the entry it names
-named_by_key / a key the params don't have, after named by (key $params.a.b: first name missing) / fails as absent in an every, a count, a followed by piece, brackets and a for line
-named_by_key / a key the params don't have, after named by (key $params.a.b: last name missing) / fails as absent in an every, a count, a followed by piece, brackets and a for line
 named_by_key / the subject's name and one key in the path of a count of on the left of a whose read the subject's field, in a check, a for item and after and whose / passes every check when the thing's k names the m of one w
 named_by_key_b / $refs list the path before named by, with its whole value (key k.z: one more name, z, after k) / lists the path before named by with its whole value, where it was read, and the rows don't change
 named_by_key_b / a count whose whose reads a root outside the item through a key the item holds says each item's own problems after the root, and stops after three problems (key key.z: one more name, z, after key) / the root is 3 and four items each have a problem, so the last one is counted (key holds an object with no z)
@@ -461,11 +457,7 @@ sentences / a for alias on the right of a whose, with items that have a field of
 sentences / a for alias that holds anything but a string, after named by / fails as null when it holds null and as unusable otherwise, in an assertion, in a second item and in a one-line every or some, a number never read as a position, and the failed item shows what it held
 sentences / a for line item that reads a null before a named by field / fails as null whatever the field holds, and failed_items names the null, as the item does without the field, whether it reads the first alias or not
 sentences / a for line whose check reads a path with named by a field of the subject / lists the whole path and the field among the row's inputs, sorted by name, and after the path in each failed assertion
-sentences / a key from $input that isn't a string, after named by / a missing key fails as absent
-sentences / a key from $input that isn't a string, after named by / a null key fails as null
-sentences / a key from $params that is null, after named by / fails as null in an every, a count, a followed by piece, brackets and a for line
 sentences / a key from the subject that can't be read, in a relative clause / names the key when it can't be read, alone when the param is missing the same way, the param too when the key is null, and the list as well when it isn't a list
-sentences / a key the params don't have, after named by / fails as absent in an every, a count, a followed by piece, brackets and a for line
 sentences / a list of the params on the right of every with many items that can't be read / joins the first three with ; and says how many more
 sentences / a list of the params on the right of every, with an item that has no value / says once which item of the params has no value, with no item of the subject
 sentences / a list of the params on the right of every, with an item that isn't an object / says once which item of the params isn't an object, with no item of the subject
@@ -601,7 +593,6 @@ walks / a whose key from $params that isn't text, read by a later condition than
 walks / a whose key from $params that isn't text, said once before the items, doesn't count as one of the three items the message shows / five items without m show three and count two more
 walks / a whose key from $params that isn't text, said once before the items, doesn't count as one of the three items the message shows / four items without m show three and count one more
 walks / a whose key from $params that isn't text, said once before the items, doesn't count as one of the three items the message shows / three items without m show all three
-walks / an empty list before a named by key from $params that is missing / fails a walk and a plain check, but not a count or a list with if any
 walks / an every, a some or a for item that reads a named by key from $input reads the key before any item, on an empty list too / the key is a list
 walks / an every, a some or a for item that reads a named by key from $input reads the key before any item, on an empty list too / the key is a number
 walks / an every, a some or a for item that reads a named by key from $input reads the key before any item, on an empty list too / the key is an object

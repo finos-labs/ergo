@@ -4316,7 +4316,11 @@ fn a_list_behind_a_key_from_the_params_or_the_input_that_fails_says_nothing_of_i
         );
     }
     assert_eq!(
-        counted_text_on("count of w named by $params.l is 2", subject, json!({"l": "b"})),
+        counted_text_on(
+            "count of w named by $params.l is 2",
+            subject,
+            json!({"l": "b"})
+        ),
         "w.b is missing"
     );
 }
