@@ -17379,6 +17379,34 @@ pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
         "n is field",
         &["\"field\" is a word of the grammar: write \".field\""],
     ),
+    (
+        "i.x is \"a\" followed by i named by $params",
+        &["doesn't parse"],
+    ),
+    (
+        "u is alphabetically before \"x\" followed by first of w named by $params ignoring case",
+        &["doesn't parse"],
+    ),
+    (
+        "u is not \"x\" followed by field named by $input",
+        &["doesn't parse"],
+    ),
+    (
+        "v ends with \"x\" followed by t[$params]",
+        &["doesn't parse"],
+    ),
+    (
+        "v exists and v is \"x\" followed by .field named by $params",
+        &["doesn't parse"],
+    ),
+    (
+        "v is \"x\" followed by it named by $params followed by t",
+        &["doesn't parse"],
+    ),
+    (
+        "v is \"x\" followed by w named by $params",
+        &["doesn't parse"],
+    ),
 ];
 
 pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
@@ -23314,6 +23342,10 @@ pub const FOR_ERRORS: &[(&str, &[&str])] = &[
             "an item starts with \"every\", \"some\" or a position, like \"last of\"",
             "unknown name $s",
         ],
+    ),
+    (
+        "every l whose x is \"a\" followed by t[$params] as i",
+        &["doesn't parse"],
     ),
 ];
 
