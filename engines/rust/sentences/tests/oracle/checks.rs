@@ -16176,6 +16176,108 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "count of b of field named by $params.x whose n is 1 is 1",
+        "count of b of field named by $params.x whose n is 1 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of b of field named by build.which whose n is 1 is 1",
+        "count of b of field named by build.which whose n is 1 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of b of field named by which whose n is 1 is 1",
+        "count of b of field named by which whose n is 1 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of b of field named by x whose n is 1 is 1",
+        "count of b of field named by x whose n is 1 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of b of w named by $params.x whose n is 1 is 1",
+        "count of b of w named by $params.x whose n is 1 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of distinct b of field named by $params.x whose n is 1 is 1",
+        "count of distinct b of field named by $params.x whose n is 1 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose count of field named by $input.l is 2 is 1",
+        "count of xs whose count of field named by $input.l is 2 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose count of field named by $params.l is 2 is 1",
+        "count of xs whose count of field named by $params.l is 2 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose count of field named by pc.l is 2 is 1",
+        "count of xs whose count of field named by pc.l is 2 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose count of field named by which is 2 is 1",
+        "count of xs whose count of field named by which is 2 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "count of xs whose count of field named by x is 2 is 1",
+        "count of xs whose count of field named by x is 2 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "every b of field named by $params.x whose n is 1 is 3",
+        "every b of field named by $params.x whose n is 1 is 3",
+        &[],
+        &[],
+    ),
+    (
+        "every xs whose sum of field named by $params.l is 3, if any, exists",
+        "every xs whose sum of field named by $params.l is 3, if any, exists",
+        &[],
+        &[],
+    ),
+    (
+        "some b of field named by $params.x whose n is 1 is 3",
+        "some b of field named by $params.x whose n is 1 is 3",
+        &[],
+        &[],
+    ),
+    (
+        "sum of b of field named by $params.x whose n is 1 is 1",
+        "sum of b of field named by $params.x whose n is 1 is 1",
+        &[],
+        &[],
+    ),
+    (
+        "sum of b of field named by $params.x whose n is 1 is 3",
+        "sum of b of field named by $params.x whose n is 1 is 3",
+        &[],
+        &[],
+    ),
+    (
+        "sum of b of w named by $params.x whose n is 1 is 1",
+        "sum of b of w named by $params.x whose n is 1 is 1",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -22851,6 +22953,12 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
     (
         "every xs whose v is \"a\" followed by field named by $params.s as x",
         "every xs whose v is \"a\" followed by field named by $params.s as x",
+        &[],
+        &[],
+    ),
+    (
+        "every xs whose count of field named by $params.l is 2 as x",
+        "every xs whose count of field named by $params.l is 2 as x",
         &[],
         &[],
     ),

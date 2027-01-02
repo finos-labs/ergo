@@ -2622,6 +2622,22 @@ pub const FROM_OK: &[(&str, &str)] = &[
         "things whose every nums is field named by $params.k",
         "things whose every nums equals field named by $params.k",
     ),
+    (
+        "things whose count of field named by $params.l is 2",
+        "things whose count of field named by $params.l is 2",
+    ),
+    (
+        "things whose count of field named by which is 2",
+        "things whose count of field named by which is 2",
+    ),
+    (
+        "things whose every field named by $params.l is 1",
+        "things whose every field named by $params.l is 1",
+    ),
+    (
+        "things whose some field named by $params.l is 1",
+        "things whose some field named by $params.l is 1",
+    ),
 ];
 
 pub const FROM_ERRORS: &[(&str, &[&str])] = &[
