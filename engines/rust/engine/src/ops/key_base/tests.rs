@@ -606,7 +606,7 @@ fn a_said_that_names_neither_a_key_nor_a_base_stays_where_it_was() {
 }
 
 #[test]
-fn a_count_says_a_key_and_its_base_after_the_clause_it_counts() {
+fn a_count_says_a_key_and_its_base_and_not_the_list_behind_the_key() {
     assert_eq!(
         rewritten(
             "count of o.v named by $params.k is 1",
@@ -614,9 +614,7 @@ fn a_count_says_a_key_and_its_base_after_the_clause_it_counts() {
             &json!({})
         )
         .as_deref(),
-        Some(
-            "o is \"s\", which isn't an object; $params.k is missing; o.v named by $params.k is missing"
-        )
+        Some("o is \"s\", which isn't an object; $params.k is missing")
     );
     assert_eq!(
         rewritten(
@@ -630,7 +628,7 @@ fn a_count_says_a_key_and_its_base_after_the_clause_it_counts() {
 }
 
 #[test]
-fn a_count_joins_the_counted_clauses_in_the_order_they_are_written_and_keeps_the_roots_apart() {
+fn a_count_says_a_missing_key_and_the_base_behind_it_before_the_other_lists_it_counts() {
     assert_eq!(
         rewritten(
             "count of o.v named by $params.k plus count of xs is 1",
@@ -639,7 +637,7 @@ fn a_count_joins_the_counted_clauses_in_the_order_they_are_written_and_keeps_the
         )
         .as_deref(),
         Some(
-            "o.v named by $params.k is missing, and xs is 3, which isn't a list or an object; o is \"s\", which isn't an object; $params.k is missing"
+            "o is \"s\", which isn't an object; $params.k is missing; xs is 3, which isn't a list or an object"
         )
     );
     assert_eq!(
@@ -650,7 +648,7 @@ fn a_count_joins_the_counted_clauses_in_the_order_they_are_written_and_keeps_the
         )
         .as_deref(),
         Some(
-            "xs is 3, which isn't a list or an object, and o.v named by $params.k is missing; o is \"s\", which isn't an object; $params.k is missing"
+            "o is \"s\", which isn't an object; $params.k is missing; xs is 3, which isn't a list or an object"
         )
     );
 }
@@ -664,9 +662,7 @@ fn a_count_that_reads_one_missing_key_twice_says_it_once() {
             &json!({})
         )
         .as_deref(),
-        Some(
-            "o is \"s\", which isn't an object; $params.k is missing; o.v named by $params.k is missing; o.w named by $params.k is missing"
-        )
+        Some("o is \"s\", which isn't an object; $params.k is missing")
     );
 }
 

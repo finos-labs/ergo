@@ -1811,13 +1811,29 @@ fn a_row_lists_the_elapsed_time_of_a_sentence_that_reads_no_alias() {
 }
 
 #[test]
-fn a_row_leaves_out_the_other_terms_of_a_plus_that_reads_an_alias() {
+fn a_row_lists_the_other_terms_of_a_plus_that_reads_an_alias() {
     let found = row(
         "every items as x",
         json!("x.v plus n is 5"),
         json!({"items": [{"v": 1}], "n": 4}),
     );
-    assert_eq!(names(&found), ["items[]"]);
+    assert_eq!(names(&found), ["items[]", "n"]);
+    let later = row(
+        "every items as x",
+        json!("n plus count of xs whose w named by x.k is 1 is 2"),
+        json!({"items": [{"k": "a"}], "n": 1, "xs": [{"w": {"a": 1}}]}),
+    );
+    assert_eq!(names(&later), ["items[]", "n", "xs[]"]);
+}
+
+#[test]
+fn a_row_lists_the_field_in_front_of_a_key_an_alias_holds_in_a_term_of_a_plus() {
+    let found = row(
+        "every items as x",
+        json!("w named by x.k plus 1 is 2"),
+        json!({"items": [{"k": "a"}], "w": {"a": 1}}),
+    );
+    assert_eq!(names(&found), ["items[]", "w"]);
 }
 
 #[test]

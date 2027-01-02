@@ -411,8 +411,10 @@ impl Tally {
             match side {
                 Side::Derived(derived) if reads_derived(derived, hidden) => {
                     for term in &derived.terms {
-                        if let Term::Counted(counted) = term {
-                            paths.push(counted.listed_path(hidden));
+                        match term {
+                            Term::Counted(counted) => paths.push(counted.listed_path(hidden)),
+                            Term::Path(path) => paths.push(path),
+                            Term::Number(_) | Term::Elapsed(_) => {}
                         }
                     }
                 }
@@ -2245,6 +2247,16 @@ fn item_record<'c>(
     Some(entry)
 }
 
+fn root_key_fails(path: &Path, ctx: &Ctx) -> bool {
+    path.steps.iter().any(|step| match step {
+        path::Step::Ref(key) | path::Step::Field(key) => {
+            matches!(key.start, path::Start::Params | path::Start::Input)
+                && super::key_base::key_flaw(key, ctx).is_some()
+        }
+        _ => false,
+    })
+}
+
 /// What a `count of` or `sum of` says about its list, and the list or items
 /// it says it about, in the form a walk's failed items take.
 pub fn counted_said(counted: &Counted, ctx: &Ctx) -> (Vec<Clause>, Vec<Value>) {
@@ -2260,6 +2272,24 @@ pub fn counted_said(counted: &Counted, ctx: &Ctx) -> (Vec<Clause>, Vec<Value>) {
         let roots = super::message::root_clauses(&every_whose, &outer);
         if let Some(outcome) = walked.unreadable {
             match outcome.cause() {
+                Some(Cause::Absent | Cause::Null) if root_key_fails(&read_path, &outer) => {
+                    if let Some((text, cause, input)) =
+                        super::key_base::of_path(&read_path, true, &outer).and_then(|key| key.base)
+                    {
+                        rich.push(rich_item(
+                            &input.name,
+                            input.name.clone(),
+                            cause,
+                            input.value,
+                            input.locations.into_iter().next(),
+                            None,
+                            &text,
+                        ));
+                        out.push(Clause::list(&input.name, cause, text));
+                    }
+                    out.splice(0..0, roots);
+                    return (out, rich);
+                }
                 Some(Cause::Absent) => {
                     let text = format!("{} is missing", walked.name);
                     out.push(Clause::list(&walked.name, Cause::Absent, text));

@@ -54355,6 +54355,14 @@
           "inputs": [
             {
               "locations": [
+                "/things/0/fa"
+              ],
+              "name": "fa",
+              "outcome": "usable",
+              "value": 1e-70000
+            },
+            {
+              "locations": [
                 "/things/0/items/0",
                 "/things/0/items/1"
               ],
@@ -54379,6 +54387,7 @@
               ]
             }
           ],
+          "message": "item 1 of items: zz.x plus fa needs more than 15 digits; item 2 of items: zz.x plus fa needs more than 15 digits",
           "passed": false,
           "requirement": "r",
           "subject": {
@@ -54652,6 +54661,14 @@
             }
           ],
           "inputs": [
+            {
+              "locations": [
+                "/things/0/fa"
+              ],
+              "name": "fa",
+              "outcome": "usable",
+              "value": 100000000000000000000
+            },
             {
               "locations": [
                 "/things/0/items/0",
@@ -54954,6 +54971,14 @@
           "inputs": [
             {
               "locations": [
+                "/things/0/fa"
+              ],
+              "name": "fa",
+              "outcome": "usable",
+              "value": -0.000001
+            },
+            {
+              "locations": [
                 "/things/0/items/0",
                 "/things/0/items/1"
               ],
@@ -54978,6 +55003,7 @@
               ]
             }
           ],
+          "message": "item 1 of items: zz.x plus fa is -0.000002; item 2 of items: zz.x plus fa needs more than 15 digits",
           "passed": false,
           "requirement": "r",
           "subject": {
@@ -57080,6 +57106,14 @@
           "inputs": [
             {
               "locations": [
+                "/things/0/fa"
+              ],
+              "name": "fa",
+              "outcome": "usable",
+              "value": 1e-70000
+            },
+            {
+              "locations": [
                 "/things/0/items/0",
                 "/things/0/items/1"
               ],
@@ -57104,6 +57138,7 @@
               ]
             }
           ],
+          "message": "item 1 of items: sum of zz.vals plus fa needs more than 15 digits; item 2 of items: sum of zz.vals plus fa needs more than 15 digits",
           "passed": false,
           "requirement": "r",
           "subject": {
@@ -57401,6 +57436,14 @@
           "inputs": [
             {
               "locations": [
+                "/things/0/fa"
+              ],
+              "name": "fa",
+              "outcome": "usable",
+              "value": 100000000000000000000
+            },
+            {
+              "locations": [
                 "/things/0/items/0",
                 "/things/0/items/1"
               ],
@@ -57425,6 +57468,7 @@
               ]
             }
           ],
+          "message": "item 1 of items: sum of zz.vals plus fa needs more than 15 digits; item 2 of items: sum of zz.vals plus fa needs more than 15 digits",
           "passed": false,
           "requirement": "r",
           "subject": {
@@ -57722,6 +57766,14 @@
           "inputs": [
             {
               "locations": [
+                "/things/0/fa"
+              ],
+              "name": "fa",
+              "outcome": "usable",
+              "value": -0.000001
+            },
+            {
+              "locations": [
                 "/things/0/items/0",
                 "/things/0/items/1"
               ],
@@ -57746,6 +57798,7 @@
               ]
             }
           ],
+          "message": "item 1 of items: sum of zz.vals plus fa needs more than 15 digits; item 2 of items: sum of zz.vals plus fa is -0.000002",
           "passed": false,
           "requirement": "r",
           "subject": {

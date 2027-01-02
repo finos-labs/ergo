@@ -15978,6 +15978,96 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "field named by $params.f plus 1 is 2",
+        "field named by $params.f plus 1 is 2",
+        &[],
+        &[],
+    ),
+    (
+        "count of field named by $params.l plus 1 is 3",
+        "count of field named by $params.l plus 1 is 3",
+        &[],
+        &[],
+    ),
+    (
+        "v is count of field named by $params.l",
+        "v equals count of field named by $params.l",
+        &[],
+        &[],
+    ),
+    (
+        "field named by $params.k plus v is 3",
+        "field named by $params.k plus v is 3",
+        &[],
+        &[],
+    ),
+    (
+        "field named by x.which plus 1 is 2",
+        "field named by x.which plus 1 is 2",
+        &[],
+        &[],
+    ),
+    (
+        "v plus count of xs whose field named by $params.k is 1 is 2",
+        "v plus count of xs whose field named by $params.k is 1 is 2",
+        &[],
+        &[],
+    ),
+    (
+        "v plus count of xs whose field named by x.which is 1 is 2",
+        "v plus count of xs whose field named by x.which is 1 is 2",
+        &[],
+        &[],
+    ),
+    (
+        "v plus field named by $input.k is 3",
+        "v plus field named by $input.k is 3",
+        &[],
+        &[],
+    ),
+    (
+        "v plus sum of field named by $params.l is 3",
+        "v plus sum of field named by $params.l is 3",
+        &[],
+        &[],
+    ),
+    (
+        "w named by x.which plus 1 is 2",
+        "w named by x.which plus 1 is 2",
+        &[],
+        &[],
+    ),
+    (
+        "v plus 1 is field named by $params.k plus 1",
+        "v plus 1 equals field named by $params.k plus 1",
+        &[],
+        &[],
+    ),
+    (
+        "v plus 1 is field named by cfg.k plus 1",
+        "v plus 1 equals field named by cfg.k plus 1",
+        &[],
+        &[],
+    ),
+    (
+        "v plus 1 is field named by fam.k plus 1",
+        "v plus 1 equals field named by fam.k plus 1",
+        &[],
+        &[],
+    ),
+    (
+        "v plus 1 is field named by which plus 1",
+        "v plus 1 equals field named by which plus 1",
+        &[],
+        &[],
+    ),
+    (
+        "v plus count of xs whose n is field named by $params.k is 2",
+        "v plus count of xs whose n equals field named by $params.k is 2",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -18879,7 +18969,7 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         &["\"field named by\" isn't supported yet here"],
     ),
     (
-        "field named by $params.f plus 1 is 2",
+        "days elapsed from field named by $params.f to t plus 1 is 2",
         &["\"field named by\" isn't supported yet here"],
     ),
     (

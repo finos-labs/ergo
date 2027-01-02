@@ -531,6 +531,7 @@ struct Walk {
     counted: bool,
     from_line: bool,
     subject_operand: bool,
+    subject_terms: bool,
 }
 
 impl Walk {
@@ -720,13 +721,23 @@ impl Walk {
         }
     }
 
+    fn subject_term(&mut self, term: &Term) {
+        match term {
+            Term::Path(path) => self.subject_path(path),
+            Term::Derived(derived) => self.derived_reading(derived, Self::subject_path, true),
+            other => self.term(other),
+        }
+    }
+
     fn operand(&mut self, operand: &Operand) {
         let subject = std::mem::take(&mut self.subject_operand);
+        let terms_on_the_subject = std::mem::take(&mut self.subject_terms) && subject;
         match operand {
             Operand::Value(value, _) => self.value(value),
             Operand::Field(terms) => match terms.as_slice() {
                 [Term::Path(path)] if subject => self.subject_path(path),
                 [Term::Elapsed(elapsed)] if subject => self.subject_elapsed(elapsed),
+                _ if terms_on_the_subject => terms.iter().for_each(|t| self.subject_term(t)),
                 _ => terms.iter().for_each(|t| self.term(t)),
             },
             Operand::Joined(pieces) => pieces.iter().for_each(|p| self.operand(p)),
@@ -1112,9 +1123,7 @@ impl Walk {
         match assertion {
             Assertion::Plain { path, phrase } => {
                 self.subject_path(path);
-                self.subject_operand = true;
-                self.phrase(phrase, false);
-                self.subject_operand = false;
+                self.subject_phrase(phrase, true, false);
             }
             Assertion::Quantified {
                 quantifier,
@@ -1134,9 +1143,7 @@ impl Walk {
                 for condition in whose {
                     self.condition_reading(condition, true);
                 }
-                self.subject_operand = field.is_none() || whose.is_empty();
-                self.phrase(phrase, true);
-                self.subject_operand = false;
+                self.subject_phrase(phrase, field.is_none() || whose.is_empty(), true);
             }
             Assertion::Derived {
                 terms,
@@ -1152,25 +1159,26 @@ impl Walk {
                         self.derived_reading(derived, Self::path, true);
                     }
                     ([Term::Elapsed(elapsed)], None) => self.subject_elapsed(elapsed),
-                    _ => {
-                        for term in terms {
-                            match term {
-                                Term::Derived(derived) => self.derived(derived),
-                                other => self.term(other),
-                            }
-                        }
-                    }
+                    (_, None) => terms.iter().for_each(|term| self.subject_term(term)),
+                    _ => terms.iter().for_each(|term| self.term(term)),
                 }
                 self.after_terms(terms, phrase);
-                self.subject_operand = match terms.as_slice() {
+                let subject = match terms.as_slice() {
                     [Term::Derived(derived)] => field.is_none() || derived.whose.is_empty(),
-                    [Term::Elapsed(_)] => field.is_none(),
+                    [Term::Elapsed(_)] | [_, _, ..] => field.is_none(),
                     _ => false,
                 };
-                self.phrase(phrase, false);
-                self.subject_operand = false;
+                self.subject_phrase(phrase, subject, false);
             }
         }
+    }
+
+    fn subject_phrase(&mut self, phrase: &Phrase, subject: bool, quantified: bool) {
+        self.subject_operand = subject;
+        self.subject_terms = subject;
+        self.phrase(phrase, quantified);
+        self.subject_operand = false;
+        self.subject_terms = false;
     }
 
     fn item(&mut self, item: &ForItem, aliases: &[&str]) {

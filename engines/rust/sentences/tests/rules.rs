@@ -1869,7 +1869,6 @@ fn field_named_by_reads_on_the_left_of_the_whose_of_a_count_of_or_a_sum_of_the_s
 #[test]
 fn field_named_by_stays_written_wrong_beside_the_whose_of_a_count_of_or_a_sum_of() {
     for line in [
-        "x plus count of xs whose field named by k is 1 is 2",
         "sum of n of field named by $params.l whose v is 1 is 0",
         "count of xs whose count of field named by k is 1 is 0",
     ] {
@@ -1967,7 +1966,7 @@ fn field_named_by_stays_written_wrong_on_the_right_of_a_whose_when_added_or_join
     for line in [
         "count of xs whose v is field named by k plus 1 is 0",
         "every xs whose v is field named by k followed by \"a\" exists",
-        "x plus count of xs whose v is field named by k is 2",
+        "x plus count of xs whose v is field named by k plus 1 is 2",
     ] {
         assert_eq!(problems(line), one(FIELD_NAMED_BY_NOT_YET), "{line}");
     }
@@ -2004,18 +2003,41 @@ fn field_named_by_stays_written_wrong_after_that_because_only_the_sides_of_a_who
 }
 
 #[test]
-fn field_named_by_stays_written_wrong_where_it_is_picked_added_joined_or_timed() {
+fn field_named_by_stays_written_wrong_where_it_is_joined_or_timed_beside_a_plus() {
     for line in [
-        "count of field named by $params.f plus 1 is 2",
-        "field named by $params.f plus 1 is 2",
-        "x is y plus field named by $params.f",
         "x is field named by $params.f followed by \"a\"",
         "hours elapsed from field named by $params.f to y plus 1 is 1",
         "x is 1 plus days elapsed from y to field named by $params.f",
-        "1 plus count of xs whose days elapsed from field named by k to y is 1 is 2",
+        "1 plus days elapsed from field named by k to y is 2",
     ] {
         assert_eq!(problems(line), one(FIELD_NAMED_BY_NOT_YET), "{line}");
     }
+}
+
+#[test]
+fn field_named_by_stays_written_wrong_on_the_right_of_a_number_that_starts_a_sentence() {
+    for line in [
+        "3 is field named by which",
+        "3 is at least field named by which",
+        "3 is count of field named by which",
+    ] {
+        assert_eq!(
+            check_failure(line),
+            vec![
+                FIELD_NAMED_BY_NOT_YET.to_string(),
+                "a number can't start a sentence".to_string()
+            ],
+            "{line}"
+        );
+    }
+    assert_eq!(
+        check_failure("3 is in field named by which"),
+        vec![
+            FIELD_NAMED_BY_NOT_YET.to_string(),
+            "\"is one of\" can't follow a \"count of\", a \"sum of\" or a \"plus\"".to_string(),
+            "a number can't start a sentence".to_string()
+        ]
+    );
 }
 
 #[test]
@@ -2090,12 +2112,71 @@ fn field_named_by_reads_on_the_right_of_the_every_or_some_in_the_whose_of_a_from
 }
 
 #[test]
-fn field_named_by_stays_written_wrong_on_the_right_after_a_field_of_a_list_whose_or_a_plus() {
+fn field_named_by_stays_written_wrong_on_the_right_after_a_field_of_a_list_whose() {
     for line in [
         "every n of xs whose v is 1 is field named by k",
         "count of n of xs whose v is 1 is field named by k",
+        "every n of xs whose v is 1 is field named by k plus 1",
+        "count of n of xs whose v is 1 is count of field named by k",
+    ] {
+        assert_eq!(problems(line), one(FIELD_NAMED_BY_NOT_YET), "{line}");
+    }
+}
+
+#[test]
+fn field_named_by_reads_as_a_term_of_a_plus_on_either_side_of_an_assertion() {
+    for line in [
+        "field named by $params.f plus 1 is 2",
+        "v plus field named by $input.f is 2",
+        "field named by k plus v is 3",
+        "v plus 1 is field named by k plus 1",
+        "v plus 1 is at least field named by cfg.k plus 1",
+        "x is y plus field named by $params.f",
+        "count of field named by $params.l plus 1 is 3",
+        "v plus sum of field named by $params.l is 3",
+        "v is count of field named by $params.l plus 1",
+        "v is count of field named by $params.l",
+        "v plus 1 is field named by $params.k",
+        "v plus 1 is days elapsed from field named by $params.k to t",
+        "days elapsed from started to t is field named by $params.k plus 1",
         "every nums is field named by k plus 1",
+        "some nums is count of field named by $params.l",
         "count of nums plus 1 is field named by k",
+        "x is 2 and v plus field named by k is 3",
+    ] {
+        assert_eq!(problems(line), none(), "{line}");
+    }
+    assert_eq!(
+        problems_with("field named by x.which plus 1 is 2", &["x"]),
+        none()
+    );
+}
+
+#[test]
+fn field_named_by_reads_in_the_whose_of_a_count_of_or_a_sum_of_that_is_a_later_term_of_a_plus() {
+    for line in [
+        "v plus count of xs whose field named by $params.k is 1 is 2",
+        "v plus count of xs whose n is field named by $params.k is 2",
+        "v plus count of xs whose v is 1 and whose field named by pr.k is 1 is 2",
+        "1 plus count of xs whose days elapsed from field named by k to y is 1 is 2",
+    ] {
+        assert_eq!(problems(line), none(), "{line}");
+    }
+    assert_eq!(
+        problems_with(
+            "v plus count of xs whose field named by x.which is 1 is 2",
+            &["x"]
+        ),
+        none()
+    );
+}
+
+#[test]
+fn field_named_by_stays_written_wrong_in_a_plus_or_a_list_inside_a_whose() {
+    for line in [
+        "count of xs whose v is field named by k plus 1 is 0",
+        "v plus count of xs whose count of field named by k is 1 is 2",
+        "v plus count of xs that is field named by k is 2",
     ] {
         assert_eq!(problems(line), one(FIELD_NAMED_BY_NOT_YET), "{line}");
     }
