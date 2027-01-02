@@ -279,6 +279,13 @@ test_field_named_by_reads_as_a_piece_of_followed_by_wherever_a_lone_path_on_that
 	_read(`count of xs that is "a" followed by field named by k is 0`) == {"problems": [`"field named by" isn't supported yet here`]}
 }
 
+test_field_named_by_stays_written_wrong_in_a_piece_of_followed_by_that_adds_terms if {
+	_read(`sx is field named by k plus 1 followed by "a"`) == {"problems": [
+		`"field named by" isn't supported yet here`,
+		`"followed by" can't take a "count of", a "sum of" or a "plus"`,
+	]}
+}
+
 test_field_named_by_stays_written_wrong_after_that_because_only_the_sides_of_a_whose_read_it if {
 	every line in [
 		"count of xs that is field named by k is 0",
