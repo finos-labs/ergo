@@ -38879,5 +38879,1227 @@
         ]
       }
     ]
+  },
+  {
+    "description": "field named by a param is a piece of followed by and reads the subject's field the param holds, never a field called field",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "sx is \"a\" followed by field named by $params.s"}}}},
+    "params": {"s": "t"},
+    "cases": [
+      {
+        "description": "passes when the text and the named field join to the value",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "compare.join.inputs"],
+        "input": {"things": [{"id": "t", "sx": "ab", "t": "b", "field": {"s": "decoy"}}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "ab"},
+              {"locations": ["/things/0/t"], "name": "field named by $params.s", "value": "b"}
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      },
+      {
+        "description": "fails as value and prints the joined text under the words",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "message.value", "message.followed_by"],
+        "input": {"things": [{"id": "t", "sx": "ab", "t": "c"}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {"locations": ["/things/0/sx"], "name": "sx", "value": "ab", "outcome": "usable"},
+                  {"locations": ["/things/0/t"], "name": "field named by $params.s", "value": "c", "outcome": "usable"}
+                ],
+                "kind": "assertion",
+                "locations": ["$policy:/requirements/r/checks/c"],
+                "message": "sx is \"ab\", and \"a\" followed by field named by $params.s is \"ac\"",
+                "name": "sx is \"a\" followed by field named by $params.s"
+              }
+            ],
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "ab", "outcome": "usable"},
+              {"locations": ["/things/0/t"], "name": "field named by $params.s", "value": "c", "outcome": "usable"}
+            ],
+            "message": "sx is \"ab\", and \"a\" followed by field named by $params.s is \"ac\"",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the named field is missing",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "message.cause", "path.absent"],
+        "input": {"things": [{"id": "t", "sx": "ab"}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {"locations": ["/things/0/sx"], "name": "sx", "value": "ab", "outcome": "usable"},
+                  {"locations": ["/things/0"], "name": "field named by $params.s", "value": null, "outcome": "absent"}
+                ],
+                "kind": "assertion",
+                "locations": ["$policy:/requirements/r/checks/c"],
+                "message": "field named by $params.s is missing",
+                "name": "sx is \"a\" followed by field named by $params.s"
+              }
+            ],
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "ab", "outcome": "usable"},
+              {"locations": ["/things/0"], "name": "field named by $params.s", "value": null, "outcome": "absent"}
+            ],
+            "message": "field named by $params.s is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      },
+      {
+        "description": "fails as null when the named field is null",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "message.cause", "path.null"],
+        "input": {"things": [{"id": "t", "sx": "ab", "t": null}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {"locations": ["/things/0/sx"], "name": "sx", "value": "ab", "outcome": "usable"},
+                  {"locations": ["/things/0/t"], "name": "field named by $params.s", "value": null, "outcome": "null"}
+                ],
+                "kind": "assertion",
+                "locations": ["$policy:/requirements/r/checks/c"],
+                "message": "field named by $params.s is null",
+                "name": "sx is \"a\" followed by field named by $params.s"
+              }
+            ],
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "ab", "outcome": "usable"},
+              {"locations": ["/things/0/t"], "name": "field named by $params.s", "value": null, "outcome": "null"}
+            ],
+            "message": "field named by $params.s is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable when the named field isn't text",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "compare.join.message"],
+        "input": {"things": [{"id": "t", "sx": "ab", "t": 3}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {"locations": ["/things/0/sx"], "name": "sx", "value": "ab", "outcome": "usable"},
+                  {"locations": ["/things/0/t"], "name": "field named by $params.s", "value": 3, "outcome": "unusable"}
+                ],
+                "kind": "assertion",
+                "locations": ["$policy:/requirements/r/checks/c"],
+                "message": "field named by $params.s is 3, which isn't text",
+                "name": "sx is \"a\" followed by field named by $params.s"
+              }
+            ],
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "ab", "outcome": "usable"},
+              {"locations": ["/things/0/t"], "name": "field named by $params.s", "value": 3, "outcome": "unusable"}
+            ],
+            "message": "field named by $params.s is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a param that is missing, as a piece of followed by, fails as absent and names the param",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "sx is \"a\" followed by field named by $params.s"}}}},
+    "params": {},
+    "cases": [
+      {
+        "description": "says the param and not the field",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "path.ref_step", "value.refs", "row.parts.outcome"],
+        "input": {"things": [{"id": "t", "sx": "ab", "t": "b"}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {"locations": ["/things/0/sx"], "name": "sx", "value": "ab", "outcome": "usable"},
+                  {"locations": ["/things/0"], "name": "field named by $params.s", "value": null, "outcome": "absent"},
+                  {"locations": ["$params:"], "name": "$params.s", "value": null, "outcome": "absent"}
+                ],
+                "kind": "assertion",
+                "locations": ["$policy:/requirements/r/checks/c"],
+                "message": "$params.s is missing",
+                "name": "sx is \"a\" followed by field named by $params.s"
+              }
+            ],
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "ab", "outcome": "usable"},
+              {"locations": ["/things/0"], "name": "field named by $params.s", "value": null, "outcome": "absent"}
+            ],
+            "message": "$params.s is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a param that is null, as a piece of followed by, fails as null and names the param",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "sx is \"a\" followed by field named by $params.s"}}}},
+    "params": {"s": null},
+    "cases": [
+      {
+        "description": "says the param and not the field",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "path.ref_step", "value.refs", "row.parts.outcome"],
+        "input": {"things": [{"id": "t", "sx": "ab", "t": "b"}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {"locations": ["/things/0/sx"], "name": "sx", "value": "ab", "outcome": "usable"},
+                  {"locations": ["/things/0"], "name": "field named by $params.s", "value": null, "outcome": "null"},
+                  {"locations": ["$params:/s"], "name": "$params.s", "value": null, "outcome": "null"}
+                ],
+                "kind": "assertion",
+                "locations": ["$policy:/requirements/r/checks/c"],
+                "message": "$params.s is null",
+                "name": "sx is \"a\" followed by field named by $params.s"
+              }
+            ],
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "ab", "outcome": "usable"},
+              {"locations": ["/things/0"], "name": "field named by $params.s", "value": null, "outcome": "null"}
+            ],
+            "message": "$params.s is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a param that isn't text, as a piece of followed by, fails as unusable and names the param",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "sx is \"a\" followed by field named by $params.s"}}}},
+    "params": {"s": 3},
+    "cases": [
+      {
+        "description": "says the param and not the field",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "path.ref_step", "value.refs", "row.parts.outcome"],
+        "input": {"things": [{"id": "t", "sx": "ab", "t": "b"}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {"locations": ["/things/0/sx"], "name": "sx", "value": "ab", "outcome": "usable"},
+                  {"locations": ["/things/0"], "name": "field named by $params.s", "value": null, "outcome": "unusable"},
+                  {"locations": ["$params:/s"], "name": "$params.s", "value": 3, "outcome": "unusable"}
+                ],
+                "kind": "assertion",
+                "locations": ["$policy:/requirements/r/checks/c"],
+                "message": "$params.s is 3, which isn't text",
+                "name": "sx is \"a\" followed by field named by $params.s"
+              }
+            ],
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "ab", "outcome": "usable"},
+              {"locations": ["/things/0"], "name": "field named by $params.s", "value": null, "outcome": "unusable"}
+            ],
+            "message": "$params.s is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a key of the input is the first piece of followed by, and a key that can't be read fails the check",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "sx starts with field named by $input.k followed by \"-\""}}}},
+    "cases": [
+      {
+        "description": "passes when the value starts with the named field and the written text",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "compare.join.inputs", "sentence.phrase.starts"],
+        "input": {"things": [{"id": "t", "sx": "b-1", "t": "b"}], "k": "t"},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "b-1"},
+              {"locations": ["/things/0/t"], "name": "field named by $input.k", "value": "b"}
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the key is missing",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "path.ref_step"],
+        "input": {"things": [{"id": "t", "sx": "b-1", "t": "b"}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {"locations": ["/things/0/sx"], "name": "sx", "value": "b-1", "outcome": "usable"},
+                  {"locations": ["/things/0"], "name": "field named by $input.k", "value": null, "outcome": "absent"},
+                  {"locations": [""], "name": "$input.k", "value": null, "outcome": "absent"}
+                ],
+                "kind": "assertion",
+                "locations": ["$policy:/requirements/r/checks/c"],
+                "message": "$input.k is missing",
+                "name": "sx starts with field named by $input.k followed by \"-\""
+              }
+            ],
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "b-1", "outcome": "usable"},
+              {"locations": ["/things/0"], "name": "field named by $input.k", "value": null, "outcome": "absent"}
+            ],
+            "message": "$input.k is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      },
+      {
+        "description": "fails as null when the key is null",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "path.ref_step"],
+        "input": {"things": [{"id": "t", "sx": "b-1", "t": "b"}], "k": null},
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {"locations": ["/things/0/sx"], "name": "sx", "value": "b-1", "outcome": "usable"},
+                  {"locations": ["/things/0"], "name": "field named by $input.k", "value": null, "outcome": "null"},
+                  {"locations": ["/k"], "name": "$input.k", "value": null, "outcome": "null"}
+                ],
+                "kind": "assertion",
+                "locations": ["$policy:/requirements/r/checks/c"],
+                "message": "$input.k is null",
+                "name": "sx starts with field named by $input.k followed by \"-\""
+              }
+            ],
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "b-1", "outcome": "usable"},
+              {"locations": ["/things/0"], "name": "field named by $input.k", "value": null, "outcome": "null"}
+            ],
+            "message": "$input.k is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable when the key isn't text",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "path.ref_step"],
+        "input": {"things": [{"id": "t", "sx": "b-1", "t": "b"}], "k": 3},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {"locations": ["/things/0/sx"], "name": "sx", "value": "b-1", "outcome": "usable"},
+                  {"locations": ["/things/0"], "name": "field named by $input.k", "value": null, "outcome": "unusable"},
+                  {"locations": ["/k"], "name": "$input.k", "value": 3, "outcome": "unusable"}
+                ],
+                "kind": "assertion",
+                "locations": ["$policy:/requirements/r/checks/c"],
+                "message": "$input.k is 3, which isn't text",
+                "name": "sx starts with field named by $input.k followed by \"-\""
+              }
+            ],
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "b-1", "outcome": "usable"},
+              {"locations": ["/things/0"], "name": "field named by $input.k", "value": null, "outcome": "unusable"}
+            ],
+            "message": "$input.k is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a bare key in a piece of followed by reads the subject's field the key names, and the row lists the key after it",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "sx is field named by which followed by \"z\""}}}},
+    "cases": [
+      {
+        "description": "passes and lists the key right after the piece",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "path.field_step.inputs", "compare.join.inputs"],
+        "input": {"things": [{"id": "t", "sx": "bz", "which": "t", "t": "b"}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "bz"},
+              {"locations": ["/things/0/t"], "name": "field named by which", "value": "b"},
+              {"locations": ["/things/0/which"], "name": "which", "value": "t"}
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the key is missing",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "path.field_step"],
+        "input": {"things": [{"id": "t", "sx": "bz", "t": "b"}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {"locations": ["/things/0/sx"], "name": "sx", "value": "bz", "outcome": "usable"},
+                  {"locations": ["/things/0"], "name": "field named by which", "value": null, "outcome": "absent"},
+                  {"locations": ["/things/0"], "name": "which", "value": null, "outcome": "absent"}
+                ],
+                "kind": "assertion",
+                "locations": ["$policy:/requirements/r/checks/c"],
+                "message": "which is missing",
+                "name": "sx is field named by which followed by \"z\""
+              }
+            ],
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "bz", "outcome": "usable"},
+              {"locations": ["/things/0"], "name": "field named by which", "value": null, "outcome": "absent"},
+              {"locations": ["/things/0"], "name": "which", "value": null, "outcome": "absent"}
+            ],
+            "message": "which is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      },
+      {
+        "description": "fails as null when the key is null",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "path.field_step"],
+        "input": {"things": [{"id": "t", "sx": "bz", "which": null, "t": "b"}]},
+        "results": [
+          {
+            "cause": "null",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "null",
+                "failures": [],
+                "inputs": [
+                  {"locations": ["/things/0/sx"], "name": "sx", "value": "bz", "outcome": "usable"},
+                  {"locations": ["/things/0"], "name": "field named by which", "value": null, "outcome": "null"},
+                  {"locations": ["/things/0/which"], "name": "which", "value": null, "outcome": "null"}
+                ],
+                "kind": "assertion",
+                "locations": ["$policy:/requirements/r/checks/c"],
+                "message": "which is null",
+                "name": "sx is field named by which followed by \"z\""
+              }
+            ],
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "bz", "outcome": "usable"},
+              {"locations": ["/things/0"], "name": "field named by which", "value": null, "outcome": "null"},
+              {"locations": ["/things/0/which"], "name": "which", "value": null, "outcome": "null"}
+            ],
+            "message": "which is null",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      },
+      {
+        "description": "fails as unusable when the key isn't text",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "path.field_step"],
+        "input": {"things": [{"id": "t", "sx": "bz", "which": 3, "t": "b"}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [],
+                "inputs": [
+                  {"locations": ["/things/0/sx"], "name": "sx", "value": "bz", "outcome": "usable"},
+                  {"locations": ["/things/0"], "name": "field named by which", "value": null, "outcome": "unusable"},
+                  {"locations": ["/things/0/which"], "name": "which", "value": 3, "outcome": "unusable"}
+                ],
+                "kind": "assertion",
+                "locations": ["$policy:/requirements/r/checks/c"],
+                "message": "which is 3, which isn't text",
+                "name": "sx is field named by which followed by \"z\""
+              }
+            ],
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "bz", "outcome": "usable"},
+              {"locations": ["/things/0"], "name": "field named by which", "value": null, "outcome": "unusable"},
+              {"locations": ["/things/0/which"], "name": "which", "value": 3, "outcome": "unusable"}
+            ],
+            "message": "which is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the key names no field",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "message.cause"],
+        "input": {"things": [{"id": "t", "sx": "bz", "which": "t"}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {"locations": ["/things/0/sx"], "name": "sx", "value": "bz", "outcome": "usable"},
+                  {"locations": ["/things/0"], "name": "field named by which", "value": null, "outcome": "absent"},
+                  {"locations": ["/things/0/which"], "name": "which", "value": "t", "outcome": "usable"}
+                ],
+                "kind": "assertion",
+                "locations": ["$policy:/requirements/r/checks/c"],
+                "message": "field named by which is missing",
+                "name": "sx is field named by which followed by \"z\""
+              }
+            ],
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "bz", "outcome": "usable"},
+              {"locations": ["/things/0"], "name": "field named by which", "value": null, "outcome": "absent"},
+              {"locations": ["/things/0/which"], "name": "which", "value": "t", "outcome": "usable"}
+            ],
+            "message": "field named by which is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a part's field in a piece of followed by reads the subject's field the part's field names",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id", "has": {"cfg": "conf"}}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "sx is \"a\" followed by field named by cfg.k"}}}},
+    "cases": [
+      {
+        "description": "passes and lists the part's field after the piece",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "sentence.path.part", "path.field_step.inputs"],
+        "input": {"things": [{"id": "t", "sx": "ab", "conf": {"k": "t"}, "t": "b"}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "ab"},
+              {"locations": ["/things/0/t"], "name": "field named by cfg.k", "value": "b"},
+              {"locations": ["/things/0/conf/k"], "name": "cfg.k", "value": "t", "part": {"id": null, "name": "cfg"}}
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the part's field is missing",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "path.field_step", "message.cause"],
+        "input": {"things": [{"id": "t", "sx": "ab", "conf": {}, "t": "b"}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {"locations": ["/things/0/sx"], "name": "sx", "value": "ab", "outcome": "usable"},
+                  {"locations": ["/things/0"], "name": "field named by cfg.k", "value": null, "outcome": "absent"},
+                  {"locations": ["/things/0/conf"], "name": "cfg.k", "value": null, "outcome": "absent", "part": {"id": null, "name": "cfg"}}
+                ],
+                "kind": "assertion",
+                "locations": ["$policy:/requirements/r/checks/c"],
+                "message": "cfg.k is missing",
+                "name": "sx is \"a\" followed by field named by cfg.k"
+              }
+            ],
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "ab", "outcome": "usable"},
+              {"locations": ["/things/0"], "name": "field named by cfg.k", "value": null, "outcome": "absent"},
+              {"locations": ["/things/0/conf"], "name": "cfg.k", "value": null, "outcome": "absent", "part": {"id": null, "name": "cfg"}}
+            ],
+            "message": "cfg.k is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a parent's field in a piece of followed by reads the child's field the parent's field names",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"build": {"from": "builds", "identified_by": "id"}, "thing": {"from": "every build.things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "sx is \"a\" followed by field named by build.k"}}}},
+    "cases": [
+      {
+        "description": "reads the key from the parent and the field from the child",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "subjects.chain.parent", "path.field_step.inputs"],
+        "input": {"builds": [{"id": "b", "k": "t", "t": "no", "things": [{"id": "t", "sx": "ab", "t": "b", "build": {"k": "no"}}]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {"locations": ["/builds/0/things/0/sx"], "name": "sx", "value": "ab"},
+              {"locations": ["/builds/0/things/0/t"], "name": "field named by build.k", "value": "b"},
+              {"locations": ["/builds/0/k"], "name": "build.k", "value": "t"}
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {
+              "id": "t",
+              "type": "thing",
+              "in": {"build": "b"}
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "two pieces of followed by can each be field named by with a key of its own",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "sx is field named by $input.a followed by \"-\" followed by field named by $input.b"}}}},
+    "cases": [
+      {
+        "description": "joins the two named fields with the text between them",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "sentence.operand.followed_by.join", "compare.join.inputs"],
+        "input": {"things": [{"id": "t", "sx": "x-y", "p": "x", "q": "y"}], "a": "p", "b": "q"},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "x-y"},
+              {"locations": ["/things/0/p"], "name": "field named by $input.a", "value": "x"},
+              {"locations": ["/things/0/q"], "name": "field named by $input.b", "value": "y"}
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      },
+      {
+        "description": "fails as value and prints the joined text under the words",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "message.value", "message.followed_by"],
+        "input": {"things": [{"id": "t", "sx": "x-y", "p": "y", "q": "x"}], "a": "p", "b": "q"},
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {"locations": ["/things/0/sx"], "name": "sx", "value": "x-y", "outcome": "usable"},
+                  {"locations": ["/things/0/p"], "name": "field named by $input.a", "value": "y", "outcome": "usable"},
+                  {"locations": ["/things/0/q"], "name": "field named by $input.b", "value": "x", "outcome": "usable"}
+                ],
+                "kind": "assertion",
+                "locations": ["$policy:/requirements/r/checks/c"],
+                "message": "sx is \"x-y\", and field named by $input.a followed by \"-\" followed by field named by $input.b is \"y-x\"",
+                "name": "sx is field named by $input.a followed by \"-\" followed by field named by $input.b"
+              }
+            ],
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "x-y", "outcome": "usable"},
+              {"locations": ["/things/0/p"], "name": "field named by $input.a", "value": "y", "outcome": "usable"},
+              {"locations": ["/things/0/q"], "name": "field named by $input.b", "value": "x", "outcome": "usable"}
+            ],
+            "message": "sx is \"x-y\", and field named by $input.a followed by \"-\" followed by field named by $input.b is \"y-x\"",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      },
+      {
+        "description": "says both keys when both are missing",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "path.ref_step", "problems.all_said", "problems.item_order"],
+        "input": {"things": [{"id": "t", "sx": "x-y"}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {"locations": ["/things/0/sx"], "name": "sx", "value": "x-y", "outcome": "usable"},
+                  {"locations": ["/things/0"], "name": "field named by $input.a", "value": null, "outcome": "absent"},
+                  {"locations": ["/things/0"], "name": "field named by $input.b", "value": null, "outcome": "absent"},
+                  {"locations": [""], "name": "$input.a", "value": null, "outcome": "absent"},
+                  {"locations": [""], "name": "$input.b", "value": null, "outcome": "absent"}
+                ],
+                "kind": "assertion",
+                "locations": ["$policy:/requirements/r/checks/c"],
+                "message": "$input.a is missing, and $input.b is missing",
+                "name": "sx is field named by $input.a followed by \"-\" followed by field named by $input.b"
+              }
+            ],
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "x-y", "outcome": "usable"},
+              {"locations": ["/things/0"], "name": "field named by $input.a", "value": null, "outcome": "absent"},
+              {"locations": ["/things/0"], "name": "field named by $input.b", "value": null, "outcome": "absent"}
+            ],
+            "message": "$input.a is missing, and $input.b is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a param is a piece of followed by after contains",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "tags contains field named by $params.s followed by \"x\""}}}},
+    "params": {"s": "t"},
+    "cases": [
+      {
+        "description": "passes when the list holds the joined text",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "contains.pass"],
+        "input": {"things": [{"id": "t", "tags": ["bx"], "t": "b"}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {"locations": ["/things/0/tags"], "name": "tags", "value": ["bx"]},
+              {"locations": ["/things/0/t"], "name": "field named by $params.s", "value": "b"}
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      },
+      {
+        "description": "fails as value when the list doesn't hold it",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "message.value", "message.followed_by"],
+        "input": {"things": [{"id": "t", "tags": ["bx"], "t": "c"}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {"locations": ["/things/0/tags"], "name": "tags", "value": ["bx"], "outcome": "usable"},
+                  {"locations": ["/things/0/t"], "name": "field named by $params.s", "value": "c", "outcome": "usable"}
+                ],
+                "kind": "assertion",
+                "locations": ["$policy:/requirements/r/checks/c"],
+                "message": "tags is [\"bx\"], and field named by $params.s followed by \"x\" is \"cx\"",
+                "name": "tags contains field named by $params.s followed by \"x\""
+              }
+            ],
+            "inputs": [
+              {"locations": ["/things/0/tags"], "name": "tags", "value": ["bx"], "outcome": "usable"},
+              {"locations": ["/things/0/t"], "name": "field named by $params.s", "value": "c", "outcome": "usable"}
+            ],
+            "message": "tags is [\"bx\"], and field named by $params.s followed by \"x\" is \"cx\"",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a param is a piece of followed by after other text phrases, with ignoring case, and beside field named by on the left",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"a_not": "sx is not \"a\" followed by field named by $params.s", "b_end": "sx does not end with field named by $params.s followed by \"!\"", "c_order": "sx is alphabetically before \"a\" followed by field named by $params.s", "d_ignoring": "sx is \"A\" followed by field named by $params.s ignoring case", "e_left": "field named by $params.s is \"\" followed by field named by $params.s"}}}},
+    "params": {"s": "t"},
+    "cases": [
+      {
+        "description": "reads the named field in every phrase",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "text.ignoring.prepared", "row.inputs_once"],
+        "input": {"things": [{"id": "t", "sx": "ab", "t": "c"}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "a_not",
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "ab"},
+              {"locations": ["/things/0/t"], "name": "field named by $params.s", "value": "c"}
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          },
+          {
+            "cause": "satisfied",
+            "check": "b_end",
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "ab"},
+              {"locations": ["/things/0/t"], "name": "field named by $params.s", "value": "c"}
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          },
+          {
+            "cause": "satisfied",
+            "check": "c_order",
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "ab"},
+              {"locations": ["/things/0/t"], "name": "field named by $params.s", "value": "c"}
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          },
+          {
+            "cause": "value",
+            "check": "d_ignoring",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [],
+                "inputs": [
+                  {"locations": ["/things/0/sx"], "name": "sx", "value": "ab", "outcome": "usable"},
+                  {"locations": ["/things/0/t"], "name": "field named by $params.s", "value": "c", "outcome": "usable"}
+                ],
+                "kind": "assertion",
+                "locations": ["$policy:/requirements/r/checks/d_ignoring"],
+                "message": "sx is \"ab\", and \"A\" followed by field named by $params.s is \"Ac\"",
+                "name": "sx is \"A\" followed by field named by $params.s ignoring case"
+              }
+            ],
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "ab", "outcome": "usable"},
+              {"locations": ["/things/0/t"], "name": "field named by $params.s", "value": "c", "outcome": "usable"}
+            ],
+            "message": "sx is \"ab\", and \"A\" followed by field named by $params.s is \"Ac\"",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          },
+          {
+            "cause": "satisfied",
+            "check": "e_left",
+            "inputs": [
+              {"locations": ["/things/0/t"], "name": "field named by $params.s", "value": "c"}
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "a position in front of field named by is a piece of followed by",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "sx is \"a\" followed by item 1 of field named by $params.l"}}}},
+    "params": {"l": "tags"},
+    "cases": [
+      {
+        "description": "reads the first item of the list the param names",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "sentence.path.index"],
+        "input": {"things": [{"id": "t", "sx": "ab", "tags": ["b", "c"]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "ab"},
+              {"locations": ["/things/0/tags/0"], "name": "item 1 of field named by $params.l", "value": "b"}
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      },
+      {
+        "description": "fails as absent when the named list is missing",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "path.absent"],
+        "input": {"things": [{"id": "t", "sx": "ab"}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {"locations": ["/things/0/sx"], "name": "sx", "value": "ab", "outcome": "usable"},
+                  {"locations": ["/things/0"], "name": "item 1 of field named by $params.l", "value": null, "outcome": "absent"}
+                ],
+                "kind": "assertion",
+                "locations": ["$policy:/requirements/r/checks/c"],
+                "message": "item 1 of field named by $params.l is missing",
+                "name": "sx is \"a\" followed by item 1 of field named by $params.l"
+              }
+            ],
+            "inputs": [
+              {"locations": ["/things/0/sx"], "name": "sx", "value": "ab", "outcome": "usable"},
+              {"locations": ["/things/0"], "name": "item 1 of field named by $params.l", "value": null, "outcome": "absent"}
+            ],
+            "message": "item 1 of field named by $params.l is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a for alias in a piece of followed by reads for each item the subject's field the alias names, and the row lists it as a whole",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": {"for": "every ks as x", "assert": "x.v is \"a\" followed by field named by x.which"}}}}},
+    "cases": [
+      {
+        "description": "passes and lists the field once for each item",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "for.named_by", "walk.inputs.not_listed", "for.inputs"],
+        "input": {"things": [{"id": "t", "p": "b", "q": "c", "ks": [{"v": "ab", "which": "p"}, {"v": "ac", "which": "q"}]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {"locations": ["/things/0/p", "/things/0/q"], "name": "field named by x.which", "value": ["b", "c"]},
+              {"locations": ["/things/0/ks/0", "/things/0/ks/1"], "name": "ks[]", "value": [{"v": "ab", "which": "p"}, {"v": "ac", "which": "q"}]}
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      },
+      {
+        "description": "fails for the item whose joined text differs",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "message.alias", "message.followed_by", "for.failed_items", "for.failure_inputs"],
+        "input": {"things": [{"id": "t", "p": "b", "q": "c", "ks": [{"v": "ab", "which": "p"}, {"v": "ab", "which": "q"}]}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "value",
+                "failures": [
+                  {
+                    "cause": "value",
+                    "failures": [],
+                    "inputs": [
+                      {"locations": ["/things/0/ks/1/v"], "name": "x.v", "value": "ab", "outcome": "usable"},
+                      {"locations": ["/things/0/q"], "name": "field named by x.which", "value": "c", "outcome": "usable"}
+                    ],
+                    "kind": "item",
+                    "locations": ["/things/0/ks/1"],
+                    "message": "x.v is \"ab\", and \"a\" followed by field named by x.which is \"ac\"",
+                    "name": "item 2 of ks",
+                    "value": {"v": "ab", "which": "q"}
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": ["$policy:/requirements/r/checks/c/assert"],
+                "message": "",
+                "name": "x.v is \"a\" followed by field named by x.which"
+              }
+            ],
+            "inputs": [
+              {"locations": ["/things/0/p", "/things/0/q"], "name": "field named by x.which", "value": ["b", "c"], "outcome": "usable"},
+              {"locations": ["/things/0/ks/0", "/things/0/ks/1"], "name": "ks[]", "value": [{"v": "ab", "which": "p"}, {"v": "ab", "which": "q"}], "outcome": "usable"}
+            ],
+            "message": "item 2 of ks: x.v is \"ab\", and \"a\" followed by field named by x.which is \"ac\"",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      },
+      {
+        "description": "fails each item for a field that is missing, a key that is null and a key that isn't text",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "path.ref_step", "walk.inputs.not_listed", "problems.all_said"],
+        "input": {"things": [{"id": "t", "p": "b", "ks": [{"v": "ab", "which": "p"}, {"v": "ab", "which": "zz"}, {"v": "ab", "which": null}, {"v": "ab", "which": 3}]}]},
+        "results": [
+          {
+            "cause": "unusable",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "unusable",
+                "failures": [
+                  {
+                    "cause": "absent",
+                    "failures": [],
+                    "inputs": [
+                      {"locations": ["/things/0/ks/1/v"], "name": "x.v", "value": "ab", "outcome": "usable"},
+                      {"locations": ["/things/0"], "name": "field named by x.which", "value": null, "outcome": "absent"}
+                    ],
+                    "kind": "item",
+                    "locations": ["/things/0/ks/1"],
+                    "message": "field named by x.which is missing",
+                    "name": "item 2 of ks",
+                    "value": {"v": "ab", "which": "zz"}
+                  },
+                  {
+                    "cause": "null",
+                    "failures": [],
+                    "inputs": [
+                      {"locations": ["/things/0/ks/2/v"], "name": "x.v", "value": "ab", "outcome": "usable"},
+                      {"locations": ["/things/0"], "name": "field named by x.which", "value": null, "outcome": "null"}
+                    ],
+                    "kind": "item",
+                    "locations": ["/things/0/ks/2"],
+                    "message": "x.which is null",
+                    "name": "item 3 of ks",
+                    "value": {"v": "ab", "which": null}
+                  },
+                  {
+                    "cause": "unusable",
+                    "failures": [],
+                    "inputs": [
+                      {"locations": ["/things/0/ks/3/v"], "name": "x.v", "value": "ab", "outcome": "usable"},
+                      {"locations": ["/things/0"], "name": "field named by x.which", "value": null, "outcome": "unusable"}
+                    ],
+                    "kind": "item",
+                    "locations": ["/things/0/ks/3"],
+                    "message": "x.which is 3, which isn't text",
+                    "name": "item 4 of ks",
+                    "value": {"v": "ab", "which": 3}
+                  }
+                ],
+                "inputs": [],
+                "kind": "assertion",
+                "locations": ["$policy:/requirements/r/checks/c/assert"],
+                "message": "",
+                "name": "x.v is \"a\" followed by field named by x.which"
+              }
+            ],
+            "inputs": [
+              {"locations": ["/things/0", "/things/0", "/things/0"], "name": "field named by x.which", "value": null, "outcome": "unusable"},
+              {"locations": ["/things/0/ks/0", "/things/0/ks/1", "/things/0/ks/2", "/things/0/ks/3"], "name": "ks[]", "value": [{"v": "ab", "which": "p"}, {"v": "ab", "which": "zz"}, {"v": "ab", "which": null}, {"v": "ab", "which": 3}], "outcome": "usable"}
+            ],
+            "message": "item 2 of ks: field named by x.which is missing; item 3 of ks: x.which is null; item 4 of ks: x.which is 3, which isn't text",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a param in a piece of followed by under a for line is a root, read once before any item",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": {"for": "every ks, if any, as x", "assert": "x.v is x.p followed by field named by $params.s"}}}}},
+    "params": {"s": "b"},
+    "cases": [
+      {
+        "description": "joins the item's field to the subject's named field",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "for.inputs", "compare.join.inputs"],
+        "input": {"things": [{"id": "t", "b": "b", "ks": [{"v": "ab", "p": "a"}]}]},
+        "results": [
+          {
+            "cause": "satisfied",
+            "check": "c",
+            "inputs": [
+              {"locations": ["/things/0/b"], "name": "field named by $params.s", "value": "b"},
+              {"locations": ["/things/0/ks/0"], "name": "ks[]", "value": [{"v": "ab", "p": "a"}]}
+            ],
+            "passed": true,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      },
+      {
+        "description": "fails when the named field is missing, even with no item in the list",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "for.roots", "for.roots.phrases"],
+        "input": {"things": [{"id": "t", "ks": []}]},
+        "results": [
+          {
+            "cause": "absent",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "absent",
+                "failures": [],
+                "inputs": [
+                  {"locations": ["/things/0"], "name": "field named by $params.s", "value": null, "outcome": "absent"}
+                ],
+                "kind": "assertion",
+                "locations": ["$policy:/requirements/r/checks/c/assert"],
+                "message": "field named by $params.s is missing",
+                "name": "x.v is x.p followed by field named by $params.s"
+              }
+            ],
+            "inputs": [
+              {"locations": ["/things/0"], "name": "field named by $params.s", "value": null, "outcome": "absent"},
+              {"locations": [], "name": "ks[]", "value": [], "outcome": "usable"}
+            ],
+            "message": "field named by $params.s is missing",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": "t", "type": "thing"}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "field named by a param in a piece of followed by, on a subject that isn't an object, fails as not_an_object",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "its position"}}, "requirements": {"r": {"subject": "thing", "checks": {"c": "sx is \"a\" followed by field named by $params.s"}}}},
+    "params": {"s": "t"},
+    "cases": [
+      {
+        "description": "says the subject once",
+        "rules": ["sentence.path.field", "sentence.operand.followed_by", "compare.join", "path.not_an_object", "message.cause"],
+        "input": {"things": ["t"]},
+        "results": [
+          {
+            "cause": "not_an_object",
+            "check": "c",
+            "failures": [
+              {
+                "cause": "not_an_object",
+                "failures": [],
+                "inputs": [
+                  {"locations": ["/things/0"], "name": "sx", "value": null, "outcome": "not_an_object"},
+                  {"locations": ["/things/0"], "name": "field named by $params.s", "value": null, "outcome": "not_an_object"}
+                ],
+                "kind": "assertion",
+                "locations": ["$policy:/requirements/r/checks/c"],
+                "message": "thing is \"t\", which isn't an object",
+                "name": "sx is \"a\" followed by field named by $params.s"
+              }
+            ],
+            "inputs": [
+              {"locations": ["/things/0"], "name": "sx", "value": null, "outcome": "not_an_object"},
+              {"locations": ["/things/0"], "name": "field named by $params.s", "value": null, "outcome": "not_an_object"}
+            ],
+            "message": "thing is \"t\", which isn't an object",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": 1, "type": "thing"}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "followed by with field named by stays written wrong after every, after some, in a whose and after a count of, and says only what followed by can't do",
+    "policy": {"ergo_spec": "{{spec}}", "subjects": {"thing": {"from": "things", "identified_by": "id"}}, "requirements": {"r": {"subject": "thing", "checks": {"a": "every tags is \"a\" followed by field named by $params.s", "b": "some tags is \"a\" followed by field named by $params.s", "d": "count of xs whose v is \"a\" followed by field named by $params.s is 1", "e": {"for": "every xs whose v is \"a\" followed by field named by $params.s as x", "assert": "x.v exists"}, "f": "count of tags is \"a\" followed by field named by $params.s"}}}},
+    "params": {"s": "t"},
+    "cases": [
+      {
+        "description": "the requirement has only its $well_formed row",
+        "rules": ["sentence.operand.followed_by.written_wrong", "sentence.path.field", "written_wrong", "written_wrong.row"],
+        "input": {"things": [{"id": "t", "tags": ["ab"], "xs": [{"v": "ab"}], "t": "b"}]},
+        "results": [
+          {
+            "cause": "value",
+            "check": "$well_formed",
+            "inputs": [
+              {"locations": [], "name": "count(checks)", "value": 5},
+              {"locations": [], "name": "require", "value": "every"},
+              {"locations": [], "name": "checks.a", "value": ["\"followed by\" isn't supported yet after \"every\" or \"some\", or in a \"whose\""]},
+              {"locations": [], "name": "checks.b", "value": ["\"followed by\" isn't supported yet after \"every\" or \"some\", or in a \"whose\""]},
+              {"locations": [], "name": "checks.d", "value": ["\"followed by\" isn't supported yet after \"every\" or \"some\", or in a \"whose\""]},
+              {"locations": [], "name": "checks.e", "value": ["for: \"followed by\" isn't supported yet after \"every\" or \"some\", or in a \"whose\""]},
+              {"locations": [], "name": "checks.f", "value": ["\"followed by\" can't follow a \"count of\", a \"sum of\" or a \"plus\""]}
+            ],
+            "message": "checks.a: \"followed by\" isn't supported yet after \"every\" or \"some\", or in a \"whose\"; checks.b: \"followed by\" isn't supported yet after \"every\" or \"some\", or in a \"whose\"; checks.d: \"followed by\" isn't supported yet after \"every\" or \"some\", or in a \"whose\"; checks.e: for: \"followed by\" isn't supported yet after \"every\" or \"some\", or in a \"whose\"; checks.f: \"followed by\" can't follow a \"count of\", a \"sum of\" or a \"plus\"",
+            "passed": false,
+            "requirement": "r",
+            "subject": {"id": null, "type": "thing"}
+          }
+        ]
+      }
+    ]
   }
 ]

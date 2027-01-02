@@ -112,6 +112,10 @@ shape("plus_sum_later", "the list of a sum of that is a later term of a plus", "
 shape("plus_count_right", "the list of a count of on the right of a phrase", "subject", "list", "v {OP} count of {F} plus 1", ["is", "is at most"], beside={"v": 3})
 shape("plus_left_whose", "left of the whose of a count of that is a later term of a plus", "item", "item", '1 plus count of runs whose {F} is "z" {OP}', ["is 1", "is 3"], ITEM_KINDS)
 shape("plus_right_whose", "right of the whose of a count of that is a later term of a plus", "item", "item", "1 plus count of runs whose v is {F} {OP}", ["is 1", "is 3"], ITEM_KINDS)
+shape("join_last", "the last piece of followed by on the right of a phrase", "subject", "scalar", 'sx {OP} "a" followed by {F}', ["is", "is not", "ends with"], beside={"sx": "az"})
+shape("join_first", "the first piece of followed by on the right of a phrase", "subject", "scalar", 'sx {OP} {F} followed by "-"', ["starts with", "is"], beside={"sx": "z-"})
+shape("join_contains", "a piece of followed by after contains", "subject", "scalar", 'tags {OP} {F} followed by "x"', ["contains", "does not contain"], beside={"tags": ["zx"]})
+shape("join_for", "a piece of followed by in a sentence under a for line", "subject", "scalar", 'sx {OP} "a" followed by {F}', ["is", "is not"], line="every ks as x", beside={"sx": "az"})
 shape("in_part", "a part's path", "subject", "scalar", "q {OP}", SCALAR_OPS, ROOT_KINDS)
 shape("in_id", "a subject's identified_by, on two subjects", "subject", "scalar", "{OP}", ["id exists"], ROOT_KINDS)
 shape("in_part_id", "a part's identified_by", "subject", "scalar", "{OP}", ["q.v is 1"], ROOT_KINDS)
@@ -367,7 +371,7 @@ def cells_for(sh, kinds=None):
 def pick(shape_names, limit, seed, kinds=None):
     rng = random.Random(seed)
     chosen = []
-    for name in shape_names:
+    for at, name in enumerate(shape_names):
         cells = cells_for(SHAPES[name], kinds)
         if not cells:
             continue
@@ -376,7 +380,7 @@ def pick(shape_names, limit, seed, kinds=None):
             by_state.setdefault(cell[2], []).append(cell)
         for group in by_state.values():
             rng.shuffle(group)
-        want = max(1, limit // len(shape_names))
+        want = max(1, limit // len(shape_names) + (1 if at < limit % len(shape_names) else 0))
         taken = []
         while len(taken) < want and any(by_state.values()):
             for state in KEY_STATES:
