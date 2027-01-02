@@ -164,12 +164,7 @@ test_field_named_by_reads_on_the_left_of_the_whose_of_a_count_of_or_a_sum_of_the
 }
 
 test_field_named_by_stays_written_wrong_beside_the_whose_of_a_count_of_or_a_sum_of if {
-	every line in [
-		"sum of n of field named by $params.l whose v is 1 is 0",
-		"count of xs whose count of field named by k is 1 is 0",
-	] {
-		_read(line) == {"problems": [`"field named by" isn't supported yet here`]}
-	}
+	_read("sum of n of field named by $params.l whose v is 1 is 0") == {"problems": [`"field named by" isn't supported yet here`]}
 }
 
 test_field_named_by_reads_on_the_left_of_the_whose_of_an_every_or_a_some if {
@@ -186,12 +181,7 @@ test_field_named_by_reads_on_the_left_of_the_whose_of_an_every_or_a_some if {
 }
 
 test_field_named_by_stays_written_wrong_beside_the_whose_of_an_every_or_a_some if {
-	every line in [
-		"every xs whose count of field named by k is 1 exists",
-		"every field named by $params.f of xs whose ok is true is 1",
-	] {
-		_read(line) == {"problems": [`"field named by" isn't supported yet here`]}
-	}
+	_read("every field named by $params.f of xs whose ok is true is 1") == {"problems": [`"field named by" isn't supported yet here`]}
 }
 
 test_field_named_by_reads_on_the_left_of_the_whose_of_a_for_item if {
@@ -205,7 +195,6 @@ test_field_named_by_reads_on_the_left_of_the_whose_of_a_for_item if {
 	] {
 		"items" in object.keys(ergo._for_line(line))
 	}
-	ergo._for_line("every xs whose count of field named by k is 1 as r") == {"problems": [`"field named by" isn't supported yet here`]}
 }
 
 test_field_named_by_reads_on_the_left_of_the_whose_of_a_from_line if {
@@ -216,7 +205,6 @@ test_field_named_by_reads_on_the_left_of_the_whose_of_a_from_line if {
 	] {
 		not "problems" in object.keys(ergo._from_line(line))
 	}
-	ergo._from_line("xs whose count of field named by k is field named by j") == {"problems": [`"field named by" isn't supported yet here`]}
 }
 
 test_field_named_by_reads_on_the_right_of_the_whose_of_a_count_an_every_a_some_a_for_item_and_a_from_line if {
@@ -245,14 +233,45 @@ test_field_named_by_reads_on_the_right_of_the_whose_of_a_count_an_every_a_some_a
 	not "problems" in object.keys(ergo._from_line("xs whose v is in field named by $params.f"))
 }
 
-test_field_named_by_stays_written_wrong_on_the_right_of_a_whose_when_added_or_joined if {
+test_field_named_by_stays_written_wrong_on_the_right_of_a_whose_when_added if {
 	every line in [
 		"count of xs whose v is field named by k plus 1 is 0",
-		`every xs whose v is field named by k followed by "a" exists`,
 		"x plus count of xs whose v is field named by k plus 1 is 2",
 	] {
 		_read(line) == {"problems": [`"field named by" isn't supported yet here`]}
 	}
+}
+
+test_field_named_by_reads_as_a_piece_of_followed_by_wherever_a_lone_path_on_that_side_reads if {
+	every line in [
+		`sx is "a" followed by field named by $params.s`,
+		`sx starts with field named by $input.k followed by "-"`,
+		`sx is field named by which followed by "z"`,
+		`sx is field named by $input.a followed by "-" followed by field named by $input.b`,
+		`tags contains field named by $params.s followed by "x"`,
+		`sx is not "a" followed by field named by $params.s`,
+		`sx does not end with field named by $params.s followed by "!"`,
+		`sx is alphabetically before "a" followed by field named by $params.s`,
+		`sx is "A" followed by field named by $params.s ignoring case`,
+		`field named by $params.s is "" followed by field named by $params.s`,
+		`sx is "a" followed by item 1 of field named by $params.l`,
+		`x is field named by $params.f followed by "a"`,
+		`x.v is "a" followed by field named by x.which`,
+		`every tags is "a" followed by field named by $params.s`,
+		`count of xs whose v is "a" followed by field named by $params.s is 1`,
+	] {
+		"assertions" in object.keys(_read(line))
+	}
+	"items" in object.keys(ergo._for_line(`every xs whose v is "a" followed by field named by $params.s as x`))
+	_read(`count of tags is "a" followed by field named by $params.s`) == {"problems": [`"followed by" can't follow a "count of", a "sum of" or a "plus"`]}
+	_read(`count of xs that is "a" followed by field named by k is 0`) == {"problems": [`"field named by" isn't supported yet here`]}
+}
+
+test_field_named_by_stays_written_wrong_in_a_piece_of_followed_by_that_adds_terms if {
+	_read(`sx is field named by k plus 1 followed by "a"`) == {"problems": [
+		`"field named by" isn't supported yet here`,
+		`"followed by" can't take a "count of", a "sum of" or a "plus"`,
+	]}
 }
 
 test_field_named_by_stays_written_wrong_after_that_because_only_the_sides_of_a_whose_read_it if {
@@ -285,9 +304,8 @@ test_a_from_line_refused_for_an_elapsed_time_does_not_also_refuse_field_named_by
 	}
 }
 
-test_field_named_by_stays_written_wrong_where_it_is_joined_or_timed_beside_a_plus if {
+test_field_named_by_stays_written_wrong_where_it_is_timed_beside_a_plus if {
 	every line in [
-		`x is field named by $params.f followed by "a"`,
 		"hours elapsed from field named by $params.f to y plus 1 is 1",
 		"x is 1 plus days elapsed from y to field named by $params.f",
 		"1 plus days elapsed from field named by k to y is 2",
@@ -392,10 +410,48 @@ test_field_named_by_reads_in_the_whose_of_a_count_of_or_a_sum_of_that_is_a_later
 	}
 }
 
-test_field_named_by_stays_written_wrong_in_a_plus_or_a_list_inside_a_whose if {
+test_field_named_by_reads_as_the_list_of_a_count_of_or_a_sum_of_on_the_left_of_a_whose if {
+	every line in [
+		"count of xs whose count of field named by $params.l is 2 is 1",
+		"count of xs whose count of field named by k is 1 is 0",
+		"count of xs whose count of field named by pc.l is 2 is 1",
+		"count of xs whose count of distinct field named by $input.l is 1 is 0",
+		"sum of n of xs whose sum of field named by k is 1 is 0",
+		"every xs whose sum of field named by $params.l is 3, if any, exists",
+		"some xs whose count of field named by k is 1 exists",
+		"every v of xs whose count of field named by k is 1 is 2",
+		"v plus count of xs whose count of field named by k is 1 is 2",
+		"count of xs whose v is 1 and whose count of field named by k is 1 is 0",
+		"count of xs whose count of field named by k is field named by j is 0",
+	] {
+		"assertions" in object.keys(_read(line))
+	}
+	every line in [
+		"every xs whose count of field named by $params.l is 2 as x",
+		"every xs whose count of field named by k is 1 as r",
+		"every ys as y, every xs whose sum of field named by y is 1, if any, as r",
+	] {
+		"items" in object.keys(ergo._for_line(line))
+	}
+}
+
+test_field_named_by_reads_as_the_list_inside_the_whose_of_a_from_line if {
+	every line in [
+		"xs whose count of field named by $params.l is 2",
+		"xs whose count of field named by k is field named by j",
+		"xs whose sum of field named by $input.l is 1",
+		"xs whose every field named by $params.l is 1",
+		"xs whose some field named by k exists",
+		"xs whose v is 1 and whose every field named by k is field named by j",
+	] {
+		not "problems" in object.keys(ergo._from_line(line))
+	}
+}
+
+test_field_named_by_stays_written_wrong_in_a_plus_or_a_list_on_the_right_inside_a_whose if {
 	every line in [
 		"count of xs whose v is field named by k plus 1 is 0",
-		"v plus count of xs whose count of field named by k is 1 is 2",
+		"count of xs whose v is count of field named by k is 0",
 		"v plus count of xs that is field named by k is 2",
 	] {
 		_read(line) == {"problems": [`"field named by" isn't supported yet here`]}

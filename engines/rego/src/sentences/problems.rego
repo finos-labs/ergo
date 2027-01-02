@@ -275,6 +275,7 @@ _s_base_problems(parsed) := ((((((((((((((((((({concat("", [`"`, node.bare_word,
 	some at in _s_field_named_by_places(parsed)
 	not _s_subject_field_lookup(parsed, at)
 	not _s_elapsed_field_lookup(parsed, at)
+	not _s_joined_field_lookup(parsed, at)
 }) | {"\"distinct\" can't go with \"every member of\"" |
 	some node in nodes
 	is_object(node)
@@ -812,6 +813,20 @@ _s_whose_right(parsed, ["where", j, "phrase", "path"]) if {
 
 _s_whose_either_side(parsed, at) if _s_whose_left(parsed, at)
 
+_s_whose_either_side(parsed, at) if {
+	n := count(at)
+	at[n - 1] in {"count", "sum"}
+	array.slice(at, n - 3, n - 1) == ["terms", 0]
+	count(object.get(parsed, array.slice(at, 0, n - 2), [])) == 1
+	_s_whose_left(parsed, array.concat(array.slice(at, 0, n - 3), ["path"]))
+}
+
+_s_whose_either_side(parsed, at) if {
+	n := count(at)
+	at[n - 1] in {"every", "some"}
+	_s_whose_left(parsed, array.concat(array.slice(at, 0, n - 1), ["path"]))
+}
+
 _s_elapsed_field_lookup(parsed, at) if {
 	n := count(at)
 	at[n - 1] in {"elapsed_from", "elapsed_to"}
@@ -825,6 +840,14 @@ _s_elapsed_field_lookup(parsed, at) if {
 	sentence := object.get(parsed, array.slice(at, 0, n - 3), {})
 	count(sentence.terms) == 1
 	_s_elapsed_sentence_on_the_subject(parsed, array.slice(at, 0, n - 3))
+}
+
+_s_joined_field_lookup(parsed, at) if {
+	n := count(at)
+	at[n - 4] == "join"
+	array.slice(at, n - 2, n) == ["terms", 0]
+	count(object.get(parsed, array.slice(at, 0, n - 1), [])) == 1
+	_s_subject_field_lookup(parsed, array.concat(array.slice(at, 0, n - 4), ["path"]))
 }
 
 _s_elapsed_sentence_on_the_subject(_, ["assertions", _])

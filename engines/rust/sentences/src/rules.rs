@@ -370,7 +370,7 @@ fn from_walk(line: &FromLine) -> Walk {
                 walk.if_any_with_some(*quantifier, options.if_any);
                 walk.member_with_distinct(options.distinct, options.member);
                 walk.left_root(path, false);
-                walk.path(path);
+                walk.subject_path(path);
                 walk.subject_operand = true;
                 walk.phrase(phrase, true);
                 walk.subject_operand = false;
@@ -740,7 +740,10 @@ impl Walk {
                 _ if terms_on_the_subject => terms.iter().for_each(|t| self.subject_term(t)),
                 _ => terms.iter().for_each(|t| self.term(t)),
             },
-            Operand::Joined(pieces) => pieces.iter().for_each(|p| self.operand(p)),
+            Operand::Joined(pieces) => pieces.iter().for_each(|piece| {
+                self.subject_operand = subject;
+                self.operand(piece);
+            }),
         }
     }
 
@@ -1062,6 +1065,10 @@ impl Walk {
         match &condition.left {
             Left::Path(path) if item => self.subject_path(path),
             Left::Path(path) => self.path(path),
+            Left::Derived(derived) if item => {
+                self.derived_reading(derived, Self::subject_path, false);
+                self.after_terms(&[], &condition.phrase);
+            }
             Left::Derived(derived) => {
                 self.derived(derived);
                 self.after_terms(&[], &condition.phrase);
