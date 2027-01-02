@@ -813,6 +813,20 @@ _s_whose_right(parsed, ["where", j, "phrase", "path"]) if {
 
 _s_whose_either_side(parsed, at) if _s_whose_left(parsed, at)
 
+_s_whose_either_side(parsed, at) if {
+	n := count(at)
+	at[n - 1] in {"count", "sum"}
+	array.slice(at, n - 3, n - 1) == ["terms", 0]
+	count(object.get(parsed, array.slice(at, 0, n - 2), [])) == 1
+	_s_whose_left(parsed, array.concat(array.slice(at, 0, n - 3), ["path"]))
+}
+
+_s_whose_either_side(parsed, at) if {
+	n := count(at)
+	at[n - 1] in {"every", "some"}
+	_s_whose_left(parsed, array.concat(array.slice(at, 0, n - 1), ["path"]))
+}
+
 _s_elapsed_field_lookup(parsed, at) if {
 	n := count(at)
 	at[n - 1] in {"elapsed_from", "elapsed_to"}
