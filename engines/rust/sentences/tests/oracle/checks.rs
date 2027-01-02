@@ -16068,6 +16068,96 @@ pub const CHECK_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    (
+        "sx is \"a\" followed by field named by $params.s",
+        "sx is \"a\" followed by field named by $params.s",
+        &[],
+        &[],
+    ),
+    (
+        "sx starts with field named by $input.k followed by \"-\"",
+        "sx starts with field named by $input.k followed by \"-\"",
+        &[],
+        &[],
+    ),
+    (
+        "sx is field named by which followed by \"z\"",
+        "sx is field named by which followed by \"z\"",
+        &[],
+        &[],
+    ),
+    (
+        "sx is \"a\" followed by field named by cfg.k",
+        "sx is \"a\" followed by field named by cfg.k",
+        &[],
+        &[],
+    ),
+    (
+        "sx is \"a\" followed by field named by build.k",
+        "sx is \"a\" followed by field named by build.k",
+        &[],
+        &[],
+    ),
+    (
+        "sx is field named by $input.a followed by \"-\" followed by field named by $input.b",
+        "sx is field named by $input.a followed by \"-\" followed by field named by $input.b",
+        &[],
+        &[],
+    ),
+    (
+        "tags contains field named by $params.s followed by \"x\"",
+        "tags contains field named by $params.s followed by \"x\"",
+        &[],
+        &[],
+    ),
+    (
+        "sx is not \"a\" followed by field named by $params.s",
+        "sx is not \"a\" followed by field named by $params.s",
+        &[],
+        &[],
+    ),
+    (
+        "sx does not end with field named by $params.s followed by \"!\"",
+        "sx does not end with field named by $params.s followed by \"!\"",
+        &[],
+        &[],
+    ),
+    (
+        "sx is alphabetically before \"a\" followed by field named by $params.s",
+        "sx is alphabetically before \"a\" followed by field named by $params.s",
+        &[],
+        &[],
+    ),
+    (
+        "sx is \"A\" followed by field named by $params.s ignoring case",
+        "sx is \"A\" followed by field named by $params.s ignoring case",
+        &[],
+        &[],
+    ),
+    (
+        "field named by $params.s is \"\" followed by field named by $params.s",
+        "field named by $params.s is \"\" followed by field named by $params.s",
+        &[],
+        &[],
+    ),
+    (
+        "sx is \"a\" followed by item 1 of field named by $params.l",
+        "sx is \"a\" followed by item 1 of field named by $params.l",
+        &[],
+        &[],
+    ),
+    (
+        "x.v is \"a\" followed by field named by x.which",
+        "x.v is \"a\" followed by field named by x.which",
+        &[],
+        &[],
+    ),
+    (
+        "x.v is x.p followed by field named by $params.s",
+        "x.v is x.p followed by field named by $params.s",
+        &[],
+        &[],
+    ),
 ];
 
 pub const CHECK_ERRORS: &[(&str, &[&str])] = &[
@@ -19251,6 +19341,22 @@ pub const CHECK_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         &[
             "$input.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $input.q\" to read the field it names",
         ],
+    ),
+    (
+        "every tags is \"a\" followed by field named by $params.s",
+        &["\"followed by\" isn't supported yet after \"every\" or \"some\", or in a \"whose\""],
+    ),
+    (
+        "some tags is \"a\" followed by field named by $params.s",
+        &["\"followed by\" isn't supported yet after \"every\" or \"some\", or in a \"whose\""],
+    ),
+    (
+        "count of xs whose v is \"a\" followed by field named by $params.s is 1",
+        &["\"followed by\" isn't supported yet after \"every\" or \"some\", or in a \"whose\""],
+    ),
+    (
+        "count of tags is \"a\" followed by field named by $params.s",
+        &["\"followed by\" can't follow a \"count of\", a \"sum of\" or a \"plus\""],
     ),
 ];
 
@@ -22707,6 +22813,7 @@ pub const FOR_OK: &[(&str, &str, &[&str], &[&str])] = &[
         &[],
         &[],
     ),
+    ("every ks, if any, as x", "every ks, if any, as x", &[], &[]),
 ];
 
 pub const FOR_ERRORS: &[(&str, &[&str])] = &[
@@ -23521,6 +23628,10 @@ pub const FOR_WRITTEN_WRONG: &[(&str, &[&str])] = &[
         &[
             "$params.q can't follow \"whose\", which reads a field of each item: put it on the right of the phrase, or write \"field named by $params.q\" to read the field it names",
         ],
+    ),
+    (
+        "every xs whose v is \"a\" followed by field named by $params.s as x",
+        &["\"followed by\" isn't supported yet after \"every\" or \"some\", or in a \"whose\""],
     ),
 ];
 
