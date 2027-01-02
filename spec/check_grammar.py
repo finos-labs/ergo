@@ -92,6 +92,15 @@ EXTRA = [
     ("check", "x is '\\ud800'"),
     ("check", 'x is "\\udc00\\ud800"'),
     ("check", 'x is "﻿"'),
+    ("check", 'x is "a" followed by w named by $params[0]'),
+    ("check", 'x is "a" followed by w named by $input["a"]["b"]'),
+    ("check", 'x is "a" followed by w[$params]'),
+    ("check", 'x is "a" followed by t named by $params named by $params'),
+    ("check", 'x is "a" followed by $params named by $params'),
+    ("check", 'x is "a" followed by field named by $params followed by "b"'),
+    ("check", 'x contains y followed by "a" followed by w named by $input'),
+    ("for-line", 'every xs whose y is "a" followed by w named by $params as x'),
+    ("from-line", 'xs whose y starts with "a" followed by w[$input]'),
 ]
 
 RUST_EXTRA = [
