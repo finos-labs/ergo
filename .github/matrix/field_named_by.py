@@ -371,7 +371,7 @@ def cells_for(sh, kinds=None):
 def pick(shape_names, limit, seed, kinds=None):
     rng = random.Random(seed)
     chosen = []
-    for name in shape_names:
+    for at, name in enumerate(shape_names):
         cells = cells_for(SHAPES[name], kinds)
         if not cells:
             continue
@@ -380,7 +380,7 @@ def pick(shape_names, limit, seed, kinds=None):
             by_state.setdefault(cell[2], []).append(cell)
         for group in by_state.values():
             rng.shuffle(group)
-        want = max(1, limit // len(shape_names))
+        want = max(1, limit // len(shape_names) + (1 if at < limit % len(shape_names) else 0))
         taken = []
         while len(taken) < want and any(by_state.values()):
             for state in KEY_STATES:
