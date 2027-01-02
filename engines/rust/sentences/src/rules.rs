@@ -740,7 +740,10 @@ impl Walk {
                 _ if terms_on_the_subject => terms.iter().for_each(|t| self.subject_term(t)),
                 _ => terms.iter().for_each(|t| self.term(t)),
             },
-            Operand::Joined(pieces) => pieces.iter().for_each(|p| self.operand(p)),
+            Operand::Joined(pieces) => pieces.iter().for_each(|piece| {
+                self.subject_operand = subject;
+                self.operand(piece);
+            }),
         }
     }
 
