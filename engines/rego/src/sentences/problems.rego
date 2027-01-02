@@ -832,6 +832,7 @@ _s_joined_field_lookup(parsed, at) if {
 	n := count(at)
 	at[n - 4] == "join"
 	array.slice(at, n - 2, n) == ["terms", 0]
+	count(object.get(parsed, array.slice(at, 0, n - 1), [])) == 1
 	_s_subject_field_lookup(parsed, array.concat(array.slice(at, 0, n - 4), ["path"]))
 }
 
