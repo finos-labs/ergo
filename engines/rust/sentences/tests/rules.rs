@@ -1868,12 +1868,10 @@ fn field_named_by_reads_on_the_left_of_the_whose_of_a_count_of_or_a_sum_of_the_s
 
 #[test]
 fn field_named_by_stays_written_wrong_beside_the_whose_of_a_count_of_or_a_sum_of() {
-    for line in [
-        "sum of n of field named by $params.l whose v is 1 is 0",
-        "count of xs whose count of field named by k is 1 is 0",
-    ] {
-        assert_eq!(problems(line), one(FIELD_NAMED_BY_NOT_YET), "{line}");
-    }
+    assert_eq!(
+        problems("sum of n of field named by $params.l whose v is 1 is 0"),
+        one(FIELD_NAMED_BY_NOT_YET)
+    );
 }
 
 #[test]
@@ -1892,12 +1890,10 @@ fn field_named_by_reads_on_the_left_of_the_whose_of_an_every_or_a_some() {
 
 #[test]
 fn field_named_by_stays_written_wrong_beside_the_whose_of_an_every_or_a_some() {
-    for line in [
-        "every xs whose count of field named by k is 1 exists",
-        "every field named by $params.f of xs whose ok is true is 1",
-    ] {
-        assert_eq!(problems(line), one(FIELD_NAMED_BY_NOT_YET), "{line}");
-    }
+    assert_eq!(
+        problems("every field named by $params.f of xs whose ok is true is 1"),
+        one(FIELD_NAMED_BY_NOT_YET)
+    );
 }
 
 #[test]
@@ -1912,13 +1908,6 @@ fn field_named_by_reads_on_the_left_of_the_whose_of_a_for_item() {
     ] {
         assert_eq!(for_problems(&for_line(line), &[]), none(), "{line}");
     }
-    assert_eq!(
-        for_problems(
-            &for_line("every xs whose count of field named by k is 1 as r"),
-            &[]
-        ),
-        one(FIELD_NAMED_BY_NOT_YET)
-    );
 }
 
 #[test]
@@ -2222,10 +2211,56 @@ fn field_named_by_reads_in_the_whose_of_a_count_of_or_a_sum_of_that_is_a_later_t
 }
 
 #[test]
-fn field_named_by_stays_written_wrong_in_a_plus_or_a_list_inside_a_whose() {
+fn field_named_by_reads_as_the_list_of_a_count_of_or_a_sum_of_on_the_left_of_a_whose() {
+    for line in [
+        "count of xs whose count of field named by $params.l is 2 is 1",
+        "count of xs whose count of field named by k is 1 is 0",
+        "count of xs whose count of field named by pc.l is 2 is 1",
+        "count of xs whose count of distinct field named by $input.l is 1 is 0",
+        "sum of n of xs whose sum of field named by k is 1 is 0",
+        "every xs whose sum of field named by $params.l is 3, if any, exists",
+        "some xs whose count of field named by k is 1 exists",
+        "every v of xs whose count of field named by k is 1 is 2",
+        "v plus count of xs whose count of field named by k is 1 is 2",
+        "count of xs whose v is 1 and whose count of field named by k is 1 is 0",
+        "count of xs whose count of field named by k is field named by j is 0",
+    ] {
+        assert_eq!(problems(line), none(), "{line}");
+    }
+    for line in [
+        "every xs whose count of field named by $params.l is 2 as x",
+        "every xs whose count of field named by k is 1 as r",
+    ] {
+        assert_eq!(for_problems(&for_line(line), &[]), none(), "{line}");
+    }
+    assert_eq!(
+        for_problems(
+            &for_line("every ys as y, every xs whose sum of field named by y is 1, if any, as r"),
+            &[]
+        ),
+        none()
+    );
+}
+
+#[test]
+fn field_named_by_reads_as_the_list_inside_the_whose_of_a_from_line() {
+    for line in [
+        "xs whose count of field named by $params.l is 2",
+        "xs whose count of field named by k is field named by j",
+        "xs whose sum of field named by $input.l is 1",
+        "xs whose every field named by $params.l is 1",
+        "xs whose some field named by k exists",
+        "xs whose v is 1 and whose every field named by k is field named by j",
+    ] {
+        assert_eq!(from_problems(&from(line)), none(), "{line}");
+    }
+}
+
+#[test]
+fn field_named_by_stays_written_wrong_in_a_plus_or_a_list_on_the_right_inside_a_whose() {
     for line in [
         "count of xs whose v is field named by k plus 1 is 0",
-        "v plus count of xs whose count of field named by k is 1 is 2",
+        "count of xs whose v is count of field named by k is 0",
         "v plus count of xs that is field named by k is 2",
     ] {
         assert_eq!(problems(line), one(FIELD_NAMED_BY_NOT_YET), "{line}");
