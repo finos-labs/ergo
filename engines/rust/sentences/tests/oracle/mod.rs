@@ -3287,6 +3287,10 @@ pub const FROM_ERRORS: &[(&str, &[&str])] = &[
         "field named by each of $params.l",
         &["\"field\" is a word of the grammar: write \".field\""],
     ),
+    (
+        "things whose v is \"x\" followed by w named by $params",
+        &["doesn't parse"],
+    ),
 ];
 
 pub const FROM_WRITTEN_WRONG: &[(&str, &[&str])] = &[

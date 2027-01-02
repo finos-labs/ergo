@@ -826,11 +826,12 @@ _s_within_of(number) := {"within": _s_number(number)} if number != ""
 
 _s_operand_of(text, pat) := {"value": _s_value_of(text)} if {
 	regex.match(pat.value, text)
-} else := {"join": array.concat([_s_piece_of(first, pat)], [_s_piece_of(m[1], pat) | some m in rest])} if {
+} else := {"join": array.concat([_s_piece_of(joined[1], pat)], later)} if {
 	joined := regex.find_all_string_submatch_n(pat.join, text, 1)[0]
-	first := joined[1]
 	rest := regex.find_all_string_submatch_n(pat.join_rest, joined[2], -1)
 	concat("", [m[0] | some m in rest]) == joined[2]
+	later := [_s_piece_of(m[1], pat) | some m in rest]
+	count(later) == count(rest)
 } else := {"terms": _s_terms_of(text, pat)}
 
 _s_piece_of(text, pat) := {"value": _s_value_of(text)} if regex.match(pat.value, text)

@@ -459,6 +459,33 @@ test_a_key_with_a_position_in_words_after_followed_by_reads_after_a_value_that_c
 	ergo._sentence(`x contains y followed by c named by first of owner`).assertions[0].phrase.join[1] == {"terms": [{"steps": ["c", {"named_by": {"steps": ["owner", {"index": 0}]}}]}]}
 }
 
+test_an_operand_with_a_later_piece_the_reader_cant_read_is_not_read_without_that_piece if {
+	pat := ergo._s_patterns_for(`x is "a" followed by w named by $params`)
+	not ergo._s_operand_of(`"a" followed by w named by $params`, pat)
+	not ergo._s_operand_of(`"a" followed by w named by $params followed by "b"`, pat)
+	not ergo._s_operand_of(`y followed by "a" followed by t[$params]`, pat)
+	ergo._s_operand_of(`"a" followed by w named by $params.k`, pat) == {"join": [{"value": "a"}, {"terms": [{"steps": ["w", {"named_by": {"start": "params", "steps": ["k"]}}]}]}]}
+}
+
+test_a_later_piece_of_followed_by_the_reader_cant_read_fails_the_sentence if {
+	every text in [
+		`sx is "a" followed by w named by $params`,
+		`sx is "a" followed by field named by $input`,
+		`sx is "a" followed by w named by $params[0]`,
+		`sx is "a" followed by t[$params]`,
+		`sx is "a" followed by first of w named by $params`,
+		`sx is "a" followed by .field named by $params`,
+		`sx is "a" followed by it named by $params`,
+		`sx is not "a" followed by w named by $params`,
+		`sx ends with "a" followed by w named by $params`,
+		`sx is alphabetically before "a" followed by w named by $params`,
+		`sx is "a" followed by w named by $params ignoring case`,
+		`sx is "a" followed by w named by $params followed by "b"`,
+	] {
+		_read(text) == {"problems": ["doesn't parse"]}
+	}
+}
+
 test_a_for_item_with_no_position_reads_a_lookup_as_one_value if {
 	ergo._for_line(`obj named by $params.k as o`) == {"items": [{"pick": {"steps": ["obj", {"named_by": {"start": "params", "steps": ["k"]}}]}, "as": "o"}]}
 	ergo._s_for_line_text(ergo._for_line(`statuses named by $params.a as s, s.attestations named by $params.b as att`)) == `statuses named by $params.a as s, s.attestations named by $params.b as att`
